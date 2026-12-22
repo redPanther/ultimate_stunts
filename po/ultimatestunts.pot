@@ -999,3 +999,67 @@ msgstr ""
 
 msgid "Wrecked!"
 msgstr ""
+
+msgid "Back to the road"
+msgstr ""
+
+msgid "A key puts your car back on the road. See Controls."
+msgstr ""
+
+msgid "Back on the road"
+msgstr ""
+
+msgid "Vertical sync"
+msgstr ""
+
+msgid "Synchronises the frame rate with the monitor."
+msgstr ""
+
+msgid "As many frames as possible; the picture can tear."
+msgstr ""
+
+msgid "Adaptive"
+msgstr ""
+
+msgid "Less stutter when the computer is too slow. Not on every graphics card."
+msgstr ""
+
+msgid "Gamepad"
+msgstr ""
+
+msgid "The buttons are the same for all gamepads."
+msgstr ""
+
+msgid "Works together with the keys below."
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "not connected"
+msgstr ""
+
+msgid "End the race"
+msgstr ""
+
+msgid "Press Enter or click, and then press a button of the gamepad. Esc cancels."
+msgstr ""
+
+msgid "Dead zone"
+msgstr ""
+
+msgid "In percent. Higher values help if the car steers by itself."
+msgstr ""
+
+msgid "Vibration"
+msgstr ""
+
+msgid "Feel the collisions."
+msgstr ""
+
+msgid "Please press a button of a gamepad here."
+msgstr ""
+
+#, c-format
+msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
+msgstr ""

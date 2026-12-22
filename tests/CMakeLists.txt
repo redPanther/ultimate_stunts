@@ -5,12 +5,17 @@ target_link_libraries(simtest PRIVATE us_simulation)
 # that tests can run in parallel and don't touch the user's settings and scores.
 file(READ ${CMAKE_SOURCE_DIR}/ultimatestunts.conf.in conf_template)
 
-function(add_sim_test name)
+function(add_test_conf name)
   set(dir ${CMAKE_CURRENT_BINARY_DIR}/${name})
   file(MAKE_DIRECTORY ${dir})
   string(REPLACE "@usdatadir@" "${CMAKE_SOURCE_DIR}/data/" conf "${conf_template}")
   string(REPLACE "~/.ultimatestunts/saveddata/" "${dir}/" conf "${conf}")
   file(WRITE ${dir}/test.conf "${conf}")
+endfunction()
+
+function(add_sim_test name)
+  add_test_conf(${name})
+  set(dir ${CMAKE_CURRENT_BINARY_DIR}/${name})
   add_test(NAME ${name}
     COMMAND simtest --conf=${dir}/test.conf ${ARGN}
     WORKING_DIRECTORY ${dir})
@@ -21,6 +26,19 @@ endfunction()
 add_executable(damagetest damagetest.cpp)
 target_link_libraries(damagetest PRIVATE us_simulation)
 add_test(NAME damage COMMAND damagetest)
+
+# Gamepads: codes, names, axes and menu keys, with virtual devices.
+add_executable(gamepadtest gamepadtest.cpp)
+target_link_libraries(gamepadtest PRIVATE us_graphics)
+add_test(NAME gamepad COMMAND gamepadtest)
+
+# Putting cars back on the road, with and without permission.
+add_executable(resettest resettest.cpp)
+target_link_libraries(resettest PRIVATE us_simulation)
+add_test_conf(reset)
+add_test(NAME reset
+  COMMAND resettest --conf=${CMAKE_CURRENT_BINARY_DIR}/reset/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/reset)
 
 # Every track loads, and the physics stays sane for the first part of it.
 file(GLOB tracks RELATIVE ${CMAKE_SOURCE_DIR}/data

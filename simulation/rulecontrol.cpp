@@ -27,11 +27,14 @@
 #include "rulecontrol.h"
 #include "bound.h"
 #include "usmacros.h"
+#include "carinput.h"
+#include "lconfig.h"
 
 CRuleControl::CRuleControl()
 {
 	m_FirstUpdate = true;
 	m_BeforeStart = true;
+	m_AllowReset = theMainConfig->getValue("simulation", "allow_reset") != "false";
 }
 
 CRuleControl::~CRuleControl(){
@@ -91,7 +94,10 @@ bool CRuleControl::update()
 		{
 			CMovingObject *theObj = (CMovingObject *)objs[i];
 			if(theObj->getType() == CMessageBuffer::car)
+			{
 				updateCarRules(i, (CCar *)theObj);
+				updateCheckpoints(i, (CCar *)theObj);
+			}
 
 			m_PreviousCarPositions[i] = theObj->m_Position;
 		}
@@ -316,6 +322,90 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 	}
 }
 
+//Time (s) before a car can be reset again
+#define RESET_INTERVAL 1.5
+
+//How many places the repeated use of the reset can go back, and in what steps
+#define RESET_MAX_BACK 6
+#define RESET_STEP 2
+
+void CRuleControl::updateCheckpoints(unsigned int movObjIndex, CCar *car)
+{
+	const CCarRuleStatus &status = car->m_RuleStatus;
+	if(!m_AllowReset || status.state != CCarRuleStatus::eRacing) return;
+
+	SResetState &state = m_ResetStates[movObjIndex];
+
+	if(((CCarInput *)car->m_InputData)->m_Reset &&
+		theWorld->m_LastTime > state.lastTime + RESET_INTERVAL)
+	{
+		state.lastTime = theWorld->m_LastTime;
+		resetCar(movObjIndex, car);
+		return;
+	}
+
+	//Remember the first good place on every tile of the route
+	SCheckpoint c;
+	c.pos.route = status.currentRoute;
+	c.pos.tile = status.currentTile;
+	if(status.lastPosition[c.pos.route] < int(c.pos.tile)) return; //not allowed to be there
+
+	const CTrack::CCheckpoint &tile = theWorld->getTrack()->m_Routes[c.pos.route][c.pos.tile];
+	if(tile.x != (int)(0.5 + car->m_Position.x/TILESIZE) ||
+		tile.z != (int)(0.5 + car->m_Position.z/TILESIZE)) return; //left the route
+
+	if(!car->isOnRoad()) return;
+
+	//Not when sliding sideways or driving backwards: -z is forward
+	CVector forward = car->m_OrientationMatrix * CVector(0,0,-1);
+	float speed = car->m_Velocity.abs();
+	if(speed < 2.0 || forward.dotProduct(car->m_Velocity) < 0.95*speed) return;
+
+	for(unsigned int i=0; i < state.checkpoints.size(); i++)
+		if(state.checkpoints[i].pos.route == c.pos.route && state.checkpoints[i].pos.tile == c.pos.tile)
+			return;
+
+	c.position = car->m_Position;
+	c.orientation = car->m_OrientationMatrix;
+	state.checkpoints.push_back(c);
+	state.next = state.checkpoints.size() - 1;
+}
+
+void CRuleControl::resetCar(unsigned int movObjIndex, CCar *car)
+{
+	SResetState &state = m_ResetStates[movObjIndex];
+
+	//Don't put it on top of another car
+	unsigned int index = state.next;
+	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+	for(; index > 0; index--)
+	{
+		bool free = true;
+		for(unsigned int i=0; i < objs.size(); i++)
+			if(i != movObjIndex && (((CMovingObject *)objs[i])->m_Position -
+				state.checkpoints[index].position).abs() < 6.0)
+					free = false;
+		if(free) break;
+	}
+
+	const SCheckpoint &c = state.checkpoints[index];
+	car->placeAt(c.position, c.orientation);
+	car->m_RuleStatus.currentRoute = c.pos.route;
+	car->m_RuleStatus.currentTile = c.pos.tile;
+	m_PreviousCarPositions[movObjIndex] = c.position;
+
+	//If this place doesn't help (e.g. not enough speed for a jump), the next reset
+	//goes back further, until the car gets to a new part of the track
+	unsigned int newest = state.checkpoints.size() - 1;
+	if(state.next >= RESET_STEP && state.next - RESET_STEP + RESET_MAX_BACK >= newest)
+		state.next -= RESET_STEP;
+
+	CChatMessage m;
+	m.m_Message = CString(_("Back on the road"));
+	m.m_ToMovingObject = car->getMovObjID();
+	theWorld->m_ChatSystem.sendMessage(m);
+}
+
 void CRuleControl::reachRouteRecursive(CCarRuleStatus &status, unsigned int route, unsigned int tile)
 {
 	if(status.lastPosition[route] < 0)
@@ -517,6 +607,17 @@ void CRuleControl::placeStart()
 		mo->m_OrientationMatrix = tileOri;
 		mo->resetBodyPositions();
 		m_PreviousCarPositions.push_back(position);
+
+		SResetState state;
+		SCheckpoint c;
+		c.pos.route = c.pos.tile = 0;
+		c.position = position;
+		c.orientation = tileOri;
+		state.checkpoints.push_back(c);
+		state.next = 0;
+		state.lastTime = -1000.0;
+		if(i < m_ResetStates.size()) m_ResetStates[i] = state;
+		else m_ResetStates.push_back(state);
 
 		CCarRuleStatus &status = ((CCar *)mo)->m_RuleStatus;
 		//status.lastValidTile = status.currentTile = m_StartIndex;

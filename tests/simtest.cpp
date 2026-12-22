@@ -15,6 +15,7 @@ gives invalid positions, or (with --require-finish) if the finish isn't reached.
 
 #include "aiplayercar.h"
 #include "gamecore.h"
+#include "headlessgame.h"
 #include "usmisc.h"
 
 //The tile model at a grid position; tracks can have several tiles on top of each other
@@ -34,28 +35,6 @@ static CString tileName(int x, int y, int z)
 	}
 	return ret;
 }
-
-class CHeadlessGame : public CGameCore
-{
-public:
-	//Like CGameCore::update, but with a fixed time step instead of a clock
-	bool step(float dt)
-	{
-		theWorld->m_Lastdt = dt;
-		theWorld->m_LastTime += dt;
-
-		for(unsigned int i=0; i < m_Players.size(); i++)
-			m_Players[i]->update();
-
-		bool ret = true;
-		for(unsigned int i=0; i < m_Simulations.size(); i++)
-			ret = ret && m_Simulations[i]->update();
-
-		theWorld->m_ChatSystem.loopBack();
-		theWorld->m_ChatSystem.deliverMessages();
-		return ret;
-	}
-};
 
 static const char *stateName(int state)
 {

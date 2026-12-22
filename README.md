@@ -39,6 +39,20 @@ Aus dem Projektverzeichnis:
 | `ustuntsserver` | Server für Netzwerkspiele |
 | `ustuntsai` | leerer Platzhalter, war als KI-Client gedacht |
 
+## Steuerung
+
+| | Tastatur (Spieler 1) | Gamepad |
+|---|---|---|
+| Gas, Bremse / rückwärts | Pfeil hoch, runter | RT, LT |
+| Lenken | Pfeil links, rechts | linker Stick oder Steuerkreuz |
+| Zurück auf die Strecke | Rücktaste | B |
+| Hoch-, herunterschalten | `;`, `/` | RB, LB |
+| Kamera wechseln | rechte Umschalttaste | Y |
+| Hupe | Eingabetaste | X |
+| Pause, Rennen beenden | P, Esc | Start, Back |
+
+Alles lässt sich unter „Einstellungen – Steuerung“ ändern.
+
 ## Tests
 
 ```bash

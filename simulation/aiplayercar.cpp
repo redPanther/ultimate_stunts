@@ -128,11 +128,16 @@ static int getSlope(const CTrack &track, const CTrack::CRoute &route, unsigned i
 	return (along > 0) - (along < 0);
 }
 
+//Without progress for this time (s), the car is put back on the road
+#define RESET_TIME 20.0
+
 CAIPlayerCar::CAIPlayerCar() : CPlayer()
 {
 	m_FirstTime = true;
 	m_LinePos = 0;
 	m_StuckTime = m_ReverseTime = 0.0;
+	m_BestLinePos = 0;
+	m_BestLineTime = 0.0;
 }
 
 CAIPlayerCar::~CAIPlayerCar(){
@@ -177,6 +182,20 @@ bool CAIPlayerCar::update()
 	if(horizontalDistance(m_Car->m_Position, m_Line[m_LinePos].pos) > OFFROAD_DISTANCE)
 		maxSpeed = min(maxSpeed, (float)OFFROAD_SPEED);
 	setTargetSpeed(maxSpeed, m_Carin->m_Forward, m_Carin->m_Backward);
+
+	//Reset the car if there is no progress for a long time
+	m_Carin->m_Reset = false;
+	if(m_LinePos > m_BestLinePos)
+	{
+		m_BestLinePos = m_LinePos;
+		m_BestLineTime = theWorld->m_LastTime;
+	}
+	if(theWorld->m_LastTime > m_BestLineTime + RESET_TIME)
+	{
+		m_BestLineTime = theWorld->m_LastTime;
+		m_StuckTime = m_ReverseTime = 0.0;
+		m_Carin->m_Reset = true;
+	}
 
 	//Drive backwards for a while if we can't get forward
 	if(theWorld->m_LastTime > 1.0 && speed < 1.0)
@@ -542,6 +561,7 @@ void CAIPlayerCar::updateLinePos()
 	const CVector &pos = m_Car->m_Position;
 	int from = int(m_LinePos) - 10, to = int(m_LinePos) + 20;
 	if(from < 0) from = 0;
+	if((m_Line[m_LinePos].pos - pos).abs2() > 50.0*50.0) from = 0; //after a reset
 	if(to > int(m_Line.size())-1) to = int(m_Line.size())-1;
 
 	float best = (m_Line[m_LinePos].pos - pos).abs2();

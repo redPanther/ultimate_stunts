@@ -1038,3 +1038,67 @@ msgstr "Schaden"
 
 msgid "Wrecked!"
 msgstr "Totalschaden!"
+
+msgid "Back to the road"
+msgstr "Zurück auf die Strecke"
+
+msgid "A key puts your car back on the road. See Controls."
+msgstr "Eine Taste setzt das Auto zurück auf die Strecke, siehe Steuerung."
+
+msgid "Back on the road"
+msgstr "Zurück auf der Strecke"
+
+msgid "Vertical sync"
+msgstr "Bildsynchronisation"
+
+msgid "Synchronises the frame rate with the monitor."
+msgstr "Gleicht die Bildrate an den Monitor an (VSync)."
+
+msgid "As many frames as possible; the picture can tear."
+msgstr "So viele Bilder wie möglich, das Bild kann aber zerreißen."
+
+msgid "Adaptive"
+msgstr "Adaptiv"
+
+msgid "Less stutter when the computer is too slow. Not on every graphics card."
+msgstr "Ruckelt weniger bei zu niedriger Bildrate. Geht nicht mit jeder Grafikkarte."
+
+msgid "Gamepad"
+msgstr "Gamepad"
+
+msgid "The buttons are the same for all gamepads."
+msgstr "Die Tasten gelten für alle Gamepads."
+
+msgid "Works together with the keys below."
+msgstr "Funktioniert zusätzlich zu den Tasten unten."
+
+msgid "None"
+msgstr "Keins"
+
+msgid "not connected"
+msgstr "nicht angeschlossen"
+
+msgid "End the race"
+msgstr "Rennen beenden"
+
+msgid "Press Enter or click, and then press a button of the gamepad. Esc cancels."
+msgstr "Eingabetaste oder Klick, dann Taste am Gamepad drücken. Esc bricht ab."
+
+msgid "Dead zone"
+msgstr "Totzone"
+
+msgid "In percent. Higher values help if the car steers by itself."
+msgstr "In Prozent. Höhere Werte helfen, wenn das Auto von allein lenkt."
+
+msgid "Vibration"
+msgstr "Vibration"
+
+msgid "Feel the collisions."
+msgstr "Zusammenstöße spüren."
+
+msgid "Please press a button of a gamepad here."
+msgstr "Hier bitte eine Taste am Gamepad drücken."
+
+#, c-format
+msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
+msgstr "\"%s\" war schon für \"%s\" belegt. Die Tasten sind getauscht."

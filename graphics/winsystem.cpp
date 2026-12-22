@@ -113,7 +113,7 @@ CWinSystem::CWinSystem(const CString &caption)
 	//Otherwise, SDL turns ctrl+C and "kill" into an event that menus can ignore
 	SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
 
-	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_TIMER) != 0)
+	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER) != 0)
 	{
 		printf("   Couldn't initialise SDL: %s\n", SDL_GetError());
 		exit(2);
@@ -155,10 +155,8 @@ CWinSystem::CWinSystem(const CString &caption)
 	//virtual, but the derived version isn't available yet in the constructor
 	CWinSystem::reloadConfiguration();
 
-	SDL_JoystickEventState(SDL_ENABLE);
 	printf("   Found %d joysticks\n", SDL_NumJoysticks());
-	for(int i=0; i < SDL_NumJoysticks(); i++)
-		openJoystick(i);
+	m_Gamepads.openAll();
 
 	setTextInput(true);
 
@@ -189,6 +187,11 @@ bool CWinSystem::reloadConfiguration()
 	updateSize();
 	printf("   ...Now working at %dx%d\n", m_W, m_H);
 
+	applyVSync();
+
+	cnf = conf.getValue("input_global", "deadzone");
+	if(cnf != "") m_Gamepads.setDeadZone(cnf.toFloat() / 100.0);
+
 	//visible_tiles variable
 	cnf = conf.getValue("graphics", "visible_tiles");
 	if(cnf != "")
@@ -202,6 +205,23 @@ bool CWinSystem::reloadConfiguration()
 	SDL_ShowCursor(m_OpenGLCursor ? SDL_DISABLE : SDL_ENABLE);
 
 	return true;
+}
+
+void CWinSystem::applyVSync()
+{
+	CString cnf = theMainConfig->getValue("graphics", "vsync"); //default: on
+	int interval = cnf == "off" ? 0 : cnf == "adaptive" ? -1 : 1;
+
+	//Not every driver supports the adaptive mode
+	if(SDL_GL_SetSwapInterval(interval) != 0 && interval < 0)
+	{
+		interval = 1;
+		SDL_GL_SetSwapInterval(interval);
+	}
+
+	//The driver can have its own opinion
+	if(SDL_GL_GetSwapInterval() != interval)
+		printf("   The driver doesn't support this VSync setting\n");
 }
 
 //setting: window[:WxH] or fullscreen[:WxH]
@@ -273,9 +293,7 @@ vector<CString> CWinSystem::getFullscreenModes() const
 
 CWinSystem::~CWinSystem()
 {
-	for(unsigned int i=0; i < m_Joysticks.size(); i++)
-		if(m_Joysticks[i].joystick != nullptr)
-			SDL_JoystickClose(m_Joysticks[i].joystick);
+	m_Gamepads.closeAll();
 
 	SDL_GL_DeleteContext(m_GLContext);
 	SDL_DestroyWindow(m_Window);
@@ -290,26 +308,17 @@ void CWinSystem::setTextInput(bool enable)
 		SDL_StopTextInput();
 }
 
-void CWinSystem::handleSystemEvent(const SDL_Event &event)
+unsigned int CWinSystem::handleSystemEvent(const SDL_Event &event)
 {
-	switch(event.type)
-	{
-		case SDL_WINDOWEVENT:
-			if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
-				updateSize();
-			break;
-		case SDL_JOYDEVICEADDED:
-			openJoystick(event.jdevice.which);
-			break;
-		case SDL_JOYDEVICEREMOVED:
-			closeJoystick(event.jdevice.which);
-			break;
-	}
+	if(event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
+		updateSize();
+	return m_Gamepads.handleEvent(event);
 }
 
 int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
 {
 	bool quit = false;
+	m_Gamepads.clearPresses(); //buttons that were used in the menus
 
 	//if loopfunc want to quit for some reason, then is returns false
 	while(!quit)
@@ -331,15 +340,6 @@ int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
 				case SDL_KEYDOWN:
 					registerKeyPress(event.key);
 					break;
-
-				//Joystick
-				case SDL_JOYBUTTONDOWN:
-				{
-					int js = findJoystick(event.jbutton.which);
-					if(js >= 0 && event.jbutton.button < m_Joysticks[js].buttonWasPressed.size())
-						m_Joysticks[js].buttonWasPressed[event.jbutton.button] = true;
-					break;
-				}
 			}
 		}
 
@@ -352,8 +352,15 @@ int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
 	return 0;
 }
 
+//A direction of a gamepad that is held in a menu is repeated, like a key
+#define REPEAT_DELAY 400
+#define REPEAT_INTERVAL 100
+
 bool CWinSystem::runLoop(CWidget *widget)
 {
+	unsigned int repeatCode = 0;
+	Uint32 repeatTime = 0;
+
 	int widgetmessages = widget->onResize(0, 0, m_W, m_H) | widget->onRedraw();
 	drawCursor();
 	swapBuffers();
@@ -366,7 +373,21 @@ bool CWinSystem::runLoop(CWidget *widget)
 
 		while ( SDL_PollEvent(&event) )
 		{
-			handleSystemEvent(event);
+			unsigned int code = handleSystemEvent(event);
+			if(code != 0)
+			{
+				//Text input is off when a key binding is changed: then we want the button itself
+				unsigned int key = m_Gamepads.getMenuKey(code);
+				if(!SDL_IsTextInputActive())
+					widgetmessages |= widget->onKeyPress(code);
+				else if(key != 0)
+				{
+					widgetmessages |= widget->onKeyPress(key);
+					bool direction = key == SDLK_UP || key == SDLK_DOWN || key == SDLK_LEFT || key == SDLK_RIGHT;
+					repeatCode = direction ? code : 0;
+					repeatTime = SDL_GetTicks() + REPEAT_DELAY;
+				}
+			}
 
 			switch(event.type)
 			{
@@ -412,39 +433,14 @@ bool CWinSystem::runLoop(CWidget *widget)
 				case SDL_MOUSEWHEEL:
 					widgetmessages |= widget->onMouseWheel(event.wheel.y);
 					break;
-
-				//Joystick events, emulating key events:
-				case SDL_JOYBUTTONDOWN:
-				{
-					int js = findJoystick(event.jbutton.which);
-					if(js < 0) break;
-					unsigned int keycode = getJoystickKeyCode(js, event.jbutton.button);
-					if(keycode != 0)
-						widgetmessages |= widget->onKeyPress(keycode);
-					break;
-				}
-				case SDL_JOYAXISMOTION:
-				{
-					int js = findJoystick(event.jaxis.which);
-					if(js < 0 || event.jaxis.axis > 1) break;
-
-					static bool wasDown[2] = {false, false};
-					bool &down = wasDown[event.jaxis.axis];
-					float value = float(event.jaxis.value) / 32768.0;
-
-					if(fabsf(value) <= 0.75)
-						{down = false;}
-					else if(!down)
-					{
-						down = true;
-						unsigned int keycode = getJoystickAxisCode(
-							js, event.jaxis.axis, value > 0.0);
-						if(keycode != 0)
-							widgetmessages |= widget->onKeyPress(keycode);
-					}
-					break;
-				}
 			}
+		}
+
+		if(repeatCode != 0 && !m_Gamepads.isPressed(repeatCode)) repeatCode = 0;
+		if(repeatCode != 0 && SDL_IsTextInputActive() && SDL_TICKS_PASSED(SDL_GetTicks(), repeatTime))
+		{
+			widgetmessages |= widget->onKeyPress(m_Gamepads.getMenuKey(repeatCode));
+			repeatTime = SDL_GetTicks() + REPEAT_INTERVAL;
 		}
 
 		widgetmessages |= widget->onIdle();
@@ -522,6 +518,7 @@ void CWinSystem::clearKeyPresses()
 {
 	for(int i=0; i < SDL_NUM_SCANCODES; i++)
 		m_WasPressed[i] = m_WasPressedShifted[i] = false;
+	m_Gamepads.clearPresses();
 }
 
 //Upper case letters are for the letter together with shift
@@ -535,69 +532,4 @@ bool CWinSystem::wasPressed(int c)
 	bool ret = pressed;
 	pressed = false;
 	return ret;
-}
-
-void CWinSystem::openJoystick(int deviceIndex)
-{
-	//Joysticks that are present at startup are reported a second time by an event
-	if(findJoystick(SDL_JoystickGetDeviceInstanceID(deviceIndex)) >= 0) return;
-
-	SDL_Joystick *js = SDL_JoystickOpen(deviceIndex);
-	if(js == nullptr)
-	{
-		printf("   Couldn't open joystick: %s\n", SDL_GetError());
-		return;
-	}
-
-	//Use the place of a disconnected joystick, so that a reconnected one keeps working
-	unsigned int i = 0;
-	while(i < m_Joysticks.size() && m_Joysticks[i].joystick != nullptr) i++;
-	if(i == m_Joysticks.size()) m_Joysticks.push_back(SJoystick());
-
-	m_Joysticks[i].joystick = js;
-	m_Joysticks[i].buttonWasPressed.assign(SDL_JoystickNumButtons(js), false);
-
-	printf("   Opened joystick %d: %s (%d axes, %d buttons)\n", i,
-		SDL_JoystickName(js), SDL_JoystickNumAxes(js), SDL_JoystickNumButtons(js));
-}
-
-void CWinSystem::closeJoystick(SDL_JoystickID id)
-{
-	int i = findJoystick(id);
-	if(i < 0) return;
-
-	printf("   Joystick %d was disconnected\n", i);
-	SDL_JoystickClose(m_Joysticks[i].joystick);
-	m_Joysticks[i].joystick = nullptr;
-	m_Joysticks[i].buttonWasPressed.clear();
-}
-
-int CWinSystem::findJoystick(SDL_JoystickID id) const
-{
-	for(unsigned int i=0; i < m_Joysticks.size(); i++)
-		if(m_Joysticks[i].joystick != nullptr &&
-			SDL_JoystickInstanceID(m_Joysticks[i].joystick) == id)
-				return i;
-	return -1;
-}
-
-bool CWinSystem::joyBtnWasPressed(int js, int c)
-{
-	if(js < 0 || (unsigned int)js >= m_Joysticks.size() ||
-		c < 0 || (unsigned int)c >= m_Joysticks[js].buttonWasPressed.size())
-			return false;
-
-	bool ret = m_Joysticks[js].buttonWasPressed[c];
-	m_Joysticks[js].buttonWasPressed[c] = false;
-	return ret;
-}
-
-unsigned int CWinSystem::getJoystickKeyCode(unsigned int /*joystick*/, unsigned int /*button*/)
-{
-	return 0; //to be overloaded in a derived class
-}
-
-unsigned int CWinSystem::getJoystickAxisCode(unsigned int /*joystick*/, unsigned int /*axis*/, bool /*positive*/)
-{
-	return 0; //to be overloaded in a derived class
 }

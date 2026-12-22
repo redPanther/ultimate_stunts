@@ -68,6 +68,24 @@ protected:
 	int  m_StartX,  m_StartY,  m_StartH,  m_StartRot,  m_StartIndex,
 		m_FinishX, m_FinishY, m_FinishH, m_FinishRot, m_FinishIndex;
 
+	//Putting cars back on the road
+	struct SCheckpoint
+	{
+		SRoutePos pos;
+		CVector position;
+		CMatrix orientation;
+	};
+	struct SResetState
+	{
+		vector<SCheckpoint> checkpoints; //good places where the car has been
+		unsigned int next; //index of the place for the next reset
+		float lastTime;
+	};
+	vector<SResetState> m_ResetStates; //for every car
+	bool m_AllowReset;
+	void updateCheckpoints(unsigned int movObjIndex, CCar *car);
+	void resetCar(unsigned int movObjIndex, CCar *car);
+
 	vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
 };
 

@@ -77,6 +77,10 @@ class CAIPlayerCar : public CPlayer
 
 		//Getting away after hitting something
 		float m_StuckTime, m_ReverseTime;
+
+		//Asking to be put back on the road when that doesn't help
+		unsigned int m_BestLinePos;
+		float m_BestLineTime;
 };
 
 #endif

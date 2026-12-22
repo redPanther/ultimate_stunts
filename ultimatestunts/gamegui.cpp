@@ -77,8 +77,9 @@ bool loadingCallback(const CString &status, float /*progress*/)
 		SDL_Event event;
 		while(SDL_PollEvent(&event))
 		{
-			theWinSystem->handleSystemEvent(event);
-			if(event.type == SDL_KEYUP && event.key.keysym.sym == SDLK_ESCAPE)
+			unsigned int code = theWinSystem->handleSystemEvent(event);
+			if((event.type == SDL_KEYUP && event.key.keysym.sym == SDLK_ESCAPE) ||
+				theWinSystem->m_Gamepads.getMenuKey(code) == SDLK_ESCAPE)
 			{
 				exit = true;
 			}

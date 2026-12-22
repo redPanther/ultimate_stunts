@@ -37,6 +37,7 @@ public:
 protected:
 	CGameWinSystem *m_WinSys;
 	unsigned int m_LocalHumanPlayerID;
+	float m_ResetTime; //when the reset key was pressed
 };
 
 #endif

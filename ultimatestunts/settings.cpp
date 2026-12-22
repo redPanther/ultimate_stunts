@@ -99,6 +99,8 @@ void CGameSettings::update()
 	addOption("classic", _("Classic"), _("Every real collision wrecks the car, like in the original game."));
 	addSlider("simulation", "global_t_accel", "1.2", 0.5, 2.0, 0.1,
 		_("Game speed"), _("1.0 is real time."));
+	add(SSetting::eSwitch, "simulation", "allow_reset", "true", _("Back to the road"),
+		_("A key puts your car back on the road. See Controls."));
 	add(SSetting::eSwitch, "graphics", "draw_map", "true", _("Show track map"));
 	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("Car preview in the menu"));
 	add(SSetting::eSwitch, "user_interface", "opengl_mousecursor", "true", _("Colored mouse cursor"),
@@ -144,6 +146,11 @@ void CGameSettings::update()
 	addOption("2", "2x");
 	addOption("4", "4x");
 	addOption("8", "8x");
+	add(SSetting::eChoice, "graphics", "vsync", "on", _("Vertical sync"),
+		_("Synchronises the frame rate with the monitor."));
+	addOption("off", _("Off"), _("As many frames as possible; the picture can tear."));
+	addOption("on", _("On"));
+	addOption("adaptive", _("Adaptive"), _("Less stutter when the computer is too slow. Not on every graphics card."));
 	addSlider("graphics", "visible_tiles", "7", 3, 20, 1, _("Viewing distance"),
 		_("In track tiles. Lower values are faster."));
 	add(SSetting::eChoice, "graphics", "texture_maxsize", "512", _("Texture size"),
@@ -195,25 +202,43 @@ void CGameSettings::update()
 		addOption(i, name);
 	}
 	addOption("4", _("Everybody"));
+	addOption("5", _("Gamepad"), _("The buttons are the same for all gamepads."));
 	if(m_KeySet == 4)
 	{
 		addKey("input_global", "nextsong", "f1", _("Next song"));
 		addKey("input_global", "pause", "p", _("Pause"));
 	}
+	else if(m_KeySet == 5)
+		addGamepadTab();
 	else
 	{
-		static const char *fields[] = {"up", "down", "left", "right",
+		static const char *fields[] = {"up", "down", "left", "right", "reset",
 			"shiftup", "shiftdown", "horn", "camerachange", "cameratoggle"};
-		static const char *defaults[4][9] = {
-			{"up", "down", "left", "right", ";", "/", "enter", "rshift", "rctrl"},
-			{"w", "s", "a", "d", "e", "q", "lalt", "lctrl", "lshift"},
-			{"kp8", "kp5", "kp4", "kp6", "kp9", "kp7", "kp0", "kpenter", "kp."},
-			{"joy0up", "joy0down", "joy0left", "joy0right", "joy0button0", "joy0button1",
-				"kp-", "joy0button2", "joy0button3"}};
+		static const char *defaults[4][10] = {
+			{"up", "down", "left", "right", "backspace", ";", "/", "enter", "rshift", "rctrl"},
+			{"w", "s", "a", "d", "r", "e", "q", "lalt", "lctrl", "lshift"},
+			{"kp8", "kp5", "kp4", "kp6", "kp+", "kp9", "kp7", "kp0", "kpenter", "kp."},
+			{"joy3up", "joy3down", "joy3left", "joy3right", "joy3button9", "joy3button0",
+				"joy3button1", "kp-", "joy3button2", "joy3button3"}};
 		const char *labels[] = {_("Accelerate"), _("Brake / reverse"), _("Left"), _("Right"),
-			_("Gear up"), _("Gear down"), _("Horn"), _("Change the camera"), _("Watch another car")};
+			_("Back to the road"), _("Gear up"), _("Gear down"), _("Horn"),
+			_("Change the camera"), _("Watch another car")};
 		CString section = CString("input_player") + CString(m_KeySet);
-		for(int i=0; i < 9; i++)
+
+		add(SSetting::eChoice, section.c_str(), "gamepad", CString(m_KeySet + 1).c_str(), _("Gamepad"),
+			_("Works together with the keys below."));
+		addOption("0", _("None"));
+		for(int i=0; i < 4; i++)
+		{
+			CString name = m_WinSys->m_Gamepads.getDeviceName(i), label = CString(i+1) + ": ";
+			if(name == "")
+				label += _("not connected");
+			else
+				label += name.length() > 22 ? name.mid(0, 20) + "..." : name;
+			addOption(i+1, label);
+		}
+
+		for(int i=0; i < 10; i++)
 			addKey(section, fields[i], defaults[m_KeySet][i], labels[i]);
 	}
 
@@ -261,6 +286,23 @@ void CGameSettings::update()
 			SSetting &s = m_Tabs[i].settings[j];
 			s.value = getValue(s);
 		}
+}
+
+void CGameSettings::addGamepadTab()
+{
+	const char *labels[] = {_("Accelerate"), _("Brake / reverse"), _("Left"), _("Right"),
+		_("Gear up"), _("Gear down"), _("Horn"), _("Change the camera"), _("Watch another car"),
+		_("Back to the road"), _("Pause"), _("End the race")};
+	for(unsigned int i=0; i < CGameWinSystem::m_NumGamepadActions; i++)
+	{
+		const SGamepadAction &action = CGameWinSystem::m_GamepadActions[i];
+		SSetting &s = add(SSetting::eKey, "gamepad", action.field, action.defaultValue, labels[i],
+			_("Press Enter or click, and then press a button of the gamepad. Esc cancels."));
+		s.valueLabel = CGamepads::getControllerLabel(CGamepads::name2code(getValue(s)));
+	}
+	addSlider("input_global", "deadzone", "15", 0, 50, 1, _("Dead zone"),
+		_("In percent. Higher values help if the car steers by itself."));
+	add(SSetting::eSwitch, "gamepad", "rumble", "true", _("Vibration"), _("Feel the collisions."));
 }
 
 /*
@@ -320,7 +362,7 @@ void CGameSettings::setKey(const SSetting &setting, int key)
 	CString oldName = getValue(setting), newName = m_WinSys->key2name(key);
 
 	//A key can only do one thing: exchange the keys if it was already in use
-	static const char *fields[] = {"up", "down", "left", "right", "shiftup",
+	static const char *fields[] = {"up", "down", "left", "right", "reset", "shiftup",
 		"shiftdown", "horn", "camerachange", "cameratoggle", "nextsong", "pause"};
 	for(int set=0; set <= 4; set++)
 	{
@@ -344,10 +386,35 @@ void CGameSettings::setKey(const SSetting &setting, int key)
 	theMainConfig->setValue(setting.section, setting.field, newName);
 }
 
+void CGameSettings::setGamepadButton(const SSetting &setting, int code)
+{
+	if(!CGamepads::isCode(code))
+	{
+		m_Notice = _("Please press a button of a gamepad here.");
+		return;
+	}
+
+	//The settings are for the first gamepad, but they can be made with every gamepad
+	CString oldName = getValue(setting);
+	CString newName = CGamepads::code2name(CGamepads::onJoystick(code, 0));
+	for(unsigned int i=0; i < settings().size(); i++)
+	{
+		const SSetting &other = settings()[i];
+		if(other.type != SSetting::eKey || other.field == setting.field || getValue(other) != newName)
+			continue;
+		theMainConfig->setValue("gamepad", other.field, oldName);
+		m_Notice.format(_("\"%s\" was in use for \"%s\". The buttons are exchanged."), 200,
+			CGamepads::getControllerLabel(code).c_str(), other.label.c_str());
+	}
+	theMainConfig->setValue("gamepad", setting.field, newName);
+}
+
 void CGameSettings::applyChange()
 {
 	SSetting setting = settings()[m_Changed]; //a copy: update() replaces the settings
-	if(setting.type == SSetting::eKey)
+	if(setting.type == SSetting::eKey && setting.section == "gamepad")
+		setGamepadButton(setting, m_NewValue.toInt());
+	else if(setting.type == SSetting::eKey)
 		setKey(setting, m_NewValue.toInt());
 	else
 		setValue(setting, m_NewValue);

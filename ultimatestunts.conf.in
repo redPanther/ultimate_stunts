@@ -33,6 +33,9 @@ shadow_map_size = 2048
 #meta Anti-aliasing (after restart):|SWITCH:0;2;4;8
 antialiasing = 4
 
+#meta Synchronise the frame rate with the monitor:|SWITCH:off;on;adaptive
+vsync = on
+
 #meta Shadow size (without shaders):|SWITCH:0;8;16;32;64;128;256;512;1024;2048;4096
 #value <= 4: no shadow
 shadow_size = 256
@@ -250,6 +253,9 @@ global_t_accel = 1.2
 #classic -> every real collision wrecks the car, like in the original game
 difficulty = normal
 
+#meta Allow players to put their car back on the road?|YESNO
+allow_reset = true
+
 #meta Tire slip model:|SWITCH:square;circleproportional;circlepriority
 #Determines how longitudinal (accelerate/brake) and
 #lateral (steering) forces depend on each other
@@ -268,8 +274,48 @@ nextsong = f1
 #meta |KEY
 pause = p
 
+#meta Dead zone of gamepads and joysticks, in percent
+deadzone = 15
+
+#Buttons of gamepads, the same for all players. joy0 is always used here.
+#button0..3 = A, B, X, Y; button4 = back; button6 = start; button9, 10 = shoulders
+#axis4+, axis5+ = triggers
+[gamepad]
+#meta |KEY
+up = joy0axis5+
+#meta |KEY
+down = joy0axis4+
+#meta |KEY
+left = joy0left
+#meta |KEY
+right = joy0right
+#meta |KEY
+shiftup = joy0button10
+#meta |KEY
+shiftdown = joy0button9
+#meta |KEY
+horn = joy0button2
+#meta |KEY
+camerachange = joy0button3
+#meta |KEY
+cameratoggle = joy0button8
+#meta |KEY
+reset = joy0button1
+#meta |KEY
+pause = joy0button6
+#meta |KEY
+quit = joy0button4
+#meta Vibration at collisions?|YESNO
+rumble = true
+
 #Player keys
 [input_player0]
+
+#Gamepad that is used together with the keys: 0 = none, 1 = the first one
+gamepad = 1
+#meta |KEY
+#Put the car back on the road
+reset = backspace
 
 #meta |KEY
 up = up
@@ -292,26 +338,38 @@ cameratoggle = rctrl
 
 [input_player3]
 
+#Gamepad that is used together with the keys: 0 = none, 1 = the first one
+gamepad = 4
 #meta |KEY
-up = joy0up
+#Put the car back on the road
+reset = joy3button9
+
 #meta |KEY
-down = joy0down
+up = joy3up
 #meta |KEY
-left = joy0left
+down = joy3down
 #meta |KEY
-right = joy0right
+left = joy3left
 #meta |KEY
-shiftup = joy0button0
+right = joy3right
 #meta |KEY
-shiftdown = joy0button1
+shiftup = joy3button0
+#meta |KEY
+shiftdown = joy3button1
 #meta |KEY
 horn = kp-
 #meta |KEY
-camerachange = joy0button2
+camerachange = joy3button2
 #meta |KEY
-cameratoggle = joy0button3
+cameratoggle = joy3button3
 
 [input_player2]
+
+#Gamepad that is used together with the keys: 0 = none, 1 = the first one
+gamepad = 3
+#meta |KEY
+#Put the car back on the road
+reset = kp+
 
 #meta |KEY
 up = kp8
@@ -334,6 +392,12 @@ cameratoggle = kp.
 
 
 [input_player1]
+
+#Gamepad that is used together with the keys: 0 = none, 1 = the first one
+gamepad = 2
+#meta |KEY
+#Put the car back on the road
+reset = r
 
 #meta |KEY
 up = w

@@ -564,7 +564,8 @@ void CSettingsMenu::drawRow(unsigned int row)
 		{
 			bool capturing = selected && m_Capturing;
 			uiRoundRect(c.x, c.y, c.w, c.h, 5.0*u, capturing ? colHighlight : colControl);
-			uiText(c.x + 0.5*c.w, middle, smallFont, capturing ? m_PressKeyLabel : s.value,
+			uiText(c.x + 0.5*c.w, middle, smallFont, capturing ? m_PressKeyLabel :
+				s.valueLabel != "" ? s.valueLabel : s.value,
 				capturing ? SUIColor(0.1, 0.1, 0.1) : colText, eUICenter);
 			break;
 		}

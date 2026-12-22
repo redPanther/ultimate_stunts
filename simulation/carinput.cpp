@@ -21,6 +21,7 @@ CCarInput::CCarInput()
 {
 	m_Gear = 1;
 	m_CarHorn = false;
+	m_Reset = false;
 }
 
 CBinBuffer &CCarInput::getData(CBinBuffer & b) const
@@ -28,7 +29,7 @@ CBinBuffer &CCarInput::getData(CBinBuffer & b) const
 	CMovObjInput::getData(b);
 
 	b += Uint8(m_Gear);
-	b += Uint8(m_CarHorn);
+	b += Uint8((m_CarHorn ? 1 : 0) | (m_Reset ? 2 : 0));
 
 	return b;
 }
@@ -38,7 +39,9 @@ bool CCarInput::setData(const CBinBuffer & b, unsigned int &pos)
 	if(!CMovObjInput::setData(b, pos)) return false;
 
 	m_Gear = b.getUint8(pos);
-	m_CarHorn = b.getUint8(pos);
+	Uint8 flags = b.getUint8(pos);
+	m_CarHorn = (flags & 1) != 0;
+	m_Reset = (flags & 2) != 0;
 
 	return true;
 }

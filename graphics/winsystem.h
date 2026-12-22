@@ -25,6 +25,7 @@ using namespace std;
 #include "SDL.h"
 
 #include "cstring.h"
+#include "gamepad.h"
 #include "usmacros.h"
 #include "widget.h"
 
@@ -46,7 +47,8 @@ public:
 
 	bool getKeyState(int c) const;
 	bool wasPressed(int c);
-	bool joyBtnWasPressed(int js, int c);
+
+	CGamepads m_Gamepads;
 
 	void showMouseCursor(bool show=true);
 
@@ -63,8 +65,9 @@ public:
 	/*
 	Processes window and joystick events that must not get lost.
 	To be called for every event by every loop that polls SDL events.
+	Returns the code of a newly pressed gamepad button (see gamepad.h), or 0.
 	*/
-	void handleSystemEvent(const SDL_Event &event);
+	unsigned int handleSystemEvent(const SDL_Event &event);
 
 	unsigned int getWidth() const
 		{return m_W;}
@@ -95,24 +98,7 @@ protected:
 	void registerKeyPress(const SDL_KeyboardEvent &event);
 	void clearKeyPresses();
 
-	//joystick
-	struct SJoystick
-	{
-		SDL_Joystick *joystick; //NULL if disconnected
-		vector<char> buttonWasPressed;
-	};
-	vector<SJoystick> m_Joysticks;
-
-	void openJoystick(int deviceIndex);
-	void closeJoystick(SDL_JoystickID id);
-	int findJoystick(SDL_JoystickID id) const; //-1 if not found
-
-	/*
-	Emulation of normal keys for joystick buttons.
-	Actual implementation is only in CGameWinsystem.
-	*/
-	virtual unsigned int getJoystickKeyCode(unsigned int joystick, unsigned int button);
-	virtual unsigned int getJoystickAxisCode(unsigned int joystick, unsigned int axis, bool positive);
+	void applyVSync();
 };
 
 extern CWinSystem *theWinSystem;

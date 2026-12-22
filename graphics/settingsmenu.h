@@ -44,6 +44,7 @@ struct SSetting
 	CString defaultValue;
 
 	CString value; //the current value
+	CString valueLabel; //for keys: shown instead of the value, if not empty
 
 	//choice:
 	std::vector<SSettingOption> options;

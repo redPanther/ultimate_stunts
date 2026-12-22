@@ -35,7 +35,8 @@ enum ePlayerKey
 	eShiftDown=1,
 	eHorn=2,
 	eCameraChange=3,
-	eCameraToggle=4
+	eCameraToggle=4,
+	eReset=5 //put the car back on the road
 };
 
 enum ePlayerControl
@@ -49,7 +50,18 @@ enum ePlayerControl
 enum eGlobalKey
 {
 	eNextSong=0,
-	ePause=1
+	ePause=1,
+	eQuit=2 //end the race
+};
+
+/*
+All gamepads have the same layout. Every player can have one gamepad, that works
+together with the keys of that player.
+*/
+struct SGamepadAction
+{
+	const char *field;        //in section "gamepad" of the configuration file
+	const char *defaultValue; //for the first gamepad
 };
 
 class CGameWinSystem : public CWinSystem  {
@@ -60,10 +72,15 @@ public:
 	bool reloadConfiguration() override;
 
 	float getPlayerControlState(ePlayerControl ctl, unsigned int player);
-	bool getPlayerKeyState(ePlayerKey key, unsigned int player);
 	bool playerKeyWasPressed(ePlayerKey key, unsigned int player);
-	bool getGlobalKeyState(eGlobalKey key);
 	bool globalKeyWasPressed(eGlobalKey key);
+
+	//The gamepad of a player, for rumble; -1 if there is none
+	int getPlayerGamepad(unsigned int player) const;
+	void rumble(unsigned int player, float strength, float seconds);
+
+	static const SGamepadAction m_GamepadActions[];
+	static const unsigned int m_NumGamepadActions;
 
 	//For use in e.g. the menu interface
 	unsigned int getKeyFromGlobalKey(eGlobalKey key);
@@ -82,13 +99,8 @@ protected:
 	unsigned int getPlayerKeyCode(ePlayerKey key, unsigned int player);
 	unsigned int getPlayerControlCode(ePlayerControl ctl, unsigned int player);
 
-	bool getKeyCodeState(unsigned int code);
 	bool keyCodeWasPressed(unsigned int code);
 	float getControlCodeState(unsigned int code);
-
-	//Overloaded: this one really implements it
-	unsigned int getJoystickKeyCode(unsigned int joystick, unsigned int button) override;
-	unsigned int getJoystickAxisCode(unsigned int joystick, unsigned int axis, bool positive) override;
 private:
 
 	static void initKeyNameTranslationTable();
@@ -108,6 +120,11 @@ private:
 	vector<tCodeArray> m_PlayerKeyCode;
 	vector<tCodeArray> m_PlayerControlCode;
 	tCodeArray m_GlobalKeyCode;
+
+	tCodeArray m_GamepadCode; //same order as m_GamepadActions; for the first gamepad
+	vector<int> m_PlayerGamepad; //-1: none
+	bool m_Rumble;
+	unsigned int getGamepadCode(const char *field, unsigned int gamepad) const;
 
 	void setupKeys(const CString &section, unsigned int player);
 };

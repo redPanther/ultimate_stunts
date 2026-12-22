@@ -94,7 +94,7 @@ bool CUSCore::update()
 	bool retval = true;
 
 	//Escape:
-	retval = retval && ( !(m_WinSys->wasPressed(SDLK_ESCAPE)) );
+	retval = retval && ( !(m_WinSys->globalKeyWasPressed(eQuit)) );
 
 	if(m_WinSys->globalKeyWasPressed(ePause))
 		setPause(!m_World->m_Paused);

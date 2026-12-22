@@ -702,6 +702,43 @@ void CCar::update(CPhysics *simulator, float dt)
 	CMovingObject::update(simulator, dt);
 }
 
+//Surfaces with a higher rolling resistance (grass, sand) are not a road
+#define MAX_ROAD_ROLL 10.5
+
+bool CCar::isOnRoad() const
+{
+	if(m_SimState != eRiding) return false;
+
+	CVector up = m_OrientationMatrix * CVector(0,1,0);
+	if(up.y < 0.95) return false;
+
+	for(unsigned int i=0; i < 4; i++)
+	{
+		const CCollisionFace &ground = m_Wheel[i].m_Ground;
+		if(ground.material == nullptr || ground.isWater || ground.nor.y < 0.95 ||
+			ground.material->m_Roll > MAX_ROAD_ROLL || m_Wheel[i].m_Height < 0.001)
+				return false;
+	}
+	return true;
+}
+
+void CCar::placeAt(const CVector &position, const CMatrix &orientation)
+{
+	m_Position = position;
+	m_OrientationMatrix = orientation;
+	m_Velocity = m_AngularVelocity = CVector(0,0,0);
+	m_DesiredSteering = 0.0;
+	m_SimState = eRiding;
+	m_Engine.m_Gear = 1;
+	m_Engine.m_MainAxisW = 0.0;
+	for(unsigned int i=0; i < 4; i++)
+	{
+		m_Wheel[i].m_w = 0.0;
+		m_Wheel[i].m_DesiredSt = 0.0;
+	}
+	resetBodyPositions();
+}
+
 void CCar::correctCollisions()
 {
 	for(unsigned int c=0; c < m_SimCollisions.size(); c++)

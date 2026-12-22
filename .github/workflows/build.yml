@@ -28,7 +28,7 @@ jobs:
       # Leaks at exit are known and harmless; memory errors are not.
       ASAN_OPTIONS: detect_leaks=0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install dependencies
         run: |

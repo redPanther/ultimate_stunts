@@ -23,39 +23,25 @@
 
 #include "gamewinsystem.h"
 
-/*
-Key codes used in SDL implementation:
-
-SDL key codes are either a unicode character or a scan code with bit 30 set.
-Joystick codes are placed between those ranges, starting at bit 29:
-
-JOYSTICK .. JOYSTICK+255:	First joystick
-... other joysticks
-(max. 8 joysticks)
-
-So, with the defines below:
-joystick x button y = JOYSTICK + JOY_NUMCODES*x + JOY_BTN + y
-joystick x lefy     = JOYSTICK + JOY_NUMCODES*x + JOY_LEFT
-*/
-
-#define JOYSTICK  (1 << 29)
-#define JOY_LEFT  (0)
-#define JOY_RIGHT (1)
-#define JOY_UP    (2)
-#define JOY_DOWN  (3)
-#define JOY_BTN   (4)
-
-#define JOY_NUMCODES (256)
-#define MAX_NUM_JOYBUTTONS (JOY_NUMCODES - JOY_BTN)
-
-#define MAX_NUM_JOYSTICKS (8)
+//The numbers of the buttons and axes are explained in gamepad.h
+const SGamepadAction CGameWinSystem::m_GamepadActions[] = {
+	{"up"          , "joy0axis5+"   }, //right trigger
+	{"down"        , "joy0axis4+"   }, //left trigger
+	{"left"        , "joy0left"     }, //left stick
+	{"right"       , "joy0right"    },
+	{"shiftup"     , "joy0button10" }, //right shoulder
+	{"shiftdown"   , "joy0button9"  }, //left shoulder
+	{"horn"        , "joy0button2"  }, //X
+	{"camerachange", "joy0button3"  }, //Y
+	{"cameratoggle", "joy0button8"  }, //right stick click
+	{"reset"       , "joy0button1"  }, //B
+	{"pause"       , "joy0button6"  }, //start
+	{"quit"        , "joy0button4"  }  //back
+};
+const unsigned int CGameWinSystem::m_NumGamepadActions =
+	sizeof(m_GamepadActions) / sizeof(m_GamepadActions[0]);
 
 vector<CGameWinSystem::SKeyName> CGameWinSystem::m_KeyNames;
-
-static bool isJoystickCode(unsigned int code)
-{
-	return code >= JOYSTICK && code < JOYSTICK + JOY_NUMCODES*MAX_NUM_JOYSTICKS;
-}
 
 CGameWinSystem::CGameWinSystem(const CString &caption) : CWinSystem(caption)
 {
@@ -63,10 +49,13 @@ CGameWinSystem::CGameWinSystem(const CString &caption) : CWinSystem(caption)
 	for(unsigned int p=0; p < 4; p++)
 	{
 		tCodeArray keys(10), controls(4);
+		m_PlayerGamepad.push_back(-1);
 		m_PlayerKeyCode.push_back(keys);
 		m_PlayerControlCode.push_back(controls);
 	}
 	m_GlobalKeyCode = tCodeArray(10);
+	m_GamepadCode = tCodeArray(m_NumGamepadActions);
+	m_Rumble = true;
 
 	reloadConfiguration();
 }
@@ -80,6 +69,15 @@ bool CGameWinSystem::reloadConfiguration()
 	//set default values
 	m_GlobalKeyCode[eNextSong] = name2key(conf.getValue("input_global", "nextsong"));
 	m_GlobalKeyCode[ePause]    = name2key(conf.getValue("input_global", "pause"));
+
+	m_GlobalKeyCode[eQuit]     = SDLK_ESCAPE;
+
+	for(unsigned int i=0; i < m_NumGamepadActions; i++)
+	{
+		CString name = conf.getValue("gamepad", m_GamepadActions[i].field);
+		m_GamepadCode[i] = CGamepads::name2code(name == "" ? m_GamepadActions[i].defaultValue : name);
+	}
+	m_Rumble = conf.getValue("gamepad", "rumble") != "false";
 
 	setupKeys("input_player0", 0);
 	setupKeys("input_player1", 1);
@@ -101,6 +99,13 @@ void CGameWinSystem::setupKeys(const CString &section, unsigned int player)
 	m_PlayerKeyCode[player][eHorn]         = name2key(conf.getValue(section, "horn"));
 	m_PlayerKeyCode[player][eCameraChange] = name2key(conf.getValue(section, "camerachange"));
 	m_PlayerKeyCode[player][eCameraToggle] = name2key(conf.getValue(section, "cameratoggle"));
+	//These are missing in older configuration files
+	static const char *resetKeys[] = {"backspace", "r", "kp+", "joy3button9"};
+	CString cnf = conf.getValue(section, "reset");
+	m_PlayerKeyCode[player][eReset]        = name2key(cnf == "" ? resetKeys[player] : cnf);
+	cnf = conf.getValue(section, "gamepad"); //1 = the first one, 0 = none
+	m_PlayerGamepad[player] = cnf == "" ? int(player) : cnf.toInt() - 1;
+
 	m_PlayerControlCode[player][eUp]       = name2key(conf.getValue(section, "up"));
 	m_PlayerControlCode[player][eDown]     = name2key(conf.getValue(section, "down"));
 	m_PlayerControlCode[player][eLeft]     = name2key(conf.getValue(section, "left"));
@@ -112,27 +117,50 @@ void CGameWinSystem::setupKeys(const CString &section, unsigned int player)
 
 float CGameWinSystem::getPlayerControlState(ePlayerControl ctl, unsigned int player)
 {
-	return getControlCodeState(getPlayerControlCode(ctl, player));
-}
+	float ret = getControlCodeState(getPlayerControlCode(ctl, player));
 
-bool CGameWinSystem::getPlayerKeyState(ePlayerKey key, unsigned int player)
-{
-	return getKeyCodeState(getPlayerKeyCode(key, player));
+	int gamepad = getPlayerGamepad(player);
+	if(gamepad < 0) return ret;
+
+	static const char *fields[] = {"up", "down", "left", "right"};
+	float value = getControlCodeState(getGamepadCode(fields[ctl], gamepad));
+	if(value > ret) ret = value;
+
+	//The D-pad can always be used for steering, unless it has another function
+	if(ctl == eLeft || ctl == eRight)
+	{
+		unsigned int code = JOYSTICK + JOY_BTN +
+			(ctl == eLeft ? SDL_CONTROLLER_BUTTON_DPAD_LEFT : SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+		bool used = false;
+		for(unsigned int i=0; i < m_GamepadCode.size(); i++)
+			if(m_GamepadCode[i] == code) used = true;
+		if(!used && m_Gamepads.isPressed(CGamepads::onJoystick(code, gamepad))) ret = 1.0;
+	}
+	return ret;
 }
 
 bool CGameWinSystem::playerKeyWasPressed(ePlayerKey key, unsigned int player)
 {
-	return keyCodeWasPressed(getPlayerKeyCode(key, player));
-}
+	bool ret = keyCodeWasPressed(getPlayerKeyCode(key, player));
 
-bool CGameWinSystem::getGlobalKeyState(eGlobalKey key)
-{
-	return getKeyCodeState(getGlobalKeyCode(key));
+	static const char *fields[] = {"shiftup", "shiftdown", "horn", "camerachange", "cameratoggle", "reset"};
+	int gamepad = getPlayerGamepad(player);
+	if(gamepad >= 0 && keyCodeWasPressed(getGamepadCode(fields[key], gamepad))) ret = true;
+	return ret;
 }
 
 bool CGameWinSystem::globalKeyWasPressed(eGlobalKey key)
 {
-	return keyCodeWasPressed(getGlobalKeyCode(key));
+	bool ret = keyCodeWasPressed(getGlobalKeyCode(key));
+
+	if(key == ePause || key == eQuit)
+		for(unsigned int player=0; player < m_PlayerGamepad.size(); player++)
+		{
+			int gamepad = getPlayerGamepad(player);
+			if(gamepad >= 0 && keyCodeWasPressed(getGamepadCode(key == ePause ? "pause" : "quit", gamepad)))
+				ret = true;
+		}
+	return ret;
 }
 
 unsigned int CGameWinSystem::getKeyFromGlobalKey(eGlobalKey key)
@@ -228,33 +256,12 @@ void CGameWinSystem::initKeyNameTranslationTable()
 	m_KeyNames.push_back(SKeyName(SDLK_DOWN , "down"));
 	m_KeyNames.push_back(SKeyName(SDLK_LEFT , "left"));
 	m_KeyNames.push_back(SKeyName(SDLK_RIGHT, "right"));
-
-	//joysticks
-	for(unsigned int i=0; i < MAX_NUM_JOYSTICKS; i++)
-	{
-		m_KeyNames.push_back(SKeyName(
-			JOYSTICK + JOY_NUMCODES*i + JOY_UP,
-			CString().format("joy%dup", 16, i)));
-		m_KeyNames.push_back(SKeyName(
-			JOYSTICK + JOY_NUMCODES*i + JOY_DOWN,
-			CString().format("joy%ddown", 16, i)));
-		m_KeyNames.push_back(SKeyName(
-			JOYSTICK + JOY_NUMCODES*i + JOY_LEFT,
-			CString().format("joy%dleft", 16, i)));
-		m_KeyNames.push_back(SKeyName(
-			JOYSTICK + JOY_NUMCODES*i + JOY_RIGHT,
-			CString().format("joy%dright", 16, i)));
-
-		for(unsigned int j=0; j < MAX_NUM_JOYBUTTONS; j++)
-			m_KeyNames.push_back(SKeyName(
-				JOYSTICK + JOY_NUMCODES*i + JOY_BTN+j ,
-				CString().format("joy%dbutton%d", 32, i, j)
-				));
-	}
 }
 
 CString CGameWinSystem::key2name(unsigned int key) const
 {
+	if(CGamepads::isCode(key)) return CGamepads::code2name(key);
+
 	if(m_KeyNames.size() == 0) initKeyNameTranslationTable();
 
 	for(unsigned int i=0; i < m_KeyNames.size(); i++)
@@ -267,6 +274,9 @@ CString CGameWinSystem::key2name(unsigned int key) const
 
 unsigned int CGameWinSystem::name2key(const CString &name) const
 {
+	unsigned int code = CGamepads::name2code(name);
+	if(code != 0) return code;
+
 	if(m_KeyNames.size() == 0) initKeyNameTranslationTable();
 
 	for(unsigned int i=0; i < m_KeyNames.size(); i++)
@@ -302,116 +312,35 @@ unsigned int CGameWinSystem::getPlayerControlCode(ePlayerControl ctl, unsigned i
 
 //Get state from keycode
 
-bool CGameWinSystem::getKeyCodeState(unsigned int code)
-{
-	//SDL keys
-	if(!isJoystickCode(code))
-	{
-		return getKeyState(code);
-	}
-
-	//Joysticks
-	int joyID = (code - JOYSTICK) / JOY_NUMCODES;
-	if(
-		joyID >= 0 &&
-		joyID < MAX_NUM_JOYSTICKS &&
-		(unsigned int)joyID < m_Joysticks.size() &&
-		m_Joysticks[joyID].joystick != nullptr
-		)
-	{
-		int button = code - JOYSTICK - JOY_NUMCODES*joyID - JOY_BTN;
-		if(button < 0)
-			return false;
-
-		return SDL_JoystickGetButton(m_Joysticks[joyID].joystick, button);
-	}
-
-	return false;
-}
-
 bool CGameWinSystem::keyCodeWasPressed(unsigned int code)
 {
-	//SDL keys
-	if(!isJoystickCode(code))
-		return wasPressed(code);
-
-	//Joysticks
-	int joyID = (code - JOYSTICK) / JOY_NUMCODES;
-	if(joyID >= 0 && joyID < MAX_NUM_JOYSTICKS)
-	{
-		int button = code - JOYSTICK - JOY_NUMCODES*joyID - JOY_BTN;
-		if(button < 0)
-			return false;
-
-		return joyBtnWasPressed(joyID, button);
-	}
-
-	return false;
+	return CGamepads::isCode(code) ? m_Gamepads.wasPressed(code) : wasPressed(code);
 }
 
 float CGameWinSystem::getControlCodeState(unsigned int code)
 {
-	//SDL keys
-	if(!isJoystickCode(code))
-	{
-		return (float)(getKeyState(code));
-	}
-
-	//Joysticks
-	int joyID = (code - JOYSTICK) / JOY_NUMCODES;
-	if(
-		joyID >= 0 &&
-		joyID < MAX_NUM_JOYSTICKS &&
-		(unsigned int)joyID < m_Joysticks.size() &&
-		m_Joysticks[joyID].joystick != nullptr
-		)
-	{
-		SDL_Joystick *js = m_Joysticks[joyID].joystick;
-		int direction = code - JOYSTICK - JOY_NUMCODES*joyID;
-		if(direction == JOY_LEFT)
-		{
-			float val = (float)-SDL_JoystickGetAxis(js, 0) / 32767;
-			if(val < 0.0) val = 0.0;
-			return val;
-		}
-		else if(direction == JOY_RIGHT)
-		{
-			float val = (float)SDL_JoystickGetAxis(js, 0) / 32767;
-			if(val < 0.0) val = 0.0;
-			return val;
-		}
-		else if(direction == JOY_UP)
-		{
-			float val = (float)-SDL_JoystickGetAxis(js, 1) / 32767;
-			if(val < 0.0) val = 0.0;
-			return val;
-		}
-		else if(direction == JOY_DOWN)
-		{
-			float val = (float)SDL_JoystickGetAxis(js, 1) / 32767;
-			if(val < 0.0) val = 0.0;
-			return val;
-		}
-		//TODO: support joystick buttons for controls
-	}
-
-	return 0.0;
+	return CGamepads::isCode(code) ? m_Gamepads.getValue(code) : float(getKeyState(code));
 }
 
-unsigned int CGameWinSystem::getJoystickKeyCode(unsigned int joystick, unsigned int button)
+
+//Gamepads
+
+unsigned int CGameWinSystem::getGamepadCode(const char *field, unsigned int gamepad) const
 {
-	return JOYSTICK + JOY_NUMCODES*joystick + JOY_BTN + button;
-}
-
-unsigned int CGameWinSystem::getJoystickAxisCode(unsigned int joystick, unsigned int axis, bool positive)
-{
-	unsigned int offset = JOYSTICK + JOY_NUMCODES*joystick;
-
-	if(axis == 0 &&  positive) return offset + JOY_RIGHT;
-	if(axis == 0 && !positive) return offset + JOY_LEFT;
-	if(axis == 1 && !positive) return offset + JOY_UP;
-	if(axis == 1 &&  positive) return offset + JOY_DOWN;
-
+	for(unsigned int i=0; i < m_NumGamepadActions; i++)
+		if(CString(field) == CString(m_GamepadActions[i].field) && m_GamepadCode[i] != 0)
+			return CGamepads::onJoystick(m_GamepadCode[i], gamepad);
 	return 0;
 }
 
+int CGameWinSystem::getPlayerGamepad(unsigned int player) const
+{
+	int ret = m_PlayerGamepad[player];
+	return ret >= 0 && m_Gamepads.isConnected(ret) ? ret : -1;
+}
+
+void CGameWinSystem::rumble(unsigned int player, float strength, float seconds)
+{
+	int gamepad = getPlayerGamepad(player);
+	if(m_Rumble && gamepad >= 0) m_Gamepads.rumble(gamepad, strength, seconds);
+}

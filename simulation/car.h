@@ -85,6 +85,12 @@ public:
 	void update(CPhysics *simulator, float dt) override;
 	void correctCollisions() override;
 
+	//Whether the car stands or drives normally on a road
+	bool isOnRoad() const;
+
+	//Puts the car somewhere, standing still
+	void placeAt(const CVector &position, const CMatrix &orientation);
+
 	CString m_CarName; //is loaded from car file
 	float m_EngineSoundBaseRPS; //base engine rad/s of the engine sound
 

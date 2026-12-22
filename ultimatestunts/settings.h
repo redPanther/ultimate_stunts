@@ -38,11 +38,13 @@ public:
 
 protected:
 	CGameWinSystem *m_WinSys;
-	int m_KeySet; //whose keys are shown: player 0..3, or 4 for the global keys
+	int m_KeySet; //whose keys are shown: player 0..3, 4 for the global keys, 5 for gamepads
 
 	CString getValue(const SSetting &setting) const;
 	void setValue(const SSetting &setting, const CString &value);
 	void setKey(const SSetting &setting, int key);
+	void setGamepadButton(const SSetting &setting, int code);
+	void addGamepadTab();
 	SSetting &add(SSetting::eType type, const char *section, const char *field,
 		const char *deflt, const char *label, const char *hint="");
 	void addOption(const CString &value, const CString &label, const CString &hint="");
