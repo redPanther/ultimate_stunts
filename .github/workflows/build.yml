@@ -111,6 +111,7 @@ jobs:
 
       # Without the folders of MSYS2 in the path, like on the computer of a player
       - name: Start the game, the track editor and the server
+        timeout-minutes: 5
         shell: powershell
         env:
           ALSOFT_DRIVERS: "null"

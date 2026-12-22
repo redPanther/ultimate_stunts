@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include <cstdio>
+#include <cerrno>
 #include <unistd.h>
 
 #include "metaserver.h"
@@ -61,8 +62,10 @@ CString CConsoleThread::getInput(CString question)
 	{
 		char c;
 		ssize_t count = read(0, &c, 1);
-		if(count <= 0) continue;
+		if(count < 0 && errno == EINTR) continue;
+		if(count <= 0) return "exit"; //the input was closed, so there will be no other commands
 		if(c == '\n') break;
+		if(c == '\r') continue; //Windows
 		out += c;
 	}
 
