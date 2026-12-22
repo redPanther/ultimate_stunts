@@ -1,0 +1,65 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: release
+            flags: -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          - name: sanitizers
+            flags: >-
+              -DCMAKE_BUILD_TYPE=Debug
+              "-DCMAKE_C_FLAGS=-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined"
+              "-DCMAKE_CXX_FLAGS=-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined"
+    env:
+      # Leaks at exit are known and harmless; memory errors are not.
+      ASAN_OPTIONS: detect_leaks=0
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
+            libopenal-dev libalut-dev libvorbis-dev \
+            xvfb xauth libgl1-mesa-dri
+
+      - name: Configure
+        run: cmake -S . -B build ${{ matrix.flags }}
+
+      - name: Build
+        run: cmake --build build -j "$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -j "$(nproc)"
+
+      - name: Start the game and the track editor
+        env:
+          ALSOFT_DRIVERS: "null"
+        run: |
+          for program in ustunts ustuntstrackedit; do
+            status=0
+            xvfb-run -a -s "-screen 0 1024x768x24" \
+              timeout 20 "build/bin/$program" > "$program.log" 2>&1 || status=$?
+            tail -n 5 "$program.log"
+            # 124: still running when the time was up, which is what we want
+            if [ "$status" -ne 124 ]; then
+              echo "::error::$program ended with status $status"
+              cat "$program.log"
+              exit 1
+            fi
+          done

@@ -1,0 +1,34 @@
+add_executable(simtest simtest.cpp)
+target_link_libraries(simtest PRIVATE us_simulation)
+
+# Every test gets its own configuration and save directory in the build tree, so
+# that tests can run in parallel and don't touch the user's settings and scores.
+file(READ ${CMAKE_SOURCE_DIR}/ultimatestunts.conf.in conf_template)
+
+function(add_sim_test name)
+  set(dir ${CMAKE_CURRENT_BINARY_DIR}/${name})
+  file(MAKE_DIRECTORY ${dir})
+  string(REPLACE "@usdatadir@" "${CMAKE_SOURCE_DIR}/data/" conf "${conf_template}")
+  string(REPLACE "~/.ultimatestunts/saveddata/" "${dir}/" conf "${conf}")
+  file(WRITE ${dir}/test.conf "${conf}")
+  add_test(NAME ${name}
+    COMMAND simtest --conf=${dir}/test.conf ${ARGN}
+    WORKING_DIRECTORY ${dir})
+  set_tests_properties(${name} PROPERTIES TIMEOUT 120)
+endfunction()
+
+# Every track loads, and the physics stays sane for the first part of it.
+file(GLOB tracks RELATIVE ${CMAKE_SOURCE_DIR}/data
+  CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/data/tracks/*.track)
+foreach(track ${tracks})
+  get_filename_component(name ${track} NAME_WE)
+  add_sim_test(track_${name} --time=60 cars/ferrarispider.conf ${track})
+endforeach()
+
+# Every car can be driven to the finish.
+file(GLOB cars RELATIVE ${CMAKE_SOURCE_DIR}/data
+  CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/data/cars/*.conf)
+foreach(car ${cars})
+  get_filename_component(name ${car} NAME_WE)
+  add_sim_test(car_${name} --require-finish ${car} tracks/nocorners.track)
+endforeach()

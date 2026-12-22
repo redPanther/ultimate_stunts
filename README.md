@@ -39,6 +39,16 @@ Aus dem Projektverzeichnis:
 | `ustuntsserver` | Server für Netzwerkspiele |
 | `ustuntsai` | leerer Platzhalter, war als KI-Client gedacht |
 
+## Tests
+
+```bash
+ctest --test-dir build -j
+```
+
+Die Tests lassen den Computergegner ohne Fenster und im Zeitraffer fahren: über
+jede Strecke und mit jedem Auto. GitHub führt sie bei jedem Push aus, einmal
+normal und einmal mit Speicherprüfung (ASan/UBSan).
+
 ## Aufbau
 
 | Ordner | Inhalt |

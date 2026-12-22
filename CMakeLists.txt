@@ -155,6 +155,12 @@ add_executable(ustunts3dedit
   stunts3dedit/main.cpp stunts3dedit/textureloader.cpp)
 target_link_libraries(ustunts3dedit PRIVATE us_graphics)
 
+# --------------------------------------------------------------------- tests
+include(CTest)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
+
 # --------------------------------------------------------- configuration, data
 set(usdatadir ${CMAKE_INSTALL_FULL_DATADIR}/ultimatestunts/)
 configure_file(ultimatestunts.conf.in ${CMAKE_BINARY_DIR}/ultimatestunts.conf @ONLY)
