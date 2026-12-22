@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate Stunts – das Rennspiel mit Loopings, modernisiert</title>
+<meta name="description" content="Freies 3D-Rennspiel mit Loopings, Sprungschanzen und Streckeneditor. Was sich seit dem Original 0.7.8 getan hat.">
+<meta property="og:title" content="Ultimate Stunts">
+<meta property="og:description" content="Freies 3D-Rennspiel mit Loopings, Sprungschanzen und Streckeneditor.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://redpanther.github.io/ultimate_stunts/img/hero.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Ultimate <span>Stunts</span></h1>
+    <p>Loopings, Korkenzieher, Sprungschanzen: das freie Remake des DOS-Klassikers <i>Stunts</i> von 1990. Das Original blieb 2017 bei Version 0.7.8 stehen. Hier geht es weiter.</p>
+    <nav>
+      <a class="button" href="#installieren">Installieren</a>
+      <a class="button plain" href="https://github.com/redPanther/ultimate_stunts">Quellcode auf GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap">
+  <h2>Vorher und nachher</h2>
+  <p>Dieselbe Strecke, dasselbe Auto. Zieh am Regler.</p>
+  <div class="compare" style="--pos:50%">
+    <img src="img/nachher.jpg" width="1024" height="748" alt="Neue Darstellung: natürliches Licht, Schatten auf der Straße und ein Himmel mit Wolken">
+    <img class="old" src="img/vorher.jpg" width="1024" height="748" alt="Alte Darstellung: violetter Himmel und flaches Licht">
+    <span class="tag left">Original</span><span class="tag right">Heute</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Anteil des alten Bildes">
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Der Vergleich</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th scope="col"></th><th scope="col">Original 0.7.8</th><th scope="col">Heute</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Autos und Strecken</th><td>20 Autos, 22 Strecken</td><td>23 Autos, 30 Strecken und beliebig viele Zufallsstrecken</td></tr>
+      <tr><th scope="row">Spielarten</th><td>Einzelrennen, geteilter Bildschirm, Netzwerk</td><td>zusätzlich Schnelles Rennen, Karriere, Meisterschaft, Stunt-Modus auf Zeit</td></tr>
+      <tr><th scope="row">Fahrverhalten</th><td>ein Modell, fast ohne Rutschen</td><td>vier Stufen von Klassisch bis Simulation, mit Handbremse und Drifts</td></tr>
+      <tr><th scope="row">Schaden</th><td>jeder harte Aufprall beendet das Rennen</td><td>fünf Schwierigkeitsgrade, sichtbare Dellen, Motor verliert Leistung</td></tr>
+      <tr><th scope="row">Computergegner</th><td>kommen auf 5 von 22 Strecken ins Ziel</td><td>kommen auf 29 von 30 Strecken ins Ziel, fünf mit eigenem Charakter</td></tr>
+      <tr><th scope="row">Licht und Himmel</th><td>feste Beleuchtung, gemalter Himmel</td><td>Shader mit Schatten, ziehende Wolken, Sterne</td></tr>
+      <tr><th scope="row">Wetter</th><td>von der Strecke vorgegeben</td><td>Tageszeit frei wählbar, dazu Wolken, Nebel und Regen mit nasser Straße</td></tr>
+      <tr><th scope="row">Gamepad</th><td>einfache Joystick-Achsen</td><td>fertige Belegung, Vibration, ganze Menüs bedienbar</td></tr>
+      <tr><th scope="row">Streckeneditor</th><td>Tastatur und kleine Symbole</td><td>Setzen per Mausklick, Gamepad, Probefahrt auf Knopfdruck</td></tr>
+      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 76 automatische Tests</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Geblieben sind die alten Strecken und Autos, der Import von Stunts-Strecken, Wiederholungen und das klassische Fahrverhalten.</p>
+</section>
+
+<section class="wrap feature">
+  <div>
+    <h2>Driften und angeben</h2>
+    <p>Einlenken, kurz die Handbremse ziehen, gegenlenken. Asphalt, Erde, Eis und Gras fühlen sich jeweils anders an.</p>
+    <p>Sprünge, Loopings, Drifts und Fassrollen geben Punkte. Mehrere Stunts kurz hintereinander zählen bis zu fünffach, eine verpatzte Landung zählt gar nichts. Den besten Stunt siehst du nach dem Ziel in Zeitlupe.</p>
+  </div>
+  <img src="img/zeitlupe.jpg" width="1024" height="768" loading="lazy" alt="Zeitlupe: Ein rotes Auto fliegt nach einer Schanze durch die Luft, 1460 Punkte">
+</section>
+
+<section class="wrap feature flip">
+  <div>
+    <h2>Gegner, die man wiedererkennt</h2>
+    <dl>
+      <dt>Nina</dt><dd>fährt sauber und entschuldigt sich beim Überholen.</dd>
+      <dt>Marek</dt><dd>drängelt jeden aus dem Weg.</dd>
+      <dt>Lucia</dt><dd>lässt niemanden vorbei.</dd>
+      <dt>Jonas</dt><dd>hält Bremsen für etwas für Feiglinge.</dd>
+      <dt>Aiko</dt><dd>springt nie ohne Fassrolle.</dd>
+    </dl>
+    <p>Dazu fährt dein eigenes Geisterauto mit und zeigt dir deine Bestzeit.</p>
+  </div>
+  <img src="img/nacht.jpg" width="1280" height="700" loading="lazy" alt="Nächtliches Rennen im Regen durch eine Stadt. Nina ruft: Entschuldigung, darf ich mal?">
+</section>
+
+<section class="wrap feature">
+  <div>
+    <h2>Vom Jeep zum Rennstall</h2>
+    <p>Die Karriere beginnt mit 10&nbsp;000&nbsp;$ und einem leeren Platz in der Garage. Du kaufst ein Auto, fährst um Preisgeld, bezahlst deine Schäden selbst und steigst durch vier Ligen auf.</p>
+    <p>Neu im Autohaus: der E-Sportwagen Blitz GT, der Buggy Dune Fox und ein Monstertruck mit über 1000 PS.</p>
+  </div>
+  <img src="img/karriere.jpg" width="1024" height="768" loading="lazy" alt="Werkstatt der Karriere mit einem violetten Monstertruck: Reparieren, Motor tunen, bessere Reifen">
+</section>
+
+<section class="wrap feature flip">
+  <div>
+    <h2>Immer eine neue Strecke</h2>
+    <p>Der Zufallsgenerator baut Rundkurse in fünf Landschaften. Bevor du losfährst, dreht ein Computerfahrer eine Proberunde, damit jede Strecke auch wirklich zu schaffen ist.</p>
+    <p>Lieber selbst bauen? Im Editor setzt du Teile per Klick und startest mit der Taste T sofort eine Probefahrt.</p>
+  </div>
+  <img src="img/editor.jpg" width="1024" height="768" loading="lazy" alt="Streckeneditor mit Werkzeugleiste, Teileauswahl und einer Strecke mit Brücke">
+</section>
+
+<section class="wrap pair">
+  <img src="img/monster.jpg" width="1280" height="700" loading="lazy" alt="Monstertruck fliegt schräg auf eine Röhre zu">
+  <img src="img/eis.jpg" width="1280" height="700" loading="lazy" alt="Buggy auf einer vereisten Straße vor einem Tunnel">
+</section>
+
+<section class="wrap" id="installieren">
+  <h2>Installieren</h2>
+  <p>Fertige Pakete gibt es noch nicht. Unter Ubuntu und Debian ist das Spiel in wenigen Minuten gebaut:</p>
+<pre><code>sudo apt install git build-essential cmake pkg-config gettext \
+  libsdl2-dev libsdl2-image-dev libgl-dev \
+  libopenal-dev libalut-dev libvorbis-dev
+git clone https://github.com/redPanther/ultimate_stunts.git
+cd ultimate_stunts
+cmake -S . -B build &amp;&amp; cmake --build build -j
+./build/bin/ustunts</code></pre>
+  <p>Steuerung und alles Weitere stehen in der <a href="https://github.com/redPanther/ultimate_stunts#readme">Anleitung</a>.</p>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Freie Software unter der <a href="https://github.com/redPanther/ultimate_stunts/blob/main/LICENSE">GPL Version 2</a>. Grundlage ist das <a href="https://sourceforge.net/projects/ultimatestunts/">Originalprojekt</a> von CJP und vielen anderen, deren Arbeit hier weiterlebt.</p>
+    <p class="note">Die Zahlen zu den Computergegnern stammen aus automatischen Testfahrten mit demselben Auto. Alle Bilder stammen aus dem Spiel; das Bild „Original“ zeigt die ursprüngliche Darstellung.</p>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.compare input').forEach(function (input) {
+  input.addEventListener('input', function () {
+    input.parentNode.style.setProperty('--pos', input.value + '%');
+  });
+});
+</script>
+</body>
+</html>

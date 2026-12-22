@@ -1,0 +1,70 @@
+:root {
+  --bg: #0b1220; --panel: #131d30; --line: #26344d;
+  --text: #e4eaf3; --dim: #a3b1c6; --blue: #5aa2ff; --yellow: #ffd633;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1.06rem/1.6 system-ui, "Segoe UI", Roboto, "DejaVu Sans", sans-serif; }
+.wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+img { display: block; max-width: 100%; height: auto; border-radius: 6px; }
+a { color: var(--blue); }
+h1, h2 { line-height: 1.12; text-wrap: balance; margin: 0 0 .7rem; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
+p { max-width: 62ch; margin: 0 0 1rem; }
+.note { color: var(--dim); font-size: .95rem; }
+
+.hero { min-height: min(82vh, 720px); display: flex; align-items: flex-end; padding: 6rem 0 3rem;
+  background: linear-gradient(to top, var(--bg), rgba(11,18,32,0) 22%), linear-gradient(to right, rgba(11,18,32,.92), rgba(11,18,32,.7) 34%, rgba(11,18,32,0) 58%), url(img/hero.jpg) center 60% / cover; }
+.hero h1 { font-size: clamp(2.7rem, 9vw, 5.6rem); font-style: italic; font-weight: 800; letter-spacing: -.03em; }
+.hero h1 span { color: var(--yellow); }
+.hero p { font-size: 1.18rem; max-width: 27rem; }
+nav { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.5rem; }
+.button { padding: .7rem 1.3rem; border-radius: 6px; background: var(--yellow); color: #14181f; font-weight: 700; text-decoration: none; }
+.button.plain { background: rgba(19,29,48,.85); color: var(--text); box-shadow: inset 0 0 0 1px #4a5d7d; }
+.button:hover { filter: brightness(1.1); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+main > section { padding-top: 4.5rem; }
+
+.compare { position: relative; max-width: 900px; margin-top: 1.2rem; }
+.compare img { width: 100%; }
+.compare .old { position: absolute; inset: 0; height: 100%; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.compare::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; margin-left: -1.5px; background: var(--yellow); pointer-events: none; }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.compare:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+.tag { position: absolute; bottom: .8rem; padding: .2rem .7rem; border-radius: 4px; background: rgba(11,18,32,.85); font-weight: 600; font-size: .95rem; pointer-events: none; }
+.left { left: .8rem; } .right { right: .8rem; }
+
+.scroll { overflow-x: auto; margin: 1.2rem 0 1rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: .75rem 1rem .75rem 0; border-bottom: 1px solid var(--line); }
+thead th { color: var(--dim); font-weight: 600; }
+thead th:last-child { color: var(--yellow); }
+tbody th { width: 21%; font-weight: 600; }
+td:nth-child(2) { width: 32%; color: var(--dim); }
+
+.feature { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem 3rem; align-items: center; }
+.feature.flip > div { order: 2; }
+.feature.flip { grid-template-columns: 7fr 5fr; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0 0 1rem; }
+dt { font-weight: 700; color: var(--yellow); } dd { margin: 0; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+pre { overflow-x: auto; padding: 1.1rem 1.3rem; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; font-size: .95rem; line-height: 1.55; }
+footer { margin-top: 5rem; padding: 2rem 0 2.5rem; border-top: 1px solid var(--line); }
+
+@media (max-width: 760px) {
+  .hero { background: linear-gradient(to top, var(--bg) 8%, rgba(11,18,32,.78) 55%, rgba(11,18,32,.1)), url(img/hero.jpg) center / cover; }
+  .feature, .feature.flip, .pair { grid-template-columns: 1fr; }
+  .feature.flip > div { order: 0; }
+  thead { position: absolute; clip-path: inset(50%); }
+  table, tbody, tr, th, td { display: block; }
+  tbody th, td:nth-child(2) { width: auto; }
+  tbody tr { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+  tbody th, td { border: 0; padding: .1rem 0; }
+  td:nth-child(2)::before { content: "Original: "; }
+  td:nth-child(3)::before { content: "Heute: "; color: var(--yellow); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
