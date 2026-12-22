@@ -45,6 +45,7 @@ public:
 
 	//input:
 	float m_Gas;
+	float m_EngineBrake = 0.0; //fraction of the maximum torque, without gas
 	float m_PowerFactor; //1.0 = full power; less for a damaged car
 	unsigned int m_Gear;
 

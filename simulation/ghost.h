@@ -28,6 +28,9 @@
 Records the races of the human players. The best one on every track is saved,
 and shown the next time as a transparent car that doesn't take part in the race.
 */
+//An orientation between a (f=0) and b (f=1), which must not differ too much
+CMatrix mixOrientation(const CMatrix &a, const CMatrix &b, float f);
+
 class CGhost : public CSimulation
 {
 public:

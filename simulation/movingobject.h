@@ -64,7 +64,7 @@ public:
 	CMessageBuffer getBuffer(){return CMessage::getBuffer();}
 	bool setBuffer(const CMessageBuffer &b){return CMessage::setBuffer(b);}
 
-	unsigned int getMovObjID()
+	unsigned int getMovObjID() const
 		{return m_MovObjID;}
 
 	//should be called after setting object position, orientation

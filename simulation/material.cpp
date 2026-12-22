@@ -19,6 +19,7 @@
 
 CMaterial::CMaterial(CDataManager *manager) : CDataObject(manager, CDataObject::eMaterial)
 {
+	m_Surface = eRoad;
 	m_Mul = 1;
 	m_Mu = 1.0;
 	m_Roll = 1.0;
@@ -34,6 +35,12 @@ bool CMaterial::load(const CString &filename, const CParamList &list)
 	m_Mul  = m_ParamList.getValue("scale", "1"  ).toInt();
 	m_Mu   = m_ParamList.getValue("mu"   , "1.0").toFloat();
 	m_Roll = m_ParamList.getValue("roll" , "1.0").toFloat();
+
+	//The rolling resistance of the tiles tells what they are made of
+	m_Surface = eRoad;
+	if(m_Roll > 10.5) m_Surface = eGrass;
+	else if(m_Roll > 4.5) m_Surface = eDirt;
+	else if(m_Roll < 0.6 && m_Mu < 0.75) m_Surface = eIce;
 
 	return true;
 }

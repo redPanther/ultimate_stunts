@@ -23,6 +23,8 @@
 #include "world.h"
 #include "pi.h"
 
+#include <libintl.h>
+
 #define GRAVITY 9.81
 #define POINT_DISTANCE 3.0 //distance between the points of the driving line
 
@@ -139,6 +141,10 @@ CAIPlayerCar::CAIPlayerCar() : CPlayer()
 	m_StuckTime = m_ReverseTime = 0.0;
 	m_BestLinePos = 0;
 	m_BestLineTime = 0.0;
+	m_LaneOffset = 0.0;
+	m_WasAhead = false;
+	m_TalkTime = 0.0;
+	m_Roll = -1.0;
 }
 
 CAIPlayerCar::~CAIPlayerCar(){
@@ -160,6 +166,9 @@ bool CAIPlayerCar::update()
 	{
 		printf("AI Player %d is setting input of object %d\n", m_PlayerId, m_MovingObjectId);
 
+		//Computers can't feel how a car starts to slide
+		m_Car->m_Handling.abs = m_Car->m_Handling.tractionControl = true;
+
 		createLine();
 		planSpeed();
 		m_FirstTime = false;
@@ -177,9 +186,9 @@ bool CAIPlayerCar::update()
 	//Look further ahead at higher speeds
 	float ahead = 0.4 * speed;
 	if(ahead < 7.0) ahead = 7.0;
-	steerTowards(getPointAhead(ahead));
-
 	float maxSpeed = m_Line[m_LinePos].speed;
+	updateLane(maxSpeed);
+	steerTowards(getPointAhead(ahead));
 	if(horizontalDistance(m_Car->m_Position, m_Line[m_LinePos].pos) > OFFROAD_DISTANCE)
 		maxSpeed = min(maxSpeed, (float)OFFROAD_SPEED);
 	setTargetSpeed(maxSpeed, m_Carin->m_Forward, m_Carin->m_Backward);
@@ -220,6 +229,9 @@ bool CAIPlayerCar::update()
 
 	m_Carin->m_Gear = 1;
 	setAutomaticGear(m_Carin->m_Forward, m_Carin->m_Backward);
+
+	doTricks();
+	talk();
 
 	return true; //input has changed
 }
@@ -500,6 +512,7 @@ void CAIPlayerCar::planSpeed()
 	float rollLimit = 0.7 * fabsf(wheel.m_NeutralPos.x) / height; //the suspension makes it worse
 	if(height > 0.0 && rollLimit < carMu) carMu = rollLimit;
 
+	float corner = 0.0;
 	for(unsigned int i=0; i < m_Line.size(); i++)
 	{
 		SLinePoint &p = m_Line[i];
@@ -514,7 +527,11 @@ void CAIPlayerCar::planSpeed()
 		if(length < 0.1) continue;
 		float curvature = fabsf(a.normal().crossProduct(b.normal()).y) / length;
 
-		float grip = m_Skill * m_Skill * CORNER_GRIP * GRAVITY * carMu * p.mu;
+		//Some drivers think that they can be faster in one corner of three
+		float skill = m_Skill + m_Character.speed;
+		if(i % 30 == 0) corner = m_Character.risk > 0.0 && rand() % 3 == 0 ? 0.33 * m_Character.risk : 0.0;
+		skill += corner;
+		float grip = skill * skill * CORNER_GRIP * GRAVITY * carMu * p.mu;
 		if(curvature > 1e-5) p.speed = min(p.speed, sqrtf(grip / curvature));
 
 		//The car must be able to steer sharply enough
@@ -583,7 +600,148 @@ CVector CAIPlayerCar::getPointAhead(float distance) const
 		distance -= (m_Line[i+1].pos - m_Line[i].pos).abs();
 		i++;
 	}
-	return m_Line[i].pos;
+	if(m_Line[i].maxSpeed > 0.0) return m_Line[i].pos; //there is only one way
+	return m_Line[i].pos + m_LaneOffset * getRight(i);
+}
+
+CVector CAIPlayerCar::getRight(unsigned int linePos) const
+{
+	unsigned int next = linePos+1 < m_Line.size() ? linePos+1 : linePos;
+	unsigned int previous = linePos > 0 ? linePos-1 : 0;
+	CVector dir = m_Line[next].pos - m_Line[previous].pos;
+	dir.y = 0.0;
+	if(dir.abs2() < 0.01) return CVector(0,0,0);
+	return dir.normal().crossProduct(CVector(0,1,0));
+}
+
+//How far the cars can leave the driving line without leaving the road
+#define MAX_LANE_OFFSET 3.2
+#define CAR_WIDTH 2.6
+
+//Overtaking, blocking and pushing
+void CAIPlayerCar::updateLane(float &maxSpeed)
+{
+	float dt = theWorld->m_Lastdt, speed = m_Car->m_Velocity.abs();
+	CVector right = getRight(m_LinePos);
+	CVector forward = CVector(0,1,0).crossProduct(right);
+	float own = (m_Car->m_Position - m_Line[m_LinePos].pos).dotProduct(right);
+
+	float wanted = 0.0;
+	if(right.abs2() > 0.5 && theWorld->m_LastTime > 3.0)
+	{
+		const CCar *ahead = nullptr, *beside = nullptr, *behind = nullptr;
+		float distAhead = 8.0 + 0.9*speed, distBehind = 18.0;
+		for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+		{
+			const CMovingObject *mo = theWorld->getMovingObject(i);
+			if(mo == m_Car || mo->m_Ghost || mo->getType() != CMessageBuffer::car) continue;
+			CVector diff = mo->m_Position - m_Car->m_Position;
+			float along = diff.dotProduct(forward), sideways = diff.dotProduct(right);
+			if(fabsf(diff.y) > 3.0 || fabsf(sideways) > 8.0) continue;
+			if(fabsf(along) < 5.0) beside = (const CCar *)mo;
+			else if(along > 0.0 && along < distAhead) {distAhead = along; ahead = (const CCar *)mo;}
+			else if(along < 0.0 && -along < distBehind) {distBehind = -along; behind = (const CCar *)mo;}
+		}
+
+		float aggression = m_Character.aggression;
+		if(ahead != nullptr)
+		{
+			//Choose the side with more room
+			float other = (ahead->m_Position - m_Line[m_LinePos].pos).dotProduct(right);
+			float otherSpeed = ahead->m_Velocity.dotProduct(forward);
+			if(otherSpeed < maxSpeed)
+			{
+				float room = CAR_WIDTH + 0.8 * (1.0 - aggression);
+				wanted = other > 0.0 || (other > -0.3 && own < other) ? other - room : other + room;
+			}
+
+			//Don't drive into it when there's no room; some are more patient than others
+			float gap = distAhead - 5.0, sideGap = fabsf(own - other);
+			if(sideGap < CAR_WIDTH - 0.4 && speed > otherSpeed)
+			{
+				float safe = otherSpeed + (0.6 + 1.0*aggression) * (gap > 0.0 ? gap : 0.0) + 3.0*aggression;
+				if(safe < 3.0) safe = 3.0;
+				if(safe < maxSpeed) maxSpeed = safe;
+			}
+		}
+		else if(beside != nullptr)
+		{
+			//Keep some distance, or close the door
+			float other = (beside->m_Position - m_Line[m_LinePos].pos).dotProduct(right);
+			float side = other > own ? 1.0 : -1.0;
+			wanted = aggression > 0.7 ? other - 0.7*CAR_WIDTH*side : other - (CAR_WIDTH + 0.6) * side;
+			if(aggression <= 0.7 && wanted * side > 0.0) wanted = 0.0; //there is enough room already
+		}
+		else if(behind != nullptr && m_Character.blocking > 0.0 &&
+			behind->m_Velocity.dotProduct(forward) > speed - 1.0)
+		{
+			float other = (behind->m_Position - m_Line[m_LinePos].pos).dotProduct(right);
+			wanted = m_Character.blocking * other;
+		}
+	}
+
+	if(wanted >  MAX_LANE_OFFSET) wanted =  MAX_LANE_OFFSET;
+	if(wanted < -MAX_LANE_OFFSET) wanted = -MAX_LANE_OFFSET;
+	float change = (2.0 + 1.5*m_Character.aggression) * dt;
+	float diff = wanted - m_LaneOffset;
+	m_LaneOffset += fabsf(diff) < change ? diff : copysignf(change, diff);
+}
+
+//A barrel roll, if there is enough time for it
+void CAIPlayerCar::doTricks()
+{
+	m_Carin->m_Handbrake = false;
+	if(!m_Character.showOff || m_Car->m_Handling.classic) return;
+	if(m_Car->m_SimState != CCar::eFlying) {m_Roll = -1.0; return;}
+
+	if(m_Roll < 0.0)
+	{
+		//Time until the landing
+		const CCollisionFace *ground = theWorld->m_Detector.getGroundFace(m_Car->m_Position);
+		if(ground == nullptr || ground->nor.y < 0.5) return;
+		float height = (m_Car->m_Position.dotProduct(ground->nor) - ground->d) / ground->nor.y - 0.5;
+		//How fast the car gets closer to a sloping ground
+		float vy = m_Car->m_Velocity.dotProduct(ground->nor) / ground->nor.y;
+		if(height < 0.3) return;
+		float time = (vy + sqrtf(vy*vy + 2.0*GRAVITY*height)) / GRAVITY;
+		if(time < 1.35 || time > 5.0) return;
+		m_Roll = 0.0;
+	}
+
+	CVector nose = m_Car->m_OrientationMatrix * CVector(0,0,-1);
+	m_Roll += theWorld->m_Lastdt * fabsf(m_Car->m_AngularVelocity.dotProduct(nose));
+	if(m_Roll < 2.0*M_PI - 0.35)
+	{
+		m_Carin->m_Handbrake = true;
+		m_Carin->m_Right = 1.0;
+		m_Carin->m_Forward = m_Carin->m_Backward = 0.0;
+	}
+}
+
+//Tells the human player something when one of them overtakes the other
+void CAIPlayerCar::talk()
+{
+	float now = theWorld->m_LastTime;
+	const CCar *human = nullptr;
+	for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject) && human == nullptr; i++)
+	{
+		const CMovingObject *mo = theWorld->getMovingObject(i);
+		if(mo->getType() == CMessageBuffer::car && ((const CCar *)mo)->m_HumanDriver) human = (const CCar *)mo;
+	}
+	if(human == nullptr || m_Character.overtakes[0] == 0) return;
+
+	bool ahead = m_Car->m_Race.place < human->m_Race.place;
+	if(now < 8.0) m_WasAhead = ahead; //the start doesn't count
+	if(ahead == m_WasAhead) return;
+	m_WasAhead = ahead;
+	if(now < m_TalkTime || (human->m_Position - m_Car->m_Position).abs() > 40.0 ||
+		human->m_RuleStatus.state != CCarRuleStatus::eRacing) return;
+	m_TalkTime = now + 20.0;
+
+	CChatMessage m;
+	m.m_Message = m_Car->m_DriverName + ": " + gettext(ahead ? m_Character.overtakes : m_Character.overtaken);
+	m.m_ToMovingObject = human->getMovObjID();
+	theWorld->m_ChatSystem.sendMessage(m);
 }
 
 void CAIPlayerCar::steerTowards(const CVector &target)
@@ -618,7 +776,7 @@ void CAIPlayerCar::steerTowards(const CVector &target)
 	}
 	m_PreviousNose = nose;
 
-	steer /= m_Car->getMaxSteeringAngle();
+	steer = m_Car->getSteerInput(steer);
 	if(steer > 1.0) steer = 1.0;
 	if(steer < -1.0) steer = -1.0;
 	m_Carin->m_Right = steer;

@@ -110,6 +110,11 @@ void CGameSettings::update()
 	addOption("normal", _("Normal"), _("Collisions damage the car, and the engine loses power."));
 	addOption("hard", _("Hard"), _("A few collisions wreck the car."));
 	addOption("classic", _("Classic"), _("Every real collision wrecks the car, like in the original game."));
+	add(SSetting::eChoice, "simulation", "handling", "sport", _("Driving physics"));
+	addOption("classic", _("Classic"), _("Like in older versions: the cars almost never slide."));
+	addOption("arcade", _("Arcade"), _("Much grip, and drifts that are easy to control."));
+	addOption("sport", _("Sport"), _("Realistic tires with some help. Pull the handbrake to drift."));
+	addOption("simulation", _("Simulation"), _("No driving aids: the wheels can lock and spin."));
 	addSlider("simulation", "global_t_accel", "1.2", 0.5, 2.0, 0.1,
 		_("Game speed"), _("1.0 is real time."));
 	add(SSetting::eChoice, "simulation", "time_of_day", "track", _("Time of day"));
@@ -130,6 +135,11 @@ void CGameSettings::update()
 		_("A key puts your car back on the road. See Controls."));
 	add(SSetting::eSwitch, "simulation", "ghost", "true", _("Ghost car"),
 		_("Race against your own best time on every track."));
+	add(SSetting::eSwitch, "simulation", "stunt_points", "true", _("Show stunt points"),
+		_("Points for jumps, rolls, loopings and drifts."));
+	add(SSetting::eSwitch, "simulation", "slow_motion", "true", _("Slow motion replays"),
+		_("Shows crashes, and the best stunt after the finish. Only with one player."));
+	add(SSetting::eSwitch, "graphics", "driver_names", "true", _("Names above the cars"));
 	add(SSetting::eSwitch, "graphics", "draw_map", "true", _("Show track map"));
 	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("Car preview in the menu"));
 	add(SSetting::eSwitch, "user_interface", "opengl_mousecursor", "true", _("Colored mouse cursor"),
@@ -242,16 +252,16 @@ void CGameSettings::update()
 	}
 	else
 	{
-		static const char *fields[] = {"up", "down", "left", "right", "reset",
+		static const char *fields[] = {"up", "down", "left", "right", "handbrake", "reset",
 			"shiftup", "shiftdown", "horn", "camerachange", "cameratoggle"};
-		static const char *defaults[4][10] = {
-			{"up", "down", "left", "right", "backspace", ";", "/", "enter", "rshift", "rctrl"},
-			{"w", "s", "a", "d", "r", "e", "q", "lalt", "lctrl", "lshift"},
-			{"kp8", "kp5", "kp4", "kp6", "kp+", "kp9", "kp7", "kp0", "kpenter", "kp."},
-			{"joy3up", "joy3down", "joy3left", "joy3right", "joy3button9", "joy3button0",
+		static const char *defaults[4][11] = {
+			{"up", "down", "left", "right", "space", "backspace", ";", "/", "enter", "rshift", "rctrl"},
+			{"w", "s", "a", "d", "f", "r", "e", "q", "lalt", "lctrl", "lshift"},
+			{"kp8", "kp5", "kp4", "kp6", "kp1", "kp+", "kp9", "kp7", "kp0", "kpenter", "kp."},
+			{"joy3up", "joy3down", "joy3left", "joy3right", "joy3button5", "joy3button9", "joy3button0",
 				"joy3button1", "kp-", "joy3button2", "joy3button3"}};
 		const char *labels[] = {_("Accelerate"), _("Brake / reverse"), _("Left"), _("Right"),
-			_("Back to the road"), _("Gear up"), _("Gear down"), _("Horn"),
+			_("Handbrake"), _("Back to the road"), _("Gear up"), _("Gear down"), _("Horn"),
 			_("Change the camera"), _("Watch another car")};
 		CString section = CString("input_player") + CString(m_KeySet);
 
@@ -262,14 +272,14 @@ void CGameSettings::update()
 		if(m_ShowGamepad)
 			addGamepadSettings(section);
 		else
-			for(int i=0; i < 10; i++)
+			for(int i=0; i < 11; i++)
 				addKey(section, fields[i], defaults[m_KeySet][i], labels[i]);
 	}
 
 	//EXPERT
 	addTab(_("Expert"));
 	add(SSetting::eChoice, "simulation", "tire_slip_model", "square", _("Tire grip"),
-		_("How braking and steering influence each other."));
+		_("Only for the classic driving physics."));
 	addOption("square", _("Arcade"), _("Full grip for braking and steering at the same time."));
 	addOption("circleproportional", _("Realistic"), _("Braking and steering share the grip."));
 	addOption("circlepriority", _("Steering first"), _("Braking gets the grip that steering doesn't use."));
@@ -329,7 +339,7 @@ void CGameSettings::addGamepadSettings(const CString &section)
 
 	const char *labels[] = {_("Accelerate"), _("Brake / reverse"), _("Left"), _("Right"),
 		_("Gear up"), _("Gear down"), _("Horn"), _("Change the camera"), _("Watch another car"),
-		_("Back to the road"), _("Pause"), _("End the race")};
+		_("Back to the road"), _("Pause"), _("End the race"), _("Handbrake")};
 	for(unsigned int i=0; i < CGameWinSystem::m_NumGamepadActions; i++)
 	{
 		const SGamepadAction &action = CGameWinSystem::m_GamepadActions[i];
@@ -405,7 +415,7 @@ void CGameSettings::setKey(const SSetting &setting, int key)
 	CString oldName = getValue(setting), newName = m_WinSys->key2name(key);
 
 	//A key can only do one thing: exchange the keys if it was already in use
-	static const char *fields[] = {"up", "down", "left", "right", "reset", "shiftup",
+	static const char *fields[] = {"up", "down", "left", "right", "handbrake", "reset", "shiftup",
 		"shiftdown", "horn", "camerachange", "cameratoggle", "nextsong", "pause"};
 	for(int set=0; set <= 4; set++)
 	{

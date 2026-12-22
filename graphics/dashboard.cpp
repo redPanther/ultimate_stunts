@@ -32,6 +32,9 @@
 #include "graphicworld.h"
 #include "car.h"
 #include "carinput.h"
+#include "rulecontrol.h"
+#include "stunts.h"
+#include "lconfig.h"
 
 #include "dashboard.h"
 
@@ -351,13 +354,24 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	uiBegin();
 	if(message.length() > 0)
 		drawShadowText(0.5*w, 0.55*h, 34.0*unit, message, SUIColor(1, 1, 1, msgAlpha), eUICenter);
+
+	//The time, or how much of it is left
+	float clock = theWorld->m_LastTime;
+	SUIColor clockColor(1, 1, 1);
+	if(theWorld->m_StuntMode)
+	{
+		clock = CRuleControl::getStuntTime() - (clock - theCar->m_RuleStatus.startTime);
+		if(clock < 0.0 || theCar->m_RuleStatus.state > CCarRuleStatus::eRacing) clock = 0.0;
+		if(clock < 10.0) clockColor = SUIColor(1.0, 0.45, 0.35);
+	}
 	if(theWorld->m_LastTime > 0.0)
-		drawShadowText(0.5*w, h - 24.0*unit, 30.0*unit, CString().fromTime(theWorld->m_LastTime),
-			SUIColor(1, 1, 1), eUICenter);
+		drawShadowText(0.5*w, h - 24.0*unit, 30.0*unit, CString().fromTime(clock),
+			clockColor, eUICenter);
 	uiEnd();
 
 	drawRaceStatus(w, h, theCar);
 	drawDamage(w, h, theCar->m_RuleStatus);
+	drawStunts(w, h, theCar);
 	if(theCar->m_HasGhostDelta) drawGhostDelta(w, h, theCar->m_GhostDelta);
 
 	//The map
@@ -462,6 +476,49 @@ void CDashboard::drawRaceStatus(unsigned int w, unsigned int h, const CCar *car)
 
 	if(race.wrongWay && racing && fmodf(theWorld->m_LastTime, 0.8) < 0.55)
 		drawShadowText(0.5*w, 0.70*h, 38.0*unit, _("Wrong way!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
+	uiEnd();
+}
+
+void CDashboard::drawStunts(unsigned int w, unsigned int h, const CCar *car)
+{
+	const CCar::SStunts &s = car->m_Stunts;
+	if(!theWorld->m_StuntMode && theMainConfig->getValue("simulation", "stunt_points") == "false") return;
+
+	float unit = getUnit(w, h), now = theWorld->m_LastTime;
+	uiBegin();
+	if(theWorld->m_StuntMode || s.points > 0)
+	{
+		float x = 14.0*unit, y = h - (car->m_Race.numCars > 1 ? 112.0 : 76.0)*unit;
+		float size = theWorld->m_StuntMode ? 30.0*unit : 18.0*unit;
+		CString points = s.points;
+		drawShadowText(x, y, size, points, SUIColor(1.0, 0.85, 0.2), eUILeft);
+		drawShadowText(x + uiTextWidth(points, size) + 6.0*unit, y - 0.12*size, 0.55*size, _("points"),
+			SUIColor(0.9, 0.9, 0.9), eUILeft);
+	}
+
+	//What is going on now, or the last stunt
+	float age = now - s.lastTime;
+	if(s.driftPoints > 0.0)
+		drawShadowText(0.5*w, 0.66*h, 22.0*unit,
+			CStunts::getName(CCar::SStunts::eDrift) + "  " + CString(10 * int(0.1*s.driftPoints)),
+			SUIColor(0.55, 0.85, 1.0), eUICenter);
+	else if(s.airTime > 0.5)
+		drawShadowText(0.5*w, 0.66*h, 22.0*unit, CString().format(_("%.1f s in the air"), 60, s.airTime),
+			SUIColor(0.55, 0.85, 1.0), eUICenter);
+	else if(s.lastType != CCar::SStunts::eNone && age >= 0.0 && age < 2.2)
+	{
+		float alpha = age < 1.6 ? 1.0 : (2.2 - age) / 0.6;
+		float size = (age < 0.15 ? 26.0 + 60.0*(0.15 - age) : 26.0) * unit;
+		CString text = CStunts::getName(s.lastType);
+		bool turns = s.lastType == CCar::SStunts::eAirRoll || s.lastType == CCar::SStunts::eFlip ||
+			s.lastType == CCar::SStunts::eSpin;
+		if(turns && s.lastValue > 1.5) text = text + " " + CString(int(s.lastValue)) + "x";
+		drawShadowText(0.5*w, 0.66*h, size, text + "  +" + CString(s.lastPoints),
+			SUIColor(1.0, 0.85, 0.2, alpha), eUICenter);
+		if(s.combo > 1)
+			drawShadowText(0.5*w, 0.66*h - 26.0*unit, 17.0*unit, CString().format(_("Combination x%d"), 60, s.combo),
+				SUIColor(1.0, 0.6, 0.3, alpha), eUICenter);
+	}
 	uiEnd();
 }
 

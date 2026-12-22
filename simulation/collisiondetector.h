@@ -41,6 +41,9 @@ public:
 
 	vector<CCollisionData> getCollisions(const CMovingObject *obj);
 
+	//Distance to the first tile in this direction (a unit vector), up to 100 m. Negative = nothing found.
+	float getLineDistance(const CVector &pos, const CVector &dir);
+
 	const CCollisionFace *getGroundFace(const CVector &pos);
 
 	float getLineCollision(const CVector &pos, const CVector &dir);

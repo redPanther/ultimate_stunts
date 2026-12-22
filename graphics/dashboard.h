@@ -53,6 +53,7 @@ protected:
 	static void drawShadowText(float x, float y, float size, const CString &text,
 		const SUIColor &color, eUIAlign align);
 	void drawRaceStatus(unsigned int w, unsigned int h, const CCar *car);
+	void drawStunts(unsigned int w, unsigned int h, const CCar *car);
 	void drawGhostDelta(unsigned int w, unsigned int h, float delta);
 	void drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus &status);
 

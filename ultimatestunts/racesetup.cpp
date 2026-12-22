@@ -57,6 +57,17 @@ void CRaceSetup::update()
 
 	add(SSetting::eSwitch, "", "gearbox", CString(m_AutomaticGearbox), _("Automatic gearbox"));
 
+	s = &add(SSetting::eChoice, "simulation", "game_mode", "race", _("Goal"));
+	s->options = {{"race", _("The best time")},
+		{"stunts", _("Stunt points"), _("Collect points for jumps, rolls, loopings and drifts until the time is up.")}};
+	if(s->value == "stunts")
+	{
+		s = &add(SSetting::eSlider, "simulation", "stunt_time", "120", _("Time limit"), _("In seconds."));
+		s->min = 60;
+		s->max = 300;
+		s->step = 30;
+	}
+
 	s = &add(SSetting::eSlider, "simulation", "opponents", "3", _("Opponents"));
 	s->max = 5;
 	s = &add(SSetting::eChoice, "simulation", "opponent_strength", "normal", _("Strength of the opponents"));
@@ -75,6 +86,7 @@ void CRaceSetup::update()
 		{"hard", _("Hard"), _("A few collisions wreck the car.")},
 		{"classic", _("Classic"), _("Every real collision wrecks the car, like in the original game.")}};
 
+	m_Preview.m_StuntPoints = theMainConfig->getValue("simulation", "game_mode") == "stunts";
 	m_Preview.setTrack(m_TrackFile);
 }
 

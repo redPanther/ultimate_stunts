@@ -25,6 +25,7 @@ using namespace std;
 #include "player.h"
 #include "car.h"
 #include "carinput.h"
+#include "opponents.h"
 
 /**
   *@author CJP
@@ -42,6 +43,7 @@ class CAIPlayerCar : public CPlayer
 
 		//1.0 = as fast as possible; lower values are more careful in corners
 		float m_Skill;
+		SCharacter m_Character;
 		~CAIPlayerCar() override;
 
 		bool update() override;
@@ -75,6 +77,17 @@ class CAIPlayerCar : public CPlayer
 
 		//Controls
 		void steerTowards(const CVector &target);
+
+		//The other cars
+		float m_LaneOffset; //distance from the driving line, positive = to the right
+		void updateLane(float &maxSpeed);
+		CVector getRight(unsigned int linePos) const;
+		bool m_WasAhead; //of the first human player
+		float m_TalkTime;
+		void talk();
+
+		void doTricks();
+		float m_Roll; //rad, during a jump; < 0.0 = no trick
 		void setTargetSpeed(float v, float &gas, float &brake);
 		CVector m_PreviousNose;
 

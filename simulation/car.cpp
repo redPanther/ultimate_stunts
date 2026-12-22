@@ -35,6 +35,9 @@ CCar::CCar(CDataManager *manager) : CMovingObject(manager)
 {
 	m_Ground.nor = CVector(0,0,0);
 	m_SimState = eFlying;
+	m_Handling = theWorld->m_Handling;
+	m_SlipAngle = 0.0;
+	m_AirTrick = false;
 }
 
 CCar::~CCar()
@@ -583,6 +586,49 @@ void CCar::landOnGround()
 	printf("Landed\n");
 }
 
+/*
+With the handbrake, the driver can turn the car in the air: left and right make it
+roll, gas and brake move the nose down and up. Returns false if nothing was done.
+*/
+bool CCar::controlFlight(float dt)
+{
+	const CCarInput *input = (const CCarInput *)m_InputData;
+	if(m_Handling.classic || m_RuleStatus.state == CCarRuleStatus::eCrashed) return false;
+
+	CVector right = m_OrientationMatrix * CVector(1,0,0);
+	CVector up    = m_OrientationMatrix * CVector(0,1,0);
+	CVector nose  = m_OrientationMatrix * CVector(0,0,-1);
+
+	float roll = 0.0, pitch = 0.0; //rad/s; positive = to the right, nose up
+	if(input->m_Handbrake && (fabsf(input->m_Right) > 0.1 || input->m_Forward > 0.1 || input->m_Backward > 0.1))
+	{
+		m_AirTrick = true;
+		roll = 6.5 * input->m_Right;
+		pitch = 5.0 * (input->m_Backward - input->m_Forward);
+	}
+	else if(m_AirTrick)
+	{
+		//Back to the normal position
+		roll = 4.0 * atan2f(right.y, up.y);
+		if(roll > 3.0) roll = 3.0;
+		if(roll < -3.0) roll = -3.0;
+		if(fabsf(roll) < 0.4 && up.y > 0.9) return false;
+	}
+	else
+		return false;
+
+	//The direction in which the car turns with a positive angular velocity
+	CMatrix rotation;
+	rotation.setRotation(0.01 * nose);
+	float rollSign = (rotation * up).dotProduct(right) > 0.0 ? 1.0 : -1.0;
+	rotation.setRotation(0.01 * right);
+	float pitchSign = (rotation * nose).dotProduct(up) > 0.0 ? 1.0 : -1.0;
+
+	CVector wanted = rollSign * roll * nose + pitchSign * pitch * right;
+	m_AngularVelocity += (1.0 - expf(-12.0*dt)) * (wanted - m_AngularVelocity);
+	return true;
+}
+
 void CCar::fixFlyingOrientation()
 {
 	//Goal: align the nose more or less with the velocity vector
@@ -807,16 +853,17 @@ void CCar::simulateGeneral(CPhysics */*simulator*/, float dt)
 		m_Engine.m_Gear = m_Engine.m_GearRatios.size() - 1;
 	m_Engine.m_Gas = ((CCarInput *)m_InputData)->m_Forward;
 	m_Engine.m_PowerFactor = m_RuleStatus.getPowerFactor();
+	m_Engine.m_EngineBrake = m_Handling.classic ? 0.0 : m_Handling.engineBrake;
 	m_Engine.update(dt, m_Wheel[0].m_w, m_Wheel[1].m_w, m_Wheel[2].m_w, m_Wheel[3].m_w);
 
 	//----------------------
 	//Wheel simulation
 	//----------------------
 	updateWheelOrientation();
-	updateWheelTorques();
+	updateWheelTorques(dt);
 }
 
-void CCar::simulateAir(CPhysics */*simulator*/, float /*dt*/)
+void CCar::simulateAir(CPhysics */*simulator*/, float dt)
 {
 	//printf("Flying\n");
 	m_SimState = eFlying;
@@ -827,20 +874,26 @@ void CCar::simulateAir(CPhysics */*simulator*/, float /*dt*/)
 		m_Wheel[i].m_dHeight = 0.0;
 	}
 
-	fixFlyingOrientation();
+	if(!controlFlight(dt)) fixFlyingOrientation();
 }
 
-void CCar::simulateGround(CPhysics */*simulator*/, float /*dt*/)
+void CCar::simulateGround(CPhysics */*simulator*/, float dt)
 {
 	if(m_SimState == eFlying)
+	{
+		float c = (m_OrientationMatrix * CVector(0,1,0)).dotProduct(m_Ground.nor);
+		m_LandingAngle = acosf(max(-1.0f, min(1.0f, c)));
 		landOnGround();
+	}
+	m_AirTrick = false;
 	m_SimState = eRiding;
 	//printf("Riding\n");
 
 	placeOnGround(); //Places wheels on ground
 
 	calculateNormalForces();
-	applyWheelForces();
+	applyWheelForces(dt);
+	limitDrift(dt);
 }
 
 void CCar::addDownforce()
@@ -874,6 +927,21 @@ void CCar::doSteering(float dt)
 	CCarInput *input = (CCarInput *)m_InputData;
 	float steer = input->m_Right;
 
+	updateSlipAngle();
+	if(!m_Handling.classic)
+	{
+		//Back to neutral is faster than away from it
+		float change = m_Handling.steerSpeed * dt / (1.0 + 0.01*m_Velocity.abs());
+		if(steer * m_DesiredSteering < 0.0 || fabsf(steer) < fabsf(m_DesiredSteering)) change *= 2.0;
+		float diff = steer - m_DesiredSteering;
+		m_DesiredSteering += fabsf(diff) < change ? diff : copysignf(change, diff);
+		if(m_DesiredSteering < -1.0) m_DesiredSteering = -1.0;
+		if(m_DesiredSteering >  1.0) m_DesiredSteering =  1.0;
+		float angle = getSteerAngle(m_DesiredSteering);
+		setWheelAngles(angle, m_RearSteerMax * max(-1.0f, min(1.0f, angle / m_FrontSteerMax)));
+		return;
+	}
+
 	//the speed of steering
 	float steerspeed = m_SteerSpeedOut;
 	if((m_DesiredSteering < 0.0 && steer > m_DesiredSteering) ||
@@ -897,7 +965,80 @@ void CCar::doSteering(float dt)
 	//if the wheels were in the middle of the car
 	float desiredfront = m_FrontSteerMax * m_DesiredSteering;
 	float desiredrear = m_RearSteerMax * m_DesiredSteering;
+	setWheelAngles(desiredfront, desiredrear);
+}
 
+/*
+Slides: the angle between the nose of the car and its velocity. It is ignored
+while driving slowly or backward.
+*/
+void CCar::updateSlipAngle()
+{
+	CVector nose = m_OrientationMatrix * CVector(0,0,-1), right = m_OrientationMatrix * CVector(1,0,0);
+	float forward = m_Velocity.dotProduct(nose), sideways = m_Velocity.dotProduct(right);
+	m_SlipAngle = 0.0;
+	if(m_SimState == eRiding && forward > 3.0)
+	{
+		m_SlipAngle = atan2f(sideways, forward);
+		if(forward < 8.0) m_SlipAngle *= (forward - 3.0) / 5.0;
+	}
+}
+
+float CCar::getSteerAngle(float input) const
+{
+	//At high speeds, only small angles are useful: more would just make the front wheels slide
+	float speed = m_Velocity.abs() + 0.1;
+	float wheelBase = fabsf(m_Wheel[0].m_NeutralPos.z - m_Wheel[2].m_NeutralPos.z);
+	float lock = m_FrontSteerMax * m_Handling.steerLock;
+	float limit = 1.25 * wheelBase * m_Wheel[0].m_Mu * 9.81 / (speed*speed) + 1.2 * m_Handling.peakAngle;
+
+	//Steering against a slide always is useful
+	if(input * m_SlipAngle > 0.0) limit += fabsf(m_SlipAngle);
+	if(limit > lock) limit = lock;
+
+	float angle = input * limit + m_Handling.counterSteer * m_SlipAngle;
+	return max(-lock, min(lock, angle));
+}
+
+float CCar::getSteerInput(float angle) const
+{
+	if(m_Handling.classic) return angle / m_FrontSteerMax;
+
+	float zero = getSteerAngle(0.0), end = getSteerAngle(angle > zero ? 1.0 : -1.0);
+	if(fabsf(end - zero) < 0.001) return 0.0;
+	float ret = fabsf((angle - zero) / (end - zero));
+	return angle > zero ? ret : -ret;
+}
+
+//Keeps drifts controllable
+void CCar::limitDrift(float dt)
+{
+	if(m_Handling.classic || m_Handling.yawDamping <= 0.0 || fabsf(m_SlipAngle) < 0.1) return;
+
+	CVector up = m_OrientationMatrix * CVector(0,1,0);
+	CVector nose = m_OrientationMatrix * CVector(0,0,-1);
+	float yaw = m_AngularVelocity.dotProduct(up);
+
+	//How fast the slip angle grows because of the rotation
+	CMatrix rotation;
+	rotation.setRotation(0.01 * up);
+	CVector right = m_OrientationMatrix * CVector(1,0,0);
+	float sign = (rotation * nose).dotProduct(right) > 0.0 ? -1.0 : 1.0; //turning right lets the car slide to the left
+	bool growing = sign * yaw * m_SlipAngle > 0.0;
+
+	float damping = growing ? m_Handling.yawDamping * fabsf(m_SlipAngle) : 0.0;
+	float over = fabsf(m_SlipAngle) - m_Handling.maxDrift;
+	if(over > 0.0)
+	{
+		if(growing) damping += 40.0 * over;
+		m_AngularVelocity -= 6.0 * over * dt * copysignf(1.0, sign * m_SlipAngle) * up;
+	}
+	m_AngularVelocity -= (1.0 - expf(-damping * dt)) * yaw * up;
+}
+
+//These are the angles if the wheels were in the middle of the car
+void CCar::setWheelAngles(float desiredfront, float desiredrear)
+{
 	//desired angles
 	//important: default to zero
 	for(unsigned int i=0; i < 4; i++)
@@ -949,9 +1090,30 @@ float CCar::getMaxBrakeDeceleration() const
 	return force * m_InvMass;
 }
 
-void CCar::updateWheelTorques() //engine + brakes
+void CCar::updateWheelTorques(float dt) //engine + brakes
 {
 	CCarInput *input = (CCarInput *)m_InputData;
+
+	if(!m_Handling.classic)
+	{
+		for(unsigned int i=0; i < 4; i++)
+		{
+			CCarWheel &w = m_Wheel[i];
+			float engine = m_Engine.getWheelM(i), brake = w.getBrakeTorque(input->m_Backward);
+
+			//The driving aids don't let the wheels lock or spin (Fnormal is of the previous step)
+			float limit = w.m_Fnormal * w.m_Radius * w.m_Mu * theWorld->m_Conditions.grip;
+			if(w.m_Ground.material != nullptr)
+				limit *= w.m_Ground.material->m_Mu * m_Handling.getSurfaceGrip(w.m_Ground.material->m_Surface);
+			if(m_Handling.abs && fabsf(brake) > 0.85*limit) brake = copysignf(0.85*limit, brake);
+			float traction = 0.95 * limit * max(0.3f, 1.0f - fabsf(m_SlipAngle)); //less while drifting
+			if(m_Handling.tractionControl && fabsf(engine) > traction) engine = copysignf(traction, engine);
+
+			w.m_M += engine - brake;
+			if(i >= 2 && input->m_Handbrake) w.m_M = -w.getHandbrakeTorque(dt);
+		}
+		return; //the forces on the road already include the reaction on the body
+	}
 
 	m_Wheel[0].m_M += m_Engine.getWheelM(0) - m_Wheel[0].getBrakeTorque(input->m_Backward);
 	m_Wheel[1].m_M += m_Engine.getWheelM(1) - m_Wheel[1].getBrakeTorque(input->m_Backward);
@@ -994,7 +1156,7 @@ void CCar::calculateNormalForces()
 	}
 }
 
-void CCar::applyWheelForces()
+void CCar::applyWheelForces(float dt)
 {
 	//This function mainly works in the car coordinate system
 	CMatrix Rmat_inv = m_OrientationMatrix.transpose();
@@ -1033,8 +1195,21 @@ void CCar::applyWheelForces()
 		float vlat =  Vcent.dotProduct(wx); //lateral velocity. Positive is right
 
 		CVector Mwheel;
-		CVector Fwheel = m_Wheel[i].getGroundForce(
-			Mwheel, vlong, vlat, m_Wheel[i].m_Mu * muGround * theWorld->m_Conditions.grip, m_Wheel[i].m_Roll * rollGround);
+		CVector Fwheel;
+		float grip = m_Wheel[i].m_Mu * muGround * theWorld->m_Conditions.grip;
+		if(m_Handling.classic)
+			Fwheel = m_Wheel[i].getGroundForce(Mwheel, vlong, vlat, grip, m_Wheel[i].m_Roll * rollGround);
+		else
+		{
+			CMaterial::eSurface surface = m_Wheel[i].m_Ground.material->m_Surface;
+			float speed = fabsf(vlong) > 3.0 ? fabsf(vlong) : 3.0;
+			Mwheel.x = m_Handling.getSurfaceDrag(surface) *
+				m_Wheel[i].m_Fnormal * m_Wheel[i].m_Roll * rollGround * vlong / speed;
+			m_Wheel[i].m_M += Mwheel.x;
+			Mwheel.x = 0.0;
+			Fwheel = m_Wheel[i].getTireForce(m_Handling, vlong, vlat,
+				grip * m_Handling.getSurfaceGrip(surface), m_Handling.getSurfaceSlip(surface), dt);
+		}
 
 		//Transform from wheel coordinates to car coordinates:
 		Fwheel = CVector(0,Fwheel.y,0) + Fwheel.x * wx + Fwheel.z * wz;

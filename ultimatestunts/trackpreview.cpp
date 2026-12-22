@@ -20,6 +20,7 @@
 #define _(String) gettext (String)
 
 #include "datafile.h"
+#include "handling.h"
 #include "hiscorefile.h"
 #include "trackpreview.h"
 #include "uidraw.h"
@@ -62,13 +63,14 @@ void CTrackPreview::load()
 		if(line.mid(pos+1).toLower().inStr("end") >= 0) m_Routes.resize(m_Routes.size() + 1);
 	}
 
-	CHiscore hiscore = CHiscoreFile(m_Filename).getEntries();
+	CHiscore hiscore = CHiscoreFile(m_Filename, SHandling::fromConfig().getFileSuffix(), m_StuntPoints).getEntries();
 	if(hiscore.size() > 0)
 	{
-		m_BestTime = CString().fromTime(hiscore[0].time);
+		m_BestTime = m_StuntPoints ? CString().format(_("%d points"), 60, int(hiscore[0].time)) : CString().fromTime(hiscore[0].time);
 		m_BestDriver = hiscore[0].name + ", " + hiscore[0].carname;
 	}
-	m_HasGhost = dataFileExists(m_Filename.mid(0, m_Filename.inStr(".track")) + ".ghost");
+	m_HasGhost = dataFileExists(m_Filename.mid(0, m_Filename.inStr(".track")) +
+		SHandling::fromConfig().getFileSuffix() + ".ghost");
 }
 
 int CTrackPreview::onRedraw()
@@ -147,10 +149,10 @@ void CTrackPreview::draw(float x, float y, float w, float h)
 	uiText(x + 0.5*w, y + 44.0*u, 11.0*u, length, uiDimTextColor, eUICenter);
 
 	if(m_BestTime == "")
-		uiText(x + 0.5*w, y + 28.0*u, 11.0*u, _("No best time available"), uiDimTextColor, eUICenter);
+		uiText(x + 0.5*w, y + 28.0*u, 11.0*u, m_StuntPoints ? _("No best result available") : _("No best time available"), uiDimTextColor, eUICenter);
 	else
 	{
-		uiText(x + 0.5*w, y + 28.0*u, 11.0*u, CString(_("Best time: ")) + m_BestTime, uiTextColor, eUICenter);
+		uiText(x + 0.5*w, y + 28.0*u, 11.0*u, CString(m_StuntPoints ? _("Best result: ") : _("Best time: ")) + m_BestTime, uiTextColor, eUICenter);
 		CString driver = m_BestDriver;
 		while(driver.length() > 4 && uiTextWidth(driver, 10.0*u) > w - margin) driver = driver.mid(0, driver.length()-1);
 		uiText(x + 0.5*w, y + 13.0*u, 10.0*u, driver, uiDimTextColor, eUICenter);

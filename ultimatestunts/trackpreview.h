@@ -27,6 +27,7 @@ class CTrackPreview : public CWidget
 {
 public:
 	//Follows the selected file name in this menu, if there is one
+	bool m_StuntPoints = false; //show the best points instead of the best time
 	CMenu *m_Menu = nullptr;
 
 	void setTrack(const CString &filename);

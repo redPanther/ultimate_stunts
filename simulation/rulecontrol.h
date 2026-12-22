@@ -39,6 +39,9 @@ public:
 
 	//while playing:
 	bool update() override;
+
+	//Duration (s) of a game about stunt points
+	static float getStuntTime();
 protected:
 	bool m_FirstUpdate; //only true on the first iteration
 	bool m_BeforeStart; //true as long as t < 0
@@ -83,6 +86,7 @@ protected:
 	};
 	vector<SResetState> m_ResetStates; //for every car
 	bool m_AllowReset;
+	float m_StuntTime;
 	void updateCheckpoints(unsigned int movObjIndex, CCar *car);
 	void resetCar(unsigned int movObjIndex, CCar *car);
 

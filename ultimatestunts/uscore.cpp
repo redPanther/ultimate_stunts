@@ -24,6 +24,7 @@
 #include "lconfig.h"
 
 #include "car.h"
+#include "SDL.h"
 
 CUSCore::CUSCore(CGameWinSystem *winsys, CSound *soundsys)
 {
@@ -34,6 +35,7 @@ CUSCore::CUSCore(CGameWinSystem *winsys, CSound *soundsys)
 	m_Renderer = new CGameRenderer;
 	m_Console = new CConsole(winsys);
 
+	m_HighlightTime = 0.0;
 	m_NumCameras = 0;
 	m_Cameras[0] = nullptr;
 	m_Cameras[1] = nullptr;
@@ -88,6 +90,12 @@ bool CUSCore::readyAndLoad(LoadStatusCallback callBackFun)
 
 bool CUSCore::update()
 {
+	if(m_Highlights.isPlaying())
+	{
+		updateHighlights();
+		return true;
+	}
+
 	//Simulation update
 	if(!CGameCore::update()) return false;
 
@@ -143,7 +151,57 @@ bool CUSCore::update()
 	m_Console->draw();
 	m_SoundSystem->update();
 
+	if(canShowHighlights() && m_Highlights.record((const CCar *)theWorld->getMovingObject(m_Cameras[0]->m_PrimaryTarget)))
+	{
+		setPause(true);
+		m_Highlights.begin();
+		m_HighlightTime = m_Timer.getTime();
+		wasSkipped(); //forget older key presses
+	}
+
 	return retval;
+}
+
+//Only if there is one human player: the others don't want to wait
+bool CUSCore::canShowHighlights() const
+{
+	if(m_GameType != eLocalGame || m_NumCameras != 1) return false;
+	if(theMainConfig->getValue("simulation", "slow_motion") == "false") return false;
+	for(const CPlayer *p : m_Players)
+		if(p->isHuman()) return true;
+	return false;
+}
+
+bool CUSCore::wasSkipped()
+{
+	//Ask for all of them, to forget them for the time after this
+	bool ret = m_WinSys->globalKeyWasPressed(eQuit);
+	ret = m_WinSys->globalKeyWasPressed(ePause) || ret;
+	ret = m_WinSys->wasPressed(SDLK_RETURN) || ret;
+	return m_WinSys->playerKeyWasPressed(eReset, 0) || ret;
+}
+
+void CUSCore::updateHighlights()
+{
+	float now = m_Timer.getTime(), dt = now - m_HighlightTime;
+	m_HighlightTime = now;
+	if(dt > 0.1) dt = 0.1;
+
+	if(wasSkipped() || !m_Highlights.play(dt))
+	{
+		m_Highlights.end();
+		setPause(false);
+	}
+
+	//Use the camera of the replay, just for this frame
+	CGameCamera *camera = m_Cameras[0];
+	if(m_Highlights.isPlaying()) m_Cameras[0] = m_Highlights.getCamera();
+	m_Renderer->m_ShowReplayTitle = m_Highlights.isPlaying();
+	m_Renderer->m_ReplayTitle = m_Highlights.getTitle();
+	m_Renderer->update();
+	m_Renderer->m_ShowReplayTitle = false;
+	m_Cameras[0] = camera;
+	m_SoundSystem->update();
 }
 
 void CUSCore::loadTrackData()
@@ -157,6 +215,8 @@ void CUSCore::loadTrackData()
 void CUSCore::loadMovObjData()
 {
 	CGameCore::loadMovObjData();
+
+	m_Highlights.reset();
 
 	printf("---Graphics object data\n");
 	if(!m_Renderer->loadObjData())

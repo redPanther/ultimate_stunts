@@ -43,6 +43,7 @@ CGameCore::CGameCore()
 	m_World = new CWorld();
 	m_PCtrl = nullptr;
 	m_Ghost = nullptr;
+	m_StuntMode = false;
 	m_ClientNet = nullptr;
 	m_GameType = eLocalGame;
 	m_FPS = 0.0;
@@ -339,6 +340,7 @@ bool CGameCore::update()
 		retval = retval && m_Simulations[i]->update(); //Modifies world object
 	}
 	m_RaceStatus.update();
+	if(m_GameType == eLocalGame) m_Stunts.update();
 	if(m_GameType == eLocalGame && allHumansReady()) retval = false;
 
 	//Do the chatsystem message delivery
@@ -482,6 +484,8 @@ void CGameCore::loadTrackData()
 	}
 
 	//Replays and network games don't know the weather
+	m_World->m_Handling = m_GameType == eLocalGame ? SHandling::fromConfig() : SHandling();
+	m_World->m_StuntMode = m_StuntMode && m_GameType == eLocalGame;
 	m_World->m_Conditions = SConditions();
 	m_World->m_Conditions.apply(m_World->getTrack()->m_Environment, m_GameType == eLocalGame);
 }
@@ -491,8 +495,16 @@ void CGameCore::loadMovObjData()
 	printf("---World object data\n");
 	if(!m_PCtrl->loadObjects()) //loads them into the world
 		{printf("Error while loading moving objects\n");}
-	if(m_Ghost != nullptr) m_Ghost->loadObject();
+	if(m_Ghost != nullptr && !theWorld->m_StuntMode) m_Ghost->loadObject();
+	for(const CPlayer *p : m_Players)
+	{
+		CMovingObject *mo = theWorld->getMovingObject(p->m_MovingObjectId);
+		if(mo == nullptr || mo->getType() != CMessageBuffer::car) continue;
+		((CCar *)mo)->m_DriverName = p->m_Name;
+		((CCar *)mo)->m_HumanDriver = p->isHuman();
+	}
 	m_RaceStatus.reset();
+	m_Stunts.reset();
 }
 
 void CGameCore::unloadData()
@@ -526,6 +538,8 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 
 			float time = status.finishTime - status.startTime + status.penaltyTime;
 			if(status.state != CCarRuleStatus::eFinished) time = -1.0;
+			if(theWorld->m_StuntMode)
+				time = theWorld->m_LastTime > 0.0 ? theCar->m_Stunts.points : -1.0; //also counts after a crash
 
 			SHiscoreEntry e;
 			e.name = m_Players[i]->m_Name;
@@ -558,7 +572,7 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 	if(m_GameType != eReplayGame) //in a replay game: don't touch any hiscore data
 	{
 		//merge with existing hiscore file:
-		CHiscoreFile hf(m_TrackFile);
+		CHiscoreFile hf(m_TrackFile, m_World->m_Handling.getFileSuffix(), theWorld->m_StuntMode);
 		if(saveHiscore)
 			hf.addEntries(m_LastHiscoresThisGame);
 		m_LastHiscores = hf.getEntries();
@@ -569,7 +583,7 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 		CDataFile f(m_ReplayFile);
 	} //~CDataFile destructor called -> closes the file again
 	
-	if(m_LastHiscores.size() > 0 && m_LastHiscores[0].isNew && m_GameType != eReplayGame)
+	if(m_LastHiscores.size() > 0 && m_LastHiscores[0].isNew && m_GameType != eReplayGame && !theWorld->m_StuntMode)
 	{
 		//copy it to the track's replay file
 

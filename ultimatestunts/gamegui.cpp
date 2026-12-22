@@ -646,6 +646,7 @@ CString CGameGUI::viewMainMenu()
 	switch(menu->m_Selected)
 	{
 		case 0:
+			m_GameCore->m_StuntMode = false;
 			return "playgame";
 		case 1:
 			return "racesetup";
@@ -677,31 +678,26 @@ CString CGameGUI::viewMainMenu()
 
 void CGameGUI::setOpponents(unsigned int number)
 {
-	//Cars that the computer players can handle well
-	static const char *cars[] = {"diablo", "countach", "ferrarif40", "ferrari512bb", "porsche911",
-		"porsche928", "maseratibora", "subaru", "db4gt", "ferrarispider"};
-	static const char *names[] = {"Nina", "Marek", "Lucia", "Jonas", "Aiko"};
-
-	vector<unsigned int> candidates;
-	for(unsigned int i=0; i < m_CarFiles.size(); i++)
-		for(const char *car : cars)
-			if(m_CarFiles[i].filename.inStr(car) >= 0) {candidates.push_back(i); break;}
-	if(candidates.empty()) candidates.push_back(0);
-
 	for(unsigned int i=m_PlayerDescr.size(); i > 0; i--)
 		if(!m_PlayerDescr[i-1].isHuman && m_PlayerDescr.size() > 1)
 			m_PlayerDescr.erase(m_PlayerDescr.begin() + i-1);
 	m_PlayerDescr[0].isHuman = true;
 	m_SelectedPlayer = 0;
 
-	unsigned int first = rand() % candidates.size();
+	//Every time other opponents, with one of their favourite cars
+	const std::vector<SCharacter> &characters = getCharacters();
+	unsigned int first = rand() % characters.size();
 	for(unsigned int i=0; i < number; i++)
 	{
+		const SCharacter &c = characters[(first + i) % characters.size()];
+		CString car = CString("cars/") + c.cars[rand() % 3] + ".conf";
 		SPlayerDescr d;
-		d.name = names[i % 5];
+		d.name = c.name;
 		d.isHuman = false;
 		d.automaticGearbox = true;
-		d.carIndex = candidates[(first + 3*i) % candidates.size()];
+		d.carIndex = 0;
+		for(unsigned int j=0; j < m_CarFiles.size(); j++)
+			if(m_CarFiles[j].filename == car) d.carIndex = j;
 		d.carColor = m_CarFiles[d.carIndex].defaultColor;
 		m_PlayerDescr.push_back(d);
 	}
@@ -765,6 +761,7 @@ CString CGameGUI::viewRaceSetup()
 	CString opponents = theMainConfig->getValue("simulation", "opponents");
 	setOpponents(opponents == "" ? 3 : opponents.toInt());
 	m_GameType = LocalGame;
+	m_GameCore->m_StuntMode = theMainConfig->getValue("simulation", "game_mode") == "stunts";
 	initGameType();
 	return "playgame";
 }
@@ -846,6 +843,7 @@ CString CGameGUI::viewChampionship()
 
 	CString oldTrack = m_TrackFile;
 	m_TrackFile = m_Championship.getTrackFile();
+	m_GameCore->m_StuntMode = false;
 	m_GameType = LocalGame;
 	initGameType();
 	playGame();
@@ -1231,7 +1229,8 @@ CString CGameGUI::viewHiscore()
 	table->m_Lines.clear();
 	for(unsigned int i=0; i < hiscore.size() && i < 12; i++)
 	{
-		CString time = CString().fromTime(hiscore[i].time);
+		CString time = m_GameCore->m_StuntMode ? CString().format(_("%d points"), 60, int(hiscore[i].time)) :
+			CString().fromTime(hiscore[i].time);
 		if(hiscore[i].isNew) time += _("  (this race)");
 		table->m_Lines.push_back(CString(i+1) + ".\t" + hiscore[i].name + "\t" + hiscore[i].carname + "\t" + time);
 	}
@@ -1388,6 +1387,18 @@ bool CGameGUI::load()
 	onRedraw();
 	m_WinSys->swapBuffers();
 
+	//Introduce the opponents
+	CMenu *loadingMenu = (CMenu *)m_LoadingPage.m_Widgets[0];
+	loadingMenu->m_Lines.assign(1, "...");
+	if(m_GameType == LocalGame)
+		for(const SPlayerDescr &p : m_PlayerDescr)
+		{
+			const SCharacter *character = p.isHuman ? nullptr : findCharacter(p.name);
+			if(character == nullptr) continue;
+			if(loadingMenu->m_Lines.size() == 1) loadingMenu->m_Lines.push_back("");
+			loadingMenu->m_Lines.push_back(p.name + " " + _(character->description));
+		}
+
 	if(m_GameType != ViewReplay) //don't add players for a replay
 	{
 		//add players
@@ -1420,6 +1431,8 @@ bool CGameGUI::load()
 				CAIPlayerCar *ai = new CAIPlayerCar();
 				CString strength = theMainConfig->getValue("simulation", "opponent_strength");
 				ai->m_Skill = strength == "easy" ? 0.65 : strength == "hard" ? 1.0 : 0.83;
+				const SCharacter *character = findCharacter(m_PlayerDescr[i].name);
+				if(character != nullptr) ai->m_Character = *character;
 				p = ai;
 			}
 

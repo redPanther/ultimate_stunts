@@ -80,7 +80,7 @@ static SRace drive(const char *track, bool human)
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
-	const char *track = "tracks/small.track", *file = "tracks/small.ghost";
+	const char *track = "tracks/small.track", *file = "tracks/small-sport.ghost";
 	deleteDataFile(file);
 
 	SRace race = drive(track, false);

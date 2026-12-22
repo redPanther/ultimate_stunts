@@ -25,6 +25,7 @@
 #include "gamewinsystem.h"
 #include "gamerenderer.h"
 #include "gamecamera.h"
+#include "highlights.h"
 #include "console.h"
 
 //Sound stuff
@@ -57,6 +58,12 @@ protected:
 
 	CGameCamera *m_Cameras[4]; //max. 4 cameras should be enough
 	unsigned int m_NumCameras;
+
+	CHighlights m_Highlights;
+	bool canShowHighlights() const;
+	void updateHighlights();
+	bool wasSkipped();
+	float m_HighlightTime; //real time of the last update
 
 	void loadTrackData() override;
 	void loadMovObjData() override;

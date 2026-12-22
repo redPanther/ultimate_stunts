@@ -34,10 +34,17 @@ CRuleControl::CRuleControl()
 {
 	m_FirstUpdate = true;
 	m_BeforeStart = true;
+	m_StuntTime = getStuntTime();
 	m_AllowReset = theMainConfig->getValue("simulation", "allow_reset") != "false";
 }
 
 CRuleControl::~CRuleControl(){
+}
+
+float CRuleControl::getStuntTime()
+{
+	CString cnf = theMainConfig->getValue("simulation", "stunt_time");
+	return cnf == "" || cnf.toFloat() < 10.0 ? 120.0 : cnf.toFloat();
 }
 
 bool CRuleControl::update()
@@ -98,6 +105,10 @@ bool CRuleControl::update()
 			{
 				updateCarRules(i, (CCar *)theObj);
 				updateCheckpoints(i, (CCar *)theObj);
+
+				CCarRuleStatus &status = ((CCar *)theObj)->m_RuleStatus;
+				if(theWorld->m_StuntMode && theWorld->m_LastTime > status.startTime + m_StuntTime)
+					finish((CCar *)theObj);
 			}
 
 			m_PreviousCarPositions[i] = theObj->m_Position;
@@ -256,7 +267,7 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 			if(dx > 0) //expected to be always true, but you never know
 			{
 				float dt = dx / 10.0; //10 m/s
-				if(dt >= 0.500) //threshold: not too small penalty times
+				if(dt >= 0.500 && !theWorld->m_StuntMode) //threshold: not too small penalty times
 					addPenaltytime(car, dt);
 			}
 
@@ -292,7 +303,7 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 
 	//Finish checking:
 	//If we are inside the finish tile, and we have already done some part of the track:
-	if(doFinishCheck) //currentIsFinish && racedSomeTrack)
+	if(doFinishCheck && !theWorld->m_StuntMode) //currentIsFinish && racedSomeTrack)
 	{
 		const CBound *b = (CBound *)theWorld->getObject(CDataObject::eBound, car->m_Bodies[0].m_Body);
 		float r = b->m_BSphere_r;
@@ -520,7 +531,9 @@ void CRuleControl::finish(CCar *car)
 	if(car->m_RuleStatus.finish())
 	{
 		CChatMessage m;
-		m.m_Message = CString(_("You finished (waiting for other players)"));
+		m.m_Message = theWorld->m_StuntMode ?
+			CString().format(_("Time is up: %d points"), 80, car->m_Stunts.points) :
+			CString(_("You finished (waiting for other players)"));
 		m.m_ToMovingObject = car->getMovObjID();
 		theWorld->m_ChatSystem.sendMessage(m);
 	}

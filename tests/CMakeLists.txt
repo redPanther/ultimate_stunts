@@ -13,6 +13,9 @@ function(add_test_conf name)
   if(name MATCHES "^rain_")
     string(REPLACE "weather = track" "weather = rain" conf "${conf}")
   endif()
+  if(name MATCHES "^(classic|arcade|simulation)_")
+    string(REPLACE "handling = sport" "handling = ${CMAKE_MATCH_1}" conf "${conf}")
+  endif()
   file(WRITE ${dir}/test.conf "${conf}")
 endfunction()
 
@@ -39,6 +42,22 @@ add_test(NAME championship COMMAND championshiptest ${CMAKE_SOURCE_DIR}/data/)
 add_executable(gamepadtest gamepadtest.cpp)
 target_link_libraries(gamepadtest PRIVATE us_graphics)
 add_test(NAME gamepad COMMAND gamepadtest)
+
+# Braking, corners and drifts with every handling model on every surface.
+add_executable(handlingtest handlingtest.cpp)
+target_link_libraries(handlingtest PRIVATE us_simulation)
+add_test_conf(handling)
+add_test(NAME handling
+  COMMAND handlingtest --conf=${CMAKE_CURRENT_BINARY_DIR}/handling/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/handling)
+
+# Points for jumps, rolls, loopings and drifts.
+add_executable(stunttest stunttest.cpp)
+target_link_libraries(stunttest PRIVATE us_simulation)
+add_test_conf(stunts)
+add_test(NAME stunts
+  COMMAND stunttest --conf=${CMAKE_CURRENT_BINARY_DIR}/stunts/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/stunts)
 
 # Putting cars back on the road, with and without permission.
 add_executable(resettest resettest.cpp)
@@ -83,6 +102,16 @@ foreach(name corners hill serge)
     cars/ferrarispider.conf tracks/${name}.track)
 endforeach()
 
+# The other models of the driving physics.
+foreach(handling classic arcade simulation)
+  add_sim_test(${handling}_serge --require-finish --time=400
+    cars/ferrarispider.conf tracks/serge.track)
+endforeach()
+
 # Six cars at the same time.
 add_sim_test(traffic_serge --require-finish --time=400 --opponents=5 --skill=0.83
   cars/ferrarispider.conf tracks/serge.track)
+
+# All opponents with their characters: overtaking, blocking and barrel rolls.
+add_sim_test(characters_oleg_sup --require-finish --time=400 --opponents=5 --skill=0.83 --characters
+  cars/ferrarispider.conf tracks/oleg_sup.track)

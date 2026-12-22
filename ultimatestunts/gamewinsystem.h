@@ -44,7 +44,8 @@ enum ePlayerControl
 	eUp=0,
 	eDown=1,
 	eLeft=2,
-	eRight=3
+	eRight=3,
+	eHandbrake=4
 };
 
 enum eGlobalKey

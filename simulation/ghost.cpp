@@ -149,9 +149,10 @@ void CGhost::addHumanPlayer(unsigned int movObjID, const CObjectChoice &choice)
 
 void CGhost::loadObject()
 {
-	//Races in the rain are slower, so they have their own ghost
-	if(theWorld->m_Conditions.rain > 0.0)
-		m_Filename = m_Filename.mid(0, m_Filename.length() - 6) + "-rain.ghost";
+	//Races in the rain are slower, and every handling model has its own times
+	CString suffix = theWorld->m_Handling.getFileSuffix();
+	if(theWorld->m_Conditions.rain > 0.0) suffix += "-rain";
+	m_Filename = m_Filename.mid(0, m_Filename.length() - 6) + suffix + ".ghost";
 
 	if(m_Recorders.empty() || !load() || !m_Show) return;
 
@@ -244,6 +245,25 @@ static CVector mix(const CVector &a, const CVector &b, float f)
 	return (1.0-f) * a + f * b;
 }
 
+CMatrix mixOrientation(const CMatrix &a, const CMatrix &b, float f)
+{
+	CVector x = mix(a * CVector(1,0,0), b * CVector(1,0,0), f).normal();
+	CVector y = mix(a * CVector(0,1,0), b * CVector(0,1,0), f);
+	y = (y - y.component(x)).normal();
+	CVector z = x.crossProduct(y);
+	if(z.dotProduct(a * CVector(0,0,1)) < 0.0) z = -z;
+
+	CMatrix m;
+	const CVector axes[3] = {x, y, z};
+	for(int i=0; i < 3; i++) //element i,j is component j of the image of axis i
+	{
+		m.setElement(i, 0, axes[i].x);
+		m.setElement(i, 1, axes[i].y);
+		m.setElement(i, 2, axes[i].z);
+	}
+	return m;
+}
+
 void CGhost::updateCar(float time)
 {
 	while(m_Current + 2 < m_Samples.size() && m_Samples[m_Current+1].time <= time) m_Current++;
@@ -254,20 +274,7 @@ void CGhost::updateCar(float time)
 	if(f > 1.0) f = 1.0;
 	if((b.position - a.position).abs() > 10.0) f = 0.0; //it was put back on the road
 
-	//Something between both orientations
-	CVector x = mix(a.orientation * CVector(1,0,0), b.orientation * CVector(1,0,0), f).normal();
-	CVector y = mix(a.orientation * CVector(0,1,0), b.orientation * CVector(0,1,0), f);
-	y = (y - y.component(x)).normal();
-	CVector z = x.crossProduct(y);
-	if(z.dotProduct(a.orientation * CVector(0,0,1)) < 0.0) z = -z;
-	CMatrix &m = m_Car->m_OrientationMatrix;
-	const CVector axes[3] = {x, y, z};
-	for(int i=0; i < 3; i++) //element i,j is component j of the image of axis i
-	{
-		m.setElement(i, 0, axes[i].x);
-		m.setElement(i, 1, axes[i].y);
-		m.setElement(i, 2, axes[i].z);
-	}
+	m_Car->m_OrientationMatrix = mixOrientation(a.orientation, b.orientation, f);
 
 	CVector oldPosition = m_Car->m_Position;
 	m_Car->m_Position = mix(a.position, b.position, f);

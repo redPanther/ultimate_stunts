@@ -52,6 +52,7 @@ bool CHumanPlayer::update()
 		carin->m_Forward = up;
 		carin->m_Backward = down;
 		carin->m_Right = right - left;
+		carin->m_Handbrake = m_WinSys->getPlayerControlState(eHandbrake, m_LocalHumanPlayerID) > 0.5;
 
 		//default
 		carin->m_Gear = ((CCar *)theWorld->getMovingObject(m_MovingObjectId))->m_Engine.m_Gear;

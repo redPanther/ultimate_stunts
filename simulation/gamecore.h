@@ -47,6 +47,7 @@ using namespace std;
   */
 
 #include "racestatus.h"
+#include "stunts.h"
 
 class CGhost;
 
@@ -60,6 +61,9 @@ public:
 	bool initLocalGame(const CString &trackfile);
 	bool initClientGame(const CString &host, unsigned int port, bool keepOldReplay=false);
 	bool initReplayGame(const CString &replayfile);
+
+	//The next local games are about stunt points instead of time
+	bool m_StuntMode;
 
 	//step 2: add players
 	bool addPlayer(CPlayer *p, CObjectChoice choice);
@@ -97,6 +101,7 @@ protected:
 	CWorld *m_World;
 	vector<CPlayer *> m_Players;
 	CRaceStatus m_RaceStatus;
+	CStunts m_Stunts;
 	vector<unsigned int> m_LastPlaces;
 	bool allHumansReady() const;
 	CGhost *m_Ghost; //one of the simulations; nullptr if this isn't a local game

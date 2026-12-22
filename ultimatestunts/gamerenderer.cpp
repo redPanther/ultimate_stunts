@@ -24,6 +24,10 @@
 #include "console.h"
 
 #include "world.h"
+#include "uidraw.h"
+
+#include <libintl.h>
+#define _(String) gettext (String)
 
 #include "timer.h"
 
@@ -36,6 +40,7 @@ CGameRenderer::CGameRenderer()
 {
 	m_GraphicWorld = new CGraphicWorld();
 	m_NumCameras = 1;
+	m_ShowReplayTitle = false;
 	m_Shader = nullptr;
 	m_ShowEffects = true;
 	m_ShaderShadowSize = 0;
@@ -178,7 +183,9 @@ void CGameRenderer::update()
 
 			//2D part
 			selectCamera(i, false);
-			viewDashboard(m_Cameras[i]->getTrackedObject());
+			viewDriverNames();
+			if(m_ShowReplayTitle) viewReplayTitle();
+			else viewDashboard(m_Cameras[i]->getTrackedObject());
 			//fprintf(stderr, "Viewport output: %.5f\n\n\n", _DebugTimer.getTime() - tcam);
 		}
 
@@ -1033,6 +1040,65 @@ void CGameRenderer::viewMovObj(unsigned int n)
 		gmo->m_CrashSmoke.draw(m_Camera->getOrientation());
 		if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 	}
+}
+
+//Above the cars nearby
+void CGameRenderer::viewDriverNames()
+{
+	if(theMainConfig->getValue("graphics", "driver_names") == "false") return;
+
+	if(m_Settings.m_ZBuffer) glDisable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glDisable(GL_FOG);
+	glDisable(GL_LIGHTING);
+	glLoadIdentity();
+	uiBegin();
+	CMatrix toCamera = m_Camera->getOrientation().transpose();
+	float ratio = float(m_ViewportW) / m_ViewportH;
+	int own = ((CGameCamera *)m_Camera)->getTrackedObject();
+	for(int i=0; i < int(theWorld->getNumObjects(CDataObject::eMovingObject)); i++)
+	{
+		const CMovingObject *mo = theWorld->getMovingObject(i);
+		if(i == own || mo->m_Ghost || mo->getType() != CMessageBuffer::car) continue;
+		const CString &name = ((const CCar *)mo)->m_DriverName;
+		if(name == "") continue;
+
+		CVector pos = toCamera * (mo->m_Position + CVector(0, 1.6, 0) - m_Camera->getPosition());
+		float distance = -pos.z;
+		if(distance < 4.0 || distance > 70.0) continue;
+		float x = m_ViewportW * (0.5 + 0.5 * pos.x / (distance * ratio * FOV_MULTIPLIER));
+		float y = m_ViewportH * (0.5 + 0.5 * pos.y / (distance * FOV_MULTIPLIER));
+		if(x < 0 || x > m_ViewportW || y < 0 || y > m_ViewportH) continue;
+
+		float alpha = distance < 50.0 ? 0.85 : 0.85 * (70.0 - distance) / 20.0;
+		float size = (distance < 25.0 ? 15.0 : 11.0) * uiUnit();
+		uiText(x + 1, y - 1, size, name, SUIColor(0, 0, 0, 0.6*alpha), eUICenter);
+		uiText(x, y, size, name, SUIColor(1, 1, 1, alpha), eUICenter);
+	}
+	uiEnd();
+	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);
+	glEnable(GL_LIGHTING);
+}
+
+void CGameRenderer::viewReplayTitle()
+{
+	if(m_Settings.m_ZBuffer) glDisable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glDisable(GL_FOG);
+	glDisable(GL_LIGHTING);
+	glLoadIdentity();
+
+	float w = m_ViewportW, h = m_ViewportH, u = uiUnit(), bar = 0.1 * h;
+	uiBegin();
+	uiRoundRect(0, 0, w, bar, 0, SUIColor(0, 0, 0));
+	uiRoundRect(0, h - bar, w, bar, 0, SUIColor(0, 0, 0));
+	uiText(24.0*u, h - 0.5*bar, 20.0*u, _("Slow motion"), SUIColor(1.0, 0.45, 0.35));
+	uiText(w - 24.0*u, h - 0.5*bar, 20.0*u, m_ReplayTitle, uiHighlightColor, eUIRight);
+	uiText(0.5*w, 0.5*bar, 13.0*u, _("Enter or Esc: skip"), uiDimTextColor, eUICenter);
+	uiEnd();
+
+	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);
+	glEnable(GL_LIGHTING);
 }
 
 void CGameRenderer::viewDashboard(unsigned int n)

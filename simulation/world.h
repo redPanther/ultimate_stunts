@@ -34,6 +34,7 @@ using namespace std;
 #include "collisiondetector.h"
 #include "chatsystem.h"
 #include "conditions.h"
+#include "handling.h"
 
 #include "datamanager.h"
 
@@ -69,6 +70,8 @@ public:
 	vector<CCollision> m_Collisions; //is re-filled by the simulation on every frame
 
 	SConditions m_Conditions; //weather
+	bool m_StuntMode = false; //stunt points count, for a limited time, and there is no finish
+	SHandling m_Handling; //how the cars drive
 
 	//Rule data
 	float m_LastTime, m_Lastdt; //to be set by the game core

@@ -43,6 +43,11 @@ void CCarEngine::update(float dt, float w1, float w2, float w3, float w4)
 
 	MEngine *= m_Gas * m_PowerFactor;
 
+	//The engine brakes without gas, but it doesn't stop the car
+	float drive = m_MainAxisW * getGearRatio();
+	if(m_EngineBrake > 0.0)
+		MEngine -= (1.0 - m_Gas) * m_EngineBrake * m_Mmax * fminf(1.0, fmaxf(0.0, (drive - 80.0) / 150.0));
+
 	m_MainAxisM = MEngine * getGearRatio();
 }
 

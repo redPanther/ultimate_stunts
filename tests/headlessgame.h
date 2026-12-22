@@ -21,6 +21,7 @@ public:
 			ret = ret && m_Simulations[i]->update();
 
 		m_RaceStatus.update();
+		m_Stunts.update();
 
 		theWorld->m_ChatSystem.loopBack();
 		theWorld->m_ChatSystem.deliverMessages();

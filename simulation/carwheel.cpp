@@ -23,6 +23,7 @@
 
 CCarWheel::CCarWheel()
 {
+	m_Fnormal = 0.0;
 	m_a = 0.0;
 	m_w = 0.0;
 	m_M = 0.0;
@@ -261,4 +262,62 @@ float CCarWheel::getBrakeTorque(float brakeFactor)
 	if(M >  m_BrakeMax) M =  m_BrakeMax;
 	if(M < -m_BrakeMax) M = -m_BrakeMax;
 	return M;
+}
+
+/*
+Grip of a tire at a certain slip, both relative to their values at the maximum.
+A sliding tire has less grip than a tire that is just about to slide.
+*/
+static float tireCurve(float slip, float slideGrip)
+{
+	if(slip < 1.0) return slip * (2.0 - slip);
+	float over = (slip - 1.0) / 2.5;
+	return slideGrip + (1.0 - slideGrip) / (1.0 + over*over);
+}
+
+//The coordinate system is explained at getGroundForce
+CVector CCarWheel::getTireForce(const SHandling &handling, float vlong, float vlat,
+	float grip, float slipFactor, float dt)
+{
+	float vlong_rel = vlong + m_Radius * m_w;
+	float speed = fabsf(vlong);
+	if(speed < 3.0) speed = 3.0; //avoid weird effects at low speeds
+
+	float slipLong = -vlong_rel / (speed * handling.peakSlip * slipFactor);
+	float slipLat  = -vlat / (speed * tanf(handling.peakAngle) * slipFactor);
+	float slip = sqrtf(slipLong*slipLong + slipLat*slipLat);
+
+	CVector F(0,0,0); //relative to the normal force
+	if(slip > 0.0001)
+	{
+		//Together, or independent of each other
+		float together = tireCurve(slip, handling.slideGrip) / slip, r = handling.roundness;
+		F.x = r * together * slipLat + (1.0-r) * copysignf(tireCurve(fabsf(slipLat), handling.slideGrip), slipLat);
+		F.z = r * together * slipLong + (1.0-r) * copysignf(tireCurve(fabsf(slipLong), handling.slideGrip), slipLong);
+	}
+	F *= grip;
+
+	//The force stops a wheel from slipping, but it can't make it slip in the other direction
+	if(m_Fnormal > 0.0)
+	{
+		float balance = (-vlong_rel / (m_Radius * m_Iinv_eff * dt) - m_M) / (m_Radius * m_Fnormal);
+		if(F.z * balance > 0.0 && fabsf(balance) < fabsf(F.z)) F.z = balance;
+	}
+
+	//Skidding makes noise and leaves marks
+	float skid = (slip - 0.8) / 1.2;
+	if(skid < 0.0) skid = 0.0;
+	if(skid > 1.0) skid = 1.0;
+	float volume = sqrtf(vlong_rel*vlong_rel + vlat*vlat) / 6.0;
+	m_SkidVolume = skid * (volume < 1.0 ? volume : 1.0);
+
+	return m_Fnormal * (F + CVector(0.0, 1.0, 0.0));
+}
+
+float CCarWheel::getHandbrakeTorque(float dt) const
+{
+	//Enough to lock the wheel on every road, but never more than needed to stop it
+	float M = 2.5 * m_Fnormal * m_Radius + m_BrakeMax;
+	float stop = 0.8 * fabsf(m_w) / (m_Iinv_eff * dt);
+	return copysignf(M < stop ? M : stop, m_w);
 }

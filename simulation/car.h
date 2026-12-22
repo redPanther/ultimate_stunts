@@ -89,9 +89,14 @@ public:
 	bool isOnRoad() const;
 
 	//Puts the car somewhere, standing still
+	//The steering input that gives a certain angle of the front wheels, for computer players
+	float getSteerInput(float angle) const;
+
 	void placeAt(const CVector &position, const CMatrix &orientation);
 
 	CString m_CarName; //is loaded from car file
+	CString m_DriverName;
+	bool m_HumanDriver = false;
 	float m_EngineSoundBaseRPS; //base engine rad/s of the engine sound
 
 	//sub objects:
@@ -105,6 +110,8 @@ public:
 	float m_DesiredSteering;
 	enum {eRiding, eFlying} m_SimState;
 	CCarRuleStatus m_RuleStatus;
+	SHandling m_Handling; //computer players always have the driving aids
+	float getSlipAngle() const {return m_SlipAngle;}
 
 	//Information for the driver, see racestatus.h
 	struct SRace
@@ -116,6 +123,26 @@ public:
 		float splitTime = 0.0, splitDelta = 0.0; //difference with the ghost
 		bool hasSplitDelta = false;
 	} m_Race;
+
+	//Filled in by CStunts
+	struct SStunts
+	{
+		enum eType {eNone, eJump, eAirRoll, eFlip, eSpin, eLoop, eCorkscrew, eWallRide, eDrift};
+
+		int points = 0;
+		unsigned int number = 0; //of all stunts until now
+		int combo = 0;
+
+		//The last one
+		eType lastType = eNone;
+		float lastValue = 0.0; //seconds or number of turns
+		int lastPoints = 0;
+		float lastBegin = 0.0, lastTime = -1000.0;
+
+		//What is going on now
+		float airTime = 0.0, driftPoints = 0.0;
+	} m_Stunts;
+	float m_LandingAngle = 0.0; //rad between the car and the ground at the last landing
 
 	//Time difference with the ghost at the same place; negative = faster
 	float m_GhostDelta = 0.0;
@@ -132,17 +159,24 @@ protected:
 	void simulateGround(CPhysics *simulator, float dt);
 
 	void updateWheelOrientation();
-	void updateWheelTorques();             //engine + brakes
+	void updateWheelTorques(float dt);             //engine + brakes
 	void calculateNormalForces();          //vertical force through wheels
-	void applyWheelForces();               //tyre surface
+	void applyWheelForces(float dt);               //tyre surface
 
 	void addDownforce();         //aerodynamic downforce
 	void doSteering(float dt);
+	float getSteerAngle(float input) const; //of the front wheels
+	void setWheelAngles(float desiredfront, float desiredrear);
+	void updateSlipAngle();
+	void limitDrift(float dt);
+	float m_SlipAngle; //rad between the nose and the driving direction; positive = drifting to the right
 
 	void determineGroundPlane(CPhysics *simulator) override;
 	void placeOnGround();
 	void landOnGround();
 	void fixFlyingOrientation();
+	bool controlFlight(float dt);
+	bool m_AirTrick; //the driver has turned the car during this flight
 
 	void placeBodies() override;
 

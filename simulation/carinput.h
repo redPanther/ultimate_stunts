@@ -36,6 +36,7 @@ public:
 
 	Uint8 m_Gear;
 	bool m_CarHorn;
+	bool m_Handbrake;
 	bool m_Reset; //request to be put back on the road
 };
 

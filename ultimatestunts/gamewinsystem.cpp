@@ -36,7 +36,8 @@ const SGamepadAction CGameWinSystem::m_GamepadActions[] = {
 	{"cameratoggle", "joy0button8"  }, //right stick click
 	{"reset"       , "joy0button1"  }, //B
 	{"pause"       , "joy0button6"  }, //start
-	{"quit"        , "joy0button4"  }  //back
+	{"quit"        , "joy0button4"  }, //back
+	{"handbrake"   , "joy0button0"  }  //A
 };
 const unsigned int CGameWinSystem::m_NumGamepadActions =
 	sizeof(m_GamepadActions) / sizeof(m_GamepadActions[0]);
@@ -48,7 +49,7 @@ CGameWinSystem::CGameWinSystem(const CString &caption) : CWinSystem(caption)
 	//allocate the keycode arrays
 	for(unsigned int p=0; p < 4; p++)
 	{
-		tCodeArray keys(10), controls(4);
+		tCodeArray keys(10), controls(5);
 		m_PlayerGamepad.push_back(-1);
 		m_PlayerKeyCode.push_back(keys);
 		m_PlayerControlCode.push_back(controls);
@@ -103,6 +104,9 @@ void CGameWinSystem::setupKeys(const CString &section, unsigned int player)
 	static const char *resetKeys[] = {"backspace", "r", "kp+", "joy3button9"};
 	CString cnf = conf.getValue(section, "reset");
 	m_PlayerKeyCode[player][eReset]        = name2key(cnf == "" ? resetKeys[player] : cnf);
+	static const char *handbrakeKeys[] = {"space", "f", "kp1", "joy3button5"};
+	cnf = conf.getValue(section, "handbrake");
+	m_PlayerControlCode[player][eHandbrake] = name2key(cnf == "" ? handbrakeKeys[player] : cnf);
 	cnf = conf.getValue(section, "gamepad"); //1 = the first one, 0 = none
 	m_PlayerGamepad[player] = cnf == "" ? int(player) : cnf.toInt() - 1;
 
@@ -122,7 +126,7 @@ float CGameWinSystem::getPlayerControlState(ePlayerControl ctl, unsigned int pla
 	int gamepad = getPlayerGamepad(player);
 	if(gamepad < 0) return ret;
 
-	static const char *fields[] = {"up", "down", "left", "right"};
+	static const char *fields[] = {"up", "down", "left", "right", "handbrake"};
 	float value = getControlCodeState(getGamepadCode(fields[ctl], gamepad));
 	if(value > ret) ret = value;
 

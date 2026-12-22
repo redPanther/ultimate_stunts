@@ -20,11 +20,13 @@
 #include "datafile.h"
 #include "hiscorefile.h"
 
-CHiscoreFile::CHiscoreFile(const CString &trackfile)
+CHiscoreFile::CHiscoreFile(const CString &trackfile, const CString &suffix, bool stuntPoints)
 {
+	m_StuntPoints = stuntPoints;
+
 	//change extension
 	int extpos = trackfile.inStr(".track");
-	m_HiscoreFile = trackfile.mid(0, extpos) + ".high";
+	m_HiscoreFile = trackfile.mid(0, extpos) + suffix + (stuntPoints ? "-stunts.high" : ".high");
 
 	printf("Using hiscore file %s\n", m_HiscoreFile.c_str());
 
@@ -45,7 +47,7 @@ void CHiscoreFile::addEntries(const CHiscore &entries)
 		bool inserted = false;
 
 		for(unsigned int i=0; i < m_Entries.size(); i++)
-			if(m_Entries[i].time > time)
+			if(m_StuntPoints ? m_Entries[i].time < time : m_Entries[i].time > time)
 			{
 				m_Entries.insert(m_Entries.begin()+i, entries[newe]);
 				inserted = true;

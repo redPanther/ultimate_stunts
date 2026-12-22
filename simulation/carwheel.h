@@ -22,6 +22,7 @@
 
 #include "vector.h"
 #include "collisionface.h"
+#include "handling.h"
 
 /**
   *@author CJP
@@ -49,6 +50,12 @@ public:
 	CVector getGroundForce(
 		CVector &groundM, float vlong, float vlat, float contactMu, float contactRoll);
 	float getBrakeTorque(float brakeFactor);
+
+	//The same for the other handling models. grip is the friction including the surface;
+	//m_M must contain the torque of the engine and the brakes.
+	CVector getTireForce(const SHandling &handling, float vlong, float vlat,
+		float grip, float slipFactor, float dt);
+	float getHandbrakeTorque(float dt) const;
 
 	//Temorary data
 	CVector m_Z; //Z-axis orientation used in car.cpp

@@ -114,7 +114,7 @@ void CRaceStatus::updateProgress(CCar *car, STracker &t)
 
 	//Reversing in the right direction is allowed
 	CVector nose = car->m_OrientationMatrix * CVector(0,0,-1);
-	bool wrong = car->m_Velocity.dotProduct(direction) < -WRONG_WAY_SPEED && nose.dotProduct(direction) < -0.3;
+	bool wrong = !theWorld->m_StuntMode && car->m_Velocity.dotProduct(direction) < -WRONG_WAY_SPEED && nose.dotProduct(direction) < -0.3;
 	t.wrongTime = wrong ? t.wrongTime + theWorld->m_Lastdt : 0.0;
 	car->m_Race.wrongWay = t.wrongTime > WRONG_WAY_TIME;
 }
@@ -136,6 +136,9 @@ void CRaceStatus::updateSplits(CCar *car, STracker &t)
 
 bool CRaceStatus::isAhead(const CCar *a, const CCar *b)
 {
+	if(theWorld->m_StuntMode && a->m_Stunts.points != b->m_Stunts.points)
+		return a->m_Stunts.points > b->m_Stunts.points;
+
 	const CCarRuleStatus &sa = a->m_RuleStatus, &sb = b->m_RuleStatus;
 	bool finishedA = sa.state == CCarRuleStatus::eFinished, finishedB = sb.state == CCarRuleStatus::eFinished;
 	if(finishedA && finishedB)

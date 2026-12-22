@@ -77,14 +77,16 @@ add_library(us_simulation STATIC
   simulation/clientsim.cpp simulation/collisiondata.cpp
   simulation/collisiondetector.cpp simulation/collisionface.cpp
   simulation/championship.cpp simulation/collisionmodel.cpp
-  simulation/conditions.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/hiscore.cpp
+  simulation/conditions.cpp simulation/gamecore.cpp simulation/ghost.cpp
+  simulation/handling.cpp simulation/hiscore.cpp
   simulation/hiscorefile.cpp simulation/material.cpp simulation/message.cpp
   simulation/messagebuffer.cpp simulation/metaserver.cpp
   simulation/movingobject.cpp simulation/movobjinput.cpp
-  simulation/netfilecontrol.cpp simulation/objectchoice.cpp
+  simulation/netfilecontrol.cpp simulation/objectchoice.cpp simulation/opponents.cpp
   simulation/physics.cpp simulation/player.cpp simulation/playercontrol.cpp
   simulation/racestatus.cpp
   simulation/replayer.cpp simulation/rulecontrol.cpp simulation/simulation.cpp
+  simulation/stunts.cpp
   simulation/stuntsnet.cpp simulation/textmessage.cpp simulation/tilemodel.cpp
   simulation/track.cpp simulation/udpnet.cpp simulation/world.cpp)
 target_include_directories(us_simulation PUBLIC simulation)
@@ -124,6 +126,7 @@ add_executable(ustunts
   ultimatestunts/carviewer.cpp ultimatestunts/gamecamera.cpp
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
+  ultimatestunts/highlights.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp
   ultimatestunts/settings.cpp ultimatestunts/trackpreview.cpp

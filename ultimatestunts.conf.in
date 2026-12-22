@@ -119,6 +119,9 @@ lensflare_sizes = 0.2,0.1,0.05,0.16,0.1,0.05,0.05,0.24
 #meta Draw a track map overview?|YESNO
 draw_map = true
 
+#meta Show the names of the other drivers above their cars?|YESNO
+driver_names = true
+
 #Some options that might influence rendering speed:
 
 #Use a display list for the track
@@ -274,10 +277,30 @@ weather = track
 #meta Show your best race on every track as a ghost car?|YESNO
 ghost = true
 
+#meta Show points for stunts during a race?|YESNO
+stunt_points = true
+
+#meta Show crashes and the best stunt in slow motion?|YESNO
+slow_motion = true
+
+#meta What a quick race is about:|SWITCH:race;stunts
+game_mode = race
+
+#meta Duration of a game about stunt points, in seconds:
+stunt_time = 120
+
 #meta Allow players to put their car back on the road?|YESNO
 allow_reset = true
 
-#meta Tire slip model:|SWITCH:square;circleproportional;circlepriority
+#meta Driving physics:|SWITCH:classic;arcade;sport;simulation
+#classic    -> like in older versions of the game
+#arcade     -> much grip, easy drifts, many driving aids
+#sport      -> realistic tires, with some driving aids
+#simulation -> no driving aids
+#Best times and ghosts are kept separately for each of them.
+handling = sport
+
+#meta Tire slip model (only with handling = classic):|SWITCH:square;circleproportional;circlepriority
 #Determines how longitudinal (accelerate/brake) and
 #lateral (steering) forces depend on each other
 #Choose from:
@@ -326,6 +349,8 @@ reset = joy0button1
 pause = joy0button6
 #meta |KEY
 quit = joy0button4
+#meta |KEY
+handbrake = joy0button0
 #meta Vibration at collisions?|YESNO
 rumble = true
 
@@ -338,6 +363,8 @@ gamepad = 1
 #Put the car back on the road
 reset = backspace
 
+#meta |KEY
+handbrake = space
 #meta |KEY
 up = up
 #meta |KEY
@@ -366,6 +393,8 @@ gamepad = 4
 reset = joy3button9
 
 #meta |KEY
+handbrake = joy3button5
+#meta |KEY
 up = joy3up
 #meta |KEY
 down = joy3down
@@ -392,6 +421,8 @@ gamepad = 3
 #Put the car back on the road
 reset = kp+
 
+#meta |KEY
+handbrake = kp1
 #meta |KEY
 up = kp8
 #meta |KEY
@@ -420,6 +451,8 @@ gamepad = 2
 #Put the car back on the road
 reset = r
 
+#meta |KEY
+handbrake = f
 #meta |KEY
 up = w
 #meta |KEY

@@ -172,6 +172,22 @@ const CCollisionFace *CCollisionDetector::getGroundFace(const CVector &pos)
 	return ret;
 }
 
+float CCollisionDetector::getLineDistance(const CVector &pos, const CVector &dir)
+{
+	const CTrack *track = theWorld->getTrack();
+	int x0 = int(0.5 + pos.x/TILESIZE), z0 = int(0.5 + pos.z/TILESIZE);
+	float ret = -1.0;
+	for(int x = max(0, x0-3); x <= min(track->m_L-1, x0+3); x++)
+		for(int z = max(0, z0-3); z <= min(track->m_W-1, z0+3); z++)
+			for(int h=0; h < track->m_H; h++)
+			{
+				if(track->m_Track[h + track->m_H*(z + track->m_W*x)].m_Model == 0 && h > 0) break;
+				float distance = LineTileTest(pos, dir, x, z, h);
+				if(distance >= 0.0 && distance < 100.0 && (ret < 0.0 || distance < ret)) ret = distance;
+			}
+	return ret;
+}
+
 float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, int xtile, int ztile, int htile)
 {
 	//Tile data

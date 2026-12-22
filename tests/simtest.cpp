@@ -2,7 +2,7 @@
 Drives computer players over tracks without a window, sound or real time.
 
 usage: simtest --conf=FILE [--require-finish] [--time=SECONDS] [--verbose]
-               [--opponents=NUMBER] [--skill=0..1] CAR TRACK...
+               [--opponents=NUMBER] [--skill=0..1] [--characters] CAR TRACK...
 CAR and TRACK are relative to the data directory, e.g. cars/diablo.conf
 
 Prints one line per track. Fails if a track can't be loaded, if the physics
@@ -45,7 +45,7 @@ static const char *stateName(int state)
 
 int main(int argc, char *argv[])
 {
-	bool requireFinish = false, verbose = false;
+	bool characters = false, requireFinish = false, verbose = false;
 	float maxTime = 300.0, skill = 1.0;
 	unsigned int numOpponents = 0;
 	std::vector<const char *> files;
@@ -53,6 +53,7 @@ int main(int argc, char *argv[])
 	{
 		if(strcmp(argv[i], "--require-finish") == 0) requireFinish = true;
 		else if(strcmp(argv[i], "--verbose") == 0) verbose = true;
+		else if(strcmp(argv[i], "--characters") == 0) characters = true;
 		else if(strncmp(argv[i], "--time=", 7) == 0) maxTime = atof(argv[i] + 7);
 		else if(strncmp(argv[i], "--skill=", 8) == 0) skill = atof(argv[i] + 8);
 		else if(strncmp(argv[i], "--opponents=", 12) == 0) numOpponents = atoi(argv[i] + 12);
@@ -82,6 +83,7 @@ int main(int argc, char *argv[])
 		for(CAIPlayerCar &o : opponents)
 		{
 			o.m_Skill = skill;
+			if(characters) o.m_Character = getCharacters()[(&o - &opponents[0]) % getCharacters().size()];
 			added = game.addPlayer(&o, choice) && added;
 		}
 		if(!added || !game.readyAndLoad())
@@ -129,8 +131,8 @@ int main(int argc, char *argv[])
 		for(const CAIPlayerCar &o : opponents)
 		{
 			const CCar *c = (const CCar *)theWorld->getMovingObject(o.m_MovingObjectId);
-			fprintf(stderr, "     opponent: %-9s place %u t=%6.1f damage %.2f\n", stateName(c->m_RuleStatus.state),
-				c->m_Race.place, c->m_RuleStatus.finishTime - c->m_RuleStatus.startTime, c->m_RuleStatus.m_Damage);
+			fprintf(stderr, "     opponent: %-6s %-9s place %u t=%6.1f damage %.2f points %d\n", o.m_Character.name, stateName(c->m_RuleStatus.state),
+				c->m_Race.place, c->m_RuleStatus.finishTime - c->m_RuleStatus.startTime, c->m_RuleStatus.m_Damage, c->m_Stunts.points);
 		}
 		if(verbose)
 		{

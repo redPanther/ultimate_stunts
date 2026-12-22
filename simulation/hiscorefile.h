@@ -28,7 +28,7 @@
 
 class CHiscoreFile {
 public: 
-	CHiscoreFile(const CString &trackfile);
+	CHiscoreFile(const CString &trackfile, const CString &suffix = "", bool stuntPoints = false);
 	~CHiscoreFile();
 
 	void addEntries(const CHiscore &entries);
@@ -38,6 +38,7 @@ public:
 
 protected:
 	CString m_HiscoreFile;
+	bool m_StuntPoints; //the "time" is the number of points: more is better
 	CHiscore m_Entries;
 
 	bool load();

@@ -47,6 +47,10 @@ public:
 
 	void update() override;
 
+	//Instead of the dashboards, show that this is a replay
+	bool m_ShowReplayTitle;
+	CString m_ReplayTitle;
+
 	CGraphicWorld *m_GraphicWorld; //TODO: place in CUSCore
 
 protected:
@@ -81,6 +85,8 @@ protected:
 	void updateLamps();
 
 	void viewDashboard(unsigned int n);
+	void viewReplayTitle();
+	void viewDriverNames();
 	void viewLensFlare();
 
 	void viewTrack_normal();
