@@ -18,6 +18,10 @@
 #ifndef AIPLAYERCAR_H
 #define AIPLAYERCAR_H
 
+#include <vector>
+namespace std {}
+using namespace std;
+
 #include "player.h"
 #include "car.h"
 #include "carinput.h"
@@ -26,6 +30,11 @@
   *@author CJP
   */
 
+/*
+Computer player. At the start of the race, it calculates a driving line over
+the main route of the track and the maximum speed at every point of that line.
+During the race, it steers towards a point ahead on the line.
+*/
 class CAIPlayerCar : public CPlayer
 {
 	public:
@@ -40,10 +49,34 @@ class CAIPlayerCar : public CPlayer
 		CCar *m_Car;
 		CCarInput *m_Carin;
 
-		void setTargetOrientation(CVector nosedir);
-		void setTargetSpeed(float v, float &gas, float &brake);
+		//Driving line
+		struct SLinePoint
+		{
+			CVector pos;
+			float mu;       //friction of the road surface
+			float maxSpeed; //limit of the track piece; <= 0 if there is none
+			float speed;    //planned speed, including braking for what comes next
+			int crest;      //how much the slope decreases here: the car can come loose from the road
+		};
+		vector<SLinePoint> m_Line;
+		unsigned int m_LinePos; //index of the point closest to the car
 
-		CVector findNextTargetPos(bool far=false);
+		void createLine();
+		void addPoint(const CVector &pos, float mu, float maxSpeed = 0.0);
+		void addCurve(
+			const CVector &p1, const CVector &dir1,
+			const CVector &p2, const CVector &dir2, float mu, float maxSpeed = 0.0);
+		void planSpeed();
+		void updateLinePos();
+		CVector getPointAhead(float distance) const;
+
+		//Controls
+		void steerTowards(const CVector &target);
+		void setTargetSpeed(float v, float &gas, float &brake);
+		CVector m_PreviousNose;
+
+		//Getting away after hitting something
+		float m_StuckTime, m_ReverseTime;
 };
 
 #endif

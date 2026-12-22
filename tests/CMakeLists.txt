@@ -30,5 +30,12 @@ file(GLOB cars RELATIVE ${CMAKE_SOURCE_DIR}/data
   CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/data/cars/*.conf)
 foreach(car ${cars})
   get_filename_component(name ${car} NAME_WE)
-  add_sim_test(car_${name} --require-finish ${car} tracks/nocorners.track)
+  add_sim_test(car_${name} --require-finish ${car} tracks/small.track)
+endforeach()
+
+# The computer player can drive these complete tracks: corners, slopes, jumps,
+# cliffs and a looping.
+foreach(name corners downhill clifftest hill serge)
+  add_sim_test(finish_${name} --require-finish --time=400
+    cars/ferrarispider.conf tracks/${name}.track)
 endforeach()

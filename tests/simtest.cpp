@@ -1,7 +1,7 @@
 /*
 Drives computer players over tracks without a window, sound or real time.
 
-usage: simtest --conf=FILE [--require-finish] [--time=SECONDS] CAR TRACK...
+usage: simtest --conf=FILE [--require-finish] [--time=SECONDS] [--verbose] CAR TRACK...
 CAR and TRACK are relative to the data directory, e.g. cars/diablo.conf
 
 Prints one line per track. Fails if a track can't be loaded, if the physics
@@ -16,6 +16,24 @@ gives invalid positions, or (with --require-finish) if the finish isn't reached.
 #include "aiplayercar.h"
 #include "gamecore.h"
 #include "usmisc.h"
+
+//The tile model at a grid position; tracks can have several tiles on top of each other
+static CString tileName(int x, int y, int z)
+{
+	const CTrack *track = theWorld->getTrack();
+	if(x < 0 || z < 0 || x >= track->m_L || z >= track->m_W) return "(outside)";
+
+	CString ret;
+	for(int h=0; h < track->m_H; h++)
+	{
+		const STile &tile = track->m_Track[h + track->m_H*(z + track->m_W*x)];
+		if(tile.m_Model == 0 || (tile.m_Z != y && ret != "")) continue;
+		CString name = theWorld->getTileModel(tile.m_Model)->getFilename();
+		name = name.mid(6, name.length() - 11); //without tiles/ and .conf
+		ret.format("%s z%d r%d", 200, name.c_str(), tile.m_Z, tile.m_R);
+	}
+	return ret;
+}
 
 class CHeadlessGame : public CGameCore
 {
@@ -47,18 +65,19 @@ static const char *stateName(int state)
 
 int main(int argc, char *argv[])
 {
-	bool requireFinish = false;
+	bool requireFinish = false, verbose = false;
 	float maxTime = 300.0;
 	std::vector<const char *> files;
 	for(int i=1; i < argc; i++)
 	{
 		if(strcmp(argv[i], "--require-finish") == 0) requireFinish = true;
+		else if(strcmp(argv[i], "--verbose") == 0) verbose = true;
 		else if(strncmp(argv[i], "--time=", 7) == 0) maxTime = atof(argv[i] + 7);
 		else if(strncmp(argv[i], "--", 2) != 0) files.push_back(argv[i]);
 	}
 	if(files.size() < 2)
 	{
-		fprintf(stderr, "usage: %s --conf=FILE [--require-finish] [--time=SECONDS] CAR TRACK...\n", argv[0]);
+		fprintf(stderr, "usage: %s --conf=FILE [--require-finish] [--time=SECONDS] [--verbose] CAR TRACK...\n", argv[0]);
 		return 2;
 	}
 
@@ -87,9 +106,19 @@ int main(int argc, char *argv[])
 		int routeLength = theWorld->getTrack()->m_Routes[0].size();
 
 		bool valid = true;
+		std::vector<CString> trace; //the last seconds, for --verbose
 		while(valid && theWorld->m_LastTime < maxTime && game.step(0.02))
 		{
 			valid = std::isfinite(car->m_Position.abs2()) && std::isfinite(car->m_Velocity.abs2());
+			if(verbose && int(theWorld->m_LastTime / 0.25) != int((theWorld->m_LastTime - 0.02) / 0.25))
+			{
+				CString line;
+				line.format("  t=%.2f (%.2f,%.2f,%.2f) %.1f m/s, gas %.1f brake %.1f right %.2f", 200,
+					theWorld->m_LastTime, car->m_Position.x/TILESIZE, car->m_Position.y/VERTSIZE,
+					car->m_Position.z/TILESIZE, car->m_Velocity.abs(), ((CCarInput *)car->m_InputData)->m_Forward,
+					((CCarInput *)car->m_InputData)->m_Backward, ((CCarInput *)car->m_InputData)->m_Right);
+				trace.push_back(line);
+			}
 			if(status.state > CCarRuleStatus::eRacing) break;
 		}
 
@@ -102,6 +131,18 @@ int main(int argc, char *argv[])
 			status.lastPosition.empty() ? -1 : status.lastPosition[0], routeLength-1,
 			valid ? "" : " INVALID POSITION");
 		if(!ok) failures++;
+		if(verbose)
+		{
+			const CTrack::CRoute &route = theWorld->getTrack()->m_Routes[0];
+			for(unsigned int j=0; j < route.size(); j++)
+				fprintf(stderr, "  %s%3d (%d,%d,%d) %s\n", (int)j == status.lastPosition[0] ? "*" : " ",
+					j, route[j].x, route[j].y, route[j].z,
+					tileName(route[j].x, route[j].y, route[j].z).c_str());
+			for(unsigned int j = trace.size() > 200 ? trace.size()-200 : 0; j < trace.size(); j++)
+				fprintf(stderr, "%s\n", trace[j].c_str());
+			fprintf(stderr, "  car at (%.2f,%.2f,%.2f), %.1f m/s\n", car->m_Position.x/TILESIZE,
+				car->m_Position.y/VERTSIZE, car->m_Position.z/TILESIZE, car->m_Velocity.abs());
+		}
 
 		game.stopGame(false);
 	}
