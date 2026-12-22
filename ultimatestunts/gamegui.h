@@ -25,6 +25,7 @@
 #include "settings.h"
 #include "championship.h"
 #include "racesetup.h"
+#include "trackgenerator.h"
 #include "trackpreview.h"
 
 #include "uscore.h"
@@ -77,6 +78,7 @@ protected:
 	vector<CClientNet::SBroadcastResult> m_ServerList;
 	CString m_TrackFile;
 	CString m_ReplayFile;
+	CTrackGenerator::SOptions m_RandomTrack;
 
 	struct SPlayerDescr
 	{
@@ -115,6 +117,9 @@ protected:
 		CString viewTrackMenu();
 			CString editTrack();
 			CString viewLoadTrackMenu();
+			CString viewRandomTrackMenu();
+			CString createRandomTrack();
+			void keepRandomTrack();
 		CString viewReplayMenu();
 		CString viewReplay();
 		CString viewPlayersMenu();
@@ -130,6 +135,7 @@ protected:
 	CGUIPage m_SelectServerPage;
 	CGUIPage m_TrackPage;
 	CGUIPage m_LoadTrackPage;
+	CGUIPage m_RandomTrackPage;
 	CGUIPage m_ReplayPage;
 	CGUIPage m_PlayersPage;
 	CGUIPage m_PlayerPage;

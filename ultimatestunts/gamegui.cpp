@@ -279,6 +279,9 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	CTrackPreview *trackPreview = addWidget(m_LoadTrackPage, new CTrackPreview, 0.42, 0.0, 0.58, 1.0);
 	trackPreview->m_Menu = addMenu(m_LoadTrackPage, new CLongMenu, 0.0, 0.0, 0.40, 1.0);
 
+	addWidget(m_RandomTrackPage, new CTrackPreview, 0.0, 0.0, 0.52, 1.0);
+	addMenu(m_RandomTrackPage, new CMenu, 0.54, 0.0, 0.46, 1.0);
+
 	addMenu(m_ReplayPage, new CLongMenu, 0.0, 0.0, 1.0, 1.0);
 	addMenu(m_PlayersPage, new CLongMenu, 0.0, 0.0, 1.0, 1.0)->m_Columns = {0.0, 0.42, 0.60};
 
@@ -490,6 +493,21 @@ void CGameGUI::updateMenuTexts()
 	menu->m_Lines.push_back(_("Edit track"));
 	menu->m_Lines.push_back(_("View best time replay"));
 	menu->m_Lines.push_back(_("Return to main menu"));
+	menu->m_Lines.push_back(_("Create a random track"));
+
+	//RANDOM TRACK MENU
+	{
+		const char *sizes[] = {_("Short"), _("Medium"), _("Long")};
+		m_RandomTrackPage.m_Title = _("Random track");
+		menu = (CMenu *)(m_RandomTrackPage.m_Widgets[1]);
+		menu->m_Lines.clear();
+		menu->m_Lines.push_back(_("Create a new track"));
+		menu->m_Lines.push_back(withInfo(_("Length"), sizes[m_RandomTrack.size]));
+		menu->m_Lines.push_back(withInfo(_("Stunts"), m_RandomTrack.stunts < 0.4 ? _("Few") :
+			m_RandomTrack.stunts < 0.65 ? _("Some") : _("Many")));
+		menu->m_Lines.push_back(_("Keep this track"));
+		menu->m_Lines.push_back(_("Back"));
+	}
 
 	//LOAD TRACK MENU
 	m_LoadTrackPage.m_Title = _("Select a track");
@@ -599,6 +617,8 @@ void CGameGUI::start()
 			section = viewTrackMenu();
 		else if(section=="edittrack")
 			section = editTrack();
+		else if(section=="randomtrackmenu")
+			section = viewRandomTrackMenu();
 		else if(section=="loadtrackmenu")
 			section = viewLoadTrackMenu();
 		else if(section=="replaymenu")
@@ -985,6 +1005,8 @@ CString CGameGUI::viewTrackMenu()
 		return "loadtrackmenu";
 	case 1: //Edit track
 		return "edittrack";
+	case 4: //Random track
+		return "randomtrackmenu";
 	case 2: //View replay
 	{
 		int pos = m_TrackFile.inStr(".track");
@@ -1046,6 +1068,91 @@ CString CGameGUI::viewLoadTrackMenu()
 	m_TrackFile = CString("tracks/") + menu->m_Lines[menu->m_Selected];
 
 	return "trackmenu";
+}
+
+#define RANDOM_TRACK "tracks/random.track"
+
+CString CGameGUI::viewRandomTrackMenu()
+{
+	((CTrackPreview *)(m_RandomTrackPage.m_Widgets[0]))->setTrack(
+		dataFileExists(RANDOM_TRACK) ? CString(RANDOM_TRACK) : m_TrackFile);
+
+	m_ChildWidget = &m_RandomTrackPage;
+	if(!m_WinSys->runLoop(this)) return "trackmenu";
+
+	switch(((CMenu *)(m_RandomTrackPage.m_Widgets[1]))->m_Selected)
+	{
+	case 0:
+		return createRandomTrack();
+	case 1:
+		m_RandomTrack.size = (m_RandomTrack.size + 1) % 3;
+		return "randomtrackmenu";
+	case 2:
+		m_RandomTrack.stunts = m_RandomTrack.stunts < 0.4 ? 0.5 : m_RandomTrack.stunts < 0.65 ? 0.8 : 0.3;
+		return "randomtrackmenu";
+	case 3:
+		keepRandomTrack();
+		return "randomtrackmenu";
+	}
+	return "trackmenu";
+}
+
+CString CGameGUI::createRandomTrack()
+{
+	m_GameCore->initLocalGame(m_TrackFile); //nothing may be loaded during the test
+
+	CMenu *status = (CMenu *)m_LoadingPage.m_Widgets[0];
+	m_LoadingPage.m_Title = _("Random track");
+	m_ChildWidget = &m_LoadingPage;
+
+	bool ok = false;
+	for(int tests=0, attempts=0; tests < 10 && attempts < 1000 && !ok; attempts++)
+	{
+		CTrackGenerator generator;
+		if(!generator.generate(rand(), m_RandomTrack)) continue;
+		tests++;
+		if(!generator.save(RANDOM_TRACK)) break;
+
+		status->m_Lines.assign(1, _("A computer player is testing the track..."));
+		onResize(0, 0, m_W, m_H);
+		onRedraw();
+		m_WinSys->swapBuffers();
+		ok = CTrackGenerator::test(RANDOM_TRACK, 600.0) > 0.0;
+	}
+	if(!ok)
+	{
+		showMessageBox(_("Creating a track failed"));
+		return "randomtrackmenu";
+	}
+
+	//The results of the previous random track
+	for(const char *handling : {"", "-arcade", "-sport", "-simulation"})
+		for(const char *extension : {".high", "-stunts.high", ".ghost", "-rain.ghost"})
+		{
+			CString file = CString("tracks/random") + handling + extension;
+			if(dataFileExists(file, true)) deleteDataFile(file);
+		}
+
+	m_TrackFile = RANDOM_TRACK;
+	initGameType();
+	return "randomtrackmenu";
+}
+
+void CGameGUI::keepRandomTrack()
+{
+	if(!dataFileExists(RANDOM_TRACK)) return;
+
+	bool cancelled = false;
+	CString name = showInputBox(_("Enter a name for the track:"), "", &cancelled);
+	if(cancelled || name == "") return;
+	if(name.inStr('/') >= 0) {showMessageBox(_("This name is not possible")); return;}
+	if(name.mid(name.length() > 6 ? name.length()-6 : 0) != ".track") name += ".track";
+	CString file = "tracks/" + name;
+	if(dataFileExists(file) && !showYNMessageBox(CString().format(_("File %s already exists. Overwrite?"), 200, name.c_str())))
+		return;
+	if(!copyDataFile(RANDOM_TRACK, file)) {showMessageBox(_("Saving failed")); return;}
+	m_TrackFile = file;
+	initGameType();
 }
 
 CString CGameGUI::viewReplayMenu()
