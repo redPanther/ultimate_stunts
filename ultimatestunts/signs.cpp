@@ -125,6 +125,33 @@ static void drawPicture(int picture, const CVector &center, const CVector &right
 	glVertex3f(p[3].x, p[3].y, p[3].z);
 }
 
+//The picture for a speed
+static int getPlate(int speed, bool recommended)
+{
+	if(recommended) return 2 * COLUMNS + (speed <= 110 ? 12 : (speed <= 130 ? 13 : 14));
+	return 2 * COLUMNS + (speed - 30) / 10;
+}
+
+void CSigns::drawFlat(int picture, float x, float y, float size, float alpha)
+{
+	loadTexture();
+	m_Texture->draw();
+	glColor4f(1.0, 1.0, 1.0, alpha);
+	glBegin(GL_QUADS);
+	drawPicture(picture, CVector(x, y, 0.0), CVector(0.5 * size, 0.0, 0.0), CVector(0.0, 0.5 * size, 0.0), CVector(0.0, 0.0, 1.0));
+	glEnd();
+}
+
+void CSigns::drawIcon(SRoadSign::eType type, float x, float y, float size, float alpha)
+{
+	drawFlat(type, x, y, size, alpha);
+}
+
+void CSigns::drawSpeedIcon(int speed, bool recommended, float x, float y, float size, float alpha)
+{
+	drawFlat(getPlate(speed, recommended), x, y, size, alpha);
+}
+
 void CSigns::drawSign(const SState &s) const
 {
 	const SRoadSign &sign = s.sign;
@@ -158,9 +185,7 @@ void CSigns::drawSign(const SState &s) const
 		plate(sign.type, BACK_SIGN, SIGN_HEIGHT, SIGN_SIZE);
 		if(sign.speed > 0)
 		{
-			int picture = 2 * COLUMNS + (sign.speed - 30) / 10;
-			if(sign.recommended) picture = 2 * COLUMNS + (sign.speed <= 110 ? 12 : (sign.speed <= 130 ? 13 : 14));
-			plate(picture, BACK_PLATE, SIGN_HEIGHT + 0.12 * SIGN_SIZE - PLATE_SIZE, PLATE_SIZE);
+			plate(getPlate(sign.speed, sign.recommended), BACK_PLATE, SIGN_HEIGHT + 0.12 * SIGN_SIZE - PLATE_SIZE, PLATE_SIZE);
 		}
 	}
 

@@ -261,6 +261,9 @@ corner_help = auto
 #meta Road signs?|YESNO
 road_signs = true
 
+#meta Co-driver (shows the next corner and its speed)?|YESNO
+co_driver = true
+
 #meta Gearbox of the first player:|SWITCH:automatic;manual
 gearbox = automatic
 

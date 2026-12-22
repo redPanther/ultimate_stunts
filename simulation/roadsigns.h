@@ -51,6 +51,22 @@ struct SRoadSign
 	bool isChevron() const { return type == eChevronLeft || type == eChevronRight; }
 };
 
+//What comes next on a route
+struct SPaceNote
+{
+	unsigned int begin, end; //points of the line
+	SRoadSign::eType type;
+	int speed; //km/h, 0 = none
+	bool recommended; //go at least this fast, instead of at most
+	bool isCorner;
+
+	bool isWide() const { return isCorner && speed > 140; } //not worth a warning
+};
+
+//Corners that follow each other are one note
+std::vector<SPaceNote> createPaceNotes(const CDrivingLine &line);
+float getLineLength(const CDrivingLine &line, unsigned int from, unsigned int to);
+
 //For all routes of the track that is loaded in theWorld
 std::vector<SRoadSign> createRoadSigns();
 

@@ -19,7 +19,7 @@
 #include "car.h"
 #include "carinput.h"
 #include "cstring.h"
-#include "drivingline.h"
+#include "routefinder.h"
 
 /*
 Setting simulation:corner_help:
@@ -45,26 +45,18 @@ public:
 	void apply(const CCar &car, CCarInput &input);
 
 	float getSteer() const { return m_Steer; } //where the help wants to steer to
-	float getSpeed() const { return m_Routes.empty() ? 0.0 : m_Routes[m_Route].line[m_Routes[m_Route].pos].speed; } //the highest one here
-	unsigned int getRoute() const { return m_Route; }
+	float getSpeed() const { return m_Routes.isCreated() ? m_Routes.getRoute().line[m_Routes.getRoute().pos].speed : 0.0; } //the highest one here
+	unsigned int getRoute() const { return m_Routes.getNumber(); }
 
 protected:
 	eMode m_Mode;
-
-	struct SRoute
-	{
-		CDrivingLine line;
-		unsigned int pos = 0; //the point that is closest to the car
-	};
-	std::vector<SRoute> m_Routes;
-	unsigned int m_Route = 0; //the one where the player is, or wants to go
+	CRouteFinder m_Routes;
 
 	//Of the help with steering; they change slowly, so that the steering wheel doesn't tremble
 	float m_Steer = 0.0, m_Strength = 0.0, m_Corner = 0.0;
 
 	float m_Resistance = 0.0; //1.0 = the player keeps steering against the help, so it gives up
 
-	void chooseRoute(const CCar &car, float steering);
 	void steer(const CCar &car, CCarInput &input, bool active);
 };
 

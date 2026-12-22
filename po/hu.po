@@ -203,6 +203,9 @@ msgstr "Mindkettő egyszerre működik."
 msgid "Brake / reverse"
 msgstr "Fék / hátramenet"
 
+msgid "Brake!"
+msgstr "Fékezz!"
+
 msgid "Brakes"
 msgstr "Fékek"
 
@@ -383,6 +386,9 @@ msgstr "A felhők képfájlja:"
 
 msgid "Cloudy"
 msgstr "Felhős"
+
+msgid "Co-driver"
+msgstr "Navigátor"
 
 msgid "Collect points for jumps, rolls, loopings and drifts until the time is up."
 msgstr "Gyűjtsön pontokat ugrásokkal, orsókkal, hurkokkal és driftekkel, amíg le nem jár az idő."
@@ -660,6 +666,9 @@ msgstr "Szakértő"
 
 msgid "Farm house"
 msgstr "Parasztház"
+
+msgid "Faster!"
+msgstr "Gyorsabban!"
 
 msgid "Feel the collisions."
 msgstr "Érezze az ütközéseket."
@@ -1067,6 +1076,9 @@ msgstr "Nincs"
 msgid "Normal"
 msgstr "Normál"
 
+msgid "Now"
+msgstr "Most"
+
 msgid "Number of tiles to add on the east side (negative = remove tiles): "
 msgstr "Hozzáadandó pályadarabok száma a keleti oldalon (negatív = elvétel): "
 
@@ -1385,6 +1397,9 @@ msgstr "Pályatérkép mutatása"
 
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Mutatja a baleseteket, a cél után pedig a legjobb mutatványt. Csak egy játékossal."
+
+msgid "Shows the next corner and its speed. Red means that you are too fast."
+msgstr "Mutatja a következő kanyart és a sebességét. A piros azt jelzi, hogy túl gyors vagy."
 
 msgid "Simple shadows"
 msgstr "Egyszerű árnyékok"

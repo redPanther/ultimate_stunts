@@ -12,6 +12,7 @@ usage: roadtest --conf=FILE signs TRACK...
 
 #include "car.h"
 #include "carinput.h"
+#include "codriver.h"
 #include "drivingaid.h"
 #include "headlessgame.h"
 #include "roadsigns.h"
@@ -38,7 +39,12 @@ public:
 	{
 		const CCar *car = (const CCar *)theWorld->getMovingObject(m_MovingObjectId);
 		CCarInput *input = (CCarInput *)car->m_InputData;
-		if(m_Line.empty()) m_Line.create(m_Route);
+		if(m_Line.empty())
+		{
+			m_Line.create(m_Route);
+			m_Line.planSpeed(*car, [](unsigned int)
+				{ return 0.9; });
+		}
 		m_Line.updatePosition(m_LinePos, car->m_Position);
 		CVector target = m_Line[m_Line.getAhead(m_LinePos, 8.0 + 0.4 * car->m_Velocity.abs())].pos;
 		CVector diff = target - car->m_Position;
@@ -64,8 +70,9 @@ public:
 			int second = int(theWorld->m_LastTime);
 			if(second % 3 == 2 && theWorld->m_LastTime - second < 0.4) key = second % 2 == 0 ? 1.0 : -1.0;
 		}
-		input->m_Forward = 1.0;
-		input->m_Backward = 0.0;
+		bool tooFast = m_Brakes && car->m_Velocity.abs() > m_Line[m_LinePos].speed;
+		input->m_Forward = tooFast ? 0.0 : 1.0;
+		input->m_Backward = tooFast ? 1.0 : 0.0;
 		input->m_Right = key;
 		m_Aid.apply(*car, *input);
 		measure(key, input->m_Right);
@@ -110,7 +117,7 @@ public:
 
 	unsigned int m_Route = 0;
 	int m_OnRoute = 0; //frames in which the help knows the way
-	bool m_Stubborn = false, m_Analog = false;
+	bool m_Stubborn = false, m_Analog = false, m_Brakes = false;
 	float m_MinAuthority = 1.0; //what is left of a fully turned steering wheel
 	float m_MinAgainst = 1.0; //the same, when the help wants the other direction
 	int m_Trembles = 0; //changes of direction while the player did nothing
@@ -253,6 +260,7 @@ static void testSideRoute()
 	CHeadlessGame game;
 	CCarelessPlayer player(CDrivingAid::eFull);
 	player.m_Route = 1;
+	player.m_Brakes = true;
 	if(!load(game, player, "cars/ferrarispider.conf", "tracks/default.track")) return;
 
 	CDrivingLine line, mainLine;
@@ -274,16 +282,79 @@ static void testSideRoute()
 	CMatrix orientation;
 	orientation.targetZ(line[1].pos - line[12].pos, true);
 	car->placeAt(line[12].pos + CVector(0, 0.8, 0), orientation);
-	player.m_TimesOff = player.m_OnRoute = 0;
+	player.m_TimesOff = 0;
 	player.m_LinePos = 12;
 	int frames = 0;
-	while(theWorld->m_LastTime < 14.0 && game.step(0.02)) frames++;
+
+	//The co-driver has to know both ways before the junction, and then only the right one
+	CCoDriver driver;
+	bool other = false, corner = false, wrong = false;
+	while(theWorld->m_LastTime < 14.0 && game.step(0.02))
+	{
+		if(player.m_LinePos < 75) player.m_OnRoute = 0; //before the junction, nobody can know it
+		else frames++;
+		driver.update(*car);
+		const std::vector<CCoDriver::SCall> &calls = driver.getCalls();
+		for(const CCoDriver::SCall &c : calls)
+		{
+			if(c.otherWay && player.m_LinePos < 60) other = true;
+			if(c.otherWay && player.m_LinePos > 100) wrong = true;
+		}
+		for(const CCoDriver::SCall &c : calls)
+			if(c.type == SRoadSign::eSharpRight && c.speed <= 70 && c.distance > 20.0) corner = true;
+	}
+	check(corner, "the co-driver announces the corner into the side route");
+	check(other, "the co-driver knows the other way at the junction");
+	check(!wrong, "the co-driver forgets the other way after the junction");
 	fprintf(stderr, "side route: %d signs, the help follows for %d%% of the time, %d times off the road, point %d\n",
 		signs, 100 * player.m_OnRoute / std::max(1, frames), player.m_TimesOff, player.m_LinePos);
 	check(signs > 10, "a side route has signs");
-	check(player.m_OnRoute > 0.6 * frames, "the help follows the player into a side route");
+	check(player.m_OnRoute > 0.9 * frames && frames > 50, "the help follows the player into a side route");
 	check(player.m_LinePos > 90 && player.m_TimesOff == 0, "the player gets into the side route");
 	game.stopGame(false);
+}
+
+static void testUrgency()
+{
+	CHeadlessGame game;
+	CCarelessPlayer player(CDrivingAid::eOff);
+	if(!load(game, player, "cars/ferrarispider.conf", "tracks/corners.track")) return;
+	game.setStartTime();
+	CDrivingLine line;
+	line.create();
+	std::vector<SPaceNote> notes = createPaceNotes(line);
+	CCar *car = (CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
+
+	//The first corner that has enough road before it
+	for(const SPaceNote &n : notes)
+	{
+		if(!n.isCorner || n.isWide() || n.recommended || n.begin < 60) continue;
+		unsigned int from = n.begin - 25;
+		bool free = true;
+		for(const SPaceNote &other : notes)
+			if(other.begin < n.begin && other.end >= from) free = false;
+		if(!free) continue;
+
+		CMatrix orientation;
+		orientation.targetZ(line[from - 1].pos - line[from].pos, true);
+		CCoDriver driver;
+		static const float speeds[] = {5.0, 27.0, 60.0};
+		for(int i = 0; i < 3; i++)
+		{
+			car->placeAt(line[from].pos + CVector(0, 0.8, 0), orientation);
+			car->m_Velocity = speeds[i] * line.getDirection(from);
+			driver.update(*car);
+			check(!driver.getCalls().empty(), "the co-driver sees the corner");
+			if(driver.getCalls().empty()) break;
+			const CCoDriver::SCall &c = driver.getCalls()[0];
+			fprintf(stderr, "co-driver: %.0f km/h, limit %d in %.0f m: urgency %d\n", 3.6 * speeds[i], c.speed, c.distance, c.urgency);
+			check(c.type == n.type && c.speed == n.speed, "it is the right corner");
+			check(i == 1 || c.urgency == (i == 0 ? CCoDriver::eCalm : CCoDriver::eUrgent), "the co-driver warns only when it's necessary");
+		}
+		game.stopGame(false);
+		return;
+	}
+	check(false, "there is a corner to test");
 }
 
 int main(int argc, char *argv[])
@@ -306,6 +377,7 @@ int main(int argc, char *argv[])
 			testSteering(argv[3], argv[i], true);
 		}
 		testSideRoute();
+		testUrgency();
 	}
 	else
 		return 2;

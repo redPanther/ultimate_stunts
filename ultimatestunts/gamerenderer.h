@@ -20,6 +20,7 @@
 
 #include "raceeffects.h"
 #include "signs.h"
+#include "codriver.h"
 #include "renderer.h"
 #include "gamecamera.h"
 #include "sceneshader.h"
@@ -90,6 +91,9 @@ protected:
 
 	void viewDashboard(unsigned int n);
 	void viewReplayTitle();
+	void viewCoDriver(unsigned int n);
+	bool m_ShowCoDriver;
+	CCoDriver m_CoDrivers[4]; //one for every camera
 	void viewDriverNames();
 	void viewLensFlare();
 

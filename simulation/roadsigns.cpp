@@ -32,15 +32,6 @@
 #define CREST_FLIGHT 12.0 //m; the car can fly this far into a corner without leaving the road
 #define MIN_CREST_SPEED 40 //km/h
 
-struct SEvent
-{
-	unsigned int begin, end; //points of the line
-	SRoadSign::eType type;
-	int speed;
-	bool recommended;
-	bool isCorner;
-};
-
 //Height of the ground at the place of a position, close to its own height
 static const CCollisionFace *findGround(const CVector &pos, float &height)
 {
@@ -137,9 +128,9 @@ static int getCrestSpeed(const CDrivingLine &line, unsigned int begin, unsigned 
 	return std::max(MIN_CREST_SPEED, toSpeed(speed));
 }
 
-static std::vector<SEvent> findEvents(const CDrivingLine &line)
+static std::vector<SPaceNote> findEvents(const CDrivingLine &line)
 {
-	std::vector<SEvent> ret;
+	std::vector<SPaceNote> ret;
 	unsigned int size = line.size() > 90 ? line.size() - 90 : 0; //not the part after the finish
 
 	for(unsigned int i = 1; i < size; i++)
@@ -148,7 +139,7 @@ static std::vector<SEvent> findEvents(const CDrivingLine &line)
 		if(piece != SLinePoint::eNormal)
 		{
 			if(piece == line[i - 1].piece) continue;
-			SEvent e = {i, i, SRoadSign::eDanger, 0, false, false};
+			SPaceNote e = {i, i, SRoadSign::eDanger, 0, false, false};
 			while(e.end + 1 < size && line[e.end + 1].piece == piece) e.end++;
 			switch(piece)
 			{
@@ -200,7 +191,7 @@ static std::vector<SEvent> findEvents(const CDrivingLine &line)
 		{
 			bool left = curvature < 0.0, sharp = strongest > 1.0 / 50.0;
 			int kmh = std::min(std::max(30, toSpeed(speed)), getCrestSpeed(line, i, end));
-			SEvent e = {i, end, SRoadSign::eCornerLeft, kmh, false, true};
+			SPaceNote e = {i, end, SRoadSign::eCornerLeft, kmh, false, true};
 			if(sharp) e.type = left ? SRoadSign::eSharpLeft : SRoadSign::eSharpRight;
 			else e.type = left ? SRoadSign::eCornerLeft : SRoadSign::eCornerRight;
 			ret.push_back(e);
@@ -210,7 +201,7 @@ static std::vector<SEvent> findEvents(const CDrivingLine &line)
 	return ret;
 }
 
-static float getLength(const CDrivingLine &line, unsigned int from, unsigned int to)
+float getLineLength(const CDrivingLine &line, unsigned int from, unsigned int to)
 {
 	float ret = 0.0;
 	for(unsigned int i = from + 1; i <= to && i < line.size(); i++) ret += (line[i].pos - line[i - 1].pos).abs();
@@ -230,7 +221,7 @@ static void addSign(const SRoadSign &sign, std::vector<SRoadSign> &signs)
 }
 
 //The boards at the outside of a corner
-static void addChevrons(const std::vector<CDrivingLine> &all, const CDrivingLine &line, const SEvent &e, std::vector<SRoadSign> &signs)
+static void addChevrons(const std::vector<CDrivingLine> &all, const CDrivingLine &line, const SPaceNote &e, std::vector<SRoadSign> &signs)
 {
 	bool left = line.getCurvature((e.begin + e.end) / 2) < 0.0;
 	float radius = 1.0 / std::max(0.001f, fabsf(line.getCurvature((e.begin + e.end) / 2)));
@@ -254,30 +245,46 @@ static void addChevrons(const std::vector<CDrivingLine> &all, const CDrivingLine
 	}
 }
 
+//Several corners, one sign. n becomes the number of the last one
+static SPaceNote joinCorners(const CDrivingLine &line, const std::vector<SPaceNote> &events, unsigned int &n)
+{
+	SPaceNote e = events[n];
+	bool left = line.getCurvature((e.begin + e.end) / 2) < 0.0;
+	while(n + 1 < events.size() && events[n + 1].isCorner &&
+		getLineLength(line, e.end, events[n + 1].begin) < DOUBLE_DISTANCE)
+	{
+		n++;
+		if((line.getCurvature((events[n].begin + events[n].end) / 2) < 0.0) != left)
+			e.type = left ? SRoadSign::eDoubleLeft : SRoadSign::eDoubleRight;
+		e.speed = std::min(e.speed, events[n].speed);
+		e.end = events[n].end;
+	}
+	return e;
+}
+
+std::vector<SPaceNote> createPaceNotes(const CDrivingLine &line)
+{
+	std::vector<SPaceNote> events = findEvents(line), ret;
+	for(unsigned int n = 0; n < events.size(); n++)
+		ret.push_back(events[n].isCorner ? joinCorners(line, events, n) : events[n]);
+	return ret;
+}
+
 static void addSigns(const std::vector<CDrivingLine> &all, const CDrivingLine &line, std::vector<SRoadSign> &ret)
 {
-	std::vector<SEvent> events = findEvents(line);
+	std::vector<SPaceNote> events = findEvents(line);
 
 	unsigned int free = 7; //the first point where a sign can be: just after the start
 	for(unsigned int n = 0; n < events.size(); n++)
 	{
-		SEvent e = events[n];
+		SPaceNote e = events[n];
 		unsigned int end = e.end;
 		if(e.isCorner)
 		{
-			addChevrons(all, line, e, ret);
-			bool left = line.getCurvature((e.begin + e.end) / 2) < 0.0;
-			while(n + 1 < events.size() && events[n + 1].isCorner &&
-				getLength(line, end, events[n + 1].begin) < DOUBLE_DISTANCE)
-			{
-				//Several corners, one sign
-				n++;
-				addChevrons(all, line, events[n], ret);
-				if((line.getCurvature((events[n].begin + events[n].end) / 2) < 0.0) != left)
-					e.type = left ? SRoadSign::eDoubleLeft : SRoadSign::eDoubleRight;
-				e.speed = std::min(e.speed, events[n].speed);
-				end = events[n].end;
-			}
+			unsigned int first = n;
+			e = joinCorners(line, events, n);
+			end = e.end;
+			for(unsigned int i = first; i <= n; i++) addChevrons(all, line, events[i], ret);
 		}
 
 		//As far away as possible, but after the previous corner
@@ -289,10 +296,9 @@ static void addSigns(const std::vector<CDrivingLine> &all, const CDrivingLine &l
 			distance += (line[first].pos - line[first - 1].pos).abs();
 			first--;
 		}
-		bool wide = e.isCorner && e.speed > 140;
-		for(int i = first; i < last && !wide; i += 2)
+		for(int i = first; i < last && !e.isWide(); i += 2)
 		{
-			if(getLength(line, i, last) < MIN_DISTANCE) break;
+			if(getLineLength(line, i, last) < MIN_DISTANCE) break;
 			if(line[i].piece != SLinePoint::eNormal || fabsf(line.getCurvature(i)) > MIN_CURVATURE) continue;
 			SRoadSign s;
 			s.type = e.type;

@@ -158,6 +158,8 @@ void CGameSettings::update()
 	addOption("full", _("Full"), _("The car brakes early, and helps you to steer."));
 	add(SSetting::eSwitch, "simulation", "road_signs", "true", _("Road signs"),
 		_("They warn of corners and stunts. Blue ones show the speed that you need."));
+	add(SSetting::eSwitch, "simulation", "co_driver", "true", _("Co-driver"),
+		_("Shows the next corner and its speed. Red means that you are too fast."));
 	add(SSetting::eSwitch, "simulation", "ghost", "true", _("Ghost car"),
 		_("Race against your own best time on every track."));
 	add(SSetting::eSwitch, "simulation", "stunt_points", "true", _("Show stunt points"),

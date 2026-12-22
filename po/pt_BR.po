@@ -204,6 +204,9 @@ msgstr "Os dois funcionam ao mesmo tempo."
 msgid "Brake / reverse"
 msgstr "Frear / ré"
 
+msgid "Brake!"
+msgstr "Freie!"
+
 msgid "Brakes"
 msgstr "Freios"
 
@@ -384,6 +387,9 @@ msgstr "Arquivo de imagem da nuvem:"
 
 msgid "Cloudy"
 msgstr "Nublado"
+
+msgid "Co-driver"
+msgstr "Copiloto"
 
 msgid "Collect points for jumps, rolls, loopings and drifts until the time is up."
 msgstr "Ganhe pontos com saltos, giros, loopings e drifts até o tempo acabar."
@@ -661,6 +667,9 @@ msgstr "Especialista"
 
 msgid "Farm house"
 msgstr "Casa de fazenda"
+
+msgid "Faster!"
+msgstr "Mais rápido!"
 
 msgid "Feel the collisions."
 msgstr "Sinta as colisões."
@@ -1068,6 +1077,9 @@ msgstr "Nenhum"
 msgid "Normal"
 msgstr "Normal"
 
+msgid "Now"
+msgstr "Agora"
+
 msgid "Number of tiles to add on the east side (negative = remove tiles): "
 msgstr "Número de tiles a serem adicionados no lado leste (negativo = remover tiles): "
 
@@ -1386,6 +1398,9 @@ msgstr "Mostrar mapa da pista"
 
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Mostra batidas e, após a chegada, a melhor manobra. Só com um jogador."
+
+msgid "Shows the next corner and its speed. Red means that you are too fast."
+msgstr "Mostra a próxima curva e a velocidade dela. Vermelho significa que você está rápido demais."
 
 msgid "Simple shadows"
 msgstr "Sombras simples"

@@ -204,6 +204,9 @@ msgstr "Beide funktionieren gleichzeitig."
 msgid "Brake / reverse"
 msgstr "Bremse / rückwärts"
 
+msgid "Brake!"
+msgstr "Bremsen!"
+
 msgid "Brakes"
 msgstr "Bremsen"
 
@@ -384,6 +387,9 @@ msgstr "Bilddatei für die Wolken:"
 
 msgid "Cloudy"
 msgstr "Bewölkt"
+
+msgid "Co-driver"
+msgstr "Beifahrer"
 
 msgid "Collect points for jumps, rolls, loopings and drifts until the time is up."
 msgstr "Sammle Punkte für Sprünge, Rollen, Loopings und Drifts, bis die Zeit abläuft."
@@ -661,6 +667,9 @@ msgstr "Experte"
 
 msgid "Farm house"
 msgstr "Bauernhaus"
+
+msgid "Faster!"
+msgstr "Schneller!"
 
 msgid "Feel the collisions."
 msgstr "Zusammenstöße spüren."
@@ -1068,6 +1077,9 @@ msgstr "Keins"
 msgid "Normal"
 msgstr "Normal"
 
+msgid "Now"
+msgstr "Jetzt"
+
 msgid "Number of tiles to add on the east side (negative = remove tiles): "
 msgstr "Wie viele Felder im Osten hinzufügen? (negativ = entfernen) "
 
@@ -1386,6 +1398,9 @@ msgstr "Streckenkarte zeigen"
 
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Zeigt Unfälle und nach dem Ziel den besten Stunt. Nur mit einem Spieler."
+
+msgid "Shows the next corner and its speed. Red means that you are too fast."
+msgstr "Zeigt die nächste Kurve und ihr Tempo. Rot heißt, du bist zu schnell."
 
 msgid "Simple shadows"
 msgstr "Einfache Schatten"

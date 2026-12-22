@@ -34,6 +34,10 @@ public:
 	//Draws the ones that are closer than range
 	void draw(const CVector &center, float range);
 
+	//On the screen, between uiBegin() and uiEnd(): only the picture, or the plate with a speed
+	void drawIcon(SRoadSign::eType type, float x, float y, float size, float alpha = 1.0);
+	void drawSpeedIcon(int speed, bool recommended, float x, float y, float size, float alpha = 1.0);
+
 protected:
 	struct SState
 	{
@@ -47,6 +51,7 @@ protected:
 
 	void loadTexture();
 	void drawSign(const SState &s) const;
+	void drawFlat(int picture, float x, float y, float size, float alpha);
 };
 
 #endif

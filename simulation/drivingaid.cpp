@@ -47,23 +47,20 @@ CDrivingAid::eMode CDrivingAid::fromConfig()
 void CDrivingAid::apply(const CCar &car, CCarInput &input)
 {
 	if(m_Mode == eOff) return;
-	if(m_Routes.empty())
+	if(!m_Routes.isCreated())
 	{
+		if(!m_Routes.create()) return;
+
 		//A human doesn't follow the line exactly
 		float skill = m_Mode == eFull ? 0.95 : 1.1;
-		m_Routes.resize(theWorld->getTrack()->m_Routes.size());
-		for(unsigned int i = 0; i < m_Routes.size(); i++)
-		{
-			m_Routes[i].line.create(i);
-			m_Routes[i].line.planSpeed(car, [skill](unsigned int)
+		for(CRouteFinder::SRoute &r : m_Routes.m_Routes)
+			r.line.planSpeed(car, [skill](unsigned int)
 				{ return skill; }, m_Mode == eBrakes);
-		}
 	}
-	if(m_Routes.empty() || m_Routes[0].line.empty()) return;
 
-	chooseRoute(car, input.m_Right);
-	const CDrivingLine &line = m_Routes[m_Route].line;
-	unsigned int pos = m_Routes[m_Route].pos;
+	m_Routes.update(car, input.m_Right);
+	const CDrivingLine &line = m_Routes.getRoute().line;
+	unsigned int pos = m_Routes.getRoute().pos;
 	const SLinePoint &here = line[pos];
 	float speed = car.m_Velocity.abs();
 	CVector nose = car.m_OrientationMatrix * CVector(0, 0, -1);
@@ -87,36 +84,6 @@ void CDrivingAid::apply(const CCar &car, CCarInput &input)
 	steer(car, input, true);
 }
 
-//At a junction, only the player knows where he wants to go
-void CDrivingAid::chooseRoute(const CCar &car, float steering)
-{
-	CVector nose = car.m_OrientationMatrix * CVector(0, 0, -1);
-	float speed = car.m_Velocity.abs(), best = 1e9;
-	unsigned int route = m_Route;
-	for(unsigned int i = 0; i < m_Routes.size(); i++)
-	{
-		SRoute &r = m_Routes[i];
-		r.line.updatePosition(r.pos, car.m_Position);
-		if(m_Routes.size() == 1) return;
-
-		float penalty = (r.line[r.pos].pos - car.m_Position).abs() + 8.0 * (1.0 - nose.dotProduct(r.line.getDirection(r.pos)));
-		if(i != m_Route) penalty += 1.0; //don't change without a reason
-		if(fabsf(steering) > 0.3 && speed > MIN_SPEED)
-		{
-			//Which way does it go?
-			CVector ahead = r.line[r.line.getAhead(r.pos, std::max(25.0f, 1.2f * speed))].pos - car.m_Position;
-			float side = ahead.dotProduct(car.m_OrientationMatrix * CVector(1, 0, 0)) / (ahead.abs() + 0.1);
-			penalty -= 10.0 * std::max(-0.5f, std::min(0.5f, steering < 0.0f ? -side : side));
-		}
-		if(penalty < best)
-		{
-			best = penalty;
-			route = i;
-		}
-	}
-	m_Route = route;
-}
-
 void CDrivingAid::steer(const CCar &car, CCarInput &input, bool active)
 {
 	if(m_Mode != eFull) return;
@@ -124,8 +91,8 @@ void CDrivingAid::steer(const CCar &car, CCarInput &input, bool active)
 	float wanted = m_Steer, strength = 0.0, corner = 0.0;
 	if(active)
 	{
-		const CDrivingLine &line = m_Routes[m_Route].line;
-		unsigned int pos = m_Routes[m_Route].pos;
+		const CDrivingLine &line = m_Routes.getRoute().line;
+		unsigned int pos = m_Routes.getRoute().pos;
 		const SLinePoint &here = line[pos];
 		float speed = car.m_Velocity.abs();
 		unsigned int target = line.getAhead(pos, std::max(7.0f, 0.4f * speed));

@@ -42,6 +42,7 @@ CGameRenderer::CGameRenderer()
 	m_ShowReplayTitle = false;
 	m_Shader = nullptr;
 	m_ShowEffects = true;
+	m_ShowCoDriver = theMainConfig->getValue("simulation", "co_driver") != "false";
 	m_ShaderShadowSize = 0;
 	updateShader();
 
@@ -54,6 +55,7 @@ bool CGameRenderer::reloadConfiguration()
 
 	if(!m_GraphicWorld->reloadConfiguration()) return false;
 	m_ShowEffects = theMainConfig->getValue("animation", "effects") != "false";
+	m_ShowCoDriver = theMainConfig->getValue("simulation", "co_driver") != "false";
 
 	updateShader();
 
@@ -139,6 +141,7 @@ bool CGameRenderer::loadObjData()
 {
 	m_Effects.reset();
 	m_Signs.reset();
+	for(CCoDriver &c : m_CoDrivers) c.reset();
 	return m_GraphicWorld->loadObjects();
 }
 
@@ -186,7 +189,11 @@ void CGameRenderer::update()
 			selectCamera(i, false);
 			viewDriverNames();
 			if(m_ShowReplayTitle) viewReplayTitle();
-			else viewDashboard(m_Cameras[i]->getTrackedObject());
+			else
+			{
+				viewDashboard(m_Cameras[i]->getTrackedObject());
+				if(m_ShowCoDriver) viewCoDriver(i);
+			}
 			//fprintf(stderr, "Viewport output: %.5f\n\n\n", _DebugTimer.getTime() - tcam);
 		}
 
@@ -1115,6 +1122,64 @@ void CGameRenderer::viewReplayTitle()
 	uiText(24.0 * u, h - 0.5 * bar, 20.0 * u, _("Slow motion"), SUIColor(1.0, 0.45, 0.35));
 	uiText(w - 24.0 * u, h - 0.5 * bar, 20.0 * u, m_ReplayTitle, uiHighlightColor, eUIRight);
 	uiText(0.5 * w, 0.5 * bar, 13.0 * u, _("Enter or Esc: skip"), uiDimTextColor, eUICenter);
+	uiEnd();
+
+	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);
+	glEnable(GL_LIGHTING);
+}
+
+//The next corner, its speed and its distance, next to the clock
+void CGameRenderer::viewCoDriver(unsigned int n)
+{
+	const CMovingObject *mo = theWorld->getMovingObject(m_Cameras[n]->getTrackedObject());
+	if(mo->getType() != CMessageBuffer::car) return;
+	const CCar *car = (const CCar *)mo;
+	if(car->m_RuleStatus.state > CCarRuleStatus::eRacing) return;
+
+	CCoDriver &driver = m_CoDrivers[n];
+	driver.update(*car);
+	if(driver.getCalls().empty()) return;
+
+	if(m_Settings.m_ZBuffer) glDisable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glDisable(GL_FOG);
+	glDisable(GL_LIGHTING);
+	glLoadIdentity();
+
+	uiBegin();
+	float u = std::min(m_ViewportW / 800.0, m_ViewportH / 600.0);
+	float right = 0.783 * m_ViewportW, top = m_ViewportH - 10.0 * u;
+	bool first = true;
+	for(const CCoDriver::SCall &c : driver.getCalls())
+	{
+		//The other way at a junction is smaller, if there is something on both of them
+		float s = first ? u : 0.72 * u, alpha = first ? 1.0 : 0.8;
+		float h = 58.0 * s, w = 148.0 * s, x = right - w, y = top - h;
+
+		SUIColor frame(0.75, 0.78, 0.82, 0.55 * alpha), panel(0.03, 0.05, 0.09, 0.62 * alpha), text(1.0, 1.0, 1.0, alpha);
+		if(c.urgency == CCoDriver::eAttention) frame = text = SUIColor(1.0, 0.76, 0.20, alpha);
+		if(c.urgency == CCoDriver::eUrgent)
+		{
+			float blink = 0.5 + 0.5 * sinf(16.0 * theWorld->m_LastTime);
+			frame = SUIColor(1.0, 0.25, 0.18, alpha);
+			panel = SUIColor(0.45 + 0.35 * blink, 0.03, 0.02, 0.80 * alpha);
+		}
+		uiRoundRect(x - 2.0 * s, y - 2.0 * s, w + 4.0 * s, h + 4.0 * s, 10.0 * s, frame);
+		uiRoundRect(x, y, w, h, 8.0 * s, SUIColor(0.03, 0.04, 0.07, alpha));
+		uiRoundRect(x, y, w, h, 8.0 * s, panel);
+
+		m_Signs.drawIcon(c.type, x + 30.0 * s, y + 0.5 * h, 50.0 * s, alpha);
+		float middle = x + 100.0 * s;
+		if(c.speed > 0) m_Signs.drawSpeedIcon(c.speed, c.recommended, middle, y + 37.0 * s, 37.0 * s, alpha);
+
+		CString label = CString(10 * int(0.1 * c.distance + 0.5)) + " m";
+		if(c.urgency == CCoDriver::eUrgent) label = c.recommended ? _("Faster!") : _("Brake!");
+		else if(c.distance < 5.0) label = _("Now");
+		uiTextFit(middle, y + (c.speed > 0 ? 9.5 : 29.0) * s, 13.0 * s, label, text, 84.0 * s, eUICenter);
+
+		top = y - 9.0 * u;
+		first = false;
+	}
 	uiEnd();
 
 	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);

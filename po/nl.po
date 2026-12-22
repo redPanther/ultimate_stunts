@@ -204,6 +204,9 @@ msgstr "Beide werken tegelijk."
 msgid "Brake / reverse"
 msgstr "Remmen / achteruit"
 
+msgid "Brake!"
+msgstr "Remmen!"
+
 msgid "Brakes"
 msgstr "Remmen"
 
@@ -384,6 +387,9 @@ msgstr "Afbeeldingsbestand voor de wolken:"
 
 msgid "Cloudy"
 msgstr "Bewolkt"
+
+msgid "Co-driver"
+msgstr "Bijrijder"
 
 msgid "Collect points for jumps, rolls, loopings and drifts until the time is up."
 msgstr "Verzamel punten met sprongen, rollen, loopings en drifts tot de tijd om is."
@@ -661,6 +667,9 @@ msgstr "Expert"
 
 msgid "Farm house"
 msgstr "Boerderij"
+
+msgid "Faster!"
+msgstr "Sneller!"
 
 msgid "Feel the collisions."
 msgstr "Voel de botsingen."
@@ -1068,6 +1077,9 @@ msgstr "Geen"
 msgid "Normal"
 msgstr "Normaal"
 
+msgid "Now"
+msgstr "Nu"
+
 msgid "Number of tiles to add on the east side (negative = remove tiles): "
 msgstr "Aantal tiles om aan de oostkant toe te voegen (negatief = verwijderen):"
 
@@ -1386,6 +1398,9 @@ msgstr "Toon kaart van de baan"
 
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Toont ongelukken, en na de finish de beste stunt. Alleen met één speler."
+
+msgid "Shows the next corner and its speed. Red means that you are too fast."
+msgstr "Toont de volgende bocht en de snelheid. Rood betekent dat je te snel gaat."
 
 msgid "Simple shadows"
 msgstr "Eenvoudige schaduwen"

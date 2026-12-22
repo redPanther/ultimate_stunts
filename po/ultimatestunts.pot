@@ -204,6 +204,9 @@ msgstr ""
 msgid "Brake / reverse"
 msgstr ""
 
+msgid "Brake!"
+msgstr ""
+
 msgid "Brakes"
 msgstr ""
 
@@ -383,6 +386,9 @@ msgid "Cloud image file:"
 msgstr ""
 
 msgid "Cloudy"
+msgstr ""
+
+msgid "Co-driver"
 msgstr ""
 
 msgid "Collect points for jumps, rolls, loopings and drifts until the time is up."
@@ -660,6 +666,9 @@ msgid "Expert"
 msgstr ""
 
 msgid "Farm house"
+msgstr ""
+
+msgid "Faster!"
 msgstr ""
 
 msgid "Feel the collisions."
@@ -1068,6 +1077,9 @@ msgstr ""
 msgid "Normal"
 msgstr ""
 
+msgid "Now"
+msgstr ""
+
 msgid "Number of tiles to add on the east side (negative = remove tiles): "
 msgstr ""
 
@@ -1385,6 +1397,9 @@ msgid "Show track map"
 msgstr ""
 
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
+msgstr ""
+
+msgid "Shows the next corner and its speed. Red means that you are too fast."
 msgstr ""
 
 msgid "Simple shadows"
