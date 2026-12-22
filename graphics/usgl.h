@@ -12,11 +12,7 @@
 
 //OpenGL. The header of Windows needs windows.h, and only knows version 1.1
 
-#ifdef _WIN32
-#include <windows.h>
-#undef near
-#undef far
-#endif
+#include "uswindows.h"
 
 #include <GL/gl.h>
 

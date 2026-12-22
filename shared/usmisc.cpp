@@ -15,11 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
-#ifdef _WIN32
-#include <windows.h>
-#undef near
-#undef far
-#endif
+#include "uswindows.h"
 
 #include <cstdio>
 #include <cstdlib>

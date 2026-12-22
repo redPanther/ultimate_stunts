@@ -29,6 +29,8 @@ bool CGLExtensions::hasCompiledVertexArray;
 PFNGLLOCKARRAYSEXTPROC CGLExtensions::glLockArrays;
 PFNGLUNLOCKARRAYSEXTPROC CGLExtensions::glUnlockArrays;
 
+PFNGLBLENDCOLORPROC CGLExtensions::glBlendColor;
+
 bool CGLExtensions::hasShaders;
 PFNGLCREATESHADERPROC CGLExtensions::glCreateShader;
 PFNGLSHADERSOURCEPROC CGLExtensions::glShaderSource;
@@ -81,6 +83,8 @@ void CGLExtensions::scan()
 	int major = 0, minor = 0;
 	const char *version = (const char *)glGetString(GL_VERSION);
 	if(version != nullptr) sscanf(version, "%d.%d", &major, &minor);
+
+	load(glBlendColor, "glBlendColor");
 
 	hasShaders = major >= 2;
 	hasShaders = load(glCreateShader, "glCreateShader") && hasShaders;

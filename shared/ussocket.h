@@ -14,10 +14,10 @@
 
 #ifdef _WIN32
 
+#include "uswindows.h"
+
 #include <winsock2.h>
 #include <ws2tcpip.h>
-#undef near
-#undef far
 
 inline bool startSockets()
 {

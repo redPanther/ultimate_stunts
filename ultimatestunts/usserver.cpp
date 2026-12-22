@@ -19,7 +19,7 @@
 #include <unistd.h>
 #ifdef _WIN32
 #include <io.h>
-#include <windows.h>
+#include "uswindows.h"
 #else
 #include <sys/stat.h>
 #include <sys/types.h>

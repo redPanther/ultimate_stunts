@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "usgl.h"
+#include "glextensions.h"
 #include <cstdio>
 #include <cmath>
 #include "lconfig.h"
@@ -889,6 +890,8 @@ void CGameRenderer::viewGhost(unsigned int n)
 	float alpha = 0.55 * (dist - 1.5) / 8.0;
 	if(alpha < 0.03) return;
 	if(alpha > 0.55) alpha = 0.55;
+	CGLExtensions ext;
+	if(ext.glBlendColor == nullptr) return;
 
 	//The model must not change the blending
 	SGraphicSettings settings = m_Settings;
@@ -896,7 +899,7 @@ void CGameRenderer::viewGhost(unsigned int n)
 
 	glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	glEnable(GL_BLEND);
-	glBlendColor(1.0, 1.0, 1.0, alpha);
+	ext.glBlendColor(1.0, 1.0, 1.0, alpha);
 	glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA);
 	if(m_Shader != nullptr) m_Shader->setGhost(true);
 

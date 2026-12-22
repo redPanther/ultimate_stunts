@@ -63,6 +63,9 @@ public:
 	static PFNGLLOCKARRAYSEXTPROC glLockArrays;
 	static PFNGLUNLOCKARRAYSEXTPROC glUnlockArrays;
 
+	//Transparency with a constant (OpenGL 1.4); can be nullptr
+	static PFNGLBLENDCOLORPROC glBlendColor;
+
 	//Shaders (OpenGL 2.0)
 	static bool hasShaders;
 	static PFNGLCREATESHADERPROC glCreateShader;

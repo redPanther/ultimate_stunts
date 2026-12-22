@@ -44,7 +44,7 @@ public:
 protected:
 	struct SFile
 	{
-		unsigned int clientID;
+		unsigned int clientID = 0;
 		list<CFileChunk> chunks;
 	};
 
