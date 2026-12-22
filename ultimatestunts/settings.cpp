@@ -164,6 +164,11 @@ void CGameSettings::update()
 		_("Points for jumps, rolls, loopings and drifts."));
 	add(SSetting::eSwitch, "simulation", "slow_motion", "true", _("Slow motion replays"),
 		_("Shows crashes, and the best stunt after the finish. Only with one player."));
+	add(SSetting::eChoice, "graphics", "speed_effect", "normal", _("Feeling of speed"),
+		_("At high speeds, the view gets wider, and you hear the wind."));
+	addOption("off", _("Off"));
+	addOption("normal", _("Normal"));
+	addOption("strong", _("Strong"));
 	add(SSetting::eSwitch, "graphics", "driver_names", "true", _("Names above the cars"));
 	add(SSetting::eSwitch, "graphics", "draw_map", "true", _("Show track map"));
 	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("Car preview in the menu"));

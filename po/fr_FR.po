@@ -134,6 +134,9 @@ msgstr "Artistes :"
 msgid "As many frames as possible; the picture can tear."
 msgstr "Autant d'images que possible ; l'image peut se déchirer."
 
+msgid "At high speeds, the view gets wider, and you hear the wind."
+msgstr "À grande vitesse, le champ de vision s'élargit et on entend le vent."
+
 msgid "Automatic"
 msgstr "Automatique"
 
@@ -661,6 +664,9 @@ msgstr "Ferme"
 
 msgid "Feel the collisions."
 msgstr "Sentez les collisions."
+
+msgid "Feeling of speed"
+msgstr "Sensation de vitesse"
 
 msgid "Few"
 msgstr "Peu"
@@ -1480,6 +1486,9 @@ msgstr "Route droite et plate (glace)"
 
 msgid "Strength of the opponents"
 msgstr "Force des adversaires"
+
+msgid "Strong"
+msgstr "Forte"
 
 msgid "Stunt cup"
 msgstr "Coupe des cascades"

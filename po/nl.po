@@ -134,6 +134,9 @@ msgstr "Artistiek ontwerpers:"
 msgid "As many frames as possible; the picture can tear."
 msgstr "Zo veel mogelijk beelden; het beeld kan scheuren."
 
+msgid "At high speeds, the view gets wider, and you hear the wind."
+msgstr "Bij hoge snelheid wordt het blikveld wijder en hoor je de wind."
+
 msgid "Automatic"
 msgstr "Automaat"
 
@@ -661,6 +664,9 @@ msgstr "Boerderij"
 
 msgid "Feel the collisions."
 msgstr "Voel de botsingen."
+
+msgid "Feeling of speed"
+msgstr "Gevoel van snelheid"
 
 msgid "Few"
 msgstr "Weinig"
@@ -1480,6 +1486,9 @@ msgstr "Rechte, vlakke weg (ijs)"
 
 msgid "Strength of the opponents"
 msgstr "Sterkte van tegenstanders"
+
+msgid "Strong"
+msgstr "Sterk"
 
 msgid "Stunt cup"
 msgstr "Stuntbeker"

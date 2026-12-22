@@ -19,6 +19,7 @@ usage: roadtest --conf=FILE signs TRACK...
 #include "usmisc.h"
 
 static int failures = 0;
+static int allCrests = 0, allWarned = 0; //corners at a crest, and those with a warning
 
 static void check(bool ok, const char *what)
 {
@@ -154,6 +155,25 @@ static void testSigns(const char *track)
 		if(getenv("ROADTEST_VERBOSE") != nullptr)
 			fprintf(stderr, "     type %2d speed %3d at %.2f %.2f %.2f\n", s.type, s.speed, s.position.x / TILESIZE, s.position.y, s.position.z / TILESIZE);
 	}
+	//A car flies after a crest, so a corner behind it needs a warning with a low speed
+	int crests = 0, warned = 0;
+	for(unsigned int i = 60; i + 100 < line.size(); i++)
+	{
+		if(line[i].crest <= 0 || line[i].piece != SLinePoint::eNormal) continue;
+		unsigned int corner = i;
+		while(corner < i + 5 && fabsf(line.getCurvature(corner)) < 1.0 / 160.0) corner++;
+		if(corner == i + 5) continue;
+		crests++;
+		bool found = false;
+		for(const SRoadSign &s : signs)
+			for(unsigned int j = i > 90 ? i - 90 : 0; j < i && !found; j++)
+				found = s.type <= SRoadSign::eDoubleRight && s.speed <= 70 && (line[j].pos - s.position).abs() < 20.0;
+		if(found) warned++;
+		else if(getenv("ROADTEST_VERBOSE") != nullptr)
+			fprintf(stderr, "     no slow sign before the crest at %.1f %.1f\n", line[i].pos.x / TILESIZE, line[i].pos.z / TILESIZE);
+	}
+	allCrests += crests;
+	allWarned += warned;
 	fprintf(stderr, "%-26s %3d signs: %2d for corners, %2d for other things, %3d boards\n", track,
 		int(signs.size()), corners, int(signs.size()) - corners - boards, boards);
 	check(valid, "all positions are valid");
@@ -229,7 +249,11 @@ int main(int argc, char *argv[])
 	shared_main(argc, argv);
 	theMainConfig->setValue("simulation", "difficulty", "off");
 	if(argc > 3 && strcmp(argv[2], "signs") == 0)
+	{
 		for(int i = 3; i < argc; i++) testSigns(argv[i]);
+		fprintf(stderr, "%d of %d corners at a crest have a warning\n", allWarned, allCrests);
+		check(4 * allWarned >= 3 * allCrests, "most corners at a crest have a warning");
+	}
 	else if(argc > 4 && strcmp(argv[2], "help") == 0)
 		for(int i = 4; i < argc; i++) testHelp(argv[3], argv[i]);
 	else if(argc > 4 && strcmp(argv[2], "steer") == 0)

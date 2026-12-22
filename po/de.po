@@ -134,6 +134,9 @@ msgstr "Grafik:"
 msgid "As many frames as possible; the picture can tear."
 msgstr "So viele Bilder wie möglich, das Bild kann aber zerreißen."
 
+msgid "At high speeds, the view gets wider, and you hear the wind."
+msgstr "Bei hohem Tempo wird das Blickfeld weiter, und du hörst den Fahrtwind."
+
 msgid "Automatic"
 msgstr "Automatik"
 
@@ -661,6 +664,9 @@ msgstr "Bauernhaus"
 
 msgid "Feel the collisions."
 msgstr "Zusammenstöße spüren."
+
+msgid "Feeling of speed"
+msgstr "Tempogefühl"
 
 msgid "Few"
 msgstr "Wenige"
@@ -1480,6 +1486,9 @@ msgstr "Gerade, ebene Straße (Eis)"
 
 msgid "Strength of the opponents"
 msgstr "Stärke der Gegner"
+
+msgid "Strong"
+msgstr "Stark"
 
 msgid "Stunt cup"
 msgstr "Stuntpokal"

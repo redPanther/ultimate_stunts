@@ -56,6 +56,16 @@ bool CSoundWorld::loadObjects()
 		m_Channels.push_back(so);
 	}
 
+	if(theMainConfig->getValue("graphics", "speed_effect") != "off")
+	{
+		int wind = loadObject("environment/wind.wav", CParamList(), CDataObject::eSample);
+		CSoundObj *so = new CSoundObj(0);
+		so->setSample((CSndSample *)getObject(CDataObject::eSample, wind));
+		so->m_SoundType = CSoundObj::eWind;
+		so->setVolume(0);
+		m_Channels.push_back(so);
+	}
+
 	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		const CMovingObject *mo = theWorld->getMovingObject(i);

@@ -15,14 +15,18 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <cstdio>
-
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include "pi.h"
 
 #include "gamecamera.h"
+#include "lconfig.h"
 #include "usmacros.h"
 #include "world.h"
+
+#define FIELD_OF_VIEW 0.25
+#define EFFECT_SPEED 75.0 //m/s, where the effect is complete
 
 CGameCamera::CGameCamera()
 {
@@ -35,6 +39,10 @@ CGameCamera::CGameCamera()
 
 	m_Reached = true;
 	m_First = true;
+
+	m_FieldOfView = FIELD_OF_VIEW;
+	CString effect = theMainConfig->getValue("graphics", "speed_effect");
+	m_SpeedEffect = effect == "off" ? 0.0 : (effect == "strong" ? 0.27 : 0.16);
 }
 
 CGameCamera::~CGameCamera()
@@ -120,7 +128,8 @@ void CGameCamera::update()
 			const CMatrix &rmat = to->m_OrientationMatrix;
 			tp = CVector(rmat.Element(2, 0), 0.0, rmat.Element(2, 2));
 			tp.normalise();
-			tp *= (0.1 * vabs + 8.0); //further away when going faster
+			//Further away when going faster; a wide view already does that
+			tp *= ((m_SpeedEffect > 0.0 ? 0.02 : 0.1) * vabs + 8.0);
 			tp.y += (0.01 * vabs + 1.5);
 			tp += to->m_Position;
 			autotargetOffset = CVector(0, 1.5, 0);
@@ -170,6 +179,10 @@ void CGameCamera::update()
 			break;
 			//TODO: all other viewpoints
 	}
+
+	//The view behind and in the car
+	float speed = m_Mode == In || m_Mode == Tracking ? std::min(1.0, to->m_Velocity.abs() / EFFECT_SPEED) : 0.0;
+	m_FieldOfView += (1.0 - expf(-dt / 0.35)) * (FIELD_OF_VIEW + m_SpeedEffect * speed - m_FieldOfView);
 
 	//Set the initial position:
 	if(m_Position.abs2() < 0.01)

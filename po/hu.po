@@ -133,6 +133,9 @@ msgstr "Grafikusok:"
 msgid "As many frames as possible; the picture can tear."
 msgstr "A lehető legtöbb képkocka; a kép széteshet."
 
+msgid "At high speeds, the view gets wider, and you hear the wind."
+msgstr "Nagy sebességnél kitágul a látómező, és hallani a menetszelet."
+
 msgid "Automatic"
 msgstr "Automata"
 
@@ -660,6 +663,9 @@ msgstr "Parasztház"
 
 msgid "Feel the collisions."
 msgstr "Érezze az ütközéseket."
+
+msgid "Feeling of speed"
+msgstr "Sebességérzet"
 
 msgid "Few"
 msgstr "Kevés"
@@ -1479,6 +1485,9 @@ msgstr "Egyenes, vízszintes út (jég)"
 
 msgid "Strength of the opponents"
 msgstr "Ellenfelek ereje"
+
+msgid "Strong"
+msgstr "Erős"
 
 msgid "Stunt cup"
 msgstr "Mutatványkupa"

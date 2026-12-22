@@ -59,6 +59,10 @@ public:
 	//cornersOnly: without the limits for jumps and other special track pieces.
 	void planSpeed(const CCar &car, const std::function<float(unsigned int)> &getSkill, bool cornersOnly = false);
 
+	//How far a car flies after a crest, if it goes at a certain speed
+	static float getFlight(int crest, float speed);
+	static float getSpeedForFlight(int crest, float distance);
+
 	//Moves linePos to the closest point
 	void updatePosition(unsigned int &linePos, const CVector &pos) const;
 	unsigned int getAhead(unsigned int i, float distance) const;

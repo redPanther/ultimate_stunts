@@ -60,7 +60,8 @@ public:
 		eWallSkid,
 		eCrash,
 		eFatalCrash,
-		eRain
+		eRain,
+		eWind
 	} m_SoundType;
 
 protected:

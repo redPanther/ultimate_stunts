@@ -134,6 +134,9 @@ msgstr "Designers de arte:"
 msgid "As many frames as possible; the picture can tear."
 msgstr "O máximo de quadros possível; a imagem pode se partir."
 
+msgid "At high speeds, the view gets wider, and you hear the wind."
+msgstr "Em alta velocidade, o campo de visão se alarga e você ouve o vento."
+
 msgid "Automatic"
 msgstr "Automático"
 
@@ -661,6 +664,9 @@ msgstr "Casa de fazenda"
 
 msgid "Feel the collisions."
 msgstr "Sinta as colisões."
+
+msgid "Feeling of speed"
+msgstr "Sensação de velocidade"
 
 msgid "Few"
 msgstr "Poucos"
@@ -1480,6 +1486,9 @@ msgstr "Pista reta e plana (gelo)"
 
 msgid "Strength of the opponents"
 msgstr "Força dos adversários"
+
+msgid "Strong"
+msgstr "Forte"
 
 msgid "Stunt cup"
 msgstr "Copa de manobras"

@@ -1409,6 +1409,7 @@ UStunts modifications:
 
 ./environment:
 rain.wav
+wind.wav
 ------------------------
 Original author:
 	The Ultimate Stunts developers, synthesised

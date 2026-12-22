@@ -325,6 +325,15 @@ void CSound::update()
 			chn->setVolume(int(vol * m_SoundVolume));
 			continue;
 		}
+		if(chn->m_SoundType == CSoundObj::eWind)
+		{
+			//Hardly audible in a city, loud on a long straight road
+			chn->setPosVel(m_Camera->getPosition(), m_Camera->getVelocity());
+			float speed = std::min(1.0f, m_Camera->getVelocity().abs() / 70.0f);
+			chn->setFrequency(0.7 + 0.6 * speed);
+			chn->setVolume(int(0.7 * speed * speed * m_SoundVolume));
+			continue;
+		}
 		const CMovingObject *o = theWorld->getMovingObject(chn->getMovingObjectID());
 		if(o->getType() == CMessageBuffer::car)
 		{
@@ -373,6 +382,7 @@ void CSound::update()
 					break;
 				}
 				case CSoundObj::eRain:
+				case CSoundObj::eWind:
 					break; //see above
 				case CSoundObj::eCrash:
 				case CSoundObj::eFatalCrash:

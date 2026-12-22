@@ -26,6 +26,11 @@
 #define MIN_CURVATURE (1.0 / 160.0)
 #define MIN_ANGLE 0.45 //rad; less is not a corner
 #define DOUBLE_DISTANCE 25.0 //between two corners with one sign
+#define SLOW_SPEED 70 //km/h; for these corners, there are signs at both sides, and further away
+#define SLOW_DISTANCE 160.0
+#define CREST_DISTANCE 100.0 //m between a crest and a corner that belong together
+#define CREST_FLIGHT 12.0 //m; the car can fly this far into a corner without leaving the road
+#define MIN_CREST_SPEED 40 //km/h
 
 struct SEvent
 {
@@ -58,12 +63,14 @@ static bool isVisible(const CVector &from, const CVector &to)
 //Next to the road at a point of the line. side: 1.0 = right, -1.0 = left
 static bool findRoadside(const CDrivingLine &line, unsigned int i, float side, CVector &result)
 {
-	const CVector &center = line[i].pos;
+	CVector center = line[i].pos;
 	CVector right = side * line.getDirection(i).crossProduct(CVector(0, 1, 0));
 	if(right.abs2() < 0.5) return false;
 
 	float height = center.y;
-	const CCollisionFace *road = findGround(center, height);
+	const CCollisionFace *road = nullptr;
+	for(float above : {0.0, 2.0, 4.0, 7.0}) //the line can be below the surface of ramps and banked corners
+		if(road == nullptr) road = findGround(center + CVector(0, above, 0), height);
 	if(road == nullptr || road->material == nullptr) return false;
 	CMaterial::eSurface surface = road->material->m_Surface;
 
@@ -112,6 +119,21 @@ static bool findRoadside(const CDrivingLine &line, unsigned int i, float side, C
 static int toSpeed(float speed)
 {
 	return 10 * int(0.36 * speed);
+}
+
+//A car that comes loose from the road at a crest can't steer: it has to land before the corner
+static int getCrestSpeed(const CDrivingLine &line, unsigned int begin, unsigned int end)
+{
+	float distance = 0.0, speed = 1000.0;
+	for(unsigned int i = begin; i < (begin + end) / 2; i++) //a crest in the corner
+		if(line[i].crest > 0) speed = std::min(speed, CDrivingLine::getSpeedForFlight(line[i].crest, CREST_FLIGHT));
+	for(unsigned int i = begin; i > 0 && distance < CREST_DISTANCE; i--)
+	{
+		if(line[i].crest > 0)
+			speed = std::min(speed, CDrivingLine::getSpeedForFlight(line[i].crest, distance + CREST_FLIGHT));
+		distance += (line[i].pos - line[i - 1].pos).abs();
+	}
+	return std::max(MIN_CREST_SPEED, toSpeed(speed));
 }
 
 static std::vector<SEvent> findEvents(const CDrivingLine &line)
@@ -176,7 +198,8 @@ static std::vector<SEvent> findEvents(const CDrivingLine &line)
 		if(angle > MIN_ANGLE)
 		{
 			bool left = curvature < 0.0, sharp = strongest > 1.0 / 50.0;
-			SEvent e = {i, end, SRoadSign::eCornerLeft, std::max(30, toSpeed(speed)), false, true};
+			int kmh = std::min(std::max(30, toSpeed(speed)), getCrestSpeed(line, i, end));
+			SEvent e = {i, end, SRoadSign::eCornerLeft, kmh, false, true};
 			if(sharp) e.type = left ? SRoadSign::eSharpLeft : SRoadSign::eSharpRight;
 			else e.type = left ? SRoadSign::eCornerLeft : SRoadSign::eCornerRight;
 			ret.push_back(e);
@@ -235,14 +258,15 @@ std::vector<SRoadSign> createRoadSigns()
 		if(e.isCorner)
 		{
 			addChevrons(line, e, ret);
-			if(n + 1 < events.size() && events[n + 1].isCorner &&
-				getLength(line, e.end, events[n + 1].begin) < DOUBLE_DISTANCE &&
-				line.getCurvature((e.begin + e.end) / 2) * line.getCurvature((events[n + 1].begin + events[n + 1].end) / 2) < 0.0)
+			bool left = line.getCurvature((e.begin + e.end) / 2) < 0.0;
+			while(n + 1 < events.size() && events[n + 1].isCorner &&
+				getLength(line, end, events[n + 1].begin) < DOUBLE_DISTANCE)
 			{
-				//Two corners, one sign
+				//Several corners, one sign
 				n++;
 				addChevrons(line, events[n], ret);
-				e.type = line.getCurvature((e.begin + e.end) / 2) < 0.0 ? SRoadSign::eDoubleLeft : SRoadSign::eDoubleRight;
+				if((line.getCurvature((events[n].begin + events[n].end) / 2) < 0.0) != left)
+					e.type = left ? SRoadSign::eDoubleLeft : SRoadSign::eDoubleRight;
 				e.speed = std::min(e.speed, events[n].speed);
 				end = events[n].end;
 			}
@@ -251,7 +275,8 @@ std::vector<SRoadSign> createRoadSigns()
 		//As far away as possible, but after the previous corner
 		int last = int(e.begin), first = last;
 		float distance = 0.0;
-		while(first > int(free) && distance < SIGN_DISTANCE)
+		bool slow = e.isCorner && e.speed <= SLOW_SPEED;
+		while(first > int(free) && distance < (slow ? SLOW_DISTANCE : SIGN_DISTANCE))
 		{
 			distance += (line[first].pos - line[first - 1].pos).abs();
 			first--;
@@ -267,12 +292,14 @@ std::vector<SRoadSign> createRoadSigns()
 			s.recommended = e.recommended;
 			s.facing = -1.0 * line.getDirection(i);
 			unsigned int before = i > 12 ? i - 12 : 0;
-			bool ok = false;
+			bool found = false;
 			for(float side : {1.0, -1.0})
-				if(!ok) ok = findRoadside(line, i, side, s.position) && isVisible(line[before].pos, s.position);
-			if(!ok) continue;
-			ret.push_back(s);
-			break;
+			{
+				if((found && !slow) || !findRoadside(line, i, side, s.position) || !isVisible(line[before].pos, s.position)) continue;
+				ret.push_back(s);
+				found = true;
+			}
+			if(found) break;
 		}
 		free = std::max(free, end + 2);
 	}

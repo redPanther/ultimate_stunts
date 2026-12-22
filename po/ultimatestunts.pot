@@ -134,6 +134,9 @@ msgstr ""
 msgid "As many frames as possible; the picture can tear."
 msgstr ""
 
+msgid "At high speeds, the view gets wider, and you hear the wind."
+msgstr ""
+
 msgid "Automatic"
 msgstr ""
 
@@ -660,6 +663,9 @@ msgid "Farm house"
 msgstr ""
 
 msgid "Feel the collisions."
+msgstr ""
+
+msgid "Feeling of speed"
 msgstr ""
 
 msgid "Few"
@@ -1479,6 +1485,9 @@ msgid "Straight and horizontal road (Ice)"
 msgstr ""
 
 msgid "Strength of the opponents"
+msgstr ""
+
+msgid "Strong"
 msgstr ""
 
 msgid "Stunt cup"

@@ -112,6 +112,10 @@ show the speed that a looping, a corkscrew or a gap needs. "Help in corners" in 
 settings brakes for you, or also helps you to steer. With the difficulty "Easy" it is on
 from the start.
 
+Take the signs before a crest seriously: a car that comes loose from the road can't steer.
+With "Feeling of speed" in the settings, you choose how much the view gets wider at high
+speeds.
+
 ### Stunts
 
 You get points for jumps, loopings, corkscrews, wall rides, drifts and spins in the air.

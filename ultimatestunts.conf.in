@@ -119,6 +119,9 @@ lensflare_sizes = 0.2,0.1,0.05,0.16,0.1,0.05,0.05,0.24
 #meta Draw a track map overview?|YESNO
 draw_map = true
 
+#meta Feeling of speed (a wider view and wind at high speeds):|SWITCH:off;normal;strong
+speed_effect = normal
+
 #meta Show the names of the other drivers above their cars?|YESNO
 driver_names = true
 

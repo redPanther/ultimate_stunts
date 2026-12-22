@@ -31,7 +31,6 @@
 
 #include "timer.h"
 
-#define FOV_MULTIPLIER (0.25)
 
 //TODO: remove this when not debugging
 CTimer _DebugTimer;
@@ -465,7 +464,8 @@ void CGameRenderer::selectCamera(unsigned int n, bool threed)
 	float ratio = (float)w / (float)h;
 	GLfloat near = 1.0;
 	GLfloat far = TILESIZE * m_Settings.m_VisibleTiles;
-	float hor_mul = near * FOV_MULTIPLIER;
+	m_FieldOfView = ((const CGameCamera *)m_Cameras[n])->getFieldOfView();
+	float hor_mul = near * m_FieldOfView;
 	GLfloat xs = ratio * hor_mul;
 	GLfloat ys = 1.0 * hor_mul;
 
@@ -1086,8 +1086,8 @@ void CGameRenderer::viewDriverNames()
 		CVector pos = toCamera * (mo->m_Position + CVector(0, 1.6, 0) - m_Camera->getPosition());
 		float distance = -pos.z;
 		if(distance < 4.0 || distance > 70.0) continue;
-		float x = m_ViewportW * (0.5 + 0.5 * pos.x / (distance * ratio * FOV_MULTIPLIER));
-		float y = m_ViewportH * (0.5 + 0.5 * pos.y / (distance * FOV_MULTIPLIER));
+		float x = m_ViewportW * (0.5 + 0.5 * pos.x / (distance * ratio * m_FieldOfView));
+		float y = m_ViewportH * (0.5 + 0.5 * pos.y / (distance * m_FieldOfView));
 		if(x < 0 || x > m_ViewportW || y < 0 || y > m_ViewportH) continue;
 
 		float alpha = distance < 50.0 ? 0.85 : 0.85 * (70.0 - distance) / 20.0;
@@ -1202,7 +1202,7 @@ void CGameRenderer::viewLensFlare()
 	lightdir.y /= lightdir.z;
 	lightdir.z = 0.0;
 
-	lightdir *= 0.5 / FOV_MULTIPLIER;
+	lightdir *= 0.5 / m_FieldOfView;
 	lightdir.x *= float(m_ViewportH) / m_ViewportW;
 
 	float distance = lightdir.abs();

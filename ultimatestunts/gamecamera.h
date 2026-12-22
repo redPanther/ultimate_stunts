@@ -55,6 +55,9 @@ public:
 
 	const CVector &getVelocity() const { return m_Velocity; }
 
+	//Half of the picture's height at a distance of 1. It gets wider at high speeds, so that they feel fast
+	float getFieldOfView() const { return m_FieldOfView; }
+
 	void update() override;
 
 protected:
@@ -67,6 +70,9 @@ protected:
 	bool m_Reached;
 	bool m_First;
 	float m_SwitchTime;
+
+	float m_FieldOfView;
+	float m_SpeedEffect; //0.0 = off
 };
 
 #endif

@@ -437,13 +437,13 @@ void CDrivingLine::planSpeed(const CCar &car, const std::function<float(unsigned
 		float next = (*this)[i + 1].speed;
 		p.speed = min(p.speed, sqrtf(next * next + 2.0f * grip * distance));
 
-		if(p.crest <= 0 || cornersOnly) continue;
+		if(p.crest <= 0) continue;
 
 		//Find the highest speed for which the car lands before it has to steer or brake
-		float v = min(p.speed, (float)CREST_SPEED);
+		float v = cornersOnly ? p.speed : min(p.speed, (float)CREST_SPEED);
 		for(; v > MIN_CREST_SPEED; v -= 1.0)
 		{
-			float flight = 2.0 * SLOPE * p.crest * v * v / GRAVITY;
+			float flight = getFlight(p.crest, v);
 			bool ok = true;
 			unsigned int j = i + 1;
 			for(float d = 0.0; ok && d < flight && j < size(); j++)
@@ -455,6 +455,16 @@ void CDrivingLine::planSpeed(const CCar &car, const std::function<float(unsigned
 		}
 		p.speed = min(p.speed, v);
 	}
+}
+
+float CDrivingLine::getFlight(int crest, float speed)
+{
+	return 2.0 * SLOPE * crest * speed * speed / GRAVITY;
+}
+
+float CDrivingLine::getSpeedForFlight(int crest, float distance)
+{
+	return sqrtf(distance * GRAVITY / (2.0 * SLOPE * crest));
 }
 
 float CDrivingLine::getCurvature(unsigned int i) const

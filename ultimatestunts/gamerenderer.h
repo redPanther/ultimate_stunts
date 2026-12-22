@@ -106,6 +106,7 @@ protected:
 	int m_UpdateBodyReflection;
 
 	int m_ViewportW, m_ViewportH; //pixel size of the current viewport
+	float m_FieldOfView = 0.25; //of the current viewport, see CGameCamera
 };
 
 #endif
