@@ -41,6 +41,7 @@ public:
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onMouseWheel(int dy) override;
 	int onKeyPress(int key) override;
+	int onGamepadButton(unsigned int code) override;
 	int onResize(int x, int y, int w, int h) override;
 	int onRedraw() override;
 	int onIdle() override;

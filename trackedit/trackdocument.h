@@ -67,6 +67,9 @@ public:
 	bool import(const CString &filename);
 	bool save();
 
+	//Saves a copy for a test drive. Returns false if there is no complete route.
+	bool saveCopy(const CString &filename);
+
 	bool deleteTile(int ID);
 	bool deleteUnusedTiles();
 

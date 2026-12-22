@@ -107,6 +107,11 @@ int CGUI::onKeyPress(int key)
 	return m_ChildWidget->onKeyPress(key);
 }
 
+int CGUI::onGamepadButton(unsigned int code)
+{
+	return m_ChildWidget->onGamepadButton(code);
+}
+
 int CGUI::onResize(int x, int y, int w, int h)
 {
 	CWidget::onResize(x, y, w, h);

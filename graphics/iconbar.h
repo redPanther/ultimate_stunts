@@ -41,21 +41,29 @@ public:
 	{
 		CIconList::eIconID ID;
 		float xpos;
-		CString description;
+		CString description, label;
 	};
 
 	vector<SIcon> m_Icons;
-	void addIcon(CIconList::eIconID ID, float xpos, const CString &descr)
+	void addIcon(CIconList::eIconID ID, float xpos, const CString &descr, const CString &label = "")
 	{
 		SIcon icon;
 		icon.ID = ID;
 		icon.xpos = xpos;
 		icon.description = descr;
+		icon.label = label;
 		m_Icons.push_back(icon);
 	}
 
+	//Texts below the icons; otherwise there is only a description
+	bool m_ShowLabels = false;
+
 	CIconList::eIconID m_Selected;
 	CString m_Description;
+
+private:
+	//Position of an icon; xpos is the distance from the previous one, in icons
+	void getArea(unsigned int icon, float &x, float &y, float &w, float &h) const;
 };
 
 #endif

@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 #include <GL/gl.h>
+#include <cmath>
 #include <cstdio>
 
 #include "terenderer.h"
@@ -36,11 +37,19 @@ CTERenderer::CTERenderer()
 
 	m_RouteErrorMarker = new CGraphObj(nullptr, CDataObject::eGraphObj);
 	m_RouteErrorMarker->load("misc/routeerror.glb", CParamList());
+
+	m_Shader = nullptr;
+	if(m_Settings.m_Shaders)
+	{
+		m_Shader = new CSceneShader;
+		if(!m_Shader->init(m_Settings.m_ShadowMapSize)) {delete m_Shader; m_Shader = nullptr;}
+	}
 }
 
 CTERenderer::~CTERenderer()
 {
 	delete m_RouteErrorMarker;
+	delete m_Shader;
 }
 
 void CTERenderer::updateScreenSize()
@@ -50,8 +59,15 @@ void CTERenderer::updateScreenSize()
 
 void CTERenderer::update()
 {
+	m_TrackCache = theTrackDocument->getDisplayedTrack();
+	if(m_TrackCache == nullptr) return; //error: don't continue
+
+	setLights();
+	updateShadowMaps();
+
 	//set up viewport
 	CRenderer::update();
+	drawSky();
 
 	//Set the camera
 	const CMatrix &cammat = m_Camera->getOrientation();
@@ -67,14 +83,22 @@ void CTERenderer::update()
 	tgtz = theTrackDocument->getCursorZ();
 	//printf ("x,y,z = %d,%d,%d\n",camx,camy,camz);
 
-	m_TrackCache = theTrackDocument->getDisplayedTrack();
-	if(m_TrackCache == nullptr) return; //error: don't continue
-
 	glColor3f(1,1,1);
+	const CVector &lightDir = m_TrackCache->m_Environment.m_LightDirection;
+	GLfloat light_direction[] = {-lightDir.x, -lightDir.y, -lightDir.z, 0.0};
+	glLightfv(GL_LIGHT0, GL_POSITION, light_direction);
 
 	//Draw the track
 	glDisable(GL_FOG);
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glEnableClientState(GL_NORMAL_ARRAY);
+	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+	if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 	drawTrack();
+	if(m_Shader != nullptr) m_Shader->end();
+	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	glDisableClientState(GL_NORMAL_ARRAY);
+	glDisableClientState(GL_VERTEX_ARRAY);
 
 	//Draw the markers:
 	vector<CEditTrack::SMarker> &markers = m_TrackCache->m_Markers;
@@ -97,7 +121,9 @@ void CTERenderer::update()
 	glDisable(GL_TEXTURE_2D);
 	glDisable(GL_LIGHTING);
 
-	//The routes
+	//The routes; also visible behind hills
+	glDisable(GL_DEPTH_TEST);
+	glLineWidth(2.5);
 	vector<CTrack::CRoute> &routes = m_TrackCache->m_Routes;
 	for(unsigned int r=0; r < routes.size(); r++)
 	{
@@ -134,7 +160,8 @@ void CTERenderer::update()
 		glEnd();
 	}
 
-	glColor3f(1,1,1); //back to white
+	glColor3f(1.0, 0.85, 0.2);
+	glLineWidth(3.5);
 
 	//The active tile
 	int  lengte = m_TrackCache->m_L;
@@ -198,8 +225,117 @@ void CTERenderer::update()
 		glPopMatrix();
 	}
 
+	glLineWidth(1.0);
+	glColor3f(1,1,1); //back to white
+	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_LIGHTING);
 	glEnable(GL_TEXTURE_2D);
+}
+
+//The same light as during a race
+void CTERenderer::setLights()
+{
+	const CTrack::SEnv &env = m_TrackCache->m_Environment;
+	const CVector &light = env.m_LightColor, &ambient = env.m_AmbientColor;
+	GLfloat lightColor[] = {light.x, light.y, light.z, 1.0};
+	GLfloat specularColor[] = {light.x, light.y, light.z, 1.0};
+	//Everything must be visible, also on tracks where it is night
+	GLfloat ambientColor[] = {ambient.x + 0.15f, ambient.y + 0.15f, ambient.z + 0.15f, 1.0f};
+	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightColor);
+	glLightfv(GL_LIGHT0, GL_SPECULAR, specularColor);
+	glLightfv(GL_LIGHT1, GL_AMBIENT, ambientColor);
+}
+
+void CTERenderer::drawSky()
+{
+	const CTrack::SEnv &env = m_TrackCache->m_Environment;
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT);
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_TEXTURE_2D);
+	glDisable(GL_CULL_FACE);
+	glDepthMask(GL_FALSE);
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+	glBegin(GL_QUADS);
+	glColor3f(env.m_HorizonSkyColor.x, env.m_HorizonSkyColor.y, env.m_HorizonSkyColor.z);
+	glVertex2f(-1,-1);
+	glVertex2f( 1,-1);
+	glColor3f(env.m_SkyColor.x, env.m_SkyColor.y, env.m_SkyColor.z);
+	glVertex2f( 1, 1);
+	glVertex2f(-1, 1);
+	glEnd();
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopAttrib();
+}
+
+void CTERenderer::updateShadowMaps()
+{
+	if(m_Shader == nullptr || !m_Shader->hasShadows()) return;
+
+	glDisable(GL_SCISSOR_TEST);
+	glDisable(GL_FOG);
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glEnableClientState(GL_NORMAL_ARRAY);
+	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+	//The camera can be far away: the shadows are needed around the cursor
+	CCamera camera;
+	CVector forward = m_Camera->getOrientation() * CVector(0,0,-1);
+	forward.y = 0.0;
+	camera.setPosition(((const CTECamera *)m_Camera)->getTargetPos() - 40.0 * forward);
+	camera.setOrientation(m_Camera->getOrientation());
+
+	for(unsigned int cascade=0; cascade < CSceneShader::NUM_CASCADES; cascade++)
+	{
+		m_Shader->beginShadowMap(cascade, camera, m_TrackCache->m_Environment.m_LightDirection);
+		CVector center = m_Shader->getShadowCenter();
+		int tiles = 2 + int(1.5 * m_Shader->getShadowRadius() / TILESIZE);
+		int cx = int(0.5 + center.x / TILESIZE), cz = int(0.5 + center.z / TILESIZE);
+		for(int x = max(0, cx-tiles); x <= min(m_TrackCache->m_L-1, cx+tiles); x++)
+			for(int z = max(0, cz-tiles); z <= min(m_TrackCache->m_W-1, cz+tiles); z++)
+				for(int h=0; h < m_TrackCache->m_H; h++)
+				{
+					const STile &tile = m_TrackCache->m_Track[h + m_TrackCache->m_H*(z + m_TrackCache->m_W*x)];
+					if(tile.m_Model == 0) break;
+					glPushMatrix();
+					glTranslatef(x*TILESIZE, tile.m_Z*VERTSIZE, z*TILESIZE);
+					glRotatef(90*tile.m_R, 0,1,0);
+					theTrackDocument->m_DataManager->getTile(tile.m_Model)->draw(&m_Settings, nullptr, 2, 0.0);
+					glPopMatrix();
+				}
+		m_Shader->endShadowMap();
+	}
+
+	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	glDisableClientState(GL_NORMAL_ARRAY);
+	glDisableClientState(GL_VERTEX_ARRAY);
+	glEnable(GL_SCISSOR_TEST);
+}
+
+bool CTERenderer::getTileAt(int x, int y, int &tileX, int &tileZ) const
+{
+	if(m_W == 0 || m_H == 0) return false;
+
+	//See CRenderer::update for the size of the view
+	float ys = 0.2 * (2.0*y/m_H - 1.0), xs = 0.2 * (2.0*x/m_W - 1.0) * m_W/m_H;
+	CVector direction = m_Camera->getOrientation() * CVector(xs, ys, -1.0);
+	CVector position = m_Camera->getPosition();
+	float height = VERTSIZE * theTrackDocument->getCursorY();
+	if(fabsf(direction.y) < 0.001) return false;
+	float t = (height - position.y) / direction.y;
+	if(t <= 0.0) return false;
+
+	position += t * direction;
+	tileX = int(floorf(0.5 + position.x / TILESIZE));
+	tileZ = int(floorf(0.5 + position.z / TILESIZE));
+	const CTrack *track = theTrackDocument->getCurrentTrack();
+	return tileX >= 0 && tileZ >= 0 && tileX < track->m_L && tileZ < track->m_W;
 }
 
 void CTERenderer::drawTrack()

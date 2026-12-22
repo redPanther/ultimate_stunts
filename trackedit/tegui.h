@@ -54,6 +54,9 @@ protected:
 	CGUIPage m_TilePage;
 	CGUIPage m_SceneryPage;
 
+	//Only available if there is a game around the track editor
+	virtual void testDrive() {}
+
 	//Some misc. actions:
 	void resizeTrack();
 

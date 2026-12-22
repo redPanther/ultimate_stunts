@@ -120,6 +120,8 @@ protected:
 			CString viewRandomTrackMenu();
 			CString createRandomTrack();
 			void keepRandomTrack();
+			void testDrive(const CString &trackFile);
+			void deleteTrackFiles(const CString &trackFile);
 		CString viewReplayMenu();
 		CString viewReplay();
 		CString viewPlayersMenu();

@@ -24,6 +24,7 @@
 #include "replaceaction.h"
 
 #include "tileselect.h"
+#include "uidraw.h"
 
 CTileSelect::CTileSelect()
 {
@@ -47,6 +48,7 @@ void CTileSelect::setSelection(unsigned int sel)
 	if(m_Selection >= 
 		theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel))
 			m_Selection = 1; //0 = delete
+	showSelection();
 }
 
 int CTileSelect::onMouseClick(int x, int y, unsigned int /*buttons*/)
@@ -59,8 +61,9 @@ int CTileSelect::onMouseClick(int x, int y, unsigned int /*buttons*/)
 	y = m_H - y;
 	y += m_ScrollPosition;
 
-	int cols = m_W / 64;
-	int index = 1 + cols * (y/64) + (x/64);
+	int size = getCellSize(), cols = getColumns();
+	if(x >= cols*size) return 0;
+	int index = 1 + cols * (y/size) + (x/size);
 
 	const CTEManager *manager = theTrackDocument->m_DataManager;
 	int numTiles = manager->getNumObjects(CDataObject::eTileModel);
@@ -94,7 +97,10 @@ int CTileSelect::onIdle()
 
 int CTileSelect::onRedraw()
 {
-	CWidget::onRedraw();
+	enterArea();
+	uiBegin();
+	uiRoundRect(0, 0, m_W, m_H, 0, SUIColor(0.02, 0.04, 0.08));
+	uiEnd();
 
 	const CTEManager *manager = theTrackDocument->m_DataManager;
 	vector<const CDataObject *> tiles = manager->getObjectArray(CDataObject::eTileModel);
@@ -105,8 +111,8 @@ int CTileSelect::onRedraw()
 		return 0;
 	}
 
-	int cols = m_W / 64;
-	m_RequestH = 64 * (1 + (tiles.size() / cols));
+	int size = getCellSize(), cols = getColumns();
+	m_RequestH = size * (1 + ((int(tiles.size()) - 2) / cols));
 
 	if(m_RequestH < m_H)
 		{m_ScrollPosition = 0;}
@@ -125,24 +131,24 @@ int CTileSelect::onRedraw()
 		int x = (i-1) % cols;
 		int y = (i-1) / cols;
 
-		x = 64*x;
-		y = 64*y;
+		x = size*x;
+		y = size*y;
 		y -= m_ScrollPosition;
 
-		if(y < -64) continue;
+		if(y < -size) continue;
 		if(y > m_H) break;
 
-		int h = 64;
+		int h = size;
 
 		if(y < 0)
 		{
-			h = 64 + y;
+			h = size + y;
 			y = 0;
 		}
 
 		if(y+h > m_H) h = m_H - y;
 
-		m_RenderWidget->onResize(m_X + x, m_Y+m_H - y - h, 64, h);
+		m_RenderWidget->onResize(m_X + x, m_Y+m_H - y - h, size, h);
 
 		const CDataObject *tile = (const CDataObject *)(tiles[i]);
 		m_RenderWidget->m_ObjectViewer.m_Objects.clear();
@@ -156,14 +162,16 @@ int CTileSelect::onRedraw()
 		if(i == m_Selection)
 		{
 			//Selection rectangle
-			glColor3f(1.0,0.8,0.0);
+			glColor3f(uiHighlightColor.r, uiHighlightColor.g, uiHighlightColor.b);
 			glBindTexture(GL_TEXTURE_2D, 0); //no texture
+			glLineWidth(3.0);
 			glBegin(GL_LINE_LOOP);
-			glVertex2f(x       ,m_H - y - h + 2);
-			glVertex2f(x       ,m_H - y);
-			glVertex2f(x+64 - 2,m_H - y);
-			glVertex2f(x+64 - 2,m_H - y - h + 2);
+			glVertex2f(x + 2       ,m_H - y - h + 2);
+			glVertex2f(x + 2       ,m_H - y - 2);
+			glVertex2f(x + size - 2,m_H - y - 2);
+			glVertex2f(x + size - 2,m_H - y - h + 2);
 			glEnd();
+			glLineWidth(1.0);
 			glColor3f(1,1,1);
 		}
 	}
@@ -175,3 +183,31 @@ int CTileSelect::onRedraw()
 	return ret;
 }
 
+
+#define SCROLLBAR_WIDTH 20
+
+int CTileSelect::getCellSize() const
+{
+	return int(54.0 * uiUnit());
+}
+
+int CTileSelect::getColumns() const
+{
+	int ret = (m_W - SCROLLBAR_WIDTH) / getCellSize();
+	return ret < 1 ? 1 : ret;
+}
+
+int CTileSelect::onMouseWheel(int dy)
+{
+	m_ScrollPosition -= dy * getCellSize();
+	if(m_ScrollPosition > m_RequestH - m_H) m_ScrollPosition = m_RequestH - m_H;
+	if(m_ScrollPosition < 0) m_ScrollPosition = 0;
+	return WIDGET_REDRAW;
+}
+
+void CTileSelect::showSelection()
+{
+	int size = getCellSize(), y = size * ((int(m_Selection) - 1) / getColumns());
+	if(y < m_ScrollPosition) m_ScrollPosition = y;
+	if(y + size > m_ScrollPosition + m_H) m_ScrollPosition = y + size - m_H;
+}

@@ -28,22 +28,25 @@
 #include "replaceactionwidget.h"
 
 #include "replaceaction.h"
+#include "datafile.h"
+#include "lconfig.h"
 
 CReplaceActionWidget::CReplaceActionWidget()
 {
 	m_TileSelect.m_Xrel = 0.0;
-	m_TileSelect.m_Yrel = 0.2;
+	m_TileSelect.m_Yrel = 0.11;
 	m_TileSelect.m_Wrel = 1.0;
-	m_TileSelect.m_Hrel = 0.8;
+	m_TileSelect.m_Hrel = 0.89;
 
 	m_IconBar.m_Xrel = 0.0;
 	m_IconBar.m_Yrel = 0.0;
 	m_IconBar.m_Wrel = 1.0;
-	m_IconBar.m_Hrel = 0.2;
-	m_IconBar.addIcon(CIconList::eRotateTile, 0.1, _("Rotate"));
-	m_IconBar.addIcon(CIconList::eCombineTiles, 1.1, _("Combine"));
-	m_IconBar.addIcon(CIconList::eOK, 1.1, _("Apply"));
-	m_IconBar.addIcon(CIconList::eDelete, 1.1, _("Delete"));
+	m_IconBar.m_Hrel = 0.11;
+	m_IconBar.m_ShowLabels = true;
+	m_IconBar.addIcon(CIconList::eRotateTile, 0.1, _("Rotate"), _("Rotate"));
+	m_IconBar.addIcon(CIconList::eCombineTiles, 1.1, _("Combine"), _("Combine"));
+	m_IconBar.addIcon(CIconList::eOK, 1.1, _("Apply"), _("Apply"));
+	m_IconBar.addIcon(CIconList::eDelete, 1.1, _("Delete"), _("Delete"));
 
 	CReplaceAction *ra = new CReplaceAction;
 	ra->m_Tile.m_Model = 1;
@@ -238,3 +241,16 @@ int CReplaceActionWidget::onRedraw()
 	return ret;
 }
 
+
+CString CReplaceActionWidget::getDescription() const
+{
+	if(m_IconBar.m_Selected != CIconList::eNone) return m_IconBar.m_Description;
+
+	unsigned int tile = m_TileSelect.getSelection();
+	const CTEManager *manager = theTrackDocument->m_DataManager;
+	if(tile >= manager->getNumObjects(CDataObject::eTileModel)) return "";
+	CDataFile file(manager->getTile(tile)->getFilename());
+	CLConfig conf(file.useExtern());
+	CString ret = conf.getValue("description", "text");
+	return ret == "" ? manager->getTile(tile)->getFilename() : ret;
+}

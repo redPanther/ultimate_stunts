@@ -31,6 +31,9 @@ public:
 	virtual int onMouseClick(int x, int y, unsigned int buttons);
 	virtual int onMouseWheel(int dy); //positive = up
 	virtual int onKeyPress(int key);
+	//Every button of a gamepad comes here first. If it returns 0, onKeyPress is called
+	//with the key that has the same meaning in menus.
+	virtual int onGamepadButton(unsigned int /*code*/) {return 0;}
 	virtual int onResize(int x, int y, int w, int h);
 	virtual int onRedraw();
 	virtual int onIdle();

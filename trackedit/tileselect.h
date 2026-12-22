@@ -33,6 +33,8 @@ public:
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onMouseMove(int x, int y, unsigned int buttons) override;
 
+	int onMouseWheel(int dy) override;
+
 	int onIdle() override;
 	int onRedraw() override;
 
@@ -41,6 +43,9 @@ public:
 		{return m_Selection;}
 protected:
 	CObjectViewWidget *m_RenderWidget;
+	int getCellSize() const;
+	int getColumns() const;
+	void showSelection(); //scrolls to it
 
 	unsigned int m_Selection;
 };

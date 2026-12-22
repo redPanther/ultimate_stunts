@@ -24,8 +24,8 @@
 CTECamera::CTECamera()
 {
 	m_XAngle = -3.5;
-	m_YAngle = 0.3;
-	m_Distance = 10.0*TILESIZE;
+	m_YAngle = 0.6;
+	m_Distance = 7.0*TILESIZE;
 	m_TargetPos = CVector(m_Distance, 0, m_Distance);
 
 	updatePosition();
@@ -59,6 +59,8 @@ void CTECamera::turnUp(float angle)
 void CTECamera::zoomOut(float factor)
 {
 	m_Distance *= factor;
+	if(m_Distance < 0.7*TILESIZE) m_Distance = 0.7*TILESIZE;
+	if(m_Distance > 60.0*TILESIZE) m_Distance = 60.0*TILESIZE;
 
 	updatePosition();
 }

@@ -46,7 +46,12 @@ public:
 	int onKeyPress(int key) override;
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseWheel(int dy) override;
+	int onGamepadButton(unsigned int code) override;
+	int onRedraw() override;
 	int onIdle() override;
+
+	void enableTestDrive(); //adds an icon for it
 
 	void resetCameraPosition();
 	void updateDocInfo(); //e.g. filename
@@ -71,6 +76,14 @@ protected:
 	CEditTrack *m_TrackCache;
 
 	int m_PrevMouseX, m_PrevMouseY;
+	int m_MouseX, m_MouseY;
+	int m_DragDistance; //since the last click, in pixels
+	unsigned int m_IdleTime;
+
+	void updateHint();
+	void moveCursor(int dx, int dy, int dz);
+	int moveCamera(); //with the gamepad
+	int startTestDrive();
 };
 
 #endif

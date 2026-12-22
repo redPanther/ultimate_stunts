@@ -21,6 +21,7 @@
 #include "graphobj.h"
 
 #include "renderer.h"
+#include "sceneshader.h"
 #include "temanager.h"
 #include "edittrack.h"
 
@@ -35,6 +36,9 @@ public:
 
 	void update() override;
 
+	//The tile at a pixel of the viewport, at the height of the cursor
+	bool getTileAt(int x, int y, int &tileX, int &tileZ) const;
+
 protected:
 	void updateScreenSize() override;
 
@@ -46,6 +50,11 @@ protected:
 	CGraphObj *m_RouteErrorMarker;
 
 	void drawTrack();
+
+	CSceneShader *m_Shader; //nullptr: use the fixed OpenGL lighting
+	void updateShadowMaps();
+	void drawSky();
+	void setLights();
 	void viewTrackPart(
 		int xmin,int ymin,
 		int xmax,int ymax,

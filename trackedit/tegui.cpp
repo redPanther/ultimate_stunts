@@ -124,6 +124,7 @@ CTEGUI::CTEGUI(CWinSystem *winsys) : CGUI(winsys)
 	menu->m_AlignLeft = true;
 	m_SceneryPage.m_Widgets.push_back(menu);
 
+	m_MainPage.resetCameraPosition();
 	m_ChildWidget = &m_MainPage;
 }
 
@@ -230,6 +231,9 @@ CString CTEGUI::viewMainMenu()
 			return "tilesmenu";
 		case CIconList::eScenery:
 			return "scenerymenu";
+		case CIconList::eTestDrive:
+			testDrive();
+			return "mainmenu";
 		case CIconList::eResizeTrack:
 			resizeTrack();
 			return "mainmenu";

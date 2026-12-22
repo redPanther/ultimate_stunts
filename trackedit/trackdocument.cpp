@@ -96,7 +96,7 @@ void CTrackDocument::commitAction()
 {
 	//Delete future undo history
 	while(m_UndoHistory.size() > m_UndoIndex+1)
-		m_UndoHistory.erase(m_UndoHistory.end());
+		m_UndoHistory.pop_back();
 
 	m_UndoHistory.push_back(*m_FutureTrack);
 	m_UndoIndex++;
@@ -150,7 +150,14 @@ bool CTrackDocument::load()
 	m_UndoHistory.push_back(track);
 	m_UndoIndex = 0;
 
+	//Begin at the start of the track
 	m_CursorX = m_CursorY = m_CursorZ = 0;
+	if(!track.m_Routes.empty() && !track.m_Routes[0].empty())
+	{
+		m_CursorX = track.m_Routes[0][0].x;
+		m_CursorY = track.m_Routes[0][0].y;
+		m_CursorZ = track.m_Routes[0][0].z;
+	}
 	applyAction();
 
 	return true;
@@ -189,6 +196,16 @@ bool CTrackDocument::save()
 	track->minimizeHeight();
 
 	return track->save(m_Trackname);
+}
+
+bool CTrackDocument::saveCopy(const CString &filename)
+{
+	CEditTrack track = *getCurrentTrack();
+	CRouteTracker(&track).trackRoutes();
+	if(!track.m_Markers.empty() || track.m_Routes.empty() || track.m_Routes[0].size() < 2) return false;
+
+	track.minimizeHeight();
+	return track.save(filename);
 }
 
 bool CTrackDocument::deleteTile(int ID)

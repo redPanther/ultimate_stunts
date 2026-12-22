@@ -31,6 +31,10 @@ public:
 	~CReplaceActionWidget() override;
 
 	int onKeyPress(int key) override;
+	int onMouseWheel(int dy) override {return m_TileSelect.onMouseWheel(dy);}
+
+	//What the icon under the mouse does, or the name of the selected tile
+	CString getDescription() const;
 
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onMouseMove(int x, int y, unsigned int buttons) override;

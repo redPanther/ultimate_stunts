@@ -34,6 +34,7 @@ public:
 	void zoomOut(float factor);
 
 	void setTargetPos(CVector p);
+	const CVector &getTargetPos() const {return m_TargetPos;}
 
 protected:
 	void updatePosition();

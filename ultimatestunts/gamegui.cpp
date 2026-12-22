@@ -190,9 +190,11 @@ to the track editor
 class CTEGUI_InGameGUI : public CTEGUI
 {
 public:
-	CTEGUI_InGameGUI(CWinSystem *winsys, CSound *soundsys) : CTEGUI(winsys)
+	CTEGUI_InGameGUI(CWinSystem *winsys, CSound *soundsys, std::function<void(const CString &)> drive) : CTEGUI(winsys)
 	{
 		m_SoundSystem = soundsys;
+		m_Drive = drive;
+		m_MainPage.enableTestDrive();
 	}
 
 	int onKeyPress(int key) override
@@ -211,6 +213,20 @@ public:
 	}
 
 protected:
+	void testDrive() override
+	{
+		const CString file = "tracks/testdrive.track";
+		if(!theTrackDocument->saveCopy(file))
+		{
+			showMessageBox(_("There must be a complete route from the start to the finish first."));
+			return;
+		}
+		leave2DMode();
+		m_Drive(file);
+		enter2DMode();
+	}
+
+	std::function<void(const CString &)> m_Drive;
 	CSound *m_SoundSystem;
 };
 
@@ -1041,7 +1057,8 @@ CString CGameGUI::editTrack()
 
 	//The class that is used here, is defined in the
 	//top part of this file.
-	CTEGUI *gui = new CTEGUI_InGameGUI(m_WinSys, m_SoundSystem);
+	CTEGUI *gui = new CTEGUI_InGameGUI(m_WinSys, m_SoundSystem,
+		[this](const CString &file) {testDrive(file);});
 
 	leave2DMode();
 	gui->start();
@@ -1055,6 +1072,43 @@ CString CGameGUI::editTrack()
 	theTrackDocument = nullptr;
 
 	return "trackmenu";
+}
+
+//The first player drives alone, and nothing is kept
+void CGameGUI::testDrive(const CString &trackFile)
+{
+	CString oldTrack = m_TrackFile;
+	eGameType oldType = m_GameType;
+	std::vector<SPlayerDescr> oldPlayers = m_PlayerDescr;
+	bool oldStuntMode = m_GameCore->m_StuntMode;
+
+	m_TrackFile = trackFile;
+	m_GameType = LocalGame;
+	m_PlayerDescr.resize(1);
+	m_PlayerDescr[0].isHuman = true;
+	m_GameCore->m_StuntMode = false;
+	enter2DMode();
+	initGameType();
+	playGame();
+	leave2DMode();
+
+	m_TrackFile = oldTrack;
+	m_GameType = oldType;
+	m_PlayerDescr = oldPlayers;
+	m_GameCore->m_StuntMode = oldStuntMode;
+	initGameType();
+	deleteTrackFiles(trackFile);
+}
+
+//Also the best times, ghosts and replay of the track
+void CGameGUI::deleteTrackFiles(const CString &trackFile)
+{
+	CString base = trackFile.mid(0, trackFile.length() - 6);
+	for(const char *handling : {"", "-arcade", "-sport", "-simulation"})
+		for(const char *extension : {".high", "-stunts.high", ".ghost", "-rain.ghost"})
+			if(dataFileExists(base + handling + extension, true)) deleteDataFile(base + handling + extension);
+	for(const char *extension : {".repl", ".track"})
+		if(dataFileExists(base + extension, true)) deleteDataFile(base + extension);
 }
 
 CString CGameGUI::viewLoadTrackMenu()
@@ -1101,6 +1155,8 @@ CString CGameGUI::createRandomTrack()
 {
 	m_GameCore->initLocalGame(m_TrackFile); //nothing may be loaded during the test
 
+	deleteTrackFiles(RANDOM_TRACK); //including the results
+
 	CMenu *status = (CMenu *)m_LoadingPage.m_Widgets[0];
 	m_LoadingPage.m_Title = _("Random track");
 	m_ChildWidget = &m_LoadingPage;
@@ -1124,14 +1180,6 @@ CString CGameGUI::createRandomTrack()
 		showMessageBox(_("Creating a track failed"));
 		return "randomtrackmenu";
 	}
-
-	//The results of the previous random track
-	for(const char *handling : {"", "-arcade", "-sport", "-simulation"})
-		for(const char *extension : {".high", "-stunts.high", ".ghost", "-rain.ghost"})
-		{
-			CString file = CString("tracks/random") + handling + extension;
-			if(dataFileExists(file, true)) deleteDataFile(file);
-		}
 
 	m_TrackFile = RANDOM_TRACK;
 	initGameType();

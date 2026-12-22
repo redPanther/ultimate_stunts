@@ -378,8 +378,11 @@ bool CWinSystem::runLoop(CWidget *widget)
 			{
 				//Text input is off when a key binding is changed: then we want the button itself
 				unsigned int key = m_Gamepads.getMenuKey(code);
+				int handled = 0;
 				if(!SDL_IsTextInputActive())
 					widgetmessages |= widget->onKeyPress(code);
+				else if((handled = widget->onGamepadButton(code)) != 0)
+					widgetmessages |= handled;
 				else if(key != 0)
 				{
 					widgetmessages |= widget->onKeyPress(key);
