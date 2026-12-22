@@ -100,6 +100,9 @@ public:
 	enum {eRiding, eFlying} m_SimState;
 	CCarRuleStatus m_RuleStatus;
 
+	float getMaxSteeringAngle() const {return m_FrontSteerMax;}
+	float getMaxBrakeDeceleration() const; //the grip of the wheels is not included
+
 protected:
 	//car specific physics
 	void simulateGeneral(CPhysics *simulator, float dt);

@@ -558,7 +558,7 @@ void CCar::landOnGround()
 	CVector cp = ystr.crossProduct(ynu);
 	
 	float abscp = cp.abs();
-	if(abscp > 0.001) cp *= (asin(abscp) / abscp);
+	if(abscp > 0.001) cp *= (asin(abscp < 1.0 ? abscp : 1.0) / abscp); //can be > 1 by rounding
 
 	CMatrix rotate;
 	rotate.setRotation(cp);
@@ -608,7 +608,7 @@ void CCar::fixFlyingOrientation()
 
 	if(rAxisSize < 0.001) return; //rotation is not needed; prevent division by zero
 
-	float angle = fabsf(asin(rAxisSize));
+	float angle = fabsf(asin(rAxisSize < 1.0 ? rAxisSize : 1.0));
 
 	//Don't rotate too much:
 	angle *= 0.5; //some kind of under-compensation
@@ -657,6 +657,13 @@ void CCar::update(CPhysics *simulator, float dt)
 	{
 		float vvert = m_Velocity.dotProduct(m_Ground.nor);
 		float dobj = m_Bodies[0].m_Position.dotProduct(m_Ground.nor) - m_Ground.d;
+
+		//When the car has rolled over, the wheels no longer support it and it would
+		//sink through the ground: put it back on its wheels.
+		CVector up = m_OrientationMatrix * CVector(0,1,0);
+		if(up.dotProduct(m_Ground.nor) < 0.5 && dobj < m_PositionAboveGround)
+			landOnGround();
+
 		unsigned numFloatingWheels = 0;
 		for(unsigned int i=0; i<4; i++)
 			if(m_Wheel[i].m_Height < 0.001) numFloatingWheels++;
@@ -899,6 +906,14 @@ void CCar::updateWheelOrientation()
 	m_Wheel[3].m_Z = m_OrientationMatrix * z4;
 }
 
+float CCar::getMaxBrakeDeceleration() const
+{
+	float force = 0.0;
+	for(unsigned int i=0; i < 4; i++)
+		force += m_Wheel[i].m_BrakeMax / m_Wheel[i].m_Radius;
+	return force * m_InvMass;
+}
+
 void CCar::updateWheelTorques() //engine + brakes
 {
 	CCarInput *input = (CCarInput *)m_InputData;
@@ -924,6 +939,9 @@ void CCar::updateWheelTorques() //engine + brakes
 	}
 }
 
+//Maximum force on a wheel, relative to the weight of the car
+#define MAX_WHEEL_LOAD 20.0
+
 void CCar::calculateNormalForces()
 {
 	for(unsigned int i=0; i < 4; i++)
@@ -933,6 +951,11 @@ void CCar::calculateNormalForces()
 
 		m_Wheel[i].m_Fnormal = m_Wheel[i].m_suspk * y + m_Wheel[i].m_suspd * dy;
 		if(m_Wheel[i].m_Fnormal < 0.0) m_Wheel[i].m_Fnormal = 0.0; //no "glue" forces
+
+		//When a wheel passes the edge of a surface, it can suddenly be meters below
+		//the ground. Without a limit, that would launch the car like a rocket.
+		float maxForce = MAX_WHEEL_LOAD * 9.81 / m_InvMass;
+		if(m_Wheel[i].m_Fnormal > maxForce) m_Wheel[i].m_Fnormal = maxForce;
 	}
 }
 
