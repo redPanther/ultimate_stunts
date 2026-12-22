@@ -41,6 +41,9 @@ public:
 	void start(unsigned int cup, const std::vector<SDriver> &drivers);
 	void stop() {m_Active = false;}
 
+	void load(const CString &filename);
+	bool save(const CString &filename) const;
+
 	bool isActive() const {return m_Active;}
 	bool isFinished() const {return m_Race >= getNumRaces();}
 	unsigned int getRace() const {return m_Race;} //starting with 0

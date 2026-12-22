@@ -637,6 +637,7 @@ void CRuleControl::placeStart()
 		CCarRuleStatus &status = ((CCar *)mo)->m_RuleStatus;
 		//status.lastValidTile = status.currentTile = m_StartIndex;
 		status.start();
+		if(status.m_DamageModel != nullptr) status.m_Damage = ((CCar *)mo)->m_StartDamage;
 	}
 }
 

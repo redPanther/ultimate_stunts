@@ -70,7 +70,7 @@ target_link_libraries(us_shared PUBLIC
 
 add_library(us_simulation STATIC
   simulation/aiplayercar.cpp simulation/approximation.cpp simulation/bound.cpp
-  simulation/car.cpp simulation/carengine.cpp simulation/carinput.cpp
+  simulation/car.cpp simulation/career.cpp simulation/carengine.cpp simulation/carinput.cpp
   simulation/carrulestatus.cpp simulation/carwheel.cpp
   simulation/chatmessage.cpp simulation/chatsystem.cpp
   simulation/clientnet.cpp simulation/clientplayercontrol.cpp

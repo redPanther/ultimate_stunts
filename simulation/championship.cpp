@@ -17,6 +17,7 @@
 #include <algorithm>
 
 #include "championship.h"
+#include "datafile.h"
 
 #define N_(String) String
 
@@ -26,7 +27,8 @@ const std::vector<CChampionship::SCup> &CChampionship::getCups()
 	static const std::vector<SCup> cups = {
 		{N_("Beginner's cup"), {"downhill", "corners", "default"}},
 		{N_("Mountain cup"),   {"hill", "clifftest", "serge", "mountain"}},
-		{N_("Stunt cup"),      {"default", "oleg_sup", "andr3", "andr4", "andr2"}}
+		{N_("Stunt cup"),      {"default", "oleg_sup", "andr3", "andr4", "andr2"}},
+		{N_("World cup"),      {"pinewood", "palmbeach", "dustbowl", "icerun", "nightcity", "showdown"}}
 	};
 	return cups;
 }
@@ -36,6 +38,59 @@ void CChampionship::start(unsigned int cup, const std::vector<SDriver> &drivers)
 	m_Cup = cup;
 	m_Race = 0;
 	m_Drivers = drivers;
+	m_Active = true;
+}
+
+#define HEADER "Ultimate Stunts championship 1"
+
+bool CChampionship::save(const CString &filename) const
+{
+	CDataFile f;
+	if(!f.open(filename, true)) return false;
+	f.writel(HEADER);
+	if(m_Active && !isFinished())
+	{
+		f.writel(getCup().name);
+		f.writel(m_Race);
+		f.writel((unsigned int)m_Drivers.size());
+		for(const SDriver &d : m_Drivers)
+		{
+			f.writel(d.name);
+			f.writel(d.car);
+			f.writel(d.points);
+			f.writel(d.lastPoints);
+			for(unsigned int r=0; r < m_Race; r++) f.writel(r < d.places.size() ? d.places[r] : 0);
+		}
+	}
+	f.close();
+	return true;
+}
+
+void CChampionship::load(const CString &filename)
+{
+	m_Active = false;
+	if(!dataFileExists(filename, true)) return;
+	CDataFile f(filename);
+	if(f.readl() != HEADER) return;
+
+	CString name = f.readl();
+	m_Cup = getCups().size();
+	for(unsigned int i=0; i < getCups().size(); i++)
+		if(name == getCups()[i].name) m_Cup = i;
+	if(m_Cup >= getCups().size()) {m_Cup = 0; return;}
+
+	m_Race = f.readl().toInt();
+	unsigned int numDrivers = f.readl().toInt();
+	if(m_Race >= getNumRaces() || numDrivers < 1 || numDrivers > 20) {m_Race = 0; return;}
+	m_Drivers.assign(numDrivers, SDriver());
+	for(SDriver &d : m_Drivers)
+	{
+		d.name = f.readl();
+		d.car = f.readl();
+		d.points = f.readl().toInt();
+		d.lastPoints = f.readl().toInt();
+		for(unsigned int r=0; r < m_Race; r++) d.places.push_back(f.readl().toInt());
+	}
 	m_Active = true;
 }
 

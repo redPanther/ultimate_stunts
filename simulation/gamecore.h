@@ -88,6 +88,10 @@ public:
 	//The places of the players in the last local game; empty if it hasn't really started
 	const vector<unsigned int> &getPlaces() const {return m_LastPlaces;}
 
+	//More about the cars of the players, in the same order
+	struct SResult {bool finished; float damage; int stuntPoints;};
+	const vector<SResult> &getResults() const {return m_LastResults;}
+
 	CHiscore getHiscore(bool onlyThisGame = false);
 	CString getReplayFile() {return m_ReplayFile;}
 
@@ -103,6 +107,7 @@ protected:
 	CRaceStatus m_RaceStatus;
 	CStunts m_Stunts;
 	vector<unsigned int> m_LastPlaces;
+	vector<SResult> m_LastResults;
 	bool allHumansReady() const;
 	CGhost *m_Ghost; //one of the simulations; nullptr if this isn't a local game
 	CPlayerControl *m_PCtrl;

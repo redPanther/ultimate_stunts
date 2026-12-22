@@ -23,7 +23,8 @@
 //I18n
 #include <libintl.h>
 #define _(String) gettext (String)
-#define N_(String1, String2, n) ngettext ((String1), (String2), (n))
+#define N_(String) String
+#define NN_(String1, String2, n) ngettext ((String1), (String2), (n))
 
 #include "SDL.h"
 
@@ -330,6 +331,21 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	menu->m_Columns = {0.0, 0.08, 0.38, 0.72, 0.86};
 	addMenu(m_ChampionshipPage, new CMenu, 0.0, 0.0, 1.0, 0.24);
 
+	carPreview = addWidget(m_CareerPage, new CCarPreview(showCars), 0.50, 0.0, 0.50, 1.0);
+	carPreview->m_Renderer = showCars ? m_CarViewer : nullptr;
+	carPreview->m_Load = [this](unsigned int line)
+	{
+		if(line < m_CareerCars.size() && m_CareerCars[line] >= 0)
+			showCar(m_CareerCars[line], m_CarFiles[m_CareerCars[line]].defaultColor);
+	};
+	carPreview->m_Info = [this](unsigned int line)
+		{return line < m_CareerCars.size() && m_CareerCars[line] >= 0 ? getCarInfo(m_CareerCars[line]) : CString("");};
+	carPreview->m_Menu = addMenu(m_CareerPage, new CLongMenu, 0.0, 0.0, 0.48, 1.0);
+	addMenu(m_CareerRacesPage, new CMenu, 0.0, 0.0, 1.0, 1.0)->m_Columns = {0.0, 0.26, 0.50, 0.80};
+	m_CareerLeague = 0;
+	m_Career.load("career.txt");
+	m_Championship.load("championship.txt");
+
 	addMenu(m_CreditsPage, new CLongMenu, 0.0, 0.0, 1.0, 1.0);
 
 	addMenu(m_LoadingPage, new CMenu, 0.0, 0.0, 1.0, 1.0, false)->m_Lines.push_back("...");
@@ -355,7 +371,7 @@ bool CGameGUI::reloadConfiguration()
 
 	//Set car preview
 	bool showCars = theMainConfig->getValue("graphics", "car_preview") == "true";
-	for(CGUIPage *page : {&m_PlayerPage, &m_CarPage})
+	for(CGUIPage *page : {&m_PlayerPage, &m_CarPage, &m_CareerPage})
 	{
 		CRenderWidget *render = (CRenderWidget *)(page->m_Widgets[0]);
 		render->setIdleRedraw(showCars);
@@ -449,6 +465,7 @@ void CGameGUI::updateMenuTexts()
 	menu->m_Lines.clear();
 	menu->m_Lines.push_back(_("Drive!"));
 	menu->m_Lines.push_back(_("Quick race"));
+	menu->m_Lines.push_back(_("Career"));
 	menu->m_Lines.push_back(_("Championship"));
 	menu->m_Lines.push_back(_("Set the game type"));
 	menu->m_Lines.push_back(_("Select the track"));
@@ -461,27 +478,30 @@ void CGameGUI::updateMenuTexts()
 	CString trackName = strip(m_TrackFile.mid(7, m_TrackFile.length() - 13));
 	if(m_GameType == LocalGame)
 	{
-		menu->m_Lines[3] = withInfo(menu->m_Lines[3], _(" [Local Game]"));
-		menu->m_Lines[4] = withInfo(menu->m_Lines[4], trackName);
+		menu->m_Lines[4] = withInfo(menu->m_Lines[4], _(" [Local Game]"));
+		menu->m_Lines[5] = withInfo(menu->m_Lines[5], trackName);
 	}
 	else if(m_GameType == NewNetwork)
 	{
-		menu->m_Lines[3] = withInfo(menu->m_Lines[3], CString().format(_(" [Running server %s]"), 120,
+		menu->m_Lines[4] = withInfo(menu->m_Lines[4], CString().format(_(" [Running server %s]"), 120,
 			m_ServerName.c_str()));
-		menu->m_Lines[4] = withInfo(menu->m_Lines[4], trackName);
+		menu->m_Lines[5] = withInfo(menu->m_Lines[5], trackName);
 	}
 	else //JoinNetwork
 	{
-		menu->m_Lines[3] = withInfo(menu->m_Lines[3],
+		menu->m_Lines[4] = withInfo(menu->m_Lines[4],
 			CString().format(_(" [Joining game on server %s]"), 80, m_ServerName.c_str()));
-		menu->m_Lines[4] = withInfo(menu->m_Lines[4], _(" [server will choose one]"));
+		menu->m_Lines[5] = withInfo(menu->m_Lines[5], _(" [server will choose one]"));
 	}
 	if(m_Championship.isActive())
-		menu->m_Lines[2] = withInfo(menu->m_Lines[2], _(m_Championship.getCup().name));
+		menu->m_Lines[3] = withInfo(menu->m_Lines[3], _(m_Championship.getCup().name));
+
+	if(m_Career.isActive())
+		menu->m_Lines[2] = withInfo(menu->m_Lines[2], getMoneyText(m_Career.getMoney()));
 
 	int nump = int(m_PlayerDescr.size());
-	menu->m_Lines[5] = withInfo(menu->m_Lines[5], CString().format(
-		N_(" [%d player selected]", " [%d players selected]", nump),
+	menu->m_Lines[6] = withInfo(menu->m_Lines[6], CString().format(
+		NN_(" [%d player selected]", " [%d players selected]", nump),
 		80, nump));
 
 	//GAMETYPE MENU
@@ -521,6 +541,8 @@ void CGameGUI::updateMenuTexts()
 		menu->m_Lines.push_back(withInfo(_("Length"), sizes[m_RandomTrack.size]));
 		menu->m_Lines.push_back(withInfo(_("Stunts"), m_RandomTrack.stunts < 0.4 ? _("Few") :
 			m_RandomTrack.stunts < 0.65 ? _("Some") : _("Many")));
+		const char *themes[] = {_("Alps"), _("Beach in the evening"), _("City at night"), _("Ice"), _("Dust")};
+		menu->m_Lines.push_back(withInfo(_("Landscape"), themes[m_RandomTrack.theme]));
 		menu->m_Lines.push_back(_("Keep this track"));
 		menu->m_Lines.push_back(_("Back"));
 	}
@@ -623,6 +645,14 @@ void CGameGUI::start()
 			section = viewRaceSetup();
 		else if(section=="cupmenu")
 			section = viewCupMenu();
+		else if(section=="career")
+			section = viewCareer();
+		else if(section=="careerraces")
+			section = viewCareerRaces();
+		else if(section=="garage")
+			section = viewGarage();
+		else if(section=="cardealer")
+			section = viewCarDealer();
 		else if(section=="championship")
 			section = viewChampionship();
 		else if(section=="gametypemenu")
@@ -687,25 +717,27 @@ CString CGameGUI::viewMainMenu()
 		case 1:
 			return "racesetup";
 		case 2:
-			return m_Championship.isActive() ? "championship" : "cupmenu";
+			return "career";
 		case 3:
-			return "gametypemenu";
+			return m_Championship.isActive() ? "championship" : "cupmenu";
 		case 4:
+			return "gametypemenu";
+		case 5:
 			if(m_GameType == JoinNetwork)
 			{
 				showMessageBox(_("The track must be selected on the server"));
 				return "mainmenu";
 			}
 			return "trackmenu";
-		case 5:
-			return "playersmenu";
 		case 6:
-			return "replaymenu";
+			return "playersmenu";
 		case 7:
-			return "optionsmenu";
+			return "replaymenu";
 		case 8:
-			return "creditsmenu";
+			return "optionsmenu";
 		case 9:
+			return "creditsmenu";
+		case 10:
 			return "exit";
 	}
 
@@ -817,6 +849,7 @@ CString CGameGUI::viewCupMenu()
 		drivers.push_back(d);
 	}
 	m_Championship.start(((CMenu *)m_CupPage.m_Widgets[0])->m_Selected, drivers);
+	saveChampionship();
 	return "championship";
 }
 
@@ -860,22 +893,17 @@ CString CGameGUI::viewChampionship()
 
 	m_ChildWidget = &m_ChampionshipPage;
 	bool ok = m_WinSys->runLoop(this);
-	if(finished) {m_Championship.stop(); return "mainmenu";}
+	if(finished) {m_Championship.stop(); saveChampionship(); return "mainmenu";}
 	if(!ok || menu->m_Selected == 1) return "mainmenu"; //it can be continued later
 	if(menu->m_Selected == 2)
 	{
 		if(!showYNMessageBox(_("Do you really want to give up?"))) return "championship";
 		m_Championship.stop();
+		saveChampionship();
 		return "mainmenu";
 	}
 
-	//The players could have been changed in the meantime
-	if(m_PlayerDescr.size() != drivers.size())
-	{
-		showMessageBox(_("The players have been changed. The championship ends here."));
-		m_Championship.stop();
-		return "mainmenu";
-	}
+	restoreChampionshipPlayers();
 
 	CString oldTrack = m_TrackFile;
 	m_TrackFile = m_Championship.getTrackFile();
@@ -884,10 +912,386 @@ CString CGameGUI::viewChampionship()
 	initGameType();
 	playGame();
 	if(!m_GameCore->getPlaces().empty()) //otherwise it was cancelled before the start
+	{
 		m_Championship.addResults(m_GameCore->getPlaces());
+		saveChampionship();
+	}
 	m_TrackFile = oldTrack;
 	initGameType(false, true);
 	return "championship";
+}
+
+void CGameGUI::saveChampionship()
+{
+	if(!m_Championship.save("championship.txt")) showMessageBox(_("Saving failed"));
+}
+
+//They could have been changed in the meantime, or the game has been started again
+void CGameGUI::restoreChampionshipPlayers()
+{
+	const vector<CChampionship::SDriver> &drivers = m_Championship.getDrivers();
+	vector<SPlayerDescr> players;
+	for(unsigned int i=0; i < drivers.size(); i++)
+	{
+		//The first one is the human player
+		SPlayerDescr d = i < m_PlayerDescr.size() ? m_PlayerDescr[i] : m_PlayerDescr[0];
+		bool changed = i >= m_PlayerDescr.size() || d.carIndex >= m_CarFiles.size() ||
+			m_CarFiles[d.carIndex].fullname != drivers[i].car;
+		d.isHuman = i == 0;
+		if(i > 0) d.automaticGearbox = true;
+		d.name = drivers[i].name;
+		for(unsigned int j=0; changed && j < m_CarFiles.size(); j++)
+			if(m_CarFiles[j].fullname == drivers[i].car)
+			{
+				d.carIndex = j;
+				d.carColor = m_CarFiles[j].defaultColor;
+			}
+		players.push_back(d);
+	}
+	m_PlayerDescr = players;
+	m_SelectedPlayer = 0;
+}
+
+/*
+----------------------------------------
+   CAREER
+----------------------------------------
+*/
+
+void CGameGUI::saveCareer()
+{
+	if(!m_Career.save("career.txt")) showMessageBox(_("Saving failed"));
+}
+
+//With a space after every three digits
+CString CGameGUI::getMoneyText(int money) const
+{
+	CString digits = money, ret;
+	for(unsigned int i=0; i < digits.length(); i++)
+	{
+		if(i > 0 && (digits.length() - i) % 3 == 0) ret += " ";
+		ret += digits.mid(i, 1);
+	}
+	return ret + " $";
+}
+
+int CGameGUI::findCar(const CString &name) const
+{
+	for(unsigned int i=0; i < m_CarFiles.size(); i++)
+		if(m_CarFiles[i].filename == "cars/" + name + ".conf") return i;
+	return -1;
+}
+
+int CGameGUI::runCareerMenu(const CString &title, const vector<CString> &lines, const vector<int> &cars, unsigned int selected)
+{
+	m_CareerPage.m_Title = title;
+	m_CareerCars = cars;
+	CMenu *menu = (CMenu *)m_CareerPage.m_Widgets[1];
+	menu->m_Lines = lines;
+	menu->m_Selected = selected < lines.size() ? selected : 0;
+
+	((CCarPreview *)m_CareerPage.m_Widgets[0])->reset(menu->m_Selected);
+	for(int car : cars)
+		if(car >= 0)
+		{
+			car = cars[menu->m_Selected] >= 0 ? cars[menu->m_Selected] : car;
+			showCar(car, m_CarFiles[car].defaultColor);
+			break;
+		}
+
+	m_ChildWidget = &m_CareerPage;
+	if(!m_WinSys->runLoop(this)) return -1;
+	return menu->m_Selected;
+}
+
+CString CGameGUI::viewCareer()
+{
+	if(!m_Career.isActive())
+	{
+		m_Career.start();
+		saveCareer();
+		m_ChildWidget = &m_MainPage;
+		showMessageBox(CString().format(_("You start your career with %s. First, buy a car!"), 200,
+			getMoneyText(m_Career.getMoney()).c_str()));
+	}
+
+	int car = -1;
+	CString garage = _("Empty");
+	if(!m_Career.getCars().empty())
+	{
+		car = findCar(m_Career.getCars()[m_Career.getCurrentCar()].file);
+		garage = car >= 0 ? m_CarFiles[car].fullname : CString("");
+	}
+	CString title = CString(_("Career")) + ": " + getMoneyText(m_Career.getMoney());
+	vector<CString> lines = {_("Races"), withInfo(_("Garage"), garage), _("Buy a car"),
+		_("Start a new career"), _("Return to main menu")};
+	int selected = runCareerMenu(title, lines, vector<int>(lines.size(), car), car < 0 ? 2 : 0);
+	switch(selected)
+	{
+	case 0: return "careerraces";
+	case 1: return "garage";
+	case 2: return "cardealer";
+	case 3:
+		if(showYNMessageBox(_("Your money and all cars will be lost. Do you really want to start a new career?")))
+		{
+			m_Career.start();
+			m_CareerLeague = 0;
+			saveCareer();
+		}
+		return "career";
+	}
+	return "mainmenu";
+}
+
+CString CGameGUI::viewCarDealer()
+{
+	vector<CString> lines;
+	vector<int> cars;
+	vector<const CCareer::SCarType *> types;
+	for(const CCareer::SCarType &t : CCareer::getCarTypes())
+	{
+		int car = findCar(t.file);
+		if(car < 0 || m_Career.ownsCar(t.file)) continue;
+		lines.push_back(withInfo(m_CarFiles[car].fullname, getMoneyText(t.price)));
+		cars.push_back(car);
+		types.push_back(&t);
+	}
+	lines.push_back(_("Back"));
+	cars.push_back(-1);
+	int selected = runCareerMenu(CString(_("Buy a car")) + ": " + getMoneyText(m_Career.getMoney()), lines, cars);
+	if(selected < 0 || selected >= int(types.size())) return "career";
+
+	const CCareer::SCarType &type = *types[selected];
+	CString name = m_CarFiles[cars[selected]].fullname, league = _(CCareer::getLeagues()[type.league].name);
+	if(type.price > m_Career.getMoney())
+	{
+		showMessageBox(_("You don't have enough money for this car."));
+		return "cardealer";
+	}
+	if(!showYNMessageBox(CString().format(_("Buy %s for %s? It can take part from this league on: %s."), 300,
+		name.c_str(), getMoneyText(type.price).c_str(), league.c_str()))) return "cardealer";
+	m_Career.buyCar(type.file);
+	saveCareer();
+	return "career";
+}
+
+CString CGameGUI::viewGarage()
+{
+	if(m_Career.getCars().empty())
+	{
+		showMessageBox(_("You don't have a car yet."));
+		return "career";
+	}
+
+	vector<CString> lines;
+	vector<int> cars;
+	for(unsigned int i=0; i < m_Career.getCars().size(); i++)
+	{
+		const CCareer::SCar &c = m_Career.getCars()[i];
+		int car = findCar(c.file);
+		CString info = c.damage > 0.005 ? CString().format(_("%d%% damage"), 60, int(100.0*c.damage + 0.5)) : CString("");
+		if(i == m_Career.getCurrentCar()) info = info == "" ? CString(_("in use")) : info + ", " + _("in use");
+		lines.push_back(withInfo(car >= 0 ? m_CarFiles[car].fullname : c.file, info));
+		cars.push_back(car);
+	}
+	lines.push_back(_("Back"));
+	cars.push_back(-1);
+	int selected = runCareerMenu(CString(_("Garage")) + ": " + getMoneyText(m_Career.getMoney()), lines, cars,
+		m_Career.getCurrentCar());
+	if(selected < 0 || selected >= int(m_Career.getCars().size())) return "career";
+
+	m_Career.selectCar(selected);
+	saveCareer();
+	viewWorkshop(selected);
+	return "career";
+}
+
+void CGameGUI::viewWorkshop(unsigned int car)
+{
+	int selected = 0;
+	while(true)
+	{
+		const CCareer::SCar &c = m_Career.getCars()[car];
+		int file = findCar(c.file);
+		CString name = file >= 0 ? m_CarFiles[file].fullname : c.file;
+
+		auto tuning = [this, car](const char *label, int level)
+		{
+			CString text = CString(label) + " (" + CString(level) + "/" + CString(CCareer::maxLevel) + ")";
+			return withInfo(text, level < CCareer::maxLevel ?
+				getMoneyText(m_Career.getTuningPrice(car, level)) : CString(_("complete")));
+		};
+		vector<CString> lines = {
+			withInfo(CString().format(_("Repair (%d%% damage)"), 80, int(100.0*c.damage + 0.5)),
+				c.damage > 0.0 ? getMoneyText(m_Career.getRepairPrice(car)) : CString("-")),
+			tuning(_("Tune the engine"), c.engine), tuning(_("Better tires"), c.tires),
+			withInfo(_("Sell this car"), getMoneyText(m_Career.getSellPrice(car))), _("Ready")};
+		selected = runCareerMenu(name + ": " + getMoneyText(m_Career.getMoney()), lines,
+			vector<int>(lines.size(), file), selected);
+
+		bool ok = true;
+		switch(selected)
+		{
+		case 0:
+			if(c.damage > 0.0 && m_Career.getRepairPrice(car) > m_Career.getMoney())
+				showMessageBox(_("The money is not enough. Friends help you with the most important repairs."));
+			m_Career.repairCar(car);
+			break;
+		case 1: ok = c.engine >= CCareer::maxLevel || m_Career.tuneEngine(car); break;
+		case 2: ok = c.tires  >= CCareer::maxLevel || m_Career.tuneTires(car); break;
+		case 3:
+			if(showYNMessageBox(CString().format(_("Sell %s for %s?"), 200, name.c_str(),
+				getMoneyText(m_Career.getSellPrice(car)).c_str())))
+			{
+				m_Career.sellCar(car);
+				saveCareer();
+				return;
+			}
+			break;
+		default:
+			return;
+		}
+		if(!ok) showMessageBox(_("You don't have enough money for this."));
+		saveCareer();
+	}
+}
+
+CString CGameGUI::viewCareerRaces()
+{
+	const vector<CCareer::SLeague> &leagues = CCareer::getLeagues();
+	const CCareer::SLeague &league = leagues[m_CareerLeague];
+	bool open = m_Career.isOpen(m_CareerLeague);
+
+	m_CareerRacesPage.m_Title = CString(_(league.name)) + ": " + getMoneyText(m_Career.getMoney());
+	CMenu *menu = (CMenu *)m_CareerRacesPage.m_Widgets[0];
+	menu->m_Lines.clear();
+	for(unsigned int i=0; i < league.events.size(); i++)
+	{
+		const CCareer::SEvent &e = league.events[i];
+		static const char *times[][2] = {{"morning", N_("Morning")}, {"evening", N_("Evening")}, {"night", N_("Night")},
+			{"cloudy", N_("Cloudy")}, {"fog", N_("Fog")}, {"rain", N_("Rain")}};
+		CString conditions;
+		for(const auto &t : times)
+			if(CString(e.time) == t[0] || CString(e.weather) == t[0])
+				conditions = conditions + (conditions == "" ? "" : ", ") + _(t[1]);
+
+		int place = m_Career.getBestPlace(m_CareerLeague, i);
+		CString best = place > 0 ? CString().format(_("Best place: %d"), 60, place) : CString("-");
+		menu->m_Lines.push_back(CString(e.track) + "\t" + (e.stunts ? _("Stunt points") : _("Race")) + "\t" +
+			conditions + "\t" + best);
+	}
+	menu->m_Lines.push_back(CString(_("Prizes")) + "\t" + getMoneyText(league.prizes[0]) + " / " +
+		getMoneyText(league.prizes[1]) + " / " + getMoneyText(league.prizes[2]));
+	unsigned int next = (m_CareerLeague + 1) % leagues.size();
+	menu->m_Lines.push_back(CString(_("Other league")) + "\t" + _(leagues[next].name));
+	menu->m_Lines.push_back(_("Back"));
+	if(menu->m_Selected >= menu->m_Lines.size()) menu->m_Selected = 0;
+
+	m_ChildWidget = &m_CareerRacesPage;
+	if(!m_WinSys->runLoop(this)) return "career";
+
+	unsigned int event = menu->m_Selected;
+	if(event == league.events.size()) return "careerraces";
+	if(event == league.events.size() + 1)
+	{
+		m_CareerLeague = next;
+		menu->m_Selected = 0;
+		return "careerraces";
+	}
+	if(event > league.events.size()) return "career";
+
+	if(m_Career.getCars().empty())
+		{showMessageBox(_("You need a car first.")); return "cardealer";}
+	if(!open)
+	{
+		showMessageBox(_("This league is still closed. You need a place among the first three in three events of the league before it."));
+		return "careerraces";
+	}
+	if(!m_Career.canDrive(m_CareerLeague))
+	{
+		bool damaged = m_Career.getCars()[m_Career.getCurrentCar()].damage > 0.6;
+		showMessageBox(damaged ? _("Your car is too much damaged. Have it repaired in the garage.") :
+			_("Your car is too strong for this league."));
+		return damaged ? "garage" : "careerraces";
+	}
+	driveCareerRace(m_CareerLeague, event);
+	return "careerraces";
+}
+
+void CGameGUI::driveCareerRace(unsigned int leagueNr, unsigned int eventNr)
+{
+	const CCareer::SLeague &league = CCareer::getLeagues()[leagueNr];
+	const CCareer::SEvent &event = league.events[eventNr];
+	const CCareer::SCar car = m_Career.getCars()[m_Career.getCurrentCar()];
+
+	vector<SPlayerDescr> players(1, m_PlayerDescr[0]);
+	SPlayerDescr &human = players[0];
+	human.isHuman = true;
+	human.carIndex = findCar(car.file) >= 0 ? findCar(car.file) : 0;
+	human.carColor = m_CarFiles[human.carIndex].defaultColor;
+	human.power = CCareer::getEngineFactor(car.engine);
+	human.grip = CCareer::getTireFactor(car.tires);
+	human.damage = car.damage;
+
+	//All cars of the league that the computer players can handle; preferably their favourites
+	vector<CString> cars;
+	for(const CCareer::SCarType &t : CCareer::getCarTypes())
+	{
+		CString file = t.file;
+		if(t.league == int(leagueNr) && file != "tford" && file != "chrysler_tc_46" && file != "f1" && findCar(file) >= 0)
+			cars.push_back(file);
+	}
+	for(const SCharacter &c : getCharacters())
+	{
+		SPlayerDescr d;
+		d.name = c.name;
+		d.isHuman = false;
+		d.automaticGearbox = true;
+		CString file = cars[rand() % cars.size()];
+		for(const char *favourite : c.cars)
+			for(const CString &f : cars) if(f == favourite) file = f;
+		d.carIndex = findCar(file);
+		d.carColor = m_CarFiles[d.carIndex].defaultColor;
+		d.skill = league.skill;
+		players.push_back(d);
+	}
+
+	CString oldTime = theMainConfig->getValue("simulation", "time_of_day"), oldWeather = theMainConfig->getValue("simulation", "weather");
+	theMainConfig->setValue("simulation", "time_of_day", event.time);
+	theMainConfig->setValue("simulation", "weather", event.weather);
+	bool started = playSingleRace(players, CString("tracks/") + event.track + ".track", event.stunts);
+	theMainConfig->setValue("simulation", "time_of_day", oldTime == "" ? CString("track") : oldTime);
+	theMainConfig->setValue("simulation", "weather", oldWeather == "" ? CString("track") : oldWeather);
+	if(!started) return;
+
+	CGameCore::SResult result = m_GameCore->getResults()[0];
+	unsigned int place = result.finished ? m_GameCore->getPlaces()[0] : 0;
+	float damage = result.damage > car.damage ? result.damage : car.damage; //without damage in the settings, it stays the same
+	CCareer::SResult r = m_Career.addResult(leagueNr, eventNr, place, result.stuntPoints, damage);
+	saveCareer();
+
+	m_ChildWidget = &m_CareerRacesPage;
+	CString text;
+	if(place == 0)
+		text = _("You did not finish. There is no prize money.");
+	else
+		text.format(_("Place %d! Prize money: %s. For your stunts: %s."), 200, place,
+			getMoneyText(r.prize).c_str(), getMoneyText(r.stuntMoney).c_str());
+	if(damage > car.damage + 0.005)
+		text += " " + CString().format(_("The repairs will cost %s."), 200,
+			getMoneyText(m_Career.getRepairPrice(m_Career.getCurrentCar())).c_str());
+	showMessageBox(text);
+	if(r.newLeague)
+	{
+		m_ChildWidget = &m_CareerRacesPage;
+		showMessageBox(CString().format(_("Congratulations! You have been promoted: %s."), 200,
+			_(CCareer::getLeagues()[leagueNr+1].name)));
+	}
+	if(place == 1 && leagueNr+1 == CCareer::getLeagues().size() && m_Career.isChampion())
+	{
+		m_ChildWidget = &m_CareerRacesPage;
+		showMessageBox(_("Congratulations! You have won everything. You are the champion of all leagues!"));
+	}
 }
 
 CString CGameGUI::viewGameTypeMenu()
@@ -1074,29 +1478,37 @@ CString CGameGUI::editTrack()
 	return "trackmenu";
 }
 
-//The first player drives alone, and nothing is kept
-void CGameGUI::testDrive(const CString &trackFile)
+//Drives a race that has nothing to do with the settings of the main menu
+bool CGameGUI::playSingleRace(const vector<SPlayerDescr> &players, const CString &track, bool stunts)
 {
 	CString oldTrack = m_TrackFile;
 	eGameType oldType = m_GameType;
 	std::vector<SPlayerDescr> oldPlayers = m_PlayerDescr;
-	bool oldStuntMode = m_GameCore->m_StuntMode;
 
-	m_TrackFile = trackFile;
+	m_TrackFile = track;
 	m_GameType = LocalGame;
-	m_PlayerDescr.resize(1);
-	m_PlayerDescr[0].isHuman = true;
-	m_GameCore->m_StuntMode = false;
-	enter2DMode();
+	m_PlayerDescr = players;
+	m_GameCore->m_StuntMode = stunts;
 	initGameType();
 	playGame();
-	leave2DMode();
+	bool started = !m_GameCore->getPlaces().empty();
 
 	m_TrackFile = oldTrack;
 	m_GameType = oldType;
 	m_PlayerDescr = oldPlayers;
-	m_GameCore->m_StuntMode = oldStuntMode;
-	initGameType();
+	m_GameCore->m_StuntMode = false;
+	initGameType(true, true);
+	return started;
+}
+
+//The first player drives alone, and nothing is kept
+void CGameGUI::testDrive(const CString &trackFile)
+{
+	std::vector<SPlayerDescr> players(1, m_PlayerDescr[0]);
+	players[0].isHuman = true;
+	enter2DMode();
+	playSingleRace(players, trackFile, false);
+	leave2DMode();
 	deleteTrackFiles(trackFile);
 }
 
@@ -1145,6 +1557,9 @@ CString CGameGUI::viewRandomTrackMenu()
 		m_RandomTrack.stunts = m_RandomTrack.stunts < 0.4 ? 0.5 : m_RandomTrack.stunts < 0.65 ? 0.8 : 0.3;
 		return "randomtrackmenu";
 	case 3:
+		m_RandomTrack.theme = CTrackGenerator::SOptions::eTheme((m_RandomTrack.theme + 1) % CTrackGenerator::SOptions::eNumThemes);
+		return "randomtrackmenu";
+	case 4:
 		keepRandomTrack();
 		return "randomtrackmenu";
 	}
@@ -1575,6 +1990,16 @@ bool CGameGUI::load()
 				choice.m_Parameters.push_back(p);
 			}
 
+			for(const auto &param : {std::make_pair("power", m_PlayerDescr[i].power),
+				std::make_pair("grip", m_PlayerDescr[i].grip), std::make_pair("damage", m_PlayerDescr[i].damage)})
+			{
+				if(param.second == (param.first == CString("damage") ? 0.0f : 1.0f)) continue;
+				SParameter p;
+				p.name = param.first;
+				p.value = param.second;
+				choice.m_Parameters.push_back(p);
+			}
+
 			if(m_PlayerDescr[i].isHuman)
 			{
 				CHumanPlayer *hp = new CHumanPlayer((CGameWinSystem *)m_WinSys, numHumanPlayers);
@@ -1586,6 +2011,7 @@ bool CGameGUI::load()
 				CAIPlayerCar *ai = new CAIPlayerCar();
 				CString strength = theMainConfig->getValue("simulation", "opponent_strength");
 				ai->m_Skill = strength == "easy" ? 0.65 : strength == "hard" ? 1.0 : 0.83;
+				if(m_PlayerDescr[i].skill > 0.0) ai->m_Skill = m_PlayerDescr[i].skill;
 				const SCharacter *character = findCharacter(m_PlayerDescr[i].name);
 				if(character != nullptr) ai->m_Character = *character;
 				p = ai;

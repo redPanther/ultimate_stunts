@@ -525,6 +525,7 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 {
 	m_LastHiscoresThisGame.clear();
 	m_LastPlaces.clear();
+	m_LastResults.clear();
 
 	switch(m_GameType)
 	{
@@ -547,7 +548,9 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 			e.time = time;
 			e.isNew = true;
 			m_LastHiscoresThisGame.push_back(e);
-			if(theWorld->m_LastTime > 0.0) m_LastPlaces.push_back(theCar->m_Race.place);
+			if(theWorld->m_LastTime <= 0.0) continue;
+			m_LastPlaces.push_back(theCar->m_Race.place);
+			m_LastResults.push_back({status.state == CCarRuleStatus::eFinished, status.m_Damage, theCar->m_Stunts.points});
 		}
 
 		//Close the replay recorder

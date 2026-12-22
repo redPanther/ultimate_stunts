@@ -97,7 +97,12 @@ CTrackGenerator::SPiece CTrackGenerator::choosePiece(float stunts)
 	{
 		//Normal roads
 		const char *road = "roadhoriz", *corner = "corner";
+		//Usually asphalt, but some regions have other roads
 		int surface = random(12);
+		if(m_Theme == SOptions::eCity) surface = 11;
+		if(m_Theme == SOptions::eIce)  surface = surface < 8 ? 1 : 11;
+		if(m_Theme == SOptions::eDust) surface = surface < 8 ? 0 : 11;
+		if(m_Theme == SOptions::eBeach && surface == 1) surface = 11;
 		if(surface == 0) {road = "roadhoriz-dirt"; corner = "corner-dirt";}
 		if(surface == 1) {road = "roadhoriz-ice"; corner = "corner-ice";}
 		switch(random(6))
@@ -281,13 +286,19 @@ bool CTrackGenerator::wayBack(SPosition from, const SPosition &to)
 
 void CTrackGenerator::addScenery()
 {
-	static const char *scenery[] = {"pinetree", "pinetree", "pinetree", "pforest", "palmtree", "church",
-		"farmhouse", "mill", "hotel", "joes", "tenniscourt", "greek", "obelisks"};
+	static const std::vector<const char *> scenery[SOptions::eNumThemes] = {
+		{"pinetree", "pinetree", "pinetree", "pforest", "farmhouse", "church", "mill"},
+		{"palmtree", "palmtree", "palmtree", "palmtree", "joes", "hotel", "tenniscourt"},
+		{"hotel", "hotel", "joes", "church", "tenniscourt", "pinetree"},
+		{"pinetree", "pinetree", "pinetree", "pforest", "farmhouse"},
+		{"greek", "obelisks", "obelisks", "palmtree", "farmhouse", "mill"}};
+	const std::vector<const char *> &names = scenery[m_Theme];
+	int empty = m_Theme == SOptions::eCity ? 72 : 80; //percent
 	for(int z=0; z < m_Size; z++)
 		for(int x=0; x < m_Size; x++)
 		{
 			if(!cell(x, z).empty()) continue;
-			const char *name = random(100) < 80 ? "horiz" : scenery[random(sizeof(scenery) / sizeof(scenery[0]))];
+			const char *name = random(100) < empty ? "horiz" : names[random(names.size())];
 			cell(x, z).push_back({getTile(name), random(4), 0});
 		}
 }
@@ -297,6 +308,7 @@ bool CTrackGenerator::generate(unsigned int seed, const SOptions &options)
 	static const int sizes[] = {16, 22, 30}, lengths[] = {22, 48, 95};
 	int size = options.size < 0 ? 0 : options.size > 2 ? 2 : options.size;
 	m_Random.seed(seed);
+	m_Theme = options.theme;
 	m_Size = sizes[size];
 	m_Cells.assign(m_Size * m_Size, std::vector<SPlaced>());
 	m_Route.clear();
@@ -373,11 +385,26 @@ bool CTrackGenerator::save(const CString &filename) const
 	f.writel("END");
 	f.writel("");
 	f.writel("BEGIN");
-	for(const char *line : {"sky = environment/clouds.rgba", "horizon = environment/kyoto-horizon.png",
-		"envmap = environment/spheremap.rgb", "lightdir = -0.55,-0.75,-0.35", "lightcol = 1.0,0.95,0.85",
-		"ambientcol = 0.05,0.05,0.07", "skycol = 0.3,0.4,0.8", "horizonskycol = 0.9,0.9,0.9",
-		"fogcol = 0.55,0.6,0.65", "envcol = 1.0,1.0,1.0"})
-			f.writel(line);
+	static const std::vector<const char *> environments[SOptions::eNumThemes] = {
+		{"horizon = environment/kyoto-horizon.png", "lightdir = -0.55,-0.75,-0.35", "lightcol = 1.0,0.95,0.85",
+			"ambientcol = 0.05,0.05,0.07", "skycol = 0.3,0.4,0.8", "horizonskycol = 0.9,0.9,0.9",
+			"fogcol = 0.55,0.6,0.65", "envcol = 1.0,1.0,1.0"},
+		{"horizon = environment/tropical-horizon.png", "lightdir = -0.8,-0.28,0.45", "lightcol = 1.0,0.72,0.42",
+			"ambientcol = 0.1,0.09,0.12", "skycol = 0.3,0.3,0.7", "horizonskycol = 1.0,0.72,0.5",
+			"fogcol = 0.6,0.5,0.45", "envcol = 1.0,0.82,0.7"},
+		{"horizon = environment/london-horizon.png", "lightdir = -0.45,-0.6,-0.65", "lightcol = 0.18,0.21,0.33",
+			"ambientcol = 0.04,0.045,0.075", "skycol = 0.0,0.0,0.02", "horizonskycol = 0.12,0.09,0.18",
+			"fogcol = 0.04,0.05,0.08", "envcol = 0.15,0.16,0.26"},
+		{"horizon = environment/kyoto-horizon.png", "lightdir = 0.7,-0.35,-0.5", "lightcol = 0.85,0.92,1.0",
+			"ambientcol = 0.12,0.14,0.2", "skycol = 0.45,0.55,0.85", "horizonskycol = 0.92,0.95,1.0",
+			"fogcol = 0.75,0.8,0.88", "envcol = 0.9,0.95,1.0"},
+		{"horizon = environment/balaton-horizon.png", "lightdir = 0.5,-0.7,0.35", "lightcol = 1.0,0.92,0.72",
+			"ambientcol = 0.1,0.09,0.06", "skycol = 0.4,0.5,0.8", "horizonskycol = 1.0,0.9,0.72",
+			"fogcol = 0.7,0.62,0.48", "envcol = 1.0,0.95,0.85"}};
+	f.writel("sky = environment/clouds.rgba");
+	f.writel("envmap = environment/spheremap.rgb");
+	for(const char *line : environments[m_Theme])
+		f.writel(line);
 	f.writel("END");
 	f.writel("");
 	f.writel("BEGIN");

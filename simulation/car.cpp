@@ -95,6 +95,13 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_Engine.m_w_Pmax = cfile.getValue("engine", "w_maxpower").toFloat();
 	m_Engine.m_w_Zero = cfile.getValue("engine", "w_zero").toFloat();
 
+	//Changes of this car, see career.h
+	float power = list.getValue("power", "1.0").toFloat();
+	m_Engine.m_M0 *= power;
+	m_Engine.m_Mmax *= power;
+	m_Engine.m_Pmax *= power;
+	m_StartDamage = list.getValue("damage", "0.0").toFloat();
+
 	//driving pipeline
 	float gear0 = cfile.getValue("engine", "gear0").toFloat();
 	float gear1 = cfile.getValue("engine", "gear1").toFloat();
@@ -218,6 +225,8 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_Wheel[1].load(cfile, "frontwheels");
 	m_Wheel[2].load(cfile, "rearwheels");
 	m_Wheel[3].load(cfile, "rearwheels");
+
+	for(unsigned int i=0; i < 4; i++) m_Wheel[i].m_Mu *= list.getValue("grip", "1.0").toFloat();
 
 	//Correcting the neutral position
 	m_Wheel[0].m_NeutralPos.x = -m_Wheel[0].m_NeutralPos.x;

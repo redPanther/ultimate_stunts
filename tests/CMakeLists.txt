@@ -123,3 +123,11 @@ add_test_conf(generator)
 add_test(NAME generator
   COMMAND generatortest --conf=${CMAKE_CURRENT_BINARY_DIR}/generator/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generator)
+
+# Rules and files of the career.
+add_executable(careertest careertest.cpp)
+target_link_libraries(careertest PRIVATE us_simulation)
+add_test_conf(career)
+add_test(NAME career
+  COMMAND careertest --conf=${CMAKE_CURRENT_BINARY_DIR}/career/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/career)

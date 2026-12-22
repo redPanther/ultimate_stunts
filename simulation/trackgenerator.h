@@ -33,6 +33,7 @@ public:
 	{
 		int size = 1;      //0 = short, 1 = medium, 2 = long
 		float stunts = 0.5; //part of the pieces that is not just a road
+		enum eTheme {eAlps, eBeach, eCity, eIce, eDust, eNumThemes} theme = eAlps;
 	};
 
 	//Returns false if there is no way back to the start: try another seed
@@ -65,6 +66,7 @@ private:
 	float randomFloat() {return (m_Random() % 10000) / 10000.0;}
 
 	int m_Size;
+	SOptions::eTheme m_Theme;
 	std::vector<std::vector<SPlaced>> m_Cells;
 	std::vector<SRoutePoint> m_Route;
 	std::vector<CString> m_Tiles;

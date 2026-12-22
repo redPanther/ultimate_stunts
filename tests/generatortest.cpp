@@ -1,7 +1,7 @@
 /*
 Creates random tracks, and checks that a computer player can finish most of them.
 
-usage: generatortest --conf=FILE [FIRST LAST [SIZE [STUNTS]]]
+usage: generatortest --conf=FILE [FIRST LAST [SIZE [STUNTS [THEME]]]]
 */
 #include <cstdio>
 #include <cstdlib>
@@ -16,6 +16,8 @@ int main(int argc, char *argv[])
 	CTrackGenerator::SOptions options;
 	options.size = argc > 4 ? atoi(argv[4]) : 0;
 	options.stunts = argc > 5 ? atof(argv[5]) : 0.5;
+
+	if(argc > 6) options.theme = CTrackGenerator::SOptions::eTheme(atoi(argv[6]));
 
 	int created = 0, finished = 0;
 	for(unsigned int seed=first; seed <= last; seed++)

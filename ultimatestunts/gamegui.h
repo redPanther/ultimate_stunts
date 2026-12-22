@@ -23,6 +23,7 @@
 #include "guipage.h"
 #include "carviewer.h"
 #include "settings.h"
+#include "career.h"
 #include "championship.h"
 #include "racesetup.h"
 #include "trackgenerator.h"
@@ -87,6 +88,10 @@ protected:
 		unsigned int carIndex; //refers to m_CarFile
 		CVector carColor;
 		bool automaticGearbox;
+
+		//For races of the career
+		float skill = -1.0; //of a computer player; negative = like in the settings
+		float power = 1.0, grip = 1.0, damage = 0.0;
 	};
 	vector<SPlayerDescr> m_PlayerDescr;
 	unsigned int m_SelectedPlayer; //for player menus
@@ -108,6 +113,12 @@ protected:
 	CString viewMainMenu();
 		CString viewRaceSetup();
 		CString viewCupMenu();
+		CString viewCareer();
+			CString viewCareerRaces();
+			CString viewGarage();
+			void viewWorkshop(unsigned int car);
+			CString viewCarDealer();
+			void driveCareerRace(unsigned int league, unsigned int event);
 		CString viewChampionship();
 		CString playGame();
 			bool load();
@@ -146,6 +157,8 @@ protected:
 	CGUIPage m_RaceSetupPage;
 	CGUIPage m_CupPage;
 	CGUIPage m_ChampionshipPage;
+	CGUIPage m_CareerPage; //with a view of a car
+	CGUIPage m_CareerRacesPage;
 	CGUIPage m_CreditsPage;
 	CGUIPage m_LoadingPage;
 	CGUIPage m_HiscorePage;
@@ -154,6 +167,18 @@ protected:
 
 	CRaceSetup *m_RaceSetup; //owned by m_RaceSetupPage
 	CChampionship m_Championship;
+	void saveChampionship();
+	void restoreChampionshipPlayers();
+
+	CCareer m_Career;
+	unsigned int m_CareerLeague;
+	vector<int> m_CareerCars; //the car for every line of the menu; -1 = none
+	void saveCareer();
+	int findCar(const CString &name) const; //"cars/name.conf"; -1 = not found
+	//Returns the selected line, or -1. Shows a car beside the menu.
+	int runCareerMenu(const CString &title, const vector<CString> &lines, const vector<int> &cars, unsigned int selected=0);
+	CString getMoneyText(int money) const;
+	bool playSingleRace(const vector<SPlayerDescr> &players, const CString &track, bool stunts);
 
 	//Keeps the human players
 	void setOpponents(unsigned int number);
