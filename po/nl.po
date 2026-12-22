@@ -134,8 +134,8 @@ msgstr "Artistiek ontwerpers:"
 msgid "As many frames as possible; the picture can tear."
 msgstr "Zo veel mogelijk beelden; het beeld kan scheuren."
 
-msgid "Automatic gearbox"
-msgstr "Automatische versnelling"
+msgid "Automatic"
+msgstr "Automaat"
 
 msgid "Back"
 msgstr "Terug"
@@ -722,8 +722,8 @@ msgstr "Terugschakelen"
 msgid "Gear up"
 msgstr "Opschakelen"
 
-msgid "Gearbox    : "
-msgstr "Versnelling: "
+msgid "Gearbox"
+msgstr "Versnellingsbak"
 
 msgid "Ghost"
 msgstr "Spook"
@@ -953,6 +953,9 @@ msgstr "Looping, bovenkant"
 
 msgid "Main menu"
 msgstr "Hoofdmenu"
+
+msgid "Manual"
+msgstr "Handmatig"
 
 msgid "Many"
 msgstr "Veel"
@@ -1493,6 +1496,9 @@ msgstr "De beste tijd"
 msgid "The best time replay for this track does not exist"
 msgstr "De beste-tijd replay voor deze baan bestaat niet"
 
+msgid "The gears change by themselves."
+msgstr "Het schakelen gaat vanzelf."
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "Het geld is niet genoeg. Vrienden helpen u met de belangrijkste reparaties."
 
@@ -1732,6 +1738,9 @@ msgstr "Verkeerde richting!"
 msgid "Yes"
 msgstr "Ja"
 
+msgid "You change the gears. Reverse is below the first gear."
+msgstr "U schakelt zelf. De achteruit zit onder de eerste versnelling."
+
 msgid "You did not finish. There is no prize money."
 msgstr "U bent niet gefinisht. Er is geen prijzengeld."
 
@@ -1772,9 +1781,6 @@ msgstr "Z-buffer"
 msgid "always takes too many risks"
 msgstr "neemt altijd te veel risico"
 
-msgid "automatic"
-msgstr "automatisch"
-
 msgid "can't jump without a barrel roll"
 msgstr "kan niet springen zonder vatrol"
 
@@ -1789,9 +1795,6 @@ msgstr "rijdt netjes en maakt nooit fouten"
 
 msgid "in use"
 msgstr "in gebruik"
-
-msgid "manual"
-msgstr "handmatig"
 
 msgid "not connected"
 msgstr "niet aangesloten"
@@ -1813,6 +1816,9 @@ msgstr "route met %d delen"
 msgid "the route is not complete"
 msgstr "de route is niet volledig"
 
+#~ msgid "Automatic gearbox"
+#~ msgstr "Automatische versnelling"
+
 #~ msgid "Default resolution"
 #~ msgstr "Standaardresolutie"
 
@@ -1830,6 +1836,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Volledig scherm modus?"
+
+#~ msgid "Gearbox    : "
+#~ msgstr "Versnelling: "
 
 #~ msgid "Language:"
 #~ msgstr "Taal:"
@@ -1849,3 +1858,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "System's default language"
 #~ msgstr "Standaardtaal van het systeem"
+
+#~ msgid "automatic"
+#~ msgstr "automatisch"
+
+#~ msgid "manual"
+#~ msgstr "handmatig"

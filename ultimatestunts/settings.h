@@ -27,6 +27,8 @@ and the keys are shown for one player at a time.
 //The languages of the game, each with its value for the settings
 std::vector<SSettingOption> getLanguages();
 
+std::vector<SSettingOption> getGearboxes();
+
 class CGameSettings : public CSettingsMenu
 {
 public:

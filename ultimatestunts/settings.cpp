@@ -75,6 +75,12 @@ std::vector<SSettingOption> getLanguages()
 		{"nl_NL", "Nederlands"}, {"pt_BR", "Portugu\352s Brasileiro"}};
 }
 
+std::vector<SSettingOption> getGearboxes()
+{
+	return {{"automatic", _("Automatic"), _("The gears change by themselves.")},
+		{"manual", _("Manual"), _("You change the gears. Reverse is below the first gear.")}};
+}
+
 void CGameSettings::addSizes(int from, int to)
 {
 	addOption("0", _("Off"));
@@ -124,6 +130,9 @@ void CGameSettings::update()
 	addOption("arcade", _("Arcade"), _("Much grip, and drifts that are easy to control."));
 	addOption("sport", _("Sport"), _("Realistic tires with some help. Pull the handbrake to drift."));
 	addOption("simulation", _("Simulation"), _("No driving aids: the wheels can lock and spin."));
+	add(SSetting::eChoice, "simulation", "gearbox", "automatic", _("Gearbox"));
+	for(const SSettingOption &gearbox : getGearboxes())
+		addOption(gearbox.value, gearbox.label, gearbox.hint);
 	addSlider("simulation", "global_t_accel", "1.2", 0.5, 2.0, 0.1,
 		_("Game speed"), _("1.0 is real time."));
 	add(SSetting::eChoice, "simulation", "time_of_day", "track", _("Time of day"));
@@ -256,7 +265,7 @@ void CGameSettings::update()
 		static const char *fields[] = {"up", "down", "left", "right", "handbrake", "reset",
 			"shiftup", "shiftdown", "horn", "camerachange", "cameratoggle"};
 		static const char *defaults[4][11] = {
-			{"up", "down", "left", "right", "space", "backspace", ";", "/", "enter", "rshift", "rctrl"},
+			{"up", "down", "left", "right", "space", "backspace", ".", ",", "enter", "rshift", "rctrl"},
 			{"w", "s", "a", "d", "f", "r", "e", "q", "lalt", "lctrl", "lshift"},
 			{"kp8", "kp5", "kp4", "kp6", "kp1", "kp+", "kp9", "kp7", "kp0", "kpenter", "kp."},
 			{"joy3up", "joy3down", "joy3left", "joy3right", "joy3button5", "joy3button9", "joy3button0",

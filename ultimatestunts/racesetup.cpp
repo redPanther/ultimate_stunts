@@ -19,6 +19,7 @@
 #include "datafile.h"
 #include "lconfig.h"
 #include "racesetup.h"
+#include "settings.h"
 
 void CRaceSetup::open()
 {
@@ -54,7 +55,8 @@ void CRaceSetup::update()
 	for(unsigned int i = 0; i < m_CarNames.size(); i++)
 		s->options.push_back(SSettingOption(i, m_CarNames[i]));
 
-	add(SSetting::eSwitch, "", "gearbox", CString(m_AutomaticGearbox), _("Automatic gearbox"));
+	s = &add(SSetting::eChoice, "simulation", "gearbox", "automatic", _("Gearbox"));
+	s->options = getGearboxes();
 
 	s = &add(SSetting::eChoice, "simulation", "game_mode", "race", _("Goal"));
 	s->options = {{"race", _("The best time")},
@@ -94,7 +96,6 @@ void CRaceSetup::applyChange()
 	SSetting s = settings()[m_Changed]; //a copy: update() replaces the settings
 	if(s.field == "track") m_TrackFile = m_NewValue;
 	else if(s.field == "car") m_Car = m_NewValue.toInt();
-	else if(s.field == "gearbox") m_AutomaticGearbox = m_NewValue == "true";
 	else theMainConfig->setValue(s.section, s.field, m_NewValue);
 	update();
 }

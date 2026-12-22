@@ -115,6 +115,9 @@ protected:
 
 	//The menu starters:
 	CString viewMainMenu();
+	void loadGearbox();
+	void changeGearbox();
+	CString getGearboxText(bool automatic) const;
 	CString viewRaceSetup();
 	CString viewCupMenu();
 	CString viewCareer();
@@ -177,6 +180,7 @@ protected:
 
 	CCareer m_Career;
 	unsigned int m_CareerLeague;
+	int m_ChampionshipLine = 0; //selected at the start
 	vector<int> m_CareerCars; //the car for every line of the menu; -1 = none
 	void saveCareer();
 	int findCar(const CString &name) const; //"cars/name.conf"; -1 = not found

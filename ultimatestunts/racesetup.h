@@ -26,7 +26,6 @@ public:
 	//The choices that are not in the configuration file
 	CString m_TrackFile;
 	unsigned int m_Car;
-	bool m_AutomaticGearbox;
 
 	std::vector<CString> m_CarNames;
 

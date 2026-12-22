@@ -134,8 +134,8 @@ msgstr "Grafik:"
 msgid "As many frames as possible; the picture can tear."
 msgstr "So viele Bilder wie möglich, das Bild kann aber zerreißen."
 
-msgid "Automatic gearbox"
-msgstr "Automatikgetriebe"
+msgid "Automatic"
+msgstr "Automatik"
 
 msgid "Back"
 msgstr "Zurück"
@@ -722,8 +722,8 @@ msgstr "Herunterschalten"
 msgid "Gear up"
 msgstr "Hochschalten"
 
-msgid "Gearbox    : "
-msgstr "Getriebe  : "
+msgid "Gearbox"
+msgstr "Getriebe"
 
 msgid "Ghost"
 msgstr "Geist"
@@ -953,6 +953,9 @@ msgstr "Looping, oben"
 
 msgid "Main menu"
 msgstr "Hauptmenü"
+
+msgid "Manual"
+msgstr "Manuell"
 
 msgid "Many"
 msgstr "Viele"
@@ -1493,6 +1496,9 @@ msgstr "Die beste Zeit"
 msgid "The best time replay for this track does not exist"
 msgstr "Für diese Strecke gibt es noch keine Wiederholung der Bestzeit"
 
+msgid "The gears change by themselves."
+msgstr "Die Gänge schalten von selbst."
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "Das Geld reicht nicht. Freunde helfen dir bei den wichtigsten Reparaturen."
 
@@ -1732,6 +1738,9 @@ msgstr "Falsche Richtung!"
 msgid "Yes"
 msgstr "Ja"
 
+msgid "You change the gears. Reverse is below the first gear."
+msgstr "Du schaltest selbst. Der Rückwärtsgang liegt unter dem ersten Gang."
+
 msgid "You did not finish. There is no prize money."
 msgstr "Du bist nicht ins Ziel gekommen. Es gibt kein Preisgeld."
 
@@ -1772,9 +1781,6 @@ msgstr "Z-Puffer"
 msgid "always takes too many risks"
 msgstr "riskiert immer zu viel"
 
-msgid "automatic"
-msgstr "automatisch"
-
 msgid "can't jump without a barrel roll"
 msgstr "springt nie ohne Fassrolle"
 
@@ -1789,9 +1795,6 @@ msgstr "fährt sauber und macht nie Fehler"
 
 msgid "in use"
 msgstr "in Benutzung"
-
-msgid "manual"
-msgstr "von Hand"
 
 msgid "not connected"
 msgstr "nicht angeschlossen"
@@ -1815,6 +1818,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "A part of the texts is only available in English."
 #~ msgstr "Ein Teil der Texte ist nur auf Englisch verfügbar."
+
+#~ msgid "Automatic gearbox"
+#~ msgstr "Automatikgetriebe"
 
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Auto %d Geschw. %.1f km/h; Gang %d; %.1f U/min"
@@ -1842,6 +1848,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Vollbildmodus?"
+
+#~ msgid "Gearbox    : "
+#~ msgstr "Getriebe  : "
 
 #~ msgid "How braking and steering influence each other."
 #~ msgstr "Wie sich Bremsen und Lenken beeinflussen."
@@ -1894,6 +1903,12 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Works together with the keys below."
 #~ msgstr "Funktioniert zusätzlich zu den Tasten unten."
+
+#~ msgid "automatic"
+#~ msgstr "automatisch"
+
+#~ msgid "manual"
+#~ msgstr "von Hand"
 
 #~ msgid "please wait..."
 #~ msgstr "bitte warten..."

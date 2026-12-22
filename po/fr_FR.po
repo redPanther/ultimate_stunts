@@ -134,8 +134,8 @@ msgstr "Artistes :"
 msgid "As many frames as possible; the picture can tear."
 msgstr "Autant d'images que possible ; l'image peut se déchirer."
 
-msgid "Automatic gearbox"
-msgstr "Boîte automatique"
+msgid "Automatic"
+msgstr "Automatique"
 
 msgid "Back"
 msgstr "Retour"
@@ -722,8 +722,8 @@ msgstr "Rétrograder"
 msgid "Gear up"
 msgstr "Passer la vitesse"
 
-msgid "Gearbox    : "
-msgstr "Boite de vitesses : "
+msgid "Gearbox"
+msgstr "Boîte de vitesses"
 
 msgid "Ghost"
 msgstr "Fantôme"
@@ -953,6 +953,9 @@ msgstr "Looping, haut"
 
 msgid "Main menu"
 msgstr "Menu principal"
+
+msgid "Manual"
+msgstr "Manuelle"
 
 msgid "Many"
 msgstr "Beaucoup"
@@ -1493,6 +1496,9 @@ msgstr "Le meilleur temps"
 msgid "The best time replay for this track does not exist"
 msgstr "Il n'y a pas de rejeu du meilleurs temps pour ce circuit"
 
+msgid "The gears change by themselves."
+msgstr "Les vitesses changent toutes seules."
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "L'argent ne suffit pas. Des amis vous aident pour les réparations les plus importantes."
 
@@ -1732,6 +1738,9 @@ msgstr "Mauvais sens !"
 msgid "Yes"
 msgstr "Oui"
 
+msgid "You change the gears. Reverse is below the first gear."
+msgstr "Vous changez les vitesses. La marche arrière est sous la première."
+
 msgid "You did not finish. There is no prize money."
 msgstr "Vous n'avez pas terminé. Il n'y a pas de prix."
 
@@ -1772,9 +1781,6 @@ msgstr "Tampon de profondeur"
 msgid "always takes too many risks"
 msgstr "prend toujours trop de risques"
 
-msgid "automatic"
-msgstr "automatique"
-
 msgid "can't jump without a barrel roll"
 msgstr "ne sait pas sauter sans faire un tonneau"
 
@@ -1789,9 +1795,6 @@ msgstr "conduit proprement et ne fait jamais d'erreurs"
 
 msgid "in use"
 msgstr "utilisée"
-
-msgid "manual"
-msgstr "manuel"
 
 msgid "not connected"
 msgstr "non connectée"
@@ -1812,6 +1815,9 @@ msgstr "chemin de %d parties"
 
 msgid "the route is not complete"
 msgstr "le chemin n'est pas complet"
+
+#~ msgid "Automatic gearbox"
+#~ msgstr "Boîte automatique"
 
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Véhicule %d vélocité %1.f km/h; rapport %d; %.1f tr/min"
@@ -1842,6 +1848,9 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Mode plein-écran ?"
+
+#~ msgid "Gearbox    : "
+#~ msgstr "Boite de vitesses : "
 
 #~ msgid "Language:"
 #~ msgstr "Langue :"
@@ -1879,6 +1888,12 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "Top speed in this session: %.1f km/h"
 #~ msgstr "Vitesse maxi dans cette session: %.1f km/h"
+
+#~ msgid "automatic"
+#~ msgstr "automatique"
+
+#~ msgid "manual"
+#~ msgstr "manuel"
 
 #~ msgid "please wait..."
 #~ msgstr "veuillez patienter..."

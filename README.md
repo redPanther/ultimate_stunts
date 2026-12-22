@@ -121,7 +121,7 @@ driving physics.
 | Steer | left, right arrow | left stick or D-pad |
 | Handbrake, in the air: turn | space | A |
 | Back to the road | backspace | B |
-| Gear up, down | `;`, `/` | RB, LB |
+| Gear up, down | `.`, `,` | RB, LB |
 | Change the camera | right shift | Y |
 | Horn | enter | X |
 | Pause, end the race | P, Esc | Start, Back |

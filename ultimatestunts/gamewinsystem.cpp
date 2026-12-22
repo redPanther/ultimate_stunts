@@ -95,6 +95,13 @@ CGameWinSystem::~CGameWinSystem()
 void CGameWinSystem::setupKeys(const CString &section, unsigned int player)
 {
 	CLConfig &conf = *theMainConfig;
+
+	//The default keys of older versions don't exist on every keyboard, e.g. German ones
+	static const char *oldKeys[][3] = {{"shiftup", ";", "."}, {"shiftdown", "/", ","}};
+	for(const auto &k : oldKeys)
+		if(conf.getValue(section, k[0]) == k[1] && SDL_GetScancodeFromKey(k[1][0]) == SDL_SCANCODE_UNKNOWN)
+			conf.setValue(section, k[0], k[2]);
+
 	m_PlayerKeyCode[player][eShiftUp] = name2key(conf.getValue(section, "shiftup"));
 	m_PlayerKeyCode[player][eShiftDown] = name2key(conf.getValue(section, "shiftdown"));
 	m_PlayerKeyCode[player][eHorn] = name2key(conf.getValue(section, "horn"));

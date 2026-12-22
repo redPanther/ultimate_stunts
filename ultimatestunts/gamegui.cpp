@@ -560,16 +560,13 @@ void CGameGUI::updateMenuTexts()
 	//PLAYER MENU
 	m_PlayerPage.m_Title = _("Configure Player:");
 	{
-		CString gearbox = _("manual");
-		if(m_PlayerDescr[m_SelectedPlayer].automaticGearbox)
-			gearbox = _("automatic");
-
+		loadGearbox();
 		menu = (CMenu *)(m_PlayerPage.m_Widgets[1]);
 		menu->m_Lines.clear();
 		menu->m_Lines.push_back(withInfo(_("Player type: "), txtPlayertype[m_PlayerDescr[m_SelectedPlayer].isHuman]));
 		menu->m_Lines.push_back(withInfo(_("Name       : "), m_PlayerDescr[m_SelectedPlayer].name));
 		menu->m_Lines.push_back(withInfo(_("Car        : "), m_CarFiles[m_PlayerDescr[m_SelectedPlayer].carIndex].fullname));
-		menu->m_Lines.push_back(withInfo(_("Gearbox    : "), gearbox));
+		menu->m_Lines.push_back(getGearboxText(m_PlayerDescr[m_SelectedPlayer].automaticGearbox));
 		menu->m_Lines.push_back(_("Choose a car color"));
 		menu->m_Lines.push_back(_("Delete this player"));
 		menu->m_Lines.push_back(_("Ready"));
@@ -810,11 +807,29 @@ CString CGameGUI::getCarInfo(unsigned int car) const
 	return CString().format(_("%.0f hp, %.0f kg"), 80, power, mass);
 }
 
+//The choice of the first player is in the configuration file
+void CGameGUI::loadGearbox()
+{
+	m_PlayerDescr[0].automaticGearbox = theMainConfig->getValue("simulation", "gearbox") != "manual";
+}
+
+void CGameGUI::changeGearbox()
+{
+	bool automatic = theMainConfig->getValue("simulation", "gearbox") != "manual";
+	theMainConfig->setValue("simulation", "gearbox", automatic ? "manual" : "automatic");
+	loadGearbox();
+	saveSettings();
+}
+
+CString CGameGUI::getGearboxText(bool automatic) const
+{
+	return withInfo(_("Gearbox"), automatic ? _("Automatic") : _("Manual"));
+}
+
 CString CGameGUI::viewRaceSetup()
 {
 	m_RaceSetup->m_TrackFile = m_TrackFile;
 	m_RaceSetup->m_Car = m_PlayerDescr[0].carIndex;
-	m_RaceSetup->m_AutomaticGearbox = m_PlayerDescr[0].automaticGearbox;
 	m_RaceSetup->open();
 	m_ChildWidget = &m_RaceSetupPage;
 
@@ -838,7 +853,6 @@ CString CGameGUI::viewRaceSetup()
 		player.carIndex = m_RaceSetup->m_Car;
 		player.carColor = m_CarFiles[player.carIndex].defaultColor;
 	}
-	player.automaticGearbox = m_RaceSetup->m_AutomaticGearbox;
 
 	if(!start)
 	{
@@ -898,12 +912,17 @@ CString CGameGUI::viewChampionship()
 	}
 
 	CMenu *menu = (CMenu *)m_ChampionshipPage.m_Widgets[1];
-	menu->m_Selected = 0;
+	menu->m_Selected = m_ChampionshipLine;
+	m_ChampionshipLine = 0;
 	menu->m_Lines.clear();
-	if(!finished)
-		menu->m_Lines.push_back(withInfo(_("Next race"), m_Championship.getCup().tracks[m_Championship.getRace()]));
-	menu->m_Lines.push_back(_("Return to main menu"));
-	if(!finished) menu->m_Lines.push_back(_("Give up"));
+	if(finished)
+		menu->m_Lines = {_("Return to main menu")};
+	else
+	{
+		loadGearbox();
+		menu->m_Lines = {withInfo(_("Next race"), m_Championship.getCup().tracks[m_Championship.getRace()]),
+			getGearboxText(m_PlayerDescr[0].automaticGearbox), _("Return to main menu"), _("Give up")};
+	}
 
 	if(finished && ranking[0] < m_PlayerDescr.size() && m_PlayerDescr[ranking[0]].isHuman)
 	{
@@ -919,8 +938,14 @@ CString CGameGUI::viewChampionship()
 		saveChampionship();
 		return "mainmenu";
 	}
-	if(!ok || menu->m_Selected == 1) return "mainmenu"; //it can be continued later
-	if(menu->m_Selected == 2)
+	if(!ok || menu->m_Selected == 2) return "mainmenu"; //it can be continued later
+	if(menu->m_Selected == 1)
+	{
+		changeGearbox();
+		m_ChampionshipLine = 1; //stay on this line
+		return "championship";
+	}
+	if(menu->m_Selected == 3)
 	{
 		if(!showYNMessageBox(_("Do you really want to give up?"))) return "championship";
 		m_Championship.stop();
@@ -1048,15 +1073,22 @@ CString CGameGUI::viewCareer()
 		garage = car >= 0 ? m_CarFiles[car].fullname : CString("");
 	}
 	CString title = CString(_("Career")) + ": " + getMoneyText(m_Career.getMoney());
+	loadGearbox();
 	vector<CString> lines = {_("Races"), withInfo(_("Garage"), garage), _("Buy a car"),
-		_("Start a new career"), _("Return to main menu")};
-	int selected = runCareerMenu(title, lines, vector<int>(lines.size(), car), car < 0 ? 2 : 0);
+		getGearboxText(m_PlayerDescr[0].automaticGearbox), _("Start a new career"), _("Return to main menu")};
+	static int first = 0;
+	int selected = runCareerMenu(title, lines, vector<int>(lines.size(), car), first > 0 ? first : (car < 0 ? 2 : 0));
+	first = 0;
 	switch(selected)
 	{
 		case 0: return "careerraces";
 		case 1: return "garage";
 		case 2: return "cardealer";
 		case 3:
+			changeGearbox();
+			first = 3; //stay on this line
+			return "career";
+		case 4:
 			if(showYNMessageBox(_("Your money and all cars will be lost. Do you really want to start a new career?")))
 			{
 				m_Career.start();
@@ -1739,6 +1771,7 @@ CString CGameGUI::viewPlayerMenu()
 			return "carmenu";
 		case 3: //Gearbox
 			m_PlayerDescr[m_SelectedPlayer].automaticGearbox ^= true;
+			if(m_SelectedPlayer == 0) changeGearbox();
 			return "playermenu";
 		case 4: //car color
 			//m_PlayerDescr[m_SelectedPlayer].carColor = showInputBox(_("Enter the car color:"),
@@ -2018,6 +2051,7 @@ bool CGameGUI::load()
 			loadingMenu->m_Lines.push_back(p.name + " " + _(character->description));
 		}
 
+	loadGearbox();
 	if(m_GameType != ViewReplay) //don't add players for a replay
 	{
 		//add players

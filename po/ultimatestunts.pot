@@ -134,7 +134,7 @@ msgstr ""
 msgid "As many frames as possible; the picture can tear."
 msgstr ""
 
-msgid "Automatic gearbox"
+msgid "Automatic"
 msgstr ""
 
 msgid "Back"
@@ -722,7 +722,7 @@ msgstr ""
 msgid "Gear up"
 msgstr ""
 
-msgid "Gearbox    : "
+msgid "Gearbox"
 msgstr ""
 
 msgid "Ghost"
@@ -952,6 +952,9 @@ msgid "Looping top"
 msgstr ""
 
 msgid "Main menu"
+msgstr ""
+
+msgid "Manual"
 msgstr ""
 
 msgid "Many"
@@ -1493,6 +1496,9 @@ msgstr ""
 msgid "The best time replay for this track does not exist"
 msgstr ""
 
+msgid "The gears change by themselves."
+msgstr ""
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr ""
 
@@ -1732,6 +1738,9 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
+msgid "You change the gears. Reverse is below the first gear."
+msgstr ""
+
 msgid "You did not finish. There is no prize money."
 msgstr ""
 
@@ -1772,9 +1781,6 @@ msgstr ""
 msgid "always takes too many risks"
 msgstr ""
 
-msgid "automatic"
-msgstr ""
-
 msgid "can't jump without a barrel roll"
 msgstr ""
 
@@ -1788,9 +1794,6 @@ msgid "drives cleanly and never makes mistakes"
 msgstr ""
 
 msgid "in use"
-msgstr ""
-
-msgid "manual"
 msgstr ""
 
 msgid "not connected"

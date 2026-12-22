@@ -249,6 +249,9 @@ Nmax = 50
 #meta Global time acceleration (1.0 = normal)
 global_t_accel = 1.2
 
+#meta Gearbox of the first player:|SWITCH:automatic;manual
+gearbox = automatic
+
 #meta Difficulty (how much damage cars can take):|SWITCH:off;easy;normal;hard;classic
 #off     -> cars are indestructible
 #easy    -> only very hard collisions wreck a car
@@ -369,9 +372,9 @@ left = left
 #meta |KEY
 right = right
 #meta |KEY
-shiftup = ;
+shiftup = .
 #meta |KEY
-shiftdown = /
+shiftdown = ,
 #meta |KEY
 horn = enter
 #meta |KEY

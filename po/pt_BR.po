@@ -134,8 +134,8 @@ msgstr "Designers de arte:"
 msgid "As many frames as possible; the picture can tear."
 msgstr "O máximo de quadros possível; a imagem pode se partir."
 
-msgid "Automatic gearbox"
-msgstr "Câmbio automático"
+msgid "Automatic"
+msgstr "Automático"
 
 msgid "Back"
 msgstr "Voltar"
@@ -722,8 +722,8 @@ msgstr "Reduzir marcha"
 msgid "Gear up"
 msgstr "Aumentar marcha"
 
-msgid "Gearbox    : "
-msgstr "Câmbio    : "
+msgid "Gearbox"
+msgstr "Câmbio"
 
 msgid "Ghost"
 msgstr "Fantasma"
@@ -953,6 +953,9 @@ msgstr "Looping, topo"
 
 msgid "Main menu"
 msgstr "Menu Principal"
+
+msgid "Manual"
+msgstr "Manual"
 
 msgid "Many"
 msgstr "Muitos"
@@ -1493,6 +1496,9 @@ msgstr "O melhor tempo"
 msgid "The best time replay for this track does not exist"
 msgstr "O replay do melhor tempo para esta pista não existe"
 
+msgid "The gears change by themselves."
+msgstr "As marchas trocam sozinhas."
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "O dinheiro não basta. Amigos ajudam você com os consertos mais importantes."
 
@@ -1732,6 +1738,9 @@ msgstr "Contramão!"
 msgid "Yes"
 msgstr "Sim"
 
+msgid "You change the gears. Reverse is below the first gear."
+msgstr "Você troca as marchas. A ré fica abaixo da primeira."
+
 msgid "You did not finish. There is no prize money."
 msgstr "Você não terminou. Não há prêmio."
 
@@ -1772,9 +1781,6 @@ msgstr "Z-buffer"
 msgid "always takes too many risks"
 msgstr "sempre se arrisca demais"
 
-msgid "automatic"
-msgstr "automático"
-
 msgid "can't jump without a barrel roll"
 msgstr "não consegue saltar sem um tonel"
 
@@ -1789,9 +1795,6 @@ msgstr "dirige com cuidado e nunca erra"
 
 msgid "in use"
 msgstr "em uso"
-
-msgid "manual"
-msgstr "manual"
 
 msgid "not connected"
 msgstr "não conectado"
@@ -1812,6 +1815,9 @@ msgstr "caminho com %d partes"
 
 msgid "the route is not complete"
 msgstr "o caminho não está completo"
+
+#~ msgid "Automatic gearbox"
+#~ msgstr "Câmbio automático"
 
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Carro %d velocidade %.1f km/h; marcha %d; %.1f RPM"
@@ -1842,6 +1848,9 @@ msgstr "o caminho não está completo"
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Modo de tela cheia?"
+
+#~ msgid "Gearbox    : "
+#~ msgstr "Câmbio    : "
 
 #~ msgid "Language:"
 #~ msgstr "Linguagem:"
@@ -1882,6 +1891,12 @@ msgstr "o caminho não está completo"
 
 #~ msgid "Top speed in this session: %.1f km/h"
 #~ msgstr "Velocidade máxima nesta sessão: %.1f km/h"
+
+#~ msgid "automatic"
+#~ msgstr "automático"
+
+#~ msgid "manual"
+#~ msgstr "manual"
 
 #~ msgid "please wait..."
 #~ msgstr "por favor aguarde..."

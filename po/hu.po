@@ -133,8 +133,8 @@ msgstr "Grafikusok:"
 msgid "As many frames as possible; the picture can tear."
 msgstr "A lehető legtöbb képkocka; a kép széteshet."
 
-msgid "Automatic gearbox"
-msgstr "Automata sebességváltó"
+msgid "Automatic"
+msgstr "Automata"
 
 msgid "Back"
 msgstr "Vissza"
@@ -721,8 +721,8 @@ msgstr "Visszakapcsolás"
 msgid "Gear up"
 msgstr "Felkapcsolás"
 
-msgid "Gearbox    : "
-msgstr "Sebességváltó : "
+msgid "Gearbox"
+msgstr "Sebességváltó"
 
 msgid "Ghost"
 msgstr "Szellem"
@@ -952,6 +952,9 @@ msgstr "Hurok, felső rész"
 
 msgid "Main menu"
 msgstr "Főmenü"
+
+msgid "Manual"
+msgstr "Kézi"
 
 msgid "Many"
 msgstr "Sok"
@@ -1492,6 +1495,9 @@ msgstr "A legjobb idő"
 msgid "The best time replay for this track does not exist"
 msgstr "Ehhez a pályához nem létezik visszajátszás, melyen a legjobb futott idő látható."
 
+msgid "The gears change by themselves."
+msgstr "A fokozatok maguktól váltanak."
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "Nincs elég pénz. Barátok segítenek a legfontosabb javításokban."
 
@@ -1730,6 +1736,9 @@ msgstr "Rossz irány!"
 msgid "Yes"
 msgstr "Igen"
 
+msgid "You change the gears. Reverse is below the first gear."
+msgstr "Ön váltja a fokozatokat. A hátramenet az első alatt van."
+
 msgid "You did not finish. There is no prize money."
 msgstr "Nem ért célba. Nincs pénzdíj."
 
@@ -1770,9 +1779,6 @@ msgstr "Z-puffer"
 msgid "always takes too many risks"
 msgstr "mindig túl sokat kockáztat"
 
-msgid "automatic"
-msgstr "automata"
-
 msgid "can't jump without a barrel roll"
 msgstr "nem tud orsó nélkül ugrani"
 
@@ -1787,9 +1793,6 @@ msgstr "tisztán vezet, és sosem hibázik"
 
 msgid "in use"
 msgstr "használatban"
-
-msgid "manual"
-msgstr "kézi"
 
 msgid "not connected"
 msgstr "nincs csatlakoztatva"
@@ -1810,6 +1813,9 @@ msgstr "útvonal %d részből"
 
 msgid "the route is not complete"
 msgstr "az útvonal nem teljes"
+
+#~ msgid "Automatic gearbox"
+#~ msgstr "Automata sebességváltó"
 
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Jármű %d sebesség %.1f km/h sebességváltó állás %d fordulatszám %.1f RPM"
@@ -1840,6 +1846,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Teljes képernyő?"
+
+#~ msgid "Gearbox    : "
+#~ msgstr "Sebességváltó : "
 
 #~ msgid "Language:"
 #~ msgstr "Nyelv:"
@@ -1874,6 +1883,12 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Top speed in this session: %.1f km/h"
 #~ msgstr "Csúcssebesség ebben a szakaszban: %.1f km/h"
+
+#~ msgid "automatic"
+#~ msgstr "automata"
+
+#~ msgid "manual"
+#~ msgstr "kézi"
 
 #~ msgid "please wait..."
 #~ msgstr "kérem várjon..."

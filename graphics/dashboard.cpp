@@ -357,6 +357,16 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		if(clock < 0.0 || theCar->m_RuleStatus.state > CCarRuleStatus::eRacing) clock = 0.0;
 		if(clock < 10.0) clockColor = SUIColor(1.0, 0.45, 0.35);
 	}
+	//The gear, in the lower half of the engine speed meter
+	if(m_Info.analog_rpm_pos.abs2() > 0.01 && !crashed)
+	{
+		bool full = mode == eFull;
+		float r = full ? m_Info.analog_rpm_rad : 0.07, x = full ? m_Info.analog_rpm_pos.x : 0.9;
+		float y = full ? m_Info.analog_rpm_pos.y : 0.1;
+		int gear = theCar->m_Engine.m_Gear;
+		drawShadowText(x * w, (y - 0.55 * r) * w, 0.55 * r * w, gear == 0 ? CString("R") : CString(gear),
+			SUIColor(1, 1, 1), eUICenter);
+	}
 	if(theWorld->m_LastTime > 0.0)
 		drawShadowText(0.5 * w, h - 24.0 * unit, 30.0 * unit, CString().fromTime(clock),
 			clockColor, eUICenter);

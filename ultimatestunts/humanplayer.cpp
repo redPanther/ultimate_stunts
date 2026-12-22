@@ -65,7 +65,9 @@ bool CHumanPlayer::update()
 		//Try the manual thing
 		if(m_WinSys->playerKeyWasPressed(eShiftUp, m_LocalHumanPlayerID) && carin->m_Gear < 6)
 			carin->m_Gear++;
-		if(m_WinSys->playerKeyWasPressed(eShiftDown, m_LocalHumanPlayerID) && carin->m_Gear > 0)
+		//Reverse only at a low speed
+		bool slow = theWorld->getMovingObject(m_MovingObjectId)->m_Velocity.abs() < 5.0;
+		if(m_WinSys->playerKeyWasPressed(eShiftDown, m_LocalHumanPlayerID) && carin->m_Gear > (slow ? 0 : 1))
 			carin->m_Gear--;
 
 		carin->m_CarHorn = m_WinSys->playerKeyWasPressed(eHorn, m_LocalHumanPlayerID);
