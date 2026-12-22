@@ -46,6 +46,8 @@ using namespace std;
   *@author CJP
   */
 
+#include "racestatus.h"
+
 class CGhost;
 
 class CGameCore {
@@ -91,6 +93,7 @@ public:
 protected:
 	CWorld *m_World;
 	vector<CPlayer *> m_Players;
+	CRaceStatus m_RaceStatus;
 	CGhost *m_Ghost; //one of the simulations; nullptr if this isn't a local game
 	CPlayerControl *m_PCtrl;
 	vector<CSimulation *> m_Simulations;

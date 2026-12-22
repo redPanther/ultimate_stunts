@@ -82,6 +82,7 @@ add_library(us_simulation STATIC
   simulation/movingobject.cpp simulation/movobjinput.cpp
   simulation/netfilecontrol.cpp simulation/objectchoice.cpp
   simulation/physics.cpp simulation/player.cpp simulation/playercontrol.cpp
+  simulation/racestatus.cpp
   simulation/replayer.cpp simulation/rulecontrol.cpp simulation/simulation.cpp
   simulation/stuntsnet.cpp simulation/textmessage.cpp simulation/tilemodel.cpp
   simulation/track.cpp simulation/udpnet.cpp simulation/world.cpp)

@@ -1135,3 +1135,10 @@ msgstr "Realistischer Himmel"
 
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr "Ziehende Wolken, Sonne und Sterne. Braucht modernes Licht."
+
+#, c-format
+msgid "Split %d: %s"
+msgstr "Zwischenzeit %d: %s"
+
+msgid "Wrong way!"
+msgstr "Falsche Richtung!"

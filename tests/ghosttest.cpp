@@ -33,7 +33,9 @@ struct SRace
 	std::vector<CVector> path, ghostPath;
 	unsigned int numObjects = 0;
 	float time = -1.0, maxDelta = 0.0;
-	bool hasDelta = false;
+	bool hasDelta = false, wrongWay = false;
+	unsigned int splits = 0;
+	float progress = 0.0;
 };
 
 static SRace drive(const char *track, bool human)
@@ -60,6 +62,9 @@ static SRace drive(const char *track, bool human)
 		if(theWorld->m_LastTime < 0.0) continue;
 		ret.path.push_back(car->m_Position);
 		if(ret.numObjects > 1) ret.ghostPath.push_back(theWorld->getMovingObject(1)->m_Position);
+		if(car->m_Race.wrongWay) ret.wrongWay = true;
+		ret.splits = car->m_Race.split;
+		ret.progress = car->m_Race.progress;
 		if(car->m_HasGhostDelta)
 		{
 			ret.hasDelta = true;
@@ -84,6 +89,8 @@ int main(int argc, char *argv[])
 
 	SRace first = drive(track, true);
 	check(first.time > 0.0 && first.numObjects == 1, "the first race has no ghost");
+	check(first.splits == 3 && first.progress > 0.9, "there are three split times");
+	check(!first.wrongWay, "driving normally isn't the wrong way");
 	check(dataFileExists(file), "the ghost is saved");
 
 	SRace second = drive(track, true);

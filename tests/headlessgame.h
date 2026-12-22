@@ -20,6 +20,8 @@ public:
 		for(unsigned int i=0; i < m_Simulations.size(); i++)
 			ret = ret && m_Simulations[i]->update();
 
+		m_RaceStatus.update();
+
 		theWorld->m_ChatSystem.loopBack();
 		theWorld->m_ChatSystem.deliverMessages();
 		return ret;

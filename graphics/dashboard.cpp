@@ -308,8 +308,6 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 
 	glPopMatrix();
 
-	theConsoleFont->enable();
-
 	//The message in the middle:
 	CString message;
 	float msgAlpha = 1.0;
@@ -349,39 +347,16 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		}
 	}
 
+	float unit = getUnit(w, h);
+	uiBegin();
 	if(message.length() > 0)
-	{
-		float size = 2.0; //character size
-		glPushMatrix();
-		glTranslatef(
-			0.5*(w - message.length() * size * theConsoleFont->getFontW()),
-			0.5*(h + theConsoleFont->getFontH()),
-			0);
-		glScalef(size,size,size);
-		glColor4f(1,1,1,msgAlpha);
-		theConsoleFont->drawString(message);
-		glColor4f(1,1,1,1);
-		glPopMatrix();
-	}
-
-	//The time
+		drawShadowText(0.5*w, 0.55*h, 34.0*unit, message, SUIColor(1, 1, 1, msgAlpha), eUICenter);
 	if(theWorld->m_LastTime > 0.0)
-	{
-		CString time = CString().fromTime(theWorld->m_LastTime);
+		drawShadowText(0.5*w, h - 24.0*unit, 30.0*unit, CString().fromTime(theWorld->m_LastTime),
+			SUIColor(1, 1, 1), eUICenter);
+	uiEnd();
 
-		float size = 2.0; //character size
-		glPushMatrix();
-		glTranslatef(
-			0.5*(w - time.length() * size * theConsoleFont->getFontW()),
-			h - 2.5*theConsoleFont->getFontH(),
-			0);
-		glScalef(size,size,size);
-		theConsoleFont->drawString(time);
-		glPopMatrix();
-	}
-
-	theConsoleFont->disable();
-
+	drawRaceStatus(w, h, theCar);
 	drawDamage(w, h, theCar->m_RuleStatus);
 	if(theCar->m_HasGhostDelta) drawGhostDelta(w, h, theCar->m_GhostDelta);
 
@@ -432,6 +407,64 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	}
 }
 
+float CDashboard::getUnit(unsigned int w, unsigned int h)
+{
+	float unit = h / 600.0;
+	if(w / 800.0 < unit) unit = w / 800.0;
+	return unit < 0.7f ? 0.7f : unit; //split screen
+}
+
+void CDashboard::drawShadowText(float x, float y, float size, const CString &text, const SUIColor &color, eUIAlign align)
+{
+	float offset = 1.0 + 0.04*size;
+	uiText(x + offset, y - offset, size, text, SUIColor(0, 0, 0, 0.5*color.a), align);
+	uiText(x, y, size, text, color, align);
+}
+
+void CDashboard::drawRaceStatus(unsigned int w, unsigned int h, const CCar *car)
+{
+	const CCar::SRace &race = car->m_Race;
+	float unit = getUnit(w, h), x = 14.0*unit, y = h - 48.0*unit;
+
+	uiBegin();
+	if(race.numCars > 1)
+	{
+		CString place = race.place, total = CString("/") + CString(race.numCars);
+		SUIColor color = race.place == 1 ? SUIColor(1.0, 0.85, 0.2) : SUIColor(1, 1, 1);
+		drawShadowText(x, y, 44.0*unit, place, color, eUILeft);
+		drawShadowText(x + uiTextWidth(place, 44.0*unit) + 3.0*unit, y - 7.0*unit, 20.0*unit, total,
+			SUIColor(0.9, 0.9, 0.9), eUILeft);
+		y -= 36.0*unit;
+	}
+
+	//The way to the finish
+	float barW = 90.0*unit, barH = 5.0*unit;
+	uiRoundRect(x - unit, y - unit, barW + 2.0*unit, barH + 2.0*unit, barH, SUIColor(0, 0, 0, 0.45));
+	uiRoundRect(x, y, barW * race.progress, barH, barH, SUIColor(0.45, 0.75, 1.0));
+
+	float now = theWorld->m_LastTime - car->m_RuleStatus.startTime;
+	bool racing = car->m_RuleStatus.state <= CCarRuleStatus::eRacing;
+	if(race.split > 0 && now < race.splitTime + 4.0 && racing)
+	{
+		CString text = CString().format(_("Split %d: %s"), 80, race.split, CString().fromTime(race.splitTime).c_str());
+		float size = 18.0*unit, delta = 0.0;
+		CString deltaText;
+		if(race.hasSplitDelta)
+		{
+			delta = race.splitDelta;
+			deltaText.format("  %+.2f", 40, delta);
+		}
+		float left = 0.5*(w - uiTextWidth(text + deltaText, size)), top = h - 104.0*unit;
+		drawShadowText(left, top, size, text, SUIColor(1, 1, 1), eUILeft);
+		drawShadowText(left + uiTextWidth(text, size), top, size, deltaText,
+			delta <= 0.0 ? SUIColor(0.35, 1.0, 0.45) : SUIColor(1.0, 0.45, 0.35), eUILeft);
+	}
+
+	if(race.wrongWay && racing && fmodf(theWorld->m_LastTime, 0.8) < 0.55)
+		drawShadowText(0.5*w, 0.70*h, 38.0*unit, _("Wrong way!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
+	uiEnd();
+}
+
 void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus &status)
 {
 	bool crashed = status.state == CCarRuleStatus::eCrashed;
@@ -441,12 +474,10 @@ void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus
 		status.m_DamageModel->wreckSpeed > status.m_DamageModel->minSpeed;
 	if(!gradual && !crashed && status.m_Damage <= 0.0) return;
 
-	float unit = h / 600.0;
-	if(w / 800.0 < unit) unit = w / 800.0;
-	if(unit < 0.7) unit = 0.7; //split screen
+	float unit = getUnit(w, h);
 
 	float barW = 130.0*unit, barH = 9.0*unit, border = 2.0*unit;
-	float x = 0.5*(w - barW), y = h - 2.5*theConsoleFont->getFontH() - 32.0*unit;
+	float x = 0.5*(w - barW), y = h - 68.0*unit;
 
 	//From green via yellow to red
 	float damage = status.m_Damage < 1.0 ? status.m_Damage : 1.0;
@@ -464,9 +495,7 @@ void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus
 
 void CDashboard::drawGhostDelta(unsigned int w, unsigned int h, float delta)
 {
-	float unit = h / 600.0;
-	if(w / 800.0 < unit) unit = w / 800.0;
-	if(unit < 0.7) unit = 0.7; //split screen
+	float unit = getUnit(w, h);
 
 	CString text;
 	text.format("%s %+.2f", 80, _("Ghost"), delta);
@@ -474,7 +503,7 @@ void CDashboard::drawGhostDelta(unsigned int w, unsigned int h, float delta)
 
 	//To the left of the time
 	float size = 15.0*unit, width = uiTextWidth(text, size) + 16.0*unit;
-	float x = 0.5*w - 90.0*unit - width, y = h - 2.0*theConsoleFont->getFontH();
+	float x = 0.5*w - 90.0*unit - width, y = h - 24.0*unit;
 	uiBegin();
 	uiRoundRect(x, y - 0.8*size, width, 1.6*size, 5.0*unit, SUIColor(0.0, 0.0, 0.0, 0.45));
 	uiText(x + 0.5*width, y, size, text, color, eUICenter);

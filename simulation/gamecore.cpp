@@ -338,6 +338,7 @@ bool CGameCore::update()
 	{
 		retval = retval && m_Simulations[i]->update(); //Modifies world object
 	}
+	m_RaceStatus.update();
 
 	//Do the chatsystem message delivery
 	switch(m_GameType)
@@ -472,6 +473,7 @@ void CGameCore::loadMovObjData()
 	if(!m_PCtrl->loadObjects()) //loads them into the world
 		{printf("Error while loading moving objects\n");}
 	if(m_Ghost != nullptr) m_Ghost->loadObject();
+	m_RaceStatus.reset();
 }
 
 void CGameCore::unloadData()

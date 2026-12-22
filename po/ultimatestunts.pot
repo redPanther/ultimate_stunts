@@ -1096,3 +1096,10 @@ msgstr ""
 
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr ""
+
+#, c-format
+msgid "Split %d: %s"
+msgstr ""
+
+msgid "Wrong way!"
+msgstr ""

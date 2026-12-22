@@ -106,6 +106,17 @@ public:
 	enum {eRiding, eFlying} m_SimState;
 	CCarRuleStatus m_RuleStatus;
 
+	//Information for the driver, see racestatus.h
+	struct SRace
+	{
+		unsigned int place = 1, numCars = 1;
+		float progress = 0.0; //0.0 = start, 1.0 = finish
+		bool wrongWay = false;
+		unsigned int split = 0; //number of the last split time; 0 = none
+		float splitTime = 0.0, splitDelta = 0.0; //difference with the ghost
+		bool hasSplitDelta = false;
+	} m_Race;
+
 	//Time difference with the ghost at the same place; negative = faster
 	float m_GhostDelta = 0.0;
 	bool m_HasGhostDelta = false;

@@ -3,6 +3,7 @@ Puts a car next to the track, and checks how the reset function brings it back.
 
 usage: resettest --conf=FILE
 */
+#include <cmath>
 #include <cstdio>
 #include <vector>
 
@@ -112,6 +113,25 @@ static void test(bool allowed)
 	check(car->isOnRoad(), "is on the road there, too");
 
 	for(int i=0; i < 6; i++) reset(game, player);
+	//Drive in the wrong direction from here
+	check(!car->m_Race.wrongWay, "isn't warned when standing still");
+	CMatrix turn;
+	turn.rotY(M_PI);
+	CVector start = car->m_Position;
+	CMatrix right = car->m_OrientationMatrix;
+	car->m_OrientationMatrix = turn * right;
+	car->m_Velocity = car->m_OrientationMatrix * CVector(0, 0, -15);
+	bool warned = false;
+	for(int i=0; i < 100; i++)
+	{
+		car->m_Velocity = car->m_OrientationMatrix * CVector(0, 0, -15);
+		game.step(0.02);
+		if(car->m_Race.wrongWay) warned = true;
+	}
+	check(warned, "is warned when driving in the wrong direction");
+	car->placeAt(start, right);
+	reset(game, player);
+
 	CVector last = car->m_Position;
 	reset(game, player);
 	check(distance(car, last) < 1.0, "doesn't go back without limit");

@@ -27,6 +27,7 @@
 
 #include "graphicworld.h"
 #include "texture.h"
+#include "uidraw.h"
 #include "vector.h"
 
 class CDashboard {
@@ -48,6 +49,10 @@ protected:
 
 	SCarDashboardInfo m_Info;
 
+	static float getUnit(unsigned int w, unsigned int h); //size of the texts etc.
+	static void drawShadowText(float x, float y, float size, const CString &text,
+		const SUIColor &color, eUIAlign align);
+	void drawRaceStatus(unsigned int w, unsigned int h, const CCar *car);
 	void drawGhostDelta(unsigned int w, unsigned int h, float delta);
 	void drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus &status);
 
