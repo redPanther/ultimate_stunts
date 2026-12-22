@@ -75,6 +75,7 @@ protected:
 	void updateReflections();
 	void updateParticleSystems();
 	void selectCamera(unsigned int n, bool threed = true);
+	const CGameCamera *getGameCamera() const; //nullptr while drawing a reflection
 	void renderScene();
 
 	void viewBackground();

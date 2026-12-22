@@ -42,11 +42,11 @@ public:
 
 	void setCameraMode(eCameraMode mode);
 	void swithCameraMode();
-	eCameraMode getCameraMode()
+	eCameraMode getCameraMode() const
 	{ return m_Mode; }
 
 	void setTrackedObject(int id);
-	int getTrackedObject()
+	int getTrackedObject() const
 	{ return m_Id; }
 
 	void switchTrackedObject();

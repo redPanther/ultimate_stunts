@@ -487,6 +487,12 @@ void CGameRenderer::selectCamera(unsigned int n, bool threed)
 	setCamera(m_Cameras[n]);
 }
 
+//Reflections are drawn with a simple camera, that doesn't follow an object
+const CGameCamera *CGameRenderer::getGameCamera() const
+{
+	return m_UpdateBodyReflection >= 0 ? nullptr : (const CGameCamera *)m_Camera;
+}
+
 void CGameRenderer::renderScene()
 {
 	//fprintf(stderr, "renderBackground start: %.3f\n", _DebugTimer.getTime());
@@ -554,13 +560,13 @@ void CGameRenderer::renderScene()
 
 	//Draw the moving objects
 	//float tobj = _DebugTimer.getTime();
-	CGameCamera *gcam = (CGameCamera *)m_Camera;
+	const CGameCamera *gcam = getGameCamera();
 	int num_objs = theWorld->getNumObjects(CDataObject::eMovingObject);
 	for(int i = 0; i < num_objs; i++)
 	{
 		if(i == m_UpdateBodyReflection)
 			continue; //don't draw the object in its own reflection
-		if(i == gcam->getTrackedObject() && gcam->getCameraMode() == CGameCamera::In)
+		if(gcam != nullptr && i == gcam->getTrackedObject() && gcam->getCameraMode() == CGameCamera::In)
 			continue; //don't draw the object in "In object" camera view
 		if(!theWorld->getMovingObject(i)->m_Ghost) viewMovObj(i);
 	}
@@ -619,7 +625,8 @@ void CGameRenderer::viewRain()
 	//The streaks point in the direction in which the drops move for the viewer
 	const CVector fall(1.0, -11.0, 0.5);
 	const CVector &camera = m_Camera->getPosition();
-	const CMovingObject *mo = theWorld->getMovingObject(((CGameCamera *)m_Camera)->getTrackedObject());
+	const CGameCamera *gcam = getGameCamera();
+	const CMovingObject *mo = theWorld->getMovingObject(gcam != nullptr ? gcam->getTrackedObject() : m_UpdateBodyReflection);
 	CVector streak = 0.022 * (fall - mo->m_Velocity);
 	float t = theWorld->m_LastTime;
 

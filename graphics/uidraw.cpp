@@ -150,6 +150,22 @@ float uiTextWidth(const CString &text, float size)
 	return ret * size;
 }
 
+void uiTextFit(float x, float y, float size, const CString &text,
+	const SUIColor &color, float maxWidth, eUIAlign align)
+{
+	const float smallest = 0.75 * size;
+	CString shown = text;
+	float width = uiTextWidth(text, size);
+	if(width > maxWidth) size *= maxWidth / width;
+	if(size < smallest)
+	{
+		size = smallest;
+		while(shown.length() > 0 && uiTextWidth(shown + "...", size) > maxWidth) shown = shown.mid(0, shown.length() - 1);
+		shown += "...";
+	}
+	uiText(x, y, size, shown, color, align);
+}
+
 void uiText(float x, float y, float size, const CString &text,
 	const SUIColor &color, eUIAlign align)
 {

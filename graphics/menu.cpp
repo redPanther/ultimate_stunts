@@ -132,14 +132,20 @@ void CMenu::drawLine(const CString &line, float middle, float height, float widt
 		return;
 	}
 
+	//Long texts get smaller or shorter, so that they never overlap
+	const float inside = width - 2.0 * margin, gap = 0.6 * size;
 	for(unsigned int i = 0; i < parts.size(); i++)
 	{
 		if(i < m_Columns.size())
-			uiText(margin + m_Columns[i] * (width - 2.0 * margin), middle, size, parts[i], uiTextColor);
+		{
+			float end = i + 1 < parts.size() && i + 1 < m_Columns.size() ? m_Columns[i + 1] * inside - gap : inside;
+			uiTextFit(margin + m_Columns[i] * inside, middle, size, parts[i], uiTextColor, end - m_Columns[i] * inside);
+		}
 		else if(i == 0)
-			uiText(margin, middle, size, parts[i], uiTextColor);
+			uiTextFit(margin, middle, size, parts[i], uiTextColor, inside);
 		else
-			uiText(width - margin, middle, 0.9 * size, parts[i], selected ? uiTextColor : uiDimTextColor, eUIRight);
+			uiTextFit(width - margin, middle, 0.9 * size, parts[i], selected ? uiTextColor : uiDimTextColor,
+				m_Columns.empty() ? inside - uiTextWidth(parts[0], size) - gap : inside, eUIRight);
 	}
 }
 

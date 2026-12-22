@@ -61,6 +61,10 @@ float uiTextWidth(const CString &text, float size);
 void uiText(float x, float y, float size, const CString &text,
 	const SUIColor &color, eUIAlign align = eUILeft);
 
+//Smaller, and shortened if necessary, when it is wider than maxWidth
+void uiTextFit(float x, float y, float size, const CString &text,
+	const SUIColor &color, float maxWidth, eUIAlign align = eUILeft);
+
 //Splits a text into lines that are not wider than the given width
 std::vector<CString> uiWrap(const CString &text, float size, float width);
 

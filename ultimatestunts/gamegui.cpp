@@ -353,7 +353,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 
 	menu = addMenu(m_HiscorePage, new CMenu, 0.0, 0.38, 1.0, 0.62);
 	menu->m_Selectable = false;
-	menu->m_Columns = {0.0, 0.08, 0.40, 0.72};
+	menu->m_Columns = {0.0, 0.07, 0.32, 0.72};
 	addMenu(m_HiscorePage, new CMenu, 0.0, 0.0, 1.0, 0.36);
 
 	updateMenuTexts();
