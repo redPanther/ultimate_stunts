@@ -50,13 +50,15 @@
       <tr><th scope="row">Autos und Strecken</th><td>20 Autos, 22 Strecken</td><td>23 Autos, 30 Strecken und beliebig viele Zufallsstrecken</td></tr>
       <tr><th scope="row">Spielarten</th><td>Einzelrennen, geteilter Bildschirm, Netzwerk</td><td>zusätzlich Schnelles Rennen, Karriere, Meisterschaft, Stunt-Modus auf Zeit</td></tr>
       <tr><th scope="row">Fahrverhalten</th><td>ein Modell, fast ohne Rutschen</td><td>vier Stufen von Klassisch bis Simulation, mit Handbremse und Drifts</td></tr>
+      <tr><th scope="row">Getriebe</th><td>Automatik oder manuell, nach dem Beenden vergessen</td><td>die Wahl wird gespeichert und gilt überall, der Gang steht im Armaturenbrett</td></tr>
       <tr><th scope="row">Schaden</th><td>jeder harte Aufprall beendet das Rennen</td><td>fünf Schwierigkeitsgrade, sichtbare Dellen, Motor verliert Leistung</td></tr>
       <tr><th scope="row">Computergegner</th><td>kommen auf 5 von 22 Strecken ins Ziel</td><td>kommen auf 29 von 30 Strecken ins Ziel, fünf mit eigenem Charakter</td></tr>
       <tr><th scope="row">Licht und Himmel</th><td>feste Beleuchtung, gemalter Himmel</td><td>Shader mit Schatten, ziehende Wolken, Sterne</td></tr>
       <tr><th scope="row">Wetter</th><td>von der Strecke vorgegeben</td><td>Tageszeit frei wählbar, dazu Wolken, Nebel und Regen mit nasser Straße</td></tr>
       <tr><th scope="row">Gamepad</th><td>einfache Joystick-Achsen</td><td>fertige Belegung, Vibration, ganze Menüs bedienbar</td></tr>
       <tr><th scope="row">Streckeneditor</th><td>Tastatur und kleine Symbole</td><td>Setzen per Mausklick, Gamepad, Probefahrt auf Knopfdruck</td></tr>
-      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 76 automatische Tests</td></tr>
+      <tr><th scope="row">Sprachen</th><td>richtet sich nach dem System</td><td>Deutsch, Englisch, Französisch, Ungarisch, Niederländisch und brasilianisches Portugiesisch; Abfrage beim ersten Start, Wechsel im Menü</td></tr>
+      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 78 automatische Tests, unter Linux und Windows</td></tr>
     </tbody>
   </table>
   </div>
@@ -112,7 +114,10 @@
 
 <section class="wrap" id="installieren">
   <h2>Installieren</h2>
-  <p>Fertige Pakete gibt es noch nicht. Unter Ubuntu und Debian ist das Spiel in wenigen Minuten gebaut:</p>
+  <h3>Windows</h3>
+  <p>GitHub baut aus jeder Version einen startfertigen Ordner. Öffne unter <a href="https://github.com/redPanther/ultimate_stunts/actions?query=branch%3Amain+is%3Asuccess">Actions</a> den neuesten erfolgreichen Lauf, lade ganz unten <code>ultimatestunts-…-windows-x64</code> herunter, entpacke es und starte <code>ustunts.exe</code>. Zum Herunterladen musst du bei GitHub angemeldet sein.</p>
+  <h3>Linux</h3>
+  <p>Unter Ubuntu und Debian ist das Spiel in wenigen Minuten gebaut:</p>
 <pre><code>sudo apt install git build-essential cmake pkg-config gettext \
   libsdl2-dev libsdl2-image-dev libgl-dev \
   libopenal-dev libalut-dev libvorbis-dev
@@ -120,7 +125,7 @@ git clone https://github.com/redPanther/ultimate_stunts.git
 cd ultimate_stunts
 cmake -S . -B build &amp;&amp; cmake --build build -j
 ./build/bin/ustunts</code></pre>
-  <p>Steuerung und alles Weitere stehen in der <a href="https://github.com/redPanther/ultimate_stunts#readme">Anleitung</a>.</p>
+  <p>Steuerung und alles Weitere stehen in der <a href="https://github.com/redPanther/ultimate_stunts#readme">Anleitung</a> (auf Englisch).</p>
 </section>
 
 </main>

@@ -50,13 +50,15 @@
       <tr><th scope="row">Cars and tracks</th><td>20 cars, 22 tracks</td><td>23 cars, 30 tracks and any number of random ones</td></tr>
       <tr><th scope="row">Game modes</th><td>single races, split screen, network</td><td>also quick races, a career, championships, and a timed stunt mode</td></tr>
       <tr><th scope="row">Driving</th><td>one model, the cars hardly ever slide</td><td>four models from classic to simulation, with a handbrake and drifts</td></tr>
+      <tr><th scope="row">Gearbox</th><td>automatic or manual, forgotten when the game ends</td><td>your choice is saved and applies everywhere, and the dashboard shows the gear</td></tr>
       <tr><th scope="row">Damage</th><td>every hard impact ends the race</td><td>five difficulty levels, visible dents, engines that lose power</td></tr>
       <tr><th scope="row">Computer opponents</th><td>reach the finish on 5 of 22 tracks</td><td>reach the finish on 29 of 30 tracks; five have a character of their own</td></tr>
       <tr><th scope="row">Light and sky</th><td>fixed lighting, painted sky</td><td>shaders with shadows, drifting clouds, stars</td></tr>
       <tr><th scope="row">Weather</th><td>set by the track</td><td>any time of day, plus clouds, fog, and rain on a wet road</td></tr>
       <tr><th scope="row">Gamepad</th><td>plain joystick axes</td><td>ready-made layout, vibration, works in all menus</td></tr>
       <tr><th scope="row">Track editor</th><td>keyboard and small icons</td><td>place tiles with the mouse, gamepad support, test drive at the push of a button</td></tr>
-      <tr><th scope="row">Technology</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 76 automatic tests</td></tr>
+      <tr><th scope="row">Languages</th><td>follows the system</td><td>English, German, French, Hungarian, Dutch and Brazilian Portuguese; asks at the first start, and can be switched in the menu</td></tr>
+      <tr><th scope="row">Technology</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 78 automatic tests, on Linux and Windows</td></tr>
     </tbody>
   </table>
   </div>
@@ -112,7 +114,10 @@
 
 <section class="wrap" id="install">
   <h2>Install</h2>
-  <p>There are no ready-made packages yet. On Ubuntu and Debian, the game is built in a few minutes:</p>
+  <h3>Windows</h3>
+  <p>GitHub builds a ready-to-run folder from every version. Open the latest successful run in <a href="https://github.com/redPanther/ultimate_stunts/actions?query=branch%3Amain+is%3Asuccess">Actions</a>, download <code>ultimatestunts-…-windows-x64</code> at the bottom of the page, unpack it and start <code>ustunts.exe</code>. You need to be signed in to GitHub for the download.</p>
+  <h3>Linux</h3>
+  <p>On Ubuntu and Debian, the game is built in a few minutes:</p>
 <pre><code>sudo apt install git build-essential cmake pkg-config gettext \
   libsdl2-dev libsdl2-image-dev libgl-dev \
   libopenal-dev libalut-dev libvorbis-dev
@@ -120,7 +125,7 @@ git clone https://github.com/redPanther/ultimate_stunts.git
 cd ultimate_stunts
 cmake -S . -B build &amp;&amp; cmake --build build -j
 ./build/bin/ustunts</code></pre>
-  <p>For the controls and everything else, see the <a href="https://github.com/redPanther/ultimate_stunts#readme">manual</a> (in German).</p>
+  <p>For the controls and everything else, see the <a href="https://github.com/redPanther/ultimate_stunts#readme">manual</a>.</p>
 </section>
 
 </main>
