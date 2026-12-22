@@ -45,9 +45,9 @@ CIPNumber &CIPNumber::operator=(const CString &s)
 	return (*this);
 }
 
-CIPNumber &CIPNumber::operator=(uint32_t s_addr)
+CIPNumber &CIPNumber::operator=(uint32_t address)
 {
-	Uint8 *ptr = (Uint8 *)(&s_addr);
+	Uint8 *ptr = (Uint8 *)(&address);
 
 	for(int i = 0; i < 4; i++)
 		m_IP[i] = ptr[i];

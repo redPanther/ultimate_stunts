@@ -33,7 +33,7 @@ class CIPNumber
 public:
 	Uint8 operator[](const Uint8 ix) const;
 	CIPNumber &operator=(const CString &s);
-	CIPNumber &operator=(uint32_t s_addr);
+	CIPNumber &operator=(uint32_t address);
 	bool operator==(const CIPNumber &two) const;
 
 	CString toString() const;
