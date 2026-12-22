@@ -67,6 +67,9 @@ public:
 	//previousNose: direction of the car in the previous frame; it is updated.
 	static float getSteering(const CCar &car, const CVector &target, CVector &previousNose);
 
+	//The same with a known turning: 1/radius of what the car is doing now, negative to the left
+	static float getSteering(const CCar &car, const CVector &target, float turning);
+
 	//1/radius at a point, negative to the left. Ignores height differences.
 	float getCurvature(unsigned int i) const;
 

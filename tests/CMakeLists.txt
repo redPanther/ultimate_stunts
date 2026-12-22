@@ -145,6 +145,11 @@ add_test(NAME cornerhelp
   COMMAND roadtest --conf=${CMAKE_CURRENT_BINARY_DIR}/cornerhelp/test.conf help
     cars/ferrarispider.conf tracks/corners.track tracks/pinewood.track
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/cornerhelp)
+add_test_conf(steeringfeel)
+add_test(NAME steeringfeel
+  COMMAND roadtest --conf=${CMAKE_CURRENT_BINARY_DIR}/steeringfeel/test.conf steer
+    cars/ferrarispider.conf tracks/corners.track tracks/pinewood.track tracks/default.track
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/steeringfeel)
 
 # Recording and playing, with the weather.
 add_executable(replaytest replaytest.cpp)

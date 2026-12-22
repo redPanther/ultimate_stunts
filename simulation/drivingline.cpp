@@ -509,19 +509,27 @@ unsigned int CDrivingLine::getAhead(unsigned int i, float distance) const
 
 float CDrivingLine::getSteering(const CCar &car, const CVector &target, CVector &previousNose)
 {
-	//In the coordinate system of the car, so that it also works in a looping
 	CVector nose = car.m_OrientationMatrix * CVector(0, 0, -1);
-	CVector right = car.m_OrientationMatrix * CVector(1, 0, 0);
-	CVector diff = target - car.m_Position;
-	float x = diff.dotProduct(right), z = diff.dotProduct(nose);
 	float speed = car.m_Velocity.abs();
+	float dt = theWorld->m_Lastdt;
 
-	if(z < 0.0)
-	{
-		//Behind us: turn around
-		previousNose = nose;
-		return x > 0.0 ? 1.0 : -1.0;
-	}
+	//Without a previous direction, there is nothing to correct
+	float turning = NAN;
+	if(speed > 5.0 && dt > 0.0001 && previousNose.abs2() > 0.5)
+		turning = nose.crossProduct(previousNose).dotProduct(car.m_OrientationMatrix * CVector(0, 1, 0)) / (dt * speed);
+	previousNose = nose;
+	return getSteering(car, target, turning);
+}
+
+float CDrivingLine::getSteering(const CCar &car, const CVector &target, float turning)
+{
+	//In the coordinate system of the car, so that it also works in a looping
+	CVector diff = target - car.m_Position;
+	float x = diff.dotProduct(car.m_OrientationMatrix * CVector(1, 0, 0));
+	float z = diff.dotProduct(car.m_OrientationMatrix * CVector(0, 0, -1));
+
+	//Behind us: turn around
+	if(z < 0.0) return x > 0.0 ? 1.0 : -1.0;
 
 	//The circle through the target that starts in the current direction
 	float curvature = 2.0 * x / (x * x + z * z + 0.01);
@@ -529,13 +537,7 @@ float CDrivingLine::getSteering(const CCar &car, const CVector &target, CVector 
 	float steer = atanf(wheelBase * curvature);
 
 	//Correct for the difference with how fast the car is really turning
-	float dt = theWorld->m_Lastdt;
-	if(speed > 5.0 && dt > 0.0001 && previousNose.abs2() > 0.5)
-	{
-		float turning = nose.crossProduct(previousNose).dotProduct(car.m_OrientationMatrix * CVector(0, 1, 0)) / (dt * speed);
-		steer += 1.0 * wheelBase * (curvature - turning);
-	}
-	previousNose = nose;
+	if(std::isfinite(turning)) steer += 1.0 * wheelBase * (curvature - turning);
 
 	steer = car.getSteerInput(steer);
 	if(steer > 1.0) steer = 1.0;

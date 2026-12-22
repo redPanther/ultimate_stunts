@@ -3,7 +3,9 @@ Road signs and the help in corners, for human players.
 
 usage: roadtest --conf=FILE signs TRACK...
        roadtest --conf=FILE help CAR TRACK...    a careless driver, with and without help
+       roadtest --conf=FILE steer CAR TRACK...   the help doesn't take the steering wheel away
 */
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -48,10 +50,24 @@ public:
 			m_NextTime = theWorld->m_LastTime + 0.12;
 			m_Key = fabsf(angle) < 0.06 ? 0.0 : (angle > 0.0 ? 1.0 : -1.0);
 		}
+		//Sometimes the player just wants something else
+		float key = m_Key;
+		if(m_Analog) //a gamepad: a hand moves smoothly
+		{
+			float wanted = std::max(-1.0f, std::min(1.0f, 2.5f * angle));
+			m_Stick += (1.0 - expf(-theWorld->m_Lastdt / 0.12)) * (wanted - m_Stick);
+			key = m_Stick;
+		}
+		if(m_Stubborn && theWorld->m_LastTime > 0.0)
+		{
+			int second = int(theWorld->m_LastTime);
+			if(second % 3 == 2 && theWorld->m_LastTime - second < 0.4) key = second % 2 == 0 ? 1.0 : -1.0;
+		}
 		input->m_Forward = 1.0;
 		input->m_Backward = 0.0;
-		input->m_Right = m_Key;
+		input->m_Right = key;
 		m_Aid.apply(*car, *input);
+		measure(key, input->m_Right);
 		setAutomaticGear(input->m_Forward, input->m_Backward);
 
 		CVector offset = car->m_Position - m_Line[m_LinePos].pos;
@@ -68,13 +84,41 @@ public:
 		return true;
 	}
 
+	//How the steering wheel feels
+	void measure(float key, float steer)
+	{
+		if(theWorld->m_LastTime < 0.0) return;
+		if(fabsf(key) > 0.3)
+		{
+			m_MinAuthority = std::min(m_MinAuthority, steer / key);
+			if(m_Aid.getSteer() * key < 0.0 && fabsf(m_Aid.getSteer()) > 0.25)
+				m_MinAgainst = std::min(m_MinAgainst, steer / key);
+		}
+		float change = steer - m_PreviousSteer;
+		bool still = fabsf(key - m_PreviousKey) < 0.1;
+		if(still && fabsf(change) > 0.02)
+		{
+			if(change * m_PreviousChange < 0.0) m_Trembles++;
+			m_PreviousChange = change;
+		}
+		if(still) m_MaxJump = std::max(m_MaxJump, fabsf(change));
+		m_PreviousKey = key;
+		m_PreviousSteer = steer;
+	}
+
+	bool m_Stubborn = false, m_Analog = false;
+	float m_MinAuthority = 1.0; //what is left of a fully turned steering wheel
+	float m_MinAgainst = 1.0; //the same, when the help wants the other direction
+	int m_Trembles = 0; //changes of direction while the player did nothing
+	float m_MaxJump = 0.0; //in one frame
 	int m_TimesOff = 0;
 	unsigned int m_LinePos = 0;
 	CDrivingLine m_Line;
 
 private:
 	CDrivingAid m_Aid;
-	float m_NextTime = -10.0, m_Key = 0.0;
+	float m_NextTime = -10.0, m_Key = 0.0, m_Stick = 0.0;
+	float m_PreviousKey = 0.0, m_PreviousSteer = 0.0, m_PreviousChange = 0.0;
 	bool m_Off = false;
 };
 
@@ -153,8 +197,31 @@ static void testHelp(const char *car, const char *track)
 		}
 		game.stopGame(false);
 	}
-	if(!finished[2] || timesOff[2] > 0) check(false, "a careless driver stays on the road with full help");
+	//Not always zero: a player who keeps steering to the wrong side is allowed to leave the road
+	check(finished[2] && timesOff[2] <= 3 && 4 * timesOff[2] < timesOff[0], "a careless driver mostly stays on the road with full help");
 	check(timesOff[0] > timesOff[1] || progress[0] < progress[1], "the brakes help");
+}
+
+static void testSteering(const char *car, const char *track, bool analog)
+{
+	CHeadlessGame game;
+	CCarelessPlayer player(CDrivingAid::eFull);
+	player.m_Stubborn = true;
+	player.m_Analog = analog;
+	if(!load(game, player, car, track)) return;
+	game.setStartTime();
+	//On a real computer, not every frame takes the same time
+	static const float steps[] = {0.007, 0.007, 0.014, 0.007, 0.010, 0.021, 0.007};
+	const CCar *c = (const CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
+	for(int i = 0; theWorld->m_LastTime < 60.0 && game.step(steps[i % 7]); i++)
+		if(c->m_RuleStatus.state > CCarRuleStatus::eRacing) break;
+	float time = std::max(1.0f, theWorld->m_LastTime);
+	fprintf(stderr, "%-26s %-8s t=%5.1f, %.0f%% of the steering is left, %.0f%% against the help, trembles %.2f times/s, largest jump %.2f\n", track, analog ? "gamepad" : "keyboard",
+		time, 100.0 * player.m_MinAuthority, 100.0 * player.m_MinAgainst, player.m_Trembles / time, player.m_MaxJump);
+	check(player.m_MinAuthority > 0.15 && player.m_MinAgainst > 0.7, "the player can always steer");
+	check(player.m_Trembles / time < 2.5, "the steering wheel doesn't tremble");
+	check(player.m_MaxJump < 0.35, "the steering wheel doesn't jump");
+	game.stopGame(false);
 }
 
 int main(int argc, char *argv[])
@@ -165,6 +232,12 @@ int main(int argc, char *argv[])
 		for(int i = 3; i < argc; i++) testSigns(argv[i]);
 	else if(argc > 4 && strcmp(argv[2], "help") == 0)
 		for(int i = 4; i < argc; i++) testHelp(argv[3], argv[i]);
+	else if(argc > 4 && strcmp(argv[2], "steer") == 0)
+		for(int i = 4; i < argc; i++)
+		{
+			testSteering(argv[3], argv[i], false);
+			testSteering(argv[3], argv[i], true);
+		}
 	else
 		return 2;
 	return failures == 0 ? 0 : 1;

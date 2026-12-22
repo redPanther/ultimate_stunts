@@ -44,13 +44,18 @@ public:
 	//Changes the input of the player where it's necessary
 	void apply(const CCar &car, CCarInput &input);
 
+	float getSteer() const { return m_Steer; } //where the help wants to steer to
 	float getSpeed() const { return m_Line.empty() ? 0.0 : m_Line[m_LinePos].speed; } //the highest one here
 
 protected:
 	eMode m_Mode;
 	CDrivingLine m_Line;
 	unsigned int m_LinePos = 0;
-	CVector m_PreviousNose;
+
+	//Of the help with steering; they change slowly, so that the steering wheel doesn't tremble
+	float m_Steer = 0.0, m_Strength = 0.0, m_Corner = 0.0;
+
+	void steer(const CCar &car, CCarInput &input, bool active);
 };
 
 #endif
