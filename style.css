@@ -72,6 +72,7 @@ footer { margin-top: 5rem; padding: 2rem 0 2.5rem; border-top: 1px solid var(--l
   tbody tr { padding: .8rem 0; border-bottom: 1px solid var(--line); }
   tbody th, td { border: 0; padding: .1rem 0; }
   td:nth-child(2)::before { content: "Original: "; }
-  td:nth-child(3)::before { content: "Heute: "; color: var(--yellow); }
+  td:nth-child(3)::before { content: "Today: "; color: var(--yellow); }
+  :lang(de) td:nth-child(3)::before { content: "Heute: "; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

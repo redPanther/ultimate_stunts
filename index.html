@@ -50,7 +50,8 @@
       <tr><th scope="row">Cars and tracks</th><td>20 cars, 22 tracks</td><td>23 cars, 30 tracks and any number of random ones</td></tr>
       <tr><th scope="row">Game modes</th><td>single races, split screen, network</td><td>also quick races, a career, championships, and a timed stunt mode</td></tr>
       <tr><th scope="row">Driving</th><td>one model, the cars hardly ever slide</td><td>four models from classic to simulation, with a handbrake and drifts</td></tr>
-      <tr><th scope="row">Gearbox</th><td>automatic or manual, forgotten when the game ends</td><td>your choice is saved and applies everywhere, and the dashboard shows the gear</td></tr>
+      <tr><th scope="row">Gearbox</th><td>automatic or manual, forgotten when the game ends</td><td>your choice is saved and applies everywhere, and the rev counter shows the gear</td></tr>
+      <tr><th scope="row">Corners</th><td>no warning</td><td>road signs with a safe speed, and optional help with braking and steering</td></tr>
       <tr><th scope="row">Damage</th><td>every hard impact ends the race</td><td>five difficulty levels, visible dents, engines that lose power</td></tr>
       <tr><th scope="row">Computer opponents</th><td>reach the finish on 5 of 22 tracks</td><td>reach the finish on 29 of 30 tracks; five have a character of their own</td></tr>
       <tr><th scope="row">Light and sky</th><td>fixed lighting, painted sky</td><td>shaders with shadows, drifting clouds, stars</td></tr>
@@ -58,7 +59,7 @@
       <tr><th scope="row">Gamepad</th><td>plain joystick axes</td><td>ready-made layout, vibration, works in all menus</td></tr>
       <tr><th scope="row">Track editor</th><td>keyboard and small icons</td><td>place tiles with the mouse, gamepad support, test drive at the push of a button</td></tr>
       <tr><th scope="row">Languages</th><td>follows the system</td><td>English, German, French, Hungarian, Dutch and Brazilian Portuguese; asks at the first start, and can be switched in the menu</td></tr>
-      <tr><th scope="row">Technology</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 78 automatic tests, on Linux and Windows</td></tr>
+      <tr><th scope="row">Technology</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 80 automatic tests, on Linux and Windows</td></tr>
     </tbody>
   </table>
   </div>
@@ -76,6 +77,15 @@
 
 <section class="wrap feature flip">
   <div>
+    <h2>See the corner coming</h2>
+    <p>Road signs warn of corners and stunts, with a speed that is safe for most cars. Blue signs show how fast you need to be for a loop, a corkscrew or a gap. If you hit a sign, it falls over.</p>
+    <p>If you still fly off the road too often, switch on the help in corners: it brakes in time and, if you like, helps with the steering. At the easy level it is on from the start.</p>
+  </div>
+  <img src="img/en/signs.jpg" width="1280" height="700" loading="lazy" alt="A buggy in front of a ramp. A road sign warns of a right-hand bend, 120 km/h, with red arrow signs behind it">
+</section>
+
+<section class="wrap feature">
+  <div>
     <h2>Opponents you'll recognise</h2>
     <dl>
       <dt>Nina</dt><dd>drives cleanly and apologises when overtaking.</dd>
@@ -86,10 +96,10 @@
     </dl>
     <p>Your own ghost car drives along, too, and shows you your best time.</p>
   </div>
-  <img src="img/en/night.jpg" width="1280" height="700" loading="lazy" alt="Race through a city on a rainy night. Nina calls: Excuse me, may I?">
+  <img src="img/en/night.jpg" width="1280" height="700" loading="lazy" alt="Race through a city on a rainy night. Lucia calls: And now you stay behind me.">
 </section>
 
-<section class="wrap feature">
+<section class="wrap feature flip">
   <div>
     <h2>From one old jeep to a full garage</h2>
     <p>The career starts with $10,000 and an empty garage. You buy a car, race for prize money, pay for your own damage and work your way up through four leagues.</p>
@@ -98,7 +108,7 @@
   <img src="img/en/career.jpg" width="1024" height="768" loading="lazy" alt="Career workshop with a purple monster truck: repair, tune the engine, better tires">
 </section>
 
-<section class="wrap feature flip">
+<section class="wrap feature">
   <div>
     <h2>Always a new track</h2>
     <p>The random generator builds circuits in five landscapes. Before you start, a computer player drives a test lap to make sure that every track can really be finished.</p>
@@ -108,7 +118,7 @@
 </section>
 
 <section class="wrap pair">
-  <img src="img/en/monster.jpg" width="1280" height="700" loading="lazy" alt="Monster truck in front of a ramp and a pipe">
+  <img src="img/en/monster.jpg" width="1280" height="700" loading="lazy" alt="Monster truck on two wheels in a corner">
   <img src="img/en/ice.jpg" width="1280" height="700" loading="lazy" alt="Buggy on an icy road in front of a tunnel">
 </section>
 
@@ -133,7 +143,7 @@ cmake -S . -B build &amp;&amp; cmake --build build -j
 <footer>
   <div class="wrap">
     <p>Free software under the <a href="https://github.com/redPanther/ultimate_stunts/blob/main/LICENSE">GPL version 2</a>. It is based on the <a href="https://sourceforge.net/projects/ultimatestunts/">original project</a> by CJP and many others, whose work lives on here.</p>
-    <p class="note">The numbers about the computer opponents come from automatic test drives with the same car; the old version had up to 5 minutes, the new one up to 20. All pictures are from the game; the picture “Original” shows the original graphics.</p>
+    <p class="note">The numbers about the computer opponents come from automatic test drives with the same car; the old version had up to 5 minutes, the new one up to 20. All pictures are from the game; the picture “Original” shows the original graphics, only the car maker’s logo has been removed.</p>
   </div>
 </footer>
 

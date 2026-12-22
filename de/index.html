@@ -50,7 +50,8 @@
       <tr><th scope="row">Autos und Strecken</th><td>20 Autos, 22 Strecken</td><td>23 Autos, 30 Strecken und beliebig viele Zufallsstrecken</td></tr>
       <tr><th scope="row">Spielarten</th><td>Einzelrennen, geteilter Bildschirm, Netzwerk</td><td>zusätzlich Schnelles Rennen, Karriere, Meisterschaft, Stunt-Modus auf Zeit</td></tr>
       <tr><th scope="row">Fahrverhalten</th><td>ein Modell, fast ohne Rutschen</td><td>vier Stufen von Klassisch bis Simulation, mit Handbremse und Drifts</td></tr>
-      <tr><th scope="row">Getriebe</th><td>Automatik oder manuell, nach dem Beenden vergessen</td><td>die Wahl wird gespeichert und gilt überall, der Gang steht im Armaturenbrett</td></tr>
+      <tr><th scope="row">Getriebe</th><td>Automatik oder manuell, nach dem Beenden vergessen</td><td>die Wahl wird gespeichert und gilt überall, der Gang steht im Drehzahlmesser</td></tr>
+      <tr><th scope="row">Kurven</th><td>kommen ohne Vorwarnung</td><td>Verkehrsschilder mit sicherem Tempo, auf Wunsch Hilfe beim Bremsen und Lenken</td></tr>
       <tr><th scope="row">Schaden</th><td>jeder harte Aufprall beendet das Rennen</td><td>fünf Schwierigkeitsgrade, sichtbare Dellen, Motor verliert Leistung</td></tr>
       <tr><th scope="row">Computergegner</th><td>kommen auf 5 von 22 Strecken ins Ziel</td><td>kommen auf 29 von 30 Strecken ins Ziel, fünf mit eigenem Charakter</td></tr>
       <tr><th scope="row">Licht und Himmel</th><td>feste Beleuchtung, gemalter Himmel</td><td>Shader mit Schatten, ziehende Wolken, Sterne</td></tr>
@@ -58,7 +59,7 @@
       <tr><th scope="row">Gamepad</th><td>einfache Joystick-Achsen</td><td>fertige Belegung, Vibration, ganze Menüs bedienbar</td></tr>
       <tr><th scope="row">Streckeneditor</th><td>Tastatur und kleine Symbole</td><td>Setzen per Mausklick, Gamepad, Probefahrt auf Knopfdruck</td></tr>
       <tr><th scope="row">Sprachen</th><td>richtet sich nach dem System</td><td>Deutsch, Englisch, Französisch, Ungarisch, Niederländisch und brasilianisches Portugiesisch; Abfrage beim ersten Start, Wechsel im Menü</td></tr>
-      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 78 automatische Tests, unter Linux und Windows</td></tr>
+      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 80 automatische Tests, unter Linux und Windows</td></tr>
     </tbody>
   </table>
   </div>
@@ -76,6 +77,15 @@
 
 <section class="wrap feature flip">
   <div>
+    <h2>Kurven kommen mit Ansage</h2>
+    <p>Verkehrsschilder warnen vor Kurven und Stunts und nennen ein Tempo, das für die meisten Autos sicher ist. Blaue Schilder zeigen, wie schnell du für Looping, Korkenzieher oder Lücke sein musst. Wer ein Schild rammt, fährt es um.</p>
+    <p>Fliegst du trotzdem zu oft raus, schalte die Kurvenhilfe ein: Sie bremst rechtzeitig und lenkt auf Wunsch mit. Im Schwierigkeitsgrad „Leicht“ ist sie von Anfang an aktiv.</p>
+  </div>
+  <img src="../img/de/signs.jpg" width="1280" height="700" loading="lazy" alt="Buggy vor einer Rampe. Ein Schild warnt vor einer Rechtskurve, Tempo 120, dahinter stehen rote Pfeiltafeln">
+</section>
+
+<section class="wrap feature">
+  <div>
     <h2>Gegner, die man wiedererkennt</h2>
     <dl>
       <dt>Nina</dt><dd>fährt sauber und entschuldigt sich beim Überholen.</dd>
@@ -89,7 +99,7 @@
   <img src="../img/de/night.jpg" width="1280" height="700" loading="lazy" alt="Nächtliches Rennen im Regen durch eine Stadt. Nina ruft: Entschuldigung, darf ich mal?">
 </section>
 
-<section class="wrap feature">
+<section class="wrap feature flip">
   <div>
     <h2>Vom Jeep zum Rennstall</h2>
     <p>Die Karriere beginnt mit 10&nbsp;000&nbsp;$ und einem leeren Platz in der Garage. Du kaufst ein Auto, fährst um Preisgeld, bezahlst deine Schäden selbst und steigst durch vier Ligen auf.</p>
@@ -98,7 +108,7 @@
   <img src="../img/de/career.jpg" width="1024" height="768" loading="lazy" alt="Werkstatt der Karriere mit einem violetten Monstertruck: Reparieren, Motor tunen, bessere Reifen">
 </section>
 
-<section class="wrap feature flip">
+<section class="wrap feature">
   <div>
     <h2>Immer eine neue Strecke</h2>
     <p>Der Zufallsgenerator baut Rundkurse in fünf Landschaften. Bevor du losfährst, dreht ein Computerfahrer eine Proberunde, damit jede Strecke auch wirklich zu schaffen ist.</p>
@@ -108,7 +118,7 @@
 </section>
 
 <section class="wrap pair">
-  <img src="../img/de/monster.jpg" width="1280" height="700" loading="lazy" alt="Monstertruck fliegt schräg auf eine Röhre zu">
+  <img src="../img/de/monster.jpg" width="1280" height="700" loading="lazy" alt="Monstertruck kippt in einer Kurve zur Seite">
   <img src="../img/de/ice.jpg" width="1280" height="700" loading="lazy" alt="Buggy auf einer vereisten Straße vor einem Tunnel">
 </section>
 
@@ -133,7 +143,7 @@ cmake -S . -B build &amp;&amp; cmake --build build -j
 <footer>
   <div class="wrap">
     <p>Freie Software unter der <a href="https://github.com/redPanther/ultimate_stunts/blob/main/LICENSE">GPL Version 2</a>. Grundlage ist das <a href="https://sourceforge.net/projects/ultimatestunts/">Originalprojekt</a> von CJP und vielen anderen, deren Arbeit hier weiterlebt.</p>
-    <p class="note">Die Zahlen zu den Computergegnern stammen aus automatischen Testfahrten mit demselben Auto; die alte Version hatte bis zu 5 Minuten Zeit, die neue bis zu 20. Alle Bilder stammen aus dem Spiel; das Bild „Original“ zeigt die ursprüngliche Darstellung.</p>
+    <p class="note">Die Zahlen zu den Computergegnern stammen aus automatischen Testfahrten mit demselben Auto; die alte Version hatte bis zu 5 Minuten Zeit, die neue bis zu 20. Alle Bilder stammen aus dem Spiel; das Bild „Original“ zeigt die ursprüngliche Darstellung, nur das Logo des Autoherstellers ist entfernt.</p>
   </div>
 </footer>
 

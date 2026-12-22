@@ -1,5 +1,5 @@
-# Ultimate Stunts: Webseite
+# Ultimate Stunts: website
 
-English: `index.html`, Deutsch: `de/index.html`.
+English: `index.html`, German: `de/index.html`.
 
-Der Branch `gh-pages` enthält nur die Projektseite. Das Spiel liegt im Branch `main`.
+The branch `gh-pages` contains only the website. The game is in the branch `main`.
