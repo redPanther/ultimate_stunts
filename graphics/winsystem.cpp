@@ -409,6 +409,10 @@ bool CWinSystem::runLoop(CWidget *widget)
 					widgetmessages |= widget->onMouseClick(event.button.x, m_H - event.button.y, event.button.button);
 					break;
 
+				case SDL_MOUSEWHEEL:
+					widgetmessages |= widget->onMouseWheel(event.wheel.y);
+					break;
+
 				//Joystick events, emulating key events:
 				case SDL_JOYBUTTONDOWN:
 				{

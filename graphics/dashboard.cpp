@@ -21,8 +21,12 @@
 
 #include <GL/gl.h>
 
+#include <libintl.h>
+#define _(String) gettext (String)
+
 #include "font.h"
 #include "console.h"
+#include "uidraw.h"
 
 #include "world.h"
 #include "graphicworld.h"
@@ -378,6 +382,8 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 
 	theConsoleFont->disable();
 
+	drawDamage(w, h, theCar->m_RuleStatus);
+
 	//The map
 	if(m_GraphicWorld->m_DrawMap)
 	{
@@ -421,4 +427,34 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 
 		glColor3f(1,1,1);
 	}
+}
+
+void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus &status)
+{
+	bool crashed = status.state == CCarRuleStatus::eCrashed;
+
+	//Without damage, only show it if it can appear bit by bit
+	bool gradual = status.m_DamageModel != NULL &&
+		status.m_DamageModel->wreckSpeed > status.m_DamageModel->minSpeed;
+	if(!gradual && !crashed && status.m_Damage <= 0.0) return;
+
+	float unit = h / 600.0;
+	if(w / 800.0 < unit) unit = w / 800.0;
+	if(unit < 0.7) unit = 0.7; //split screen
+
+	float barW = 130.0*unit, barH = 9.0*unit, border = 2.0*unit;
+	float x = 0.5*(w - barW), y = h - 2.5*theConsoleFont->getFontH() - 32.0*unit;
+
+	//From green via yellow to red
+	float damage = status.m_Damage < 1.0 ? status.m_Damage : 1.0;
+	SUIColor color(damage < 0.5 ? 2.0*damage : 1.0, damage < 0.5 ? 0.8 : 1.6*(1.0-damage), 0.1);
+
+	uiBegin();
+	uiRoundRect(x - border, y - border, barW + 2.0*border, barH + 2.0*border, barH,
+		SUIColor(0.0, 0.0, 0.0, 0.55));
+	uiRoundRect(x, y, barW * damage, barH, barH, color);
+	uiText(0.5*w, y + barH + 9.0*unit, 11.0*unit, _("Damage"), SUIColor(1.0, 1.0, 1.0, 0.9), eUICenter);
+	if(crashed)
+		uiText(0.5*w, y - 24.0*unit, 26.0*unit, _("Wrecked!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
+	uiEnd();
 }

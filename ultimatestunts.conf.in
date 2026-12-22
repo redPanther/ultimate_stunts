@@ -242,8 +242,13 @@ Nmax = 50
 #meta Global time acceleration (1.0 = normal)
 global_t_accel = 1.2
 
-#meta Enable car crashing?|YESNO
-cars_can_crash = true
+#meta Difficulty (how much damage cars can take):|SWITCH:off;easy;normal;hard;classic
+#off     -> cars are indestructible
+#easy    -> only very hard collisions wreck a car
+#normal  -> cars collect damage, and lose engine power
+#hard    -> a few collisions wreck a car
+#classic -> every real collision wrecks the car, like in the original game
+difficulty = normal
 
 #meta Tire slip model:|SWITCH:square;circleproportional;circlepriority
 #Determines how longitudinal (accelerate/brake) and

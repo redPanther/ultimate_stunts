@@ -35,6 +35,7 @@ public:
 	~CGUIPage();
 
 	virtual int onKeyPress(int key);
+	virtual int onMouseWheel(int dy);
 	virtual int onMouseMove(int x, int y, unsigned int buttons);
 	virtual int onMouseClick(int x, int y, unsigned int buttons);
 	virtual int onResize(int x, int y, int w, int h);

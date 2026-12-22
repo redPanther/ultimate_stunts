@@ -25,6 +25,7 @@ CCarEngine::CCarEngine()
 	m_MainAxisM = 0.0;
 	m_MainAxisW = 0.0;
 	m_Gas = 0.0;
+	m_PowerFactor = 1.0;
 }
 
 CCarEngine::~CCarEngine(){
@@ -40,7 +41,7 @@ void CCarEngine::update(float dt, float w1, float w2, float w3, float w4)
 
 	//fprintf(stderr, "%.f\t%.f\n", m_MainAxisW * getGearRatio(), MEngine);
 
-	MEngine *= m_Gas;
+	MEngine *= m_Gas * m_PowerFactor;
 
 	m_MainAxisM = MEngine * getGearRatio();
 }

@@ -1,0 +1,56 @@
+/***************************************************************************
+                          settings.h  -  The settings menu of the game
+                             -------------------
+    copyright            : (C) 2026 by the Ultimate Stunts developers
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+#ifndef SETTINGS_H
+#define SETTINGS_H
+
+#include "gamewinsystem.h"
+#include "settingsmenu.h"
+
+/*
+Connects the settings menu to the configuration file. Some settings here don't
+have the same form as in the file: the display mode is split into two settings,
+and the keys are shown for one player at a time.
+*/
+class CGameSettings : public CSettingsMenu
+{
+public:
+	CGameSettings(CGameWinSystem *winsys);
+
+	//(Re)creates all texts and values
+	void update();
+
+	//These write to theMainConfig. The caller should make the program use the result.
+	void applyChange();
+	void applyDefaults(); //of the visible tab
+
+protected:
+	CGameWinSystem *m_WinSys;
+	int m_KeySet; //whose keys are shown: player 0..3, or 4 for the global keys
+
+	CString getValue(const SSetting &setting) const;
+	void setValue(const SSetting &setting, const CString &value);
+	void setKey(const SSetting &setting, int key);
+	SSetting &add(SSetting::eType type, const char *section, const char *field,
+		const char *deflt, const char *label, const char *hint="");
+	void addOption(const CString &value, const CString &label, const CString &hint="");
+	void addSizes(int from, int to); //powers of two; 0 = off
+	void addSlider(const char *section, const char *field, const char *deflt,
+		float min, float max, float step, const char *label, const char *hint="");
+	void addKey(const CString &section, const char *field, const char *deflt, const char *label);
+	void addTab(const char *label);
+};
+
+#endif

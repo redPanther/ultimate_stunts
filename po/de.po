@@ -690,3 +690,351 @@ msgstr "Streckengrösse ändern"
 
 #~ msgid "Maximum number of players:"
 #~ msgstr "Maximale Spieleranzahl:"
+
+msgid "Defaults"
+msgstr "Standard"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "On"
+msgstr "An"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Press a key..."
+msgstr "Taste drücken..."
+
+msgid "Press Enter or click, and then press the new key. Esc cancels."
+msgstr "Eingabetaste oder Klick, dann die neue Taste drücken. Esc bricht ab."
+
+msgid "Game"
+msgstr "Spiel"
+
+msgid "Difficulty"
+msgstr "Schwierigkeit"
+
+msgid "Indestructible"
+msgstr "Unzerstörbar"
+
+msgid "Collisions do no damage at all."
+msgstr "Zusammenstöße richten keinen Schaden an."
+
+msgid "Easy"
+msgstr "Leicht"
+
+msgid "Only very hard collisions wreck the car."
+msgstr "Nur sehr harte Zusammenstöße zerstören das Auto."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Collisions damage the car, and the engine loses power."
+msgstr "Zusammenstöße beschädigen das Auto, der Motor verliert Leistung."
+
+msgid "Hard"
+msgstr "Schwer"
+
+msgid "A few collisions wreck the car."
+msgstr "Wenige Zusammenstöße zerstören das Auto."
+
+msgid "Classic"
+msgstr "Klassisch"
+
+msgid "Every real collision wrecks the car, like in the original game."
+msgstr "Jeder echte Zusammenstoß zerstört das Auto, wie im Original."
+
+msgid "Game speed"
+msgstr "Spieltempo"
+
+msgid "1.0 is real time."
+msgstr "1.0 ist Echtzeit."
+
+msgid "Show track map"
+msgstr "Streckenkarte zeigen"
+
+msgid "Car preview in the menu"
+msgstr "Autovorschau im Menü"
+
+msgid "Colored mouse cursor"
+msgstr "Farbiger Mauszeiger"
+
+msgid "Switch this off if the mouse feels slow in the menus."
+msgstr "Ausschalten, wenn die Maus im Menü träge reagiert."
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "System default"
+msgstr "Wie das System"
+
+msgid "Graphics"
+msgstr "Grafik"
+
+msgid "Full screen"
+msgstr "Vollbild"
+
+msgid "Resolution"
+msgstr "Auflösung"
+
+msgid "Like the desktop"
+msgstr "Wie der Desktop"
+
+msgid "Smooth edges"
+msgstr "Kantenglättung"
+
+msgid "Anti-aliasing. Works after restarting the game."
+msgstr "Wirkt erst nach einem Neustart des Spiels."
+
+msgid "Viewing distance"
+msgstr "Sichtweite"
+
+msgid "In track tiles. Lower values are faster."
+msgstr "In Streckenfeldern. Kleinere Werte sind schneller."
+
+msgid "Texture size"
+msgstr "Texturgröße"
+
+msgid "Higher values are sharper, but need more memory."
+msgstr "Höhere Werte sind schärfer, brauchen aber mehr Speicher."
+
+msgid "Background size"
+msgstr "Hintergrundgröße"
+
+msgid "Smooth textures"
+msgstr "Weiche Texturen"
+
+msgid "Effects"
+msgstr "Effekte"
+
+msgid "Modern lighting"
+msgstr "Modernes Licht"
+
+msgid "Uses shaders for better light and shadows."
+msgstr "Nutzt Shader für besseres Licht und bessere Schatten."
+
+msgid "Shadow quality"
+msgstr "Schattenqualität"
+
+msgid "With modern lighting."
+msgstr "Mit modernem Licht."
+
+msgid "Simple shadows"
+msgstr "Einfache Schatten"
+
+msgid "Without modern lighting."
+msgstr "Ohne modernes Licht."
+
+msgid "Fog"
+msgstr "Nebel"
+
+msgid "Hides the end of the viewing distance."
+msgstr "Verdeckt das Ende der Sichtweite."
+
+msgid "Linear"
+msgstr "Linear"
+
+msgid "Thick"
+msgstr "Dicht"
+
+msgid "Soft"
+msgstr "Weich"
+
+msgid "Reflection distance"
+msgstr "Spiegelungsweite"
+
+msgid "Up to which distance cars reflect their environment."
+msgstr "Bis zu welcher Entfernung Autos ihre Umgebung spiegeln."
+
+msgid "Moving reflections"
+msgstr "Bewegte Spiegelungen"
+
+msgid "Lens flare"
+msgstr "Linsenreflexe"
+
+msgid "Smoke from damaged cars"
+msgstr "Rauch bei Schäden"
+
+msgid "Moving scenery"
+msgstr "Bewegte Kulisse"
+
+msgid "Water detail"
+msgstr "Wasserdetails"
+
+msgid "Higher values are slower."
+msgstr "Höhere Werte sind langsamer."
+
+msgid "Sound"
+msgstr "Ton"
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "Sound effects"
+msgstr "Geräusche"
+
+msgid "Controls"
+msgstr "Steuerung"
+
+msgid "Keys for"
+msgstr "Tasten für"
+
+msgid "Every player has separate keys."
+msgstr "Jeder Spieler hat eigene Tasten."
+
+#, c-format
+msgid "Player %d"
+msgstr "Spieler %d"
+
+msgid "Everybody"
+msgstr "Alle"
+
+msgid "Next song"
+msgstr "Nächstes Lied"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Accelerate"
+msgstr "Gas"
+
+msgid "Brake / reverse"
+msgstr "Bremse / rückwärts"
+
+msgid "Left"
+msgstr "Links"
+
+msgid "Right"
+msgstr "Rechts"
+
+msgid "Gear up"
+msgstr "Hochschalten"
+
+msgid "Gear down"
+msgstr "Herunterschalten"
+
+msgid "Horn"
+msgstr "Hupe"
+
+msgid "Change the camera"
+msgstr "Kamera wechseln"
+
+msgid "Watch another car"
+msgstr "Anderes Auto ansehen"
+
+msgid "Expert"
+msgstr "Experte"
+
+msgid "Tire grip"
+msgstr "Reifenhaftung"
+
+msgid "How braking and steering influence each other."
+msgstr "Wie sich Bremsen und Lenken beeinflussen."
+
+msgid "Arcade"
+msgstr "Arcade"
+
+msgid "Full grip for braking and steering at the same time."
+msgstr "Volle Haftung für Bremsen und Lenken gleichzeitig."
+
+msgid "Realistic"
+msgstr "Realistisch"
+
+msgid "Braking and steering share the grip."
+msgstr "Bremsen und Lenken teilen sich die Haftung."
+
+msgid "Steering first"
+msgstr "Lenken zuerst"
+
+msgid "Braking gets the grip that steering doesn't use."
+msgstr "Bremsen bekommt die Haftung, die beim Lenken übrig bleibt."
+
+msgid "Simulation time step"
+msgstr "Simulationsschritt"
+
+msgid "In seconds. Smaller steps are more accurate, but slower."
+msgstr "In Sekunden. Kleinere Schritte sind genauer, aber langsamer."
+
+msgid "Maximum steps per frame"
+msgstr "Schritte pro Bild (max.)"
+
+msgid "Smooth shading"
+msgstr "Weiche Schattierung"
+
+msgid "Transparency"
+msgstr "Transparenz"
+
+msgid "Z-buffer"
+msgstr "Z-Puffer"
+
+msgid "Keep this on, except for very old computers."
+msgstr "Eingeschaltet lassen, außer bei sehr alten Rechnern."
+
+msgid "Simpler car models"
+msgstr "Einfachere Autos"
+
+msgid "Higher values are faster, but uglier."
+msgstr "Höhere Werte sind schneller, aber hässlicher."
+
+msgid "Reflection quality"
+msgstr "Spiegelungsqualität"
+
+msgid "Reflections: all sides"
+msgstr "Spiegelung: alle Seiten"
+
+msgid "Update all sides in every frame."
+msgstr "In jedem Bild alle Seiten erneuern."
+
+msgid "Reflections: all cars"
+msgstr "Spiegelung: alle Autos"
+
+msgid "Update all cars in every frame."
+msgstr "In jedem Bild alle Autos erneuern."
+
+msgid "Reflections show cars"
+msgstr "Autos spiegeln sich"
+
+msgid "Display lists"
+msgstr "Displaylisten"
+
+msgid "Can be faster on some computers."
+msgstr "Kann auf manchen Rechnern schneller sein."
+
+msgid "Compiled vertex arrays"
+msgstr "Kompilierte Vertex-Arrays"
+
+msgid "Doppler effect"
+msgstr "Dopplereffekt"
+
+msgid "Changes the pitch of passing cars."
+msgstr "Ändert die Tonhöhe vorbeifahrender Autos."
+
+msgid "Old OpenAL: limit pitch"
+msgstr "Altes OpenAL: Tonhöhe"
+
+msgid "Only for problems with OpenAL 0.0.8."
+msgstr "Nur bei Problemen mit OpenAL 0.0.8."
+
+msgid "Intel i815 workaround"
+msgstr "Umgehung für Intel i815"
+
+msgid "Only for problems with this very old graphics card."
+msgstr "Nur bei Problemen mit dieser sehr alten Grafikkarte."
+
+#, c-format
+msgid "Key \"%s\" was in use for everybody. It is exchanged with \"%s\"."
+msgstr "\"%s\" war schon für alle belegt und wurde mit \"%s\" getauscht."
+
+#, c-format
+msgid "Key \"%s\" was in use for player %d. It is exchanged with \"%s\"."
+msgstr "\"%s\" war schon bei Spieler %d belegt und wurde mit \"%s\" getauscht."
+
+msgid "Restore the default values on this page?"
+msgstr "Standardwerte auf dieser Seite wiederherstellen?"
+
+msgid "Damage"
+msgstr "Schaden"
+
+msgid "Wrecked!"
+msgstr "Totalschaden!"

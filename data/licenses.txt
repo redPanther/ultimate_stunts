@@ -1667,6 +1667,18 @@ Original license:
 
 
 ./misc:
+menufont.png
+------------------------
+Original author:
+	DejaVu fonts team, Bitstream Inc.
+Original project:
+	DejaVu fonts (DejaVu Sans Condensed Bold)
+Original license:
+	Bitstream Vera license (free)
+UStunts modifications:
+	Rendered to an image by tools/makemenufont.py
+------------------------
+
 icons.rgb
 ------------------------
 Original author:

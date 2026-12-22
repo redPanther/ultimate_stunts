@@ -709,11 +709,8 @@ void CCar::correctCollisions()
 		CCollisionData col = m_SimCollisions[c];
 
 		//First do a crash test
-		if(col.getRadVel() > 10.0) //10 m/s = 36 km/h
-		{
-			m_RuleStatus.crash();
+		if(m_RuleStatus.addImpact(col.getRadVel(), theWorld->m_LastTime))
 			m_SimCollisions[c].fatal = true;
-		}
 
 		//Then do position correction
 		CVector dr = col.nor * col.depth;
@@ -772,6 +769,7 @@ void CCar::simulateGeneral(CPhysics *simulator, float dt)
 	if(m_Engine.m_Gear >= m_Engine.m_GearRatios.size())
 		m_Engine.m_Gear = m_Engine.m_GearRatios.size() - 1;
 	m_Engine.m_Gas = ((CCarInput *)m_InputData)->m_Forward;
+	m_Engine.m_PowerFactor = m_RuleStatus.getPowerFactor();
 	m_Engine.update(dt, m_Wheel[0].m_w, m_Wheel[1].m_w, m_Wheel[2].m_w, m_Wheel[3].m_w);
 
 	//----------------------
@@ -1055,6 +1053,8 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 		flags = flags | 0x1; //collision data will be added to the message
 	if(m_RuleStatus.state == CCarRuleStatus::eCrashed)
 		flags = flags | 0x2;
+	if(m_RuleStatus.m_Damage > 0.0)
+		flags = flags | 0x4; //damage will be added to the message
 	b += flags;
 
 	//Add collision data
@@ -1080,6 +1080,10 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 		b.addFloat8(tangMax, 0.40);
 		b += (Uint8) fatal;
 	}
+
+	//Add damage. It is at the end, so older versions just ignore it.
+	if(m_RuleStatus.m_Damage > 0.0)
+		b += (Uint8)(255.0 * (m_RuleStatus.m_Damage < 1.0 ? m_RuleStatus.m_Damage : 1.0));
 
 	return b;
 }
@@ -1131,6 +1135,11 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 
 		m_AllCollisions.push_back(collision);
 	}
+
+	if((flags & 0x4) != 0)
+		m_RuleStatus.m_Damage = b.getUint8(pos) / 255.0;
+	else if((flags & 0x2) == 0)
+		m_RuleStatus.m_Damage = 0.0;
 
 	placeBodies();
 

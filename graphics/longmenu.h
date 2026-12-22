@@ -30,6 +30,7 @@ public:
 	virtual ~CLongMenu();
 
 	virtual int onKeyPress(int key);
+	virtual int onMouseWheel(int dy);
 	virtual int onMouseMove(int x, int y, unsigned int buttons);
 	virtual int onMouseClick(int x, int y, unsigned int buttons);
 	virtual int onRedraw();

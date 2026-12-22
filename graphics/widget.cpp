@@ -45,6 +45,11 @@ int CWidget::onMouseClick(int x, int y, unsigned int buttons)
 	return 0;
 }
 
+int CWidget::onMouseWheel(int dy)
+{
+	return 0;
+}
+
 int CWidget::onKeyPress(int key)
 {
 	return 0;

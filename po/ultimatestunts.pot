@@ -651,3 +651,351 @@ msgstr ""
 #: trackedit/mainpage.cpp:92
 msgid "Resize the track"
 msgstr ""
+
+msgid "Defaults"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Press a key..."
+msgstr ""
+
+msgid "Press Enter or click, and then press the new key. Esc cancels."
+msgstr ""
+
+msgid "Game"
+msgstr ""
+
+msgid "Difficulty"
+msgstr ""
+
+msgid "Indestructible"
+msgstr ""
+
+msgid "Collisions do no damage at all."
+msgstr ""
+
+msgid "Easy"
+msgstr ""
+
+msgid "Only very hard collisions wreck the car."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Collisions damage the car, and the engine loses power."
+msgstr ""
+
+msgid "Hard"
+msgstr ""
+
+msgid "A few collisions wreck the car."
+msgstr ""
+
+msgid "Classic"
+msgstr ""
+
+msgid "Every real collision wrecks the car, like in the original game."
+msgstr ""
+
+msgid "Game speed"
+msgstr ""
+
+msgid "1.0 is real time."
+msgstr ""
+
+msgid "Show track map"
+msgstr ""
+
+msgid "Car preview in the menu"
+msgstr ""
+
+msgid "Colored mouse cursor"
+msgstr ""
+
+msgid "Switch this off if the mouse feels slow in the menus."
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "System default"
+msgstr ""
+
+msgid "Graphics"
+msgstr ""
+
+msgid "Full screen"
+msgstr ""
+
+msgid "Resolution"
+msgstr ""
+
+msgid "Like the desktop"
+msgstr ""
+
+msgid "Smooth edges"
+msgstr ""
+
+msgid "Anti-aliasing. Works after restarting the game."
+msgstr ""
+
+msgid "Viewing distance"
+msgstr ""
+
+msgid "In track tiles. Lower values are faster."
+msgstr ""
+
+msgid "Texture size"
+msgstr ""
+
+msgid "Higher values are sharper, but need more memory."
+msgstr ""
+
+msgid "Background size"
+msgstr ""
+
+msgid "Smooth textures"
+msgstr ""
+
+msgid "Effects"
+msgstr ""
+
+msgid "Modern lighting"
+msgstr ""
+
+msgid "Uses shaders for better light and shadows."
+msgstr ""
+
+msgid "Shadow quality"
+msgstr ""
+
+msgid "With modern lighting."
+msgstr ""
+
+msgid "Simple shadows"
+msgstr ""
+
+msgid "Without modern lighting."
+msgstr ""
+
+msgid "Fog"
+msgstr ""
+
+msgid "Hides the end of the viewing distance."
+msgstr ""
+
+msgid "Linear"
+msgstr ""
+
+msgid "Thick"
+msgstr ""
+
+msgid "Soft"
+msgstr ""
+
+msgid "Reflection distance"
+msgstr ""
+
+msgid "Up to which distance cars reflect their environment."
+msgstr ""
+
+msgid "Moving reflections"
+msgstr ""
+
+msgid "Lens flare"
+msgstr ""
+
+msgid "Smoke from damaged cars"
+msgstr ""
+
+msgid "Moving scenery"
+msgstr ""
+
+msgid "Water detail"
+msgstr ""
+
+msgid "Higher values are slower."
+msgstr ""
+
+msgid "Sound"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Sound effects"
+msgstr ""
+
+msgid "Controls"
+msgstr ""
+
+msgid "Keys for"
+msgstr ""
+
+msgid "Every player has separate keys."
+msgstr ""
+
+#, c-format
+msgid "Player %d"
+msgstr ""
+
+msgid "Everybody"
+msgstr ""
+
+msgid "Next song"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Accelerate"
+msgstr ""
+
+msgid "Brake / reverse"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Gear up"
+msgstr ""
+
+msgid "Gear down"
+msgstr ""
+
+msgid "Horn"
+msgstr ""
+
+msgid "Change the camera"
+msgstr ""
+
+msgid "Watch another car"
+msgstr ""
+
+msgid "Expert"
+msgstr ""
+
+msgid "Tire grip"
+msgstr ""
+
+msgid "How braking and steering influence each other."
+msgstr ""
+
+msgid "Arcade"
+msgstr ""
+
+msgid "Full grip for braking and steering at the same time."
+msgstr ""
+
+msgid "Realistic"
+msgstr ""
+
+msgid "Braking and steering share the grip."
+msgstr ""
+
+msgid "Steering first"
+msgstr ""
+
+msgid "Braking gets the grip that steering doesn't use."
+msgstr ""
+
+msgid "Simulation time step"
+msgstr ""
+
+msgid "In seconds. Smaller steps are more accurate, but slower."
+msgstr ""
+
+msgid "Maximum steps per frame"
+msgstr ""
+
+msgid "Smooth shading"
+msgstr ""
+
+msgid "Transparency"
+msgstr ""
+
+msgid "Z-buffer"
+msgstr ""
+
+msgid "Keep this on, except for very old computers."
+msgstr ""
+
+msgid "Simpler car models"
+msgstr ""
+
+msgid "Higher values are faster, but uglier."
+msgstr ""
+
+msgid "Reflection quality"
+msgstr ""
+
+msgid "Reflections: all sides"
+msgstr ""
+
+msgid "Update all sides in every frame."
+msgstr ""
+
+msgid "Reflections: all cars"
+msgstr ""
+
+msgid "Update all cars in every frame."
+msgstr ""
+
+msgid "Reflections show cars"
+msgstr ""
+
+msgid "Display lists"
+msgstr ""
+
+msgid "Can be faster on some computers."
+msgstr ""
+
+msgid "Compiled vertex arrays"
+msgstr ""
+
+msgid "Doppler effect"
+msgstr ""
+
+msgid "Changes the pitch of passing cars."
+msgstr ""
+
+msgid "Old OpenAL: limit pitch"
+msgstr ""
+
+msgid "Only for problems with OpenAL 0.0.8."
+msgstr ""
+
+msgid "Intel i815 workaround"
+msgstr ""
+
+msgid "Only for problems with this very old graphics card."
+msgstr ""
+
+#, c-format
+msgid "Key \"%s\" was in use for everybody. It is exchanged with \"%s\"."
+msgstr ""
+
+#, c-format
+msgid "Key \"%s\" was in use for player %d. It is exchanged with \"%s\"."
+msgstr ""
+
+msgid "Restore the default values on this page?"
+msgstr ""
+
+msgid "Damage"
+msgstr ""
+
+msgid "Wrecked!"
+msgstr ""

@@ -37,6 +37,13 @@ public:
 	bool start();
 	bool finish();
 	bool crash();
+
+	//Processes a collision with the given speed (m/s) at the given time (s).
+	//Returns true if this wrecks the car.
+	bool addImpact(float speed, float time);
+
+	//Remaining part of the engine power: 1.0 for an undamaged car
+	float getPowerFactor() const;
 	bool giveUp();
 	bool addPenalty(float time);
 
@@ -60,8 +67,22 @@ public:
 	unsigned int currentTile;
 	unsigned int currentRoute;
 
-	//Cached from settings:
-	bool m_CanCrash;
+	float m_Damage; //0.0 = undamaged, 1.0 = wrecked
+
+	//How well cars survive collisions
+	struct SDamageModel
+	{
+		const char *name;   //value of the difficulty setting
+		float minSpeed;     //slower collisions do no damage (m/s)
+		float wreckSpeed;   //a single collision at this speed wrecks a new car (m/s)
+		float powerLoss;    //lost part of the engine power just before being wrecked
+	};
+	const SDamageModel *m_DamageModel; //NULL: cars are indestructible
+
+private:
+	//The current collision. It can take several simulation steps, and hit
+	//several faces, but must only be counted once.
+	float m_ImpactTime, m_ImpactDamage;
 };
 
 #endif

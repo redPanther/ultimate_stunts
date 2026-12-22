@@ -373,6 +373,9 @@ void CGameRenderer::updateReflections()
 	m_UpdateBodyReflection = -1;
 }
 
+//A car with more damage than this starts to smoke
+#define SMOKE_DAMAGE 0.5
+
 void CGameRenderer::updateParticleSystems()
 {
 	for(unsigned int i=0; i < m_GraphicWorld->getNumObjects(CDataObject::eMovingObject); i++)
@@ -391,7 +394,9 @@ void CGameRenderer::updateParticleSystems()
 			bool crashed = theCar->m_RuleStatus.state == CCarRuleStatus::eCrashed;
 
 			//First set members
-			smoke.m_Enabled = crashed;
+			float damage = theCar->m_RuleStatus.m_Damage;
+			smoke.m_Enabled = crashed || damage > SMOKE_DAMAGE;
+			smoke.m_Density = crashed ? 1.0 : 0.5 * (damage - SMOKE_DAMAGE) / (1.0 - SMOKE_DAMAGE);
 			smoke.m_SourcePosition = mo->m_Bodies[0].m_Position;
 	
 			//Then update the particles

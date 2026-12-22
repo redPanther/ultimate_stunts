@@ -64,6 +64,14 @@ int CGUIPage::onKeyPress(int key)
 	return m_Widgets[m_Widgets.size()-1]->onKeyPress(key);
 }
 
+int CGUIPage::onMouseWheel(int dy)
+{
+	if(m_Widgets.size() == 0) return 0;
+
+	m_EventWidget = m_Widgets.size()-1;
+	return m_Widgets[m_Widgets.size()-1]->onMouseWheel(dy);
+}
+
 int CGUIPage::onMouseMove(int x, int y, unsigned int buttons)
 {
 	if(m_Widgets.size() == 0) return 0;

@@ -55,6 +55,7 @@ CSmoke::CSmoke(unsigned int numParticles): CParticleSystem(numParticles)
 
 	m_Texture = _SmokeTexture;
 	m_Enabled = false;
+	m_Density = 1.0;
 
 	//Fill random number source
 	m_RandomNumbersIndex = 0;
@@ -132,7 +133,8 @@ void CSmoke::initNewParticle(SParticle *p)
 		0.5*getRandom()-0.25
 		);
 	s->age = 0.0;
-	s->opacity = 1.0;
+	s->density = m_Density;
+	s->opacity = s->density;
 }
 
 void CSmoke::updateParticle(SParticle *p, float dt)
@@ -144,7 +146,7 @@ void CSmoke::updateParticle(SParticle *p, float dt)
 	s->pos += dt * s->vel;
 	s->size += 1.0 * dt;
 	s->age += dt;
-	s->opacity = exp(-1.0 * s->age);
+	s->opacity = s->density * exp(-1.0 * s->age);
 }
 
 float CSmoke::getRandom()

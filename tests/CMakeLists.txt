@@ -17,6 +17,11 @@ function(add_sim_test name)
   set_tests_properties(${name} PROPERTIES TIMEOUT 120)
 endfunction()
 
+# How collisions of several speeds damage a car at every difficulty.
+add_executable(damagetest damagetest.cpp)
+target_link_libraries(damagetest PRIVATE us_simulation)
+add_test(NAME damage COMMAND damagetest)
+
 # Every track loads, and the physics stays sane for the first part of it.
 file(GLOB tracks RELATIVE ${CMAKE_SOURCE_DIR}/data
   CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/data/tracks/*.track)

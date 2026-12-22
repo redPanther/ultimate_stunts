@@ -97,6 +97,11 @@ int CGUI::onMouseClick(int x, int y, unsigned int buttons)
 	return m_ChildWidget->onMouseClick(x, y, buttons);
 }
 
+int CGUI::onMouseWheel(int dy)
+{
+	return m_ChildWidget->onMouseWheel(dy);
+}
+
 int CGUI::onKeyPress(int key)
 {
 	return m_ChildWidget->onKeyPress(key);
@@ -133,139 +138,6 @@ int CGUI::onRedraw()
 int CGUI::onIdle()
 {
 	return m_ChildWidget->onIdle();
-}
-
-CString CGUI::showSettingBox(const CString &field, const CString &deflt, const CString &metaData, bool *cancelled)
-{
-	CString title;
-	CString options;
-
-	int pos = metaData.inStr('|');
-	if(pos < 0)
-	{
-		title = metaData;
-	}
-	else
-	{
-		title = metaData.mid(0, pos);
-		options = metaData.mid(pos+1);
-	}
-
-	CString options_case = options;
-	options.toUpper();
-
-	//Default title = field name
-	if(title == "") title = field;
-
-	if(options.inStr("YESNO") >= 0)
-	{
-		bool ret = showYNMessageBox(title, cancelled);
-		if(ret) return "true";
-		return "false";
-	}
-
-	if(options.inStr("LANGUAGE") >= 0)
-	{
-		vector<CString> namelist, codelist;
-		codelist.push_back("system"); namelist.push_back(_("System's default language"));
-		codelist.push_back("de_DE");  namelist.push_back("Deutsch");
-		codelist.push_back("en");     namelist.push_back("English");
-		codelist.push_back("fr_FR");  namelist.push_back("Français");
-		codelist.push_back("hu_HU");  namelist.push_back("Magyar");
-		codelist.push_back("nl_NL");  namelist.push_back("Nederlands");
-		codelist.push_back("pt_BR");  namelist.push_back("Português Brasileiro");
-
-		CString defltname = deflt;
-		for(unsigned int i=0; i < codelist.size(); i++)
-			if(codelist[i] == deflt)
-			{
-				defltname = namelist[i];
-				break;
-			}
-
-		CString ret = showChoiceBox(_("Language:"), namelist, defltname, cancelled);
-
-		for(unsigned int i=0; i < codelist.size(); i++)
-			if(namelist[i] == ret)
-				return codelist[i];
-
-		return ret;
-	}
-
-	if(options.inStr("DISPLAY") >= 0)
-	{
-		bool fullscreen = showYNMessageBox(_("Full screen mode?"), cancelled);
-		if(cancelled != NULL && *cancelled) return deflt;
-
-		if(!fullscreen)
-		{
-			CString w = showInputBox(_("Enter window width:"), theWinSystem->getWidth(), cancelled);
-			if(cancelled != NULL && *cancelled) return deflt;
-			CString h = showInputBox(_("Enter window height:"), theWinSystem->getHeight(), cancelled);
-			if(cancelled != NULL && *cancelled) return deflt;
-			return CString("window:") + w + "x" + h;
-		}
-
-		vector<CString> list = theWinSystem->getFullscreenModes();
-		if(list.empty())
-		{
-			CString w = showInputBox(_("Enter screen resolution width:"), theWinSystem->getWidth(), cancelled);
-			if(cancelled != NULL && *cancelled) return deflt;
-			CString h = showInputBox(_("Enter screen resolution height:"), theWinSystem->getHeight(), cancelled);
-			if(cancelled != NULL && *cancelled) return deflt;
-			return CString("fullscreen:") + w + "x" + h;
-		}
-
-		list.push_back(_("Default resolution"));
-
-		CString defltmode; defltmode.format("%dx%d", 80, theWinSystem->getWidth(), theWinSystem->getHeight());
-		CString ret = showChoiceBox(_("Select a screen resolution:"), list, defltmode, cancelled);
-
-		if(ret == list.back()) return "fullscreen";
-
-		return CString("fullscreen:") + ret;
-	}
-
-	if(options.inStr("SWITCH") >= 0)
-	{
-		//Read possible options from options string
-		vector<CString> list;
-
-		int pos = options.inStr("SWITCH");
-		CString liststring = options_case.mid(pos+6);
-		pos = liststring.inStr(':');
-		if(pos >= 0)
-		{
-			liststring = liststring.mid(pos+1);
-
-			while(true)
-			{
-				pos = liststring.inStr(';');
-				if(pos >= 0)
-				{
-					list.push_back(liststring.mid(0, pos));
-					liststring = liststring.mid(pos+1);
-				}
-				else
-				{
-					list.push_back(liststring);
-					break;
-				}
-			}
-		}
-
-		return showChoiceBox(title, list, deflt, cancelled);
-	}
-
-	if(options.inStr("KEY") >= 0)
-	{
-		CString ret = showKeyInputBox(title, deflt, cancelled);
-		if(cancelled != NULL && *cancelled) return deflt;
-		return ret;
-	}
-
-	//Fall-back: a simple input box
-	return showInputBox(title, deflt, cancelled);
 }
 
 CString CGUI::showChoiceBox(const CString &title, const vector<CString> &options, const CString &deflt, bool *cancelled)

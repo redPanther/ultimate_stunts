@@ -23,11 +23,42 @@
 #include "world.h"
 #include "cstring.h"
 
+static const CCarRuleStatus::SDamageModel damageModels[] = {
+	{"easy"   , 8.0, 70.0, 0.2},
+	{"normal" , 6.0, 45.0, 0.4},
+	{"hard"   , 5.0, 25.0, 0.6},
+	{"classic",10.0, 10.0, 0.0}  //like the original game: every crash is fatal
+};
+
+//Collisions within this time (s) belong together
+#define IMPACT_TIME 0.3
+
+//The engine loses power when there is more damage than this
+#define POWER_LOSS_DAMAGE 0.3
+
+static const CCarRuleStatus::SDamageModel *getDamageModel()
+{
+	CString cnf = theMainConfig->getValue("simulation", "difficulty");
+
+	//Older configuration files only have this setting
+	if(cnf == "" && theMainConfig->getValue("simulation", "cars_can_crash") == "false")
+		cnf = "off";
+
+	if(cnf == "off") return NULL;
+
+	for(unsigned int i=0; i < sizeof(damageModels) / sizeof(damageModels[0]); i++)
+		if(cnf == damageModels[i].name)
+			return damageModels + i;
+
+	return damageModels + 1; //default: normal
+}
+
 CCarRuleStatus::CCarRuleStatus()
 {
-	CString cnf = theMainConfig->getValue("simulation", "cars_can_crash");
-	if(cnf == "") cnf = "true";
-	m_CanCrash = cnf == "true";
+	m_DamageModel = getDamageModel();
+	m_Damage = 0.0;
+	m_ImpactTime = -1000.0;
+	m_ImpactDamage = 0.0;
 
 	float t = 0.0; //theWorld->m_LastTime;
 
@@ -54,6 +85,10 @@ bool CCarRuleStatus::start()
 	finishTime = t;		//time when it finished racing
 
 	//maxTileTime = 0.0;
+
+	m_Damage = 0.0;
+	m_ImpactTime = -1000.0;
+	m_ImpactDamage = 0.0;
 
 	state = eRacing;
 
@@ -93,8 +128,6 @@ bool CCarRuleStatus::finish()
 
 bool CCarRuleStatus::crash()
 {
-	if(!m_CanCrash) return true; //just ignore the crash
-
 	/*
 	It sounds weird to be able to crash when not started, but
 	allowing this is necessary for network games, because
@@ -104,10 +137,45 @@ bool CCarRuleStatus::crash()
 	{
 		finishTime = theWorld->m_LastTime;	//time when it finished racing
 		state = eCrashed;
+		m_Damage = 1.0;
 		return true;
 	}
 
 	return false;
+}
+
+bool CCarRuleStatus::addImpact(float speed, float time)
+{
+	if(m_DamageModel == NULL || speed <= m_DamageModel->minSpeed) return false;
+	if(state != eRacing && state != eNotStarted) return false;
+
+	//The damage depends on the kinetic energy
+	float v0 = m_DamageModel->minSpeed, v1 = m_DamageModel->wreckSpeed;
+	float damage = 1.0;
+	if(speed < v1)
+		damage = (speed*speed - v0*v0) / (v1*v1 - v0*v0);
+
+	//Only count the part that is worse than what we already had in this collision
+	if(time < m_ImpactTime || time > m_ImpactTime + IMPACT_TIME)
+	{
+		m_ImpactDamage = 0.0;
+		m_ImpactTime = time;
+	}
+	if(damage <= m_ImpactDamage) return false;
+
+	m_Damage += damage - m_ImpactDamage;
+	m_ImpactDamage = damage;
+
+	if(m_Damage < 1.0) return false;
+	return crash();
+}
+
+float CCarRuleStatus::getPowerFactor() const
+{
+	if(m_DamageModel == NULL || m_Damage <= POWER_LOSS_DAMAGE) return 1.0;
+
+	return 1.0 - m_DamageModel->powerLoss *
+		(m_Damage - POWER_LOSS_DAMAGE) / (1.0 - POWER_LOSS_DAMAGE);
 }
 
 bool CCarRuleStatus::giveUp()

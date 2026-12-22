@@ -99,8 +99,8 @@ add_library(us_graphics STATIC
   graphics/messagebox.cpp graphics/mousecursor.cpp graphics/objectviewer.cpp
   graphics/objectviewwidget.cpp graphics/particlesystem.cpp
   graphics/reflection.cpp graphics/renderer.cpp graphics/renderwidget.cpp graphics/sceneshader.cpp
-  graphics/smoke.cpp graphics/staticreflection.cpp graphics/texture.cpp
-  graphics/widget.cpp graphics/winsystem.cpp)
+  graphics/settingsmenu.cpp graphics/smoke.cpp graphics/staticreflection.cpp graphics/texture.cpp
+  graphics/uidraw.cpp graphics/widget.cpp graphics/winsystem.cpp)
 target_include_directories(us_graphics PUBLIC graphics)
 target_link_libraries(us_graphics PUBLIC
   us_simulation PkgConfig::SDL_IMAGE OpenGL::GL)
@@ -122,6 +122,7 @@ add_executable(ustunts
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
+  ultimatestunts/settings.cpp
   ultimatestunts/sndsample.cpp ultimatestunts/sound.cpp
   ultimatestunts/soundobj.cpp ultimatestunts/soundtools.cpp
   ultimatestunts/soundworld.cpp ultimatestunts/uscore.cpp

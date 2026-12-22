@@ -22,6 +22,7 @@
 #include "gui.h"
 #include "guipage.h"
 #include "carviewer.h"
+#include "settings.h"
 
 #include "uscore.h"
 #include "player.h"
@@ -85,8 +86,7 @@ protected:
 	vector<SPlayerDescr> m_PlayerDescr;
 	unsigned int m_SelectedPlayer; //for player menus
 
-	CString m_SelectedOptionsSection; //for options menus
-	bool m_OptionsAreChanged;
+	CGameSettings *m_Settings; //owned by m_OptionsPage
 
 	//A cache for names of the cars, loaded by constructor
 	struct SCarFile

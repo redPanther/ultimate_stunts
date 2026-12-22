@@ -74,15 +74,22 @@ CString CLCData::findMeta(CString section, CString field) const
 
 void CLCData::set(CString sec, CString field, CString value)
 {
+	const CString section = sec, name = field; //toUpper() changes the originals
 	d_data d;
+	bool found = false;
 	for (unsigned int i=0;i < m_Data.size(); i++)
 	{
 		d = m_Data[i];
 		if ( (d.section.toUpper() == sec.toUpper()) && (d.field.toUpper() == field.toUpper()) )
 		{
 			m_Data[i].value = value;
+			found = true;
 		}
 	}
+
+	//Settings can be missing in older configuration files
+	if(!found)
+		push(section, name, value, name + " = " + value);
 }
 
 CLCData::CStringArray CLCData::findAllSections() const

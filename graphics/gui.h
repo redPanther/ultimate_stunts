@@ -39,6 +39,7 @@ public:
 
 	virtual int onMouseMove(int x, int y, unsigned int buttons);
 	virtual int onMouseClick(int x, int y, unsigned int buttons);
+	virtual int onMouseWheel(int dy);
 	virtual int onKeyPress(int key);
 	virtual int onResize(int x, int y, int w, int h);
 	virtual int onRedraw();
@@ -52,9 +53,6 @@ protected:
 
 	void enter2DMode();
 	void leave2DMode();
-
-	//Meta-function; changes appearance based on metaData
-	CString showSettingBox(const CString &field, const CString &deflt, const CString &metaData, bool *cancelled=NULL);
 
 	CString showInputBox(const CString &title, const CString &deflt="", bool *cancelled=NULL);
 	CString showKeyInputBox(const CString &title, const CString &deflt="", bool *cancelled=NULL);

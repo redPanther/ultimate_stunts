@@ -48,6 +48,8 @@ protected:
 
 	SCarDashboardInfo m_Info;
 
+	void drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus &status);
+
 	unsigned int m_MovObjID;
 
 	CGraphicWorld *m_GraphicWorld;

@@ -171,8 +171,6 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	m_PlayerDescr.push_back(pd);
 	m_SelectedPlayer = 0;
 
-	m_OptionsAreChanged = false;
-
 	//Load an initial state
 	m_GameCore->initLocalGame(m_TrackFile);
 
@@ -304,14 +302,11 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 
 	//OPTIONS MENU
 	m_OptionsPage.m_DrawBackground = true;
-	menu = new CLongMenu;
-	menu->m_Xrel = 0.1;
-	menu->m_Yrel = 0.2;
-	menu->m_Wrel = 0.8;
-	menu->m_Hrel = 0.6;
-	m_OptionsPage.m_Widgets.push_back(menu);
-	menu->m_Selected = 0;
-	menu->m_AlignLeft = true;
+	m_OptionsPage.m_Title = ""; //the tabs say enough
+	m_Settings = new CGameSettings((CGameWinSystem *)m_WinSys);
+	m_Settings->m_Wrel = 1.0;
+	m_Settings->m_Hrel = 1.0;
+	m_OptionsPage.m_Widgets.push_back(m_Settings);
 
 	//CREDITS MENU
 	m_CreditsPage.m_DrawBackground = true;
@@ -596,15 +591,11 @@ void CGameGUI::updateMenuTexts()
 		menu->m_Lines.push_back(m_CarFiles[i].fullname);
 
 	//OPTIONS MENU
-	m_OptionsPage.m_Title = _("Settings menu:");
-	CLongMenu *lmenu = (CLongMenu *)(m_OptionsPage.m_Widgets[0]);
-	lmenu->m_Lines = theMainConfig->getSections();
-	lmenu->m_Lines.push_back(_("Return to main menu"));
-	lmenu->m_AlignLeft = true;
+	m_Settings->update();
 
 	//CREDITS MENU
 	m_CreditsPage.m_Title = _("Credits and License");
-	lmenu = (CLongMenu *)(m_CreditsPage.m_Widgets[0]);
+	CLongMenu *lmenu = (CLongMenu *)(m_CreditsPage.m_Widgets[0]);
 	lmenu->m_Lines = getCredits();
 
 	//LOADING MENU
@@ -1042,127 +1033,42 @@ CString CGameGUI::viewCarMenu()
 
 CString CGameGUI::viewOptionsMenu()
 {
-	CMenu *menu = (CMenu *)(m_OptionsPage.m_Widgets[0]);
-	if(m_SelectedOptionsSection != "")
-	{
-		m_OptionsPage.m_Title.format(_("Settings: %s"), 80, m_SelectedOptionsSection.c_str());
-
-		vector<CString> options = theMainConfig->getFieldsInSection(m_SelectedOptionsSection);
-		for(unsigned int i=0; i < options.size(); i++)
-		{
-			CString value = theMainConfig->getValue(m_SelectedOptionsSection, options[i]);
-
-			//Force them to be the same length, for alignment
-			unsigned int vlen = value.length(), olen = options[i].length();
-			if(vlen > olen)
-			{
-				options[i] = CString().forceLength(vlen - olen) + options[i];
-			}
-			else
-			{
-				value = value.forceLength(olen);
-			}
-
-			options[i] = options[i] + " = " + value;
-		}
-
-		menu->m_Lines = options;
-		menu->m_Lines.push_back(_("Ready"));
-		menu->m_AlignLeft = false;
-	}
-
+	m_Settings->reset();
+	m_Settings->update();
 	m_ChildWidget = &m_OptionsPage;
-	if(!m_WinSys->runLoop(this)) //cancelling returns false
+
+	bool changed = false;
+	while(true)
 	{
-		if(m_SelectedOptionsSection == "")
-		{
-			if(m_OptionsAreChanged)
-			{
-				bool cancelled = false;
-				bool ans = showYNMessageBox(
-					_("Some settings are changed. Do you wish to save the settings?"), &cancelled);
-				if(cancelled) return "optionsmenu";
-				if(ans)
-				{
-					//save options
-					if(!theMainConfig->saveFile())
-					{
-						showMessageBox(_("Saving failed"));
-					}
-					else
-					{
-						m_OptionsAreChanged = false;
-					}
-				}
-			}
+		//false: cancelled
+		if(!m_WinSys->runLoop(this) || m_Settings->m_Action == CSettingsMenu::eBack)
+			break;
 
-			return "mainmenu";
-		}
+		if(m_Settings->m_Action == CSettingsMenu::eDefaults &&
+			!showYNMessageBox(_("Restore the default values on this page?")))
+				continue;
 
-		m_SelectedOptionsSection = "";
-		menu->m_Selected = 0; //scroll back to the start
-		return "optionsmenu";
-	}
+		CLConfig backup = *theMainConfig;
+		if(m_Settings->m_Action == CSettingsMenu::eChange)
+			m_Settings->applyChange();
+		else
+			m_Settings->applyDefaults();
 
-	if(m_SelectedOptionsSection == "")
-	{
-		if(menu->m_Selected == menu->m_Lines.size()-1)
-		{
-			if(m_OptionsAreChanged)
-			{
-				bool cancelled = false;
-				bool ans = showYNMessageBox(
-					_("Some settings are changed. Do you wish to save the settings?"), &cancelled);
-				if(cancelled) return "optionsmenu";
-				if(ans)
-				{
-					//save options
-					if(!theMainConfig->saveFile())
-					{
-						showMessageBox(_("Saving failed"));
-					}
-					else
-					{
-						m_OptionsAreChanged = false;
-					}
-				}
-			}
-
-			return "mainmenu";
-		}
-
-		m_SelectedOptionsSection = menu->m_Lines[menu->m_Selected];
-		return "optionsmenu";
-	}
-	
-	if(menu->m_Selected == menu->m_Lines.size()-1)
-	{
-		m_SelectedOptionsSection = "";
-		menu->m_Selected = 0; //scroll back to the start
-		return "optionsmenu";
-	}
-
-	CString option = theMainConfig->getFieldsInSection(m_SelectedOptionsSection)[menu->m_Selected];
-	CString oldValue = theMainConfig->getValue(m_SelectedOptionsSection, option);
-	CString metaData = theMainConfig->getMetaData(m_SelectedOptionsSection, option);
-	bool cancelled = false;
-	CString newValue = showSettingBox(option, oldValue, metaData, &cancelled);
-	if(!cancelled)
-	{
-		theMainConfig->setValue(m_SelectedOptionsSection, option, newValue);
-
-		if(!reloadConfiguration())
-		{
-			showMessageBox(_("Applying the new value failed"));
-			theMainConfig->setValue(m_SelectedOptionsSection, option, oldValue);
-		}
+		if(reloadConfiguration())
+			{changed = true;}
 		else
 		{
-			m_OptionsAreChanged = true;
+			*theMainConfig = backup;
+			reloadConfiguration();
+			m_Settings->m_Notice = "";
+			showMessageBox(_("Applying the new value failed"));
 		}
 	}
 
-	return "optionsmenu";
+	if(changed && !theMainConfig->saveFile())
+		showMessageBox(_("Saving failed"));
+
+	return "mainmenu";
 }
 
 CString CGameGUI::viewCreditsMenu()

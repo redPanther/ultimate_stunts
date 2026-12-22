@@ -31,11 +31,13 @@ public:
 	virtual void draw(const CMatrix &cammat) const;
 
 	CVector m_SourcePosition;
+	float m_Density; //0.0 = invisible, 1.0 = thick smoke
 
 	struct SSmokePart : public SParticle
 	{
 		float age;
 		float opacity;
+		float density;
 	};
 
 protected:

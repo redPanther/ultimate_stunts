@@ -40,6 +40,17 @@ int CLongMenu::onKeyPress(int key)
 	return CMenu::onKeyPress(key);
 }
 
+int CLongMenu::onMouseWheel(int dy)
+{
+	if(m_Lines.empty()) return 0;
+
+	int selected = int(m_Selected) - 3*dy;
+	if(selected < 0) selected = 0;
+	if(selected >= int(m_Lines.size())) selected = m_Lines.size() - 1;
+	m_Selected = selected;
+	return WIDGET_REDRAW;
+}
+
 int CLongMenu::onMouseMove(int x, int y, unsigned int buttons)
 {
 	//Scrollbar handling

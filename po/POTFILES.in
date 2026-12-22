@@ -1,9 +1,11 @@
 # List of source files containing translatable strings.
 
 ultimatestunts/gamegui.cpp
+ultimatestunts/settings.cpp
 ultimatestunts/uscore.cpp
 stuntsserver/gamecorethread.cpp
 graphics/colorselect.cpp
+graphics/dashboard.cpp
 graphics/fileselect.cpp
 graphics/messagebox.cpp
 graphics/listbox.cpp
