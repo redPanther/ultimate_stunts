@@ -72,6 +72,11 @@ add_test_conf(reset)
 add_test(NAME reset
   COMMAND resettest --conf=${CMAKE_CURRENT_BINARY_DIR}/reset/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/reset)
+add_test_conf(resetdirection)
+file(GLOB reset_tracks RELATIVE ${CMAKE_SOURCE_DIR}/data CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/data/tracks/*.track)
+add_test(NAME resetdirection
+  COMMAND resettest --conf=${CMAKE_CURRENT_BINARY_DIR}/resetdirection/test.conf directions ${reset_tracks}
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/resetdirection)
 
 # Every track loads, and the physics stays sane for the first part of it.
 file(GLOB tracks RELATIVE ${CMAKE_SOURCE_DIR}/data

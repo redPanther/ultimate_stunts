@@ -26,6 +26,7 @@ using namespace std;
 
 #include "simulation.h"
 #include "car.h"
+#include "drivingline.h"
 #include "track.h"
 
 #include "vector.h"
@@ -90,6 +91,8 @@ protected:
 	};
 	vector<SResetState> m_ResetStates; //for every car
 	bool m_AllowReset;
+	vector<CDrivingLine> m_Lines; //of every route
+	bool isRightDirection(unsigned int route, const CVector &position, const CVector &forward);
 	float m_StuntTime;
 	void updateCheckpoints(unsigned int movObjIndex, CCar *car);
 	void resetCar(unsigned int movObjIndex, CCar *car);

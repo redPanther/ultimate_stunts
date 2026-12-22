@@ -346,6 +346,27 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 #define RESET_MAX_BACK 6
 #define RESET_STEP 2
 
+//Does a car at this position follow the route? Also false if it's too far away
+bool CRuleControl::isRightDirection(unsigned int route, const CVector &position, const CVector &forward)
+{
+	if(m_Lines.empty())
+	{
+		m_Lines.resize(theWorld->getTrack()->m_Routes.size());
+		for(unsigned int i = 0; i < m_Lines.size(); i++) m_Lines[i].create(i);
+	}
+
+	//The track can cross itself, so there can be several directions
+	const CDrivingLine &line = m_Lines[route];
+	for(unsigned int i = 0; i < line.size(); i++)
+	{
+		CVector diff = line[i].pos - position;
+		if(fabsf(diff.y) > 8.0) continue;
+		diff.y = 0.0;
+		if(diff.abs2() < 14.0 * 14.0 && forward.dotProduct(line.getDirection(i)) > 0.7) return true;
+	}
+	return false;
+}
+
 void CRuleControl::updateCheckpoints(unsigned int movObjIndex, CCar *car)
 {
 	const CCarRuleStatus &status = car->m_RuleStatus;
@@ -381,6 +402,9 @@ void CRuleControl::updateCheckpoints(unsigned int movObjIndex, CCar *car)
 	for(unsigned int i = 0; i < state.checkpoints.size(); i++)
 		if(state.checkpoints[i].pos.route == c.pos.route && state.checkpoints[i].pos.tile == c.pos.tile)
 			return;
+
+	//Somebody who has turned around must not be put back like that
+	if(!isRightDirection(c.pos.route, car->m_Position, forward)) return;
 
 	c.position = car->m_Position;
 	c.orientation = car->m_OrientationMatrix;

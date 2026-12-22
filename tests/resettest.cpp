@@ -2,17 +2,20 @@
 Puts a car next to the track, and checks how the reset function brings it back.
 
 usage: resettest --conf=FILE
+       resettest --conf=FILE directions TRACK...   the car always looks into the right direction
 */
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 
 #include "aiplayercar.h"
 #include "headlessgame.h"
 #include "lconfig.h"
+#include "routefinder.h"
 #include "usmisc.h"
 
-static int failures = 0;
+static int failures = 0, allResets = 0;
 
 static void check(bool ok, const char *what)
 {
@@ -144,9 +147,81 @@ static void test(bool allowed)
 	check(status.state == CCarRuleStatus::eFinished, "can still finish");
 }
 
+//Every few seconds, the car turns around and drives back over a part of the track that it doesn't know yet
+static void testDirections(const char *track)
+{
+	theMainConfig->setValue("simulation", "allow_reset", "true");
+	theMainConfig->setValue("simulation", "difficulty", "off");
+	CHeadlessGame game;
+	game.initLocalGame(track);
+	CTestPlayer player;
+	CObjectChoice choice;
+	choice.m_Filename = "cars/ferrarispider.conf";
+	choice.m_PlayerName = "resettest";
+	if(!game.addPlayer(&player, choice) || !game.readyAndLoad())
+	{
+		check(false, "loads the game");
+		return;
+	}
+	game.setStartTime();
+	CCar *car = (CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
+	CRouteFinder finder;
+	finder.create();
+
+	int resets = 0, wrong = 0;
+	while(theWorld->m_LastTime < 40.0 && car->m_RuleStatus.state <= CCarRuleStatus::eRacing)
+	{
+		player.m_Drive = true;
+		run(game, 5.0);
+		player.m_Drive = false;
+		finder.update(*car, 0.0);
+		const CDrivingLine &line = finder.getRoute().line;
+
+		//Slide to a new part of the track, and drive back from there
+		unsigned int pos = line.getAhead(finder.getRoute().pos, 1.2 * TILESIZE);
+		if(pos + 90 > line.size()) break;
+		CMatrix orientation;
+		orientation.targetZ(line.getDirection(pos), true);
+		car->placeAt(line[pos].pos + CVector(0, 0.8, 0), orientation);
+		for(int i = 0; i < 60; i++)
+		{
+			CVector v = car->m_OrientationMatrix * CVector(0, 0, -12);
+			car->m_Velocity.x = v.x;
+			car->m_Velocity.z = v.z;
+			game.step(0.02);
+		}
+
+		if(car->m_RuleStatus.state > CCarRuleStatus::eRacing) break; //already finished
+		reset(game, player);
+
+		//Compare with the closest point of the route where the car was put
+		const CDrivingLine &route = finder.m_Routes[car->m_RuleStatus.currentRoute].line;
+		unsigned int nearest = 0;
+		for(unsigned int i = 0; i < route.size(); i++)
+			if((route[i].pos - car->m_Position).abs2() < (route[nearest].pos - car->m_Position).abs2()) nearest = i;
+		CVector nose = car->m_OrientationMatrix * CVector(0, 0, -1), direction = route.getDirection(nearest);
+		resets++;
+		if(nose.dotProduct(direction) < 0.5)
+		{
+			wrong++;
+			fprintf(stderr, "     %s: wrong direction (%.2f) at %.1f %.1f\n", track, nose.dotProduct(direction),
+				car->m_Position.x / TILESIZE, car->m_Position.z / TILESIZE);
+		}
+	}
+	fprintf(stderr, "%s: %d resets, %d in the wrong direction\n", track, resets, wrong);
+	check(wrong == 0, "always looks into the right direction");
+	allResets += resets;
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
+	if(argc > 3 && strcmp(argv[2], "directions") == 0)
+	{
+		for(int i = 3; i < argc; i++) testDirections(argv[i]);
+		check(allResets > 100, "there were enough resets");
+		return failures == 0 ? 0 : 1;
+	}
 	test(true);
 	test(false);
 	return failures == 0 ? 0 : 1;
