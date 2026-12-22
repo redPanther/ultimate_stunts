@@ -284,7 +284,8 @@ int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
 
 				//Keyboard
 				case SDL_KEYDOWN:
-					if(event.key.keysym.mod & KMOD_SHIFT) //shift key
+					if((event.key.keysym.mod & KMOD_SHIFT) &&
+						event.key.keysym.sym >= 'a' && event.key.keysym.sym <= 'z') //make uppercase
 						m_WasPressed[event.key.keysym.sym-32] = true;
 					else
 						m_WasPressed[event.key.keysym.sym] = true;

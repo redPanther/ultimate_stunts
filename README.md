@@ -37,7 +37,7 @@ Aus dem Projektverzeichnis:
 | `ustuntstrackedit` | Streckeneditor |
 | `ustunts3dedit` | Editor für 3D-Modelle (Kommandozeile) |
 | `ustuntsserver` | Server für Netzwerkspiele |
-| `ustuntsai` | Computergegner als eigener Client |
+| `ustuntsai` | leerer Platzhalter, war als KI-Client gedacht |
 
 ## Aufbau
 

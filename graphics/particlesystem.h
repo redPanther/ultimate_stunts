@@ -42,6 +42,8 @@ public:
 	{
 		CVector pos, vel;
 		float rotation, size;
+
+		virtual ~SParticle() {} //derived particles are deleted through this type
 	};
 
 	bool m_Enabled;

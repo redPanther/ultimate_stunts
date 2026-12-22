@@ -33,11 +33,11 @@ using namespace std;
 class CCollisionFace : public vector<CVector>  {
 public: 
 	CVector nor;
-	float d;
-	bool reverse; //points are defined clockwise instead of ccw
+	float d = 0.0;
+	bool reverse = false; //points are defined clockwise instead of ccw
 
-	bool isWater;
-	bool isSurface;
+	bool isWater = false;
+	bool isSurface = false;
 
 	CMaterial *material; //points to material array
 

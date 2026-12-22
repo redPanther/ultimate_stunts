@@ -180,7 +180,7 @@ void CSndSample::loadOgg(const CString &filename)
 			pcmData, numBytes,
 			44100); //TODO: get sample rate from Ogg file
 
-		delete pcmData;
+		delete [] pcmData;
 
 		ov_clear(&vf);
 		//ov_clear has already called fclose(fp)
