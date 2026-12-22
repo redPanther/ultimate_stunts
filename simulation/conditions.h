@@ -30,8 +30,19 @@ struct SConditions
 	float grip = 1.0; //factor for the grip of all tires
 	float rain = 0.0; //0.0 = dry, 1.0 = heavy rain
 
-	//Reads the settings (if they should be used), and changes the environment of the track
-	void apply(CTrack::SEnv &env, bool useSettings);
+	//The names, as in the settings; "" = like the track
+	CString time, weather;
+
+	void choose(); //from the settings; here, "random" gets its value
+
+	//Changes the environment of the track, and sets the values above
+	void apply(CTrack::SEnv &env);
+
+	//Replays and network games have to know them too
+	void addTo(CParamList &list) const;
+	void readFrom(const CParamList &list);
+	CString getText() const; //"" if everything is like the track
+	void setText(const CString &text);
 };
 
 #endif

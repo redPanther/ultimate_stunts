@@ -354,7 +354,8 @@ void CGamecoreThread::startGame()
 	unReadyPlayers();
 
 	//now send the track info to clients, so that they can load the track
-	networkthread.sendToAll(USNET_TRACK + m_Trackfile);
+	CString conditions = m_GameCore->getConditionsText();
+	networkthread.sendToAll(USNET_TRACK + m_Trackfile + (conditions == "" ? CString("") : "\t" + conditions));
 
 	consolethread.write(_("Loading"));
 	clearPlayerLists();

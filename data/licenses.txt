@@ -34,6 +34,18 @@ Original license:
 ------------------------
 
 ./cars:
+blitzgt.conf, blitzgt/*.glb
+dunefox.conf, dunefox/*.glb
+monster.conf, monster/*.glb
+------------------------
+Original author:
+	The Ultimate Stunts developers, made with tools/makecars.py
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 alfa6c_2500.conf
 ------------------------
 Original author:
@@ -1387,6 +1399,16 @@ UStunts modifications:
 ------------------------
 
 ./environment:
+rain.wav
+------------------------
+Original author:
+	The Ultimate Stunts developers, synthesised
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 kyoto-horizon.png
 ------------------------
 Original author:
@@ -3450,6 +3472,16 @@ Original license:
 
 
 ./tracks:
+dustbowl, icerun, nightcity, palmbeach, pinewood, showdown, stuntpark, sunset (.track)
+------------------------
+Original author:
+	The Ultimate Stunts developers, made with the random track generator of the game
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 acropolis.track
 ------------------------
 Original author:

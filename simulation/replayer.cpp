@@ -102,6 +102,9 @@ bool CReplayer::fillHeaderInfo()
 	m_TrackFile = track->getFilename();
 	m_ObjectList = m_PlayerControl->getChoiceList();
 
+	//The first car also gets the weather; older versions ignore this
+	if(!m_ObjectList.empty()) theWorld->m_Conditions.addTo(m_ObjectList[0].m_Parameters);
+
 	return true;
 }
 

@@ -171,6 +171,14 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 			return false;
 		}
 
+		//The server can add the weather
+		int pos = m_TrackFile.inStr('\t');
+		if(pos > 0)
+		{
+			m_NextConditions.setText(m_TrackFile.mid(pos+1));
+			m_TrackFile = m_TrackFile.mid(0, pos);
+		}
+
 		}
 		break;
 	case eReplayGame:
@@ -178,6 +186,7 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 		CReplayer *replayer = (CReplayer *)(m_Simulations[0]); //TODO: less dirty
 		replayer->open(m_ReplayFile, false); //start playing the replay file
 		m_TrackFile = replayer->m_TrackFile;
+		if(!replayer->m_ObjectList.empty()) m_NextConditions.readFrom(replayer->m_ObjectList[0].m_Parameters);
 
 		m_Players.clear();
 		m_PCtrl->clearPlayerList();
@@ -424,6 +433,9 @@ void CGameCore::resetGame()
 {
 	unloadGame();
 
+	m_NextConditions = SConditions();
+	if(m_GameType == eLocalGame) m_NextConditions.choose();
+
 	switch(m_GameType)
 	{
 	case eLocalGame:
@@ -483,11 +495,10 @@ void CGameCore::loadTrackData()
 		exit(EXIT_FAILURE); //TODO: return to menu
 	}
 
-	//Replays and network games don't know the weather
 	m_World->m_Handling = m_GameType == eLocalGame ? SHandling::fromConfig() : SHandling();
 	m_World->m_StuntMode = m_StuntMode && m_GameType == eLocalGame;
-	m_World->m_Conditions = SConditions();
-	m_World->m_Conditions.apply(m_World->getTrack()->m_Environment, m_GameType == eLocalGame);
+	m_World->m_Conditions = m_NextConditions;
+	m_World->m_Conditions.apply(m_World->getTrack()->m_Environment);
 }
 
 void CGameCore::loadMovObjData()

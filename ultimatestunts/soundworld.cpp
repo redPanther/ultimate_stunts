@@ -47,6 +47,15 @@ bool CSoundWorld::loadObjects()
 	unsigned int metalskidsoundID =
 		loadObject("cars/generic/skid_metal.wav", CParamList(), CDataObject::eSample);
 
+	if(theWorld->m_Conditions.rain > 0.0)
+	{
+		int rain = loadObject("environment/rain.wav", CParamList(), CDataObject::eSample);
+		CSoundObj *so = new CSoundObj(0);
+		so->setSample((CSndSample *)getObject(CDataObject::eSample, rain));
+		so->m_SoundType = CSoundObj::eRain;
+		m_Channels.push_back(so);
+	}
+
 	for(unsigned int i=0; i<theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		const CMovingObject *mo = theWorld->getMovingObject(i);

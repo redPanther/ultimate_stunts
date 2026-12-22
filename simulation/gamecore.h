@@ -65,6 +65,9 @@ public:
 	//The next local games are about stunt points instead of time
 	bool m_StuntMode;
 
+	//The weather of the next game, for the server
+	CString getConditionsText() const {return m_NextConditions.getText();}
+
 	//step 2: add players
 	bool addPlayer(CPlayer *p, CObjectChoice choice);
 
@@ -114,7 +117,8 @@ protected:
 	vector<CSimulation *> m_Simulations;
 	CClientNet *m_ClientNet;
 	CString m_TrackFile;
-	
+	SConditions m_NextConditions; //of the next game
+
 	CString m_ReplayFile;
 
 	enum {eLocalGame, eNetworkGame, eReplayGame} m_GameType;

@@ -313,6 +313,15 @@ void CSound::update()
 	for(unsigned int i=0; i<m_SoundWorld->m_Channels.size(); i++)
 	{
 		CSoundObj *chn = m_SoundWorld->m_Channels[i];
+		if(chn->m_SoundType == CSoundObj::eRain)
+		{
+			//Everywhere, and louder at high speeds
+			chn->setPosVel(m_Camera->getPosition(), m_Camera->getVelocity());
+			float speed = m_Camera->getVelocity().abs();
+			float vol = theWorld->m_Conditions.rain * (0.35 + (speed < 60.0 ? 0.004*speed : 0.24));
+			chn->setVolume(int(vol * m_SoundVolume));
+			continue;
+		}
 		const CMovingObject *o = theWorld->getMovingObject(chn->getMovingObjectID());
 		if(o->getType() == CMessageBuffer::car)
 		{
@@ -360,6 +369,8 @@ void CSound::update()
 				chn->setVolume(int(intensity * m_SoundVolume));
 				break;
 			}
+			case CSoundObj::eRain:
+				break; //see above
 			case CSoundObj::eCrash:
 			case CSoundObj::eFatalCrash:
 				if(o->m_AllCollisions.size() != 0)

@@ -52,19 +52,46 @@ static CString getChoice(const char *field, const char *options[], int numOption
 {
 	CString ret = theMainConfig->getValue("simulation", field);
 	if(ret == "random") return options[rand() % numOptions];
+	if(ret == "track") return "";
 	return ret;
 }
 
-void SConditions::apply(CTrack::SEnv &env, bool useSettings)
+void SConditions::choose()
 {
 	static const char *timeNames[] = {"morning", "day", "evening", "night"};
 	static const char *weatherNames[] = {"clear", "cloudy", "fog", "rain"};
-	CString time, weather;
-	if(useSettings)
-	{
-		time = getChoice("time_of_day", timeNames, 4);
-		weather = getChoice("weather", weatherNames, 4);
-	}
+	time = getChoice("time_of_day", timeNames, 4);
+	weather = getChoice("weather", weatherNames, 4);
+}
+
+void SConditions::addTo(CParamList &list) const
+{
+	if(time != "") list.setValue("time_of_day", time);
+	if(weather != "") list.setValue("weather", weather);
+}
+
+void SConditions::readFrom(const CParamList &list)
+{
+	time = list.getValue("time_of_day", "");
+	weather = list.getValue("weather", "");
+}
+
+CString SConditions::getText() const
+{
+	return time == "" && weather == "" ? CString("") : time + "/" + weather;
+}
+
+void SConditions::setText(const CString &text)
+{
+	int pos = text.inStr('/');
+	time = pos > 0 ? text.mid(0, pos) : CString("");
+	weather = pos >= 0 ? text.mid(pos+1) : CString("");
+}
+
+void SConditions::apply(CTrack::SEnv &env)
+{
+	grip = 1.0;
+	rain = 0.0;
 
 	for(const STimeOfDay &t : times)
 		if(time == CString(t.name))
@@ -94,4 +121,11 @@ void SConditions::apply(CTrack::SEnv &env, bool useSettings)
 	env.m_LightColor = (1.0-lost) * mix(env.m_LightColor, gray, 0.6);
 	env.m_FogColor = mix(env.m_FogColor, 0.6 * gray, 0.8 * clouds);
 	env.m_EnvironmentColor = (1.0 - 0.4*lost) * env.m_EnvironmentColor;
+
+	//The lights of the towns are reflected by the clouds; without it, there is nothing to see
+	if(env.m_Night)
+	{
+		env.m_AmbientColor += clouds * CVector(0.055, 0.06, 0.08);
+		env.m_FogColor += clouds * CVector(0.035, 0.035, 0.045);
+	}
 }

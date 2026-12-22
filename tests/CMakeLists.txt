@@ -131,3 +131,11 @@ add_test_conf(career)
 add_test(NAME career
   COMMAND careertest --conf=${CMAKE_CURRENT_BINARY_DIR}/career/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/career)
+
+# Recording and playing, with the weather.
+add_executable(replaytest replaytest.cpp)
+target_link_libraries(replaytest PRIVATE us_simulation)
+add_test_conf(replay)
+add_test(NAME replay
+  COMMAND replaytest --conf=${CMAKE_CURRENT_BINARY_DIR}/replay/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/replay)

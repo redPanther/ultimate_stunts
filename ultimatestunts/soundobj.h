@@ -53,7 +53,7 @@ public:
 		{return m_MovingObjectID;}
 
 	//a hint to CSound about its identity:
-	enum {eEngine, eSkid, eWallSkid, eCrash, eFatalCrash} m_SoundType;
+	enum {eEngine, eSkid, eWallSkid, eCrash, eFatalCrash, eRain} m_SoundType;
 
 protected:
 	CVector m_Pos;
