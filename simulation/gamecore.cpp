@@ -339,6 +339,7 @@ bool CGameCore::update()
 		retval = retval && m_Simulations[i]->update(); //Modifies world object
 	}
 	m_RaceStatus.update();
+	if(m_GameType == eLocalGame && allHumansReady()) retval = false;
 
 	//Do the chatsystem message delivery
 	switch(m_GameType)
@@ -374,6 +375,20 @@ bool CGameCore::update()
 	}
 
 	return retval;
+}
+
+//Don't let the human players wait for a long time after their race
+bool CGameCore::allHumansReady() const
+{
+	bool humans = false;
+	for(unsigned int i=0; i < m_Players.size(); i++)
+	{
+		if(!m_Players[i]->isHuman()) continue;
+		humans = true;
+		const CCarRuleStatus &status = ((const CCar *)theWorld->getMovingObject(m_Players[i]->m_MovingObjectId))->m_RuleStatus;
+		if(status.state <= CCarRuleStatus::eRacing || theWorld->m_LastTime < status.finishTime + 8.0) return false;
+	}
+	return humans;
 }
 
 void CGameCore::setPause(bool pause)
@@ -497,6 +512,7 @@ bool CGameCore::isLocalPlayer(unsigned int ID)
 void CGameCore::collectHiscoreData(bool saveHiscore)
 {
 	m_LastHiscoresThisGame.clear();
+	m_LastPlaces.clear();
 
 	switch(m_GameType)
 	{
@@ -517,6 +533,7 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 			e.time = time;
 			e.isNew = true;
 			m_LastHiscoresThisGame.push_back(e);
+			if(theWorld->m_LastTime > 0.0) m_LastPlaces.push_back(theCar->m_Race.place);
 		}
 
 		//Close the replay recorder

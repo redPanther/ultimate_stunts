@@ -30,6 +30,11 @@ add_executable(damagetest damagetest.cpp)
 target_link_libraries(damagetest PRIVATE us_simulation)
 add_test(NAME damage COMMAND damagetest)
 
+# Points and ranking of a championship.
+add_executable(championshiptest championshiptest.cpp)
+target_link_libraries(championshiptest PRIVATE us_simulation)
+add_test(NAME championship COMMAND championshiptest ${CMAKE_SOURCE_DIR}/data/)
+
 # Gamepads: codes, names, axes and menu keys, with virtual devices.
 add_executable(gamepadtest gamepadtest.cpp)
 target_link_libraries(gamepadtest PRIVATE us_graphics)
@@ -77,3 +82,7 @@ foreach(name corners hill serge)
   add_sim_test(rain_${name} --require-finish --time=400
     cars/ferrarispider.conf tracks/${name}.track)
 endforeach()
+
+# Six cars at the same time.
+add_sim_test(traffic_serge --require-finish --time=400 --opponents=5 --skill=0.83
+  cars/ferrarispider.conf tracks/serge.track)

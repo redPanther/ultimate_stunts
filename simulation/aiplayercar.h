@@ -39,6 +39,9 @@ class CAIPlayerCar : public CPlayer
 {
 	public:
 		CAIPlayerCar();
+
+		//1.0 = as fast as possible; lower values are more careful in corners
+		float m_Skill;
 		~CAIPlayerCar() override;
 
 		bool update() override;

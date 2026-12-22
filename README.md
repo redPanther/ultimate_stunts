@@ -39,6 +39,13 @@ Aus dem Projektverzeichnis:
 | `ustuntsserver` | Server für Netzwerkspiele |
 | `ustuntsai` | leerer Platzhalter, war als KI-Client gedacht |
 
+## Spielen
+
+- **Schnelles Rennen:** Strecke, Auto, Gegner, Tageszeit und Wetter wählen und losfahren.
+- **Meisterschaft:** drei Pokale mit Punktewertung gegen fünf Gegner.
+- **Geisterauto:** Die eigene Bestfahrt auf jeder Strecke fährt durchsichtig mit
+  (gespeichert als `tracks/*.ghost` im Speicherordner; Regenrennen getrennt).
+
 ## Steuerung
 
 | | Tastatur (Spieler 1) | Gamepad |

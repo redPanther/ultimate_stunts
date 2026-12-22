@@ -36,7 +36,6 @@ public:
 
 	int onKeyPress(int key) override;
 	int onRedraw() override;
-	int onResize(int x, int y, int w, int h) override;
 	int onMouseMove(int x, int y, unsigned int buttons) override;
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 
@@ -48,11 +47,6 @@ public:
 	bool m_Cancelled;
 protected:
 	CString m_Title; //the total text
-	vector<CString> m_Lines; //the text divided into lines
-
-	void updateLines();
-
-	void drawTitle();
 };
 
 #endif

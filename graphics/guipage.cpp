@@ -20,15 +20,13 @@
 #include "SDL.h"
 
 #include "guipage.h"
-#include "console.h"
+#include "uidraw.h"
 #include "texture.h"
 
 CTexture *_thePageBackground = nullptr;
 
 CGUIPage::CGUIPage()
 {
-	loadConsoleFont();
-
 	m_Title = "Ultimate Stunts menu";
 	m_OnlyTopGetsMouseEvents = true;
 	m_DrawBackground = true;
@@ -138,18 +136,9 @@ int CGUIPage::onRedraw()
 
 	if(m_Title.length() > 0)
 	{
-		theConsoleFont->enable();
-
-		//draw the title:
-		glTranslatef(0.5*m_W, 0.8*m_H, 0); //set cursor
-
-		glColor3f(1,1,1);
-
-		glTranslatef(-((int)m_Title.length())*theConsoleFont->getFontW(), 0, 0); //centered
-		glScalef(2,2,2);
-		theConsoleFont->drawString(m_Title);
-
-		theConsoleFont->disable();
+		uiBegin();
+		uiText(0.5*m_W, 0.775*m_H, 22.0*uiUnit(), m_Title, uiTextColor, eUICenter);
+		uiEnd();
 	}
 
 	if(m_Widgets.size() == 0) return 0;

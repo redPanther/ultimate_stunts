@@ -47,6 +47,7 @@ protected:
 	int m_X, m_Y, m_W, m_H;
 
 	void drawBackground();
+	void enterArea(); //sets the coordinates and the clipping, without drawing
 
 	//Scrollbar API:
 	int m_RequestH; //negative = don't use scrollbar (default)

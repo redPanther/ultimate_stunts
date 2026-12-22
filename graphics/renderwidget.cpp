@@ -96,7 +96,7 @@ void _clear3DArea(unsigned int w, unsigned int h)
 		glClear(GL_DEPTH_BUFFER_BIT);
 		glEnable(GL_SCISSOR_TEST);
 
-		glColor3f(0,0,0);
+		glColor3f(0.02, 0.05, 0.10);
 		glBegin(GL_QUADS);
 		glVertex2f(2,2);
 		glVertex2f(w-2,2);

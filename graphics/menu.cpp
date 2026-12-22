@@ -20,13 +20,13 @@
 #include "SDL.h"
 
 #include "menu.h"
-#include "console.h"
+#include "uidraw.h"
 
 CMenu::CMenu()
 {
-	loadConsoleFont();
 	m_Selected = 0;
 	m_AlignLeft = false;
+	m_Selectable = true;
 }
 
 CMenu::~CMenu(){
@@ -56,13 +56,18 @@ int CMenu::onKeyPress(int key)
 	return WIDGET_REDRAW;
 }
 
+int CMenu::getRowHeight()
+{
+	return int(31.0 * uiUnit());
+}
+
 int CMenu::getdy()
 {
 	if(m_Lines.size() == 0) return 1;
 
 	int dy_resizable = m_H / m_Lines.size();
 
-	if(dy_resizable > int(theConsoleFont->getFontH())) return int(theConsoleFont->getFontH());
+	if(dy_resizable > getRowHeight()) return getRowHeight();
 
 	return dy_resizable;
 }
@@ -95,46 +100,51 @@ int CMenu::onMouseClick(int x, int y, unsigned int buttons)
 	return 0;
 }
 
+void CMenu::drawLine(const CString &line, float middle, float height, float width, bool selected)
+{
+	float u = uiUnit(), margin = 12.0*u, size = 14.0*u;
+	if(size > 0.7*height) size = 0.7*height;
+
+	if(selected)
+		uiRoundRect(3.0*u, middle - 0.5*height + 1.0*u, width - 6.0*u, height - 2.0*u, 6.0*u, uiAccentColor);
+
+	vector<CString> parts;
+	CString rest = line;
+	for(int pos = rest.inStr('\t'); pos >= 0; pos = rest.inStr('\t'))
+	{
+		parts.push_back(rest.mid(0, pos));
+		rest = rest.mid(pos+1);
+	}
+	parts.push_back(rest);
+
+	if(parts.size() == 1 && !m_AlignLeft)
+		{uiText(0.5*width, middle, size, line, uiTextColor, eUICenter); return;}
+
+	for(unsigned int i=0; i < parts.size(); i++)
+	{
+		if(i < m_Columns.size())
+			uiText(margin + m_Columns[i]*(width - 2.0*margin), middle, size, parts[i], uiTextColor);
+		else if(i == 0)
+			uiText(margin, middle, size, parts[i], uiTextColor);
+		else
+			uiText(width - margin, middle, 0.9*size, parts[i], selected ? uiTextColor : uiDimTextColor, eUIRight);
+	}
+}
+
 int CMenu::onRedraw()
 {
-	CWidget::onRedraw();
-
+	enterArea();
 	if(m_Lines.size() == 0) return 0; //we're ready then
 
-	glPushMatrix();
-	theConsoleFont->enable();
-
 	int dy = getdy();
-	if(m_AlignLeft)
-		{glTranslatef(0, m_H - dy, 0);} //to the top left point
-	else
-		{glTranslatef(m_W/2, m_H - dy, 0);} //to the top mid point
+	uiBegin();
+	float height = dy * m_Lines.size() + 4.0*uiUnit();
+	if(height > m_H) height = m_H;
+	uiRoundRect(0, m_H - height, m_W, height, 8.0*uiUnit(), uiPanelColor);
 
-	//draw the list:
+	float width = m_RequestH > m_H ? m_W - 18 : m_W; //scrollbar
 	for(unsigned int i=0; i < m_Lines.size(); i++)
-	{
-		glPushMatrix();
-
-		//color of the selected line
-		if(i == m_Selected)
-			{glColor3f(1,0.9,0);}
-		else
-			{glColor3f(1,1,1);}
-
-		if(!m_AlignLeft)
-			{glTranslatef(-int(m_Lines[i].length())*theConsoleFont->getFontW()/2, 0, 0);} //centered
-
-		theConsoleFont->drawString(m_Lines[i]);
-		glPopMatrix();
-		glTranslatef(0, -dy, 0); //next line
-	}
-
-	//back to normal:
-	glColor3f(1,1,1);
-
-
-	theConsoleFont->disable();
-	glPopMatrix();
-
+		drawLine(m_Lines[i], m_H - 2.0*uiUnit() - (i+0.5)*dy, dy, width, i == m_Selected && m_Selectable);
+	uiEnd();
 	return 0;
 }

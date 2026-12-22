@@ -17,6 +17,7 @@
 #include <GL/gl.h>
 #include <cstdio>
 
+#include "uidraw.h"
 #include "SDL.h"
 
 #include "widget.h"
@@ -109,32 +110,27 @@ bool CWidget::isInWidget(int x, int y)
 
 #define SCROLLBAR_PIXELSIZE 20
 
+void CWidget::enterArea()
+{
+	glLoadIdentity();
+	glTranslatef(m_X, m_Y, 0);
+	glScissor(m_X, m_Y, m_W, m_H);
+}
+
 void CWidget::drawScrollbar()
 {
-	//printf("Scrollbar %d / %d\n", m_H, m_RequestH);
 	if(m_RequestH < m_H) return;
 
 	float top = float(m_ScrollPosition) / m_RequestH;
 	float bot = float(m_ScrollPosition + m_H) / m_RequestH;
+	if(bot > 1.0) bot = 1.0;
 
-	glBindTexture(GL_TEXTURE_2D, 0); //no texture
-	glColor4f(0.2,0.2,0.2, 0.5);
-	glBegin(GL_QUADS);
-	glVertex2f(m_W-SCROLLBAR_PIXELSIZE,2    );
-	glVertex2f(m_W-2 ,2    );
-	glVertex2f(m_W-2 ,m_H-2);
-	glVertex2f(m_W-SCROLLBAR_PIXELSIZE,m_H-2);
-	glEnd();
-
-	glColor4f(0.5,0.5,0.5,1.0);
-	glBegin(GL_QUADS);
-	glVertex2f(m_W-SCROLLBAR_PIXELSIZE,1 + (1.0-bot)*(m_H-2));
-	glVertex2f(m_W-2 ,1 + (1.0-bot)*(m_H-2));
-	glVertex2f(m_W-2 ,1 + (1.0-top)*(m_H-2));
-	glVertex2f(m_W-SCROLLBAR_PIXELSIZE,1 + (1.0-top)*(m_H-2));
-	glEnd();
-
-	glColor3f(1,1,1);
+	enterArea();
+	uiBegin();
+	float w = 6.0, x = m_W - SCROLLBAR_PIXELSIZE + 7;
+	uiRoundRect(x, 6, w, m_H - 12, w, uiControlColor);
+	uiRoundRect(x, 6 + (1.0-bot)*(m_H-12), w, (bot-top)*(m_H-12), w, uiDimTextColor);
+	uiEnd();
 }
 
 bool CWidget::isInScrollbar(int x, int /*y*/)

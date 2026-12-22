@@ -16,14 +16,13 @@
  ***************************************************************************/
 #include <GL/gl.h>
 
-#include "console.h"
+#include "uidraw.h"
 
 #include "label.h"
 
 CLabel::CLabel()
  : CWidget()
 {
-	loadConsoleFont();
 }
 
 
@@ -33,16 +32,10 @@ CLabel::~CLabel()
 
 int CLabel::onRedraw()
 {
-	CWidget::onRedraw();
-
-	glPushMatrix();
-	glTranslatef(m_W/2 - 0.5*theConsoleFont->getFontW()*m_Text.size(), 0.0, 0.0);
-
-	theConsoleFont->enable();
-	theConsoleFont->drawString(m_Text);
-	theConsoleFont->disable();
-	glPopMatrix();
-
+	enterArea();
+	uiBegin();
+	uiText(0.5*m_W, 0.5*m_H, 14.0*uiUnit(), m_Text, uiTextColor, eUICenter);
+	uiEnd();
 	return 0;
 }
 

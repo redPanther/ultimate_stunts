@@ -141,6 +141,9 @@ protected:
 	static CString sliderText(const SSetting &setting, float value);
 	float sliderValueAt(unsigned int row, float x) const;
 
+	//Replaces the tabs, if there is only one
+	virtual void drawSideBar(float /*x*/, float /*y*/, float /*w*/, float /*h*/) {}
+
 	void drawRow(unsigned int row);
 	void drawButton(const SRect &rect, const CString &label, bool selected);
 };

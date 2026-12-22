@@ -20,7 +20,7 @@
 #include "SDL.h"
 
 #include "longmenu.h"
-#include "console.h"
+#include "uidraw.h"
 
 CLongMenu::CLongMenu()
 {
@@ -106,7 +106,7 @@ int CLongMenu::onMouseClick(int x, int y, unsigned int buttons)
 
 int CLongMenu::onRedraw()
 {
-	m_RequestH = (1+m_Lines.size()) * int(theConsoleFont->getFontH());
+	m_RequestH = m_Lines.size() * getRowHeight();
 
 	unsigned int numLines = getNumVisibleLines();
 	unsigned int screentop = getScreenTop();
@@ -115,12 +115,12 @@ int CLongMenu::onRedraw()
 	if(m_Selected < screentop)
 	{
 		screentop = m_Selected;
-		m_ScrollPosition = screentop * int(theConsoleFont->getFontH());
+		m_ScrollPosition = screentop * getRowHeight();
 	}
 	else if(m_Selected > screentop + numLines - 1)
 	{
 		screentop = m_Selected - numLines + 1;
-		m_ScrollPosition = screentop * int(theConsoleFont->getFontH());
+		m_ScrollPosition = screentop * getRowHeight();
 	}
 
 	//Backup
@@ -152,12 +152,12 @@ int CLongMenu::onRedraw()
 
 unsigned int CLongMenu::getNumVisibleLines()
 {
-	return (unsigned int) m_H / int(theConsoleFont->getFontH());
+	return (unsigned int) m_H / getRowHeight();
 }
 
 unsigned int CLongMenu::getScreenTop()
 {
-	return (unsigned int) m_ScrollPosition / int(theConsoleFont->getFontH());
+	return (unsigned int) m_ScrollPosition / getRowHeight();
 }
 
 int CLongMenu::getdy()

@@ -133,6 +133,7 @@ static int getSlope(const CTrack &track, const CTrack::CRoute &route, unsigned i
 
 CAIPlayerCar::CAIPlayerCar() : CPlayer()
 {
+	m_Skill = 1.0;
 	m_FirstTime = true;
 	m_LinePos = 0;
 	m_StuckTime = m_ReverseTime = 0.0;
@@ -513,7 +514,7 @@ void CAIPlayerCar::planSpeed()
 		if(length < 0.1) continue;
 		float curvature = fabsf(a.normal().crossProduct(b.normal()).y) / length;
 
-		float grip = CORNER_GRIP * GRAVITY * carMu * p.mu;
+		float grip = m_Skill * m_Skill * CORNER_GRIP * GRAVITY * carMu * p.mu;
 		if(curvature > 1e-5) p.speed = min(p.speed, sqrtf(grip / curvature));
 
 		//The car must be able to steer sharply enough

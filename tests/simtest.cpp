@@ -1,7 +1,8 @@
 /*
 Drives computer players over tracks without a window, sound or real time.
 
-usage: simtest --conf=FILE [--require-finish] [--time=SECONDS] [--verbose] CAR TRACK...
+usage: simtest --conf=FILE [--require-finish] [--time=SECONDS] [--verbose]
+               [--opponents=NUMBER] [--skill=0..1] CAR TRACK...
 CAR and TRACK are relative to the data directory, e.g. cars/diablo.conf
 
 Prints one line per track. Fails if a track can't be loaded, if the physics
@@ -45,13 +46,16 @@ static const char *stateName(int state)
 int main(int argc, char *argv[])
 {
 	bool requireFinish = false, verbose = false;
-	float maxTime = 300.0;
+	float maxTime = 300.0, skill = 1.0;
+	unsigned int numOpponents = 0;
 	std::vector<const char *> files;
 	for(int i=1; i < argc; i++)
 	{
 		if(strcmp(argv[i], "--require-finish") == 0) requireFinish = true;
 		else if(strcmp(argv[i], "--verbose") == 0) verbose = true;
 		else if(strncmp(argv[i], "--time=", 7) == 0) maxTime = atof(argv[i] + 7);
+		else if(strncmp(argv[i], "--skill=", 8) == 0) skill = atof(argv[i] + 8);
+		else if(strncmp(argv[i], "--opponents=", 12) == 0) numOpponents = atoi(argv[i] + 12);
 		else if(strncmp(argv[i], "--", 2) != 0) files.push_back(argv[i]);
 	}
 	if(files.size() < 2)
@@ -72,7 +76,15 @@ int main(int argc, char *argv[])
 		CObjectChoice choice;
 		choice.m_Filename = files[0];
 		choice.m_PlayerName = "simtest";
-		if(!game.addPlayer(&player, choice) || !game.readyAndLoad())
+		player.m_Skill = skill;
+		bool added = game.addPlayer(&player, choice);
+		std::vector<CAIPlayerCar> opponents(numOpponents);
+		for(CAIPlayerCar &o : opponents)
+		{
+			o.m_Skill = skill;
+			added = game.addPlayer(&o, choice) && added;
+		}
+		if(!added || !game.readyAndLoad())
 		{
 			fprintf(stderr, "FAIL %s: could not be loaded\n", files[i]);
 			failures++;
@@ -98,7 +110,11 @@ int main(int argc, char *argv[])
 					((CCarInput *)car->m_InputData)->m_Backward, ((CCarInput *)car->m_InputData)->m_Right);
 				trace.push_back(line);
 			}
-			if(status.state > CCarRuleStatus::eRacing) break;
+			bool racing = status.state <= CCarRuleStatus::eRacing;
+			for(const CAIPlayerCar &o : opponents)
+				if(((CCar *)theWorld->getMovingObject(o.m_MovingObjectId))->m_RuleStatus.state <= CCarRuleStatus::eRacing)
+					racing = true;
+			if(!racing) break;
 		}
 
 		bool finished = status.state == CCarRuleStatus::eFinished;
@@ -110,6 +126,12 @@ int main(int argc, char *argv[])
 			status.lastPosition.empty() ? -1 : status.lastPosition[0], routeLength-1,
 			valid ? "" : " INVALID POSITION");
 		if(!ok) failures++;
+		for(const CAIPlayerCar &o : opponents)
+		{
+			const CCar *c = (const CCar *)theWorld->getMovingObject(o.m_MovingObjectId);
+			fprintf(stderr, "     opponent: %-9s place %u t=%6.1f damage %.2f\n", stateName(c->m_RuleStatus.state),
+				c->m_Race.place, c->m_RuleStatus.finishTime - c->m_RuleStatus.startTime, c->m_RuleStatus.m_Damage);
+		}
 		if(verbose)
 		{
 			const CTrack::CRoute &route = theWorld->getTrack()->m_Routes[0];

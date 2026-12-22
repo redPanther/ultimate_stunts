@@ -1187,3 +1187,75 @@ msgstr "Funken, Dellen, Spuren"
 
 msgid "Dents need modern lighting."
 msgstr "Dellen brauchen modernes Licht."
+
+msgid "Quick race"
+msgstr "Schnelles Rennen"
+
+msgid "Championship"
+msgstr "Meisterschaft"
+
+msgid "Track"
+msgstr "Strecke"
+
+msgid "Your car"
+msgstr "Dein Auto"
+
+msgid "Automatic gearbox"
+msgstr "Automatikgetriebe"
+
+msgid "Opponents"
+msgstr "Gegner"
+
+msgid "Strength of the opponents"
+msgstr "Stärke der Gegner"
+
+msgid "Start!"
+msgstr "Starten!"
+
+#, c-format
+msgid "Length: %.1f km"
+msgstr "Länge: %.1f km"
+
+#, c-format
+msgid "%.0f hp, %.0f kg"
+msgstr "%.0f PS, %.0f kg"
+
+msgid "Select a cup:"
+msgstr "Wähle einen Pokal:"
+
+msgid "Beginner's cup"
+msgstr "Anfängerpokal"
+
+msgid "Mountain cup"
+msgstr "Bergpokal"
+
+msgid "Stunt cup"
+msgstr "Stuntpokal"
+
+#, c-format
+msgid "%s: final result"
+msgstr "%s: Endstand"
+
+#, c-format
+msgid "%s: race %d of %d"
+msgstr "%s: Rennen %d von %d"
+
+#, c-format
+msgid "%d points"
+msgstr "%d Punkte"
+
+msgid "Next race"
+msgstr "Nächstes Rennen"
+
+msgid "Give up"
+msgstr "Aufgeben"
+
+msgid "Do you really want to give up?"
+msgstr "Willst du wirklich aufgeben?"
+
+#, c-format
+msgid "Congratulations! You have won the %s!"
+msgstr "Glückwunsch! Du hast den %s gewonnen!"
+
+msgid "The players have been changed. The championship ends here."
+msgstr "Die Spieler wurden geändert. Die Meisterschaft endet hier."

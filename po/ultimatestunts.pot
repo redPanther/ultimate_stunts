@@ -1148,3 +1148,75 @@ msgstr ""
 
 msgid "Dents need modern lighting."
 msgstr ""
+
+msgid "Quick race"
+msgstr ""
+
+msgid "Championship"
+msgstr ""
+
+msgid "Track"
+msgstr ""
+
+msgid "Your car"
+msgstr ""
+
+msgid "Automatic gearbox"
+msgstr ""
+
+msgid "Opponents"
+msgstr ""
+
+msgid "Strength of the opponents"
+msgstr ""
+
+msgid "Start!"
+msgstr ""
+
+#, c-format
+msgid "Length: %.1f km"
+msgstr ""
+
+#, c-format
+msgid "%.0f hp, %.0f kg"
+msgstr ""
+
+msgid "Select a cup:"
+msgstr ""
+
+msgid "Beginner's cup"
+msgstr ""
+
+msgid "Mountain cup"
+msgstr ""
+
+msgid "Stunt cup"
+msgstr ""
+
+#, c-format
+msgid "%s: final result"
+msgstr ""
+
+#, c-format
+msgid "%s: race %d of %d"
+msgstr ""
+
+#, c-format
+msgid "%d points"
+msgstr ""
+
+msgid "Next race"
+msgstr ""
+
+msgid "Give up"
+msgstr ""
+
+msgid "Do you really want to give up?"
+msgstr ""
+
+#, c-format
+msgid "Congratulations! You have won the %s!"
+msgstr ""
+
+msgid "The players have been changed. The championship ends here."
+msgstr ""

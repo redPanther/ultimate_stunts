@@ -29,7 +29,7 @@ extern "C" void cygwin_conv_to_full_win32_path(const char *path, char *win32_pat
 #endif
 
 #include "fileselect.h"
-#include "console.h"
+#include "uidraw.h"
 
 #include "cfile.h"
 
@@ -37,8 +37,6 @@ CString CFileSelect::m_Directory = getAbsDir("./");
 
 CFileSelect::CFileSelect()
 {
-	loadConsoleFont();
-
 	m_Cancelled = false;
 	m_Title = "Title";
 	m_Selected = eNone;
@@ -180,70 +178,33 @@ int CFileSelect::onResize(int x, int y, int w, int h)
 
 int CFileSelect::onRedraw()
 {
-	CWidget::onRedraw();
+	enterArea();
+	uiBegin();
+	uiDialog(m_W, m_H, m_Title);
 
-	glColor4f(0, 0, 0, 0.7);
-	drawBackground();
-	glColor4f(1,1,1,1);
-
-	//centered
-	glPushMatrix();
-	glTranslatef(m_W/2, m_H/2, 0);
-
-	//Title
-	theConsoleFont->enable();
-
-	glPushMatrix();
-	glTranslatef(-0.5*theConsoleFont->getFontW()*m_Title.length(), 0.4*m_H, 0);
-	theConsoleFont->drawString(m_Title);
-	glPopMatrix();
-
-	glPushMatrix();
-	{
-		int numChars = int(float(m_W) / theConsoleFont->getFontW());
-		CString dispDir = m_Directory;
-
+	CString dir = m_Directory;
 #ifdef __CYGWIN__
-		if(dispDir == "/cygdrive/")
-			{dispDir = "";}
-		else
-		{
-			//User-friendly win32-style path in Cygwin
-			char win32path[4096];
-			cygwin_conv_to_full_win32_path(dispDir.c_str(), win32path);
-			dispDir = win32path;
-		}
-#endif
-
-		if(int(dispDir.length()) > numChars && numChars > 4)
-			dispDir = "..." + dispDir.right(numChars-4);
-
-		glTranslatef(-0.5*theConsoleFont->getFontW()*dispDir.length(), 0.3*m_H, 0);
-		theConsoleFont->drawString(dispDir);
-	}
-	glPopMatrix();
-
-	theConsoleFont->disable();
-
-	glPopMatrix(); //Centered
-
-
-	//Cancel button
-	glPushMatrix();
-	glTranslatef(0.2*m_W, 0.1*m_H, 0);
-
-	if(m_Selected == eCancel)
-		{glColor3f(1, 0.9, 0);}
+	if(dir == "/cygdrive/")
+		{dir = "";}
 	else
-		{glColor3f(1, 1, 1);}
-	theConsoleFont->enable();
-	theConsoleFont->drawString(_("Cancel"));
-	theConsoleFont->disable();
-	glPopMatrix();
-
+	{
+		//User-friendly win32-style path in Cygwin
+		char win32path[4096];
+		cygwin_conv_to_full_win32_path(dir.c_str(), win32path);
+		dir = win32path;
+	}
+#endif
+	float u = uiUnit(), size = 12.0*u;
+	if(uiTextWidth(dir, size) > 0.9*m_W)
+	{
+		while(dir.length() > 1 && uiTextWidth("..." + dir, size) > 0.9*m_W) dir = dir.mid(1);
+		dir = "..." + dir;
+	}
+	uiText(0.5*m_W, 0.84*m_H, size, dir, uiDimTextColor, eUICenter);
+	uiButton(0.3*m_W, 0.05*m_H, 0.4*m_W, 0.10*m_H, _("Cancel"), m_Selected == eCancel);
+	uiEnd();
 
 	m_Menu.onRedraw();
-
 	return 0;
 }
 

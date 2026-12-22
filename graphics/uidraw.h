@@ -16,6 +16,8 @@
 #ifndef UIDRAW_H
 #define UIDRAW_H
 
+#include <vector>
+
 #include "cstring.h"
 
 /*
@@ -29,6 +31,13 @@ struct SUIColor
 	SUIColor(float red, float green, float blue, float alpha=1.0) :
 		r(red), g(green), b(blue), a(alpha) {}
 };
+
+//The common look of all menus
+extern const SUIColor uiPanelColor, uiSelectedColor, uiAccentColor, uiControlColor,
+	uiTextColor, uiDimTextColor, uiHighlightColor;
+
+//1.0 for a window of 800x600; multiply all sizes with this
+float uiUnit();
 
 void uiBegin();
 void uiEnd();
@@ -46,5 +55,12 @@ float uiTextWidth(const CString &text, float size);
 //y is the vertical middle of the text
 void uiText(float x, float y, float size, const CString &text,
 	const SUIColor &color, eUIAlign align=eUILeft);
+
+//Splits a text into lines that are not wider than the given width
+std::vector<CString> uiWrap(const CString &text, float size, float width);
+
+//Background and title (at the top) of a dialog box
+void uiDialog(float w, float h, const CString &title);
+void uiButton(float x, float y, float w, float h, const CString &label, bool selected);
 
 #endif

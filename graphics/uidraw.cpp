@@ -20,6 +20,21 @@
 #include "texture.h"
 #include "uidraw.h"
 #include "uifontmetrics.h"
+#include "winsystem.h"
+
+const SUIColor uiPanelColor    (0.02, 0.05, 0.10, 0.78);
+const SUIColor uiSelectedColor (0.15, 0.35, 0.65, 0.55);
+const SUIColor uiAccentColor   (0.16, 0.50, 0.95, 1.0);
+const SUIColor uiControlColor  (0.17, 0.22, 0.31, 1.0);
+const SUIColor uiTextColor     (0.88, 0.92, 0.97, 1.0);
+const SUIColor uiDimTextColor  (0.58, 0.66, 0.77, 1.0);
+const SUIColor uiHighlightColor(1.0 , 0.85, 0.20, 1.0);
+
+float uiUnit()
+{
+	float x = theWinSystem->getWidth() / 800.0, y = theWinSystem->getHeight() / 600.0;
+	return x < y ? x : y;
+}
 
 static CTexture *loadUIFont()
 {
@@ -160,4 +175,40 @@ void uiText(float x, float y, float size, const CString &text,
 		x += uiFontWidth[c] * size;
 	}
 	glEnd();
+}
+
+std::vector<CString> uiWrap(const CString &text, float size, float width)
+{
+	std::vector<CString> ret(1);
+	CString rest = text;
+	while(rest != "")
+	{
+		int pos = rest.inStr(' ');
+		CString word = pos < 0 ? rest : rest.mid(0, pos);
+		rest = pos < 0 ? CString("") : rest.mid(pos+1);
+		CString longer = ret.back() == "" ? word : ret.back() + " " + word;
+		if(ret.back() != "" && uiTextWidth(longer, size) > width)
+			ret.push_back(word);
+		else
+			ret.back() = longer;
+	}
+	return ret;
+}
+
+void uiDialog(float w, float h, const CString &title)
+{
+	float u = uiUnit(), size = 15.0*u;
+	uiRoundRect(0, 0, w, h, 12.0*u, SUIColor(0.10, 0.28, 0.55, 1.0));
+	uiRoundRect(2.0*u, 2.0*u, w - 4.0*u, h - 4.0*u, 10.0*u, SUIColor(0.03, 0.07, 0.13, 1.0));
+
+	std::vector<CString> lines = uiWrap(title, size, w - 30.0*u);
+	for(unsigned int i=0; i < lines.size(); i++)
+		uiText(0.5*w, h - (24.0 + 20.0*i)*u, size, lines[i], uiTextColor, eUICenter);
+}
+
+void uiButton(float x, float y, float w, float h, const CString &label, bool selected)
+{
+	float u = uiUnit();
+	uiRoundRect(x, y, w, h, 6.0*u, selected ? uiAccentColor : uiControlColor);
+	uiText(x + 0.5*w, y + 0.5*h, 14.0*u, label, uiTextColor, eUICenter);
 }

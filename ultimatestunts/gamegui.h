@@ -23,6 +23,9 @@
 #include "guipage.h"
 #include "carviewer.h"
 #include "settings.h"
+#include "championship.h"
+#include "racesetup.h"
+#include "trackpreview.h"
 
 #include "uscore.h"
 #include "player.h"
@@ -101,6 +104,9 @@ protected:
 
 	//The menu starters:
 	CString viewMainMenu();
+		CString viewRaceSetup();
+		CString viewCupMenu();
+		CString viewChampionship();
 		CString playGame();
 			bool load();
 			void unload();
@@ -129,11 +135,23 @@ protected:
 	CGUIPage m_PlayerPage;
 	CGUIPage m_CarPage;
 	CGUIPage m_OptionsPage;
+	CGUIPage m_RaceSetupPage;
+	CGUIPage m_CupPage;
+	CGUIPage m_ChampionshipPage;
 	CGUIPage m_CreditsPage;
 	CGUIPage m_LoadingPage;
 	CGUIPage m_HiscorePage;
 
 	CCarViewer *m_CarViewer;
+
+	CRaceSetup *m_RaceSetup; //owned by m_RaceSetupPage
+	CChampionship m_Championship;
+
+	//Keeps the human players
+	void setOpponents(unsigned int number);
+	bool saveSettings();
+	void showCar(unsigned int car, const CVector &color);
+	CString getCarInfo(unsigned int car) const;
 };
 
 #endif

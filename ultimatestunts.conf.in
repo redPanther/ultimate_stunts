@@ -259,6 +259,12 @@ global_t_accel = 1.2
 #classic -> every real collision wrecks the car, like in the original game
 difficulty = normal
 
+#meta Number of opponents in a quick race:
+opponents = 3
+
+#meta Strength of the opponents:|SWITCH:easy;normal;hard
+opponent_strength = normal
+
 #meta Time of day:|SWITCH:track;morning;day;evening;night;random
 time_of_day = track
 

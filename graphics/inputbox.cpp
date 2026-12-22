@@ -19,12 +19,10 @@
 #include <GL/gl.h>
 
 #include "inputbox.h"
-#include "console.h"
+#include "uidraw.h"
 
 CInputBox::CInputBox()
 {
-	loadConsoleFont();
-
 	m_Text = "Text";
 	m_Cancelled = false;
 }
@@ -60,37 +58,14 @@ int CInputBox::onMouseClick(int /*x*/, int /*y*/, unsigned int /*buttons*/)
 
 int CInputBox::onRedraw()
 {
-	CWidget::onRedraw();
-
-	glColor4f(0, 0, 0, 0.9);
-	drawBackground();
-	glColor4f(1,1,1,1);
-
-	//centered
-	glTranslatef(m_W/2, m_H/2, 0);
-
-	glPushMatrix();
-
-	glTranslatef(-0.5*theConsoleFont->getFontW()*m_Text.size(), -0.3*m_H, 0);
-
-	//the text
-	glColor3f(1, 0.9, 0);
-	theConsoleFont->enable();
-	theConsoleFont->drawString(m_Text);
-	theConsoleFont->disable();
-
-	//the cursor:
-	glBindTexture(GL_TEXTURE_2D, 0); //no texture
-	glBegin(GL_LINES);
-	glVertex2f(2,0);
-	glVertex2f(2,theConsoleFont->getFontH());
-	glEnd();
-
-	glPopMatrix();
-
-	//the title
-	glColor3f(1,1,1);
-	drawTitle();
-
+	enterArea();
+	uiBegin();
+	uiDialog(m_W, m_H, m_Title);
+	float u = uiUnit(), h = 32.0*u, y = 0.16*m_H;
+	uiRoundRect(0.08*m_W, y, 0.84*m_W, h, 6.0*u, uiControlColor);
+	uiText(0.5*m_W, y + 0.5*h, 16.0*u, m_Text, uiHighlightColor, eUICenter);
+	float cursor = 0.5*(m_W + uiTextWidth(m_Text, 16.0*u)) + 2.0*u;
+	uiRoundRect(cursor, y + 7.0*u, 2.0*u, h - 14.0*u, 1.0*u, uiTextColor);
+	uiEnd();
 	return 0;
 }

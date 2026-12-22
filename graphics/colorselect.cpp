@@ -24,12 +24,10 @@
 #define _(String) gettext (String)
 
 #include "colorselect.h"
-#include "console.h"
+#include "uidraw.h"
 
 CColorSelect::CColorSelect()
 {
-	loadConsoleFont();
-
 	m_Cancelled = false;
 	m_Title = "Title";
 	m_Selected = eNone;
@@ -103,101 +101,33 @@ int CColorSelect::onMouseClick(int x, int y, unsigned int buttons)
 
 int CColorSelect::onRedraw()
 {
-	CWidget::onRedraw();
+	enterArea();
+	uiBegin();
+	uiDialog(m_W, m_H, m_Title);
 
-	glColor4f(0, 0, 0, 0.7);
-	drawBackground();
-	glColor3f(1,1,1);
+	//The three color sliders; every one shows what it would do
+	const float u = uiUnit(), left = 0.1*m_W, width = 0.8*m_W;
+	const float values[] = {m_Color.x, m_Color.y, m_Color.z};
+	const float height[] = {0.70f*m_H, 0.55f*m_H, 0.40f*m_H};
+	for(int i=0; i < 3; i++)
+	{
+		const int steps = 32;
+		for(int j=0; j < steps; j++)
+		{
+			float c[] = {values[0], values[1], values[2]};
+			c[i] = (j + 0.5) / steps;
+			uiRoundRect(left + width*j/steps - 0.5, height[i] - 5.0*u, width/steps + 1.0, 10.0*u, 0.0, SUIColor(c[0], c[1], c[2]));
+		}
+		float x = left + values[i]*width;
+		uiRoundRect(x - 9.0*u, height[i] - 9.0*u, 18.0*u, 18.0*u, 18.0*u, SUIColor(0.95, 0.97, 1.0));
+		uiRoundRect(x - 6.5*u, height[i] - 6.5*u, 13.0*u, 13.0*u, 13.0*u, SUIColor(values[0], values[1], values[2]));
+	}
 
-	//centered
-	glTranslatef(m_W/2, m_H/2, 0);
-
-	//A colored square
-	glPushMatrix();
-	glTranslatef(0.0*m_W, -0.3*m_H, 0);
-	glColor3f(m_Color.x, m_Color.y, m_Color.z);
-	glBegin(GL_QUADS);
-	glVertex2f(-0.1*m_W, -0.1*m_H);
-	glVertex2f( 0.1*m_W, -0.1*m_H);
-	glVertex2f( 0.1*m_W,  0.1*m_H);
-	glVertex2f(-0.1*m_W,  0.1*m_H);
-	glEnd();
-	glPopMatrix();
-
-	//The three color slides
-	glBegin(GL_QUADS);
-
-	glColor3f(0.0, m_Color.y, m_Color.z);
-	glVertex2f(-0.4*m_W, 0.2*m_H +5);
-	glVertex2f(-0.4*m_W, 0.2*m_H -5);
-	glColor3f(1.0, m_Color.y, m_Color.z);
-	glVertex2f( 0.4*m_W, 0.2*m_H -5);
-	glVertex2f( 0.4*m_W, 0.2*m_H +5);
-
-	glColor3f(m_Color.x, 0.0, m_Color.z);
-	glVertex2f(-0.4*m_W, 0.05*m_H +5);
-	glVertex2f(-0.4*m_W, 0.05*m_H -5);
-	glColor3f(m_Color.x, 1.0, m_Color.z);
-	glVertex2f( 0.4*m_W, 0.05*m_H -5);
-	glVertex2f( 0.4*m_W, 0.05*m_H +5);
-
-	glColor3f(m_Color.x, m_Color.y, 0.0);
-	glVertex2f(-0.4*m_W, -0.1*m_H +5);
-	glVertex2f(-0.4*m_W, -0.1*m_H -5);
-	glColor3f(m_Color.x, m_Color.y, 1.0);
-	glVertex2f( 0.4*m_W, -0.1*m_H -5);
-	glVertex2f( 0.4*m_W, -0.1*m_H +5);
-
-	glEnd();
-
-	//Lines on the color slides
-	glColor3f(1, 1, 1);
-	glBegin(GL_LINES);
-	glVertex2f(0.8*m_W*(m_Color.x-0.5), 0.2*m_H -7);
-	glVertex2f(0.8*m_W*(m_Color.x-0.5), 0.2*m_H +7);
-
-	glVertex2f(0.8*m_W*(m_Color.y-0.5), 0.05*m_H -7);
-	glVertex2f(0.8*m_W*(m_Color.y-0.5), 0.05*m_H +7);
-
-	glVertex2f(0.8*m_W*(m_Color.z-0.5), -0.1*m_H -7);
-	glVertex2f(0.8*m_W*(m_Color.z-0.5), -0.1*m_H +7);
-	glEnd();
-
-	//Title
-	glPushMatrix();
-	glTranslatef(-0.5*theConsoleFont->getFontW()*m_Title.size(), 0.3*m_H, 0);
-
-	theConsoleFont->enable();
-	theConsoleFont->drawString(m_Title);
-	theConsoleFont->disable();
-	glPopMatrix();
-
-	//OK button
-	glPushMatrix();
-	glTranslatef(-0.4*m_W, -0.3*m_H, 0);
-
-	if(m_Selected == eOK)
-		{glColor3f(1, 0.9, 0);}
-	else
-		{glColor3f(1, 1, 1);}
-	theConsoleFont->enable();
-	theConsoleFont->drawString(_("OK"));
-	theConsoleFont->disable();
-	glPopMatrix();
-
-	//Cancel button
-	glPushMatrix();
-	glTranslatef(0.2*m_W, -0.3*m_H, 0);
-
-	if(m_Selected == eCancel)
-		{glColor3f(1, 0.9, 0);}
-	else
-		{glColor3f(1, 1, 1);}
-	theConsoleFont->enable();
-	theConsoleFont->drawString(_("Cancel"));
-	theConsoleFont->disable();
-	glPopMatrix();
-
+	float h = 30.0*u, y = 0.10*m_H;
+	uiRoundRect(0.42*m_W, y, 0.16*m_W, h, 6.0*u, SUIColor(values[0], values[1], values[2]));
+	uiButton(0.06*m_W, y, 0.32*m_W, h, _("OK"), m_Selected == eOK);
+	uiButton(0.62*m_W, y, 0.32*m_W, h, _("Cancel"), m_Selected == eCancel);
+	uiEnd();
 	return 0;
 }
 

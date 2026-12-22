@@ -1,0 +1,49 @@
+/***************************************************************************
+                          trackpreview.h  -  Shows the map and the best time of a track
+                             -------------------
+    copyright            : (C) 2026 by the Ultimate Stunts developers
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+
+#ifndef TRACKPREVIEW_H
+#define TRACKPREVIEW_H
+
+#include <vector>
+
+#include "cstring.h"
+#include "menu.h"
+#include "widget.h"
+
+class CTrackPreview : public CWidget
+{
+public:
+	//Follows the selected file name in this menu, if there is one
+	CMenu *m_Menu = nullptr;
+
+	void setTrack(const CString &filename);
+
+	int onRedraw() override;
+
+	//Draws it in a part of another widget; between uiBegin() and uiEnd()
+	void draw(float x, float y, float w, float h);
+
+private:
+	CString m_Filename, m_BestTime, m_BestDriver;
+	bool m_HasGhost = false;
+
+	struct SPoint {float x, y, z;};
+	std::vector<std::vector<SPoint>> m_Routes;
+
+	void load();
+};
+
+#endif

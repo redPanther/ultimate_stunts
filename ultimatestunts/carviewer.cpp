@@ -48,7 +48,11 @@ void CCarViewer::update()
 	CTimer t;
 	float time = t.getTime();
 
+	//Further away if the view is narrow
+	float distance = 1.35 * m_H / m_W;
+	if(distance < 1.0) distance = 1.0;
 	CVector pos(10.0*sin(0.5*time),5.0,10.0*cos(0.5*time));
+	pos *= distance;
 	CMatrix ori;
 	ori.targetZ(pos, true);
 

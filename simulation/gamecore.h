@@ -81,6 +81,9 @@ public:
 	void stopGame(bool saveHiscore = true);
 
 	//step 7: Get result information of last game (hiscore, replay)
+	//The places of the players in the last local game; empty if it hasn't really started
+	const vector<unsigned int> &getPlaces() const {return m_LastPlaces;}
+
 	CHiscore getHiscore(bool onlyThisGame = false);
 	CString getReplayFile() {return m_ReplayFile;}
 
@@ -94,6 +97,8 @@ protected:
 	CWorld *m_World;
 	vector<CPlayer *> m_Players;
 	CRaceStatus m_RaceStatus;
+	vector<unsigned int> m_LastPlaces;
+	bool allHumansReady() const;
 	CGhost *m_Ghost; //one of the simulations; nullptr if this isn't a local game
 	CPlayerControl *m_PCtrl;
 	vector<CSimulation *> m_Simulations;
