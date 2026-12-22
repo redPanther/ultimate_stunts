@@ -35,6 +35,9 @@ CGameRenderer::CGameRenderer()
 {
 	m_GraphicWorld = new CGraphicWorld();
 	m_NumCameras = 1;
+	m_Shader = NULL;
+	m_ShaderShadowSize = 0;
+	updateShader();
 
 	m_UpdateBodyReflection = -1;
 }
@@ -45,6 +48,8 @@ bool CGameRenderer::reloadConfiguration()
 
 	if(!m_GraphicWorld->reloadConfiguration()) return false;
 
+	updateShader();
+
 	return true;
 }
 
@@ -52,6 +57,28 @@ CGameRenderer::~CGameRenderer()
 {
 	unloadTrackData();
 	delete m_GraphicWorld;
+	delete m_Shader;
+}
+
+//Create or delete the shader, depending on the settings
+void CGameRenderer::updateShader()
+{
+	if(m_Shader != NULL && m_Settings.m_Shaders && m_ShaderShadowSize == m_Settings.m_ShadowMapSize)
+		return;
+
+	delete m_Shader;
+	m_Shader = NULL;
+	if(!m_Settings.m_Shaders) return;
+
+	m_Shader = new CSceneShader;
+	m_ShaderShadowSize = m_Settings.m_ShadowMapSize;
+	if(!m_Shader->init(m_ShaderShadowSize))
+	{
+		printf("   Shaders are not supported: using simple lighting\n");
+		delete m_Shader;
+		m_Shader = NULL;
+		m_Settings.m_Shaders = false;
+	}
 }
 
 bool CGameRenderer::loadTrackData()
@@ -133,6 +160,7 @@ void CGameRenderer::update()
 
 			//3D part
 			selectCamera(i);
+			updateShadowMaps();
 			renderScene();
 
 			//2D part
@@ -155,7 +183,7 @@ void CGameRenderer::clearScreen()
 
 void CGameRenderer::updateShadows()
 {
-	if(m_Settings.m_ShadowSize <= 4) return;
+	if(m_Settings.m_ShadowSize <= 4 || m_Shader != NULL) return;
 
 	CVector lightDir     = theWorld->getTrack()->m_Environment.m_LightDirection;
 	CVector lightColor   = theWorld->getTrack()->m_Environment.m_LightColor;
@@ -174,6 +202,74 @@ void CGameRenderer::updateShadows()
 		shadow->setLightSource(lightDir, shadowColor);
 		shadow->update(&m_Settings, theWorld->m_LastTime);
 	}
+}
+
+//The shadows of the track and the moving objects, for the current camera
+void CGameRenderer::updateShadowMaps()
+{
+	if(m_Shader == NULL || !m_Shader->hasShadows()) return;
+
+	const CTrack *track = theWorld->getTrack();
+
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glEnableClientState(GL_NORMAL_ARRAY);
+	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+	for(unsigned int cascade=0; cascade < CSceneShader::NUM_CASCADES; cascade++)
+	{
+		m_Shader->beginShadowMap(cascade, *m_Camera, track->m_Environment.m_LightDirection);
+
+		//Distance from the center to the middle of a tile. High tiles can throw their
+		//shadow from further away.
+		CVector center = m_Shader->getShadowCenter();
+		CVector dir = track->m_Environment.m_LightDirection.normal();
+		float range = 1.5 * m_Shader->getShadowRadius() + 0.75 * TILESIZE;
+		int tiles = 1 + int((range + 2*TILESIZE) / TILESIZE);
+		int cx = int(0.5 + center.x / TILESIZE), cz = int(0.5 + center.z / TILESIZE);
+
+		for(int x = max(0, cx-tiles); x <= min(track->m_L-1, cx+tiles); x++)
+			for(int z = max(0, cz-tiles); z <= min(track->m_W-1, cz+tiles); z++)
+				for(int h=0; h < track->m_H; h++)
+				{
+					const STile &tile = track->m_Track[h + track->m_H*(z + track->m_W*x)];
+					if(tile.m_Model == 0) break;
+
+					CVector pos(x*TILESIZE, tile.m_Z*VERTSIZE, z*TILESIZE);
+					CVector diff = pos - center;
+					diff -= diff.component(dir); //as seen from the light
+					if(diff.abs() > range) continue;
+
+					glPushMatrix();
+					glTranslatef(pos.x, pos.y, pos.z);
+					glRotatef(90*tile.m_R, 0,1,0);
+					m_GraphicWorld->getTile(tile.m_Model)->draw(
+						&m_Settings, NULL, cascade == 0 ? 1 : 3, theWorld->m_LastTime);
+					glPopMatrix();
+				}
+
+		for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+		{
+			CMovingObject *mo = theWorld->getMovingObject(i);
+			for(unsigned int j=0; j < mo->m_Bodies.size(); j++)
+			{
+				CBody &b = mo->m_Bodies[j];
+				if((b.m_Position - center).abs() > 1.5 * m_Shader->getShadowRadius()) continue;
+
+				glPushMatrix();
+				glTranslatef(b.m_Position.x, b.m_Position.y, b.m_Position.z);
+				glMultMatrixf(b.m_OrientationMatrix.gl_mtr());
+				m_GraphicWorld->getMovObjBound(b.m_Body)->draw(
+					&m_Settings, NULL, 1, theWorld->m_LastTime);
+				glPopMatrix();
+			}
+		}
+
+		m_Shader->endShadowMap();
+	}
+
+	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	glDisableClientState(GL_NORMAL_ARRAY);
+	glDisableClientState(GL_VERTEX_ARRAY);
 }
 
 void CGameRenderer::updateReflections()
@@ -396,6 +492,8 @@ void CGameRenderer::renderScene()
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
+	if(m_Shader != NULL) m_Shader->begin(*m_Camera);
+
 	//Draw the track
 	if(m_Settings.m_TrackDisplayList)
 		{viewTrack_displaylist();}
@@ -403,7 +501,10 @@ void CGameRenderer::renderScene()
 		{viewTrack_normal();}
 
 	if(!m_Settings.m_ReflectionDrawMovingObjects && m_UpdateBodyReflection >= 0)
+	{
+		if(m_Shader != NULL) m_Shader->end();
 		return; //don't draw moving objects
+	}
 
 	//Draw the moving objects
 	//float tobj = _DebugTimer.getTime();
@@ -417,6 +518,7 @@ void CGameRenderer::renderScene()
 			continue; //don't draw the object in "In object" camera view
 		viewMovObj(i);
 	}
+	if(m_Shader != NULL) m_Shader->end();
 	//fprintf(stderr, "Drawing moving objects: %.5f\n", _DebugTimer.getTime() - tobj);
 
 	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -664,6 +766,8 @@ void CGameRenderer::viewMovObj(unsigned int n)
 	//Determine lighting
 	//TODO: cache the results of this for split screen
 	bool inShadow = false;
+	const bool shadowMaps = m_Shader != NULL && m_Shader->hasShadows();
+	if(!shadowMaps)
 	{
 		CVector lightdir = -(theWorld->getTrack()->m_Environment.m_LightDirection);
 
@@ -722,7 +826,7 @@ void CGameRenderer::viewMovObj(unsigned int n)
 
 
 	//The shadow
-	if(!inShadow && m_Settings.m_ShadowSize > 4)
+	if(m_Shader == NULL && !inShadow && m_Settings.m_ShadowSize > 4)
 	{
 		CVector r = mo->m_Bodies[0].m_Position;
 		const CCollisionFace *plane = theWorld->m_Detector.getGroundFace(r);
@@ -769,7 +873,11 @@ void CGameRenderer::viewMovObj(unsigned int n)
 
 	//Crash smoke
 	if(m_Settings.m_CrashSmoke)
+	{
+		if(m_Shader != NULL) m_Shader->end();
 		gmo->m_CrashSmoke.draw(m_Camera->getOrientation());
+		if(m_Shader != NULL) m_Shader->begin(*m_Camera);
+	}
 }
 
 void CGameRenderer::viewDashboard(unsigned int n)

@@ -66,6 +66,11 @@ bool CRenderer::reloadConfiguration()
 	if(cnf != "")
 		m_Settings.m_ShadowSize = cnf.toInt();
 
+	//These are missing in older configuration files
+	m_Settings.m_Shaders = theMainConfig->getValue("graphics", "shaders") != "false";
+	cnf = theMainConfig->getValue("graphics", "shadow_map_size");
+	m_Settings.m_ShadowMapSize = (cnf == "") ? 2048 : cnf.toInt();
+
 	cnf = theMainConfig->getValue("graphics", "visible_tiles");
 	//printf("Visible tiles: %s\n", cnf.c_str());
 	if(cnf != "")

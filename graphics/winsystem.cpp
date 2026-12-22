@@ -123,11 +123,22 @@ CWinSystem::CWinSystem(const CString &caption)
 	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
 	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
-	m_Window = SDL_CreateWindow(caption.c_str(),
-		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600,
-		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
-	if(m_Window != NULL)
-		m_GLContext = SDL_GL_CreateContext(m_Window);
+	CString samples = theMainConfig->getValue("graphics", "antialiasing");
+	int numSamples = (samples == "") ? 4 : samples.toInt();
+
+	//Not every driver supports anti-aliasing: if it fails, try again without it
+	for(; m_GLContext == NULL && numSamples >= 0; numSamples = (numSamples > 1) ? 0 : -1)
+	{
+		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, numSamples > 1);
+		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, numSamples > 1 ? numSamples : 0);
+
+		if(m_Window != NULL) SDL_DestroyWindow(m_Window);
+		m_Window = SDL_CreateWindow(caption.c_str(),
+			SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600,
+			SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+		if(m_Window != NULL)
+			m_GLContext = SDL_GL_CreateContext(m_Window);
+	}
 	if(m_GLContext == NULL)
 	{
 		printf("   Couldn't create an OpenGL window: %s\n", SDL_GetError());

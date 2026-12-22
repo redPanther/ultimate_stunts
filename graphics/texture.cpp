@@ -14,6 +14,7 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include "glextensions.h"
 #include "texture.h"
 #include "image.h"
 #include "datafile.h"
@@ -166,6 +167,18 @@ CVector CTexture::getColor() const
 {
 	//printf("Returning texture color: %f,%f,%f\n", m_Color.x, m_Color.y, m_Color.z);
 	return m_Color;
+}
+
+void CTexture::setMipmapFilter()
+{
+	CGLExtensions ext;
+	if(!ext.hasFramebuffers) return;
+
+	ext.glGenerateMipmap(GL_TEXTURE_2D);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	if(ext.maxAnisotropy > 1.0)
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT,
+			ext.maxAnisotropy < 8.0 ? ext.maxAnisotropy : 8.0);
 }
 
 /*

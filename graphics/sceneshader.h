@@ -1,0 +1,93 @@
+/***************************************************************************
+                          sceneshader.h  -  Per-pixel lighting and shadow maps
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+#ifndef SCENESHADER_H
+#define SCENESHADER_H
+
+#include <GL/gl.h>
+
+#include "vector.h"
+#include "matrix.h"
+#include "camera.h"
+
+/*
+Replaces the fixed OpenGL lighting for the 3D scene. Everything that is not
+drawn between begin() and end() still uses the fixed pipeline.
+
+The light, material and fog settings are taken from the OpenGL state, so the
+drawing code can set these in the same way for both pipelines.
+
+Usage per frame:
+	for(i < NUM_CASCADES) {beginShadowMap(i, ...); draw all objects; endShadowMap();}
+	begin(camera); draw all objects; end();
+*/
+class CSceneShader
+{
+public:
+	CSceneShader();
+	~CSceneShader();
+
+	//False if the OpenGL driver can't do it. Requires an OpenGL context.
+	bool init(unsigned int shadowMapSize);
+	bool hasShadows() const {return m_ShadowSize > 0;}
+
+	//The first shadow map is sharp and covers the surroundings of the camera,
+	//the next one is coarser and covers more.
+	enum {NUM_CASCADES = 2};
+	void beginShadowMap(unsigned int cascade, const CCamera &camera, const CVector &lightDir);
+	void endShadowMap();
+
+	//The world-space area where objects can throw a shadow on the current map
+	const CVector &getShadowCenter() const {return m_ShadowCenter;}
+	float getShadowRadius() const {return m_ShadowRadius;}
+
+	void begin(const CCamera &camera);
+	void end();
+
+	//The shader that is in use now; NULL for the fixed pipeline
+	static CSceneShader *getActive() {return m_Active;}
+
+	//To be called by the drawing code when a shader is active:
+	void setTextured(bool textured);
+	void setReflection(bool reflection); //draw with a sphere map
+
+private:
+	static CSceneShader *m_Active;
+
+	struct SProgram
+	{
+		GLuint id;
+		GLint textured, reflection;
+	};
+	SProgram m_Scene, m_Depth;
+	SProgram *m_Current;
+
+	GLint m_LocEyeToShadow, m_LocTexelSize, m_LocWorldUp, m_LocFogMode, m_LocShadows;
+
+	unsigned int m_ShadowSize;
+	GLuint m_ShadowTexture[NUM_CASCADES], m_FrameBuffer[NUM_CASCADES];
+	bool m_ShadowValid[NUM_CASCADES];
+
+	//world coordinate -> texture coordinate: dot(axis, pos) + offset
+	CVector m_ShadowAxis[NUM_CASCADES][3];
+	float m_ShadowOffset[NUM_CASCADES][3];
+
+	CVector m_ShadowCenter;
+	float m_ShadowRadius;
+	GLint m_OldViewport[4];
+
+	bool createProgram(SProgram &program, const char *vertex, const char *fragment);
+	bool createShadowMaps(unsigned int size);
+};
+
+#endif

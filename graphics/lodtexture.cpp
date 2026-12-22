@@ -44,6 +44,7 @@ void CLODTexture::unload()
 RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 {
 	in_image = CTexture::loadFromImage(in_image, xs, ys);
+	if(m_TextureSmooth) setMipmapFilter();
 
 	RGBImageRec *image = scaleImage(in_image, xs/2, ys/2);
 	if(image==NULL)

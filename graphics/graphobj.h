@@ -61,6 +61,7 @@ class CGraphObj : public CDataObject
 			vector<CVector> originalPos, originalNor;
 			
 			void *vertex;
+			unsigned int vertexBuffer, indexBuffer; //0 = not used
 			unsigned int numVertices;
 
 			void *index;

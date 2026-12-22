@@ -23,7 +23,17 @@ texture_maxsize = 512
 #value <= 4: no background
 background_size = 512
 
-#meta Shadow map texture size:|SWITCH:0;8;16;32;64;128;256;512;1024;2048;4096
+#meta Use shaders (better light and shadows)?|YESNO
+shaders = true
+
+#meta Shadow quality (with shaders):|SWITCH:0;1024;2048;4096
+#0: no shadow
+shadow_map_size = 2048
+
+#meta Anti-aliasing (after restart):|SWITCH:0;2;4;8
+antialiasing = 4
+
+#meta Shadow size (without shaders):|SWITCH:0;8;16;32;64;128;256;512;1024;2048;4096
 #value <= 4: no shadow
 shadow_size = 256
 

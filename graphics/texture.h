@@ -44,6 +44,7 @@ protected:
 	virtual RGBImageRec *loadFromImage(RGBImageRec *in_image, int xs, int ys);
 	void freeImage(RGBImageRec *image);
 
+	static void setMipmapFilter(); //for the texture that was just loaded
 	RGBImageRec *scaleImage(RGBImageRec *in, int xs, int ys);
 
 	bool m_TextureSmooth;

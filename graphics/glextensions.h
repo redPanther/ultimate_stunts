@@ -62,6 +62,50 @@ public:
 	static bool hasCompiledVertexArray;
 	static PFNGLLOCKARRAYSEXTPROC glLockArrays;
 	static PFNGLUNLOCKARRAYSEXTPROC glUnlockArrays;
+
+	//Shaders (OpenGL 2.0)
+	static bool hasShaders;
+	static PFNGLCREATESHADERPROC glCreateShader;
+	static PFNGLSHADERSOURCEPROC glShaderSource;
+	static PFNGLCOMPILESHADERPROC glCompileShader;
+	static PFNGLGETSHADERIVPROC glGetShaderiv;
+	static PFNGLGETSHADERINFOLOGPROC glGetShaderInfoLog;
+	static PFNGLDELETESHADERPROC glDeleteShader;
+	static PFNGLCREATEPROGRAMPROC glCreateProgram;
+	static PFNGLATTACHSHADERPROC glAttachShader;
+	static PFNGLLINKPROGRAMPROC glLinkProgram;
+	static PFNGLGETPROGRAMIVPROC glGetProgramiv;
+	static PFNGLGETPROGRAMINFOLOGPROC glGetProgramInfoLog;
+	static PFNGLDELETEPROGRAMPROC glDeleteProgram;
+	static PFNGLUSEPROGRAMPROC glUseProgram;
+	static PFNGLGETUNIFORMLOCATIONPROC glGetUniformLocation;
+	static PFNGLUNIFORM1IPROC glUniform1i;
+	static PFNGLUNIFORM3FPROC glUniform3f;
+	static PFNGLUNIFORM2FVPROC glUniform2fv;
+	static PFNGLUNIFORMMATRIX4FVPROC glUniformMatrix4fv;
+	static PFNGLACTIVETEXTUREPROC glActiveTexture;
+
+	//Framebuffer objects and mipmaps (OpenGL 3.0 or GL_ARB_framebuffer_object)
+	static bool hasFramebuffers;
+	static PFNGLGENFRAMEBUFFERSPROC glGenFramebuffers;
+	static PFNGLBINDFRAMEBUFFERPROC glBindFramebuffer;
+	static PFNGLFRAMEBUFFERTEXTURE2DPROC glFramebufferTexture2D;
+	static PFNGLCHECKFRAMEBUFFERSTATUSPROC glCheckFramebufferStatus;
+	static PFNGLDELETEFRAMEBUFFERSPROC glDeleteFramebuffers;
+	static PFNGLGENERATEMIPMAPPROC glGenerateMipmap;
+
+	//Vertex buffers (OpenGL 1.5)
+	static bool hasVertexBuffers;
+	static PFNGLGENBUFFERSPROC glGenBuffers;
+	static PFNGLBINDBUFFERPROC glBindBuffer;
+	static PFNGLBUFFERDATAPROC glBufferData;
+	static PFNGLDELETEBUFFERSPROC glDeleteBuffers;
+
+	//Anisotropic filtering; 1.0 = not supported
+	static float maxAnisotropy;
+
+private:
+	void scan();
 };
 
 #endif

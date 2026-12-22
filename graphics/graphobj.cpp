@@ -22,6 +22,7 @@
 #include <GL/gl.h>
 
 #include "glextensions.h"
+#include "sceneshader.h"
 #include "vector.h"
 #include "usmacros.h"
 #include "lconfig.h"
@@ -164,6 +165,23 @@ bool CGraphObj::load(const CString &filename, const CParamList &list)
 		for(unsigned int i=0; i < pr1.index.size(); i++)
 			*(indexptr + i) = pr1.index[i];
 		pr2.index = indexptr;
+
+		//Primitives that don't change can be stored in the graphics card
+		pr2.vertexBuffer = pr2.indexBuffer = 0;
+		bool water = (pr2.LODs & 16) != 0 && (pr2.LODs & 32) != 0;
+		CGLExtensions ext;
+		if(ext.hasVertexBuffers && !water && !pr2.animation.rotationEnabled &&
+			pr2.numVertices > 0 && pr2.numIndices > 0)
+		{
+			ext.glGenBuffers(1, &pr2.vertexBuffer);
+			ext.glBindBuffer(GL_ARRAY_BUFFER, pr2.vertexBuffer);
+			ext.glBufferData(GL_ARRAY_BUFFER, 8*sizeof(GLfloat)*pr2.numVertices, vertexptr, GL_STATIC_DRAW);
+			ext.glBindBuffer(GL_ARRAY_BUFFER, 0);
+			ext.glGenBuffers(1, &pr2.indexBuffer);
+			ext.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pr2.indexBuffer);
+			ext.glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLuint)*pr2.numIndices, indexptr, GL_STATIC_DRAW);
+			ext.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+		}
 	}
 
 	return true;
@@ -185,6 +203,13 @@ void CGraphObj::unloadPrimitive(SPrimitive &pr)
 {
 	delete [] (GLfloat *)pr.vertex;
 	delete [] (GLuint *)pr.index;
+
+	if(pr.vertexBuffer != 0)
+	{
+		CGLExtensions ext;
+		ext.glDeleteBuffers(1, &pr.vertexBuffer);
+		ext.glDeleteBuffers(1, &pr.indexBuffer);
+	}
 }
 
 //some flags for optimalisation:
@@ -225,7 +250,10 @@ void CGraphObj::draw(
 	}
 
 	if(!tex_enabled)
+	{
 		glEnable(GL_TEXTURE_2D);
+		if(CSceneShader::getActive() != NULL) CSceneShader::getActive()->setTextured(true);
+	}
 
 	if(!use_blending && m_CurrentSettings->m_Transparency == SGraphicSettings::blend)
 		glEnable(GL_BLEND);
@@ -236,26 +264,49 @@ void CGraphObj::drawPrimitive(const SPrimitive &pr)
 {
 	CGLExtensions ext;
 
-	glInterleavedArrays(GL_T2F_N3F_V3F, 0, pr.vertex);
+	const bool buffered = pr.vertexBuffer != 0;
+	const void *index = pr.index;
+	if(buffered)
+	{
+		ext.glBindBuffer(GL_ARRAY_BUFFER, pr.vertexBuffer);
+		ext.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pr.indexBuffer);
+		index = NULL; //offset in the buffer
+	}
 
-	if(ext.hasCompiledVertexArray) //TODO: check if locking is a good idea
+	glInterleavedArrays(GL_T2F_N3F_V3F, 0, buffered ? NULL : pr.vertex);
+
+	const bool lock = ext.hasCompiledVertexArray && !buffered;
+	if(lock) //TODO: check if locking is a good idea
 		ext.glLockArrays(0, pr.numVertices);
 
 	//normal model
 	if(setMaterial(pr, false))
-		glDrawElements(GL_TRIANGLES, pr.numIndices, GL_UNSIGNED_INT, pr.index);
+		glDrawElements(GL_TRIANGLES, pr.numIndices, GL_UNSIGNED_INT, index);
 
 	//reflection
 	if(m_CurrentReflection != NULL && setMaterial(pr, true))
 	{
+		CSceneShader *shader = CSceneShader::getActive();
 		m_CurrentReflection->enable(m_CurrentSettings);
-		glDrawElements(GL_TRIANGLES, pr.numIndices, GL_UNSIGNED_INT, pr.index);
+		if(shader != NULL) shader->setReflection(true);
+		glDrawElements(GL_TRIANGLES, pr.numIndices, GL_UNSIGNED_INT, index);
+		if(shader != NULL)
+		{
+			shader->setReflection(false);
+			shader->setTextured(true);
+		}
 		m_CurrentReflection->disable();
 		tex_enabled = true;
 	}
 
-	if(ext.hasCompiledVertexArray) //TODO: check if locking is a good idea
+	if(lock)
 		ext.glUnlockArrays();
+
+	if(buffered)
+	{
+		ext.glBindBuffer(GL_ARRAY_BUFFER, 0);
+		ext.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
+	}
 }
 
 bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
@@ -270,6 +321,7 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 	else
 	{
 		if(!m_UseMaterials) return true; //don't set the material
+		CSceneShader *shader = CSceneShader::getActive();
 
 		//Shininess:
 		float speccol[] = {pr.reflectance, pr.reflectance, pr.reflectance, 0.0};
@@ -288,6 +340,7 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 			if(tex_enabled)
 			{
 				glDisable(GL_TEXTURE_2D);
+				if(shader != NULL) shader->setTextured(false);
 				tex_enabled = false;
 			}
 		}
@@ -296,9 +349,14 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 			if(!tex_enabled)
 			{
 				glEnable(GL_TEXTURE_2D);
+				if(shader != NULL) shader->setTextured(true);
 				tex_enabled = true;
 			}
-			glBindTexture(GL_TEXTURE_2D, pr.texture[m_CurrentLOD-1]);
+			//With mipmaps, the largest texture looks best at all distances
+			unsigned int texture = pr.texture[m_CurrentLOD-1];
+			if(shader != NULL && m_CurrentSettings->m_TexSmooth && pr.texture[0] != 0)
+				texture = pr.texture[0];
+			glBindTexture(GL_TEXTURE_2D, texture);
 		}
 	}
 

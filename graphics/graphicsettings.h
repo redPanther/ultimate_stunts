@@ -31,6 +31,8 @@ struct SGraphicSettings
 	float m_ReflectionDist;
 	bool m_UpdRef, m_UpdRefAllSides, m_UpdRefAllObjs;
 	int m_ReflectionSize, m_ShadowSize;
+	bool m_Shaders;
+	int m_ShadowMapSize; //only with shaders
 	bool m_ReflectionDrawMovingObjects;
 	bool m_TrackDisplayList;
 

@@ -20,6 +20,7 @@
 
 #include "renderer.h"
 #include "gamecamera.h"
+#include "sceneshader.h"
 
 #include "graphicworld.h"
 #include "movingobject.h"
@@ -61,6 +62,10 @@ protected:
 
 	void clearScreen();
 	void updateShadows();
+	void updateShadowMaps();
+	void updateShader();
+	CSceneShader *m_Shader; //NULL: use the fixed OpenGL lighting
+	int m_ShaderShadowSize;
 	void updateReflections();
 	void updateParticleSystems();
 	void selectCamera(unsigned int n, bool threed = true);

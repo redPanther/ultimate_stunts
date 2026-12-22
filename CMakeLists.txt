@@ -98,7 +98,7 @@ add_library(us_graphics STATIC
   graphics/lodtexture.cpp graphics/longmenu.cpp graphics/menu.cpp
   graphics/messagebox.cpp graphics/mousecursor.cpp graphics/objectviewer.cpp
   graphics/objectviewwidget.cpp graphics/particlesystem.cpp
-  graphics/reflection.cpp graphics/renderer.cpp graphics/renderwidget.cpp
+  graphics/reflection.cpp graphics/renderer.cpp graphics/renderwidget.cpp graphics/sceneshader.cpp
   graphics/smoke.cpp graphics/staticreflection.cpp graphics/texture.cpp
   graphics/widget.cpp graphics/winsystem.cpp)
 target_include_directories(us_graphics PUBLIC graphics)

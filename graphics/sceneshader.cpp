@@ -1,0 +1,482 @@
+/***************************************************************************
+                          sceneshader.cpp  -  Per-pixel lighting and shadow maps
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+#include <cstdio>
+#include <cmath>
+
+#include "glextensions.h"
+#include "sceneshader.h"
+
+//Half the size of the area that is covered by a shadow map, in m
+static const float cascadeRadius[CSceneShader::NUM_CASCADES] = {30.0, 160.0};
+//Objects that are this far away towards the light still throw a shadow
+#define SHADOW_DEPTH 400.0
+
+/*
+GLSL 1.20 is the newest version that works together with the fixed OpenGL state
+(gl_LightSource, gl_FrontMaterial etc.) on all drivers, including Mesa.
+*/
+static const char *sceneVertexShader = R"(#version 120
+varying vec3 eyePos;
+varying vec3 normal;
+varying vec2 texCoord;
+
+void main()
+{
+	vec4 pos = gl_ModelViewMatrix * gl_Vertex;
+	eyePos = pos.xyz;
+	normal = gl_NormalMatrix * gl_Normal;
+	texCoord = gl_MultiTexCoord0.xy;
+	gl_Position = ftransform();
+}
+)";
+
+static const char *sceneFragmentShader = R"(#version 120
+varying vec3 eyePos;
+varying vec3 normal;
+varying vec2 texCoord;
+
+uniform sampler2D tex;
+uniform bool textured;
+uniform bool reflection;
+
+uniform vec3 worldUp; //in eye coordinates
+uniform int fogMode;  //0: off, 1: linear, 2: exp, 3: exp2
+
+uniform bool shadows;
+uniform sampler2DShadow shadowMap0;
+uniform sampler2DShadow shadowMap1;
+uniform mat4 eyeToShadow[2];
+uniform vec2 texelSize[2]; //x: in texture coordinates; y: in m
+
+float softShadow(sampler2DShadow map, vec3 p, float texel)
+{
+	float sum = shadow2D(map, p).r;
+	sum += shadow2D(map, p + vec3(-0.9, -0.4, 0.0) * texel).r;
+	sum += shadow2D(map, p + vec3( 0.4, -0.9, 0.0) * texel).r;
+	sum += shadow2D(map, p + vec3( 0.9,  0.4, 0.0) * texel).r;
+	sum += shadow2D(map, p + vec3(-0.4,  0.9, 0.0) * texel).r;
+	return sum / 5.0;
+}
+
+//How far we are from the edge of the map: 0 = at the edge or outside
+float inside(vec3 p)
+{
+	vec3 d = min(p, 1.0 - p);
+	return clamp(12.0 * min(d.x, min(d.y, 100.0 * d.z)), 0.0, 1.0);
+}
+
+float sunlight(vec3 n, float ndotl)
+{
+	if(!shadows) return 1.0;
+
+	//Look up a point slightly above the surface, to avoid that it shadows itself
+	float slope = 1.0 + 2.0 * (1.0 - ndotl);
+	vec3 p0 = (eyeToShadow[0] * vec4(eyePos + n * slope * texelSize[0].y, 1.0)).xyz;
+	vec3 p1 = (eyeToShadow[1] * vec4(eyePos + n * slope * texelSize[1].y, 1.0)).xyz;
+
+	float w0 = inside(p0), w1 = inside(p1);
+	float light = 1.0;
+	if(w1 > 0.0 && w0 < 1.0) light = mix(1.0, softShadow(shadowMap1, p1, texelSize[1].x), w1);
+	if(w0 > 0.0) light = mix(light, softShadow(shadowMap0, p0, texelSize[0].x), w0);
+	return light;
+}
+
+void main()
+{
+	vec3 n = normalize(normal);
+	vec3 toEye = normalize(-eyePos);
+	vec4 color;
+
+	if(reflection)
+	{
+		//Sphere map, as in GL_SPHERE_MAP
+		vec3 r = reflect(-toEye, n);
+		float m = 2.0 * sqrt(r.x*r.x + r.y*r.y + (r.z+1.0)*(r.z+1.0));
+		color.rgb = texture2D(tex, r.xy / m + 0.5).rgb;
+
+		//Surfaces reflect more when you look along them
+		float fresnel = pow(1.0 - clamp(dot(n, toEye), 0.0, 1.0), 3.0);
+		color.a = clamp(gl_FrontMaterial.diffuse.a * (0.7 + 1.3 * fresnel), 0.0, 1.0);
+	}
+	else
+	{
+		vec4 base = gl_FrontMaterial.diffuse;
+		if(textured) base *= texture2D(tex, texCoord);
+		if(base.a < 0.02) discard;
+
+		vec3 toLight = normalize(gl_LightSource[0].position.xyz);
+		float ndotl = max(dot(n, toLight), 0.0);
+		float sun = ndotl > 0.0 ? sunlight(n, ndotl) : 0.0;
+
+		//More light comes from the sky than from the ground
+		vec3 ambient = gl_LightModel.ambient.rgb + gl_LightSource[1].ambient.rgb;
+		ambient *= 0.85 + 0.25 * dot(n, worldUp);
+
+		float highlight = pow(max(dot(n, normalize(toLight + toEye)), 0.0), 60.0);
+
+		color.rgb = base.rgb * (ambient + sun * ndotl * gl_LightSource[0].diffuse.rgb);
+		color.rgb += 0.5 * sun * highlight * gl_FrontMaterial.specular.rgb * gl_LightSource[0].diffuse.rgb;
+		color.a = base.a;
+	}
+
+	if(fogMode != 0)
+	{
+		float d = length(eyePos);
+		float fog;
+		if(fogMode == 1)
+		{
+			fog = clamp(d * gl_Fog.scale, 0.0, 1.0);
+			fog *= fog; //keeps the surroundings clear
+		}
+		else
+		{
+			float x = d * gl_Fog.density;
+			fog = 1.0 - exp(fogMode == 2 ? -x : -x*x);
+		}
+		//A reflection is drawn over something that already has fog
+		if(reflection)
+			color.a *= 1.0 - fog;
+		else
+			color.rgb = mix(color.rgb, gl_Fog.color.rgb, fog);
+	}
+
+	gl_FragColor = color;
+}
+)";
+
+static const char *depthVertexShader = R"(#version 120
+varying vec2 texCoord;
+
+void main()
+{
+	texCoord = gl_MultiTexCoord0.xy;
+	gl_Position = ftransform();
+}
+)";
+
+static const char *depthFragmentShader = R"(#version 120
+varying vec2 texCoord;
+uniform sampler2D tex;
+uniform bool textured;
+
+void main()
+{
+	float alpha = gl_FrontMaterial.diffuse.a;
+	if(textured) alpha *= texture2D(tex, texCoord).a;
+	if(alpha < 0.5) discard; //glass, and the holes in fences and trees
+	gl_FragColor = vec4(1.0);
+}
+)";
+
+CSceneShader *CSceneShader::m_Active = NULL;
+
+CSceneShader::CSceneShader()
+{
+	m_Scene.id = m_Depth.id = 0;
+	m_Current = NULL;
+	m_ShadowSize = 0;
+	m_ShadowRadius = 0.0;
+	for(unsigned int i=0; i < NUM_CASCADES; i++)
+	{
+		m_ShadowTexture[i] = m_FrameBuffer[i] = 0;
+		m_ShadowValid[i] = false;
+	}
+}
+
+CSceneShader::~CSceneShader()
+{
+	CGLExtensions ext;
+	if(!ext.hasShaders) return;
+
+	if(m_Scene.id != 0) ext.glDeleteProgram(m_Scene.id);
+	if(m_Depth.id != 0) ext.glDeleteProgram(m_Depth.id);
+	if(m_ShadowSize > 0)
+	{
+		ext.glDeleteFramebuffers(NUM_CASCADES, m_FrameBuffer);
+		glDeleteTextures(NUM_CASCADES, m_ShadowTexture);
+	}
+}
+
+bool CSceneShader::init(unsigned int shadowMapSize)
+{
+	CGLExtensions ext;
+	if(!ext.hasShaders) return false;
+
+	if(!createProgram(m_Scene, sceneVertexShader, sceneFragmentShader)) return false;
+	if(!createProgram(m_Depth, depthVertexShader, depthFragmentShader)) return false;
+
+	m_LocEyeToShadow = ext.glGetUniformLocation(m_Scene.id, "eyeToShadow");
+	m_LocTexelSize   = ext.glGetUniformLocation(m_Scene.id, "texelSize");
+	m_LocWorldUp     = ext.glGetUniformLocation(m_Scene.id, "worldUp");
+	m_LocFogMode     = ext.glGetUniformLocation(m_Scene.id, "fogMode");
+	m_LocShadows     = ext.glGetUniformLocation(m_Scene.id, "shadows");
+
+	//The texture units are always the same
+	ext.glUseProgram(m_Scene.id);
+	ext.glUniform1i(ext.glGetUniformLocation(m_Scene.id, "shadowMap0"), 1);
+	ext.glUniform1i(ext.glGetUniformLocation(m_Scene.id, "shadowMap1"), 2);
+	ext.glUseProgram(0);
+
+	if(shadowMapSize > 4 && !createShadowMaps(shadowMapSize))
+		printf("   Shadow maps are not supported\n");
+
+	return true;
+}
+
+bool CSceneShader::createProgram(SProgram &program, const char *vertex, const char *fragment)
+{
+	CGLExtensions ext;
+	program.id = ext.glCreateProgram();
+
+	const char *source[] = {vertex, fragment};
+	const GLenum type[] = {GL_VERTEX_SHADER, GL_FRAGMENT_SHADER};
+	char log[1024] = "";
+	GLint ok = 0;
+
+	for(unsigned int i=0; i < 2; i++)
+	{
+		GLuint shader = ext.glCreateShader(type[i]);
+		ext.glShaderSource(shader, 1, &(source[i]), NULL);
+		ext.glCompileShader(shader);
+		ext.glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
+		if(!ok)
+		{
+			ext.glGetShaderInfoLog(shader, sizeof(log), NULL, log);
+			printf("   Error in shader: %s\n", log);
+		}
+		ext.glAttachShader(program.id, shader);
+		ext.glDeleteShader(shader); //as soon as the program is deleted
+	}
+
+	ext.glLinkProgram(program.id);
+	ext.glGetProgramiv(program.id, GL_LINK_STATUS, &ok);
+	if(!ok)
+	{
+		ext.glGetProgramInfoLog(program.id, sizeof(log), NULL, log);
+		printf("   Could not link shader: %s\n", log);
+		return false;
+	}
+
+	program.textured   = ext.glGetUniformLocation(program.id, "textured");
+	program.reflection = ext.glGetUniformLocation(program.id, "reflection");
+	return true;
+}
+
+bool CSceneShader::createShadowMaps(unsigned int size)
+{
+	CGLExtensions ext;
+	if(!ext.hasFramebuffers) return false;
+
+	GLint maxSize = 0;
+	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
+	if(size > (unsigned int)maxSize) size = maxSize;
+
+	glGenTextures(NUM_CASCADES, m_ShadowTexture);
+	ext.glGenFramebuffers(NUM_CASCADES, m_FrameBuffer);
+
+	bool ok = true;
+	for(unsigned int i=0; i < NUM_CASCADES; i++)
+	{
+		glBindTexture(GL_TEXTURE_2D, m_ShadowTexture[i]);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, size, size, 0,
+			GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_R_TO_TEXTURE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
+		glTexParameteri(GL_TEXTURE_2D, GL_DEPTH_TEXTURE_MODE, GL_LUMINANCE);
+
+		ext.glBindFramebuffer(GL_FRAMEBUFFER, m_FrameBuffer[i]);
+		ext.glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT,
+			GL_TEXTURE_2D, m_ShadowTexture[i], 0);
+		glDrawBuffer(GL_NONE); //only depth
+		glReadBuffer(GL_NONE);
+		if(ext.glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) ok = false;
+	}
+	ext.glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glBindTexture(GL_TEXTURE_2D, 0);
+
+	if(!ok)
+	{
+		ext.glDeleteFramebuffers(NUM_CASCADES, m_FrameBuffer);
+		glDeleteTextures(NUM_CASCADES, m_ShadowTexture);
+		return false;
+	}
+
+	m_ShadowSize = size;
+	return true;
+}
+
+void CSceneShader::beginShadowMap(unsigned int cascade, const CCamera &camera, const CVector &lightDir)
+{
+	CGLExtensions ext;
+	float radius = cascadeRadius[cascade];
+
+	//Most of the area should be in front of the camera
+	CVector forward = camera.getOrientation() * CVector(0,0,-1);
+	forward.y = 0.0;
+	m_ShadowCenter = camera.getPosition() + 0.8 * radius * forward;
+	m_ShadowRadius = radius;
+
+	//The orientation of the map
+	CVector dir = lightDir.normal();
+	CVector side = dir.crossProduct(fabsf(dir.y) < 0.9 ? CVector(0,1,0) : CVector(1,0,0)).normal();
+	CVector up = side.crossProduct(dir);
+
+	//Move in steps of one texel, because otherwise the edges of shadows would flicker
+	float texel = 2.0 * radius / m_ShadowSize;
+	float x = texel * floorf(m_ShadowCenter.dotProduct(side) / texel);
+	float y = texel * floorf(m_ShadowCenter.dotProduct(up) / texel);
+	float z = m_ShadowCenter.dotProduct(dir);
+
+	CVector *axis = m_ShadowAxis[cascade];
+	float *offset = m_ShadowOffset[cascade];
+	axis[0] = side / (2.0*radius);
+	axis[1] = up / (2.0*radius);
+	axis[2] = dir / (2.0*SHADOW_DEPTH);
+	offset[0] = 0.5 - x / (2.0*radius);
+	offset[1] = 0.5 - y / (2.0*radius);
+	offset[2] = 0.5 - z / (2.0*SHADOW_DEPTH);
+
+	GLfloat projection[16];
+	for(unsigned int row=0; row < 3; row++)
+	{
+		projection[row     ] = 2.0 * axis[row].x;
+		projection[row +  4] = 2.0 * axis[row].y;
+		projection[row +  8] = 2.0 * axis[row].z;
+		projection[row + 12] = 2.0 * offset[row] - 1.0;
+	}
+	projection[3] = projection[7] = projection[11] = 0.0;
+	projection[15] = 1.0;
+
+	glGetIntegerv(GL_VIEWPORT, m_OldViewport);
+	ext.glBindFramebuffer(GL_FRAMEBUFFER, m_FrameBuffer[cascade]);
+	glViewport(0, 0, m_ShadowSize, m_ShadowSize);
+	glClear(GL_DEPTH_BUFFER_BIT);
+	m_ShadowValid[cascade] = true;
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadMatrixf(projection);
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+
+	glPushAttrib(GL_ENABLE_BIT | GL_POLYGON_BIT | GL_DEPTH_BUFFER_BIT);
+	glEnable(GL_DEPTH_TEST);
+	glDepthMask(GL_TRUE);
+	glDisable(GL_CULL_FACE); //some objects have only one side
+	glEnable(GL_POLYGON_OFFSET_FILL);
+	glPolygonOffset(1.5, 2.0);
+
+	ext.glUseProgram(m_Depth.id);
+	m_Active = this;
+	m_Current = &m_Depth;
+	setTextured(true);
+}
+
+void CSceneShader::endShadowMap()
+{
+	CGLExtensions ext;
+
+	m_Active = NULL;
+	ext.glUseProgram(0);
+
+	glPopAttrib();
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+
+	ext.glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(m_OldViewport[0], m_OldViewport[1], m_OldViewport[2], m_OldViewport[3]);
+}
+
+void CSceneShader::begin(const CCamera &camera)
+{
+	CGLExtensions ext;
+	const CMatrix &orientation = camera.getOrientation();
+	const CVector &position = camera.getPosition();
+
+	ext.glUseProgram(m_Scene.id);
+	m_Active = this;
+	m_Current = &m_Scene;
+	setTextured(true);
+	setReflection(false);
+
+	//The camera axes in world coordinates
+	CVector ex = orientation * CVector(1,0,0);
+	CVector ey = orientation * CVector(0,1,0);
+	CVector ez = orientation * CVector(0,0,1);
+	ext.glUniform3f(m_LocWorldUp, ex.y, ey.y, ez.y);
+
+	int fogMode = 0;
+	if(glIsEnabled(GL_FOG))
+	{
+		GLint mode;
+		glGetIntegerv(GL_FOG_MODE, &mode);
+		fogMode = (mode == GL_LINEAR) ? 1 : (mode == GL_EXP) ? 2 : 3;
+	}
+	ext.glUniform1i(m_LocFogMode, fogMode);
+
+	bool shadows = m_ShadowSize > 0;
+	for(unsigned int i=0; i < NUM_CASCADES; i++)
+		if(!m_ShadowValid[i]) shadows = false;
+	ext.glUniform1i(m_LocShadows, shadows);
+	if(!shadows) return;
+
+	GLfloat matrix[NUM_CASCADES][16], texelSize[NUM_CASCADES][2];
+	for(unsigned int i=0; i < NUM_CASCADES; i++)
+	{
+		for(unsigned int row=0; row < 3; row++)
+		{
+			const CVector &axis = m_ShadowAxis[i][row];
+			matrix[i][row     ] = axis.dotProduct(ex);
+			matrix[i][row +  4] = axis.dotProduct(ey);
+			matrix[i][row +  8] = axis.dotProduct(ez);
+			matrix[i][row + 12] = axis.dotProduct(position) + m_ShadowOffset[i][row];
+		}
+		matrix[i][3] = matrix[i][7] = matrix[i][11] = 0.0;
+		matrix[i][15] = 1.0;
+		texelSize[i][0] = 1.0 / m_ShadowSize;
+		texelSize[i][1] = 2.0 * cascadeRadius[i] / m_ShadowSize;
+
+		ext.glActiveTexture(GL_TEXTURE1 + i);
+		glBindTexture(GL_TEXTURE_2D, m_ShadowTexture[i]);
+	}
+	ext.glActiveTexture(GL_TEXTURE0);
+	ext.glUniformMatrix4fv(m_LocEyeToShadow, NUM_CASCADES, GL_FALSE, matrix[0]);
+	ext.glUniform2fv(m_LocTexelSize, NUM_CASCADES, texelSize[0]);
+}
+
+void CSceneShader::end()
+{
+	CGLExtensions ext;
+	m_Active = NULL;
+	ext.glUseProgram(0);
+}
+
+void CSceneShader::setTextured(bool textured)
+{
+	CGLExtensions ext;
+	ext.glUniform1i(m_Current->textured, textured);
+}
+
+void CSceneShader::setReflection(bool reflection)
+{
+	CGLExtensions ext;
+	if(m_Current->reflection >= 0) ext.glUniform1i(m_Current->reflection, reflection);
+}
