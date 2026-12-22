@@ -27,6 +27,7 @@ using namespace std;
 #include "player.h"
 #include "car.h"
 #include "carinput.h"
+#include "drivingline.h"
 #include "opponents.h"
 
 /**
@@ -56,25 +57,8 @@ protected:
 	CCar *m_Car;
 	CCarInput *m_Carin;
 
-	//Driving line
-	struct SLinePoint
-	{
-		CVector pos;
-		float mu; //friction of the road surface
-		float maxSpeed; //limit of the track piece; <= 0 if there is none
-		float speed; //planned speed, including braking for what comes next
-		int crest; //how much the slope decreases here: the car can come loose from the road
-	};
-	vector<SLinePoint> m_Line;
+	CDrivingLine m_Line;
 	unsigned int m_LinePos; //index of the point closest to the car
-
-	void createLine();
-	void addPoint(const CVector &pos, float mu, float maxSpeed = 0.0);
-	void addCurve(
-		CVector p1, const CVector &dir1,
-		const CVector &p2, const CVector &dir2, float mu, float maxSpeed = 0.0);
-	void planSpeed();
-	void updateLinePos();
 	CVector getPointAhead(float distance) const;
 
 	//Controls

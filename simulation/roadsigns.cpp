@@ -1,0 +1,280 @@
+/***************************************************************************
+                          roadsigns.cpp  -  Where the road signs are
+                             -------------------
+    copyright            : (C) 2026 by the Ultimate Stunts developers
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+#include <algorithm>
+#include <cmath>
+
+#include "roadsigns.h"
+#include "collisiondetector.h"
+#include "usmacros.h"
+#include "world.h"
+
+#define SIGN_DISTANCE 115.0 //m before a corner, if there is enough room
+#define MIN_DISTANCE 25.0
+#define MIN_CURVATURE (1.0 / 160.0)
+#define MIN_ANGLE 0.45 //rad; less is not a corner
+#define DOUBLE_DISTANCE 25.0 //between two corners with one sign
+
+struct SEvent
+{
+	unsigned int begin, end; //points of the line
+	SRoadSign::eType type;
+	int speed;
+	bool recommended;
+	bool isCorner;
+};
+
+//Height of the ground at the place of a position, close to its own height
+static const CCollisionFace *findGround(const CVector &pos, float &height)
+{
+	const CCollisionFace *face = theWorld->m_Detector.getGroundFace(pos + CVector(0, 1.0, 0));
+	if(face == nullptr || face->nor.y < 0.5) return nullptr;
+	height = (face->d - face->nor.x * pos.x - face->nor.z * pos.z) / face->nor.y;
+	return face;
+}
+
+//Can the driver see it from a point of the line?
+static bool isVisible(const CVector &from, const CVector &to)
+{
+	CVector eye = from + CVector(0, 1.3, 0), diff = to + CVector(0, 3.0, 0) - eye;
+	float distance = diff.abs();
+	if(distance < 1.0) return true;
+	float hit = theWorld->m_Detector.getLineDistance(eye, diff.normal());
+	return hit < 0.0 || hit > distance - 0.5;
+}
+
+//Next to the road at a point of the line. side: 1.0 = right, -1.0 = left
+static bool findRoadside(const CDrivingLine &line, unsigned int i, float side, CVector &result)
+{
+	const CVector &center = line[i].pos;
+	CVector right = side * line.getDirection(i).crossProduct(CVector(0, 1, 0));
+	if(right.abs2() < 0.5) return false;
+
+	float height = center.y;
+	const CCollisionFace *road = findGround(center, height);
+	if(road == nullptr || road->material == nullptr) return false;
+	CMaterial::eSurface surface = road->material->m_Surface;
+
+	CVector edge = center + 3.0 * right;
+	edge.y = height;
+	bool found = false;
+	for(float offset = 3.0; offset < 16.0 && !found; offset += 0.5)
+	{
+		CVector pos = center + offset * right;
+		pos.y = edge.y;
+		float y = pos.y;
+		const CCollisionFace *ground = findGround(pos, y);
+		if(ground == nullptr || ground->isWater || fabsf(y - edge.y) > 1.2)
+		{
+			//A bridge: at its edge
+			result = edge;
+			found = true;
+		}
+		else if(ground->material != nullptr && ground->material->m_Surface != surface)
+		{
+			result = pos + 1.6 * right;
+			result.y = y;
+			ground = findGround(result, y);
+			if(ground == nullptr || ground->isWater || fabsf(y - pos.y) > 1.2) result = pos;
+			else result.y = y;
+			found = true;
+		}
+		pos.y = y;
+		edge = pos;
+	}
+	if(!found) return false;
+
+	//Not in a tunnel, and not on another part of the road
+	float ceiling = theWorld->m_Detector.getLineDistance(result + CVector(0, 1.0, 0), CVector(0, 1, 0));
+	if(ceiling >= 0.0 && ceiling < 14.0) return false;
+	for(const SLinePoint &p : line)
+	{
+		CVector diff = p.pos - result;
+		if(fabsf(diff.y) > 8.0) continue;
+		diff.y = 0.0;
+		if(diff.abs() < 4.2) return false;
+	}
+	return true;
+}
+
+static int toSpeed(float speed)
+{
+	return 10 * int(0.36 * speed);
+}
+
+static std::vector<SEvent> findEvents(const CDrivingLine &line)
+{
+	std::vector<SEvent> ret;
+	unsigned int size = line.size() > 90 ? line.size() - 90 : 0; //not the part after the finish
+
+	for(unsigned int i = 1; i < size; i++)
+	{
+		SLinePoint::ePiece piece = line[i].piece;
+		if(piece != SLinePoint::eNormal)
+		{
+			if(piece == line[i - 1].piece) continue;
+			SEvent e = {i, i, SRoadSign::eDanger, 0, false, false};
+			while(e.end + 1 < size && line[e.end + 1].piece == piece) e.end++;
+			switch(piece)
+			{
+				case SLinePoint::eLooping:
+					e.type = SRoadSign::eLooping;
+					e.speed = 170;
+					e.recommended = true;
+					break;
+				case SLinePoint::eCorkscrew:
+					e.type = SRoadSign::eCorkscrew;
+					e.speed = 110;
+					e.recommended = true;
+					break;
+				case SLinePoint::eGap:
+					e.type = SRoadSign::eJump;
+					e.speed = 130;
+					e.recommended = true;
+					break;
+				case SLinePoint::eJump: e.type = SRoadSign::eJump; break;
+				case SLinePoint::eSlalom:
+					e.type = SRoadSign::eSlalom;
+					e.speed = 70;
+					break;
+				default: break;
+			}
+			ret.push_back(e);
+			continue;
+		}
+
+		//Another surface
+		if(line[i].mu < 0.5 && line[i - 1].mu >= 0.5) ret.push_back({i, i, SRoadSign::eSlippery, 0, false, false});
+
+		float curvature = line.getCurvature(i);
+		if(fabsf(curvature) < MIN_CURVATURE) continue;
+		if(!ret.empty() && ret.back().isCorner && i <= ret.back().end) continue;
+
+		unsigned int end = i;
+		float angle = 0.0, strongest = 0.0, speed = 1000.0;
+		while(end < size && line[end].piece == SLinePoint::eNormal && line.getCurvature(end) * curvature > 0.0 &&
+			fabsf(line.getCurvature(end)) >= MIN_CURVATURE)
+		{
+			float c = fabsf(line.getCurvature(end));
+			angle += c * (line[end].pos - line[end - 1].pos).abs();
+			strongest = std::max(strongest, c);
+			speed = std::min(speed, sqrtf(0.8f * 1.7f * 9.81f * theWorld->m_Conditions.grip * line[end].mu / c));
+			end++;
+		}
+		if(angle > MIN_ANGLE)
+		{
+			bool left = curvature < 0.0, sharp = strongest > 1.0 / 50.0;
+			SEvent e = {i, end, SRoadSign::eCornerLeft, std::max(30, toSpeed(speed)), false, true};
+			if(sharp) e.type = left ? SRoadSign::eSharpLeft : SRoadSign::eSharpRight;
+			else e.type = left ? SRoadSign::eCornerLeft : SRoadSign::eCornerRight;
+			ret.push_back(e);
+		}
+		i = end;
+	}
+	return ret;
+}
+
+static float getLength(const CDrivingLine &line, unsigned int from, unsigned int to)
+{
+	float ret = 0.0;
+	for(unsigned int i = from + 1; i <= to && i < line.size(); i++) ret += (line[i].pos - line[i - 1].pos).abs();
+	return ret;
+}
+
+//The boards at the outside of a corner
+static void addChevrons(const CDrivingLine &line, const SEvent &e, std::vector<SRoadSign> &signs)
+{
+	bool left = line.getCurvature((e.begin + e.end) / 2) < 0.0;
+	float radius = 1.0 / std::max(0.001f, fabsf(line.getCurvature((e.begin + e.end) / 2)));
+	float spacing = radius < 50.0 ? 10.0 : 20.0, next = 0.3 * radius, distance = 0.0;
+	for(unsigned int i = e.begin + 1; i < e.end; i++)
+	{
+		distance += (line[i].pos - line[i - 1].pos).abs();
+		if(distance < next) continue;
+		next += spacing;
+
+		SRoadSign s;
+		s.type = left ? SRoadSign::eChevronLeft : SRoadSign::eChevronRight;
+		s.speed = 0;
+		s.recommended = false;
+		unsigned int before = i > 5 ? i - 5 : 0;
+		if(!findRoadside(line, i, left ? 1.0 : -1.0, s.position) || !isVisible(line[before].pos, s.position)) continue;
+		CVector view = line[before].pos - s.position;
+		view.y = 0.0;
+		s.facing = view.normal();
+		signs.push_back(s);
+	}
+}
+
+std::vector<SRoadSign> createRoadSigns()
+{
+	std::vector<SRoadSign> ret;
+	if(theWorld->getTrack() == nullptr || theWorld->getTrack()->m_Routes.empty()) return ret;
+
+	CDrivingLine line;
+	line.create();
+	std::vector<SEvent> events = findEvents(line);
+
+	unsigned int free = 7; //the first point where a sign can be: just after the start
+	for(unsigned int n = 0; n < events.size(); n++)
+	{
+		SEvent e = events[n];
+		unsigned int end = e.end;
+		if(e.isCorner)
+		{
+			addChevrons(line, e, ret);
+			if(n + 1 < events.size() && events[n + 1].isCorner &&
+				getLength(line, e.end, events[n + 1].begin) < DOUBLE_DISTANCE &&
+				line.getCurvature((e.begin + e.end) / 2) * line.getCurvature((events[n + 1].begin + events[n + 1].end) / 2) < 0.0)
+			{
+				//Two corners, one sign
+				n++;
+				addChevrons(line, events[n], ret);
+				e.type = line.getCurvature((e.begin + e.end) / 2) < 0.0 ? SRoadSign::eDoubleLeft : SRoadSign::eDoubleRight;
+				e.speed = std::min(e.speed, events[n].speed);
+				end = events[n].end;
+			}
+		}
+
+		//As far away as possible, but after the previous corner
+		int last = int(e.begin), first = last;
+		float distance = 0.0;
+		while(first > int(free) && distance < SIGN_DISTANCE)
+		{
+			distance += (line[first].pos - line[first - 1].pos).abs();
+			first--;
+		}
+		bool wide = e.isCorner && e.speed > 140;
+		for(int i = first; i < last && !wide; i += 2)
+		{
+			if(getLength(line, i, last) < MIN_DISTANCE) break;
+			if(line[i].piece != SLinePoint::eNormal || fabsf(line.getCurvature(i)) > MIN_CURVATURE) continue;
+			SRoadSign s;
+			s.type = e.type;
+			s.speed = e.speed;
+			s.recommended = e.recommended;
+			s.facing = -1.0 * line.getDirection(i);
+			unsigned int before = i > 12 ? i - 12 : 0;
+			bool ok = false;
+			for(float side : {1.0, -1.0})
+				if(!ok) ok = findRoadside(line, i, side, s.position) && isVisible(line[before].pos, s.position);
+			if(!ok) continue;
+			ret.push_back(s);
+			break;
+		}
+		free = std::max(free, end + 2);
+	}
+	return ret;
+}

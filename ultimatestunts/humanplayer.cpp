@@ -22,7 +22,7 @@
 #include "car.h"
 #include "carinput.h"
 
-CHumanPlayer::CHumanPlayer(CGameWinSystem *ws, unsigned int ID) : CPlayer()
+CHumanPlayer::CHumanPlayer(CGameWinSystem *ws, unsigned int ID) : CPlayer(), m_Aid(CDrivingAid::fromConfig())
 {
 	m_WinSys = ws;
 	m_LocalHumanPlayerID = ID;
@@ -57,6 +57,8 @@ bool CHumanPlayer::update()
 
 		//default
 		carin->m_Gear = ((CCar *)theWorld->getMovingObject(m_MovingObjectId))->m_Engine.m_Gear;
+
+		m_Aid.apply(*(const CCar *)theWorld->getMovingObject(m_MovingObjectId), *carin);
 
 		//try the automatic gear, if requested
 		if(m_AutomaticGear)

@@ -201,6 +201,9 @@ msgstr "Les deux fonctionnent en même temps."
 msgid "Brake / reverse"
 msgstr "Freiner / reculer"
 
+msgid "Brakes"
+msgstr "Freins"
+
 msgid "Brakes are for cowards!"
 msgstr "Les freins, c'est pour les lâches !"
 
@@ -689,8 +692,14 @@ msgstr "Couleur du brouillard :"
 msgid "Frame rate: %.1f FPS"
 msgstr "Rafraîchissement : %.1f FPS"
 
+msgid "Full"
+msgstr "Complète"
+
 msgid "Full grip for braking and steering at the same time."
 msgstr "Pleine adhérence pour freiner et tourner en même temps."
+
+msgid "Full help if the difficulty is easy, otherwise none."
+msgstr "Aide complète si la difficulté est facile, sinon aucune."
 
 msgid "Full screen"
 msgstr "Plein écran"
@@ -752,6 +761,9 @@ msgstr "Difficile"
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Salut, le monde!\n"
+
+msgid "Help in corners"
+msgstr "Aide en virage"
 
 msgid "Hides the end of the viewing distance."
 msgstr "Cache la limite de la distance de vue."
@@ -914,6 +926,9 @@ msgstr "Comme dans les anciennes versions : les voitures ne glissent presque jam
 
 msgid "Like the desktop"
 msgstr "Comme le bureau"
+
+msgid "Like the difficulty"
+msgstr "Comme la difficulté"
 
 msgid "Like the track"
 msgstr "Comme le circuit"
@@ -1264,6 +1279,9 @@ msgstr "Route sur une pente (terre)"
 msgid "Road on a hill slope (Ice)"
 msgstr "Route sur une pente (glace)"
 
+msgid "Road signs"
+msgstr "Panneaux routiers"
+
 msgid "Rotate"
 msgstr "Tourner"
 
@@ -1496,6 +1514,12 @@ msgstr "Le meilleur temps"
 msgid "The best time replay for this track does not exist"
 msgstr "Il n'y a pas de rejeu du meilleurs temps pour ce circuit"
 
+msgid "The car brakes early, and helps you to steer."
+msgstr "La voiture freine tôt et vous aide à tourner."
+
+msgid "The car brakes when it is too fast for the next corner."
+msgstr "La voiture freine si elle est trop rapide pour le prochain virage."
+
 msgid "The gears change by themselves."
 msgstr "Les vitesses changent toutes seules."
 
@@ -1514,6 +1538,9 @@ msgstr "Le circuit doit être sélectionné sur le serveur"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Il faut d'abord un chemin complet du départ à l'arrivée."
+
+msgid "They warn of corners and stunts. Blue ones show the speed that you need."
+msgstr "Ils annoncent virages et cascades. Les bleus indiquent la vitesse nécessaire."
 
 msgid "Thick"
 msgstr "Épais"

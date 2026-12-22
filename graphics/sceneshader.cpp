@@ -179,7 +179,7 @@ void main()
 
 		float highlight = pow(max(dot(n, normalize(toLight + toEye)), 0.0), 60.0);
 
-		color.rgb = base.rgb * (ambient + sun * ndotl * gl_LightSource[0].diffuse.rgb + lampLight(n));
+		color.rgb = base.rgb * (ambient + sun * ndotl * gl_LightSource[0].diffuse.rgb + lampLight(n) + gl_FrontMaterial.emission.rgb);
 		color.rgb += 0.5 * sun * highlight * gl_FrontMaterial.specular.rgb * gl_LightSource[0].diffuse.rgb;
 		color.a = base.a;
 

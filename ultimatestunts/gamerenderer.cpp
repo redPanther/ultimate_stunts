@@ -139,6 +139,7 @@ void CGameRenderer::unloadTrackData()
 bool CGameRenderer::loadObjData()
 {
 	m_Effects.reset();
+	m_Signs.reset();
 	return m_GraphicWorld->loadObjects();
 }
 
@@ -167,6 +168,7 @@ void CGameRenderer::update()
 		updateShadows();
 		updateParticleSystems();
 		if(m_ShowEffects) m_Effects.update();
+		m_Signs.update();
 		updateReflections();
 		//fprintf(stderr, "Update reflections: %.5f\n\n\n", _DebugTimer.getTime() - tstart);
 
@@ -284,6 +286,8 @@ void CGameRenderer::updateShadowMaps()
 				glPopMatrix();
 			}
 		}
+
+		m_Signs.draw(center, 1.5 * m_Shader->getShadowRadius());
 
 		m_Shader->endShadowMap();
 	}
@@ -544,6 +548,8 @@ void CGameRenderer::renderScene()
 	{
 		viewTrack_normal();
 	}
+
+	if(m_UpdateBodyReflection < 0) m_Signs.draw(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
 
 	if(!m_Settings.m_ReflectionDrawMovingObjects && m_UpdateBodyReflection >= 0)
 	{

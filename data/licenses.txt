@@ -404,15 +404,11 @@ Original license:
 rpm.png
 ------------------------
 Original author:
-	??
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
-	??
+	Ultimate Stunts
 Original license:
-	??
-UStunts author:
-	Guido Consogno
-UStunts modifications:
-	??
+	GPL
 ------------------------
 
 steeringwheel.png
@@ -432,15 +428,11 @@ UStunts modifications:
 tacho.png
 ------------------------
 Original author:
-	??
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
-	??
+	Ultimate Stunts
 Original license:
-	??
-UStunts author:
-	Guido Consogno
-UStunts modifications:
-	??
+	GPL
 ------------------------
 
 wheel.glb
@@ -491,15 +483,11 @@ Original license:
 rpm.png
 ------------------------
 Original author:
-	??
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
-	??
+	Ultimate Stunts
 Original license:
-	??
-UStunts author:
-	Guido Consogno
-UStunts modifications:
-	??
+	GPL
 ------------------------
 
 steer.png
@@ -519,15 +507,11 @@ UStunts modifications:
 tacho.png
 ------------------------
 Original author:
-	??
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
-	??
+	Ultimate Stunts
 Original license:
-	??
-UStunts author:
-	Guido Consogno
-UStunts modifications:
-	??
+	GPL
 ------------------------
 
 wheel.glb
@@ -696,7 +680,7 @@ UStunts modifications:
 rpm.png
 ------------------------
 Original author:
-	CJP
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
 	Ultimate Stunts
 Original license:
@@ -868,7 +852,7 @@ Original license:
 rpm.png
 ------------------------
 Original author:
-	CJP
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
 	Ultimate Stunts
 Original license:
@@ -935,29 +919,21 @@ UStunts modifications:
 rpm.png
 ------------------------
 Original author:
-	??
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
-	??
+	Ultimate Stunts
 Original license:
-	??
-UStunts author:
-	Guido Consogno
-UStunts modifications:
-	??
+	GPL
 ------------------------
 
 tacho.png
 ------------------------
 Original author:
-	??
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
-	??
+	Ultimate Stunts
 Original license:
-	??
-UStunts author:
-	Guido Consogno
-UStunts modifications:
-	??
+	GPL
 ------------------------
 
 wheel.glb
@@ -1078,7 +1054,37 @@ Original license:
 rpm.png
 ------------------------
 Original author:
-	CJP
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+rpm_buggy.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+rpm_diesel.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+rpm_electric.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1102,7 +1108,7 @@ UStunts modifications:
 vel.png
 ------------------------
 Original author:
-	CJP
+	The Ultimate Stunts developers, drawn by tools/makegauges.py (lettering: DejaVu Sans)
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1689,6 +1695,16 @@ Original license:
 
 
 ./misc:
+signs.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makesigns.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 menufont.png
 ------------------------
 Original author:

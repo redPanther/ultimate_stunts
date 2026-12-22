@@ -200,6 +200,9 @@ msgstr "Mindkettő egyszerre működik."
 msgid "Brake / reverse"
 msgstr "Fék / hátramenet"
 
+msgid "Brakes"
+msgstr "Fékek"
+
 msgid "Brakes are for cowards!"
 msgstr "A fék a gyáváknak való!"
 
@@ -688,8 +691,14 @@ msgstr "Köd színe:"
 msgid "Frame rate: %.1f FPS"
 msgstr "Képkocka/másodperc: %.1f FPS"
 
+msgid "Full"
+msgstr "Teljes"
+
 msgid "Full grip for braking and steering at the same time."
 msgstr "Teljes tapadás egyszerre fékezéshez és kormányzáshoz."
+
+msgid "Full help if the difficulty is easy, otherwise none."
+msgstr "Teljes segítség könnyű fokozaton, egyébként semmi."
 
 msgid "Full screen"
 msgstr "Teljes képernyő"
@@ -751,6 +760,9 @@ msgstr "Nehéz"
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Helló világ!\n"
+
+msgid "Help in corners"
+msgstr "Kanyarsegéd"
 
 msgid "Hides the end of the viewing distance."
 msgstr "Elrejti a látótávolság határát."
@@ -913,6 +925,9 @@ msgstr "Mint a régi verziókban: az autók szinte sosem csúsznak."
 
 msgid "Like the desktop"
 msgstr "Mint az asztal"
+
+msgid "Like the difficulty"
+msgstr "Mint a nehézség"
 
 msgid "Like the track"
 msgstr "Mint a pálya"
@@ -1263,6 +1278,9 @@ msgstr "Út lejtőn (föld)"
 msgid "Road on a hill slope (Ice)"
 msgstr "Út lejtőn (jég)"
 
+msgid "Road signs"
+msgstr "Közlekedési táblák"
+
 msgid "Rotate"
 msgstr "Forgatás"
 
@@ -1495,6 +1513,12 @@ msgstr "A legjobb idő"
 msgid "The best time replay for this track does not exist"
 msgstr "Ehhez a pályához nem létezik visszajátszás, melyen a legjobb futott idő látható."
 
+msgid "The car brakes early, and helps you to steer."
+msgstr "Az autó korán fékez, és segít kormányozni."
+
+msgid "The car brakes when it is too fast for the next corner."
+msgstr "Az autó fékez, ha túl gyors a következő kanyarhoz."
+
 msgid "The gears change by themselves."
 msgstr "A fokozatok maguktól váltanak."
 
@@ -1513,6 +1537,9 @@ msgstr "A pályát a szerveren kell kiválasztani"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Előbb teljes útvonal kell a rajttól a célig."
+
+msgid "They warn of corners and stunts. Blue ones show the speed that you need."
+msgstr "Kanyarokra és mutatványokra figyelmeztetnek. A kékek a szükséges sebességet mutatják."
 
 msgid "Thick"
 msgstr "Sűrű"

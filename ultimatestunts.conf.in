@@ -249,6 +249,15 @@ Nmax = 50
 #meta Global time acceleration (1.0 = normal)
 global_t_accel = 1.2
 
+#meta Help in corners:|SWITCH:auto;off;brakes;full
+#auto   -> full if the difficulty is easy or off, otherwise off
+#brakes -> the car brakes when it is too fast for the next corner
+#full   -> it brakes early, and helps to steer
+corner_help = auto
+
+#meta Road signs?|YESNO
+road_signs = true
+
 #meta Gearbox of the first player:|SWITCH:automatic;manual
 gearbox = automatic
 

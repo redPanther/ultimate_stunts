@@ -123,6 +123,57 @@ CDashboard::~CDashboard()
 {
 }
 
+//The coordinates are fractions of the width of the screen
+void CDashboard::drawGauge(const SGauge &g, unsigned int w, int gear)
+{
+	float r = g.radius;
+	if(g.texture != nullptr)
+	{
+		g.texture->draw();
+		glBegin(GL_QUADS);
+		glTexCoord2f(0, 0);
+		glVertex2f(g.x - r, g.y - r);
+		glTexCoord2f(1, 0);
+		glVertex2f(g.x + r, g.y - r);
+		glTexCoord2f(1, 1);
+		glVertex2f(g.x + r, g.y + r);
+		glTexCoord2f(0, 1);
+		glVertex2f(g.x - r, g.y + r);
+		glEnd();
+	}
+
+	//The rest is in pixels
+	glPushMatrix();
+	glScalef(1.0 / w, 1.0 / w, 1.0);
+	glTranslatef(g.x * w, g.y * w, 0.0);
+	r *= w;
+	uiBegin();
+
+	if(gear >= 0)
+	{
+		//A small window below the needle
+		float width = 0.30 * r, height = 0.29 * r, y = -0.37 * r, border = 0.025 * r;
+		uiRoundRect(-0.5 * width - border, y - 0.5 * height - border, width + 2.0 * border, height + 2.0 * border,
+			0.07 * r, SUIColor(0.36, 0.35, 0.33, 1.0));
+		uiRoundRect(-0.5 * width - 0.4 * border, y - 0.5 * height - 0.4 * border, width + 0.8 * border, height + 0.8 * border,
+			0.055 * r, SUIColor(0.10, 0.10, 0.10, 1.0));
+		uiRoundRect(-0.5 * width, y - 0.5 * height, width, height, 0.045 * r, SUIColor(0.03, 0.03, 0.035, 1.0));
+		SUIColor color = gear == 0 ? SUIColor(1.0, 0.42, 0.30) : SUIColor(1.0, 0.76, 0.28);
+		uiText(0.0, y, 0.28 * r, gear == 0 ? CString("R") : CString(gear), color, eUICenter);
+	}
+
+	//The needle can go a bit further than the scale
+	float value = g.value < -0.02 ? -0.02 : (g.value > 1.03 ? 1.03 : g.value);
+	glRotatef(-(g.angle0 + (g.angle1 - g.angle0) * value), 0.0, 0.0, 1.0);
+	uiNeedle(0.80 * r, 0.17 * r, 0.030 * r, SUIColor(0.86, 0.09, 0.06, 1.0));
+	uiRoundRect(-0.095 * r, -0.095 * r, 0.19 * r, 0.19 * r, 0.095 * r, SUIColor(0.05, 0.05, 0.05, 1.0));
+	uiRoundRect(-0.060 * r, -0.060 * r, 0.12 * r, 0.12 * r, 0.060 * r, SUIColor(0.30, 0.30, 0.31, 1.0));
+
+	uiEnd();
+	glPopMatrix();
+	glColor3f(1, 1, 1);
+}
+
 void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 {
 	CMovingObject *theObj = theWorld->getMovingObject(m_MovObjID);
@@ -173,108 +224,23 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		glEnd();
 	}
 
-	//Analog meters:
-	if(m_Info.analog_vel_pos.abs2() > 0.01)
+	//Analog meters. The gear is in the engine speed meter, or in the only one that there is
+	bool hasRPM = m_Info.analog_rpm_pos.abs2() > 0.01, hasVel = m_Info.analog_vel_pos.abs2() > 0.01;
+	int gear = crashed ? -1 : int(theCar->m_Engine.m_Gear);
+	if(hasVel)
 	{
-		float x = m_Info.analog_vel_pos.x;
-		float y = m_Info.analog_vel_pos.y;
-		float r = m_Info.analog_vel_rad;
-
-		if(mode != eFull)
-		{
-			x = 0.1;
-			y = 0.1;
-			r = 0.07;
-		}
-
-		if(m_VelGaugeTex != nullptr)
-		{
-
-			m_VelGaugeTex->draw();
-
-			glBegin(GL_QUADS);
-			glTexCoord2f(0, 0);
-			glVertex2f(x - r, y - r);
-			glTexCoord2f(1, 0);
-			glVertex2f(x + r, y - r);
-			glTexCoord2f(1, 1);
-			glVertex2f(x + r, y + r);
-			glTexCoord2f(0, 1);
-			glVertex2f(x - r, y + r);
-			glEnd();
-		}
-
-		float needle_angle =
-			m_Info.analog_vel_an0 +
-			(m_Info.analog_vel_an1 - m_Info.analog_vel_an0) *
-				theCar->m_Velocity.abs() / m_Info.analog_vel_max;
-
-		needle_angle *= (M_PI / 180.0); //to radians
-
-		float xend = x + 0.8 * r * sin(needle_angle);
-		float yend = y + 0.8 * r * cos(needle_angle);
-
-		glColor3f(1, 0, 0);
-		glBindTexture(GL_TEXTURE_2D, 0); //no texture
-		glBegin(GL_LINES);
-		glVertex2f(x, y);
-		glVertex2f(xend, yend);
-		glEnd();
-		glColor3f(1, 1, 1);
+		SGauge g = {m_VelGaugeTex, m_Info.analog_vel_pos.x, m_Info.analog_vel_pos.y, m_Info.analog_vel_rad,
+			m_Info.analog_vel_an0, m_Info.analog_vel_an1, theCar->m_Velocity.abs() / m_Info.analog_vel_max};
+		if(mode != eFull) g.x = g.y = 0.1, g.radius = 0.07;
+		drawGauge(g, w, hasRPM ? -1 : gear);
 	}
-
-	//printf("Velocity: %.f km/h\n", theCar->m_Velocity.abs() * 3.6);
-	//printf("RPM: %.f RPM\n", theCar->m_Engine.m_MainAxisW * theCar->m_Engine.getGearRatio() * 9.54929);
-
-
-	if(m_Info.analog_rpm_pos.abs2() > 0.01)
+	if(hasRPM)
 	{
-		float x = m_Info.analog_rpm_pos.x;
-		float y = m_Info.analog_rpm_pos.y;
-		float r = m_Info.analog_rpm_rad;
-
-		if(mode != eFull)
-		{
-			x = 0.9;
-			y = 0.1;
-			r = 0.07;
-		}
-
-		if(m_RPMGaugeTex != nullptr)
-		{
-			m_RPMGaugeTex->draw();
-
-			glBegin(GL_QUADS);
-			glTexCoord2f(0, 0);
-			glVertex2f(x - r, y - r);
-			glTexCoord2f(1, 0);
-			glVertex2f(x + r, y - r);
-			glTexCoord2f(1, 1);
-			glVertex2f(x + r, y + r);
-			glTexCoord2f(0, 1);
-			glVertex2f(x - r, y + r);
-			glEnd();
-		}
-
-		float engineRPS = theCar->m_Engine.m_MainAxisW * theCar->m_Engine.getGearRatio();
-
-		float needle_angle =
-			m_Info.analog_rpm_an0 +
-			(m_Info.analog_rpm_an1 - m_Info.analog_rpm_an0) *
-				engineRPS / m_Info.analog_rpm_max;
-
-		needle_angle *= (M_PI / 180.0); //to radians
-
-		float xend = x + 0.8 * r * sin(needle_angle);
-		float yend = y + 0.8 * r * cos(needle_angle);
-
-		glColor3f(1, 0, 0);
-		glBindTexture(GL_TEXTURE_2D, 0); //no texture
-		glBegin(GL_LINES);
-		glVertex2f(x, y);
-		glVertex2f(xend, yend);
-		glEnd();
-		glColor3f(1, 1, 1);
+		float speed = theCar->m_Engine.m_MainAxisW * theCar->m_Engine.getGearRatio();
+		SGauge g = {m_RPMGaugeTex, m_Info.analog_rpm_pos.x, m_Info.analog_rpm_pos.y, m_Info.analog_rpm_rad,
+			m_Info.analog_rpm_an0, m_Info.analog_rpm_an1, speed / m_Info.analog_rpm_max};
+		if(mode != eFull) g.x = 0.9, g.y = 0.1, g.radius = 0.07;
+		drawGauge(g, w, gear);
 	}
 
 	//The steer
@@ -356,16 +322,6 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		clock = CRuleControl::getStuntTime() - (clock - theCar->m_RuleStatus.startTime);
 		if(clock < 0.0 || theCar->m_RuleStatus.state > CCarRuleStatus::eRacing) clock = 0.0;
 		if(clock < 10.0) clockColor = SUIColor(1.0, 0.45, 0.35);
-	}
-	//The gear, in the lower half of the engine speed meter
-	if(m_Info.analog_rpm_pos.abs2() > 0.01 && !crashed)
-	{
-		bool full = mode == eFull;
-		float r = full ? m_Info.analog_rpm_rad : 0.07, x = full ? m_Info.analog_rpm_pos.x : 0.9;
-		float y = full ? m_Info.analog_rpm_pos.y : 0.1;
-		int gear = theCar->m_Engine.m_Gear;
-		drawShadowText(x * w, (y - 0.55 * r) * w, 0.55 * r * w, gear == 0 ? CString("R") : CString(gear),
-			SUIColor(1, 1, 1), eUICenter);
 	}
 	if(theWorld->m_LastTime > 0.0)
 		drawShadowText(0.5 * w, h - 24.0 * unit, 30.0 * unit, CString().fromTime(clock),

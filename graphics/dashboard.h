@@ -54,6 +54,15 @@ protected:
 
 	SCarDashboardInfo m_Info;
 
+	struct SGauge
+	{
+		CTexture *texture;
+		float x, y, radius;
+		float angle0, angle1; //degrees, clockwise from the top
+		float value; //0.0 .. 1.0
+	};
+	static void drawGauge(const SGauge &g, unsigned int w, int gear); //gear < 0: don't show it
+
 	static float getUnit(unsigned int w, unsigned int h); //size of the texts etc.
 	static void drawShadowText(float x, float y, float size, const CString &text,
 		const SUIColor &color, eUIAlign align);

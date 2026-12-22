@@ -142,6 +142,15 @@ void uiArrow(float x, float y, float size, const SUIColor &color)
 	drawSmoothShape(points, normals, color);
 }
 
+void uiNeedle(float length, float tail, float halfWidth, const SUIColor &color)
+{
+	//Counterclockwise, with a narrow point
+	const float w = halfWidth, tip = 0.25 * halfWidth;
+	const std::vector<float> points = {-1.3f * w, -tail, 1.3f * w, -tail, tip, length, -tip, length};
+	const std::vector<float> normals = {-1.0, -1.0, 1.0, -1.0, 1.0, 1.0, -1.0, 1.0};
+	drawSmoothShape(points, normals, color);
+}
+
 float uiTextWidth(const CString &text, float size)
 {
 	float ret = 0.0;

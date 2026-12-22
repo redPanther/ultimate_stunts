@@ -132,6 +132,20 @@ add_test(NAME career
   COMMAND careertest --conf=${CMAKE_CURRENT_BINARY_DIR}/career/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/career)
 
+# Road signs on every track, and the help in corners.
+add_executable(roadtest roadtest.cpp)
+target_link_libraries(roadtest PRIVATE us_simulation)
+file(GLOB track_files RELATIVE ${CMAKE_SOURCE_DIR}/data CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/data/tracks/*.track)
+add_test_conf(roadsigns)
+add_test(NAME roadsigns
+  COMMAND roadtest --conf=${CMAKE_CURRENT_BINARY_DIR}/roadsigns/test.conf signs ${track_files}
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/roadsigns)
+add_test_conf(cornerhelp)
+add_test(NAME cornerhelp
+  COMMAND roadtest --conf=${CMAKE_CURRENT_BINARY_DIR}/cornerhelp/test.conf help
+    cars/ferrarispider.conf tracks/corners.track tracks/pinewood.track
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/cornerhelp)
+
 # Recording and playing, with the weather.
 add_executable(replaytest replaytest.cpp)
 target_link_libraries(replaytest PRIVATE us_simulation)

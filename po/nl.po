@@ -201,6 +201,9 @@ msgstr "Beide werken tegelijk."
 msgid "Brake / reverse"
 msgstr "Remmen / achteruit"
 
+msgid "Brakes"
+msgstr "Remmen"
+
 msgid "Brakes are for cowards!"
 msgstr "Remmen is voor lafaards!"
 
@@ -689,8 +692,14 @@ msgstr "Mistkleur:"
 msgid "Frame rate: %.1f FPS"
 msgstr "Frame rate: %.1f FPS"
 
+msgid "Full"
+msgstr "Volledig"
+
 msgid "Full grip for braking and steering at the same time."
 msgstr "Volle grip om tegelijk te remmen en te sturen."
+
+msgid "Full help if the difficulty is easy, otherwise none."
+msgstr "Volle hulp bij makkelijke moeilijkheid, anders geen."
 
 msgid "Full screen"
 msgstr "Volledig scherm"
@@ -752,6 +761,9 @@ msgstr "Moeilijk"
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Hallo, wereld!\n"
+
+msgid "Help in corners"
+msgstr "Hulp in bochten"
 
 msgid "Hides the end of the viewing distance."
 msgstr "Verbergt het einde van de zichtafstand."
@@ -914,6 +926,9 @@ msgstr "Zoals in oudere versies: de auto's glijden bijna nooit."
 
 msgid "Like the desktop"
 msgstr "Zoals het bureaublad"
+
+msgid "Like the difficulty"
+msgstr "Zoals de moeilijkheid"
 
 msgid "Like the track"
 msgstr "Zoals de baan"
@@ -1264,6 +1279,9 @@ msgstr "Weg op een helling (zand)"
 msgid "Road on a hill slope (Ice)"
 msgstr "Weg op een helling (ijs)"
 
+msgid "Road signs"
+msgstr "Verkeersborden"
+
 msgid "Rotate"
 msgstr "Draaien"
 
@@ -1496,6 +1514,12 @@ msgstr "De beste tijd"
 msgid "The best time replay for this track does not exist"
 msgstr "De beste-tijd replay voor deze baan bestaat niet"
 
+msgid "The car brakes early, and helps you to steer."
+msgstr "De auto remt vroeg en helpt bij het sturen."
+
+msgid "The car brakes when it is too fast for the next corner."
+msgstr "De auto remt als hij te snel is voor de volgende bocht."
+
 msgid "The gears change by themselves."
 msgstr "Het schakelen gaat vanzelf."
 
@@ -1514,6 +1538,9 @@ msgstr "De track moet geselecteerd worden op de server"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Er moet eerst een volledige route van start naar finish zijn."
+
+msgid "They warn of corners and stunts. Blue ones show the speed that you need."
+msgstr "Ze waarschuwen voor bochten en stunts. Blauwe tonen de nodige snelheid."
 
 msgid "Thick"
 msgstr "Dicht"

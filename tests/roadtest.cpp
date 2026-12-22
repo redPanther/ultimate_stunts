@@ -1,0 +1,171 @@
+/*
+Road signs and the help in corners, for human players.
+
+usage: roadtest --conf=FILE signs TRACK...
+       roadtest --conf=FILE help CAR TRACK...    a careless driver, with and without help
+*/
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+
+#include "car.h"
+#include "carinput.h"
+#include "drivingaid.h"
+#include "headlessgame.h"
+#include "roadsigns.h"
+#include "tilemodel.h"
+#include "usmisc.h"
+
+static int failures = 0;
+
+static void check(bool ok, const char *what)
+{
+	if(ok) return;
+	fprintf(stderr, "FAIL %s\n", what);
+	failures++;
+}
+
+//Somebody with a keyboard: always full gas, and the steering wheel is either straight or fully turned
+class CCarelessPlayer : public CPlayer
+{
+public:
+	explicit CCarelessPlayer(CDrivingAid::eMode mode) : m_Aid(mode) {}
+
+	bool update() override
+	{
+		const CCar *car = (const CCar *)theWorld->getMovingObject(m_MovingObjectId);
+		CCarInput *input = (CCarInput *)car->m_InputData;
+		if(m_Line.empty()) m_Line.create();
+		m_Line.updatePosition(m_LinePos, car->m_Position);
+		CVector target = m_Line[m_Line.getAhead(m_LinePos, 8.0 + 0.4 * car->m_Velocity.abs())].pos;
+		CVector diff = target - car->m_Position;
+		float angle = atan2f(diff.dotProduct(car->m_OrientationMatrix * CVector(1, 0, 0)),
+			diff.dotProduct(car->m_OrientationMatrix * CVector(0, 0, -1)));
+
+		//Changes the keys after a reaction time
+		if(theWorld->m_LastTime > m_NextTime)
+		{
+			m_NextTime = theWorld->m_LastTime + 0.12;
+			m_Key = fabsf(angle) < 0.06 ? 0.0 : (angle > 0.0 ? 1.0 : -1.0);
+		}
+		input->m_Forward = 1.0;
+		input->m_Backward = 0.0;
+		input->m_Right = m_Key;
+		m_Aid.apply(*car, *input);
+		setAutomaticGear(input->m_Forward, input->m_Backward);
+
+		CVector offset = car->m_Position - m_Line[m_LinePos].pos;
+		offset.y = 0.0;
+		bool off = offset.abs() > 9.0 && theWorld->m_LastTime > 0.0;
+		if(off && !m_Off)
+		{
+			m_TimesOff++;
+			if(getenv("ROADTEST_VERBOSE") != nullptr)
+				fprintf(stderr, "     off t=%.1f at %.2f %.2f, line point %d, %.1f m/s (planned %.1f), piece %d, curvature %.4f\n", theWorld->m_LastTime,
+					car->m_Position.x / TILESIZE, car->m_Position.z / TILESIZE, m_LinePos, car->m_Velocity.abs(), m_Aid.getSpeed(), m_Line[m_LinePos].piece, m_Line.getCurvature(m_LinePos));
+		}
+		m_Off = off;
+		return true;
+	}
+
+	int m_TimesOff = 0;
+	unsigned int m_LinePos = 0;
+	CDrivingLine m_Line;
+
+private:
+	CDrivingAid m_Aid;
+	float m_NextTime = -10.0, m_Key = 0.0;
+	bool m_Off = false;
+};
+
+static bool load(CHeadlessGame &game, CPlayer &player, const char *car, const char *track)
+{
+	game.initLocalGame(track);
+	CObjectChoice choice;
+	choice.m_Filename = car;
+	choice.m_PlayerName = "roadtest";
+	if(game.addPlayer(&player, choice) && game.readyAndLoad()) return true;
+	check(false, "loads the game");
+	return false;
+}
+
+static void testSigns(const char *track)
+{
+	CHeadlessGame game;
+	CCarelessPlayer player(CDrivingAid::eOff);
+	if(!load(game, player, "cars/ferrarispider.conf", track)) return;
+
+	std::vector<SRoadSign> signs = createRoadSigns();
+	int boards = 0, corners = 0;
+	bool valid = true, clear = true;
+	CDrivingLine line;
+	line.create();
+	for(const SRoadSign &s : signs)
+	{
+		if(s.isChevron()) boards++;
+		if(s.type <= SRoadSign::eDoubleRight) corners++;
+		valid = valid && std::isfinite(s.position.abs2()) && std::abs(s.facing.abs() - 1.0) < 0.01;
+		for(const SLinePoint &p : line)
+			if((p.pos - s.position).abs() < 4.0) clear = false;
+		if(getenv("ROADTEST_VERBOSE") != nullptr)
+			fprintf(stderr, "     type %2d speed %3d at %.2f %.2f %.2f\n", s.type, s.speed, s.position.x / TILESIZE, s.position.y, s.position.z / TILESIZE);
+	}
+	fprintf(stderr, "%-26s %3d signs: %2d for corners, %2d for other things, %3d boards\n", track,
+		int(signs.size()), corners, int(signs.size()) - corners - boards, boards);
+	check(valid, "all positions are valid");
+	check(clear, "no sign is on the road");
+	game.stopGame(false);
+}
+
+static void testHelp(const char *car, const char *track)
+{
+	int timesOff[3];
+	bool finished[3];
+	float progress[3];
+	for(int mode = 0; mode < 3; mode++)
+	{
+		CHeadlessGame game;
+		CCarelessPlayer player((CDrivingAid::eMode(mode)));
+		if(!load(game, player, car, track)) return;
+		game.setStartTime();
+		const CCar *c = (const CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
+		while(theWorld->m_LastTime < 240.0 && game.step(0.02))
+			if(c->m_RuleStatus.state > CCarRuleStatus::eRacing) break;
+		finished[mode] = c->m_RuleStatus.state == CCarRuleStatus::eFinished;
+		timesOff[mode] = player.m_TimesOff;
+		progress[mode] = float(player.m_LinePos) / player.m_Line.size();
+		static const char *names[] = {"no help", "brakes", "full"};
+		fprintf(stderr, "%-26s %-8s %s t=%5.1f, %3.0f%% of the track, %d times off the road\n", track, names[mode],
+			finished[mode] ? "finished" : "stopped ", theWorld->m_LastTime, 100.0 * progress[mode], timesOff[mode]);
+		if(!finished[mode] && getenv("ROADTEST_VERBOSE") != nullptr)
+		{
+			const SLinePoint &p = player.m_Line[player.m_LinePos];
+			const CTrack *t = theWorld->getTrack();
+			int x = int(p.pos.x / TILESIZE + 0.5), z = int(p.pos.z / TILESIZE + 0.5);
+			CString tiles;
+			for(int h = 0; h < t->m_H; h++)
+			{
+				int model = t->m_Track[h + t->m_H * (z + t->m_W * x)].m_Model;
+				if(model != 0) tiles += theWorld->getTileModel(model)->getFilename() + " ";
+			}
+			fprintf(stderr, "     stuck on %s piece %d, car %.1f %.1f %.1f, line %.1f %.1f %.1f, %.2f m/s, gear %d\n", tiles.c_str(), p.piece,
+				c->m_Position.x, c->m_Position.y, c->m_Position.z, p.pos.x, p.pos.y, p.pos.z, c->m_Velocity.abs(), c->m_Engine.m_Gear);
+		}
+		game.stopGame(false);
+	}
+	if(!finished[2] || timesOff[2] > 0) check(false, "a careless driver stays on the road with full help");
+	check(timesOff[0] > timesOff[1] || progress[0] < progress[1], "the brakes help");
+}
+
+int main(int argc, char *argv[])
+{
+	shared_main(argc, argv);
+	theMainConfig->setValue("simulation", "difficulty", "off");
+	if(argc > 3 && strcmp(argv[2], "signs") == 0)
+		for(int i = 3; i < argc; i++) testSigns(argv[i]);
+	else if(argc > 4 && strcmp(argv[2], "help") == 0)
+		for(int i = 4; i < argc; i++) testHelp(argv[3], argv[i]);
+	else
+		return 2;
+	return failures == 0 ? 0 : 1;
+}

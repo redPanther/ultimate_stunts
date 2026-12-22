@@ -61,6 +61,9 @@ float uiTextWidth(const CString &text, float size);
 void uiText(float x, float y, float size, const CString &text,
 	const SUIColor &color, eUIAlign align = eUILeft);
 
+//The needle of a meter: from the origin upwards, and a shorter part downwards
+void uiNeedle(float length, float tail, float halfWidth, const SUIColor &color);
+
 //Smaller, and shortened if necessary, when it is wider than maxWidth
 void uiTextFit(float x, float y, float size, const CString &text,
 	const SUIColor &color, float maxWidth, eUIAlign align = eUILeft);

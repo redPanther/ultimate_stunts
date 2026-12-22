@@ -201,6 +201,9 @@ msgstr "Beide funktionieren gleichzeitig."
 msgid "Brake / reverse"
 msgstr "Bremse / rückwärts"
 
+msgid "Brakes"
+msgstr "Bremsen"
+
 msgid "Brakes are for cowards!"
 msgstr "Bremsen ist was für Feiglinge!"
 
@@ -689,8 +692,14 @@ msgstr "Nebelfarbe:"
 msgid "Frame rate: %.1f FPS"
 msgstr "Bildrate: %.1f FPS"
 
+msgid "Full"
+msgstr "Voll"
+
 msgid "Full grip for braking and steering at the same time."
 msgstr "Volle Haftung für Bremsen und Lenken gleichzeitig."
+
+msgid "Full help if the difficulty is easy, otherwise none."
+msgstr "Volle Hilfe bei leichter Schwierigkeit, sonst keine."
 
 msgid "Full screen"
 msgstr "Vollbild"
@@ -752,6 +761,9 @@ msgstr "Schwer"
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Hallo, Welt!\n"
+
+msgid "Help in corners"
+msgstr "Kurvenhilfe"
 
 msgid "Hides the end of the viewing distance."
 msgstr "Verdeckt das Ende der Sichtweite."
@@ -914,6 +926,9 @@ msgstr "Wie in älteren Versionen: Die Autos rutschen fast nie."
 
 msgid "Like the desktop"
 msgstr "Wie der Desktop"
+
+msgid "Like the difficulty"
+msgstr "Wie die Schwierigkeit"
 
 msgid "Like the track"
 msgstr "Wie die Strecke"
@@ -1264,6 +1279,9 @@ msgstr "Straße am Hang (Erde)"
 msgid "Road on a hill slope (Ice)"
 msgstr "Straße am Hang (Eis)"
 
+msgid "Road signs"
+msgstr "Verkehrsschilder"
+
 msgid "Rotate"
 msgstr "Drehen"
 
@@ -1496,6 +1514,12 @@ msgstr "Die beste Zeit"
 msgid "The best time replay for this track does not exist"
 msgstr "Für diese Strecke gibt es noch keine Wiederholung der Bestzeit"
 
+msgid "The car brakes early, and helps you to steer."
+msgstr "Das Auto bremst früh und hilft beim Lenken."
+
+msgid "The car brakes when it is too fast for the next corner."
+msgstr "Das Auto bremst, wenn es für die nächste Kurve zu schnell ist."
+
 msgid "The gears change by themselves."
 msgstr "Die Gänge schalten von selbst."
 
@@ -1514,6 +1538,9 @@ msgstr "Die Strecke muss auf dem Server gewählt werden"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Zuerst muss es einen durchgehenden Weg vom Start zum Ziel geben."
+
+msgid "They warn of corners and stunts. Blue ones show the speed that you need."
+msgstr "Warnen vor Kurven und Stunts. Blaue zeigen das nötige Tempo."
 
 msgid "Thick"
 msgstr "Dicht"

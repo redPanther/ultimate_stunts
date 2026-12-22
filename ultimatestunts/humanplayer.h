@@ -19,6 +19,7 @@
 #define HUMANPLAYER_H
 
 #include "player.h"
+#include "drivingaid.h"
 #include "usmacros.h"
 #include "gamewinsystem.h"
 
@@ -33,6 +34,7 @@ public:
 	~CHumanPlayer() override;
 
 	bool m_AutomaticGear;
+	CDrivingAid m_Aid;
 
 	bool update() override;
 	bool isHuman() const override { return true; }

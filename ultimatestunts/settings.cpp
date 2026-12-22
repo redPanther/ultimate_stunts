@@ -151,6 +151,13 @@ void CGameSettings::update()
 	addOption("random", _("Random"));
 	add(SSetting::eSwitch, "simulation", "allow_reset", "true", _("Back to the road"),
 		_("A key puts your car back on the road. See Controls."));
+	add(SSetting::eChoice, "simulation", "corner_help", "auto", _("Help in corners"));
+	addOption("auto", _("Like the difficulty"), _("Full help if the difficulty is easy, otherwise none."));
+	addOption("off", _("Off"));
+	addOption("brakes", _("Brakes"), _("The car brakes when it is too fast for the next corner."));
+	addOption("full", _("Full"), _("The car brakes early, and helps you to steer."));
+	add(SSetting::eSwitch, "simulation", "road_signs", "true", _("Road signs"),
+		_("They warn of corners and stunts. Blue ones show the speed that you need."));
 	add(SSetting::eSwitch, "simulation", "ghost", "true", _("Ghost car"),
 		_("Race against your own best time on every track."));
 	add(SSetting::eSwitch, "simulation", "stunt_points", "true", _("Show stunt points"),
