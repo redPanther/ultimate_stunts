@@ -50,43 +50,62 @@ public:
 
 	void showMouseCursor(bool show=true);
 
-	SDL_Surface *getScreen(){return m_Screen;}
+	/*
+	Text input on (default): printable keys arrive in CWidget::onKeyPress as the
+	character they produce on the user's keyboard layout (ISO 8859-1).
+	Text input off: every key arrives as its raw key code, for key bindings.
+	*/
+	void setTextInput(bool enable);
+
+	//Resolutions for full screen mode, formatted as WxH, largest first
+	vector<CString> getFullscreenModes() const;
+
+	/*
+	Processes window and joystick events that must not get lost.
+	To be called for every event by every loop that polls SDL events.
+	*/
+	void handleSystemEvent(const SDL_Event &event);
 
 	unsigned int getWidth() const
 		{return m_W;}
 	unsigned int getHeight() const
 		{return m_H;}
-	unsigned int getBPP() const
-		{return m_BPP;}
 
 protected:
 	void drawCursor();
 
 	bool m_OpenGLCursor;
 
-	unsigned int m_W, m_H, m_BPP;
-	bool m_Fullscreen;
-	Uint32 m_Flags;
-
-	unsigned int m_DefaultW, m_DefaultH;
+	unsigned int m_W, m_H;
+	CString m_Display; //the display setting that is currently in use
 
 	int m_VisibleTiles;
 
-	SDL_Surface *m_Screen;
+	SDL_Window *m_Window;
+	SDL_GLContext m_GLContext;
 
-	//keyboard
-	Uint8 *m_KeyState;
-	bool *m_WasPressed;
-	int m_NumKeys;
+	bool applyDisplaySetting(const CString &setting);
+	void updateSize();
+
+	//keyboard, indexed by scan code
+	const Uint8 *m_KeyState;
+	bool m_WasPressed[SDL_NUM_SCANCODES];
+	bool m_WasPressedShifted[SDL_NUM_SCANCODES]; //letters pressed together with shift
+
+	void registerKeyPress(const SDL_KeyboardEvent &event);
+	void clearKeyPresses();
 
 	//joystick
 	struct SJoystick
 	{
-		SDL_Joystick *joystick;
-		unsigned int numButtons;
-		bool *buttonWasPressed;
+		SDL_Joystick *joystick; //NULL if disconnected
+		vector<char> buttonWasPressed;
 	};
 	vector<SJoystick> m_Joysticks;
+
+	void openJoystick(int deviceIndex);
+	void closeJoystick(SDL_JoystickID id);
+	int findJoystick(SDL_JoystickID id) const; //-1 if not found
 
 	/*
 	Emulation of normal keys for joystick buttons.

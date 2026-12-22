@@ -26,8 +26,10 @@
 /*
 Key codes used in SDL implementation:
 
-0 .. SDLK_LAST-1:			SDL keyboard
-SDLK_LAST .. SDLK_LAST+255:	First joystick
+SDL key codes are either a unicode character or a scan code with bit 30 set.
+Joystick codes are placed between those ranges, starting at bit 29:
+
+JOYSTICK .. JOYSTICK+255:	First joystick
 ... other joysticks
 (max. 8 joysticks)
 
@@ -36,7 +38,7 @@ joystick x button y = JOYSTICK + JOY_NUMCODES*x + JOY_BTN + y
 joystick x lefy     = JOYSTICK + JOY_NUMCODES*x + JOY_LEFT
 */
 
-#define JOYSTICK  (SDLK_LAST)
+#define JOYSTICK  (1 << 29)
 #define JOY_LEFT  (0)
 #define JOY_RIGHT (1)
 #define JOY_UP    (2)
@@ -49,6 +51,11 @@ joystick x lefy     = JOYSTICK + JOY_NUMCODES*x + JOY_LEFT
 #define MAX_NUM_JOYSTICKS (8)
 
 vector<CGameWinSystem::SKeyName> CGameWinSystem::m_KeyNames;
+
+static bool isJoystickCode(unsigned int code)
+{
+	return code >= JOYSTICK && code < JOYSTICK + JOY_NUMCODES*MAX_NUM_JOYSTICKS;
+}
 
 CGameWinSystem::CGameWinSystem(const CString &caption) : CWinSystem(caption)
 {
@@ -157,6 +164,7 @@ void CGameWinSystem::initKeyNameTranslationTable()
 
 	//misc keys
 	m_KeyNames.push_back(SKeyName(SDLK_RETURN   , "return"));
+	m_KeyNames.push_back(SKeyName(SDLK_RETURN   , "enter")); //used in the default configuration
 	m_KeyNames.push_back(SKeyName(' '           , "space"));
 	m_KeyNames.push_back(SKeyName(SDLK_TAB      , "tab"));
 	m_KeyNames.push_back(SKeyName(SDLK_ESCAPE   , "escape"));
@@ -169,20 +177,20 @@ void CGameWinSystem::initKeyNameTranslationTable()
 	m_KeyNames.push_back(SKeyName(SDLK_RSHIFT, "rshift"));
 	m_KeyNames.push_back(SKeyName(SDLK_LALT  , "lalt"));
 	m_KeyNames.push_back(SKeyName(SDLK_RALT  , "ralt"));
-	m_KeyNames.push_back(SKeyName(SDLK_LMETA , "lmeta"));
-	m_KeyNames.push_back(SKeyName(SDLK_RMETA , "rmeta"));
+	m_KeyNames.push_back(SKeyName(SDLK_LGUI , "lmeta"));
+	m_KeyNames.push_back(SKeyName(SDLK_RGUI , "rmeta"));
 
 	//keypad
-	m_KeyNames.push_back(SKeyName(SDLK_KP0, "kp0"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP1, "kp1"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP2, "kp2"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP3, "kp3"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP4, "kp4"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP5, "kp5"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP6, "kp6"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP7, "kp7"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP8, "kp8"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP9, "kp9"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_0, "kp0"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_1, "kp1"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_2, "kp2"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_3, "kp3"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_4, "kp4"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_5, "kp5"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_6, "kp6"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_7, "kp7"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_8, "kp8"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_9, "kp9"));
 	m_KeyNames.push_back(SKeyName(SDLK_KP_ENTER   , "kpenter"));
 	m_KeyNames.push_back(SKeyName(SDLK_KP_DIVIDE  , "kp/"));
 	m_KeyNames.push_back(SKeyName(SDLK_KP_MULTIPLY, "kp*"));
@@ -253,8 +261,8 @@ CString CGameWinSystem::key2name(unsigned int key) const
 		if(m_KeyNames[i].key == (int)key)
 			return m_KeyNames[i].name;
 
-	printf("Key %d is unknown\n", key);
-	return ""; //not found
+	//Keys without a name of their own, e.g. national characters
+	return CString().format("key%d", 32, key);
 }
 
 unsigned int CGameWinSystem::name2key(const CString &name) const
@@ -264,6 +272,10 @@ unsigned int CGameWinSystem::name2key(const CString &name) const
 	for(unsigned int i=0; i < m_KeyNames.size(); i++)
 		if(m_KeyNames[i].name == name)
 			return m_KeyNames[i].key;
+
+	unsigned int key = 0;
+	if(sscanf(name.c_str(), "key%u", &key) == 1)
+		return key;
 
 	return 0; //not found
 }
@@ -293,7 +305,7 @@ unsigned int CGameWinSystem::getPlayerControlCode(ePlayerControl ctl, unsigned i
 bool CGameWinSystem::getKeyCodeState(unsigned int code)
 {
 	//SDL keys
-	if(code < SDLK_LAST)
+	if(!isJoystickCode(code))
 	{
 		return getKeyState(code);
 	}
@@ -320,7 +332,7 @@ bool CGameWinSystem::getKeyCodeState(unsigned int code)
 bool CGameWinSystem::keyCodeWasPressed(unsigned int code)
 {
 	//SDL keys
-	if(code < SDLK_LAST)
+	if(!isJoystickCode(code))
 		return wasPressed(code);
 
 	//Joysticks
@@ -340,7 +352,7 @@ bool CGameWinSystem::keyCodeWasPressed(unsigned int code)
 float CGameWinSystem::getControlCodeState(unsigned int code)
 {
 	//SDL keys
-	if(code < SDLK_LAST)
+	if(!isJoystickCode(code))
 	{
 		return (float)(getKeyState(code));
 	}

@@ -38,7 +38,7 @@ bool CBThread::start()
 #ifdef _bthread_use_SDL
 	if (m_tid != NULL) return (false);
 	m_terminate = false;
-	m_tid = SDL_CreateThread(CBThread::run, (void *) this);
+	m_tid = SDL_CreateThread(CBThread::run, "CBThread", (void *) this);
 	if (m_tid == NULL) return (false);
 #else
 	if (m_tid != 0) return (false);      // already running...

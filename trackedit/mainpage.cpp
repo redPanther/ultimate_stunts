@@ -134,7 +134,7 @@ void CMainPage::enableActionWidgetAction()
 
 int CMainPage::onKeyPress(int key)
 {
-	SDLMod modState = SDL_GetModState();
+	SDL_Keymod modState = SDL_GetModState();
 
 	if(m_Widgets.size()==m_NormalNumWidgets) //otherwise, maybe there is e.g. a messagebox.
 	{

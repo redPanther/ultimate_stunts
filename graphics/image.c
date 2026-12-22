@@ -311,91 +311,49 @@ RGBImageRec *RGBImageLoad(const char *fileName)
 }
 
 #ifdef HAVE_SDL_IMAGE
-Uint32 getSDLPixel(Uint8 *p, int Bpp)
+static int hasAlpha(SDL_Surface *image)
 {
-	switch(Bpp)
-	{
-	case 1:
-		return *p;
-	case 2:
-		return *(Uint16 *)p;
-	case 3:
-		if(SDL_BYTEORDER == SDL_BIG_ENDIAN)
-			{return p[0] << 16 | p[1] << 8 | p[2];}
-		else
-			{return p[0] | p[1] << 8 | p[2] << 16;}
-	case 4:
-		return *(Uint32 *)p;
-	default:
-		return 0;       /* shouldn't happen, but avoids warnings */
-	}
+	Uint32 key;
+	SDL_Palette *palette = image->format->palette;
+	int i;
 
-	return 0;       /* shouldn't happen, but avoids warnings */
+	if(image->format->Amask != 0) return 1;
+	if(SDL_GetColorKey(image, &key) == 0) return 1;
+
+	if(palette != NULL)
+		for(i=0; i < palette->ncolors; i++)
+			if(palette->colors[i].a != 255) return 1;
+
+	return 0;
 }
 
 RGBImageRec *SDL2RGB(SDL_Surface *srcimage)
 {
-	Uint8 red, green, blue, alpha;
-	Uint8 *SrcPtr, *DstPtr;
-	Uint32 pixel;
-	unsigned int x, y;
-	Uint8 DstBytesPerPixel;
-	int mustLock;
-	RGBImageRec *ret = (RGBImageRec *)malloc(sizeof(RGBImageRec));
-	SDL_Surface *image = srcimage;
+	unsigned int y, rowSize;
+	RGBImageRec *ret;
+	int alpha = hasAlpha(srcimage);
 
-	//Get image information
+	//These formats are in byte order R, G, B(, A) on every platform
+	SDL_Surface *image = SDL_ConvertSurfaceFormat(srcimage,
+		alpha ? SDL_PIXELFORMAT_RGBA32 : SDL_PIXELFORMAT_RGB24, 0);
+	SDL_FreeSurface(srcimage);
+	if(image == NULL)
+	{
+		printf("Error: failed to convert image: %s\n", SDL_GetError());
+		return NULL;
+	}
+
+	ret = (RGBImageRec *)malloc(sizeof(RGBImageRec));
 	ret->sizeX = image->w;
 	ret->sizeY = image->h;
-	ret->format = (image->format->Amask != 0); //Does it have alpha values?
+	ret->format = alpha;
+	rowSize = ret->sizeX * (alpha ? 4 : 3);
+	ret->data = (unsigned char *)malloc(ret->sizeY * rowSize);
 
-	//Convert color keys to an alpha channel
-	if(!(ret->format) && (image->flags & SDL_SRCCOLORKEY))
-	{
-		//printf("Color keying is used!\n");
-		image = SDL_DisplayFormatAlpha(srcimage);
-
-		if(image == NULL)
-		{
-			printf("Error: failed to convert color keying to alpha channel\n");
-			image = srcimage;
-		}
-		else
-		{
-			SDL_FreeSurface(srcimage);
-			ret->format = (image->format->Amask != 0); //Ask again: does it have alpha values?
-		}
-	}
-
-	DstBytesPerPixel = 3;
-	if(ret->format) DstBytesPerPixel = 4;
-	ret->data = (unsigned char *)malloc(ret->sizeX*ret->sizeY*DstBytesPerPixel*sizeof(unsigned char));
-
-	//Transfer pixel data
-	mustLock = SDL_MUSTLOCK(image);
-	if(mustLock) SDL_LockSurface(image);
-
+	//OpenGL starts with the bottom row
 	for(y=0; y < ret->sizeY; y++)
-	{
-		SrcPtr = (Uint8 *)(image->pixels) + y            * ret->sizeX * image->format->BytesPerPixel;
-		DstPtr = (Uint8 *)(ret->data) + (ret->sizeY-y-1) * ret->sizeX * DstBytesPerPixel;
-
-		for(x=0; x < ret->sizeX; x++)
-		{
-			pixel = getSDLPixel(SrcPtr, image->format->BytesPerPixel);
-			SDL_GetRGBA(pixel, image->format, &red, &green, &blue, &alpha);
-
-			DstPtr[0] = red;
-			DstPtr[1] = green;
-			DstPtr[2] = blue;
-			if(ret->format) DstPtr[3] = alpha;
-
-			SrcPtr += image->format->BytesPerPixel;
-			DstPtr += DstBytesPerPixel;
-		}
-	}
-
-	if(mustLock) SDL_UnlockSurface(image);
+		memcpy(ret->data + (ret->sizeY-y-1) * rowSize,
+			(Uint8 *)image->pixels + y * image->pitch, rowSize);
 
 	SDL_FreeSurface(image);
 

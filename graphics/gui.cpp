@@ -197,8 +197,6 @@ CString CGUI::showSettingBox(const CString &field, const CString &deflt, const C
 		bool fullscreen = showYNMessageBox(_("Full screen mode?"), cancelled);
 		if(cancelled != NULL && *cancelled) return deflt;
 
-		SDL_Rect **modes = SDL_ListModes(NULL, SDL_OPENGL | SDL_FULLSCREEN | SDL_ANYFORMAT);
-
 		if(!fullscreen)
 		{
 			CString w = showInputBox(_("Enter window width:"), theWinSystem->getWidth(), cancelled);
@@ -208,7 +206,8 @@ CString CGUI::showSettingBox(const CString &field, const CString &deflt, const C
 			return CString("window:") + w + "x" + h;
 		}
 
-		if(modes == NULL || modes == (SDL_Rect **)-1)
+		vector<CString> list = theWinSystem->getFullscreenModes();
+		if(list.empty())
 		{
 			CString w = showInputBox(_("Enter screen resolution width:"), theWinSystem->getWidth(), cancelled);
 			if(cancelled != NULL && *cancelled) return deflt;
@@ -217,15 +216,6 @@ CString CGUI::showSettingBox(const CString &field, const CString &deflt, const C
 			return CString("fullscreen:") + w + "x" + h;
 		}
 
-		//List fullscreen modes:
-		vector<CString> list;
-
-		for(unsigned int i=0; modes[i] != NULL; i++)
-		{
-			CString modename;
-			modename.format("%dx%d", 80, modes[i]->w, modes[i]->h);
-			list.push_back(modename);
-		}
 		list.push_back(_("Default resolution"));
 
 		CString defltmode; defltmode.format("%dx%d", 80, theWinSystem->getWidth(), theWinSystem->getHeight());
@@ -345,7 +335,9 @@ CString CGUI::showKeyInputBox(const CString &title, const CString &deflt, bool *
 	inputbox->m_Xrel = 0.25;
 	inputbox->m_Yrel = 0.3;
 	m_ChildWidget->m_Widgets.push_back(inputbox);
+	m_WinSys->setTextInput(false); //we want keys, not characters
 	m_WinSys->runLoop(this);
+	m_WinSys->setTextInput(true);
 
 	CString ret = key2name(inputbox->m_Key);
 	if(cancelled != NULL)

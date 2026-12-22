@@ -18,8 +18,8 @@ find_package(PkgConfig REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
 find_package(Intl REQUIRED)
-pkg_check_modules(SDL REQUIRED IMPORTED_TARGET sdl)
-pkg_check_modules(SDL_IMAGE REQUIRED IMPORTED_TARGET SDL_image)
+pkg_check_modules(SDL REQUIRED IMPORTED_TARGET sdl2)
+pkg_check_modules(SDL_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
 
 # Sound is optional; without vorbisfile there are sound effects but no music.
 pkg_check_modules(OPENAL IMPORTED_TARGET openal)

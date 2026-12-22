@@ -17,6 +17,7 @@
 
 #include <GL/gl.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cmath>
@@ -34,182 +35,145 @@ CWinSystem *theWinSystem = NULL;
 bool dummy_loopfunc()
 {return false;} //exit immediately
 
+/*
+Key codes follow the user's keyboard layout. Some keys of the default
+configuration don't exist as a separate key on every layout (e.g. ';' and '/'
+on a German keyboard). For those, use the position on a US keyboard.
+*/
+static SDL_Scancode keyToScancode(int key)
+{
+	SDL_Scancode code = SDL_GetScancodeFromKey(key);
+	if(code != SDL_SCANCODE_UNKNOWN) return code;
+
+	if(key >= 'a' && key <= 'z') return SDL_Scancode(SDL_SCANCODE_A + key - 'a');
+	if(key >= '1' && key <= '9') return SDL_Scancode(SDL_SCANCODE_1 + key - '1');
+
+	switch(key)
+	{
+		case '0':  return SDL_SCANCODE_0;
+		case '-':  return SDL_SCANCODE_MINUS;
+		case '=':  return SDL_SCANCODE_EQUALS;
+		case '[':  return SDL_SCANCODE_LEFTBRACKET;
+		case ']':  return SDL_SCANCODE_RIGHTBRACKET;
+		case '\\': return SDL_SCANCODE_BACKSLASH;
+		case ';':  return SDL_SCANCODE_SEMICOLON;
+		case '\'': return SDL_SCANCODE_APOSTROPHE;
+		case '`':  return SDL_SCANCODE_GRAVE;
+		case ',':  return SDL_SCANCODE_COMMA;
+		case '.':  return SDL_SCANCODE_PERIOD;
+		case '/':  return SDL_SCANCODE_SLASH;
+	}
+	return SDL_SCANCODE_UNKNOWN;
+}
+
+static bool isLetter(int key)
+{
+	return key >= 'a' && key <= 'z';
+}
+
+//Whether SDL reports this key press (also) as a text input event
+static bool producesText(const SDL_Keysym &keysym)
+{
+	if(!SDL_IsTextInputActive()) return false;
+	if((keysym.mod & KMOD_CTRL) && !(keysym.mod & KMOD_ALT)) return false;
+	return keysym.sym >= ' ' && keysym.sym != SDLK_DELETE &&
+		!(keysym.sym & SDLK_SCANCODE_MASK);
+}
+
+//Converts UTF-8 to ISO 8859-1; characters missing in our font are left out
+static vector<int> textToKeys(const char *text)
+{
+	vector<int> ret;
+	const unsigned char *p = (const unsigned char *)text;
+	while(*p != 0)
+	{
+		if(*p < 0x80)
+			{ret.push_back(*p);}
+		else if((*p == 0xC2 || *p == 0xC3) && (p[1] & 0xC0) == 0x80)
+		{
+			ret.push_back(((*p & 0x03) << 6) | (p[1] & 0x3F));
+			p++;
+		}
+		p++;
+	}
+	return ret;
+}
+
 CWinSystem::CWinSystem(const CString &caption)
 {
 	theWinSystem = this;
 
 	//Default values:
-	m_Flags = SDL_OPENGL |SDL_RESIZABLE|SDL_ANYFORMAT;
-	m_W = 0; m_H = 0; //to make sure that the format is changed the first time
-	m_BPP = 24;
+	m_W = 0; m_H = 0;
 	m_VisibleTiles = 20;
 	m_OpenGLCursor = true;
+	m_Window = NULL;
+	m_GLContext = NULL;
 
-	//Some code coming from SDL gears
-	//This has to be called before video mode initialization
-	SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_TIMER);
-
-	//Minimum values:
-	//This has to be called before video mode initialization
-	SDL_GL_SetAttribute( SDL_GL_RED_SIZE, 5);
-	SDL_GL_SetAttribute( SDL_GL_GREEN_SIZE, 5);
-	SDL_GL_SetAttribute( SDL_GL_BLUE_SIZE, 5);
-	SDL_GL_SetAttribute( SDL_GL_DEPTH_SIZE, 16 );
-	SDL_GL_SetAttribute( SDL_GL_DOUBLEBUFFER, 1 );
-
-	//Determine original screen size:
+	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_TIMER) != 0)
 	{
-		SDL_Rect **modes = SDL_ListModes(NULL, SDL_OPENGL | SDL_FULLSCREEN | SDL_ANYFORMAT);
-
-		/* Check is there are any modes available */
-		if(modes == NULL)
-		{
-			printf("    No modes available!\n");
-			exit(-1);
-		}
-		
-		/* Check if or resolution is restricted */
-		if(modes == (SDL_Rect **)-1)
-		{
-			printf("    All resolutions available\n");
-
-			m_DefaultW = 1024;
-			m_DefaultH = 768;
-		}
-		else
-		{
-			/* Print valid modes */
-			printf("    Available Modes:\n");
-			for(unsigned int i=0; modes[i] != NULL; i++)
-				printf("      %d x %d\n", modes[i]->w, modes[i]->h);
-
-			m_DefaultW = modes[0]->w;
-			m_DefaultH = modes[0]->h;
-		}
+		printf("   Couldn't initialise SDL: %s\n", SDL_GetError());
+		exit(2);
 	}
 
-	reloadConfiguration(); //sets video mode and misc. settings
+	//This has to be called before window creation
+	SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
+	SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
+	SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
+	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
-	SDL_WM_SetCaption(caption.c_str(), "ultimatestunts");
-
-	unsigned int numJoysticks = SDL_NumJoysticks();
-	printf("   Found %d joysticks\n", numJoysticks);
-
-	if(numJoysticks > 0)
+	m_Window = SDL_CreateWindow(caption.c_str(),
+		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600,
+		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+	if(m_Window != NULL)
+		m_GLContext = SDL_GL_CreateContext(m_Window);
+	if(m_GLContext == NULL)
 	{
-		SDL_JoystickEventState(SDL_ENABLE);
-
-		m_Joysticks.resize(numJoysticks);
-
-		//Open joysticks:
-		for(unsigned int i=0; i < numJoysticks; i++)
-		{
-			SDL_Joystick *js = SDL_JoystickOpen(i);
-			m_Joysticks[i].joystick = js;
-			if(m_Joysticks[i].joystick)
-			{
-				printf("   Opened Joystick %d\n", i);
-				printf("   Name: %s\n", SDL_JoystickName(i));
-				printf("   Number of Axes: %d\n", SDL_JoystickNumAxes(js));
-				printf("   Number of Buttons: %d\n", SDL_JoystickNumButtons(js));
-				printf("   Number of Balls: %d\n", SDL_JoystickNumBalls(js));
-
-				m_Joysticks[i].numButtons = SDL_JoystickNumButtons(js);
-				m_Joysticks[i].buttonWasPressed = new bool[m_Joysticks[i].numButtons];
-			}
-			else
-			{
-				printf("   Couldn't open Joystick %d\n", i);
-
-				m_Joysticks[i].numButtons = 0;
-				m_Joysticks[i].buttonWasPressed = NULL;
-			}
-		}
+		printf("   Couldn't create an OpenGL window: %s\n", SDL_GetError());
+		SDL_Quit();
+		exit(2);
 	}
+
+	m_KeyState = SDL_GetKeyboardState(NULL);
+	clearKeyPresses();
+
+	//virtual, but the derived version isn't available yet in the constructor
+	CWinSystem::reloadConfiguration();
+
+	SDL_JoystickEventState(SDL_ENABLE);
+	printf("   Found %d joysticks\n", SDL_NumJoysticks());
+	for(int i=0; i < SDL_NumJoysticks(); i++)
+		openJoystick(i);
+
+	setTextInput(true);
 
 	runLoop(dummy_loopfunc, true); //catch startup-events
-
-	m_KeyState = SDL_GetKeyState(&m_NumKeys);
-	m_WasPressed = new bool[m_NumKeys];
-	for(int i=0; i<m_NumKeys; i++)
-		m_WasPressed[i] = false;
-
-	for(unsigned int i = 0; i < m_Joysticks.size(); i++)
-		for(unsigned int j = 0; j < m_Joysticks[i].numButtons; j++)
-			m_Joysticks[i].buttonWasPressed[j] = false;
+	clearKeyPresses();
 }
 
 bool CWinSystem::reloadConfiguration()
 {
 	CLConfig &conf = *theMainConfig;
 
-	//Display variable:
-	unsigned int newW = m_W;
-	unsigned int newH = m_H;
-	unsigned int newFlags = m_Flags;
-
 	CString cnf = conf.getValue("graphics","display");
 	printf("   Display variable: \"%s\"\n", cnf.c_str());
 
-	//Resolution
-	newW = m_DefaultW;
-	newH = m_DefaultH;
-	int pos = cnf.inStr(':');
-	if(pos > 0) //There is a ':' in cnf_display
+	if(m_W == 0 || cnf != m_Display)
 	{
-		CString s = cnf.mid(pos+1, cnf.length()-pos);
-		cnf = cnf.mid(0, pos);
-		pos = s.inStr('x');
-		if(pos > 0) //There is a 'x' in the rest
+		if(!applyDisplaySetting(cnf))
 		{
-			newW = s.mid(0, pos).toInt();
-			newH = s.mid(pos+1, s.length()-pos).toInt();
+			printf("   Couldn't set display mode: %s\n", SDL_GetError());
 
-			//TODO: support bpp setting
-		}
-	}
-
-	//Flags
-#ifdef WINDOWRESIZE
-	newFlags = SDL_OPENGL | SDL_RESIZABLE | SDL_ANYFORMAT;
-#else
-	newFlags = SDL_OPENGL | SDL_ANYFORMAT;
-#endif
-	if(cnf == "fullscreen")
-		newFlags = SDL_OPENGL | SDL_FULLSCREEN | SDL_ANYFORMAT;
-
-	//Set video mode (if changed)
-	if( (newW != m_W) || (newH != m_H) || (newFlags != m_Flags) )
-	{
-		printf("   Setting resolution to %dx%d:%d...\n", newW, newH, m_BPP);
-		m_Screen = SDL_SetVideoMode(newW, newH, m_BPP, newFlags);
-		if ( ! m_Screen )
-		{
-			printf("   Couldn't set new %dx%d GL video mode: %s\n",
-				newW, newH, SDL_GetError());
-
-			//Try to restore old mode
-			m_Screen = SDL_SetVideoMode(m_W, m_H, m_BPP, m_Flags);
-			if ( ! m_Screen )
-			{
-				printf("   Couldn't set back old %dx%d GL video mode: %s\n",
-					m_W, m_H, SDL_GetError());
-				SDL_Quit();
-				exit(2);
-			}
-			m_W = m_Screen->w;
-			m_H = m_Screen->h;
-			m_BPP = m_Screen->format->BitsPerPixel;
+			//Try to restore the old mode
+			if(m_W != 0) applyDisplaySetting(m_Display);
+			updateSize();
 			return false;
-
 		}
-		m_W = m_Screen->w;
-		m_H = m_Screen->h;
-		m_Flags = newFlags;
-		m_BPP = m_Screen->format->BitsPerPixel;
+		m_Display = cnf;
 	}
-	printf("   ...Now working at %dx%d:%d\n", m_W, m_H, m_BPP);
-
+	updateSize();
+	printf("   ...Now working at %dx%d\n", m_W, m_H);
 
 	//visible_tiles variable
 	cnf = conf.getValue("graphics", "visible_tiles");
@@ -221,33 +185,117 @@ bool CWinSystem::reloadConfiguration()
 	if(cnf != "")
 		m_OpenGLCursor = (cnf== "true");
 
-	if(m_OpenGLCursor)
-		{SDL_ShowCursor(SDL_DISABLE);}
-	else
-		{SDL_ShowCursor(SDL_ENABLE);}
+	SDL_ShowCursor(m_OpenGLCursor ? SDL_DISABLE : SDL_ENABLE);
 
 	return true;
 }
 
+//setting: window[:WxH] or fullscreen[:WxH]
+bool CWinSystem::applyDisplaySetting(const CString &setting)
+{
+	int w = 0, h = 0;
+	CString mode = setting;
+	int pos = mode.inStr(':');
+	if(pos > 0)
+	{
+		sscanf(mode.mid(pos+1).c_str(), "%dx%d", &w, &h);
+		mode = mode.mid(0, pos);
+	}
+
+	if(mode == "fullscreen")
+	{
+		SDL_DisplayMode desktop;
+		if(SDL_GetDesktopDisplayMode(SDL_GetWindowDisplayIndex(m_Window), &desktop) != 0)
+			return false;
+
+		//Leave the monitor's resolution alone, unless a different one is requested
+		if(w <= 0 || h <= 0 || (w == desktop.w && h == desktop.h))
+			return SDL_SetWindowFullscreen(m_Window, SDL_WINDOW_FULLSCREEN_DESKTOP) == 0;
+
+		SDL_DisplayMode wanted = {0, w, h, 0, NULL}, closest;
+		if(SDL_GetClosestDisplayMode(
+			SDL_GetWindowDisplayIndex(m_Window), &wanted, &closest) == NULL)
+				return false;
+
+		//SDL ignores a changed mode while already in full screen
+		return SDL_SetWindowFullscreen(m_Window, 0) == 0 &&
+			SDL_SetWindowDisplayMode(m_Window, &closest) == 0 &&
+			SDL_SetWindowFullscreen(m_Window, SDL_WINDOW_FULLSCREEN) == 0;
+	}
+
+	if(w <= 0 || h <= 0) {w = 1024; h = 768;}
+	if(SDL_SetWindowFullscreen(m_Window, 0) != 0) return false;
+	SDL_SetWindowSize(m_Window, w, h);
+	SDL_SetWindowPosition(m_Window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+	return true;
+}
+
+void CWinSystem::updateSize()
+{
+	int w, h;
+	SDL_GL_GetDrawableSize(m_Window, &w, &h);
+	m_W = w;
+	m_H = h;
+}
+
+vector<CString> CWinSystem::getFullscreenModes() const
+{
+	vector<CString> ret;
+	int display = SDL_GetWindowDisplayIndex(m_Window);
+	for(int i=0; i < SDL_GetNumDisplayModes(display); i++)
+	{
+		SDL_DisplayMode mode;
+		if(SDL_GetDisplayMode(display, i, &mode) != 0) continue;
+
+		CString name;
+		name.format("%dx%d", 80, mode.w, mode.h);
+
+		//The same size is listed once for every refresh rate
+		if(std::find(ret.begin(), ret.end(), name) == ret.end())
+			ret.push_back(name);
+	}
+	return ret;
+}
+
 CWinSystem::~CWinSystem()
 {
-	delete [] m_WasPressed;
-
 	for(unsigned int i=0; i < m_Joysticks.size(); i++)
 		if(m_Joysticks[i].joystick != NULL)
-		{
-			delete [] m_Joysticks[i].buttonWasPressed;
 			SDL_JoystickClose(m_Joysticks[i].joystick);
-		}
 
+	SDL_GL_DeleteContext(m_GLContext);
+	SDL_DestroyWindow(m_Window);
 	SDL_Quit();
+}
+
+void CWinSystem::setTextInput(bool enable)
+{
+	if(enable)
+		SDL_StartTextInput();
+	else
+		SDL_StopTextInput();
+}
+
+void CWinSystem::handleSystemEvent(const SDL_Event &event)
+{
+	switch(event.type)
+	{
+		case SDL_WINDOWEVENT:
+			if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
+				updateSize();
+			break;
+		case SDL_JOYDEVICEADDED:
+			openJoystick(event.jdevice.which);
+			break;
+		case SDL_JOYDEVICEREMOVED:
+			closeJoystick(event.jdevice.which);
+			break;
+	}
 }
 
 int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
 {
 	bool quit = false;
-
-	SDL_EnableKeyRepeat(0, 0);
 
 	//if loopfunc want to quit for some reason, then is returns false
 	while(!quit)
@@ -256,27 +304,10 @@ int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
 
 		while ( SDL_PollEvent(&event) )
 		{
+			handleSystemEvent(event);
+
 			switch(event.type)
 			{
-				//Resizing
-				case SDL_VIDEORESIZE:
-					m_Screen = SDL_SetVideoMode(event.resize.w, event.resize.h, m_BPP,
-						SDL_OPENGL|SDL_RESIZABLE);
-					if ( m_Screen )
-					{
-						m_W = m_Screen->w;
-						m_H = m_Screen->h;
-					}
-					else
-					{
-						/* Uh oh, we couldn't set the new video mode?? */
-						fprintf(stderr, "Couldn't set %dx%d GL video mode: %s\n",
-							event.resize.w, event.resize.h, SDL_GetError());
-						SDL_Quit();
-						exit(2);
-					}
-					break;
-
 				//Quitting
 				case SDL_QUIT:
 					quit = true;
@@ -284,21 +315,15 @@ int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
 
 				//Keyboard
 				case SDL_KEYDOWN:
-					if((event.key.keysym.mod & KMOD_SHIFT) &&
-						event.key.keysym.sym >= 'a' && event.key.keysym.sym <= 'z') //make uppercase
-						m_WasPressed[event.key.keysym.sym-32] = true;
-					else
-						m_WasPressed[event.key.keysym.sym] = true;
-				case SDL_KEYUP:
-					m_KeyState = SDL_GetKeyState(&m_NumKeys);
+					registerKeyPress(event.key);
 					break;
 
 				//Joystick
 				case SDL_JOYBUTTONDOWN:
 				{
-					SJoystick &js = m_Joysticks[event.jbutton.which];
-					if(js.buttonWasPressed != NULL)
-						js.buttonWasPressed[event.jbutton.button] = true;
+					int js = findJoystick(event.jbutton.which);
+					if(js >= 0 && event.jbutton.button < m_Joysticks[js].buttonWasPressed.size())
+						m_Joysticks[js].buttonWasPressed[event.jbutton.button] = true;
 					break;
 				}
 			}
@@ -319,8 +344,6 @@ bool CWinSystem::runLoop(CWidget *widget)
 	drawCursor();
 	swapBuffers();
 
-	SDL_EnableKeyRepeat(SDL_DEFAULT_REPEAT_DELAY, SDL_DEFAULT_REPEAT_INTERVAL);
-
 	while(!(widgetmessages & WIDGET_QUIT))
 	{
 		widgetmessages = 0;
@@ -329,30 +352,15 @@ bool CWinSystem::runLoop(CWidget *widget)
 
 		while ( SDL_PollEvent(&event) )
 		{
+			handleSystemEvent(event);
+
 			switch(event.type)
 			{
-				//Resizing
-				case SDL_VIDEORESIZE:
-					m_Screen = SDL_SetVideoMode(event.resize.w, event.resize.h, m_BPP,
-						SDL_OPENGL|SDL_RESIZABLE);
-					if ( m_Screen )
-					{
-						m_W = m_Screen->w;
-						m_H = m_Screen->h;
-						widgetmessages |= widget->onResize(0, 0, m_W, m_H);
-					}
-					else
-					{
-						/* Uh oh, we couldn't set the new video mode?? */
-						fprintf(stderr, "Couldn't set %dx%d GL video mode: %s\n",
-							event.resize.w, event.resize.h, SDL_GetError());
-						SDL_Quit();
-						exit(2);
-					}
-					break;
-
-				case SDL_VIDEOEXPOSE:
-					widgetmessages |= WIDGET_REDRAW;
+				case SDL_WINDOWEVENT:
+					if(event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
+						widgetmessages |= widget->onResize(0, 0, m_W, m_H) | WIDGET_REDRAW;
+					else if(event.window.event == SDL_WINDOWEVENT_EXPOSED)
+						widgetmessages |= WIDGET_REDRAW;
 					break;
 
 				//Quitting
@@ -362,34 +370,19 @@ bool CWinSystem::runLoop(CWidget *widget)
 
 				//Keyboard
 				case SDL_KEYDOWN:
-					if(event.key.keysym.mod & KMOD_SHIFT) //shift key
-					{
-						if(event.key.keysym.sym >= 'a' && event.key.keysym.sym <= 'z') //make uppercase
-						{
-							widgetmessages |= widget->onKeyPress(event.key.keysym.sym-32);
-							break;
-						}
+					//The key that opened a key binding dialog must not be bound by its repeats
+					if(event.key.repeat && !SDL_IsTextInputActive()) break;
 
-						//The following assumes US-style keyboard layout
-						//TODO: find the correct way to do this
-						switch(event.key.keysym.sym)
-						{
-						case ';': widgetmessages |= widget->onKeyPress(':'); break;
-						case '-': widgetmessages |= widget->onKeyPress('_'); break;
-						case '=': widgetmessages |= widget->onKeyPress('+'); break;
-						case ',': widgetmessages |= widget->onKeyPress('<'); break;
-						case '.': widgetmessages |= widget->onKeyPress('>'); break;
-						case '/': widgetmessages |= widget->onKeyPress('?'); break;
-						case '9': widgetmessages |= widget->onKeyPress('('); break;
-						case '0': widgetmessages |= widget->onKeyPress(')'); break;
-						default:
-							widgetmessages |= widget->onKeyPress(event.key.keysym.sym);
-							break;
-						}
-					}
-					else
-						{widgetmessages |= widget->onKeyPress(event.key.keysym.sym);}
+					if(!producesText(event.key.keysym))
+						widgetmessages |= widget->onKeyPress(event.key.keysym.sym);
 					break;
+				case SDL_TEXTINPUT:
+				{
+					vector<int> keys = textToKeys(event.text.text);
+					for(unsigned int i=0; i < keys.size(); i++)
+						widgetmessages |= widget->onKeyPress(keys[i]);
+					break;
+				}
 
 				//Mouse
 				case SDL_MOUSEMOTION:
@@ -405,46 +398,32 @@ bool CWinSystem::runLoop(CWidget *widget)
 				//Joystick events, emulating key events:
 				case SDL_JOYBUTTONDOWN:
 				{
-					unsigned int keycode = getJoystickKeyCode(
-						event.jbutton.which, event.jbutton.button);
+					int js = findJoystick(event.jbutton.which);
+					if(js < 0) break;
+					unsigned int keycode = getJoystickKeyCode(js, event.jbutton.button);
 					if(keycode != 0)
 						widgetmessages |= widget->onKeyPress(keycode);
 					break;
 				}
 				case SDL_JOYAXISMOTION:
 				{
-					float x = 0.0, y = 0.0;
-					if(event.jaxis.axis == 0) x = float(event.jaxis.value) / 32768.0;
-					if(event.jaxis.axis == 1) y = float(event.jaxis.value) / 32768.0;
+					int js = findJoystick(event.jaxis.which);
+					if(js < 0 || event.jaxis.axis > 1) break;
 
-					static bool wasDownX = false, wasDownY = false;
+					static bool wasDown[2] = {false, false};
+					bool &down = wasDown[event.jaxis.axis];
+					float value = float(event.jaxis.value) / 32768.0;
 
-					if(fabsf(x) > 0.75)
+					if(fabsf(value) <= 0.75)
+						{down = false;}
+					else if(!down)
 					{
-						if(!wasDownX)
-						{
-							wasDownX = true;
-							unsigned int keycode = getJoystickAxisCode(
-								event.jaxis.which, 0, x > 0.0);
+						down = true;
+						unsigned int keycode = getJoystickAxisCode(
+							js, event.jaxis.axis, value > 0.0);
+						if(keycode != 0)
 							widgetmessages |= widget->onKeyPress(keycode);
-						}
 					}
-					else
-						{wasDownX = false;}
-
-					if(fabsf(y) > 0.75)
-					{
-						if(!wasDownY)
-						{
-							wasDownY = true;
-							unsigned int keycode = getJoystickAxisCode(
-								event.jaxis.which, 1, y > 0.0);
-							widgetmessages |= widget->onKeyPress(keycode);
-						}
-					}
-					else
-						{wasDownY = false;}
-
 					break;
 				}
 			}
@@ -458,9 +437,9 @@ bool CWinSystem::runLoop(CWidget *widget)
 			drawCursor();
 			swapBuffers();
 		}
+		else
+			{SDL_Delay(5);} //nothing to do: don't keep the CPU busy
 	}
-
-	SDL_EnableKeyRepeat(0, 0);
 
 	if(widgetmessages & WIDGET_CANCELLED)
 		return false;
@@ -470,7 +449,7 @@ bool CWinSystem::runLoop(CWidget *widget)
 
 void CWinSystem::swapBuffers()
 {
-	SDL_GL_SwapBuffers();
+	SDL_GL_SwapWindow(m_Window);
 }
 
 void CWinSystem::showMouseCursor(bool show)
@@ -508,21 +487,86 @@ void CWinSystem::drawCursor()
 
 bool CWinSystem::getKeyState(int c) const
 {
-	return (bool)(m_KeyState[c]);
+	return m_KeyState[keyToScancode(c)] != 0;
 }
 
+void CWinSystem::registerKeyPress(const SDL_KeyboardEvent &event)
+{
+	if(event.repeat) return;
+
+	if((event.keysym.mod & KMOD_SHIFT) && isLetter(event.keysym.sym))
+		m_WasPressedShifted[event.keysym.scancode] = true;
+	else
+		m_WasPressed[event.keysym.scancode] = true;
+}
+
+void CWinSystem::clearKeyPresses()
+{
+	for(int i=0; i < SDL_NUM_SCANCODES; i++)
+		m_WasPressed[i] = m_WasPressedShifted[i] = false;
+}
+
+//Upper case letters are for the letter together with shift
 bool CWinSystem::wasPressed(int c)
 {
-	bool ret = m_WasPressed[c];
-	m_WasPressed[c] = false;
+	bool shifted = c >= 'A' && c <= 'Z';
+	SDL_Scancode code = keyToScancode(shifted ? c + 'a' - 'A' : c);
+	if(code == SDL_SCANCODE_UNKNOWN) return false;
+
+	bool &pressed = shifted ? m_WasPressedShifted[code] : m_WasPressed[code];
+	bool ret = pressed;
+	pressed = false;
 	return ret;
+}
+
+void CWinSystem::openJoystick(int deviceIndex)
+{
+	//Joysticks that are present at startup are reported a second time by an event
+	if(findJoystick(SDL_JoystickGetDeviceInstanceID(deviceIndex)) >= 0) return;
+
+	SDL_Joystick *js = SDL_JoystickOpen(deviceIndex);
+	if(js == NULL)
+	{
+		printf("   Couldn't open joystick: %s\n", SDL_GetError());
+		return;
+	}
+
+	//Use the place of a disconnected joystick, so that a reconnected one keeps working
+	unsigned int i = 0;
+	while(i < m_Joysticks.size() && m_Joysticks[i].joystick != NULL) i++;
+	if(i == m_Joysticks.size()) m_Joysticks.push_back(SJoystick());
+
+	m_Joysticks[i].joystick = js;
+	m_Joysticks[i].buttonWasPressed.assign(SDL_JoystickNumButtons(js), false);
+
+	printf("   Opened joystick %d: %s (%d axes, %d buttons)\n", i,
+		SDL_JoystickName(js), SDL_JoystickNumAxes(js), SDL_JoystickNumButtons(js));
+}
+
+void CWinSystem::closeJoystick(SDL_JoystickID id)
+{
+	int i = findJoystick(id);
+	if(i < 0) return;
+
+	printf("   Joystick %d was disconnected\n", i);
+	SDL_JoystickClose(m_Joysticks[i].joystick);
+	m_Joysticks[i].joystick = NULL;
+	m_Joysticks[i].buttonWasPressed.clear();
+}
+
+int CWinSystem::findJoystick(SDL_JoystickID id) const
+{
+	for(unsigned int i=0; i < m_Joysticks.size(); i++)
+		if(m_Joysticks[i].joystick != NULL &&
+			SDL_JoystickInstanceID(m_Joysticks[i].joystick) == id)
+				return i;
+	return -1;
 }
 
 bool CWinSystem::joyBtnWasPressed(int js, int c)
 {
-	if((unsigned int)js >= m_Joysticks.size() ||
-		m_Joysticks[js].buttonWasPressed == NULL ||
-		(unsigned int)c >= m_Joysticks[js].numButtons)
+	if(js < 0 || (unsigned int)js >= m_Joysticks.size() ||
+		c < 0 || (unsigned int)c >= m_Joysticks[js].buttonWasPressed.size())
 			return false;
 
 	bool ret = m_Joysticks[js].buttonWasPressed[c];

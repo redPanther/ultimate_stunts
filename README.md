@@ -12,7 +12,7 @@ lauffähig zu halten, zu modernisieren und weiterzuentwickeln.
 
 ```bash
 sudo apt install build-essential cmake pkg-config gettext \
-  libsdl1.2-dev libsdl-image1.2-dev libgl-dev \
+  libsdl2-dev libsdl2-image-dev libgl-dev \
   libopenal-dev libalut-dev libvorbis-dev
 ```
 
@@ -50,8 +50,8 @@ Aus dem Projektverzeichnis:
 | `data/` | Autos, Strecken, Texturen, Klänge, Übersetzungen |
 | `doc/` | Originaldokumentation |
 
-Das alte Autotools-System (`configure.ac`, `Makefile.am`) liegt noch bei, gebaut
-wird aber mit CMake.
+Das alte Autotools-System (`configure.ac`, `Makefile.am`) liegt nur noch als
+Referenz bei. Es kennt SDL2 nicht, gebaut wird mit CMake.
 
 ## Lizenz
 

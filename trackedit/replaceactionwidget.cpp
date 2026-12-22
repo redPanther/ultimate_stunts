@@ -105,7 +105,7 @@ void CReplaceActionWidget::del()
 
 int CReplaceActionWidget::onKeyPress(int key)
 {
-	SDLMod modState = SDL_GetModState();
+	SDL_Keymod modState = SDL_GetModState();
 
 	CReplaceAction *ra = (CReplaceAction *)m_Action;
 
