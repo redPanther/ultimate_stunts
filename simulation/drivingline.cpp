@@ -151,10 +151,27 @@ void CDrivingLine::addCurve(
 	}
 }
 
-void CDrivingLine::create()
+//A side route, together with the tiles before it, and the way to the finish
+#define TILES_BEFORE_ROUTE 3
+static CTrack::CRoute getCompleteRoute(const CTrack &track, unsigned int number)
+{
+	CTrack::CRoute ret = track.m_Routes[number];
+	if(number == 0) return ret;
+
+	const CTrack::CRoute &start = track.m_Routes[ret.startRoute], &finish = track.m_Routes[ret.finishRoute];
+	bool toFinish = ret.finishRoute == 0 && ret.finishTile == 0; //it has its own finish
+	unsigned int from = ret.startTile > TILES_BEFORE_ROUTE ? ret.startTile - TILES_BEFORE_ROUTE : 0;
+	vector<CTrack::CCheckpoint> after;
+	if(!toFinish) after.assign(finish.begin() + ret.finishTile + 1, finish.end());
+	ret.insert(ret.begin(), start.begin() + from, start.begin() + ret.startTile);
+	ret.insert(ret.end(), after.begin(), after.end());
+	return ret;
+}
+
+void CDrivingLine::create(unsigned int routeNumber)
 {
 	const CTrack &track = *(theWorld->getTrack());
-	const CTrack::CRoute &route = track.m_Routes[0]; //the main route
+	const CTrack::CRoute route = getCompleteRoute(track, routeNumber);
 	const CVector up(0, 1, 0);
 
 	clear();

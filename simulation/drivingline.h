@@ -53,7 +53,8 @@ also used to find out what a human player has to expect.
 class CDrivingLine : public std::vector<SLinePoint>
 {
 public:
-	void create();
+	//route 0 is the main one. The other ones include a part of the route where they start and end.
+	void create(unsigned int route = 0);
 
 	//The speed for a car, with a skill (1.0 = as fast as possible) for every point.
 	//cornersOnly: without the limits for jumps and other special track pieces.

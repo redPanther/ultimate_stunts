@@ -38,7 +38,7 @@ public:
 	{
 		const CCar *car = (const CCar *)theWorld->getMovingObject(m_MovingObjectId);
 		CCarInput *input = (CCarInput *)car->m_InputData;
-		if(m_Line.empty()) m_Line.create();
+		if(m_Line.empty()) m_Line.create(m_Route);
 		m_Line.updatePosition(m_LinePos, car->m_Position);
 		CVector target = m_Line[m_Line.getAhead(m_LinePos, 8.0 + 0.4 * car->m_Velocity.abs())].pos;
 		CVector diff = target - car->m_Position;
@@ -69,6 +69,7 @@ public:
 		input->m_Right = key;
 		m_Aid.apply(*car, *input);
 		measure(key, input->m_Right);
+		if(m_Aid.getRoute() == m_Route) m_OnRoute++;
 		setAutomaticGear(input->m_Forward, input->m_Backward);
 
 		CVector offset = car->m_Position - m_Line[m_LinePos].pos;
@@ -107,6 +108,8 @@ public:
 		m_PreviousSteer = steer;
 	}
 
+	unsigned int m_Route = 0;
+	int m_OnRoute = 0; //frames in which the help knows the way
 	bool m_Stubborn = false, m_Analog = false;
 	float m_MinAuthority = 1.0; //what is left of a fully turned steering wheel
 	float m_MinAgainst = 1.0; //the same, when the help wants the other direction
@@ -244,6 +247,45 @@ static void testSteering(const char *car, const char *track, bool analog)
 	game.stopGame(false);
 }
 
+//The player leaves the main route of the default track, and the help and the signs have to accept that
+static void testSideRoute()
+{
+	CHeadlessGame game;
+	CCarelessPlayer player(CDrivingAid::eFull);
+	player.m_Route = 1;
+	if(!load(game, player, "cars/ferrarispider.conf", "tracks/default.track")) return;
+
+	CDrivingLine line, mainLine;
+	line.create(1);
+	mainLine.create();
+	int signs = 0;
+	for(const SRoadSign &s : createRoadSigns())
+	{
+		float distance = 1e9, mainDistance = 1e9;
+		for(const SLinePoint &p : line) distance = std::min(distance, float((p.pos - s.position).abs()));
+		for(const SLinePoint &p : mainLine) mainDistance = std::min(mainDistance, float((p.pos - s.position).abs()));
+		if(distance < 15.0 && mainDistance > 30.0) signs++;
+	}
+
+	//Start just before the junction
+	game.setStartTime();
+	CCar *car = (CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
+	while(theWorld->m_LastTime < 0.5) game.step(0.02);
+	CMatrix orientation;
+	orientation.targetZ(line[1].pos - line[12].pos, true);
+	car->placeAt(line[12].pos + CVector(0, 0.8, 0), orientation);
+	player.m_TimesOff = player.m_OnRoute = 0;
+	player.m_LinePos = 12;
+	int frames = 0;
+	while(theWorld->m_LastTime < 14.0 && game.step(0.02)) frames++;
+	fprintf(stderr, "side route: %d signs, the help follows for %d%% of the time, %d times off the road, point %d\n",
+		signs, 100 * player.m_OnRoute / std::max(1, frames), player.m_TimesOff, player.m_LinePos);
+	check(signs > 10, "a side route has signs");
+	check(player.m_OnRoute > 0.6 * frames, "the help follows the player into a side route");
+	check(player.m_LinePos > 90 && player.m_TimesOff == 0, "the player gets into the side route");
+	game.stopGame(false);
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
@@ -257,11 +299,14 @@ int main(int argc, char *argv[])
 	else if(argc > 4 && strcmp(argv[2], "help") == 0)
 		for(int i = 4; i < argc; i++) testHelp(argv[3], argv[i]);
 	else if(argc > 4 && strcmp(argv[2], "steer") == 0)
+	{
 		for(int i = 4; i < argc; i++)
 		{
 			testSteering(argv[3], argv[i], false);
 			testSteering(argv[3], argv[i], true);
 		}
+		testSideRoute();
+	}
 	else
 		return 2;
 	return failures == 0 ? 0 : 1;

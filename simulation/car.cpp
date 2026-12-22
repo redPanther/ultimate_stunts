@@ -1021,6 +1021,9 @@ float CCar::getSteerInput(float angle) const
 	return angle > zero ? ret : -ret;
 }
 
+//While braking, the car goes where the wheels point to; for a drift, there is the handbrake
+#define MAX_BRAKE_DRIFT 0.15 //rad
+
 //Keeps drifts controllable
 void CCar::limitDrift(float dt)
 {
@@ -1038,11 +1041,13 @@ void CCar::limitDrift(float dt)
 	bool growing = sign * yaw * m_SlipAngle > 0.0;
 
 	float damping = growing ? m_Handling.yawDamping * fabsf(m_SlipAngle) : 0.0;
-	float over = fabsf(m_SlipAngle) - m_Handling.maxDrift;
+	const CCarInput *input = (const CCarInput *)m_InputData;
+	bool braking = input->m_Backward > 0.1 && !input->m_Handbrake && MAX_BRAKE_DRIFT < m_Handling.maxDrift;
+	float over = fabsf(m_SlipAngle) - (braking ? float(MAX_BRAKE_DRIFT) : m_Handling.maxDrift);
 	if(over > 0.0)
 	{
 		if(growing) damping += 40.0 * over;
-		m_AngularVelocity -= 6.0 * over * dt * copysignf(1.0, sign * m_SlipAngle) * up;
+		m_AngularVelocity -= (braking ? 15.0 : 6.0) * over * dt * copysignf(1.0, sign * m_SlipAngle) * up;
 	}
 	m_AngularVelocity -= (1.0 - expf(-damping * dt)) * yaw * up;
 }
@@ -1105,12 +1110,17 @@ float CCar::getMaxBrakeDeceleration() const
 	return force * m_InvMass;
 }
 
+//Part of the grip that the brakes can use: steering has priority, so that the car still turns
+#define BRAKE_SHARE 0.85
+#define BRAKE_SHARE_STEERING 0.50
+
 void CCar::updateWheelTorques(float dt) //engine + brakes
 {
 	CCarInput *input = (CCarInput *)m_InputData;
 
 	if(!m_Handling.classic)
 	{
+		float share = BRAKE_SHARE - (BRAKE_SHARE - BRAKE_SHARE_STEERING) * min(1.0f, fabsf(m_DesiredSteering));
 		for(unsigned int i = 0; i < 4; i++)
 		{
 			CCarWheel &w = m_Wheel[i];
@@ -1120,7 +1130,7 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 			float limit = w.m_Fnormal * w.m_Radius * w.m_Mu * theWorld->m_Conditions.grip;
 			if(w.m_Ground.material != nullptr)
 				limit *= w.m_Ground.material->m_Mu * m_Handling.getSurfaceGrip(w.m_Ground.material->m_Surface);
-			if(m_Handling.abs && fabsf(brake) > 0.85 * limit) brake = copysignf(0.85 * limit, brake);
+			if(m_Handling.abs && fabsf(brake) > share * limit) brake = copysignf(share * limit, brake);
 			float traction = 0.95 * limit * max(0.3f, 1.0f - fabsf(m_SlipAngle)); //less while drifting
 			if(m_Handling.tractionControl && fabsf(engine) > traction) engine = copysignf(traction, engine);
 

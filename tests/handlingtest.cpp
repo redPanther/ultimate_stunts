@@ -4,6 +4,7 @@ that the models behave as they should.
 
 usage: handlingtest --conf=FILE [CAR]
 */
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -114,6 +115,25 @@ int main(int argc, char *argv[])
 			CVector from = car->m_Position;
 			for(int i = 0; i < 1500 && car->m_Velocity.abs() > 5.5; i++) g.step(0.02);
 			brakeDistance[m][s] = (car->m_Position - from).abs();
+
+			//Braking and steering at a high speed: the car turns, instead of sliding sideways
+			if(s == 0 && (m == 1 || m == 2))
+			{
+				start(44.0);
+				player.set(0.0, 1.0, 0.0, false);
+				for(int i = 0; i < 15; i++) g.step(0.02);
+				player.set(0.0, 1.0, -1.0, false);
+				float turned = 0.0, sideways = 0.0;
+				for(int i = 0; i < 250 && car->m_Velocity.abs() > 14.0; i++)
+				{
+					CVector before = car->m_Velocity.normal();
+					g.step(0.02);
+					turned += before.crossProduct(car->m_Velocity.normal()).y;
+					sideways = std::max(sideways, fabsf(car->getSlipAngle()));
+				}
+				printf("%-11s braking in a corner: turns %.0f degrees, slides at most %.0f degrees sideways\n", models[m], deg(turned), deg(sideways));
+				check(turned > 1.2 && sideways < 0.35, "the car can brake and steer together", models[m]);
+			}
 
 			//Getting away
 			start(1.0);

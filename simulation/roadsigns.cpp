@@ -61,7 +61,7 @@ static bool isVisible(const CVector &from, const CVector &to)
 }
 
 //Next to the road at a point of the line. side: 1.0 = right, -1.0 = left
-static bool findRoadside(const CDrivingLine &line, unsigned int i, float side, CVector &result)
+static bool findRoadside(const std::vector<CDrivingLine> &all, const CDrivingLine &line, unsigned int i, float side, CVector &result)
 {
 	CVector center = line[i].pos;
 	CVector right = side * line.getDirection(i).crossProduct(CVector(0, 1, 0));
@@ -106,13 +106,14 @@ static bool findRoadside(const CDrivingLine &line, unsigned int i, float side, C
 	//Not in a tunnel, and not on another part of the road
 	float ceiling = theWorld->m_Detector.getLineDistance(result + CVector(0, 1.0, 0), CVector(0, 1, 0));
 	if(ceiling >= 0.0 && ceiling < 14.0) return false;
-	for(const SLinePoint &p : line)
-	{
-		CVector diff = p.pos - result;
-		if(fabsf(diff.y) > 8.0) continue;
-		diff.y = 0.0;
-		if(diff.abs() < 4.2) return false;
-	}
+	for(const CDrivingLine &other : all)
+		for(const SLinePoint &p : other)
+		{
+			CVector diff = p.pos - result;
+			if(fabsf(diff.y) > 8.0) continue;
+			diff.y = 0.0;
+			if(diff.abs() < 4.2) return false;
+		}
 	return true;
 }
 
@@ -216,8 +217,20 @@ static float getLength(const CDrivingLine &line, unsigned int from, unsigned int
 	return ret;
 }
 
+//Different routes share parts of the road, but one sign is enough
+static void addSign(const SRoadSign &sign, std::vector<SRoadSign> &signs)
+{
+	for(const SRoadSign &s : signs)
+	{
+		if(s.facing.dotProduct(sign.facing) < 0.5) continue;
+		float distance = (s.position - sign.position).abs();
+		if(distance < 6.0 || (distance < 40.0 && !sign.isChevron() && s.type == sign.type && fabsf((s.position - sign.position).dotProduct(sign.facing)) > 1.0)) return; //not the other side of the road
+	}
+	signs.push_back(sign);
+}
+
 //The boards at the outside of a corner
-static void addChevrons(const CDrivingLine &line, const SEvent &e, std::vector<SRoadSign> &signs)
+static void addChevrons(const std::vector<CDrivingLine> &all, const CDrivingLine &line, const SEvent &e, std::vector<SRoadSign> &signs)
 {
 	bool left = line.getCurvature((e.begin + e.end) / 2) < 0.0;
 	float radius = 1.0 / std::max(0.001f, fabsf(line.getCurvature((e.begin + e.end) / 2)));
@@ -233,21 +246,16 @@ static void addChevrons(const CDrivingLine &line, const SEvent &e, std::vector<S
 		s.speed = 0;
 		s.recommended = false;
 		unsigned int before = i > 5 ? i - 5 : 0;
-		if(!findRoadside(line, i, left ? 1.0 : -1.0, s.position) || !isVisible(line[before].pos, s.position)) continue;
+		if(!findRoadside(all, line, i, left ? 1.0 : -1.0, s.position) || !isVisible(line[before].pos, s.position)) continue;
 		CVector view = line[before].pos - s.position;
 		view.y = 0.0;
 		s.facing = view.normal();
-		signs.push_back(s);
+		addSign(s, signs);
 	}
 }
 
-std::vector<SRoadSign> createRoadSigns()
+static void addSigns(const std::vector<CDrivingLine> &all, const CDrivingLine &line, std::vector<SRoadSign> &ret)
 {
-	std::vector<SRoadSign> ret;
-	if(theWorld->getTrack() == nullptr || theWorld->getTrack()->m_Routes.empty()) return ret;
-
-	CDrivingLine line;
-	line.create();
 	std::vector<SEvent> events = findEvents(line);
 
 	unsigned int free = 7; //the first point where a sign can be: just after the start
@@ -257,14 +265,14 @@ std::vector<SRoadSign> createRoadSigns()
 		unsigned int end = e.end;
 		if(e.isCorner)
 		{
-			addChevrons(line, e, ret);
+			addChevrons(all, line, e, ret);
 			bool left = line.getCurvature((e.begin + e.end) / 2) < 0.0;
 			while(n + 1 < events.size() && events[n + 1].isCorner &&
 				getLength(line, end, events[n + 1].begin) < DOUBLE_DISTANCE)
 			{
 				//Several corners, one sign
 				n++;
-				addChevrons(line, events[n], ret);
+				addChevrons(all, line, events[n], ret);
 				if((line.getCurvature((events[n].begin + events[n].end) / 2) < 0.0) != left)
 					e.type = left ? SRoadSign::eDoubleLeft : SRoadSign::eDoubleRight;
 				e.speed = std::min(e.speed, events[n].speed);
@@ -295,13 +303,23 @@ std::vector<SRoadSign> createRoadSigns()
 			bool found = false;
 			for(float side : {1.0, -1.0})
 			{
-				if((found && !slow) || !findRoadside(line, i, side, s.position) || !isVisible(line[before].pos, s.position)) continue;
-				ret.push_back(s);
+				if((found && !slow) || !findRoadside(all, line, i, side, s.position) || !isVisible(line[before].pos, s.position)) continue;
+				addSign(s, ret);
 				found = true;
 			}
 			if(found) break;
 		}
 		free = std::max(free, end + 2);
 	}
+}
+
+std::vector<SRoadSign> createRoadSigns()
+{
+	std::vector<SRoadSign> ret;
+	if(theWorld->getTrack() == nullptr) return ret;
+
+	std::vector<CDrivingLine> lines(theWorld->getTrack()->m_Routes.size());
+	for(unsigned int i = 0; i < lines.size(); i++) lines[i].create(i);
+	for(const CDrivingLine &line : lines) addSigns(lines, line, ret);
 	return ret;
 }

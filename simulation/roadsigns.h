@@ -51,7 +51,7 @@ struct SRoadSign
 	bool isChevron() const { return type == eChevronLeft || type == eChevronRight; }
 };
 
-//For the main route of the track that is loaded in theWorld
+//For all routes of the track that is loaded in theWorld
 std::vector<SRoadSign> createRoadSigns();
 
 #endif
