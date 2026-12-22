@@ -198,6 +198,7 @@ void CGameRenderer::updateShadows()
 
 	for(unsigned int i=0; i < m_GraphicWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
+		if(theWorld->getMovingObject(i)->m_Ghost) continue;
 		CDynamicShadow *shadow = m_GraphicWorld->getMovObjShadow(i);
 		shadow->setLightSource(lightDir, shadowColor);
 		shadow->update(&m_Settings, theWorld->m_LastTime);
@@ -250,6 +251,7 @@ void CGameRenderer::updateShadowMaps()
 		for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 		{
 			CMovingObject *mo = theWorld->getMovingObject(i);
+			if(mo->m_Ghost) continue;
 			for(unsigned int j=0; j < mo->m_Bodies.size(); j++)
 			{
 				CBody &b = mo->m_Bodies[j];
@@ -312,6 +314,7 @@ void CGameRenderer::updateReflections()
 			for(unsigned int obj=0; obj < theWorld->getNumObjects(CDataObject::eMovingObject); obj++)
 			{
 				CMovingObject *mo = theWorld->getMovingObject(obj);
+				if(mo->m_Ghost) continue;
 				CVector pos = mo->m_Position;
 
 				//we don't have to update a reflection that is not visible
@@ -348,7 +351,7 @@ void CGameRenderer::updateReflections()
 		CVector pos = mo->m_Position;
 
 		//we don't have to update a reflection that is not visible
-		if((pos - m_Cameras[cam]->getPosition()).abs() <= m_Settings.m_ReflectionDist)
+		if(!mo->m_Ghost && (pos - m_Cameras[cam]->getPosition()).abs() <= m_Settings.m_ReflectionDist)
 		{
 			//camera
 			CCamera front;
@@ -521,8 +524,14 @@ void CGameRenderer::renderScene()
 			continue; //don't draw the object in its own reflection
 		if(i == gcam->getTrackedObject() && gcam->getCameraMode() == CGameCamera::In)
 			continue; //don't draw the object in "In object" camera view
-		viewMovObj(i);
+		if(!theWorld->getMovingObject(i)->m_Ghost) viewMovObj(i);
 	}
+
+	//Transparent, so after everything else
+	if(m_UpdateBodyReflection < 0)
+		for(int i=0; i<num_objs; i++)
+			if(theWorld->getMovingObject(i)->m_Ghost) viewGhost(i);
+
 	if(m_Shader != nullptr) m_Shader->end();
 	//fprintf(stderr, "Drawing moving objects: %.5f\n", _DebugTimer.getTime() - tobj);
 
@@ -761,6 +770,50 @@ void CGameRenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 		}
 
 	glPopMatrix();
+}
+
+void CGameRenderer::viewGhost(unsigned int n)
+{
+	CMovingObject *mo = theWorld->getMovingObject(n);
+	if((m_Camera->getPosition() - mo->m_Position).abs() > TILESIZE * m_Settings.m_VisibleTiles) return;
+
+	//Don't get in the way of the player's own car
+	CGameCamera *gcam = (CGameCamera *)m_Camera;
+	float dist = (theWorld->getMovingObject(gcam->getTrackedObject())->m_Position - mo->m_Position).abs();
+	float alpha = 0.55 * (dist - 1.5) / 8.0;
+	if(alpha < 0.03) return;
+	if(alpha > 0.55) alpha = 0.55;
+
+	//The model must not change the blending
+	SGraphicSettings settings = m_Settings;
+	settings.m_Transparency = SGraphicSettings::off;
+
+	glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	glEnable(GL_BLEND);
+	glBlendColor(1.0, 1.0, 1.0, alpha);
+	glBlendFunc(GL_CONSTANT_ALPHA, GL_ONE_MINUS_CONSTANT_ALPHA);
+	if(m_Shader != nullptr) m_Shader->setGhost(true);
+
+	//First only the depth, so that only the outside is visible
+	for(int pass = m_Settings.m_ZBuffer ? 0 : 1; pass < 2; pass++)
+	{
+		GLboolean color = pass == 1;
+		glColorMask(color, color, color, color);
+		glDepthFunc(GL_LEQUAL);
+
+		for(unsigned int i=mo->m_Bodies.size(); i > 0; i--)
+		{
+			CBody &b = mo->m_Bodies[i-1];
+			glPushMatrix();
+			glTranslatef(b.m_Position.x, b.m_Position.y, b.m_Position.z);
+			glMultMatrixf(b.m_OrientationMatrix.gl_mtr());
+			m_GraphicWorld->getMovObjBound(b.m_Body)->draw(&settings, nullptr, 1, theWorld->m_LastTime);
+			glPopMatrix();
+		}
+	}
+
+	if(m_Shader != nullptr) m_Shader->setGhost(false);
+	glPopAttrib();
 }
 
 void CGameRenderer::viewMovObj(unsigned int n)
@@ -1010,7 +1063,7 @@ void CGameRenderer::viewLensFlare()
 	}
 
 	//Whitening
-	glColor4f(lightcol.x, lightcol.y, lightcol.z, 0.5*intensity);
+	glColor4f(lightcol.x, lightcol.y, lightcol.z, 0.15*intensity);
 	glBindTexture(GL_TEXTURE_2D, 0); //no texture
 	glRectf(-0.5,-0.5,0.5,0.5);
 

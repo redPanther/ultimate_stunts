@@ -46,6 +46,8 @@ using namespace std;
   *@author CJP
   */
 
+class CGhost;
+
 class CGameCore {
 public: 
 	CGameCore();
@@ -89,6 +91,7 @@ public:
 protected:
 	CWorld *m_World;
 	vector<CPlayer *> m_Players;
+	CGhost *m_Ghost; //one of the simulations; nullptr if this isn't a local game
 	CPlayerControl *m_PCtrl;
 	vector<CSimulation *> m_Simulations;
 	CClientNet *m_ClientNet;

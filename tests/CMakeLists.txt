@@ -35,6 +35,12 @@ add_test(NAME gamepad COMMAND gamepadtest)
 # Putting cars back on the road, with and without permission.
 add_executable(resettest resettest.cpp)
 target_link_libraries(resettest PRIVATE us_simulation)
+add_test_conf(ghost)
+add_executable(ghosttest ghosttest.cpp)
+target_link_libraries(ghosttest PRIVATE us_simulation)
+add_test(NAME ghost
+  COMMAND ghosttest --conf=${CMAKE_CURRENT_BINARY_DIR}/ghost/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/ghost)
 add_test_conf(reset)
 add_test(NAME reset
   COMMAND resettest --conf=${CMAKE_CURRENT_BINARY_DIR}/reset/test.conf

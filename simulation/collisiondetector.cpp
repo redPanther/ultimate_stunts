@@ -122,7 +122,7 @@ vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *ob
 	{
 		CMovingObject *o2 = (CMovingObject *)objs[i];
 
-		if(o2 == obj) continue;
+		if(o2 == obj || o2->m_Ghost) continue;
 
 		CVector vmean =
 			(obj->m_Velocity * o2->getInvMass() + o2->m_Velocity * obj->getInvMass())

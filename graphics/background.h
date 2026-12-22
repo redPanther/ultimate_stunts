@@ -20,6 +20,9 @@
 
 #include <GL/gl.h>
 
+#include <memory>
+
+#include "sky.h"
 #include "texture.h"
 #include "timer.h"
 
@@ -36,8 +39,7 @@ public:
 	bool load(const CString &filename, const CParamList &list) override;
 	void unload() override;
 
-	CVector getFogColor() const
-		{return m_FogColor;}
+	CVector getFogColor() const;
 
 	CVector getClearColor() const;
 
@@ -49,6 +51,8 @@ protected:
 	GLuint m_HorizonTex;
 
 	bool m_ShowTextures, m_ShowGradient;
+
+	std::unique_ptr<CSky> m_Sky; //empty if the old sky is used
 
 	CVector m_SkyColor;
 	CVector m_HorizonSkyColor;

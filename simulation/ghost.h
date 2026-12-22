@@ -1,0 +1,84 @@
+/***************************************************************************
+                          ghost.h  -  Racing against your own best time
+                             -------------------
+    copyright            : (C) 2026 by the Ultimate Stunts developers
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+
+#ifndef GHOST_H
+#define GHOST_H
+
+#include <vector>
+
+#include "car.h"
+#include "cstring.h"
+#include "objectchoice.h"
+#include "simulation.h"
+
+/*
+Records the races of the human players. The best one on every track is saved,
+and shown the next time as a transparent car that doesn't take part in the race.
+*/
+class CGhost : public CSimulation
+{
+public:
+	CGhost(const CString &trackfile);
+
+	void addHumanPlayer(unsigned int movObjID, const CObjectChoice &choice);
+
+	//Loads the ghost into the world, if there is one. The other objects have to be there.
+	void loadObject();
+
+	bool update() override;
+
+	bool isLoaded() const {return !m_Samples.empty();}
+	float getTotalTime() const {return m_TotalTime;}
+
+protected:
+	struct SSample
+	{
+		float time; //since the start
+		CVector position;
+		CMatrix orientation;
+		float steering[4], height[4];
+	};
+
+	CString m_Filename;
+	unsigned int m_TrackChecksum; //a ghost is useless when the track has been changed
+	bool m_Show;
+
+	//The best race
+	CObjectChoice m_Choice;
+	float m_TotalTime; //with penalty time; negative if there is none
+	std::vector<SSample> m_Samples;
+	CCar *m_Car; //nullptr if it's not shown
+	unsigned int m_Current;
+
+	//The current race
+	struct SRecorder
+	{
+		unsigned int movObjID;
+		CObjectChoice choice;
+		std::vector<SSample> samples;
+		bool ready;
+		unsigned int nearest; //the ghost was here at this position
+	};
+	std::vector<SRecorder> m_Recorders;
+
+	bool load();
+	void save(const SRecorder &recorder, float totalTime);
+	void record(SRecorder &recorder);
+	void updateCar(float time);
+	void updateDelta(SRecorder &recorder, float time);
+};
+
+#endif

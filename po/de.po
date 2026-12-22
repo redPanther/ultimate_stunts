@@ -1102,3 +1102,36 @@ msgstr "Hier bitte eine Taste am Gamepad drücken."
 #, c-format
 msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
 msgstr "\"%s\" war schon für \"%s\" belegt. Die Tasten sind getauscht."
+
+msgid "Device"
+msgstr "Gerät"
+
+msgid "Keyboard"
+msgstr "Tastatur"
+
+msgid "Both work at the same time."
+msgstr "Beide funktionieren gleichzeitig."
+
+msgid "Which gamepad this player uses."
+msgstr "Welches Gamepad dieser Spieler benutzt."
+
+msgid "Press Enter or click, then a button of the gamepad. For all players."
+msgstr "Eingabetaste oder Klick, dann Taste am Gamepad. Gilt für alle Spieler."
+
+msgid "Ghost car"
+msgstr "Geisterauto"
+
+msgid "Race against your own best time on every track."
+msgstr "Fahre auf jeder Strecke gegen deine eigene Bestzeit."
+
+msgid "Ghost"
+msgstr "Geist"
+
+msgid "New personal best!"
+msgstr "Neue persönliche Bestzeit!"
+
+msgid "Realistic sky"
+msgstr "Realistischer Himmel"
+
+msgid "Moving clouds, sun and stars. Needs modern lighting."
+msgstr "Ziehende Wolken, Sonne und Sterne. Braucht modernes Licht."

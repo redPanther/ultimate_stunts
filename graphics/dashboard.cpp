@@ -383,6 +383,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	theConsoleFont->disable();
 
 	drawDamage(w, h, theCar->m_RuleStatus);
+	if(theCar->m_HasGhostDelta) drawGhostDelta(w, h, theCar->m_GhostDelta);
 
 	//The map
 	if(m_GraphicWorld->m_DrawMap)
@@ -414,6 +415,8 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 
 			if(i == m_MovObjID)
 				{glColor3f(1,0,0);}
+			else if(theWorld->getMovingObject(i)->m_Ghost)
+				{glColor3f(0.7,0.9,1);}
 			else
 				{glColor3f(0,0,1);}
 
@@ -456,5 +459,24 @@ void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus
 	uiText(0.5*w, y + barH + 9.0*unit, 11.0*unit, _("Damage"), SUIColor(1.0, 1.0, 1.0, 0.9), eUICenter);
 	if(crashed)
 		uiText(0.5*w, y - 24.0*unit, 26.0*unit, _("Wrecked!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
+	uiEnd();
+}
+
+void CDashboard::drawGhostDelta(unsigned int w, unsigned int h, float delta)
+{
+	float unit = h / 600.0;
+	if(w / 800.0 < unit) unit = w / 800.0;
+	if(unit < 0.7) unit = 0.7; //split screen
+
+	CString text;
+	text.format("%s %+.2f", 80, _("Ghost"), delta);
+	SUIColor color = delta <= 0.0 ? SUIColor(0.35, 1.0, 0.45) : SUIColor(1.0, 0.45, 0.35);
+
+	//To the left of the time
+	float size = 15.0*unit, width = uiTextWidth(text, size) + 16.0*unit;
+	float x = 0.5*w - 90.0*unit - width, y = h - 2.0*theConsoleFont->getFontH();
+	uiBegin();
+	uiRoundRect(x, y - 0.8*size, width, 1.6*size, 5.0*unit, SUIColor(0.0, 0.0, 0.0, 0.45));
+	uiText(x + 0.5*width, y, size, text, color, eUICenter);
 	uiEnd();
 }

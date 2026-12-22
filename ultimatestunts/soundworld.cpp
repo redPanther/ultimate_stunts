@@ -50,6 +50,7 @@ bool CSoundWorld::loadObjects()
 	for(unsigned int i=0; i<theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		const CMovingObject *mo = theWorld->getMovingObject(i);
+		if(mo->m_Ghost) continue;
 
 		{ //engine sound
 			CSoundObj *so = new CSoundObj(i);

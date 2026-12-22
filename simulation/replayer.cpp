@@ -188,6 +188,7 @@ void CReplayer::writeData()
 		CBinBuffer header, data;
 
 		CMovingObject *mo = (CMovingObject *)objs[i];
+		if(mo->m_Ghost) continue;
 		mo->getData(data);
 
 		header += (Uint16) data.size();

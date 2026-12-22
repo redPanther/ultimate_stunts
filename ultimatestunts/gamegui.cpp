@@ -1035,8 +1035,7 @@ CString CGameGUI::viewCarMenu()
 
 CString CGameGUI::viewOptionsMenu()
 {
-	m_Settings->reset();
-	m_Settings->update();
+	m_Settings->open();
 	m_ChildWidget = &m_OptionsPage;
 
 	bool changed = false;

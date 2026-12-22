@@ -28,7 +28,20 @@ CGameSettings::CGameSettings(CGameWinSystem *winsys)
 {
 	m_WinSys = winsys;
 	m_KeySet = 0;
+	m_ShowGamepad = false;
 	update();
+}
+
+void CGameSettings::open()
+{
+	reset();
+	selectDevice();
+	update();
+}
+
+void CGameSettings::selectDevice()
+{
+	m_ShowGamepad = m_KeySet < 4 && m_WinSys->getPlayerGamepad(m_KeySet) >= 0;
 }
 
 /*
@@ -101,6 +114,8 @@ void CGameSettings::update()
 		_("Game speed"), _("1.0 is real time."));
 	add(SSetting::eSwitch, "simulation", "allow_reset", "true", _("Back to the road"),
 		_("A key puts your car back on the road. See Controls."));
+	add(SSetting::eSwitch, "simulation", "ghost", "true", _("Ghost car"),
+		_("Race against your own best time on every track."));
 	add(SSetting::eSwitch, "graphics", "draw_map", "true", _("Show track map"));
 	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("Car preview in the menu"));
 	add(SSetting::eSwitch, "user_interface", "opengl_mousecursor", "true", _("Colored mouse cursor"),
@@ -164,6 +179,8 @@ void CGameSettings::update()
 	addTab(_("Effects"));
 	add(SSetting::eSwitch, "graphics", "shaders", "true", _("Modern lighting"),
 		_("Uses shaders for better light and shadows."));
+	add(SSetting::eSwitch, "graphics", "realistic_sky", "true", _("Realistic sky"),
+		_("Moving clouds, sun and stars. Needs modern lighting."));
 	add(SSetting::eChoice, "graphics", "shadow_map_size", "2048", _("Shadow quality"),
 		_("With modern lighting."));
 	addSizes(1024, 4096);
@@ -202,14 +219,11 @@ void CGameSettings::update()
 		addOption(i, name);
 	}
 	addOption("4", _("Everybody"));
-	addOption("5", _("Gamepad"), _("The buttons are the same for all gamepads."));
 	if(m_KeySet == 4)
 	{
 		addKey("input_global", "nextsong", "f1", _("Next song"));
 		addKey("input_global", "pause", "p", _("Pause"));
 	}
-	else if(m_KeySet == 5)
-		addGamepadTab();
 	else
 	{
 		static const char *fields[] = {"up", "down", "left", "right", "reset",
@@ -225,21 +239,15 @@ void CGameSettings::update()
 			_("Change the camera"), _("Watch another car")};
 		CString section = CString("input_player") + CString(m_KeySet);
 
-		add(SSetting::eChoice, section.c_str(), "gamepad", CString(m_KeySet + 1).c_str(), _("Gamepad"),
-			_("Works together with the keys below."));
-		addOption("0", _("None"));
-		for(int i=0; i < 4; i++)
-		{
-			CString name = m_WinSys->m_Gamepads.getDeviceName(i), label = CString(i+1) + ": ";
-			if(name == "")
-				label += _("not connected");
-			else
-				label += name.length() > 22 ? name.mid(0, 20) + "..." : name;
-			addOption(i+1, label);
-		}
+		add(SSetting::eChoice, "", "device", "false", _("Device"), _("Both work at the same time."));
+		addOption("false", _("Keyboard"));
+		addOption("true", _("Gamepad"));
 
-		for(int i=0; i < 10; i++)
-			addKey(section, fields[i], defaults[m_KeySet][i], labels[i]);
+		if(m_ShowGamepad)
+			addGamepadSettings(section);
+		else
+			for(int i=0; i < 10; i++)
+				addKey(section, fields[i], defaults[m_KeySet][i], labels[i]);
 	}
 
 	//EXPERT
@@ -288,8 +296,21 @@ void CGameSettings::update()
 		}
 }
 
-void CGameSettings::addGamepadTab()
+void CGameSettings::addGamepadSettings(const CString &section)
 {
+	add(SSetting::eChoice, section.c_str(), "gamepad", CString(m_KeySet + 1).c_str(), _("Gamepad"),
+		_("Which gamepad this player uses."));
+	addOption("0", _("None"));
+	for(int i=0; i < 4; i++)
+	{
+		CString name = m_WinSys->m_Gamepads.getDeviceName(i), label = CString(i+1) + ": ";
+		if(name == "")
+			label += _("not connected");
+		else
+			label += name.length() > 22 ? name.mid(0, 20) + "..." : name;
+		addOption(i+1, label);
+	}
+
 	const char *labels[] = {_("Accelerate"), _("Brake / reverse"), _("Left"), _("Right"),
 		_("Gear up"), _("Gear down"), _("Horn"), _("Change the camera"), _("Watch another car"),
 		_("Back to the road"), _("Pause"), _("End the race")};
@@ -297,7 +318,7 @@ void CGameSettings::addGamepadTab()
 	{
 		const SGamepadAction &action = CGameWinSystem::m_GamepadActions[i];
 		SSetting &s = add(SSetting::eKey, "gamepad", action.field, action.defaultValue, labels[i],
-			_("Press Enter or click, and then press a button of the gamepad. Esc cancels."));
+			_("Press Enter or click, then a button of the gamepad. For all players."));
 		s.valueLabel = CGamepads::getControllerLabel(CGamepads::name2code(getValue(s)));
 	}
 	addSlider("input_global", "deadzone", "15", 0, 50, 1, _("Dead zone"),
@@ -314,6 +335,7 @@ void CGameSettings::addGamepadTab()
 CString CGameSettings::getValue(const SSetting &setting) const
 {
 	if(setting.field == "keyset") return m_KeySet;
+	if(setting.field == "device") return m_ShowGamepad;
 
 	if(setting.section == "display")
 	{
@@ -340,7 +362,12 @@ CString CGameSettings::getValue(const SSetting &setting) const
 void CGameSettings::setValue(const SSetting &setting, const CString &value)
 {
 	if(setting.field == "keyset")
-		{m_KeySet = CString(value).toInt();}
+	{
+		m_KeySet = CString(value).toInt();
+		selectDevice();
+	}
+	else if(setting.field == "device")
+		{m_ShowGamepad = value == "true";}
 	else if(setting.field == "fullscreen")
 	{
 		if(value == getValue(setting)) return; //keep the resolution
@@ -425,6 +452,6 @@ void CGameSettings::applyDefaults()
 {
 	std::vector<SSetting> list = settings();
 	for(unsigned int i=0; i < list.size(); i++)
-		if(list[i].field != "keyset") setValue(list[i], list[i].defaultValue);
+		if(list[i].section != "") setValue(list[i], list[i].defaultValue);
 	update();
 }

@@ -34,6 +34,9 @@ public:
 	virtual bool update()
 		{return true;} //default empty implementation
 
+	virtual bool isHuman() const
+		{return false;}
+
 	int m_MovingObjectId;
 	int m_PlayerId;
 

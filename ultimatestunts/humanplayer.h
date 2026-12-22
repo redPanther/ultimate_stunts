@@ -34,6 +34,7 @@ public:
 	bool m_AutomaticGear;
 
 	bool update() override;
+	bool isHuman() const override {return true;}
 protected:
 	CGameWinSystem *m_WinSys;
 	unsigned int m_LocalHumanPlayerID;

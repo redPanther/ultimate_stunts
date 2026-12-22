@@ -291,6 +291,12 @@ bool CGraphicWorld::loadWorld()
 	p.name = "skycol";
 	p.value = m_World->getTrack()->m_Environment.m_SkyColor;
 	plist.push_back(p);
+	p.name = "lightdir";
+	p.value = m_World->getTrack()->m_Environment.m_LightDirection;
+	plist.push_back(p);
+	p.name = "lightcol";
+	p.value = m_World->getTrack()->m_Environment.m_LightColor;
+	plist.push_back(p);
 	p.name = "horizonskycol";
 	p.value = m_World->getTrack()->m_Environment.m_HorizonSkyColor;
 	plist.push_back(p);

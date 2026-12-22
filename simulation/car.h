@@ -106,6 +106,10 @@ public:
 	enum {eRiding, eFlying} m_SimState;
 	CCarRuleStatus m_RuleStatus;
 
+	//Time difference with the ghost at the same place; negative = faster
+	float m_GhostDelta = 0.0;
+	bool m_HasGhostDelta = false;
+
 	float getMaxSteeringAngle() const {return m_FrontSteerMax;}
 	float getMaxBrakeDeceleration() const; //the grip of the wheels is not included
 

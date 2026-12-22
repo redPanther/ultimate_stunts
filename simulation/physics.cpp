@@ -46,8 +46,9 @@ CPhysics::~CPhysics()
 bool CPhysics::update()
 {
 	float dt = theWorld->m_Lastdt;
-	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
-
+	vector<CDataObject *> objs;
+	for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+		if(!theWorld->getMovingObject(i)->m_Ghost) objs.push_back(theWorld->getMovingObject(i));
 
 	for(unsigned int i=0; i < objs.size(); i++)
 	{

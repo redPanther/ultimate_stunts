@@ -93,6 +93,7 @@ bool CRuleControl::update()
 		for(unsigned int i=0; i < objs.size(); i++)
 		{
 			CMovingObject *theObj = (CMovingObject *)objs[i];
+			if(theObj->m_Ghost) continue;
 			if(theObj->getType() == CMessageBuffer::car)
 			{
 				updateCarRules(i, (CCar *)theObj);
@@ -382,7 +383,7 @@ void CRuleControl::resetCar(unsigned int movObjIndex, CCar *car)
 	{
 		bool free = true;
 		for(unsigned int i=0; i < objs.size(); i++)
-			if(i != movObjIndex && (((CMovingObject *)objs[i])->m_Position -
+			if(i != movObjIndex && !((CMovingObject *)objs[i])->m_Ghost && (((CMovingObject *)objs[i])->m_Position -
 				state.checkpoints[index].position).abs() < 6.0)
 					free = false;
 		if(free) break;
@@ -601,6 +602,7 @@ void CRuleControl::placeStart()
 		);
 
 		CMovingObject *mo = theWorld->getMovingObject(i);
+		if(mo->m_Ghost) continue; //always the last one
 
 		CVector position = tilePos + tileOri * carPos;
 		mo->m_Position = position;
@@ -633,6 +635,7 @@ bool CRuleControl::checkFinished()
 	for(unsigned int i=0; i < objs.size(); i++)
 	{
 		CMovingObject *theObj = (CMovingObject *)objs[i];
+		if(theObj->m_Ghost) continue;
 		if(theObj->getType() == CMessageBuffer::car)
 		{
 			CCarRuleStatus &status = ((CCar *)theObj)->m_RuleStatus;

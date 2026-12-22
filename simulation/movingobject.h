@@ -99,6 +99,8 @@ public:
 	float getInvMass() const
 		{return m_InvMass;}
 
+	bool m_Ghost; //only visible: doesn't take part in the race (see ghost.h)
+
 	//Timing of network communication
 	float m_LastUpdateTime, m_LastNetworkUpdateTime;
 

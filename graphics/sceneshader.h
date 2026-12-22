@@ -60,6 +60,10 @@ public:
 	//To be called by the drawing code when a shader is active:
 	void setTextured(bool textured);
 	void setReflection(bool reflection); //draw with a sphere map
+	void setGhost(bool ghost); //pale colors
+
+	//Returns 0 if it fails
+	static GLuint compileProgram(const char *vertex, const char *fragment);
 
 private:
 	static CSceneShader *m_Active;
@@ -72,7 +76,7 @@ private:
 	SProgram m_Scene, m_Depth;
 	SProgram *m_Current;
 
-	GLint m_LocEyeToShadow, m_LocTexelSize, m_LocWorldUp, m_LocFogMode, m_LocShadows;
+	GLint m_LocEyeToShadow, m_LocTexelSize, m_LocWorldUp, m_LocFogMode, m_LocShadows, m_LocGhost;
 
 	unsigned int m_ShadowSize;
 	GLuint m_ShadowTexture[NUM_CASCADES], m_FrameBuffer[NUM_CASCADES];

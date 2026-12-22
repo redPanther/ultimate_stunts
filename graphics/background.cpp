@@ -43,6 +43,21 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	m_FogColor = m_ParamList.getValue("fogcol", "0,0,0").toVector();
 	m_EnvironmentColor = m_ParamList.getValue("envcol", "0,0,0").toVector();
 
+	if(theMainConfig->getValue("graphics", "realistic_sky") != "false" &&
+		theMainConfig->getValue("graphics", "shaders") != "false")
+	{
+		if(!m_Sky) m_Sky = std::make_unique<CSky>();
+		if(m_Sky->init())
+			m_Sky->setEnvironment(
+				m_ParamList.getValue("lightdir", "0,-1,0").toVector(),
+				m_ParamList.getValue("lightcol", "1,1,1").toVector(),
+				m_SkyColor, m_HorizonSkyColor);
+		else
+			m_Sky.reset();
+	}
+	else
+		m_Sky.reset();
+
 	RGBImageRec *image = nullptr;
 	{
 		CDataFile f(m_ParamList.getValue("horizon", "[NO HORIZON FILENAME PROVIDED]"));
@@ -101,15 +116,23 @@ void CBackground::unload()
 	CTexture::unload();
 }
 
+//The fog should disappear in the sky
+CVector CBackground::getFogColor() const
+{
+	if(m_Sky) return 0.35*m_FogColor + 0.65*m_Sky->getHorizonColor();
+	return m_FogColor;
+}
+
 CVector CBackground::getClearColor() const
 {
+	if(m_Sky) return m_Sky->getHorizonColor();
 	return 0.5*(m_HorizonSkyColor + m_SkyColor);
 }
 
 
 void CBackground::draw() const
 {
-	if(!m_ShowTextures && !m_ShowGradient) return;
+	if(!m_ShowTextures && !m_ShowGradient && !m_Sky) return;
 
 	glDisable(GL_LIGHTING);
 	glDisable(GL_CULL_FACE);
@@ -117,14 +140,16 @@ void CBackground::draw() const
 	bool fogEnabled = glIsEnabled(GL_FOG);
 	glDisable(GL_FOG);
 
-	if(m_ShowGradient)
+	if(m_Sky)
+		m_Sky->draw(m_Timer.getTime());
+	else if(m_ShowGradient)
 		drawSkybox();
 
 	if(m_ShowTextures)
 	{
 		glColor3f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z);
 
-		drawClouds();
+		if(!m_Sky) drawClouds();
 		drawHorizon();
 
 		glColor3f(1,1,1);

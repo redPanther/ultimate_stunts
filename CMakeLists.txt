@@ -76,7 +76,7 @@ add_library(us_simulation STATIC
   simulation/clientnet.cpp simulation/clientplayercontrol.cpp
   simulation/clientsim.cpp simulation/collisiondata.cpp
   simulation/collisiondetector.cpp simulation/collisionface.cpp
-  simulation/collisionmodel.cpp simulation/gamecore.cpp simulation/hiscore.cpp
+  simulation/collisionmodel.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/hiscore.cpp
   simulation/hiscorefile.cpp simulation/material.cpp simulation/message.cpp
   simulation/messagebuffer.cpp simulation/metaserver.cpp
   simulation/movingobject.cpp simulation/movobjinput.cpp
@@ -100,7 +100,7 @@ add_library(us_graphics STATIC
   graphics/messagebox.cpp graphics/mousecursor.cpp graphics/objectviewer.cpp
   graphics/objectviewwidget.cpp graphics/particlesystem.cpp
   graphics/reflection.cpp graphics/renderer.cpp graphics/renderwidget.cpp graphics/sceneshader.cpp
-  graphics/settingsmenu.cpp graphics/smoke.cpp graphics/staticreflection.cpp graphics/texture.cpp
+  graphics/settingsmenu.cpp graphics/sky.cpp graphics/smoke.cpp graphics/staticreflection.cpp graphics/texture.cpp
   graphics/uidraw.cpp graphics/widget.cpp graphics/winsystem.cpp)
 target_include_directories(us_graphics PUBLIC graphics)
 target_link_libraries(us_graphics PUBLIC

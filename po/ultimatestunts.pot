@@ -1063,3 +1063,36 @@ msgstr ""
 #, c-format
 msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
 msgstr ""
+
+msgid "Device"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Both work at the same time."
+msgstr ""
+
+msgid "Which gamepad this player uses."
+msgstr ""
+
+msgid "Press Enter or click, then a button of the gamepad. For all players."
+msgstr ""
+
+msgid "Ghost car"
+msgstr ""
+
+msgid "Race against your own best time on every track."
+msgstr ""
+
+msgid "Ghost"
+msgstr ""
+
+msgid "New personal best!"
+msgstr ""
+
+msgid "Realistic sky"
+msgstr ""
+
+msgid "Moving clouds, sun and stars. Needs modern lighting."
+msgstr ""

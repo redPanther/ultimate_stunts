@@ -26,6 +26,9 @@ background_size = 512
 #meta Use shaders (better light and shadows)?|YESNO
 shaders = true
 
+#meta Realistic sky (with shaders)?|YESNO
+realistic_sky = true
+
 #meta Shadow quality (with shaders):|SWITCH:0;1024;2048;4096
 #0: no shadow
 shadow_map_size = 2048
@@ -252,6 +255,9 @@ global_t_accel = 1.2
 #hard    -> a few collisions wreck a car
 #classic -> every real collision wrecks the car, like in the original game
 difficulty = normal
+
+#meta Show your best race on every track as a ghost car?|YESNO
+ghost = true
 
 #meta Allow players to put their car back on the road?|YESNO
 allow_reset = true

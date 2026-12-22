@@ -76,7 +76,7 @@ void CGameCamera::setTrackedObject(int id)
 void CGameCamera::switchTrackedObject()
 {
 	unsigned int i = m_Id + 1;
-	if(i >= theWorld->getNumObjects(CDataObject::eMovingObject)) i = 0;
+	if(i >= theWorld->getNumObjects(CDataObject::eMovingObject) || theWorld->getMovingObject(i)->m_Ghost) i = 0;
 	setTrackedObject(i);
 }
 

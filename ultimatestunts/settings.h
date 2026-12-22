@@ -29,6 +29,9 @@ class CGameSettings : public CSettingsMenu
 public:
 	CGameSettings(CGameWinSystem *winsys);
 
+	//To be called when the menu is opened
+	void open();
+
 	//(Re)creates all texts and values
 	void update();
 
@@ -38,13 +41,15 @@ public:
 
 protected:
 	CGameWinSystem *m_WinSys;
-	int m_KeySet; //whose keys are shown: player 0..3, 4 for the global keys, 5 for gamepads
+	int m_KeySet; //whose keys are shown: player 0..3, or 4 for the global keys
+	bool m_ShowGamepad; //show the buttons of the gamepad instead of the keys
 
 	CString getValue(const SSetting &setting) const;
 	void setValue(const SSetting &setting, const CString &value);
 	void setKey(const SSetting &setting, int key);
 	void setGamepadButton(const SSetting &setting, int code);
-	void addGamepadTab();
+	void addGamepadSettings(const CString &section);
+	void selectDevice(); //the one that the selected player probably uses
 	SSetting &add(SSetting::eType type, const char *section, const char *field,
 		const char *deflt, const char *label, const char *hint="");
 	void addOption(const CString &value, const CString &label, const CString &hint="");

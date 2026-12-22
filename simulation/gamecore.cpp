@@ -30,6 +30,7 @@
 #include "physics.h"
 #include "approximation.h"
 #include "replayer.h"
+#include "ghost.h"
 
 #include "car.h"
 
@@ -41,6 +42,7 @@ CGameCore::CGameCore()
 {
 	m_World = new CWorld();
 	m_PCtrl = nullptr;
+	m_Ghost = nullptr;
 	m_ClientNet = nullptr;
 	m_GameType = eLocalGame;
 	m_FPS = 0.0;
@@ -140,6 +142,7 @@ bool CGameCore::addPlayer(CPlayer *p, CObjectChoice choice)
 
 	//ad it to the player array
 	m_Players.push_back(p);
+	if(p->isHuman() && m_Ghost != nullptr) m_Ghost->addHumanPlayer(id, choice);
 	return true;
 }
 
@@ -411,6 +414,8 @@ void CGameCore::resetGame()
 		m_Simulations.push_back(new CRuleControl);
 		m_Simulations.push_back(new CPhysics(theMainConfig));
 		m_Simulations.push_back(new CReplayer(m_PCtrl));
+		m_Ghost = new CGhost(m_TrackFile);
+		m_Simulations.push_back(m_Ghost);
 		}
 		break;
 	case eNetworkGame:
@@ -438,6 +443,7 @@ void CGameCore::unloadGame()
 	for(unsigned int i=0; i<m_Simulations.size(); i++)
 		delete m_Simulations[i];
 	m_Simulations.clear();
+	m_Ghost = nullptr;
 
 	m_Players.clear();
 
@@ -465,6 +471,7 @@ void CGameCore::loadMovObjData()
 	printf("---World object data\n");
 	if(!m_PCtrl->loadObjects()) //loads them into the world
 		{printf("Error while loading moving objects\n");}
+	if(m_Ghost != nullptr) m_Ghost->loadObject();
 }
 
 void CGameCore::unloadData()

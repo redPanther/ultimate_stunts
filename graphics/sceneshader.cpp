@@ -49,6 +49,7 @@ varying vec2 texCoord;
 uniform sampler2D tex;
 uniform bool textured;
 uniform bool reflection;
+uniform bool ghost;
 
 uniform vec3 worldUp; //in eye coordinates
 uniform int fogMode;  //0: off, 1: linear, 2: exp, 3: exp2
@@ -128,6 +129,7 @@ void main()
 		color.rgb = base.rgb * (ambient + sun * ndotl * gl_LightSource[0].diffuse.rgb);
 		color.rgb += 0.5 * sun * highlight * gl_FrontMaterial.specular.rgb * gl_LightSource[0].diffuse.rgb;
 		color.a = base.a;
+		if(ghost) color.rgb = 0.35 * color.rgb + vec3(0.30, 0.45, 0.60) * (0.6 + 0.8 * dot(color.rgb, vec3(0.33)));
 	}
 
 	if(fogMode != 0)
@@ -220,6 +222,7 @@ bool CSceneShader::init(unsigned int shadowMapSize)
 	m_LocTexelSize   = ext.glGetUniformLocation(m_Scene.id, "texelSize");
 	m_LocWorldUp     = ext.glGetUniformLocation(m_Scene.id, "worldUp");
 	m_LocFogMode     = ext.glGetUniformLocation(m_Scene.id, "fogMode");
+	m_LocGhost       = ext.glGetUniformLocation(m_Scene.id, "ghost");
 	m_LocShadows     = ext.glGetUniformLocation(m_Scene.id, "shadows");
 
 	//The texture units are always the same
@@ -237,7 +240,19 @@ bool CSceneShader::init(unsigned int shadowMapSize)
 bool CSceneShader::createProgram(SProgram &program, const char *vertex, const char *fragment)
 {
 	CGLExtensions ext;
-	program.id = ext.glCreateProgram();
+	program.id = compileProgram(vertex, fragment);
+	if(program.id == 0) return false;
+
+	program.textured   = ext.glGetUniformLocation(program.id, "textured");
+	program.reflection = ext.glGetUniformLocation(program.id, "reflection");
+	return true;
+}
+
+GLuint CSceneShader::compileProgram(const char *vertex, const char *fragment)
+{
+	CGLExtensions ext;
+	if(!ext.hasShaders) return 0;
+	GLuint id = ext.glCreateProgram();
 
 	const char *source[] = {vertex, fragment};
 	const GLenum type[] = {GL_VERTEX_SHADER, GL_FRAGMENT_SHADER};
@@ -255,22 +270,20 @@ bool CSceneShader::createProgram(SProgram &program, const char *vertex, const ch
 			ext.glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
 			printf("   Error in shader: %s\n", log);
 		}
-		ext.glAttachShader(program.id, shader);
+		ext.glAttachShader(id, shader);
 		ext.glDeleteShader(shader); //as soon as the program is deleted
 	}
 
-	ext.glLinkProgram(program.id);
-	ext.glGetProgramiv(program.id, GL_LINK_STATUS, &ok);
+	ext.glLinkProgram(id);
+	ext.glGetProgramiv(id, GL_LINK_STATUS, &ok);
 	if(!ok)
 	{
-		ext.glGetProgramInfoLog(program.id, sizeof(log), nullptr, log);
+		ext.glGetProgramInfoLog(id, sizeof(log), nullptr, log);
 		printf("   Could not link shader: %s\n", log);
-		return false;
+		ext.glDeleteProgram(id);
+		return 0;
 	}
-
-	program.textured   = ext.glGetUniformLocation(program.id, "textured");
-	program.reflection = ext.glGetUniformLocation(program.id, "reflection");
-	return true;
+	return id;
 }
 
 bool CSceneShader::createShadowMaps(unsigned int size)
@@ -416,6 +429,7 @@ void CSceneShader::begin(const CCamera &camera)
 	m_Current = &m_Scene;
 	setTextured(true);
 	setReflection(false);
+	setGhost(false);
 
 	//The camera axes in world coordinates
 	CVector ex = orientation * CVector(1,0,0);
@@ -473,6 +487,12 @@ void CSceneShader::setTextured(bool textured)
 {
 	CGLExtensions ext;
 	ext.glUniform1i(m_Current->textured, textured);
+}
+
+void CSceneShader::setGhost(bool ghost)
+{
+	CGLExtensions ext;
+	ext.glUniform1i(m_LocGhost, ghost);
 }
 
 void CSceneShader::setReflection(bool reflection)

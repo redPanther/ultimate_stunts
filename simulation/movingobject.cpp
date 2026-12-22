@@ -25,6 +25,8 @@ CMovingObject::CMovingObject(CDataManager *manager) : CDataObject(manager, CData
 	//default mass:
 	m_InvMass = 1.0;
 
+	m_Ghost = false;
+
 	m_InputData = new CMovObjInput;
 
 	m_LastNetworkUpdateTime = -1000.0; //first update will always come through this

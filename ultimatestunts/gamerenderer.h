@@ -73,6 +73,7 @@ protected:
 
 	void viewBackground();
 	void viewMovObj(unsigned int n);
+	void viewGhost(unsigned int n);
 
 	void viewDashboard(unsigned int n);
 	void viewLensFlare();
