@@ -110,6 +110,9 @@ CWinSystem::CWinSystem(const CString &caption)
 	m_Window = NULL;
 	m_GLContext = NULL;
 
+	//Otherwise, SDL turns ctrl+C and "kill" into an event that menus can ignore
+	SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK | SDL_INIT_TIMER) != 0)
 	{
 		printf("   Couldn't initialise SDL: %s\n", SDL_GetError());

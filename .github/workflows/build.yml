@@ -54,7 +54,7 @@ jobs:
           for program in ustunts ustuntstrackedit; do
             status=0
             xvfb-run -a -s "-screen 0 1024x768x24" \
-              timeout 20 "build/bin/$program" > "$program.log" 2>&1 || status=$?
+              timeout -k 10 20 "build/bin/$program" > "$program.log" 2>&1 || status=$?
             tail -n 5 "$program.log"
             # 124: still running when the time was up, which is what we want
             if [ "$status" -ne 124 ]; then
