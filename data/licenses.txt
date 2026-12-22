@@ -33,6 +33,9 @@ Original license:
 	GPL
 ------------------------
 
+The logos on the cars have been replaced by emblems of our own (pictures and 3D models),
+see tools/makeemblems.py.
+
 ./cars:
 blitzgt.conf, blitzgt/*.glb
 dunefox.conf, dunefox/*.glb

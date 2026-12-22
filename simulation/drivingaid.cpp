@@ -40,7 +40,8 @@ void CDrivingAid::apply(const CCar &car, CCarInput &input)
 		//A human doesn't follow the line exactly
 		float skill = m_Mode == eFull ? 0.95 : 1.1;
 		m_Line.create();
-		m_Line.planSpeed(car, [skill](unsigned int) { return skill; }, m_Mode == eBrakes);
+		m_Line.planSpeed(car, [skill](unsigned int)
+			{ return skill; }, m_Mode == eBrakes);
 		if(m_Line.empty()) return;
 	}
 

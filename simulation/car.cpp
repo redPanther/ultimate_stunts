@@ -143,6 +143,8 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_Dashboard.steer_pos = cfile.getValue("dashboard", "steer_pos").toVector();
 	m_Dashboard.steer_rad = cfile.getValue("dashboard", "steer_rad").toFloat();
 	m_Dashboard.steer_ang = cfile.getValue("dashboard", "steer_ang").toFloat();
+	m_Dashboard.gear_pos = cfile.getValue("dashboard", "gear_pos").toVector();
+	if(m_Dashboard.gear_pos.abs2() < 0.001) m_Dashboard.gear_pos = CVector(0.0, -0.37, 0.0);
 
 	m_Dashboard.analog_vel_tex = cfile.getValue("dashboard", "analog_vel_tex");
 	m_Dashboard.analog_vel_pos = cfile.getValue("dashboard", "analog_vel_pos").toVector();

@@ -124,7 +124,7 @@ CDashboard::~CDashboard()
 }
 
 //The coordinates are fractions of the width of the screen
-void CDashboard::drawGauge(const SGauge &g, unsigned int w, int gear)
+void CDashboard::drawGauge(const SGauge &g, unsigned int w, int gear, const CVector &gearPos)
 {
 	float r = g.radius;
 	if(g.texture != nullptr)
@@ -151,15 +151,15 @@ void CDashboard::drawGauge(const SGauge &g, unsigned int w, int gear)
 
 	if(gear >= 0)
 	{
-		//A small window below the needle
-		float width = 0.30 * r, height = 0.29 * r, y = -0.37 * r, border = 0.025 * r;
-		uiRoundRect(-0.5 * width - border, y - 0.5 * height - border, width + 2.0 * border, height + 2.0 * border,
+		//A small window
+		float width = 0.30 * r, height = 0.29 * r, x = gearPos.x * r, y = gearPos.y * r, border = 0.025 * r;
+		uiRoundRect(x - 0.5 * width - border, y - 0.5 * height - border, width + 2.0 * border, height + 2.0 * border,
 			0.07 * r, SUIColor(0.36, 0.35, 0.33, 1.0));
-		uiRoundRect(-0.5 * width - 0.4 * border, y - 0.5 * height - 0.4 * border, width + 0.8 * border, height + 0.8 * border,
+		uiRoundRect(x - 0.5 * width - 0.4 * border, y - 0.5 * height - 0.4 * border, width + 0.8 * border, height + 0.8 * border,
 			0.055 * r, SUIColor(0.10, 0.10, 0.10, 1.0));
-		uiRoundRect(-0.5 * width, y - 0.5 * height, width, height, 0.045 * r, SUIColor(0.03, 0.03, 0.035, 1.0));
+		uiRoundRect(x - 0.5 * width, y - 0.5 * height, width, height, 0.045 * r, SUIColor(0.03, 0.03, 0.035, 1.0));
 		SUIColor color = gear == 0 ? SUIColor(1.0, 0.42, 0.30) : SUIColor(1.0, 0.76, 0.28);
-		uiText(0.0, y, 0.28 * r, gear == 0 ? CString("R") : CString(gear), color, eUICenter);
+		uiText(x, y, 0.28 * r, gear == 0 ? CString("R") : CString(gear), color, eUICenter);
 	}
 
 	//The needle can go a bit further than the scale
@@ -226,13 +226,14 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 
 	//Analog meters. The gear is in the engine speed meter, or in the only one that there is
 	bool hasRPM = m_Info.analog_rpm_pos.abs2() > 0.01, hasVel = m_Info.analog_vel_pos.abs2() > 0.01;
+	CVector gearPos = mode == eFull ? m_Info.gear_pos : CVector(0.0, -0.37, 0.0);
 	int gear = crashed ? -1 : int(theCar->m_Engine.m_Gear);
 	if(hasVel)
 	{
 		SGauge g = {m_VelGaugeTex, m_Info.analog_vel_pos.x, m_Info.analog_vel_pos.y, m_Info.analog_vel_rad,
 			m_Info.analog_vel_an0, m_Info.analog_vel_an1, theCar->m_Velocity.abs() / m_Info.analog_vel_max};
 		if(mode != eFull) g.x = g.y = 0.1, g.radius = 0.07;
-		drawGauge(g, w, hasRPM ? -1 : gear);
+		drawGauge(g, w, hasRPM ? -1 : gear, gearPos);
 	}
 	if(hasRPM)
 	{
@@ -240,7 +241,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		SGauge g = {m_RPMGaugeTex, m_Info.analog_rpm_pos.x, m_Info.analog_rpm_pos.y, m_Info.analog_rpm_rad,
 			m_Info.analog_rpm_an0, m_Info.analog_rpm_an1, speed / m_Info.analog_rpm_max};
 		if(mode != eFull) g.x = 0.9, g.y = 0.1, g.radius = 0.07;
-		drawGauge(g, w, gear);
+		drawGauge(g, w, gear, gearPos);
 	}
 
 	//The steer

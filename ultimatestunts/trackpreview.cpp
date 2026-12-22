@@ -144,21 +144,21 @@ void CTrackPreview::draw(float x, float y, float w, float h)
 	}
 
 	CString name = m_Filename.mid(7, m_Filename.length() - 13); //without tracks/ and .track
-	uiText(x + 0.5 * w, y + 62.0 * u, 16.0 * u, name, uiTextColor, eUICenter);
+	uiTextFit(x + 0.5 * w, y + 62.0 * u, 16.0 * u, name, uiTextColor, 0.94 * w, eUICenter);
 
 	CString length;
 	if(!m_Routes.empty() && m_Routes[0].size() > 1)
 		length.format(_("Length: %.1f km"), 80, TILESIZE * (m_Routes[0].size() - 1) / 1000.0);
-	uiText(x + 0.5 * w, y + 44.0 * u, 11.0 * u, length, uiDimTextColor, eUICenter);
+	uiTextFit(x + 0.5 * w, y + 44.0 * u, 11.0 * u, length, uiDimTextColor, 0.94 * w, eUICenter);
 
 	if(m_BestTime == "")
-		uiText(x + 0.5 * w, y + 28.0 * u, 11.0 * u, m_StuntPoints ? _("No best result available") : _("No best time available"), uiDimTextColor, eUICenter);
+		uiTextFit(x + 0.5 * w, y + 28.0 * u, 11.0 * u, m_StuntPoints ? _("No best result available") : _("No best time available"), uiDimTextColor, 0.94 * w, eUICenter);
 	else
 	{
-		uiText(x + 0.5 * w, y + 28.0 * u, 11.0 * u, CString(m_StuntPoints ? _("Best result: ") : _("Best time: ")) + m_BestTime, uiTextColor, eUICenter);
+		uiTextFit(x + 0.5 * w, y + 28.0 * u, 11.0 * u, CString(m_StuntPoints ? _("Best result: ") : _("Best time: ")) + m_BestTime, uiTextColor, 0.94 * w, eUICenter);
 		CString driver = m_BestDriver;
 		while(driver.length() > 4 && uiTextWidth(driver, 10.0 * u) > w - margin) driver = driver.mid(0, driver.length() - 1);
-		uiText(x + 0.5 * w, y + 13.0 * u, 10.0 * u, driver, uiDimTextColor, eUICenter);
+		uiTextFit(x + 0.5 * w, y + 13.0 * u, 10.0 * u, driver, uiDimTextColor, 0.94 * w, eUICenter);
 	}
 	if(m_HasGhost)
 		uiText(x + w - margin, y + h - 14.0 * u, 10.0 * u, _("Ghost"), uiHighlightColor, eUIRight);

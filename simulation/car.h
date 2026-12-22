@@ -41,6 +41,9 @@ struct SCarDashboardInfo
 	float steer_rad;
 	float steer_ang;
 
+	//The gear, relative to the middle of its meter; 1.0 = the edge of the meter
+	CVector gear_pos;
+
 	CString analog_vel_tex;
 	CVector analog_vel_pos;
 	float analog_vel_rad;
