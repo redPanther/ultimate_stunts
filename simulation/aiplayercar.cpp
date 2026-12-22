@@ -23,7 +23,7 @@
 #include "world.h"
 #include "pi.h"
 
-#include <libintl.h>
+#include "translate.h"
 
 #define GRAVITY 9.81
 #define POINT_DISTANCE 3.0 //distance between the points of the driving line
@@ -739,7 +739,7 @@ void CAIPlayerCar::talk()
 	m_TalkTime = now + 20.0;
 
 	CChatMessage m;
-	m.m_Message = m_Car->m_DriverName + ": " + gettext(ahead ? m_Character.overtakes : m_Character.overtaken);
+	m.m_Message = m_Car->m_DriverName + ": " + _(ahead ? m_Character.overtakes : m_Character.overtaken);
 	m.m_ToMovingObject = human->getMovObjID();
 	theWorld->m_ChatSystem.sendMessage(m);
 }

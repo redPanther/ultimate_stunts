@@ -15,9 +15,7 @@
 
 #include <cstdio>
 
-//I18n
-#include <libintl.h>
-#define _(String) gettext (String)
+#include "translate.h"
 
 #include "SDL.h"
 
@@ -104,6 +102,15 @@ void CGameSettings::update()
 
 	//GAME
 	addTab(_("Game"));
+	add(SSetting::eChoice, "user_interface", "language", "system", _("Language"));
+	addOption("system", _("System default"));
+	addOption("de_DE", "Deutsch");
+	addOption("en", "English");
+	const char *partly = _("A part of the texts is only available in English.");
+	addOption("fr_FR", "Fran\347ais", partly);
+	addOption("hu_HU", "Magyar", partly);
+	addOption("nl_NL", "Nederlands", partly);
+	addOption("pt_BR", "Portugu\352s Brasileiro", partly);
 	add(SSetting::eChoice, "simulation", "difficulty", "normal", _("Difficulty"));
 	addOption("off", _("Indestructible"), _("Collisions do no damage at all."));
 	addOption("easy", _("Easy"), _("Only very hard collisions wreck the car."));
@@ -144,14 +151,6 @@ void CGameSettings::update()
 	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("Car preview in the menu"));
 	add(SSetting::eSwitch, "user_interface", "opengl_mousecursor", "true", _("Colored mouse cursor"),
 		_("Switch this off if the mouse feels slow in the menus."));
-	add(SSetting::eChoice, "user_interface", "language", "system", _("Language"));
-	addOption("system", _("System default"));
-	addOption("de_DE", "Deutsch");
-	addOption("en", "English");
-	addOption("fr_FR", "Fran\347ais");
-	addOption("hu_HU", "Magyar");
-	addOption("nl_NL", "Nederlands");
-	addOption("pt_BR", "Portugu\352s Brasileiro");
 
 	//GRAPHICS
 	addTab(_("Graphics"));
@@ -407,7 +406,11 @@ void CGameSettings::setValue(const SSetting &setting, const CString &value)
 		theMainConfig->setValue("graphics", "display", mode);
 	}
 	else
+	{
 		theMainConfig->setValue(setting.section, setting.field, value);
+		if(setting.field == "language")
+			theMainConfig->setValue("user_interface", "language_chosen", "true"); //no need to ask for it
+	}
 }
 
 void CGameSettings::setKey(const SSetting &setting, int key)

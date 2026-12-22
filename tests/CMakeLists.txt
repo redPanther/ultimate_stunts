@@ -139,3 +139,19 @@ add_test_conf(replay)
 add_test(NAME replay
   COMMAND replaytest --conf=${CMAKE_CURRENT_BINARY_DIR}/replay/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/replay)
+
+# German and English, with every setting of the system.
+add_executable(languagetest languagetest.cpp)
+target_link_libraries(languagetest PRIVATE us_shared)
+add_test_conf(language)
+add_test(NAME language
+  COMMAND languagetest --conf=${CMAKE_CURRENT_BINARY_DIR}/language/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/language)
+
+# Every text of the game has a German translation.
+find_program(XGETTEXT xgettext)
+find_package(Python3 COMPONENTS Interpreter)
+if(XGETTEXT AND Python3_FOUND)
+  add_test(NAME translations
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/translations.py --check)
+endif()

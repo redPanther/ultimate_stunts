@@ -19,9 +19,7 @@
 #include <cstdlib>
 #include <unistd.h>
 
-#include <libintl.h>
-#define _(String) gettext (String)
-#define N_(String1, String2, n) ngettext ((String1), (String2), (n))
+#include "translate.h"
 
 #include "usmacros.h"
 #include "lconfig.h"

@@ -18,9 +18,7 @@
 #include <GL/gl.h>
 #include "SDL.h"
 
-#include <libintl.h>
-#define _(String) gettext (String)
-#define N_(String1, String2, n) ngettext ((String1), (String2), (n))
+#include "translate.h"
 
 #include "trackdocument.h"
 #include "winsystem.h"
@@ -252,5 +250,5 @@ CString CReplaceActionWidget::getDescription() const
 	CDataFile file(manager->getTile(tile)->getFilename());
 	CLConfig conf(file.useExtern());
 	CString ret = conf.getValue("description", "text");
-	return ret == "" ? manager->getTile(tile)->getFilename() : ret;
+	return ret == "" ? manager->getTile(tile)->getFilename() : CString(_(ret.c_str()));
 }

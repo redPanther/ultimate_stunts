@@ -39,6 +39,16 @@ Aus dem Projektverzeichnis:
 | `ustuntsserver` | Server für Netzwerkspiele |
 | `ustuntsai` | leerer Platzhalter, war als KI-Client gedacht |
 
+## Sprache
+
+Beim ersten Start fragt das Spiel, ob es Deutsch oder Englisch sein soll. Später lässt
+sich das unter „Einstellungen – Spiel“ jederzeit umstellen, auch ohne Neustart.
+Französisch, Niederländisch, Ungarisch und Portugiesisch sind nur teilweise übersetzt.
+
+Neue Texte im Code stehen auf Englisch in `_("...")`. `python3 tools/translations.py`
+überträgt sie nach `po/`; nach dem Übersetzen in `po/de.po` das Skript noch einmal
+starten. Ein Test achtet darauf, dass Deutsch vollständig ist.
+
 ## Spielen
 
 - **Schnelles Rennen:** Strecke, Auto, Gegner, Tageszeit und Wetter wählen und losfahren,

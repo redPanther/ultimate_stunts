@@ -25,9 +25,7 @@
 #include "config.h"
 
 //internationalisation:
-#include <locale.h>
-#include <libintl.h>
-#define _(String) gettext (String)
+#include "translate.h"
 
 #include "usmisc.h"
 #include "usmacros.h"
@@ -76,76 +74,6 @@ bool setPathIfInBundle(CString& returnpath)
 }
 #endif
 
-#ifdef __CYGWIN__
-
-CString getSystemLocale()
-{
-	CString ret;
-
-	const char *cmd1 = "locale";
-	const char *cmd2 = "-u";
-
-	//Create a pipe
-	int pipe_fds[2]; //[0] = reading [1] = writing
-	if(pipe(pipe_fds) < 0)
-		return ""; //failed
-	int out = pipe_fds[1];
-	int in  = pipe_fds[0];
-
-	//Fork this process
-	pid_t PID = fork(); //is vfork allowed?
-	if(PID == 0)
-	{
-		//we are the child process
-
-		close(in); //we don't need this side in this process
-
-		//set the output to the pipe
-		if(out != 1)
-		{
-			dup2(out, 1);
-			close(out);
-		}
-
-		//Jump to the server binary
-		execlp(cmd1, cmd1, cmd2, nullptr);
-
-		printf("Error: locale program could not be started\n");
-		fflush(stdout);
-
-		_exit(1); //failed to start the server process
-	}
-
-	//we are in the original process
-
-	close(out); //we don't need this side in this process
-
-	if(PID < 0) //fork failed
-	{
-		close(in);
-		return "";
-	}
-
-	//Read from the pipe
-	char c;
-	while(read(in, &c, 1) == 1 && c != '\n')
-		ret += c;
-
-	close(in);
-
-	//wait until the process stops
-	int wstatus;
-	int wait_pid = -1;
-	do
-	{
-		wait_pid = waitpid(PID, &wstatus, 0);
-	}
-	while(wait_pid == -1 && errno == EINTR);
-
-	return ret;
-}
-
-#endif
 
 bool copyConfiguration(CString &conffile)
 {
@@ -208,8 +136,6 @@ bool inDevelopmentTree()
 }
 
 CFileControl *fctl = nullptr;
-CString originalLANGUAGEenv;
-CString originalSystemLocale;
 
 void shared_main(int argc, char *argv[])
 {
@@ -244,15 +170,6 @@ void shared_main(int argc, char *argv[])
 
 #ifdef UNIX_TREE
 	CString homedir = getenv("HOME");
-#endif
-
-	{
-		char *env = getenv("LANGUAGE");
-		if(env != nullptr)
-			originalLANGUAGEenv = env;
-	}
-#ifdef __CYGWIN__
-	originalSystemLocale = getSystemLocale();
 #endif
 
 	//Find the conf file location, if not given on commandline
@@ -355,70 +272,8 @@ void update_shared_configuration()
 
 	printf("Enabling localisation\n");
 
-	//select a language
-	CString conf_lang = theMainConfig->getValue("user_interface", "language");
-	if(conf_lang == "system")
-	{
-
-#ifdef __CYGWIN__
-		printf("System locale: %s\n", originalSystemLocale.c_str());
-		char *retval = setlocale(LC_MESSAGES, originalSystemLocale.c_str());
-#else
-		char *retval = setlocale(LC_MESSAGES, "");
-#endif
-
-		if(retval == nullptr)
-		{
-			printf("Setting the system LC_MESSAGES locale failed\n");
-		}
-		else
-		{
-			printf("Locale LC_MESSAGES is set to \"%s\"\n", retval);
-		}
-
-#ifdef __CYGWIN__
-		//F* Cygwin doesn't set the locale correctly
-		setenv("LC_MESSAGES", originalSystemLocale.c_str(), 1);
-#endif
-
-		setenv("LANGUAGE", originalLANGUAGEenv.c_str(), 1);
-	}
-	else
-	{
-		char *retval = setlocale(LC_MESSAGES, conf_lang.c_str());
-		if(retval == nullptr)
-		{
-			printf("Setting the LC_MESSAGES locale to \"%s\" failed\n", conf_lang.c_str());
-		}
-		else
-		{
-			printf("Locale LC_MESSAGES is set to \"%s\"\n", retval);
-		}
-
-#ifdef __CYGWIN__
-		//F* Cygwin doesn't set the locale correctly
-		setenv("LC_MESSAGES", conf_lang.c_str(), 1);
-#endif
-
-		setenv("LANGUAGE", conf_lang.c_str(), 1);
-	}
-
-	//find the absolute path
-	//very long paths might cause segfaults
-	CString absdir = getAbsDir(DataDir);
-
-	//select the Ultimate Stunts domain
-	//We can only use ISO 8859-1 because of the font texture
-	printf("  Package %s, directory %s\n", PACKAGE, (absdir + "lang").c_str());
-	printf("  bindtextdomain returns %s\n",
-	    bindtextdomain(PACKAGE, (absdir + "lang").c_str())
-	    );
-	printf("  bind_textdomain_codeset returns %s\n",
-	    bind_textdomain_codeset(PACKAGE, "ISO-8859-1")
-	    );
-	printf("  textdomain returns %s\n",
-	    textdomain(PACKAGE)
-	    );
+	setLanguage(theMainConfig->getValue("user_interface", "language"), getAbsDir(DataDir) + "lang");
+	printf("Language: %s\n", getCurrentLanguage().c_str());
 }
 
 vector<CString> getCredits()

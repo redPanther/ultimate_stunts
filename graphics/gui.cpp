@@ -20,8 +20,7 @@
 
 #include "SDL.h"
 
-#include <libintl.h>
-#define _(String) gettext (String)
+#include "translate.h"
 
 #include "gui.h"
 #include "inputbox.h"

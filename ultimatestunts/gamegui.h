@@ -109,6 +109,9 @@ protected:
 
 	void updateMenuTexts();
 
+	//Only at the first start
+	void askLanguage();
+
 	//The menu starters:
 	CString viewMainMenu();
 		CString viewRaceSetup();
@@ -143,6 +146,7 @@ protected:
 		CString viewHiscore();
 
 	//The menu pages:
+	CGUIPage m_LanguagePage;
 	CGUIPage m_MainPage;
 	CGUIPage m_GameTypePage;
 	CGUIPage m_SelectServerPage;

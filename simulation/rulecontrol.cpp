@@ -20,9 +20,7 @@
 
 #include "pi.h"
 
-#include <libintl.h>
-#define _(String) gettext (String)
-#define N_(String1, String2, n) ngettext ((String1), (String2), (n))
+#include "translate.h"
 
 #include "rulecontrol.h"
 #include "bound.h"

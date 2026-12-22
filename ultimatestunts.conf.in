@@ -172,20 +172,15 @@ crashsmoke = true
 opengl_mousecursor = true
 
 
-#Language setting. If this is set to "system", then
-#the operating system's settings decide the language.
-#If the language is not supported, then english is
-#used.
-#Hint: use the following format:
-#language_country
-#for intance: de_DE, fr_FR, hu_HU, nl_NL, pt_BR
-#On some systems, you also need to add the codeset
-#for instance: nl_NL.UTF-8
-#For a list of locales that is supported on your system,
-#execute the command "locale -a"
+#Language: de_DE, en, fr_FR, hu_HU, nl_NL or pt_BR.
+#With "system", the settings of the operating system decide. If there is no
+#translation for a language, English is used.
 
 #meta Language:|LANGUAGE
 language = system
+
+#The game asks for the language at the first start, until this is true
+language_chosen = false
 
 
 #Various workarounds for compatibility issues

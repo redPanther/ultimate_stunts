@@ -13,12 +13,12 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "translate.h"
 #include <cstdio>
 
 #include "career.h"
 #include "datafile.h"
 
-#define N_(String) String
 
 #define START_MONEY 10000
 #define PLACES_NEEDED 3 //among the first three, to open the next league

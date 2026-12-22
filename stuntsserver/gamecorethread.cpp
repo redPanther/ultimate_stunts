@@ -18,9 +18,7 @@
 #include <unistd.h>
 #include <cstdio>
 
-#include <libintl.h>
-#define _(String) gettext (String)
-#define N_(String1, String2, n) ngettext ((String1), (String2), (n))
+#include "translate.h"
 
 #include "gamecorethread.h"
 #include "main.h"
@@ -78,7 +76,7 @@ CString CGamecoreThread::getGameStatus()
 
 		CString status;
 		status.format(
-			N_("Waiting for %d remaining player to join", "Waiting for %d remaining players to join",
+			NN_("Waiting for %d remaining player to join", "Waiting for %d remaining players to join",
 			minimum - players), 80, minimum - players);
 		return status;
 	}

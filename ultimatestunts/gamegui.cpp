@@ -20,11 +20,7 @@
 #include <cstdlib>
 #include <unistd.h>
 
-//I18n
-#include <libintl.h>
-#define _(String) gettext (String)
-#define N_(String) String
-#define NN_(String1, String2, n) ngettext ((String1), (String2), (n))
+#include "translate.h"
 
 #include "SDL.h"
 
@@ -287,6 +283,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	CMenu *menu = nullptr;
 	//setting up the menus:
 	addMenu(m_MainPage, new CMenu, 0.0, 0.0, 1.0, 1.0);
+	addMenu(m_LanguagePage, new CMenu, 0.3, 0.2, 0.4, 0.5, false);
 	addMenu(m_GameTypePage, new CMenu, 0.0, 0.0, 1.0, 1.0);
 	addMenu(m_SelectServerPage, new CMenu, 0.0, 0.0, 1.0, 1.0);
 
@@ -402,7 +399,11 @@ bool CGameGUI::reloadConfiguration()
 		if(!fileExists(testfile)) return false;
 	}
 
+	//The default name changes together with the language
+	CString oldName = _("Anonymous");
 	update_shared_configuration(); //sets data dir and language
+	for(SPlayerDescr &p : m_PlayerDescr)
+		if(p.name == oldName) p.name = _("Anonymous");
 
 	updateMenuTexts();
 
@@ -633,6 +634,7 @@ void CGameGUI::updateMenuTexts()
 void CGameGUI::start()
 {
 	enter2DMode();
+	askLanguage();
 
 	CString section = "mainmenu";
 	while(true)
@@ -698,6 +700,25 @@ void CGameGUI::start()
 	}
 
 	leave2DMode();
+}
+
+void CGameGUI::askLanguage()
+{
+	if(theMainConfig->getValue("user_interface", "language_chosen") == "true") return;
+
+	//In both languages, because we don't know which one the player understands
+	m_LanguagePage.m_Title = "Sprache / Language";
+	CMenu *menu = (CMenu *)m_LanguagePage.m_Widgets[0];
+	menu->m_Lines = {"Deutsch", "English"};
+	menu->m_Selected = getCurrentLanguage() == "de" ? 0 : 1; //what the system uses
+	m_ChildWidget = &m_LanguagePage;
+	if(!m_WinSys->runLoop(this)) return; //ask again next time
+
+	theMainConfig->setValue("user_interface", "language", menu->m_Selected == 0 ? "de_DE" : "en");
+	theMainConfig->setValue("user_interface", "language_chosen", "true");
+	reloadConfiguration();
+	m_ChildWidget = &m_LanguagePage;
+	saveSettings();
 }
 
 CString CGameGUI::viewMainMenu()
@@ -1651,7 +1672,7 @@ CString CGameGUI::viewPlayersMenu()
 	if(selected == addplayer)
 	{
 		SPlayerDescr newpl;
-		newpl.name = "AI Player";
+		newpl.name = _("Computer");
 		newpl.isHuman = false;
 		newpl.automaticGearbox = true;
 		for(unsigned int i=0; i < m_CarFiles.size(); i++)

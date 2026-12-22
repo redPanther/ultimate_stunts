@@ -21,8 +21,7 @@
 
 //internationalisation:
 #include <locale.h>
-#include <libintl.h>
-#define _(String) gettext (String)
+#include "translate.h"
 
 //Standard includes
 #include <cstdlib>

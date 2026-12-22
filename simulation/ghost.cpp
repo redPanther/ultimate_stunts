@@ -16,8 +16,7 @@
 
 #include <cstdio>
 
-#include <libintl.h>
-#define _(String) gettext (String)
+#include "translate.h"
 
 #include "datafile.h"
 #include "ghost.h"

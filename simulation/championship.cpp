@@ -14,12 +14,12 @@
  ***************************************************************************/
 
 
+#include "translate.h"
 #include <algorithm>
 
 #include "championship.h"
 #include "datafile.h"
 
-#define N_(String) String
 
 const std::vector<CChampionship::SCup> &CChampionship::getCups()
 {

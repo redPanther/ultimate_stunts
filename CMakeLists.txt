@@ -17,7 +17,6 @@ set(OpenGL_GL_PREFERENCE GLVND)
 find_package(PkgConfig REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
-find_package(Intl REQUIRED)
 pkg_check_modules(SDL REQUIRED IMPORTED_TARGET sdl2)
 pkg_check_modules(SDL_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
 
@@ -63,10 +62,10 @@ add_library(us_shared STATIC
   shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp
   shared/generalmatrix.cpp shared/generalvector.cpp shared/glbfile.cpp
   shared/hello.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp
-  shared/timer.cpp shared/usmisc.cpp shared/vector.cpp)
+  shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/vector.cpp)
 target_include_directories(us_shared PUBLIC shared)
 target_link_libraries(us_shared PUBLIC
-  us_common PkgConfig::SDL Threads::Threads Intl::Intl)
+  us_common PkgConfig::SDL Threads::Threads)
 
 add_library(us_simulation STATIC
   simulation/aiplayercar.cpp simulation/approximation.cpp simulation/bound.cpp

@@ -15,8 +15,7 @@
 
 #include <cmath>
 
-#include <libintl.h>
-#define _(String) gettext (String)
+#include "translate.h"
 
 #include "ghost.h"
 #include "highlights.h"

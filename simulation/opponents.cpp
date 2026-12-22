@@ -13,9 +13,9 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "translate.h"
 #include "opponents.h"
 
-#define N_(String) String
 
 const std::vector<SCharacter> &getCharacters()
 {

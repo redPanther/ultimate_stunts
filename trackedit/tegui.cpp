@@ -20,9 +20,7 @@
 #include <cmath>
 #include <unistd.h>
 
-#include <libintl.h>
-#define _(String) gettext (String)
-#define N_(String1, String2, n) ngettext ((String1), (String2), (n))
+#include "translate.h"
 
 #include "pi.h"
 #include "lconfig.h"
@@ -465,7 +463,8 @@ CString CTEGUI::viewLoadTileMenu()
 	menu->m_Lines.clear();
 	for(unsigned int i=0; i < m_TileFiles.size(); i++)
 	{
-		menu->m_Lines.push_back(m_TileFiles[i].description);
+		const CString &text = m_TileFiles[i].description;
+		menu->m_Lines.push_back(text == "" ? m_TileFiles[i].conffile : CString(_(text.c_str())));
 	}
 
 	m_ChildWidget = &m_LoadPage;

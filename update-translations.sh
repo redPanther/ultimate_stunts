@@ -1,5 +1,3 @@
 #!/bin/sh
-
-cd po
-make install
-cd ..
+# Updates po/ and data/lang/; see tools/translations.py
+exec python3 "$(dirname "$0")/tools/translations.py" "$@"

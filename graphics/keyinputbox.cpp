@@ -17,8 +17,7 @@
 
 #include <GL/gl.h>
 
-#include <libintl.h>
-#define _(String) gettext (String)
+#include "translate.h"
 
 #include "keyinputbox.h"
 #include "uidraw.h"
