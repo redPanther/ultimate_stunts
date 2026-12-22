@@ -195,7 +195,24 @@ float CCollisionDetector::getLineDistance(const CVector &pos, const CVector &dir
 	return ret;
 }
 
-float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, int xtile, int ztile, int htile)
+float CCollisionDetector::getRoofHeight(float x, float z)
+{
+	const CTrack *track = theWorld->getTrack();
+	int x0 = int(0.5 + x / TILESIZE), z0 = int(0.5 + z / TILESIZE);
+	const CVector pos(x, 1000.0, z), down(0, -1, 0);
+	float ret = -1000.0;
+	for(int i = max(0, x0 - 1); i <= min(track->m_L - 1, x0 + 1); i++)
+		for(int j = max(0, z0 - 1); j <= min(track->m_W - 1, z0 + 1); j++)
+			for(int h = 0; h < track->m_H; h++)
+			{
+				if(track->m_Track[h + track->m_H * (j + track->m_W * i)].m_Model == 0 && h > 0) break;
+				float distance = LineTileTest(pos, down, i, j, h, true); //some tunnels only have a ceiling
+				if(distance >= 0.0) ret = max(ret, pos.y - distance);
+			}
+	return ret;
+}
+
+float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, int xtile, int ztile, int htile, bool bothSides)
 {
 	//Tile data
 	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H * (ztile + theWorld->getTrack()->m_W * xtile)];
@@ -224,7 +241,7 @@ float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, i
 		CCollisionFace &theFace = tilemodel->m_Faces[tf];
 
 		float dotpr = d.dotProduct(theFace.nor);
-		if(dotpr > -0.0001)
+		if(dotpr > -0.0001 && !(bothSides && dotpr > 0.0001))
 			continue; //invalid plane, or oriented backwards or parallel
 
 		//Calculate intersection point

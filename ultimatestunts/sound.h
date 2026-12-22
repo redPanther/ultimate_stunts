@@ -55,6 +55,7 @@ public:
 
 protected:
 	const CGameCamera *m_Camera;
+	float m_Roof = 0.0; //1.0 = the camera is in a tunnel
 
 	CMusic *m_Music;
 	CSoundObj *m_MusicObject;

@@ -59,7 +59,7 @@ public:
 	//Headlights of cars; at most MAX_LAMPS are used
 	enum
 	{
-		MAX_LAMPS = 4
+		MAX_LAMPS = 8 //two per car
 	};
 	struct SLamp
 	{ CVector position, direction; };

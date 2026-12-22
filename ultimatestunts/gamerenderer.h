@@ -18,6 +18,8 @@
 #ifndef GAMERENDERER_H
 #define GAMERENDERER_H
 
+#include <unordered_map>
+
 #include "raceeffects.h"
 #include "signs.h"
 #include "codriver.h"
@@ -84,10 +86,13 @@ protected:
 	void viewMovObj(unsigned int n);
 	void viewGhost(unsigned int n);
 	void viewRain();
+	std::unordered_map<int, float> m_RoofHeight; //of the places where it has rained, see viewRain()
 	CRaceEffects m_Effects;
 	CSigns m_Signs;
 	bool m_ShowEffects;
 	void updateLamps();
+	static bool hasLight(const CMovingObject *mo); //are the headlights on?
+	void viewLamps();
 
 	void viewDashboard(unsigned int n);
 	void viewReplayTitle();

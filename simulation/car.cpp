@@ -127,12 +127,16 @@ bool CCar::load(const CString &filename, const CParamList &list)
 		m_EngineSoundBaseRPS = 388.0;
 		if(baseRPS != "")
 			m_EngineSoundBaseRPS = baseRPS.toFloat();
+		m_ElectricEngine = cfile.getValue("sound", "electric") == "true";
 	}
 
 	//One texture:
 	m_Textures.push_back(theWorld->loadObject(cfile.getValue("skin", "texture"), CParamList(), CDataObject::eMaterial));
 
 	//Dashboard info:
+	m_LampPos = cfile.getValue("lights", "front_pos").toVector();
+	if(m_LampPos.abs2() < 0.001) m_LampPos = CVector(0.6, 0.35, -2.0);
+
 	m_Dashboard.background_tex = cfile.getValue("dashboard", "background_tex");
 	m_Dashboard.background_hth = cfile.getValue("dashboard", "background_hth").toFloat();
 
@@ -1108,6 +1112,13 @@ float CCar::getMaxBrakeDeceleration() const
 	for(unsigned int i = 0; i < 4; i++)
 		force += m_Wheel[i].m_BrakeMax / m_Wheel[i].m_Radius;
 	return force * m_InvMass;
+}
+
+float CCar::getEnginePitch() const
+{
+	const float idle = m_ElectricEngine ? 0.0 : 0.25 + 0.10 * m_Engine.m_Gas; //lower ones can't be heard
+	float pitch = m_Engine.m_MainAxisW * m_Engine.getGearRatio() / m_EngineSoundBaseRPS;
+	return sqrtf(pitch * pitch + idle * idle);
 }
 
 //Part of the grip that the brakes can use: steering has priority, so that the car still turns

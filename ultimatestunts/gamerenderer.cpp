@@ -17,6 +17,7 @@
 #include "usgl.h"
 #include "glextensions.h"
 #include <cstdio>
+#include <algorithm>
 #include <cmath>
 #include "lconfig.h"
 #include "pi.h"
@@ -142,6 +143,7 @@ bool CGameRenderer::loadObjData()
 	m_Effects.reset();
 	m_Signs.reset();
 	for(CCoDriver &c : m_CoDrivers) c.reset();
+	m_RoofHeight.clear();
 	return m_GraphicWorld->loadObjects();
 }
 
@@ -597,40 +599,107 @@ void CGameRenderer::renderScene()
 	glDisableClientState(GL_VERTEX_ARRAY);
 
 	if(m_ShowEffects) m_Effects.drawSparks();
+	if(theWorld->getTrack()->m_Environment.m_Night) viewLamps();
 	if(theWorld->m_Conditions.rain > 0.0) viewRain();
 }
 
-//The headlights of the closest cars
+bool CGameRenderer::hasLight(const CMovingObject *mo)
+{
+	return theWorld->getTrack()->m_Environment.m_Night && !mo->m_Ghost && mo->getType() == CMessageBuffer::car &&
+		((const CCar *)mo)->m_RuleStatus.state != CCarRuleStatus::eCrashed;
+}
+
+//Where the headlights are; side: 1.0 = right, -1.0 = left
+static CSceneShader::SLamp getLamp(const CCar *car, float side)
+{
+	CSceneShader::SLamp lamp;
+	const CMatrix &orientation = car->m_Bodies[0].m_OrientationMatrix;
+	CVector pos = car->m_LampPos;
+	pos.x *= side;
+	lamp.position = car->m_Bodies[0].m_Position + orientation * pos;
+	lamp.direction = orientation * CVector(0.12 * side, -0.045, -1.0).normal(); //a bit outwards and down
+	return lamp;
+}
+
+//The headlights of the closest cars light up the surroundings
 void CGameRenderer::updateLamps()
 {
 	if(m_Shader == nullptr) return;
 	m_Shader->setWetness(theWorld->m_Conditions.rain);
 
-	std::vector<CSceneShader::SLamp> lamps;
-	std::vector<float> distances;
-	if(theWorld->getTrack()->m_Environment.m_Night)
-		for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
-		{
-			const CMovingObject *mo = theWorld->getMovingObject(i);
-			if(mo->m_Ghost || mo->getType() != CMessageBuffer::car) continue;
-			if(((const CCar *)mo)->m_RuleStatus.state == CCarRuleStatus::eCrashed) continue;
+	std::vector<std::pair<float, const CCar *>> cars;
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	{
+		const CMovingObject *mo = theWorld->getMovingObject(i);
+		if(hasLight(mo)) cars.push_back({(mo->m_Position - m_Camera->getPosition()).abs2(), (const CCar *)mo});
+	}
+	std::sort(cars.begin(), cars.end());
 
-			CSceneShader::SLamp lamp;
-			lamp.position = mo->m_Position + mo->m_OrientationMatrix * CVector(0.0, 0.2, -1.9);
-			lamp.direction = mo->m_OrientationMatrix * CVector(0.0, -0.04, -1.0);
-			float distance = (mo->m_Position - m_Camera->getPosition()).abs();
-			unsigned int pos = 0;
-			while(pos < distances.size() && distances[pos] < distance) pos++;
-			distances.insert(distances.begin() + pos, distance);
-			lamps.insert(lamps.begin() + pos, lamp);
-		}
+	std::vector<CSceneShader::SLamp> lamps;
+	for(const auto &c : cars)
+		for(float side : {1.0, -1.0}) lamps.push_back(getLamp(c.second, side));
 	m_Shader->setLamps(lamps);
+}
+
+//The lamps themselves, for who looks at the front of a car
+void CGameRenderer::viewLamps()
+{
+	const int steps = 16;
+	const CMatrix &camera = m_Camera->getOrientation();
+	CVector right = camera * CVector(1, 0, 0), up = camera * CVector(0, 1, 0);
+
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_FOG);
+	glDisable(GL_CULL_FACE);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+	glDepthMask(GL_FALSE);
+	glBindTexture(GL_TEXTURE_2D, 0); //no texture
+
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	{
+		const CMovingObject *mo = theWorld->getMovingObject(i);
+		if(!hasLight(mo)) continue;
+		for(float side : {1.0, -1.0})
+		{
+			CSceneShader::SLamp lamp = getLamp((const CCar *)mo, side);
+			CVector toCamera = m_Camera->getPosition() - lamp.position;
+			float distance = toCamera.abs();
+			if(distance < 0.5 || distance > 600.0) continue;
+			toCamera /= distance;
+			float facing = toCamera.dotProduct(lamp.direction);
+			if(facing < 0.05) continue;
+
+			//A bright spot with a halo, that doesn't get smaller as fast as the car
+			CVector center = lamp.position + 0.12 * toCamera;
+			float strength = facing * facing * facing;
+			const float sizes[] = {0.11, 0.22f + 0.45f * strength + 0.010f * distance * strength};
+			const float alphas[] = {0.35f + 0.65f * strength, 0.22f + 0.45f * strength};
+			for(int part = 0; part < 2; part++)
+			{
+				glBegin(GL_TRIANGLE_FAN);
+				glColor4f(1.0, 0.96, 0.84, alphas[part]);
+				glVertex3f(center.x, center.y, center.z);
+				glColor4f(1.0, 0.90, 0.70, part == 0 ? 0.6 * alphas[part] : 0.0);
+				for(int k = 0; k <= steps; k++)
+				{
+					float a = 2.0 * M_PI * k / steps;
+					CVector p = center + sizes[part] * (cosf(a) * right + sinf(a) * up);
+					glVertex3f(p.x, p.y, p.z);
+				}
+				glEnd();
+			}
+		}
+	}
+	glPopAttrib();
 }
 
 void CGameRenderer::viewRain()
 {
 	const int numDrops = 2200;
 	const float size = 24.0, height = 14.0; //of the box around the camera
+	const float cell = 1.5; //m, for the roofs
 	static std::vector<float> random;
 	if(random.empty())
 		for(int i = 0; i < 3 * numDrops; i++) random.push_back(float(rand() / (1.0 + RAND_MAX)));
@@ -661,6 +730,14 @@ void CGameRenderer::viewRain()
 		p.y -= height * (floorf(p.y / height) + 0.5);
 		p.z -= size * (floorf(p.z / size) + 0.5);
 		p += camera;
+
+		//Not in a tunnel or below a bridge
+		int x = int(floorf(p.x / cell)), z = int(floorf(p.z / cell)), key = 16384 * (x + 1024) + (z + 1024);
+		auto roof = m_RoofHeight.find(key);
+		if(roof == m_RoofHeight.end())
+			roof = m_RoofHeight.emplace(key, theWorld->m_Detector.getRoofHeight(cell * (x + 0.5), cell * (z + 0.5))).first;
+		if(p.y < roof->second - 0.8) continue;
+
 		glColor4f(light, light, 1.05 * light, 0.05);
 		glVertex3f(p.x, p.y, p.z);
 		glColor4f(light, light, 1.05 * light, 0.50);

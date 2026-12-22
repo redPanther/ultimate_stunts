@@ -124,14 +124,23 @@ int main(int argc, char *argv[])
 				for(int i = 0; i < 15; i++) g.step(0.02);
 				player.set(0.0, 1.0, -1.0, false);
 				float turned = 0.0, sideways = 0.0;
+				bool audible = true;
 				for(int i = 0; i < 250 && car->m_Velocity.abs() > 14.0; i++)
 				{
+					if(car->getEnginePitch() < 0.2) audible = false;
 					CVector before = car->m_Velocity.normal();
 					g.step(0.02);
 					turned += before.crossProduct(car->m_Velocity.normal()).y;
 					sideways = std::max(sideways, fabsf(car->getSlipAngle()));
 				}
 				printf("%-11s braking in a corner: turns %.0f degrees, slides at most %.0f degrees sideways\n", models[m], deg(turned), deg(sideways));
+				player.set(0.0, 1.0, 1.0, true); //locked wheels
+				for(int i = 0; i < 50; i++)
+				{
+					g.step(0.02);
+					if(car->getEnginePitch() < 0.2) audible = false;
+				}
+				check(audible, "the engine doesn't stop when the wheels do", models[m]);
 				check(turned > 1.2 && sideways < 0.35, "the car can brake and steer together", models[m]);
 			}
 

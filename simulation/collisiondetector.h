@@ -47,6 +47,9 @@ public:
 	//Distance to the first tile in this direction (a unit vector), up to 100 m. Negative = nothing found.
 	float getLineDistance(const CVector &pos, const CVector &dir);
 
+	//Height of the highest surface at a place: what is below it, doesn't get wet. Very low if there is nothing
+	float getRoofHeight(float x, float z);
+
 	const CCollisionFace *getGroundFace(const CVector &pos);
 
 	float getLineCollision(const CVector &pos, const CVector &dir);
@@ -71,7 +74,7 @@ protected:
 	CCollisionFace m_LastGroundFace;
 
 	//Line tile test
-	float LineTileTest(const CVector &pos, const CVector &dir, int xtile, int ztile, int htile);
+	float LineTileTest(const CVector &pos, const CVector &dir, int xtile, int ztile, int htile, bool bothSides = false);
 
 
 	//Generic tests

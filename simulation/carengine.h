@@ -60,7 +60,7 @@ public:
 	float m_MainAxisM;
 	float getWheelM(unsigned int wheelnr);
 
-	float getGearRatio(int gear = -1);
+	float getGearRatio(int gear = -1) const;
 	float getEngineM(float wengine);
 };
 

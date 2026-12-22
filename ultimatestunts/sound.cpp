@@ -19,6 +19,7 @@
 #include <config.h>
 #endif
 
+#include <algorithm>
 #include <cstdlib>
 #include <cmath>
 #include <cstdio> //debugging
@@ -322,6 +323,12 @@ void CSound::update()
 			chn->setPosVel(m_Camera->getPosition(), m_Camera->getVelocity());
 			float speed = m_Camera->getVelocity().abs();
 			float vol = theWorld->m_Conditions.rain * (0.35 + (speed < 60.0 ? 0.004 * speed : 0.24));
+
+			//Only from outside when there is a roof
+			CVector p = m_Camera->getPosition();
+			bool roof = theWorld->m_Detector.getRoofHeight(p.x, p.z) > p.y + 0.5;
+			m_Roof += (1.0 - expf(-theWorld->m_Lastdt / 0.25)) * ((roof ? 1.0 : 0.0) - m_Roof);
+			vol *= 1.0 - 0.8 * m_Roof;
 			chn->setVolume(int(vol * m_SoundVolume));
 			continue;
 		}
@@ -357,11 +364,13 @@ void CSound::update()
 				}
 				case CSoundObj::eEngine:
 				{
-					float engineRPS = theCar->m_Engine.m_MainAxisW * theCar->m_Engine.getGearRatio();
-					float vol = 0.2 + 0.4 * theCar->m_Engine.m_Gas;
-					if(vol > 1.0) vol = 1.0;
-					chn->setFrequency(fabsf(engineRPS / theCar->m_EngineSoundBaseRPS));
-					chn->setVolume(int(vol * m_SoundVolume));
+					//The wheels can stop suddenly, but an engine needs some time
+					float pitch = theCar->getEnginePitch(), vol = 0.2 + 0.4 * theCar->m_Engine.m_Gas, dt = theWorld->m_Lastdt;
+					if(theCar->m_RuleStatus.state == CCarRuleStatus::eCrashed) vol = 0.0;
+					chn->m_SmoothPitch += (1.0 - expf(-dt / (pitch < chn->m_SmoothPitch ? 0.10 : 0.04))) * (pitch - chn->m_SmoothPitch);
+					chn->m_SmoothVolume += (1.0 - expf(-dt / 0.05)) * (vol - chn->m_SmoothVolume);
+					chn->setFrequency(std::max(0.02f, chn->m_SmoothPitch));
+					chn->setVolume(int(chn->m_SmoothVolume * m_SoundVolume));
 					break;
 				}
 				case CSoundObj::eWallSkid:

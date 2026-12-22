@@ -64,6 +64,8 @@ public:
 		eWind
 	} m_SoundType;
 
+	float m_SmoothPitch = 0.0, m_SmoothVolume = 0.0; //of an engine
+
 protected:
 	CVector m_Pos;
 	CVector m_Vel;

@@ -63,7 +63,7 @@ float CCarEngine::getWheelM(unsigned int wheelnr)
 	return 0.0;
 }
 
-float CCarEngine::getGearRatio(int gear)
+float CCarEngine::getGearRatio(int gear) const
 {
 	if(gear < 0) gear = m_Gear;
 	return m_DifferentialRatio * m_GearRatios[gear];

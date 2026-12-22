@@ -102,12 +102,17 @@ public:
 	CString m_DriverName;
 	bool m_HumanDriver = false;
 	float m_EngineSoundBaseRPS; //base engine rad/s of the engine sound
+	bool m_ElectricEngine = false; //silent when it stands still
 
 	//sub objects:
 	CCarEngine m_Engine;
 	CCarWheel m_Wheel[4];
 
 	SCarDashboardInfo m_Dashboard;
+	//Pitch of the engine sound, 1.0 = like the recording. An engine doesn't stop when the wheels do
+	float getEnginePitch() const;
+
+	CVector m_LampPos; //right headlight, in the coordinates of the body; the left one is mirrored
 
 
 	//State variables:

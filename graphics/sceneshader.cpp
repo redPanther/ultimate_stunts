@@ -84,8 +84,8 @@ uniform vec3 worldUp; //in eye coordinates
 uniform int fogMode;  //0: off, 1: linear, 2: exp, 3: exp2
 
 uniform int numLamps;
-uniform vec3 lampPos[4]; //in eye coordinates
-uniform vec3 lampDir[4];
+uniform vec3 lampPos[8]; //in eye coordinates
+uniform vec3 lampDir[8];
 uniform float wet;
 
 uniform bool shadows;
@@ -130,19 +130,21 @@ float sunlight(vec3 n, float ndotl)
 vec3 lampLight(vec3 n)
 {
 	float sum = 0.0;
-	for(int i=0; i < 4; i++)
+	for(int i=0; i < 8; i++)
 		if(i < numLamps)
 		{
 			vec3 d = eyePos - lampPos[i];
 			float dist = length(d);
 			d /= max(dist, 0.01);
-			float beam = smoothstep(0.86, 0.985, dot(d, lampDir[i]));
+			float along = dot(d, lampDir[i]);
+			float beam = 0.85 * smoothstep(0.975, 0.998, along) + 0.10 * smoothstep(0.80, 0.98, along);
 
 			//The road is seen at a small angle, and would be too dark otherwise
 			float angle = 0.35 + 0.65 * max(-dot(n, d), 0.0);
 			sum += beam * angle / (1.0 + dist*dist / 1300.0);
 		}
-	return 2.2 * sum * vec3(1.0, 0.94, 0.80);
+	//Many cars at one place don't make it brighter than daylight
+	return 1.9 * (1.0 - exp(-1.1 * sum)) * vec3(1.0, 0.94, 0.80);
 }
 
 void main()

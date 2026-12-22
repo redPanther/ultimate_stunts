@@ -20,6 +20,7 @@ usage: roadtest --conf=FILE signs TRACK...
 #include "usmisc.h"
 
 static int failures = 0;
+static int allTunnel = 0, allOpen = 0, allWrongRain = 0; //places on the road, and those with rain in a tunnel
 static int allCrests = 0, allWarned = 0; //corners at a crest, and those with a warning
 
 static void check(bool ok, const char *what)
@@ -186,6 +187,30 @@ static void testSigns(const char *track)
 	allWarned += warned;
 	fprintf(stderr, "%-26s %3d signs: %2d for corners, %2d for other things, %3d boards\n", track,
 		int(signs.size()), corners, int(signs.size()) - corners - boards, boards);
+	//It must not rain in tunnels, but it has to rain on a normal road
+	const CTrack *t = theWorld->getTrack();
+	for(const SLinePoint &p : line)
+	{
+		int x = int(p.pos.x / TILESIZE + 0.5), z = int(p.pos.z / TILESIZE + 0.5);
+		if(x < 0 || z < 0 || x >= t->m_L || z >= t->m_W) continue;
+		bool tunnel = false, open = false;
+		int models = 0;
+		for(int h = 0; h < t->m_H; h++)
+		{
+			const STile &tile = t->m_Track[h + t->m_H * (z + t->m_W * x)];
+			if(tile.m_Model == 0) continue;
+			models++;
+			if(fabsf(tile.m_Z * VERTSIZE - p.pos.y) > 1.0) continue;
+			CString name = theWorld->getTileModel(tile.m_Model)->getFilename();
+			if(name.inStr("tunnelhoriz") >= 0) tunnel = true;
+			if(name.inStr("tiles/horiz.conf") >= 0) open = true;
+		}
+		if(models != 1 || (!tunnel && !open)) continue;
+		if(fabsf(p.pos.x / TILESIZE - x) > 0.45 || fabsf(p.pos.z / TILESIZE - z) > 0.45) continue; //next to other tiles
+		bool dry = theWorld->m_Detector.getRoofHeight(p.pos.x, p.pos.z) > p.pos.y + 2.5;
+		(tunnel ? allTunnel : allOpen)++;
+		if(tunnel != dry) allWrongRain++;
+	}
 	check(valid, "all positions are valid");
 	check(clear, "no sign is on the road");
 	game.stopGame(false);
@@ -365,6 +390,8 @@ int main(int argc, char *argv[])
 	{
 		for(int i = 3; i < argc; i++) testSigns(argv[i]);
 		fprintf(stderr, "%d of %d corners at a crest have a warning\n", allWarned, allCrests);
+		fprintf(stderr, "rain: %d places in tunnels, %d on open roads, %d wrong\n", allTunnel, allOpen, allWrongRain);
+		check(allTunnel > 20 && allOpen > 100 && allWrongRain == 0, "it only rains outside");
 		check(4 * allWarned >= 3 * allCrests, "most corners at a crest have a warning");
 	}
 	else if(argc > 4 && strcmp(argv[2], "help") == 0)
