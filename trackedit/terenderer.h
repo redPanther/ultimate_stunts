@@ -61,7 +61,7 @@ protected:
 		int dx,  int dy,
 		int cur_zpos);
 
-	void viewPilaar(int x, int y, int cur_zpos);
+	void viewPillar(int x, int y, int cur_zpos);
 };
 
 #endif

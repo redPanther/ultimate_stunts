@@ -662,6 +662,6 @@ void CEditGraphObj::drawRef() const
 
 void CEditGraphObj::setMaterialColor()
 {
-	float kleur[] = {m_ColorState.x, m_ColorState.y, m_ColorState.z, m_OpacityState};
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, kleur);
+	float color[] = {m_ColorState.x, m_ColorState.y, m_ColorState.z, m_OpacityState};
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
 }

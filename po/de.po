@@ -86,9 +86,6 @@ msgstr "Wenige Zusammenstöße zerstören das Auto."
 msgid "A key puts your car back on the road. See Controls."
 msgstr "Eine Taste setzt das Auto zurück auf die Strecke, siehe Steuerung."
 
-msgid "A part of the texts is only available in English."
-msgstr "Ein Teil der Texte ist nur auf Englisch verfügbar."
-
 msgid "Accelerate"
 msgstr "Gas"
 
@@ -1815,6 +1812,9 @@ msgstr "Weg mit %d Teilen"
 
 msgid "the route is not complete"
 msgstr "der Weg ist nicht vollständig"
+
+#~ msgid "A part of the texts is only available in English."
+#~ msgstr "Ein Teil der Texte ist nur auf Englisch verfügbar."
 
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Auto %d Geschw. %.1f km/h; Gang %d; %.1f U/min"

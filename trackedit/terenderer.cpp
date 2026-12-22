@@ -164,17 +164,17 @@ void CTERenderer::update()
 	glLineWidth(3.5);
 
 	//The active tile
-	int  lengte = m_TrackCache->m_L;
-	int  breedte = m_TrackCache->m_W;
-	if(tgtx>=0 && tgtx<lengte && tgtz>=0 && tgtz<breedte)
+	int  length = m_TrackCache->m_L;
+	int  width = m_TrackCache->m_W;
+	if(tgtx>=0 && tgtx<length && tgtz>=0 && tgtz<width)
 	{
-		int hoogte = m_TrackCache->m_H;
-		int pilaar_index = hoogte * tgtz + hoogte * breedte * tgtx;
+		int height = m_TrackCache->m_H;
+		int pillarIndex = height * tgtz + height * width * tgtx;
 
 		int ymin = 1000, ymax = -1000;
-		for (int i = 0; i < hoogte; i++) //bottom to top
+		for (int i = 0; i < height; i++) //bottom to top
 		{
-			STile temp = m_TrackCache->m_Track[pilaar_index + i]; //welke tile?
+			STile temp = m_TrackCache->m_Track[pillarIndex + i]; //which tile?
 
 			if(temp.m_Model == 0) break; //0 = empty tile
 
@@ -342,31 +342,31 @@ void CTERenderer::drawTrack()
 {
 	glPushMatrix();
 
-	//Nu volgt de weergave-routine
-	int lengte = m_TrackCache->m_L;
-	int  breedte = m_TrackCache->m_W;
+	//The drawing starts here
+	int length = m_TrackCache->m_L;
+	int  width = m_TrackCache->m_W;
 
-	//Nu: de dynamische begrenzing om weergavesnelheid te vergroten
+	//Only draw what is close enough, for a higher speed
 	/*
 	int xmin = (camx-m_Settings.m_VisibleTiles < 0)? 0 : camx-m_Settings.m_VisibleTiles;
-	int xmax = (camx+m_Settings.m_VisibleTiles > lengte)? lengte : camx+m_Settings.m_VisibleTiles;
+	int xmax = (camx+m_Settings.m_VisibleTiles > length)? length : camx+m_Settings.m_VisibleTiles;
 	int zmin = (camz-m_Settings.m_VisibleTiles < 0)? 0 : camz-m_Settings.m_VisibleTiles;
-	int zmax = (camz+m_Settings.m_VisibleTiles > breedte)? breedte : camz+m_Settings.m_VisibleTiles;
+	int zmax = (camz+m_Settings.m_VisibleTiles > width)? width : camz+m_Settings.m_VisibleTiles;
 	*/
 	int xmin = 0;
-	int xmax = lengte;
+	int xmax = length;
 	int zmin = 0;
-	int zmax = breedte;
+	int zmax = width;
 
-	if (camx >= 0) //Linker deel
+	if (camx >= 0) //left part
 	{
-		if (camz <= breedte) viewTrackPart(xmin,zmax-1, camx,camz, 1,-1, camy); //achter
-		if (camz >= 0) viewTrackPart(xmin,zmin, camx,camz+1, 1,1, camy); //voor+linker strook
+		if (camz <= width) viewTrackPart(xmin,zmax-1, camx,camz, 1,-1, camy); //back
+		if (camz >= 0) viewTrackPart(xmin,zmin, camx,camz+1, 1,1, camy); //front and left strip
 	}
-	if (camx <= lengte) //Rechter deel
+	if (camx <= length) //right part
 	{
-		if (camz <= breedte) viewTrackPart(xmax-1,zmax-1, camx-1,camz, -1,-1, camy); //achter
-		if (camz >= 0) viewTrackPart(xmax-1,zmin, camx-1,camz+1, -1,1, camy); //voor+rechter strook
+		if (camz <= width) viewTrackPart(xmax-1,zmax-1, camx-1,camz, -1,-1, camy); //back
+		if (camz >= 0) viewTrackPart(xmax-1,zmin, camx-1,camz+1, -1,1, camy); //front and right strip
 	}
 
 	glPopMatrix();
@@ -378,27 +378,27 @@ void CTERenderer::viewTrackPart(
 	int dx,  int dy,
 	int cur_zpos)
 {
-	int lengte = m_TrackCache->m_L;
-	int  breedte = m_TrackCache->m_W;
+	int length = m_TrackCache->m_L;
+	int  width = m_TrackCache->m_W;
 
 	glPushMatrix();
 	glTranslatef(xmin * TILESIZE, 0, ymin * TILESIZE);
 
 	if(xmin<0) xmin=0;
 	if(ymin<0) ymin=0;
-	if(xmin>=lengte) xmin=lengte-1;
-	if(ymin>=breedte) ymin=breedte-1;
+	if(xmin>=length) xmin=length-1;
+	if(ymin>=width) ymin=width-1;
 	if(xmax<-1) xmax=-1;
 	if(ymax<-1) ymax=-1;
-	if(xmax>lengte) xmax=lengte;
-	if(ymax>breedte) ymax=breedte;
+	if(xmax>length) xmax=length;
+	if(ymax>width) ymax=width;
 
 	for (int i = xmin; dx*i < dx*xmax; i+=dx)
 	{
 		glPushMatrix();
 		for (int j = ymin; dy*j < dy*ymax; j+=dy)
 		{
-			viewPilaar(i, j, cur_zpos);
+			viewPillar(i, j, cur_zpos);
 			glTranslatef(0, 0, dy * TILESIZE);
 		}
 		glPopMatrix();
@@ -408,17 +408,17 @@ void CTERenderer::viewTrackPart(
 	glPopMatrix();
 }
 
-void CTERenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
+void CTERenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 {
-	int  breedte = m_TrackCache->m_W;
-	int hoogte = m_TrackCache->m_H;
+	int  width = m_TrackCache->m_W;
+	int height = m_TrackCache->m_H;
 
 	glPushMatrix();
 
 		int lod;
 		int d=abs(camx-x);
-		int dy=abs(camz-y); //Dit (camz) is geen typefout!!!
-		if(dy>d) d=dy; //d is de grootste van de 2
+		int dy=abs(camz-y); //This (camz) is not a typing error!
+		if(dy>d) d=dy; //d is the larger one of the two
 
 		if(d>7)
 			lod = 4;
@@ -432,34 +432,34 @@ void CTERenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 		//One LOD closer in the track editor:
 		if(lod>1) lod--;
 
-		int pilaar_index = hoogte * y + hoogte * breedte * x;
+		int pillarIndex = height * y + height * width * x;
 		int ynu = 0;
 		int rnu = 0;
 
-		for (int i = 0; i < hoogte; i++) //bottom to top
+		for (int i = 0; i < height; i++) //bottom to top
 		{
-			STile temp = m_TrackCache->m_Track[pilaar_index + i]; //welke tile?
+			STile temp = m_TrackCache->m_Track[pillarIndex + i]; //which tile?
 
 			if(temp.m_Model == 0) break; //0 = empty tile
 
-			//goede hoogte
+			//right height
 			int ystrax = temp.m_Z;
 
 			if(ystrax >= camy)
 			{
-				for(int j = hoogte-1; j >= i; j--) //top to bottom
+				for(int j = height-1; j >= i; j--) //top to bottom
 				{
-					temp = m_TrackCache->m_Track[pilaar_index + j]; //welke tile?
+					temp = m_TrackCache->m_Track[pillarIndex + j]; //which tile?
 
 					if(temp.m_Model > 0) //0 = empty tile
 					{
-						//goede hoogte
+						//right height
 						ystrax = temp.m_Z;
 
 						glTranslatef(0, VERTSIZE*(ystrax-ynu),0);
 						ynu = ystrax;
 
-						//goede orientatie
+						//right orientation
 						int rstrax = temp.m_R;
 						if (rstrax != rnu)
 						{
@@ -477,7 +477,7 @@ void CTERenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 			glTranslatef(0, VERTSIZE*(ystrax-ynu),0);
 			ynu = ystrax;
 
-			//goede orientatie
+			//right orientation
 			int rstrax = temp.m_R;
 			if (rstrax != rnu)
 			{
@@ -485,7 +485,7 @@ void CTERenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 				rnu = rstrax;
 			}
 
-			//tekenen
+			//draw
 			theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, nullptr, lod, 0.0);
 		}
 

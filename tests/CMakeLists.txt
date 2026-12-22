@@ -148,7 +148,7 @@ add_test(NAME language
   COMMAND languagetest --conf=${CMAKE_CURRENT_BINARY_DIR}/language/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/language)
 
-# Every text of the game has a German translation.
+# Every text of the game is translated into all languages.
 find_program(XGETTEXT xgettext)
 find_package(Python3 COMPONENTS Interpreter)
 if(XGETTEXT AND Python3_FOUND)

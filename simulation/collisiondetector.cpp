@@ -40,9 +40,9 @@ float CCollisionDetector::getLineCollision(const CVector &pos, const CVector &di
 {
 	CVector dirnorm = dir.normal();
 
-	int lengte = theWorld->getTrack()->m_L;
-	int breedte = theWorld->getTrack()->m_W;
-	int hoogte = theWorld->getTrack()->m_H;
+	int length = theWorld->getTrack()->m_L;
+	int width = theWorld->getTrack()->m_W;
+	int height = theWorld->getTrack()->m_H;
 
 	int xp = (int)(0.5 + (pos.x)/TILESIZE);
 	int zp = (int)(0.5 + (pos.z)/TILESIZE);
@@ -54,15 +54,15 @@ float CCollisionDetector::getLineCollision(const CVector &pos, const CVector &di
 	if(dir.z < 0.0) {zmin-=2;} else {zmax+=2;}
 
 	if(xmin < 0)         xmin = 0;
-	if(xmax > lengte-1)  xmax = lengte-1;
+	if(xmax > length-1)  xmax = length-1;
 	if(zmin < 0)         zmin = 0;
-	if(zmax > breedte-1) zmax = breedte-1;
+	if(zmax > width-1) zmax = width-1;
 
 	//TODO: follow line over large area
 
 	for(int x=xmin; x<=xmax; x++)
 		for(int z=zmin; z<=zmax; z++)
-			for(int h=0; h<hoogte; h++)
+			for(int h=0; h<height; h++)
 			{
 				float ret = LineTileTest(pos, dirnorm, x, z, h);
 				if(ret >= 0.0)
@@ -93,9 +93,9 @@ vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *ob
 	ret = ObjTrackBoundTest(obj->m_Bodies[0], -obj->m_Velocity);
 
 	//Moving object to tile collisions
-	int lengte = theWorld->getTrack()->m_L;
-	int breedte = theWorld->getTrack()->m_W;
-	int hoogte = theWorld->getTrack()->m_H;
+	int length = theWorld->getTrack()->m_L;
+	int width = theWorld->getTrack()->m_W;
+	int height = theWorld->getTrack()->m_H;
 	{
 		CVector pos = obj->m_Position;
 
@@ -103,13 +103,13 @@ vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *ob
 		int z = (int)(0.5 + (pos.z)/TILESIZE);
 
 		int xmin = (x-1 < 0)? 0 : x-1;
-		int xmax = (x+1 > lengte-1)? lengte-1 : x+1;
+		int xmax = (x+1 > length-1)? length-1 : x+1;
 		int zmin = (z-1 < 0)? 0 : z-1;
-		int zmax = (z+1 > breedte-1)? breedte-1 : z+1;
+		int zmax = (z+1 > width-1)? width-1 : z+1;
 
 		for(x=xmin; x<=xmax; x++)
 			for(z=zmin; z<=zmax; z++)
-				for(int h=0; h<hoogte; h++)
+				for(int h=0; h<height; h++)
 				{
 					vector<CCollisionData> tcolls = ObjTileTest(obj, x, z, h);
 					for(unsigned int c=0 ; c < tcolls.size(); c++)
@@ -146,21 +146,21 @@ const CCollisionFace *CCollisionDetector::getGroundFace(const CVector &pos)
 	float dmax = 12.0; //if you're higher than this then you must be flying
 
 	//Moving object to tile test
-	int lengte = theWorld->getTrack()->m_L;
-	int breedte = theWorld->getTrack()->m_W;
-	int hoogte = theWorld->getTrack()->m_H;
+	int length = theWorld->getTrack()->m_L;
+	int width = theWorld->getTrack()->m_W;
+	int height = theWorld->getTrack()->m_H;
 
 	int x = (int)(0.5 + (pos.x)/TILESIZE);
 	int z = (int)(0.5 + (pos.z)/TILESIZE);
 
 	int xmin = (x-1 < 0)? 0 : x-1;
-	int xmax = (x+1 > lengte-1)? lengte-1 : x+1;
+	int xmax = (x+1 > length-1)? length-1 : x+1;
 	int zmin = (z-1 < 0)? 0 : z-1;
-	int zmax = (z+1 > breedte-1)? breedte-1 : z+1;
+	int zmax = (z+1 > width-1)? width-1 : z+1;
 
 	for(x=xmin; x<=xmax; x++)
 		for(z=zmin; z<=zmax; z++)
-			for(int h=0; h<hoogte; h++)
+			for(int h=0; h<height; h++)
 			{
 				const CCollisionFace *grnd = getTileGround(x, z, h, pos, dmax);
 				if(grnd != nullptr)

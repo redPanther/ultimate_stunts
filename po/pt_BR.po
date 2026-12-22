@@ -45,55 +45,52 @@ msgstr " [O servidor escolherá um]"
 
 #, c-format
 msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
-msgstr ""
+msgstr "\"%s\" estava em uso para \"%s\". Os botões foram trocados."
 
 #, c-format
 msgid "%.0f hp, %.0f kg"
-msgstr ""
+msgstr "%.0f cv, %.0f kg"
 
 #, c-format
 msgid "%.1f s in the air"
-msgstr ""
+msgstr "%.1f s no ar"
 
 #, c-format
 msgid "%d points"
-msgstr ""
+msgstr "%d pontos"
 
 #, c-format
 msgid "%d%% damage"
-msgstr ""
+msgstr "%d%% de dano"
 
 #, c-format
 msgid "%s: final result"
-msgstr ""
+msgstr "%s: resultado final"
 
 #, c-format
 msgid "%s: race %d of %d"
-msgstr ""
+msgstr "%s: corrida %d de %d"
 
 msgid "1.0 is real time."
-msgstr ""
+msgstr "1.0 é o tempo real."
 
 msgid "<press a key>"
 msgstr "<pressione uma tecla>"
 
 msgid "A computer player is testing the track..."
-msgstr ""
+msgstr "Um piloto do computador testa a pista..."
 
 msgid "A few collisions wreck the car."
-msgstr ""
+msgstr "Poucas colisões destroem o carro."
 
 msgid "A key puts your car back on the road. See Controls."
-msgstr ""
-
-msgid "A part of the texts is only available in English."
-msgstr ""
+msgstr "Uma tecla põe o carro de volta na pista. Veja Controles."
 
 msgid "Accelerate"
-msgstr ""
+msgstr "Acelerar"
 
 msgid "Adaptive"
-msgstr ""
+msgstr "Adaptativa"
 
 msgid "Add a new tile"
 msgstr "Adicionar um novo tile"
@@ -102,150 +99,150 @@ msgid "Add a player"
 msgstr "Adicionar um jogador"
 
 msgid "Advertisement flag"
-msgstr ""
+msgstr "Bandeira de propaganda"
 
 msgid "Air spin"
-msgstr ""
+msgstr "Giro no ar"
 
 msgid "Alps"
-msgstr ""
+msgstr "Alpes"
 
 msgid "Amateur league"
-msgstr ""
+msgstr "Liga amadora"
 
 msgid "And now you stay behind me."
-msgstr ""
+msgstr "E agora fique atrás de mim."
 
 msgid "Anonymous"
 msgstr "Anônimo"
 
 msgid "Anti-aliasing. Works after restarting the game."
-msgstr ""
+msgstr "Antisserrilhado. Funciona após reiniciar o jogo."
 
 msgid "Apply"
-msgstr ""
+msgstr "Aplicar"
 
 msgid "Applying the new value failed"
 msgstr "Aplicação do novo valor falhou"
 
 msgid "Arcade"
-msgstr ""
+msgstr "Arcade"
 
 msgid "Art designers:"
 msgstr "Designers de arte:"
 
 msgid "As many frames as possible; the picture can tear."
-msgstr ""
+msgstr "O máximo de quadros possível; a imagem pode se partir."
 
 msgid "Automatic gearbox"
-msgstr ""
+msgstr "Câmbio automático"
 
 msgid "Back"
-msgstr ""
+msgstr "Voltar"
 
 msgid "Back on the road"
-msgstr ""
+msgstr "De volta na pista"
 
 msgid "Back to the road"
-msgstr ""
+msgstr "Voltar à pista"
 
 msgid "Background image file:"
 msgstr "Arquivo de imagem do fundo:"
 
 msgid "Background size"
-msgstr ""
+msgstr "Tamanho do fundo"
 
 msgid "Banked corner, entering to the left"
-msgstr ""
+msgstr "Curva inclinada, entrada à esquerda"
 
 msgid "Banked corner, entering to the right"
-msgstr ""
+msgstr "Curva inclinada, entrada à direita"
 
 msgid "Banked corner, mid piece"
-msgstr ""
+msgstr "Curva inclinada, parte central"
 
 msgid "Banked road"
-msgstr ""
+msgstr "Pista inclinada"
 
 msgid "Banked road entrance(1)"
-msgstr ""
+msgstr "Pista inclinada, entrada (1)"
 
 msgid "Banked road entrance(2)"
-msgstr ""
+msgstr "Pista inclinada, entrada (2)"
 
 msgid "Barrel roll"
-msgstr ""
+msgstr "Tonel"
 
 msgid "Beach in the evening"
-msgstr ""
+msgstr "Praia ao entardecer"
 
 msgid "Beginner's cup"
-msgstr ""
+msgstr "Copa dos iniciantes"
 
 #, c-format
 msgid "Best place: %d"
-msgstr ""
+msgstr "Melhor posição: %d"
 
 msgid "Best result: "
-msgstr ""
+msgstr "Melhor resultado: "
 
 msgid "Best time: "
 msgstr "Melhor tempo: "
 
 msgid "Better tires"
-msgstr ""
+msgstr "Pneus melhores"
 
 msgid "Blocked pipe"
-msgstr ""
+msgstr "Tubo bloqueado"
 
 msgid "Both work at the same time."
-msgstr ""
+msgstr "Os dois funcionam ao mesmo tempo."
 
 msgid "Brake / reverse"
-msgstr ""
+msgstr "Frear / ré"
 
 msgid "Brakes are for cowards!"
-msgstr ""
+msgstr "Freio é para covardes!"
 
 msgid "Braking and steering share the grip."
-msgstr ""
+msgstr "Frenagem e direção dividem a aderência."
 
 msgid "Braking gets the grip that steering doesn't use."
-msgstr ""
+msgstr "A frenagem recebe a aderência que a direção não usa."
 
 msgid "Bridge body on hill slope"
-msgstr ""
+msgstr "Corpo da ponte em encosta"
 
 msgid "Bridge body on horizontal ground"
-msgstr ""
+msgstr "Corpo da ponte em solo plano"
 
 msgid "Bridge road (for solid bridge)"
-msgstr ""
+msgstr "Pista da ponte (ponte sólida)"
 
 msgid "Bridge road (transparent)"
-msgstr ""
+msgstr "Pista da ponte (transparente)"
 
 msgid "Bridge road corner, entering to the left"
-msgstr ""
+msgstr "Curva da ponte, entrada à esquerda"
 
 msgid "Bridge road corner, entering to the right"
-msgstr ""
+msgstr "Curva da ponte, entrada à direita"
 
 msgid "Bridge road corner, mid piece"
-msgstr ""
+msgstr "Curva da ponte, parte central"
 
 msgid "But my jumps are nicer."
-msgstr ""
+msgstr "Mas os meus saltos são mais bonitos."
 
 #, c-format
 msgid "Buy %s for %s? It can take part from this league on: %s."
-msgstr ""
+msgstr "Comprar %s por %s? Pode participar a partir desta liga: %s."
 
 msgid "Buy a car"
-msgstr ""
+msgstr "Comprar um carro"
 
 msgid "Can be faster on some computers."
-msgstr ""
+msgstr "Pode ser mais rápido em alguns computadores."
 
 msgid "Can't delete: there needs to be at least one player"
 msgstr "Não pode ser apagado: é necessário pelo menos um jogador"
@@ -254,19 +251,19 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 msgid "Canyon"
-msgstr ""
+msgstr "Cânion"
 
 msgid "Canyon Entrance"
-msgstr ""
+msgstr "Cânion, entrada"
 
 msgid "Canyon Intersection (bottom road)"
-msgstr ""
+msgstr "Cânion, cruzamento (pista de baixo)"
 
 msgid "Canyon Intersection (top road)"
-msgstr ""
+msgstr "Cânion, cruzamento (pista de cima)"
 
 msgid "Canyon corner"
-msgstr ""
+msgstr "Cânion, curva"
 
 msgid "Car        : "
 msgstr "Carro           : "
@@ -275,13 +272,13 @@ msgid "Car color:"
 msgstr "Cor do carro:"
 
 msgid "Car preview in the menu"
-msgstr ""
+msgstr "Prévia do carro no menu"
 
 msgid "Career"
-msgstr ""
+msgstr "Carreira"
 
 msgid "Championship"
-msgstr ""
+msgstr "Campeonato"
 
 msgid "Change scenery settings"
 msgstr "Mudar configurações de cenário"
@@ -290,7 +287,7 @@ msgid "Change the background image"
 msgstr "Mudar a imagem do fundo"
 
 msgid "Change the camera"
-msgstr ""
+msgstr "Mudar a câmera"
 
 msgid "Change the cloud and background color"
 msgstr "Mudar cor da nuvem e fundo"
@@ -320,58 +317,58 @@ msgid "Change tiles collection"
 msgstr "Mudar coleção de tiles"
 
 msgid "Changes the pitch of passing cars."
-msgstr ""
+msgstr "Altera o tom dos carros que passam."
 
 msgid "Choose a car color"
 msgstr "Selecione uma cor de carro"
 
 msgid "Church"
-msgstr ""
+msgstr "Igreja"
 
 msgid "City at night"
-msgstr ""
+msgstr "Cidade à noite"
 
 msgid "Classic"
-msgstr ""
+msgstr "Clássico"
 
 msgid "Clear"
-msgstr ""
+msgstr "Limpo"
 
 msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
-msgstr ""
+msgstr "Clique: mover   De novo: colocar   R: girar   Tab: outro tile   Del: apagar   Roda: zoom"
 
 msgid "Cliffroad"
-msgstr ""
+msgstr "Pista do penhasco"
 
 msgid "Cliffroad Bottom"
-msgstr ""
+msgstr "Pista do penhasco, base"
 
 msgid "Cliffroad Corner"
-msgstr ""
+msgstr "Pista do penhasco, curva"
 
 msgid "Cliffroad Corner 2"
-msgstr ""
+msgstr "Pista do penhasco, curva 2"
 
 msgid "Cliffroad Corner Bottom"
-msgstr ""
+msgstr "Pista do penhasco, curva, base"
 
 msgid "Cliffroad Corner Bottom 2"
-msgstr ""
+msgstr "Pista do penhasco, curva, base 2"
 
 msgid "Cliffroad Entrance"
-msgstr ""
+msgstr "Pista do penhasco, entrada"
 
 msgid "Cliffroad Entrance 2"
-msgstr ""
+msgstr "Pista do penhasco, entrada 2"
 
 msgid "Cliffroad Entrance Bottom"
-msgstr ""
+msgstr "Pista do penhasco, entrada, base"
 
 msgid "Cliffroad Entrance Bottom 2"
-msgstr ""
+msgstr "Pista do penhasco, entrada, base 2"
 
 msgid "Climb bridge section"
-msgstr ""
+msgstr "Trecho de ponte em subida"
 
 msgid "Cloud and background color:"
 msgstr "Cor da nuvem e fundo:"
@@ -380,38 +377,38 @@ msgid "Cloud image file:"
 msgstr "Arquivo de imagem da nuvem:"
 
 msgid "Cloudy"
-msgstr ""
+msgstr "Nublado"
 
 msgid "Collect points for jumps, rolls, loopings and drifts until the time is up."
-msgstr ""
+msgstr "Ganhe pontos com saltos, giros, loopings e drifts até o tempo acabar."
 
 msgid "Collisions damage the car, and the engine loses power."
-msgstr ""
+msgstr "As colisões danificam o carro, e o motor perde potência."
 
 msgid "Collisions do no damage at all."
-msgstr ""
+msgstr "As colisões não causam nenhum dano."
 
 msgid "Colored mouse cursor"
-msgstr ""
+msgstr "Cursor do mouse colorido"
 
 #, c-format
 msgid "Combination x%d"
-msgstr ""
+msgstr "Combinação x%d"
 
 msgid "Combine"
-msgstr ""
+msgstr "Combinar"
 
 msgid "Combined start and finish tile"
-msgstr ""
+msgstr "Largada e chegada juntas"
 
 msgid "Combined start and finish tile (Dirt)"
-msgstr ""
+msgstr "Largada e chegada juntas (terra)"
 
 msgid "Combined start and finish tile (Ice)"
-msgstr ""
+msgstr "Largada e chegada juntas (gelo)"
 
 msgid "Compiled vertex arrays"
-msgstr ""
+msgstr "Vertex arrays compilados"
 
 msgid "Computer"
 msgstr "Computador"
@@ -421,14 +418,14 @@ msgstr "Configure o Jogador:"
 
 #, c-format
 msgid "Congratulations! You have been promoted: %s."
-msgstr ""
+msgstr "Parabéns! Você foi promovido: %s."
 
 msgid "Congratulations! You have won everything. You are the champion of all leagues!"
-msgstr ""
+msgstr "Parabéns! Você ganhou tudo. Você é o campeão de todas as ligas!"
 
 #, c-format
 msgid "Congratulations! You have won the %s!"
-msgstr ""
+msgstr "Parabéns! Você ganhou: %s!"
 
 #, c-format
 msgid "Connected to server \"%s\""
@@ -438,82 +435,82 @@ msgid "Connecting to the server failed"
 msgstr "Conexão com o servidor falhou"
 
 msgid "Controls"
-msgstr ""
+msgstr "Controles"
 
 msgid "Cork left/right"
-msgstr ""
+msgstr "Parafuso esquerda/direita"
 
 msgid "Corkscrew"
-msgstr ""
+msgstr "Parafuso"
 
 msgid "Corkscrew bridge left 1"
-msgstr ""
+msgstr "Ponte espiral esquerda 1"
 
 msgid "Corkscrew bridge left 2"
-msgstr ""
+msgstr "Ponte espiral esquerda 2"
 
 msgid "Corkscrew bridge left 3"
-msgstr ""
+msgstr "Ponte espiral esquerda 3"
 
 msgid "Corkscrew bridge left 4"
-msgstr ""
+msgstr "Ponte espiral esquerda 4"
 
 msgid "Corkscrew bridge right 1"
-msgstr ""
+msgstr "Ponte espiral direita 1"
 
 msgid "Corkscrew bridge right 2"
-msgstr ""
+msgstr "Ponte espiral direita 2"
 
 msgid "Corkscrew bridge right 3"
-msgstr ""
+msgstr "Ponte espiral direita 3"
 
 msgid "Corkscrew bridge right 4"
-msgstr ""
+msgstr "Ponte espiral direita 4"
 
 msgid "Could not find a server. Do you want to set it manually?"
 msgstr "Não foi encontrado servidor. Quer configurar manualmente?"
 
 msgid "Create a new track"
-msgstr ""
+msgstr "Criar uma nova pista"
 
 msgid "Create a random track"
-msgstr ""
+msgstr "Criar uma pista aleatória"
 
 msgid "Creating a track failed"
-msgstr ""
+msgstr "A criação da pista falhou"
 
 msgid "Credits and License"
 msgstr "Créditos e Licença"
 
 msgid "Crenellation"
-msgstr ""
+msgstr "Ameias"
 
 msgid "Crenellation corner"
-msgstr ""
+msgstr "Ameias, canto"
 
 msgid "Crossroad"
-msgstr ""
+msgstr "Cruzamento"
 
 msgid "Crossroad (Dirt)"
-msgstr ""
+msgstr "Cruzamento (terra)"
 
 msgid "Crossroad (Ice)"
-msgstr ""
+msgstr "Cruzamento (gelo)"
 
 msgid "Damage"
-msgstr ""
+msgstr "Dano"
 
 msgid "Day"
-msgstr ""
+msgstr "Dia"
 
 msgid "Dead zone"
-msgstr ""
+msgstr "Zona morta"
 
 msgid "Defaults"
-msgstr ""
+msgstr "Padrão"
 
 msgid "Delete"
-msgstr ""
+msgstr "Apagar"
 
 msgid "Delete this player"
 msgstr "Apagar este jogador"
@@ -525,58 +522,58 @@ msgid "Delete this tile"
 msgstr "Apagar este tile"
 
 msgid "Dents need modern lighting."
-msgstr ""
+msgstr "Amassados precisam da iluminação moderna."
 
 msgid "Device"
-msgstr ""
+msgstr "Dispositivo"
 
 msgid "Diagonal ground 1"
-msgstr ""
+msgstr "Solo inclinado 1"
 
 msgid "Diagonal ground 2"
-msgstr ""
+msgstr "Solo inclinado 2"
 
 msgid "Diagonal ground 3"
-msgstr ""
+msgstr "Solo inclinado 3"
 
 msgid "Diagonal ground 4"
-msgstr ""
+msgstr "Solo inclinado 4"
 
 msgid "Diagonal ground 5"
-msgstr ""
+msgstr "Solo inclinado 5"
 
 msgid "Difficulty"
-msgstr ""
+msgstr "Dificuldade"
 
 msgid "Display lists"
-msgstr ""
+msgstr "Display lists"
 
 msgid "Do you really want to give up?"
-msgstr ""
+msgstr "Você quer mesmo desistir?"
 
 msgid "Do you really want to quit?"
 msgstr "Você realmente quer sair?"
 
 msgid "Doppler effect"
-msgstr ""
+msgstr "Efeito Doppler"
 
 msgid "Drift"
-msgstr ""
+msgstr "Drift"
 
 msgid "Drive on this track now (key T)"
-msgstr ""
+msgstr "Dirigir nesta pista agora (tecla T)"
 
 msgid "Drive!"
 msgstr "Dirija!"
 
 msgid "Driving physics"
-msgstr ""
+msgstr "Física de direção"
 
 msgid "Dust"
-msgstr ""
+msgstr "Poeira"
 
 msgid "Easy"
-msgstr ""
+msgstr "Fácil"
 
 msgid "Edit this tile"
 msgstr "Editar este tile"
@@ -585,28 +582,28 @@ msgid "Edit track"
 msgstr "Editar pista"
 
 msgid "Effects"
-msgstr ""
+msgstr "Efeitos"
 
 msgid "Elevated highway road"
-msgstr ""
+msgstr "Rodovia elevada"
 
 msgid "Elevated highway road, entrance"
-msgstr ""
+msgstr "Rodovia elevada, entrada"
 
 msgid "Empty"
-msgstr ""
+msgstr "Vazio"
 
 msgid "End the race"
-msgstr ""
+msgstr "Terminar a corrida"
 
 msgid "Enter a name for the server:"
 msgstr "Escreva o nome do servidor:"
 
 msgid "Enter a name for the track:"
-msgstr ""
+msgstr "Digite um nome para a pista:"
 
 msgid "Enter or Esc: skip"
-msgstr ""
+msgstr "Enter ou Esc: pular"
 
 msgid "Enter the filename:"
 msgstr "Escreva o nome do arquivo:"
@@ -636,34 +633,34 @@ msgid "Error: more than one start in the track\n"
 msgstr "Erro: mais de uma largada na pista\n"
 
 msgid "Evening"
-msgstr ""
+msgstr "Entardecer"
 
 msgid "Every player has separate keys."
-msgstr ""
+msgstr "Cada jogador tem suas próprias teclas."
 
 msgid "Every real collision wrecks the car, like in the original game."
-msgstr ""
+msgstr "Toda colisão de verdade destrói o carro, como no jogo original."
 
 msgid "Everybody"
-msgstr ""
+msgstr "Todos"
 
 msgid "Excuse me, may I?"
-msgstr ""
+msgstr "Com licença, posso?"
 
 msgid "Exit"
 msgstr "Sair"
 
 msgid "Expert"
-msgstr ""
+msgstr "Especialista"
 
 msgid "Farm house"
-msgstr ""
+msgstr "Casa de fazenda"
 
 msgid "Feel the collisions."
-msgstr ""
+msgstr "Sinta as colisões."
 
 msgid "Few"
-msgstr ""
+msgstr "Poucos"
 
 #, c-format
 msgid "File %s already exists. Overwrite?"
@@ -674,16 +671,16 @@ msgid "File %s already exists. Overwrite? The hiscore of the track will be reset
 msgstr "Arquivo %s já existe. Sobrescrever? O recorde da pista vai ser apagado."
 
 msgid "Finish tile (NOT a start!)"
-msgstr ""
+msgstr "Chegada (NÃO é largada!)"
 
 msgid "Flag advertisement"
-msgstr ""
+msgstr "Propaganda em bandeira"
 
 msgid "Flip"
-msgstr ""
+msgstr "Mortal"
 
 msgid "Fog"
-msgstr ""
+msgstr "Neblina"
 
 msgid "Fog color:"
 msgstr "Cor da neblina:"
@@ -693,16 +690,16 @@ msgid "Frame rate: %.1f FPS"
 msgstr "Taxa de quadros por segundo: %.1f QPS"
 
 msgid "Full grip for braking and steering at the same time."
-msgstr ""
+msgstr "Aderência total para frear e virar ao mesmo tempo."
 
 msgid "Full screen"
-msgstr ""
+msgstr "Tela cheia"
 
 msgid "GO!"
 msgstr "VAI!"
 
 msgid "Game"
-msgstr ""
+msgstr "Jogo"
 
 msgid "Game is being started"
 msgstr "O jogo está iniciando"
@@ -711,71 +708,71 @@ msgid "Game paused"
 msgstr "Jogo pausado"
 
 msgid "Game speed"
-msgstr ""
+msgstr "Velocidade do jogo"
 
 msgid "Gamepad"
-msgstr ""
+msgstr "Gamepad"
 
 msgid "Garage"
-msgstr ""
+msgstr "Garagem"
 
 msgid "Gear down"
-msgstr ""
+msgstr "Reduzir marcha"
 
 msgid "Gear up"
-msgstr ""
+msgstr "Aumentar marcha"
 
 msgid "Gearbox    : "
 msgstr "Câmbio    : "
 
 msgid "Ghost"
-msgstr ""
+msgstr "Fantasma"
 
 msgid "Ghost car"
-msgstr ""
+msgstr "Carro fantasma"
 
 msgid "Give up"
-msgstr ""
+msgstr "Desistir"
 
 msgid "Goal"
-msgstr ""
+msgstr "Objetivo"
 
 msgid "Graphics"
-msgstr ""
+msgstr "Gráficos"
 
 msgid "Greek temple"
-msgstr ""
+msgstr "Templo grego"
 
 msgid "Handbrake"
-msgstr ""
+msgstr "Freio de mão"
 
 msgid "Hard"
-msgstr ""
+msgstr "Difícil"
 
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Olá, mundo!\n"
 
 msgid "Hides the end of the viewing distance."
-msgstr ""
+msgstr "Esconde o fim da distância de visão."
 
 msgid "Higher values are faster, but uglier."
-msgstr ""
+msgstr "Valores maiores são mais rápidos, mas mais feios."
 
 msgid "Higher values are sharper, but need more memory."
-msgstr ""
+msgstr "Valores maiores são mais nítidos, mas usam mais memória."
 
 msgid "Higher values are slower."
-msgstr ""
+msgstr "Valores maiores são mais lentos."
 
 msgid "Highway road"
-msgstr ""
+msgstr "Rodovia"
 
 msgid "Highway road, entrance"
-msgstr ""
+msgstr "Rodovia, entrada"
 
 msgid "Highway road, jump"
-msgstr ""
+msgstr "Rodovia, rampa"
 
 msgid "Hiscore"
 msgstr "Recordes"
@@ -784,52 +781,52 @@ msgid "Horizon sky color:"
 msgstr "Cor do céu do horizonte:"
 
 msgid "Horizontal ground"
-msgstr ""
+msgstr "Solo plano"
 
 msgid "Horn"
-msgstr ""
+msgstr "Buzina"
 
 msgid "Hotel"
-msgstr ""
+msgstr "Hotel"
 
 msgid "How did you do that?"
-msgstr ""
+msgstr "Como você fez isso?"
 
 msgid "Human   "
 msgstr "Humano   "
 
 msgid "I had it under control. Almost."
-msgstr ""
+msgstr "Estava tudo sob controle. Quase."
 
 msgid "Ice"
-msgstr ""
+msgstr "Gelo"
 
 msgid "Import"
-msgstr ""
+msgstr "Importar"
 
 msgid "Import Stunts track"
 msgstr "Importar pista de Stunts"
 
 msgid "In percent. Higher values help if the car steers by itself."
-msgstr ""
+msgstr "Em porcentagem. Valores maiores ajudam se o carro vira sozinho."
 
 msgid "In seconds."
-msgstr ""
+msgstr "Em segundos."
 
 msgid "In seconds. Smaller steps are more accurate, but slower."
-msgstr ""
+msgstr "Em segundos. Passos menores são mais precisos, mas mais lentos."
 
 msgid "In track tiles. Lower values are faster."
-msgstr ""
+msgstr "Em tiles da pista. Valores menores são mais rápidos."
 
 msgid "Indestructible"
-msgstr ""
+msgstr "Indestrutível"
 
 msgid "Intel i815 workaround"
-msgstr ""
+msgstr "Correção para Intel i815"
 
 msgid "Joes restaurant"
-msgstr ""
+msgstr "Restaurante do Joe"
 
 msgid "Join an existing LAN/network game"
 msgstr "Juntar-se a um jogo de rede local existente"
@@ -838,67 +835,67 @@ msgid "Join an existing online game"
 msgstr "Juntar-se a um jogo online existente"
 
 msgid "Jump"
-msgstr ""
+msgstr "Salto"
 
 msgid "Jump 1"
-msgstr ""
+msgstr "Rampa 1"
 
 msgid "Jump 2 (jump without ground below)"
-msgstr ""
+msgstr "Rampa 2 (sem solo embaixo)"
 
 msgid "Just you wait!"
-msgstr ""
+msgstr "Espere só!"
 
 msgid "Keep this on, except for very old computers."
-msgstr ""
+msgstr "Deixe ligado, exceto em computadores muito antigos."
 
 msgid "Keep this track"
-msgstr ""
+msgstr "Manter esta pista"
 
 #, c-format
 msgid "Key \"%s\" was in use for everybody. It is exchanged with \"%s\"."
-msgstr ""
+msgstr "A tecla \"%s\" estava em uso para todos. Foi trocada com \"%s\"."
 
 #, c-format
 msgid "Key \"%s\" was in use for player %d. It is exchanged with \"%s\"."
-msgstr ""
+msgstr "A tecla \"%s\" estava em uso para o jogador %d. Foi trocada com \"%s\"."
 
 msgid "Keyboard"
-msgstr ""
+msgstr "Teclado"
 
 msgid "Keys for"
-msgstr ""
+msgstr "Teclas para"
 
 msgid "Landscape"
-msgstr ""
+msgstr "Paisagem"
 
 msgid "Language"
-msgstr ""
+msgstr "Idioma"
 
 msgid "Left"
-msgstr ""
+msgstr "Esquerda"
 
 msgid "Left-right-corner, entering to the left"
-msgstr ""
+msgstr "Curva em S, entrada à esquerda"
 
 msgid "Left-right-corner, entering to the right"
-msgstr ""
+msgstr "Curva em S, entrada à direita"
 
 msgid "Left-right-corner, mid piece"
-msgstr ""
+msgstr "Curva em S, parte central"
 
 msgid "Length"
-msgstr ""
+msgstr "Comprimento"
 
 #, c-format
 msgid "Length: %.1f km"
-msgstr ""
+msgstr "Comprimento: %.1f km"
 
 msgid "Lens flare"
-msgstr ""
+msgstr "Reflexo de lente"
 
 msgid "Less stutter when the computer is too slow. Not on every graphics card."
-msgstr ""
+msgstr "Menos travadas quando o computador é lento. Não em todas as placas de vídeo."
 
 msgid "License:"
 msgstr "Licença:"
@@ -913,16 +910,16 @@ msgid "Light compass direction (degrees):"
 msgstr "Direção da luz conforme bússola (graus):"
 
 msgid "Like in older versions: the cars almost never slide."
-msgstr ""
+msgstr "Como nas versões antigas: os carros quase nunca derrapam."
 
 msgid "Like the desktop"
-msgstr ""
+msgstr "Como a área de trabalho"
 
 msgid "Like the track"
-msgstr ""
+msgstr "Como a pista"
 
 msgid "Linear"
-msgstr ""
+msgstr "Linear"
 
 msgid "Load"
 msgstr "Carregar"
@@ -940,64 +937,64 @@ msgid "Local game"
 msgstr "Jogo local"
 
 msgid "Long"
-msgstr ""
+msgstr "Longo"
 
 msgid "Looping"
-msgstr ""
+msgstr "Looping"
 
 msgid "Looping bottom"
-msgstr ""
+msgstr "Looping, base"
 
 msgid "Looping mid"
-msgstr ""
+msgstr "Looping, meio"
 
 msgid "Looping top"
-msgstr ""
+msgstr "Looping, topo"
 
 msgid "Main menu"
 msgstr "Menu Principal"
 
 msgid "Many"
-msgstr ""
+msgstr "Muitos"
 
 msgid "Masters league"
-msgstr ""
+msgstr "Liga dos mestres"
 
 msgid "Maximum steps per frame"
-msgstr ""
+msgstr "Passos por quadro (máx.)"
 
 msgid "Medium"
-msgstr ""
+msgstr "Médio"
 
 msgid "Mill"
-msgstr ""
+msgstr "Moinho"
 
 msgid "Minimum number of players to wait for (including AI players):"
 msgstr "Número mínimo de jogadores a esperar (inclusive jogadores de IA):"
 
 msgid "Modern lighting"
-msgstr ""
+msgstr "Iluminação moderna"
 
 msgid "Morning"
-msgstr ""
+msgstr "Manhã"
 
 msgid "Mountain cup"
-msgstr ""
+msgstr "Copa da montanha"
 
 msgid "Moving clouds, sun and stars. Needs modern lighting."
-msgstr ""
+msgstr "Nuvens em movimento, sol e estrelas. Precisa da iluminação moderna."
 
 msgid "Moving reflections"
-msgstr ""
+msgstr "Reflexos em movimento"
 
 msgid "Moving scenery"
-msgstr ""
+msgstr "Cenário em movimento"
 
 msgid "Much grip, and drifts that are easy to control."
-msgstr ""
+msgstr "Muita aderência e drifts fáceis de controlar."
 
 msgid "Music"
-msgstr ""
+msgstr "Música"
 
 msgid "Music:"
 msgstr "Música:"
@@ -1006,46 +1003,46 @@ msgid "Name       : "
 msgstr "Nome            : "
 
 msgid "Names above the cars"
-msgstr ""
+msgstr "Nomes acima dos carros"
 
 msgid "Narrow corner"
-msgstr ""
+msgstr "Curva fechada"
 
 msgid "Narrow corner (Dirt)"
-msgstr ""
+msgstr "Curva fechada (terra)"
 
 msgid "Narrow corner (Ice)"
-msgstr ""
+msgstr "Curva fechada (gelo)"
 
 msgid "New personal best!"
-msgstr ""
+msgstr "Novo recorde pessoal!"
 
 msgid "Next race"
-msgstr ""
+msgstr "Próxima corrida"
 
 msgid "Next song"
-msgstr ""
+msgstr "Próxima música"
 
 msgid "Night"
-msgstr ""
+msgstr "Noite"
 
 msgid "No"
 msgstr "Não"
 
 msgid "No best result available"
-msgstr ""
+msgstr "Ainda sem resultado"
 
 msgid "No best time available"
-msgstr "Sem melhor tempo disponível"
+msgstr "Ainda sem tempo"
 
 msgid "No driving aids: the wheels can lock and spin."
-msgstr ""
+msgstr "Sem ajudas: as rodas podem travar e patinar."
 
 msgid "None"
-msgstr ""
+msgstr "Nenhum"
 
 msgid "Normal"
-msgstr ""
+msgstr "Normal"
 
 msgid "Number of tiles to add on the east side (negative = remove tiles): "
 msgstr "Número de tiles a serem adicionados no lado leste (negativo = remover tiles): "
@@ -1063,75 +1060,75 @@ msgid "OK"
 msgstr "OK"
 
 msgid "Obelisks"
-msgstr ""
+msgstr "Obeliscos"
 
 msgid "Off"
-msgstr ""
+msgstr "Desligado"
 
 msgid "Old OpenAL: limit pitch"
-msgstr ""
+msgstr "OpenAL antigo: limitar tom"
 
 msgid "On"
-msgstr ""
+msgstr "Ligado"
 
 msgid "Only for problems with OpenAL 0.0.8."
-msgstr ""
+msgstr "Só para problemas com o OpenAL 0.0.8."
 
 msgid "Only for problems with this very old graphics card."
-msgstr ""
+msgstr "Só para problemas com esta placa de vídeo muito antiga."
 
 msgid "Only for the classic driving physics."
-msgstr ""
+msgstr "Só para a física de direção clássica."
 
 msgid "Only very hard collisions wreck the car."
-msgstr ""
+msgstr "Só colisões muito fortes destroem o carro."
 
 msgid "Opponents"
-msgstr ""
+msgstr "Adversários"
 
 msgid "Other league"
-msgstr ""
+msgstr "Outra liga"
 
 msgid "Out of my way!"
-msgstr ""
+msgstr "Saia da frente!"
 
 msgid "Palmtree"
-msgstr ""
+msgstr "Palmeira"
 
 msgid "Pause"
-msgstr ""
+msgstr "Pausa"
 
 msgid "Penalty time: "
 msgstr "Tempo de penalidade: "
 
 msgid "Pillars"
-msgstr ""
+msgstr "Pilares"
 
 msgid "Pine forest"
-msgstr ""
+msgstr "Floresta de pinheiros"
 
 msgid "Pine forest rim"
-msgstr ""
+msgstr "Borda da floresta de pinheiros"
 
 msgid "Pine trees"
-msgstr ""
+msgstr "Pinheiros"
 
 msgid "Pipe"
-msgstr ""
+msgstr "Tubo"
 
 msgid "Pipe entrance"
-msgstr ""
+msgstr "Tubo, entrada"
 
 #, c-format
 msgid "Place %d! Prize money: %s. For your stunts: %s."
-msgstr ""
+msgstr "Posição %d! Prêmio: %s. Pelas suas manobras: %s."
 
 msgid "Play again"
 msgstr "Jogar novamente"
 
 #, c-format
 msgid "Player %d"
-msgstr ""
+msgstr "Jogador %d"
 
 #, c-format
 msgid "Player %s was refused"
@@ -1147,131 +1144,131 @@ msgid "Players menu:"
 msgstr "Menu de jogadores:"
 
 msgid "Please press a button of a gamepad here."
-msgstr ""
+msgstr "Aperte aqui um botão de um gamepad."
 
 msgid "Points for jumps, rolls, loopings and drifts."
-msgstr ""
+msgstr "Pontos por saltos, giros, loopings e drifts."
 
 msgid "Press Enter or click, and then press the new key. Esc cancels."
-msgstr ""
+msgstr "Enter ou clique, e depois aperte a nova tecla. Esc cancela."
 
 msgid "Press Enter or click, then a button of the gamepad. For all players."
-msgstr ""
+msgstr "Enter ou clique, depois um botão do gamepad. Para todos os jogadores."
 
 msgid "Press a key..."
-msgstr ""
+msgstr "Aperte uma tecla..."
 
 msgid "Prizes"
-msgstr ""
+msgstr "Prêmios"
 
 msgid "Professional league"
-msgstr ""
+msgstr "Liga profissional"
 
 msgid "Programmers:"
 msgstr "Programadores:"
 
 msgid "Pyramid entrance"
-msgstr ""
+msgstr "Pirâmide, entrada"
 
 msgid "Pyramid horizontal road"
-msgstr ""
+msgstr "Pirâmide, pista plana"
 
 msgid "Pyramid side"
-msgstr ""
+msgstr "Pirâmide, lado"
 
 msgid "Pyramid wall"
-msgstr ""
+msgstr "Pirâmide, parede"
 
 msgid "Quick race"
-msgstr ""
+msgstr "Corrida rápida"
 
 msgid "Race"
-msgstr ""
+msgstr "Corrida"
 
 msgid "Race against your own best time on every track."
-msgstr ""
+msgstr "Corra contra o seu próprio melhor tempo em cada pista."
 
 msgid "Races"
-msgstr ""
+msgstr "Corridas"
 
 msgid "Rain"
-msgstr ""
+msgstr "Chuva"
 
 msgid "Random"
-msgstr ""
+msgstr "Aleatório"
 
 msgid "Random track"
-msgstr ""
+msgstr "Pista aleatória"
 
 msgid "Ready"
 msgstr "Pronto"
 
 msgid "Realistic"
-msgstr ""
+msgstr "Realista"
 
 msgid "Realistic sky"
-msgstr ""
+msgstr "Céu realista"
 
 msgid "Realistic tires with some help. Pull the handbrake to drift."
-msgstr ""
+msgstr "Pneus realistas com alguma ajuda. Puxe o freio de mão para fazer drift."
 
 msgid "Redo"
 msgstr "Refazer"
 
 msgid "Reflection distance"
-msgstr ""
+msgstr "Distância dos reflexos"
 
 msgid "Reflection quality"
-msgstr ""
+msgstr "Qualidade dos reflexos"
 
 msgid "Reflections show cars"
-msgstr ""
+msgstr "Reflexos mostram carros"
 
 msgid "Reflections: all cars"
-msgstr ""
+msgstr "Reflexos: todos os carros"
 
 msgid "Reflections: all sides"
-msgstr ""
+msgstr "Reflexos: todos os lados"
 
 msgid "Remove unused tiles"
 msgstr "Remover tiles não utilizados"
 
 #, c-format
 msgid "Repair (%d%% damage)"
-msgstr ""
+msgstr "Consertar (%d%% de dano)"
 
 msgid "Resize the track"
 msgstr "Redimensionar a pista"
 
 msgid "Resolution"
-msgstr ""
+msgstr "Resolução"
 
 msgid "Restore the default values on this page?"
-msgstr ""
+msgstr "Restaurar os valores padrão desta página?"
 
 msgid "Return to main menu"
 msgstr "Retornar ao menu principal"
 
 msgid "Right"
-msgstr ""
+msgstr "Direita"
 
 msgid "Road on a hill slope"
-msgstr ""
+msgstr "Pista em encosta"
 
 msgid "Road on a hill slope (Dirt)"
-msgstr ""
+msgstr "Pista em encosta (terra)"
 
 msgid "Road on a hill slope (Ice)"
-msgstr ""
+msgstr "Pista em encosta (gelo)"
 
 msgid "Rotate"
-msgstr ""
+msgstr "Girar"
 
 msgid "Running a game"
 msgstr "Rodando um jogo"
 
 msgid "Save"
-msgstr ""
+msgstr "Salvar"
 
 msgid "Save replay"
 msgstr "Salvar replay"
@@ -1287,14 +1284,14 @@ msgid "Saving of %s failed"
 msgstr "Salvamento de %s falhou"
 
 msgid "Scenery"
-msgstr ""
+msgstr "Cenário"
 
 #, c-format
 msgid "Select a car for %s:"
 msgstr "Selecione um carro para %s:"
 
 msgid "Select a cup:"
-msgstr ""
+msgstr "Selecione uma copa:"
 
 msgid "Select a replay file:"
 msgstr "Selecione um arquivo de replay:"
@@ -1316,10 +1313,10 @@ msgstr "Selecionar a pista"
 
 #, c-format
 msgid "Sell %s for %s?"
-msgstr ""
+msgstr "Vender %s por %s?"
 
 msgid "Sell this car"
-msgstr ""
+msgstr "Vender este carro"
 
 msgid "Set the game type"
 msgstr "Selecionar o tipo de jogo"
@@ -1328,198 +1325,198 @@ msgid "Settings"
 msgstr "Configurações"
 
 msgid "Shadow quality"
-msgstr ""
+msgstr "Qualidade das sombras"
 
 msgid "Sharp corner split to the left"
-msgstr ""
+msgstr "Bifurcação à esquerda"
 
 msgid "Sharp corner split to the left (Dirt)"
-msgstr ""
+msgstr "Bifurcação à esquerda (terra)"
 
 msgid "Sharp corner split to the left (Ice)"
-msgstr ""
+msgstr "Bifurcação à esquerda (gelo)"
 
 msgid "Sharp corner split to the right"
-msgstr ""
+msgstr "Bifurcação à direita"
 
 msgid "Sharp corner split to the right (Dirt)"
-msgstr ""
+msgstr "Bifurcação à direita (terra)"
 
 msgid "Sharp corner split to the right (Ice)"
-msgstr ""
+msgstr "Bifurcação à direita (gelo)"
 
 msgid "Ship"
-msgstr ""
+msgstr "Navio"
 
 msgid "Short"
-msgstr ""
+msgstr "Curto"
 
 msgid "Show stunt points"
-msgstr ""
+msgstr "Mostrar pontos de manobra"
 
 msgid "Show track map"
-msgstr ""
+msgstr "Mostrar mapa da pista"
 
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
-msgstr ""
+msgstr "Mostra batidas e, após a chegada, a melhor manobra. Só com um jogador."
 
 msgid "Simple shadows"
-msgstr ""
+msgstr "Sombras simples"
 
 msgid "Simpler car models"
-msgstr ""
+msgstr "Carros mais simples"
 
 msgid "Simulation"
-msgstr ""
+msgstr "Simulação"
 
 msgid "Simulation time step"
-msgstr ""
+msgstr "Passo da simulação"
 
 msgid "Size"
-msgstr ""
+msgstr "Tamanho"
 
 msgid "Sky color:"
 msgstr "Cor do céu:"
 
 msgid "Slalom barrier"
-msgstr ""
+msgstr "Barreira de slalom"
 
 msgid "Slow motion"
-msgstr ""
+msgstr "Câmera lenta"
 
 msgid "Slow motion replays"
-msgstr ""
+msgstr "Replays em câmera lenta"
 
 msgid "Smoke from damaged cars"
-msgstr ""
+msgstr "Fumaça de carros danificados"
 
 msgid "Smooth edges"
-msgstr ""
+msgstr "Bordas suaves"
 
 msgid "Smooth shading"
-msgstr ""
+msgstr "Sombreamento suave"
 
 msgid "Smooth textures"
-msgstr ""
+msgstr "Texturas suaves"
 
 msgid "Soft"
-msgstr ""
+msgstr "Suave"
 
 msgid "Some"
-msgstr ""
+msgstr "Alguns"
 
 msgid "Sound"
-msgstr ""
+msgstr "Som"
 
 msgid "Sound effects"
-msgstr ""
+msgstr "Efeitos sonoros"
 
 msgid "Sparks, dents, skid marks"
-msgstr ""
+msgstr "Faíscas, amassados, marcas"
 
 #, c-format
 msgid "Split %d: %s"
-msgstr ""
+msgstr "Tempo parcial %d: %s"
 
 msgid "Sport"
-msgstr ""
+msgstr "Esporte"
 
 msgid "Sports league"
-msgstr ""
+msgstr "Liga esportiva"
 
 msgid "Start a new LAN/network game"
 msgstr "Iniciar um novo jogo de rede local"
 
 msgid "Start a new career"
-msgstr ""
+msgstr "Começar uma nova carreira"
 
 msgid "Start a new online game"
 msgstr "Iniciar um novo jogo online"
 
 msgid "Start tile (NOT a finish!)"
-msgstr ""
+msgstr "Largada (NÃO é chegada!)"
 
 msgid "Start!"
-msgstr ""
+msgstr "Largar!"
 
 msgid "Status: "
 msgstr "Status: "
 
 msgid "Steering first"
-msgstr ""
+msgstr "Direção primeiro"
 
 msgid "Stopping the game"
 msgstr "Parando o jogo"
 
 msgid "Straight and horizontal road"
-msgstr ""
+msgstr "Pista reta e plana"
 
 msgid "Straight and horizontal road (Dirt)"
-msgstr ""
+msgstr "Pista reta e plana (terra)"
 
 msgid "Straight and horizontal road (Ice)"
-msgstr ""
+msgstr "Pista reta e plana (gelo)"
 
 msgid "Strength of the opponents"
-msgstr ""
+msgstr "Força dos adversários"
 
 msgid "Stunt cup"
-msgstr ""
+msgstr "Copa de manobras"
 
 msgid "Stunt points"
-msgstr ""
+msgstr "Pontos de manobra"
 
 msgid "Stunts"
-msgstr ""
+msgstr "Manobras"
 
 msgid "Switch this off if the mouse feels slow in the menus."
-msgstr ""
+msgstr "Desligue se o mouse parecer lento nos menus."
 
 msgid "Synchronises the frame rate with the monitor."
-msgstr ""
+msgstr "Sincroniza os quadros com o monitor."
 
 msgid "System default"
-msgstr ""
+msgstr "Padrão do sistema"
 
 msgid "Tennis court"
-msgstr ""
+msgstr "Quadra de tênis"
 
 msgid "Test drive"
-msgstr ""
+msgstr "Teste"
 
 msgid "Texture size"
-msgstr ""
+msgstr "Tamanho das texturas"
 
 msgid "The best time"
-msgstr ""
+msgstr "O melhor tempo"
 
 msgid "The best time replay for this track does not exist"
 msgstr "O replay do melhor tempo para esta pista não existe"
 
 msgid "The money is not enough. Friends help you with the most important repairs."
-msgstr ""
+msgstr "O dinheiro não basta. Amigos ajudam você com os consertos mais importantes."
 
 #, c-format
 msgid "The repairs will cost %s."
-msgstr ""
+msgstr "Os consertos vão custar %s."
 
 msgid "The road is slippery."
-msgstr ""
+msgstr "A pista está escorregadia."
 
 msgid "The track must be selected on the server"
 msgstr "A pista deve ser selecionada no servidor"
 
 msgid "There must be a complete route from the start to the finish first."
-msgstr ""
+msgstr "Primeiro é preciso um caminho completo da largada à chegada."
 
 msgid "Thick"
-msgstr ""
+msgstr "Densa"
 
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
-msgstr ""
+msgstr "Esta liga ainda está fechada. Você precisa ficar entre os três primeiros em três provas da liga anterior."
 
 msgid "This name is not possible"
-msgstr ""
+msgstr "Este nome não é possível"
 
 msgid "This tile is in use in the track. Do you really want to change it?"
 msgstr "Este tile está em uso na pista. Você realmente deseja mudá-lo?"
@@ -1528,26 +1525,26 @@ msgid "This tile is in use in the track. Do you really want to delete it?"
 msgstr "Este tile está em uso na pista. Você realmente deseja apagá-lo?"
 
 msgid "Tiles"
-msgstr ""
+msgstr "Tiles"
 
 msgid "Tiles:"
 msgstr "Tiles:"
 
 #, c-format
 msgid "Time is up: %d points"
-msgstr ""
+msgstr "Tempo esgotado: %d pontos"
 
 msgid "Time limit"
-msgstr ""
+msgstr "Limite de tempo"
 
 msgid "Time of day"
-msgstr ""
+msgstr "Hora do dia"
 
 msgid "Tire grip"
-msgstr ""
+msgstr "Aderência dos pneus"
 
 msgid "Track"
-msgstr ""
+msgstr "Pista"
 
 msgid "Tracks:"
 msgstr "Pistas:"
@@ -1556,67 +1553,67 @@ msgid "Translations:"
 msgstr "Traduções:"
 
 msgid "Transparency"
-msgstr ""
+msgstr "Transparência"
 
 msgid "Trench 1"
-msgstr ""
+msgstr "Trincheira 1"
 
 msgid "Trench 1 covered"
-msgstr ""
+msgstr "Trincheira 1, coberta"
 
 msgid "Trench 2"
-msgstr ""
+msgstr "Trincheira 2"
 
 msgid "Trench 2 covered"
-msgstr ""
+msgstr "Trincheira 2, coberta"
 
 msgid "Trench 3"
-msgstr ""
+msgstr "Trincheira 3"
 
 msgid "Trench 3 covered"
-msgstr ""
+msgstr "Trincheira 3, coberta"
 
 msgid "Trench entrance"
-msgstr ""
+msgstr "Trincheira, entrada"
 
 msgid "Tune the engine"
-msgstr ""
+msgstr "Melhorar o motor"
 
 msgid "Tunnel (slope)"
-msgstr ""
+msgstr "Túnel (encosta)"
 
 msgid "Tunnel (straight and horizontal)"
-msgstr ""
+msgstr "Túnel (reto e plano)"
 
 msgid "Tunnel entrance"
-msgstr ""
+msgstr "Túnel, entrada"
 
 msgid "Tunnel on Surface"
-msgstr ""
+msgstr "Túnel na superfície"
 
 msgid "Undo"
 msgstr "Desfazer"
 
 msgid "Up to which distance cars reflect their environment."
-msgstr ""
+msgstr "Até que distância os carros refletem o ambiente."
 
 msgid "Update all cars in every frame."
-msgstr ""
+msgstr "Atualiza todos os carros em cada quadro."
 
 msgid "Update all sides in every frame."
-msgstr ""
+msgstr "Atualiza todos os lados em cada quadro."
 
 msgid "Uses shaders for better light and shadows."
-msgstr ""
+msgstr "Usa shaders para luz e sombras melhores."
 
 msgid "Vertical sync"
-msgstr ""
+msgstr "Sincronização vertical"
 
 msgid "Viaduct"
-msgstr ""
+msgstr "Viaduto"
 
 msgid "Vibration"
-msgstr ""
+msgstr "Vibração"
 
 msgid "View a replay"
 msgstr "Ver um replay"
@@ -1628,13 +1625,13 @@ msgid "View replay"
 msgstr "Ver replay"
 
 msgid "Viewing distance"
-msgstr ""
+msgstr "Distância de visão"
 
-#, fuzzy, c-format
+#, c-format
 msgid "Waiting for %d remaining player to join"
 msgid_plural "Waiting for %d remaining players to join"
 msgstr[0] "Esperando %d jogador restante entrar"
-msgstr[1] "Esperando %d jogador restante entrar"
+msgstr[1] "Esperando %d jogadores restantes entrarem"
 
 msgid "Waiting for client processes"
 msgstr "Esperando por processos clientes"
@@ -1643,178 +1640,178 @@ msgid "Waiting for the server to start"
 msgstr "Esperando o servidor iniciar"
 
 msgid "Wall"
-msgstr ""
+msgstr "Muro"
 
 msgid "Wall corner"
-msgstr ""
+msgstr "Muro, canto"
 
 msgid "Wall gate"
-msgstr ""
+msgstr "Muro, portão"
 
 msgid "Wall ride"
-msgstr ""
+msgstr "Corrida na parede"
 
 msgid "Watch another car"
-msgstr ""
+msgstr "Ver outro carro"
 
 msgid "Watch this!"
-msgstr ""
+msgstr "Olhe só isso!"
 
 msgid "Water"
-msgstr ""
+msgstr "Água"
 
 msgid "Water detail"
-msgstr ""
+msgstr "Detalhe da água"
 
 msgid "Water edge 1"
-msgstr ""
+msgstr "Margem 1"
 
 msgid "Water edge 2"
-msgstr ""
+msgstr "Margem 2"
 
 msgid "Water edge 3"
-msgstr ""
+msgstr "Margem 3"
 
 msgid "Weather"
-msgstr ""
+msgstr "Clima"
 
 msgid "Website:"
 msgstr "Website:"
 
 msgid "Well driven!"
-msgstr ""
+msgstr "Boa direção!"
 
 msgid "Which gamepad this player uses."
-msgstr ""
+msgstr "Qual gamepad este jogador usa."
 
 msgid "Wide corner (Ice), entering to the left"
-msgstr ""
+msgstr "Curva aberta, entrada à esquerda (gelo)"
 
 msgid "Wide corner (Ice), entering to the right"
-msgstr ""
+msgstr "Curva aberta, entrada à direita (gelo)"
 
 msgid "Wide corner (Ice), mid section"
-msgstr ""
+msgstr "Curva aberta, parte central (gelo)"
 
 msgid "Wide corner, entering to the left"
-msgstr ""
+msgstr "Curva aberta, entrada à esquerda"
 
 msgid "Wide corner, entering to the left (Dirt)"
-msgstr ""
+msgstr "Curva aberta, entrada à esquerda (terra)"
 
 msgid "Wide corner, entering to the right"
-msgstr ""
+msgstr "Curva aberta, entrada à direita"
 
 msgid "Wide corner, entering to the right (Dirt)"
-msgstr ""
+msgstr "Curva aberta, entrada à direita (terra)"
 
 msgid "Wide corner, mid section"
-msgstr ""
+msgstr "Curva aberta, parte central"
 
 msgid "Wide corner, mid section (Dirt)"
-msgstr ""
+msgstr "Curva aberta, parte central (terra)"
 
 msgid "With headlights."
-msgstr ""
+msgstr "Com faróis."
 
 msgid "With modern lighting."
-msgstr ""
+msgstr "Com iluminação moderna."
 
 msgid "Without modern lighting."
-msgstr ""
+msgstr "Sem iluminação moderna."
 
 msgid "World cup"
-msgstr ""
+msgstr "Copa do mundo"
 
 msgid "Wrecked!"
-msgstr ""
+msgstr "Destruído!"
 
 msgid "Wrong way!"
-msgstr ""
+msgstr "Contramão!"
 
 msgid "Yes"
 msgstr "Sim"
 
 msgid "You did not finish. There is no prize money."
-msgstr ""
+msgstr "Você não terminou. Não há prêmio."
 
 msgid "You don't have a car yet."
-msgstr ""
+msgstr "Você ainda não tem um carro."
 
 msgid "You don't have enough money for this car."
-msgstr ""
+msgstr "Você não tem dinheiro suficiente para este carro."
 
 msgid "You don't have enough money for this."
-msgstr ""
+msgstr "Você não tem dinheiro suficiente para isso."
 
 msgid "You finished (waiting for other players)"
 msgstr "Você terminou (aguardando pelos demais jogadores)"
 
 msgid "You need a car first."
-msgstr ""
+msgstr "Primeiro você precisa de um carro."
 
 #, c-format
 msgid "You start your career with %s. First, buy a car!"
-msgstr ""
+msgstr "Você começa sua carreira com %s. Primeiro, compre um carro!"
 
 msgid "Your car"
-msgstr ""
+msgstr "Seu carro"
 
 msgid "Your car is too much damaged. Have it repaired in the garage."
-msgstr ""
+msgstr "Seu carro está danificado demais. Mande consertá-lo na garagem."
 
 msgid "Your car is too strong for this league."
-msgstr ""
+msgstr "Seu carro é forte demais para esta liga."
 
 msgid "Your money and all cars will be lost. Do you really want to start a new career?"
-msgstr ""
+msgstr "Seu dinheiro e todos os carros serão perdidos. Você quer mesmo começar uma nova carreira?"
 
 msgid "Z-buffer"
-msgstr ""
+msgstr "Z-buffer"
 
 msgid "always takes too many risks"
-msgstr ""
+msgstr "sempre se arrisca demais"
 
 msgid "automatic"
 msgstr "automático"
 
 msgid "can't jump without a barrel roll"
-msgstr ""
+msgstr "não consegue saltar sem um tonel"
 
 msgid "complete"
-msgstr ""
+msgstr "completo"
 
 msgid "doesn't let anybody pass"
-msgstr ""
+msgstr "não deixa ninguém passar"
 
 msgid "drives cleanly and never makes mistakes"
-msgstr ""
+msgstr "dirige com cuidado e nunca erra"
 
 msgid "in use"
-msgstr ""
+msgstr "em uso"
 
 msgid "manual"
 msgstr "manual"
 
 msgid "not connected"
-msgstr ""
+msgstr "não conectado"
 
 msgid "points"
-msgstr ""
+msgstr "pontos"
 
 #, c-format
 msgid "position %d, %d, height %d"
-msgstr ""
+msgstr "posição %d, %d, altura %d"
 
 msgid "pushes everybody out of the way"
-msgstr ""
+msgstr "empurra todos para fora do caminho"
 
 #, c-format
 msgid "route with %d parts"
-msgstr ""
+msgstr "caminho com %d partes"
 
 msgid "the route is not complete"
-msgstr ""
+msgstr "o caminho não está completo"
 
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Carro %d velocidade %.1f km/h; marcha %d; %.1f RPM"

@@ -85,8 +85,8 @@ void CEditRenderer::update()
 	glLightModelfv(GL_LIGHT_MODEL_AMBIENT, oldambient);
 
 	//The coordinate axes
-	float kleur[] = {1.0, 1.0, 1.0, 1.0};
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, kleur);
+	float color[] = {1.0, 1.0, 1.0, 1.0};
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
 	glDisable(GL_TEXTURE_2D);
 
 	glBegin(GL_LINES);

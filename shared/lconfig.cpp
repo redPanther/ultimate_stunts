@@ -251,7 +251,7 @@ bool CLConfig::readFile(void)
 			cSection = tbuf.subStr(1, last - 1);
 		}
 		else
-		{									// sonst feld == wert
+		{									// otherwise field == value
 			int sep=tbuf.find_first_of("=");
 			if(sep > 0)						//else it is not a valid line, ignore it
 			{
@@ -333,7 +333,7 @@ bool CLConfig::writeFile()
 				fileContent[i] = CString("#") + fileContent[i];
 			}
 			cSection = tbuf.subStr(1, last - 1);
-		} else {									// sonst feld == wert
+		} else {									// otherwise field == value
 			int sep=tbuf.find_first_of("=");
 			if(sep > 0)								//else it is not a valid line, ignore it
 			{

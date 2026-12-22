@@ -86,7 +86,7 @@ CString CFile::readl()
 	while((c!='\n' && c!=EOF))
 	{
 		c = fgetc(fp);
-		if (c=='\r') c = fgetc(fp); //MS-DOS indeling
+		if (c=='\r') c = fgetc(fp); //MS-DOS format
 		if(c!='\n' && c!=EOF)
 			ret += c;
 	}

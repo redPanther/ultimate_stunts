@@ -18,7 +18,7 @@
 #ifndef CFILE_H
 #define CFILE_H
 
-#include <cstdio> //voor FILE type
+#include <cstdio> //for the type FILE
 
 #include <vector>
 namespace std {}

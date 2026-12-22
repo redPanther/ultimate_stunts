@@ -283,7 +283,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	CMenu *menu = nullptr;
 	//setting up the menus:
 	addMenu(m_MainPage, new CMenu, 0.0, 0.0, 1.0, 1.0);
-	addMenu(m_LanguagePage, new CMenu, 0.3, 0.2, 0.4, 0.5, false);
+	addMenu(m_LanguagePage, new CMenu, 0.3, 0.1, 0.4, 0.7, false);
 	addMenu(m_GameTypePage, new CMenu, 0.0, 0.0, 1.0, 1.0);
 	addMenu(m_SelectServerPage, new CMenu, 0.0, 0.0, 1.0, 1.0);
 
@@ -706,15 +706,20 @@ void CGameGUI::askLanguage()
 {
 	if(theMainConfig->getValue("user_interface", "language_chosen") == "true") return;
 
-	//In both languages, because we don't know which one the player understands
-	m_LanguagePage.m_Title = "Sprache / Language";
+	m_LanguagePage.m_Title = "Language"; //we don't know yet which one the player understands
 	CMenu *menu = (CMenu *)m_LanguagePage.m_Widgets[0];
-	menu->m_Lines = {"Deutsch", "English"};
-	menu->m_Selected = getCurrentLanguage() == "de" ? 0 : 1; //what the system uses
+	const std::vector<SSettingOption> languages = getLanguages();
+	menu->m_Lines.clear();
+	menu->m_Selected = 0;
+	for(unsigned int i=0; i < languages.size(); i++)
+	{
+		menu->m_Lines.push_back(languages[i].label);
+		if(languages[i].value.subStr(0, 2) == getCurrentLanguage()) menu->m_Selected = i; //what the system uses
+	}
 	m_ChildWidget = &m_LanguagePage;
 	if(!m_WinSys->runLoop(this)) return; //ask again next time
 
-	theMainConfig->setValue("user_interface", "language", menu->m_Selected == 0 ? "de_DE" : "en");
+	theMainConfig->setValue("user_interface", "language", languages[menu->m_Selected].value);
 	theMainConfig->setValue("user_interface", "language_chosen", "true");
 	reloadConfiguration();
 	m_ChildWidget = &m_LanguagePage;

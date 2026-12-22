@@ -86,9 +86,6 @@ msgstr ""
 msgid "A key puts your car back on the road. See Controls."
 msgstr ""
 
-msgid "A part of the texts is only available in English."
-msgstr ""
-
 msgid "Accelerate"
 msgstr ""
 

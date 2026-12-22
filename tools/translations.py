@@ -2,9 +2,9 @@
 """Keeps the translations up to date.
 
 tools/translations.py          collects all texts, and updates po/ and data/lang/
-tools/translations.py --check  only checks that German is complete and up to date
+tools/translations.py --check  only checks that all languages are complete and up to date
 
-New texts get into po/*.po without a translation. Fill in po/de.po, and run it again.
+New texts get into po/*.po without a translation. Fill them in, and run it again.
 Besides the source code, the names of the track tiles (data/tiles/*.conf) are used.
 Needs xgettext, msgmerge and msgfmt (package gettext).
 """
@@ -64,25 +64,29 @@ def main():
         pot = os.path.join(tmp, 'new.pot') if check else 'po/ultimatestunts.pot'
         collect(pot)
         if check:
-            po = os.path.join(tmp, 'de.po')
-            run('msgmerge', '--quiet', '--no-fuzzy-matching', '--no-wrap', '-o', po, 'po/de.po', pot)
-            run('msgfmt', '-c', '-o', os.devnull, po)
-            bad = missing(po)
-            for text in bad: print('no German translation:', text)
-            # The compiled file must belong to the texts
+            # The compiled files must belong to the texts
             texts = lambda f: subprocess.run(['msgunfmt', '--no-wrap', '--sort-output', f], check=True, capture_output=True).stdout
-            mo = os.path.join(tmp, 'de.mo')
-            run('msgfmt', '-o', mo, 'po/de.po')
-            if texts(mo) != texts('data/lang/de/LC_MESSAGES/ultimatestunts.mo'):
-                bad.append('')
-                print('data/lang is not up to date: run tools/translations.py')
+            bad = False
+            for name, folder in CATALOGS.items():
+                po = os.path.join(tmp, name + '.po')
+                run('msgmerge', '--quiet', '--no-fuzzy-matching', '--no-wrap', '-o', po, f'po/{name}.po', pot)
+                run('msgfmt', '-c', '-o', os.devnull, po)
+                for text in missing(po):
+                    bad = True
+                    print(f'no translation in {name}.po:', text)
+                mo = os.path.join(tmp, name + '.mo')
+                run('msgfmt', '-o', mo, f'po/{name}.po')
+                if texts(mo) != texts(f'data/lang/{folder}/LC_MESSAGES/ultimatestunts.mo'):
+                    bad = True
+                    print(f'data/lang/{folder} is not up to date: run tools/translations.py')
             sys.exit(1 if bad else 0)
         for po, folder in CATALOGS.items():
             run('msgmerge', '--quiet', '--update', '--backup=none', '--no-fuzzy-matching', '--no-wrap',
                 '--sort-output', f'po/{po}.po', pot)
             for mo in (f'po/{po}.gmo', f'data/lang/{folder}/LC_MESSAGES/ultimatestunts.mo'):
                 run('msgfmt', '-o', mo, f'po/{po}.po')
-        for text in missing('po/de.po'): print('no German translation:', text)
+        for po in CATALOGS:
+            for text in missing(f'po/{po}.po'): print(f'no translation in {po}.po:', text)
 
 
 if __name__ == '__main__':

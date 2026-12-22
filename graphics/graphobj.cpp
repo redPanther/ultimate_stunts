@@ -312,11 +312,11 @@ void CGraphObj::drawPrimitive(const SPrimitive &pr)
 bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 {
 	//color and alpha
-	float kleur[] = {1,1,1,0};
+	float color[] = {1,1,1,0};
 
 	if(forReflection)
 	{
-		kleur[3] = pr.reflectance;
+		color[3] = pr.reflectance;
 	}
 	else
 	{
@@ -329,10 +329,10 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 		glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, speccol);
 
 		//Color:
-		kleur[0] = pr.color[m_CurrentLOD-1].x;
-		kleur[1] = pr.color[m_CurrentLOD-1].y;
-		kleur[2] = pr.color[m_CurrentLOD-1].z;
-		kleur[3] = pr.opacity;
+		color[0] = pr.color[m_CurrentLOD-1].x;
+		color[1] = pr.color[m_CurrentLOD-1].y;
+		color[2] = pr.color[m_CurrentLOD-1].z;
+		color[3] = pr.opacity;
 
 		//texture
 		if(pr.texture[m_CurrentLOD-1] == 0)
@@ -361,7 +361,7 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 	}
 
 	//blending:
-	if(kleur[3] < 0.1) return false; //don't draw this primitive
+	if(color[3] < 0.1) return false; //don't draw this primitive
 	if(m_CurrentSettings->m_Transparency == SGraphicSettings::blend)
 	{
 		if(use_blending)
@@ -383,7 +383,7 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 	}
 
 	//setting the material
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, kleur);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
 
 	return true;
 }

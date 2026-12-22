@@ -223,7 +223,7 @@ RGBImageRec *CTexture::scaleImage(RGBImageRec *in, int xs, int ys)
 		if(bsy<1) {bsy=1;}
 		opp = bsx*bsy;
 
-		//printf("Oorspronkelijke resolutie: %dx%d\n",in->sizeX, in->sizeY);
+		//printf("Original resolution: %dx%d\n",in->sizeX, in->sizeY);
 		//printf("Resizing with blocksize %dx%d...\n",bsx,bsy);
 
 		for(x=0; x<sizex; x++)

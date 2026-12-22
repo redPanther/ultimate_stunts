@@ -24,6 +24,9 @@ Connects the settings menu to the configuration file. Some settings here don't
 have the same form as in the file: the display mode is split into two settings,
 and the keys are shown for one player at a time.
 */
+//The languages of the game, each with its value for the settings
+std::vector<SSettingOption> getLanguages();
+
 class CGameSettings : public CSettingsMenu
 {
 public:

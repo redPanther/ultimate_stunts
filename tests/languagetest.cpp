@@ -34,6 +34,16 @@ int main(int argc, char *argv[])
 		check("de_DE", "Length", "L\344nge"); //ISO 8859-1, like the font
 		check("de_DE", "Pine trees", "Kiefern");
 
+		//All other languages, and the letters that the font doesn't have
+		const char *others[][3] = {{"fr_FR", "Length", "Longueur"}, {"hu_HU", "Weather", "Id\365j\341r\341s"},
+			{"nl_NL", "Length", "Lengte"}, {"pt_BR", "Career", "Carreira"}};
+		for(const auto &o : others)
+		{
+			theMainConfig->setValue("user_interface", "language", o[0]);
+			update_shared_configuration();
+			check(o[0], o[1], o[2]);
+		}
+
 		theMainConfig->setValue("user_interface", "language", "en");
 		update_shared_configuration();
 		check("en", "Career", "Career");

@@ -50,9 +50,9 @@ class CMatrix
 
 
 		//Special ways to create the right rotation matrix:
-		void  rotX ( float hoek);
-		void  rotY ( float hoek);
-		void  rotZ ( float hoek);
+		void  rotX ( float angle);
+		void  rotY ( float angle);
+		void  rotZ ( float angle);
 		void targetZ(CVector d, bool normalize=true);
 
 		float Element(int i, int j) const;

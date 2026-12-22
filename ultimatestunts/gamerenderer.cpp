@@ -696,30 +696,30 @@ void CGameRenderer::viewTrack_normal()
 {
 	glPushMatrix();
 
-	//Nu volgt de weergave-routine
-	int lengte = theWorld->getTrack()->m_L;
-	int  breedte = theWorld->getTrack()->m_W;
+	//The drawing starts here
+	int length = theWorld->getTrack()->m_L;
+	int  width = theWorld->getTrack()->m_W;
 
 	//printf ("x,y,z = %d,%d,%d\n",camx,camy,camz);
 
-	//Nu: de dynamische begrenzing om weergavesnelheid te vergroten
+	//Only draw what is close enough, for a higher speed
 	int xmin = (camx-m_Settings.m_VisibleTiles < 0)? 0 : camx-m_Settings.m_VisibleTiles;
-	int xmax = (camx+m_Settings.m_VisibleTiles >= lengte)? lengte : camx+m_Settings.m_VisibleTiles+1;
+	int xmax = (camx+m_Settings.m_VisibleTiles >= length)? length : camx+m_Settings.m_VisibleTiles+1;
 	int zmin = (camz-m_Settings.m_VisibleTiles < 0)? 0 : camz-m_Settings.m_VisibleTiles;
-	int zmax = (camz+m_Settings.m_VisibleTiles >= breedte)? breedte : camz+m_Settings.m_VisibleTiles+1;
+	int zmax = (camz+m_Settings.m_VisibleTiles >= width)? width : camz+m_Settings.m_VisibleTiles+1;
 
 	//if(!m_ZBuffer)
 	//always back to front (because of transparency)
 	{
-		if (camx >= 0) //Linker deel
+		if (camx >= 0) //left part
 		{
-			if (camz <= breedte) viewTrackPart(xmin,zmax-1, camx,camz, 1,-1, camy); //achter
-			if (camz >= 0) viewTrackPart(xmin,zmin, camx,camz+1, 1,1, camy); //voor+linker strook
+			if (camz <= width) viewTrackPart(xmin,zmax-1, camx,camz, 1,-1, camy); //back
+			if (camz >= 0) viewTrackPart(xmin,zmin, camx,camz+1, 1,1, camy); //front and left strip
 		}
-		if (camx <= lengte) //Rechter deel
+		if (camx <= length) //right part
 		{
-			if (camz <= breedte) viewTrackPart(xmax-1,zmax-1, camx-1,camz, -1,-1, camy); //achter
-			if (camz >= 0) viewTrackPart(xmax-1,zmin, camx-1,camz+1, -1,1, camy); //voor+rechter strook
+			if (camz <= width) viewTrackPart(xmax-1,zmax-1, camx-1,camz, -1,-1, camy); //back
+			if (camz >= 0) viewTrackPart(xmax-1,zmin, camx-1,camz+1, -1,1, camy); //front and right strip
 		}
 
 	}
@@ -740,27 +740,27 @@ void CGameRenderer::viewTrackPart(
 	int dx,  int dy,
 	int cur_zpos)
 {
-	int lengte = theWorld->getTrack()->m_L;
-	int  breedte = theWorld->getTrack()->m_W;
+	int length = theWorld->getTrack()->m_L;
+	int  width = theWorld->getTrack()->m_W;
 
 	glPushMatrix();
 	glTranslatef(xmin * TILESIZE, 0, ymin * TILESIZE);
 
 	if(xmin<0) xmin=0;
 	if(ymin<0) ymin=0;
-	if(xmin>=lengte) xmin=lengte-1;
-	if(ymin>=breedte) ymin=breedte-1;
+	if(xmin>=length) xmin=length-1;
+	if(ymin>=width) ymin=width-1;
 	if(xmax<-1) xmax=-1;
 	if(ymax<-1) ymax=-1;
-	if(xmax>lengte) xmax=lengte;
-	if(ymax>breedte) ymax=breedte;
+	if(xmax>length) xmax=length;
+	if(ymax>width) ymax=width;
 
 	for (int i = xmin; dx*i < dx*xmax; i+=dx)
 	{
 		glPushMatrix();
 		for (int j = ymin; dy*j < dy*ymax; j+=dy)
 		{
-			viewPilaar(i, j, cur_zpos);
+			viewPillar(i, j, cur_zpos);
 			glTranslatef(0, 0, dy * TILESIZE);
 		}
 		glPopMatrix();
@@ -770,10 +770,10 @@ void CGameRenderer::viewTrackPart(
 	glPopMatrix();
 }
 
-void CGameRenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
+void CGameRenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 {
-	int  breedte = theWorld->getTrack()->m_W;
-	int hoogte = theWorld->getTrack()->m_H;
+	int  width = theWorld->getTrack()->m_W;
+	int height = theWorld->getTrack()->m_H;
 
 	CVector tilepos;
 
@@ -801,13 +801,13 @@ void CGameRenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 		if(dist < m_Settings.m_ReflectionDist)
 			refl = m_GraphicWorld->m_EnvMap;
 
-		int pilaar_index = hoogte * y + hoogte * breedte * x;
+		int pillarIndex = height * y + height * width * x;
 		int ynu = 0;
 		int rnu = 0;
 
-		for (int i = 0; i < hoogte; i++) //bottom to top
+		for (int i = 0; i < height; i++) //bottom to top
 		{
-			STile temp = theWorld->getTrack()->m_Track[pilaar_index + i]; //which tile?
+			STile temp = theWorld->getTrack()->m_Track[pillarIndex + i]; //which tile?
 
 			if(temp.m_Model == 0) break; //0 = empty tile
 
@@ -820,9 +820,9 @@ void CGameRenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 
 			if(ystrax >= camy)
 			{
-				for(int j = hoogte-1; j >= i; j--) //top to bottom
+				for(int j = height-1; j >= i; j--) //top to bottom
 				{
-					temp = theWorld->getTrack()->m_Track[pilaar_index + j]; //which tile?
+					temp = theWorld->getTrack()->m_Track[pillarIndex + j]; //which tile?
 
 					if(temp.m_Model > 0) //0 = empty tile
 					{
@@ -836,7 +836,7 @@ void CGameRenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 						glTranslatef(0, VERTSIZE*(ystrax-ynu),0);
 						ynu = ystrax;
 
-						//right orientatie
+						//right orientation
 						int rstrax = temp.m_R;
 						if (rstrax != rnu)
 						{
@@ -855,7 +855,7 @@ void CGameRenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 			glTranslatef(0, VERTSIZE*(ystrax-ynu),0);
 			ynu = ystrax;
 
-			//right orientatie
+			//right orientation
 			int rstrax = temp.m_R;
 			if (rstrax != rnu)
 			{

@@ -68,6 +68,13 @@ void CGameSettings::addOption(const CString &value, const CString &label, const 
 	m_Tabs.back().settings.back().options.push_back(SSettingOption(value, label, hint));
 }
 
+std::vector<SSettingOption> getLanguages()
+{
+	//Every language in its own words. ISO 8859-1, like the font
+	return {{"en", "English"}, {"de_DE", "Deutsch"}, {"fr_FR", "Fran\347ais"}, {"hu_HU", "Magyar"},
+		{"nl_NL", "Nederlands"}, {"pt_BR", "Portugu\352s Brasileiro"}};
+}
+
 void CGameSettings::addSizes(int from, int to)
 {
 	addOption("0", _("Off"));
@@ -104,13 +111,8 @@ void CGameSettings::update()
 	addTab(_("Game"));
 	add(SSetting::eChoice, "user_interface", "language", "system", _("Language"));
 	addOption("system", _("System default"));
-	addOption("de_DE", "Deutsch");
-	addOption("en", "English");
-	const char *partly = _("A part of the texts is only available in English.");
-	addOption("fr_FR", "Fran\347ais", partly);
-	addOption("hu_HU", "Magyar", partly);
-	addOption("nl_NL", "Nederlands", partly);
-	addOption("pt_BR", "Portugu\352s Brasileiro", partly);
+	for(const SSettingOption &language : getLanguages())
+		addOption(language.value, language.label);
 	add(SSetting::eChoice, "simulation", "difficulty", "normal", _("Difficulty"));
 	addOption("off", _("Indestructible"), _("Collisions do no damage at all."));
 	addOption("easy", _("Easy"), _("Only very hard collisions wreck the car."));
