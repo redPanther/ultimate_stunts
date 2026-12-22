@@ -19,7 +19,6 @@
 #include "datafile.h"
 
 #include <GL/gl.h>
-#include <GL/glu.h>
 #include <cstdlib>
 #include <cstdio>
 
@@ -195,29 +194,6 @@ RGBImageRec *CTexture::scaleImage(RGBImageRec *in, int xs, int ys)
 	out->sizeY = sizey;
 	out->format = in->format;
 
-#undef USE_GLUSCALE
-//I guess gluscaleImage is faster than my own algoritm,
-//But it gives poor textures at low-res.
-
-#ifdef USE_GLUSCALE
-	if(sizex >= 4 && sizey >= 4)
-	{
-		if(in->format == 1) //RGBA
-		{
-			gluScaleImage(GL_RGBA,
-				in->sizeX,  in->sizeY,  GL_UNSIGNED_BYTE, in->data,
-				out->sizeX, out->sizeY, GL_UNSIGNED_BYTE, out->data );
-		}
-		else //assume RGB
-		{
-			gluScaleImage(GL_RGB,
-				in->sizeX,  in->sizeY,  GL_UNSIGNED_BYTE, in->data,
-				out->sizeX, out->sizeY, GL_UNSIGNED_BYTE, out->data );
-		}
-  }
-  else //still need my own algoritm for very small sizes
-  {
-#endif
 		int bsx;
 		int bsy;
 		int opp=1;
@@ -257,9 +233,6 @@ RGBImageRec *CTexture::scaleImage(RGBImageRec *in, int xs, int ys)
 					if(in->format == 1)
 						*(bitmapdata + pixsize*(x+sizex*y) +3) = a/opp;
 			}
-#ifdef USE_GLUSCALE
-	}
-#endif
 
 	return out;
 }
