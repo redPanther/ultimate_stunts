@@ -50,7 +50,7 @@ int main(int argc, char *argv[])
 	money = c.getMoney();
 	CCareer::SResult r = c.addResult(0, 0, 1, 1000, 0.3);
 	check(r.prize == 4000 && r.stuntMoney == 200 && c.getMoney() == money + 4200, "a victory gives money");
-	check(fabsf(c.getCars()[0].damage - 0.3) < 0.001, "the damage stays");
+	check(std::abs(c.getCars()[0].damage - 0.3) < 0.001, "the damage stays");
 	check(c.addResult(0, 0, 1, 0, 0.3).prize == 2000, "the second time, it's half of it");
 	check(c.addResult(0, 1, 0, 5000, 1.0).prize == 0 && c.getBestPlace(0, 1) == 0, "nothing without finishing");
 	check(!c.canDrive(0), "a wreck can't start");
@@ -70,7 +70,7 @@ int main(int argc, char *argv[])
 	d.load("career.txt");
 	check(d.isActive() && d.getMoney() == c.getMoney() && d.getCars().size() == 1 &&
 		d.getCars()[0].file == "jeep" && d.getCars()[0].engine == 1 && d.getCars()[0].tires == c.getCars()[0].tires &&
-		fabsf(d.getCars()[0].damage - 0.1) < 0.002 && d.getBestPlace(0, 2) == 2 && d.isOpen(1), "is the same after loading");
+		std::abs(d.getCars()[0].damage - 0.1) < 0.002 && d.getBestPlace(0, 2) == 2 && d.isOpen(1), "is the same after loading");
 
 	//Without any money
 	while(d.getMoney() > 0)

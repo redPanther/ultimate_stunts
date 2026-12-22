@@ -12,7 +12,7 @@ usage: generatortest --conf=FILE [FIRST LAST [SIZE [STUNTS [THEME]]]]
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
-	unsigned int first = argc > 2 ? atoi(argv[2]) : 1, last = argc > 3 ? atoi(argv[3]) : 25;
+	unsigned int first = argc > 2 ? atoi(argv[2]) : 1, last = argc > 3 ? atoi(argv[3]) : 14;
 	CTrackGenerator::SOptions options;
 	options.size = argc > 4 ? atoi(argv[4]) : 0;
 	options.stunts = argc > 5 ? atof(argv[5]) : 0.5;

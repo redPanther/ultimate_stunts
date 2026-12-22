@@ -161,7 +161,7 @@ int main(int argc, char *argv[])
 	CHiscoreFile file("tracks/small.track", SHandling::fromConfig().getFileSuffix(), true);
 	CHiscore more = file.getEntries();
 	bool found = false;
-	for(const SHiscoreEntry &e : more) if(fabsf(e.time - 700.0) < 0.5) found = true;
+	for(const SHiscoreEntry &e : more) if(std::abs(e.time - 700.0) < 0.5) found = true;
 	check(found, "the points are saved");
 	more.resize(1);
 	more[0].time = 900.0;

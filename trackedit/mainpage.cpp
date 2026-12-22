@@ -87,6 +87,7 @@ CMainPage::CMainPage() : CGUIPage()
 	m_PrevMouseX = m_PrevMouseY = -1;
 	m_MouseX = m_MouseY = 0;
 	m_DragDistance = 0;
+	m_Clicked = false;
 	m_IdleTime = 0;
 	m_TrackCache = nullptr;
 }
@@ -107,6 +108,7 @@ CIconList::eIconID CMainPage::getSelection()
 void CMainPage::resetCameraPosition()
 {
 	m_Camera->setTargetPos(theTrackDocument->getCursorPos());
+	m_Clicked = false;
 }
 
 void CMainPage::enableTestDrive()
@@ -153,6 +155,7 @@ int CMainPage::onRedraw()
 
 void CMainPage::moveCursor(int dx, int dy, int dz)
 {
+	m_Clicked = false;
 	theTrackDocument->moveCursor(
 		theTrackDocument->getCursorX()+dx,
 		theTrackDocument->getCursorY()+dy,
@@ -344,8 +347,10 @@ int CMainPage::onMouseClick(int x, int y, unsigned int buttons)
 			!m_Renderer->getTileAt(x - m_RenderWidget->getX(), y - m_RenderWidget->getY(), tileX, tileZ))
 				return 0;
 		int dx = tileX - theTrackDocument->getCursorX(), dz = tileZ - theTrackDocument->getCursorZ();
-		if(dx == 0 && dz == 0) return m_ActionWidget->onKeyPress(SDLK_RETURN);
+		//The first click never changes anything, also not at the place where the cursor already is
+		if(dx == 0 && dz == 0 && m_Clicked) return m_ActionWidget->onKeyPress(SDLK_RETURN);
 		moveCursor(dx, 0, dz);
+		m_Clicked = true;
 		return WIDGET_REDRAW;
 	}
 

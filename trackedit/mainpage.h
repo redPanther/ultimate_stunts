@@ -78,6 +78,7 @@ protected:
 	int m_PrevMouseX, m_PrevMouseY;
 	int m_MouseX, m_MouseY;
 	int m_DragDistance; //since the last click, in pixels
+	bool m_Clicked; //the cursor has been put here with the mouse
 	unsigned int m_IdleTime;
 
 	void updateHint();

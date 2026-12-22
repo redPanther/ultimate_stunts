@@ -1259,3 +1259,404 @@ msgstr "Glückwunsch! Du hast den %s gewonnen!"
 
 msgid "The players have been changed. The championship ends here."
 msgstr "Die Spieler wurden geändert. Die Meisterschaft endet hier."
+
+msgid "Driving physics"
+msgstr "Fahrverhalten"
+
+msgid "Like in older versions: the cars almost never slide."
+msgstr "Wie in älteren Versionen: Die Autos rutschen fast nie."
+
+msgid "Much grip, and drifts that are easy to control."
+msgstr "Viel Haftung und Drifts, die leicht zu beherrschen sind."
+
+msgid "Sport"
+msgstr "Sport"
+
+msgid "Realistic tires with some help. Pull the handbrake to drift."
+msgstr "Realistische Reifen mit etwas Hilfe. Zum Driften die Handbremse ziehen."
+
+msgid "Simulation"
+msgstr "Simulation"
+
+msgid "No driving aids: the wheels can lock and spin."
+msgstr "Keine Fahrhilfen: Die Räder können blockieren und durchdrehen."
+
+msgid "Show stunt points"
+msgstr "Stunt-Punkte anzeigen"
+
+msgid "Points for jumps, rolls, loopings and drifts."
+msgstr "Punkte für Sprünge, Rollen, Loopings und Drifts."
+
+msgid "Slow motion replays"
+msgstr "Zeitlupen"
+
+msgid "Shows crashes, and the best stunt after the finish. Only with one player."
+msgstr "Zeigt Unfälle und nach dem Ziel den besten Stunt. Nur mit einem Spieler."
+
+msgid "Names above the cars"
+msgstr "Namen über den Autos"
+
+msgid "Handbrake"
+msgstr "Handbremse"
+
+msgid "Only for the classic driving physics."
+msgstr "Nur für das klassische Fahrverhalten."
+
+msgid "There must be a complete route from the start to the finish first."
+msgstr "Zuerst muss es einen durchgehenden Weg vom Start zum Ziel geben."
+
+msgid "Career"
+msgstr "Karriere"
+
+msgid "Create a random track"
+msgstr "Zufallsstrecke erzeugen"
+
+msgid "Short"
+msgstr "Kurz"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "Long"
+msgstr "Lang"
+
+msgid "Random track"
+msgstr "Zufallsstrecke"
+
+msgid "Create a new track"
+msgstr "Neue Strecke erzeugen"
+
+msgid "Length"
+msgstr "Länge"
+
+msgid "Stunts"
+msgstr "Stunts"
+
+msgid "Few"
+msgstr "Wenige"
+
+msgid "Some"
+msgstr "Einige"
+
+msgid "Many"
+msgstr "Viele"
+
+msgid "Alps"
+msgstr "Alpen"
+
+msgid "Beach in the evening"
+msgstr "Strand am Abend"
+
+msgid "City at night"
+msgstr "Stadt bei Nacht"
+
+msgid "Ice"
+msgstr "Eis"
+
+msgid "Dust"
+msgstr "Staub"
+
+msgid "Landscape"
+msgstr "Landschaft"
+
+msgid "Keep this track"
+msgstr "Diese Strecke behalten"
+
+#, c-format
+msgid "You start your career with %s. First, buy a car!"
+msgstr "Du beginnst deine Karriere mit %s. Kauf dir zuerst ein Auto!"
+
+msgid "Empty"
+msgstr "Leer"
+
+msgid "Races"
+msgstr "Rennen"
+
+msgid "Garage"
+msgstr "Garage"
+
+msgid "Buy a car"
+msgstr "Auto kaufen"
+
+msgid "Start a new career"
+msgstr "Neue Karriere beginnen"
+
+msgid "Your money and all cars will be lost. Do you really want to start a new career?"
+msgstr "Dein Geld und alle Autos gehen verloren. Willst du wirklich eine neue Karriere beginnen?"
+
+msgid "You don't have enough money for this car."
+msgstr "Für dieses Auto reicht dein Geld nicht."
+
+#, c-format
+msgid "Buy %s for %s? It can take part from this league on: %s."
+msgstr "%s für %s kaufen? Es darf ab dieser Liga mitfahren: %s."
+
+msgid "You don't have a car yet."
+msgstr "Du hast noch kein Auto."
+
+#, c-format
+msgid "%d%% damage"
+msgstr "%d%% Schaden"
+
+msgid "in use"
+msgstr "in Benutzung"
+
+msgid "complete"
+msgstr "voll"
+
+#, c-format
+msgid "Repair (%d%% damage)"
+msgstr "Reparieren (%d%% Schaden)"
+
+msgid "Tune the engine"
+msgstr "Motor tunen"
+
+msgid "Better tires"
+msgstr "Bessere Reifen"
+
+msgid "Sell this car"
+msgstr "Auto verkaufen"
+
+msgid "The money is not enough. Friends help you with the most important repairs."
+msgstr "Das Geld reicht nicht. Freunde helfen dir bei den wichtigsten Reparaturen."
+
+#, c-format
+msgid "Sell %s for %s?"
+msgstr "%s für %s verkaufen?"
+
+msgid "You don't have enough money for this."
+msgstr "Dafür reicht dein Geld nicht."
+
+#, c-format
+msgid "Best place: %d"
+msgstr "Bester Platz: %d"
+
+msgid "Stunt points"
+msgstr "Stunt-Punkte"
+
+msgid "Race"
+msgstr "Rennen"
+
+msgid "Prizes"
+msgstr "Preisgeld"
+
+msgid "Other league"
+msgstr "Andere Liga"
+
+msgid "You need a car first."
+msgstr "Du brauchst zuerst ein Auto."
+
+msgid "This league is still closed. You need a place among the first three in three events of the league before it."
+msgstr "Diese Liga ist noch geschlossen. Du musst in drei Wettbewerben der Liga davor unter die ersten drei kommen."
+
+msgid "Your car is too much damaged. Have it repaired in the garage."
+msgstr "Dein Auto ist zu stark beschädigt. Lass es in der Garage reparieren."
+
+msgid "Your car is too strong for this league."
+msgstr "Dein Auto ist zu stark für diese Liga."
+
+msgid "You did not finish. There is no prize money."
+msgstr "Du bist nicht ins Ziel gekommen. Es gibt kein Preisgeld."
+
+#, c-format
+msgid "Place %d! Prize money: %s. For your stunts: %s."
+msgstr "Platz %d! Preisgeld: %s. Für deine Stunts: %s."
+
+#, c-format
+msgid "The repairs will cost %s."
+msgstr "Die Reparatur kostet %s."
+
+#, c-format
+msgid "Congratulations! You have been promoted: %s."
+msgstr "Glückwunsch! Du bist aufgestiegen: %s."
+
+msgid "Congratulations! You have won everything. You are the champion of all leagues!"
+msgstr "Glückwunsch! Du hast alles gewonnen. Du bist der Meister aller Ligen!"
+
+msgid "A computer player is testing the track..."
+msgstr "Ein Computerfahrer testet die Strecke ..."
+
+msgid "Creating a track failed"
+msgstr "Es konnte keine Strecke erzeugt werden"
+
+msgid "Enter a name for the track:"
+msgstr "Gib einen Namen für die Strecke ein:"
+
+msgid "This name is not possible"
+msgstr "Dieser Name ist nicht möglich"
+
+msgid "points"
+msgstr "Punkte"
+
+#, c-format
+msgid "%.1f s in the air"
+msgstr "%.1f s in der Luft"
+
+#, c-format
+msgid "Combination x%d"
+msgstr "Kombination x%d"
+
+#, c-format
+msgid "Time is up: %d points"
+msgstr "Zeit abgelaufen: %d Punkte"
+
+msgid "Goal"
+msgstr "Ziel"
+
+msgid "The best time"
+msgstr "Die beste Zeit"
+
+msgid "Collect points for jumps, rolls, loopings and drifts until the time is up."
+msgstr "Sammle Punkte für Sprünge, Rollen, Loopings und Drifts, bis die Zeit abläuft."
+
+msgid "Time limit"
+msgstr "Zeitlimit"
+
+msgid "In seconds."
+msgstr "In Sekunden."
+
+msgid "No best result available"
+msgstr "Noch kein Ergebnis"
+
+msgid "Best result: "
+msgstr "Bestes Ergebnis: "
+
+msgid "Jump"
+msgstr "Sprung"
+
+msgid "Barrel roll"
+msgstr "Fassrolle"
+
+msgid "Flip"
+msgstr "Überschlag"
+
+msgid "Air spin"
+msgstr "Luftdrehung"
+
+msgid "Looping"
+msgstr "Looping"
+
+msgid "Corkscrew"
+msgstr "Korkenzieher"
+
+msgid "Wall ride"
+msgstr "Wandfahrt"
+
+msgid "Drift"
+msgstr "Drift"
+
+msgid "drives cleanly and never makes mistakes"
+msgstr "fährt sauber und macht nie Fehler"
+
+msgid "Excuse me, may I?"
+msgstr "Entschuldigung, darf ich mal?"
+
+msgid "Well driven!"
+msgstr "Gut gefahren!"
+
+msgid "pushes everybody out of the way"
+msgstr "drängelt alle aus dem Weg"
+
+msgid "Out of my way!"
+msgstr "Aus dem Weg!"
+
+msgid "Just you wait!"
+msgstr "Na warte!"
+
+msgid "doesn't let anybody pass"
+msgstr "lässt niemanden vorbei"
+
+msgid "And now you stay behind me."
+msgstr "Und jetzt bleibst du schön hinter mir."
+
+msgid "How did you do that?"
+msgstr "Wie hast du das denn gemacht?"
+
+msgid "always takes too many risks"
+msgstr "riskiert immer zu viel"
+
+msgid "Brakes are for cowards!"
+msgstr "Bremsen ist was für Feiglinge!"
+
+msgid "I had it under control. Almost."
+msgstr "Ich hatte alles im Griff. Fast."
+
+msgid "can't jump without a barrel roll"
+msgstr "springt nie ohne Fassrolle"
+
+msgid "Watch this!"
+msgstr "Schau mal her!"
+
+msgid "But my jumps are nicer."
+msgstr "Meine Sprünge sind trotzdem schöner."
+
+msgid "Amateur league"
+msgstr "Amateurliga"
+
+msgid "Sports league"
+msgstr "Sportliga"
+
+msgid "Professional league"
+msgstr "Profiliga"
+
+msgid "Masters league"
+msgstr "Meisterliga"
+
+msgid "World cup"
+msgstr "Weltpokal"
+
+msgid "Slow motion"
+msgstr "Zeitlupe"
+
+msgid "Enter or Esc: skip"
+msgstr "Eingabe oder Esc: überspringen"
+
+msgid "Load"
+msgstr "Laden"
+
+msgid "Import"
+msgstr "Import"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Tiles"
+msgstr "Teile"
+
+msgid "Scenery"
+msgstr "Umgebung"
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "Drive on this track now (key T)"
+msgstr "Jetzt auf dieser Strecke fahren (Taste T)"
+
+msgid "Test drive"
+msgstr "Probefahrt"
+
+msgid "the route is not complete"
+msgstr "der Weg ist nicht vollständig"
+
+#, c-format
+msgid "route with %d parts"
+msgstr "Weg mit %d Teilen"
+
+#, c-format
+msgid "position %d, %d, height %d"
+msgstr "Position %d, %d, Höhe %d"
+
+msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
+msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   Tab: anderes Teil   Entf: löschen   Mausrad: Zoom"
+
+msgid "Rotate"
+msgstr "Drehen"
+
+msgid "Combine"
+msgstr "Dazu"
+
+msgid "Apply"
+msgstr "Setzen"
+
+msgid "Delete"
+msgstr "Löschen"

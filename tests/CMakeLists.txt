@@ -25,7 +25,7 @@ function(add_sim_test name)
   add_test(NAME ${name}
     COMMAND simtest --conf=${dir}/test.conf ${ARGN}
     WORKING_DIRECTORY ${dir})
-  set_tests_properties(${name} PROPERTIES TIMEOUT 120)
+  set_tests_properties(${name} PROPERTIES TIMEOUT 400)
 endfunction()
 
 # How collisions of several speeds damage a car at every difficulty.

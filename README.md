@@ -41,10 +41,39 @@ Aus dem Projektverzeichnis:
 
 ## Spielen
 
-- **Schnelles Rennen:** Strecke, Auto, Gegner, Tageszeit und Wetter wählen und losfahren.
-- **Meisterschaft:** drei Pokale mit Punktewertung gegen fünf Gegner.
+- **Schnelles Rennen:** Strecke, Auto, Gegner, Tageszeit und Wetter wählen und losfahren,
+  entweder um die beste Zeit oder um **Stunt-Punkte** auf Zeit.
+- **Karriere:** mit 10 000 $ anfangen, Autos kaufen, reparieren und tunen, Preisgeld
+  gewinnen und durch vier Ligen aufsteigen. Schäden bleiben, bis sie bezahlt sind.
+- **Meisterschaft:** vier Pokale mit Punktewertung gegen fünf Gegner. Eine laufende
+  Meisterschaft wird gespeichert.
+- **Zufallsstrecken:** unter „Strecke auswählen“. Ein Computerfahrer testet jede neue
+  Strecke, bevor sie angeboten wird.
+- **Streckeneditor:** ebenfalls dort, mit Probefahrt auf Knopfdruck (T).
 - **Geisterauto:** Die eigene Bestfahrt auf jeder Strecke fährt durchsichtig mit
-  (gespeichert als `tracks/*.ghost` im Speicherordner; Regenrennen getrennt).
+  (gespeichert im Speicherordner; getrennt nach Fahrverhalten und Regen).
+
+### Fahrverhalten
+
+Unter „Einstellungen – Spiel“ gibt es vier Stufen, jede mit eigenen Bestzeiten:
+
+| Stufe | |
+|---|---|
+| Klassisch | wie in älteren Versionen, die Autos rutschen fast nie |
+| Arcade | viel Haftung, leichte Drifts |
+| Sport (Standard) | realistische Reifen mit Fahrhilfen |
+| Simulation | keine Fahrhilfen |
+
+Driften: einlenken und kurz die Handbremse ziehen. Erde, Eis und Gras haben jeweils
+eigene Haftung.
+
+### Stunts
+
+Punkte gibt es für Sprünge, Loopings, Korkenzieher, Wandfahrten, Drifts und Drehungen
+in der Luft. Mehrere Stunts kurz nacheinander zählen als Kombination bis zu fünffach.
+Eine schlechte Landung gibt keine Punkte. Drehen in der Luft: Handbremse halten und
+lenken (Fassrolle) oder Gas und Bremse benutzen (Überschlag). Nur im klassischen
+Fahrverhalten geht das nicht.
 
 ## Steuerung
 
@@ -52,6 +81,7 @@ Aus dem Projektverzeichnis:
 |---|---|---|
 | Gas, Bremse / rückwärts | Pfeil hoch, runter | RT, LT |
 | Lenken | Pfeil links, rechts | linker Stick oder Steuerkreuz |
+| Handbremse, in der Luft: Drehen | Leertaste | A |
 | Zurück auf die Strecke | Rücktaste | B |
 | Hoch-, herunterschalten | `;`, `/` | RB, LB |
 | Kamera wechseln | rechte Umschalttaste | Y |
@@ -59,6 +89,11 @@ Aus dem Projektverzeichnis:
 | Pause, Rennen beenden | P, Esc | Start, Back |
 
 Alles lässt sich unter „Einstellungen – Steuerung“ ändern.
+
+Im Streckeneditor: Pfeiltasten oder Klick zum Bewegen, Eingabetaste oder zweiter Klick
+zum Setzen, R zum Drehen, Tab für das nächste Teil, Entf zum Löschen, Mausrad zum Zoomen.
+Mit dem Gamepad: A setzen, X drehen, Y nächstes Teil, Back rückgängig, Start Probefahrt,
+rechter Stick Kamera.
 
 ## Tests
 

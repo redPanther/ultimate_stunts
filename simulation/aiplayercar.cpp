@@ -267,9 +267,9 @@ void CAIPlayerCar::addPoint(const CVector &pos, float mu, float maxSpeed)
 }
 
 //Cubic Bezier curve; for a right angle, this is almost exactly a quarter circle.
-//The start point is not added.
+//The start point is not added. It is a copy, because it's often a part of m_Line.
 void CAIPlayerCar::addCurve(
-	const CVector &p1, const CVector &dir1,
+	CVector p1, const CVector &dir1,
 	const CVector &p2, const CVector &dir2, float mu, float maxSpeed)
 {
 	float dist = (p2 - p1).abs();

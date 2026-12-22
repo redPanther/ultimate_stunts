@@ -1220,3 +1220,404 @@ msgstr ""
 
 msgid "The players have been changed. The championship ends here."
 msgstr ""
+
+msgid "Driving physics"
+msgstr ""
+
+msgid "Like in older versions: the cars almost never slide."
+msgstr ""
+
+msgid "Much grip, and drifts that are easy to control."
+msgstr ""
+
+msgid "Sport"
+msgstr ""
+
+msgid "Realistic tires with some help. Pull the handbrake to drift."
+msgstr ""
+
+msgid "Simulation"
+msgstr ""
+
+msgid "No driving aids: the wheels can lock and spin."
+msgstr ""
+
+msgid "Show stunt points"
+msgstr ""
+
+msgid "Points for jumps, rolls, loopings and drifts."
+msgstr ""
+
+msgid "Slow motion replays"
+msgstr ""
+
+msgid "Shows crashes, and the best stunt after the finish. Only with one player."
+msgstr ""
+
+msgid "Names above the cars"
+msgstr ""
+
+msgid "Handbrake"
+msgstr ""
+
+msgid "Only for the classic driving physics."
+msgstr ""
+
+msgid "There must be a complete route from the start to the finish first."
+msgstr ""
+
+msgid "Career"
+msgstr ""
+
+msgid "Create a random track"
+msgstr ""
+
+msgid "Short"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Long"
+msgstr ""
+
+msgid "Random track"
+msgstr ""
+
+msgid "Create a new track"
+msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "Stunts"
+msgstr ""
+
+msgid "Few"
+msgstr ""
+
+msgid "Some"
+msgstr ""
+
+msgid "Many"
+msgstr ""
+
+msgid "Alps"
+msgstr ""
+
+msgid "Beach in the evening"
+msgstr ""
+
+msgid "City at night"
+msgstr ""
+
+msgid "Ice"
+msgstr ""
+
+msgid "Dust"
+msgstr ""
+
+msgid "Landscape"
+msgstr ""
+
+msgid "Keep this track"
+msgstr ""
+
+#, c-format
+msgid "You start your career with %s. First, buy a car!"
+msgstr ""
+
+msgid "Empty"
+msgstr ""
+
+msgid "Races"
+msgstr ""
+
+msgid "Garage"
+msgstr ""
+
+msgid "Buy a car"
+msgstr ""
+
+msgid "Start a new career"
+msgstr ""
+
+msgid "Your money and all cars will be lost. Do you really want to start a new career?"
+msgstr ""
+
+msgid "You don't have enough money for this car."
+msgstr ""
+
+#, c-format
+msgid "Buy %s for %s? It can take part from this league on: %s."
+msgstr ""
+
+msgid "You don't have a car yet."
+msgstr ""
+
+#, c-format
+msgid "%d%% damage"
+msgstr ""
+
+msgid "in use"
+msgstr ""
+
+msgid "complete"
+msgstr ""
+
+#, c-format
+msgid "Repair (%d%% damage)"
+msgstr ""
+
+msgid "Tune the engine"
+msgstr ""
+
+msgid "Better tires"
+msgstr ""
+
+msgid "Sell this car"
+msgstr ""
+
+msgid "The money is not enough. Friends help you with the most important repairs."
+msgstr ""
+
+#, c-format
+msgid "Sell %s for %s?"
+msgstr ""
+
+msgid "You don't have enough money for this."
+msgstr ""
+
+#, c-format
+msgid "Best place: %d"
+msgstr ""
+
+msgid "Stunt points"
+msgstr ""
+
+msgid "Race"
+msgstr ""
+
+msgid "Prizes"
+msgstr ""
+
+msgid "Other league"
+msgstr ""
+
+msgid "You need a car first."
+msgstr ""
+
+msgid "This league is still closed. You need a place among the first three in three events of the league before it."
+msgstr ""
+
+msgid "Your car is too much damaged. Have it repaired in the garage."
+msgstr ""
+
+msgid "Your car is too strong for this league."
+msgstr ""
+
+msgid "You did not finish. There is no prize money."
+msgstr ""
+
+#, c-format
+msgid "Place %d! Prize money: %s. For your stunts: %s."
+msgstr ""
+
+#, c-format
+msgid "The repairs will cost %s."
+msgstr ""
+
+#, c-format
+msgid "Congratulations! You have been promoted: %s."
+msgstr ""
+
+msgid "Congratulations! You have won everything. You are the champion of all leagues!"
+msgstr ""
+
+msgid "A computer player is testing the track..."
+msgstr ""
+
+msgid "Creating a track failed"
+msgstr ""
+
+msgid "Enter a name for the track:"
+msgstr ""
+
+msgid "This name is not possible"
+msgstr ""
+
+msgid "points"
+msgstr ""
+
+#, c-format
+msgid "%.1f s in the air"
+msgstr ""
+
+#, c-format
+msgid "Combination x%d"
+msgstr ""
+
+#, c-format
+msgid "Time is up: %d points"
+msgstr ""
+
+msgid "Goal"
+msgstr ""
+
+msgid "The best time"
+msgstr ""
+
+msgid "Collect points for jumps, rolls, loopings and drifts until the time is up."
+msgstr ""
+
+msgid "Time limit"
+msgstr ""
+
+msgid "In seconds."
+msgstr ""
+
+msgid "No best result available"
+msgstr ""
+
+msgid "Best result: "
+msgstr ""
+
+msgid "Jump"
+msgstr ""
+
+msgid "Barrel roll"
+msgstr ""
+
+msgid "Flip"
+msgstr ""
+
+msgid "Air spin"
+msgstr ""
+
+msgid "Looping"
+msgstr ""
+
+msgid "Corkscrew"
+msgstr ""
+
+msgid "Wall ride"
+msgstr ""
+
+msgid "Drift"
+msgstr ""
+
+msgid "drives cleanly and never makes mistakes"
+msgstr ""
+
+msgid "Excuse me, may I?"
+msgstr ""
+
+msgid "Well driven!"
+msgstr ""
+
+msgid "pushes everybody out of the way"
+msgstr ""
+
+msgid "Out of my way!"
+msgstr ""
+
+msgid "Just you wait!"
+msgstr ""
+
+msgid "doesn't let anybody pass"
+msgstr ""
+
+msgid "And now you stay behind me."
+msgstr ""
+
+msgid "How did you do that?"
+msgstr ""
+
+msgid "always takes too many risks"
+msgstr ""
+
+msgid "Brakes are for cowards!"
+msgstr ""
+
+msgid "I had it under control. Almost."
+msgstr ""
+
+msgid "can't jump without a barrel roll"
+msgstr ""
+
+msgid "Watch this!"
+msgstr ""
+
+msgid "But my jumps are nicer."
+msgstr ""
+
+msgid "Amateur league"
+msgstr ""
+
+msgid "Sports league"
+msgstr ""
+
+msgid "Professional league"
+msgstr ""
+
+msgid "Masters league"
+msgstr ""
+
+msgid "World cup"
+msgstr ""
+
+msgid "Slow motion"
+msgstr ""
+
+msgid "Enter or Esc: skip"
+msgstr ""
+
+msgid "Load"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Tiles"
+msgstr ""
+
+msgid "Scenery"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Drive on this track now (key T)"
+msgstr ""
+
+msgid "Test drive"
+msgstr ""
+
+msgid "the route is not complete"
+msgstr ""
+
+#, c-format
+msgid "route with %d parts"
+msgstr ""
+
+#, c-format
+msgid "position %d, %d, height %d"
+msgstr ""
+
+msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
+msgstr ""
+
+msgid "Rotate"
+msgstr ""
+
+msgid "Combine"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Delete"
+msgstr ""

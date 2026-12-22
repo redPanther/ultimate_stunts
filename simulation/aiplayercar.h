@@ -69,7 +69,7 @@ class CAIPlayerCar : public CPlayer
 		void createLine();
 		void addPoint(const CVector &pos, float mu, float maxSpeed = 0.0);
 		void addCurve(
-			const CVector &p1, const CVector &dir1,
+			CVector p1, const CVector &dir1,
 			const CVector &p2, const CVector &dir2, float mu, float maxSpeed = 0.0);
 		void planSpeed();
 		void updateLinePos();

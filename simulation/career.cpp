@@ -29,8 +29,8 @@ const std::vector<CCareer::SCarType> &CCareer::getCarTypes()
 	static const std::vector<SCarType> types = {
 		{"tford",          2500, 0}, {"chrysler_tc_46",  6000, 0}, {"alfa6c_2500",    7500, 0},
 		{"allardk",        8000, 0}, {"jeep",            9000, 0}, {"frazernash",    14000, 0},
-		{"subaruimpreza", 26000, 1}, {"porsche911",     30000, 1}, {"porsche928",    34000, 1},
-		{"dunefox",       22000, 1}, {"maserati5000gt",38000, 1}, {"maseratibora",   40000, 1},
+		{"dunefox",       22000, 1}, {"subaruimpreza", 26000, 1}, {"porsche911",     30000, 1}, {"porsche928",    34000, 1},
+		{"maserati5000gt",38000, 1}, {"maseratibora",   40000, 1},
 		{"db4gt",         55000, 2}, {"ferrari512bb",   62000, 2}, {"ferrarispider", 70000, 2},
 		{"monster",       78000, 2}, {"countach",      85000, 2},
 		{"ferrarif40",   130000, 3}, {"diablo",        160000, 3}, {"blitzgt",       190000, 3}, {"f1",           400000, 3}
