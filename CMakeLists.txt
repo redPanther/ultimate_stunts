@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.16)
 project(ultimatestunts VERSION 0.7.8 LANGUAGES C CXX)
 
 include(GNUInstallDirs)
+file(RELATIVE_PATH data_from_program ${CMAKE_INSTALL_FULL_BINDIR}
+     ${CMAKE_INSTALL_FULL_DATADIR}/ultimatestunts)
+if(WIN32)
+  set(data_from_program data)
+endif()
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
@@ -64,6 +69,7 @@ add_library(us_common INTERFACE)
 target_compile_definitions(us_common INTERFACE
   HAVE_CONFIG_H
   SYSCONFDIR="${CMAKE_INSTALL_FULL_SYSCONFDIR}"
+  DATA_FROM_PROGRAM="${data_from_program}"
   SDL_MAIN_HANDLED)
 if(WIN32)
   target_compile_definitions(us_common INTERFACE
@@ -185,6 +191,9 @@ add_executable(ustunts3dedit
 target_link_libraries(ustunts3dedit PRIVATE us_graphics)
 
 if(WIN32)
+  enable_language(RC)
+  target_sources(ustunts PRIVATE desktop/ultimatestunts.rc)
+  target_sources(ustuntstrackedit PRIVATE desktop/ultimatestunts.rc)
   # No console next to the window; the messages go to a file
   set_target_properties(ustunts ustuntstrackedit PROPERTIES WIN32_EXECUTABLE ON)
 endif()
@@ -200,7 +209,8 @@ if(WIN32)
   # Everything is in one folder, which can be anywhere
   set(usdatadir @programdir/data/)
 else()
-  set(usdatadir ${CMAKE_INSTALL_FULL_DATADIR}/ultimatestunts/)
+  # Relative to the program, so that every --prefix works
+  set(usdatadir @programdir/${data_from_program})
 endif()
 configure_file(ultimatestunts.conf.in ${CMAKE_BINARY_DIR}/ultimatestunts.conf @ONLY)
 
@@ -218,7 +228,7 @@ add_custom_target(run
   USES_TERMINAL)
 
 set(data_folders data/cars data/environment data/lang data/misc data/music
-                 data/textures data/tiles data/tracks)
+                 data/replays data/textures data/tiles data/tracks)
 if(WIN32)
   # A folder that runs without an installation: programs, libraries and data
   install(TARGETS ustunts ustuntstrackedit ustuntsserver ustunts3dedit
@@ -228,10 +238,28 @@ if(WIN32)
   install(DIRECTORY ${data_folders} DESTINATION data)
   install(FILES data/textures.dat data/licenses.txt DESTINATION data)
 else()
-  install(TARGETS ustunts ustuntstrackedit ustuntsserver ustuntsai ustunts3dedit)
+  install(TARGETS ustunts ustuntstrackedit ustuntsserver ustunts3dedit)
   install(FILES ${CMAKE_BINARY_DIR}/ultimatestunts.conf
-          DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR})
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
   install(DIRECTORY ${data_folders}
           DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
-  install(FILES data/textures.dat DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
+  install(FILES data/textures.dat data/licenses.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
+
+  # Entries in the start menu. The folder of the programs is known when installing:
+  # ~/.local/bin is not always in the path of the desktop.
+  install(CODE "
+    get_filename_component(bindir \"${CMAKE_INSTALL_BINDIR}\" ABSOLUTE BASE_DIR \"\${CMAKE_INSTALL_PREFIX}\")
+    foreach(entry ultimatestunts ultimatestunts-trackedit)
+      configure_file(\"${CMAKE_SOURCE_DIR}/desktop/\${entry}.desktop.in\"
+                     \"${CMAKE_BINARY_DIR}/\${entry}.desktop\" @ONLY)
+    endforeach()")
+  install(FILES ${CMAKE_BINARY_DIR}/ultimatestunts.desktop
+                ${CMAKE_BINARY_DIR}/ultimatestunts-trackedit.desktop
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+  foreach(size 16 24 32 48 64 128 256)
+    install(FILES desktop/icons/${size}.png RENAME ultimatestunts.png
+            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps)
+  endforeach()
+  install(FILES desktop/ultimatestunts.svg
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 endif()

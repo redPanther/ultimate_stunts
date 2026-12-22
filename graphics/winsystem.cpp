@@ -22,6 +22,8 @@
 #include <cstdlib>
 #include <cmath>
 
+#include <SDL_image.h>
+#include "datafile.h"
 #include "lconfig.h"
 #include "usmacros.h"
 #include "timer.h"
@@ -101,7 +103,17 @@ static vector<int> textToKeys(const char *text)
 	return ret;
 }
 
-CWinSystem::CWinSystem(const CString &caption)
+//The icon of the window; Wayland takes it from the desktop entry
+static void setWindowIcon(SDL_Window *window)
+{
+	CDataFile f("misc/icon.png");
+	SDL_Surface *icon = IMG_Load(f.useExtern().c_str());
+	if(icon == nullptr) return;
+	SDL_SetWindowIcon(window, icon);
+	SDL_FreeSurface(icon);
+}
+
+CWinSystem::CWinSystem(const CString &caption, const char *desktopEntry)
 {
 	theWinSystem = this;
 
@@ -115,6 +127,9 @@ CWinSystem::CWinSystem(const CString &caption)
 
 	//Otherwise, SDL turns ctrl+C and "kill" into an event that menus can ignore
 	SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+
+	SDL_setenv("SDL_VIDEO_X11_WMCLASS", desktopEntry, 0);
+	SDL_setenv("SDL_VIDEO_WAYLAND_WMCLASS", desktopEntry, 0);
 
 	if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_TIMER) != 0)
 	{
@@ -151,6 +166,8 @@ CWinSystem::CWinSystem(const CString &caption)
 		SDL_Quit();
 		exit(2);
 	}
+
+	setWindowIcon(m_Window);
 
 	m_KeyState = SDL_GetKeyboardState(nullptr);
 	clearKeyPresses();

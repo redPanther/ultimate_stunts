@@ -38,7 +38,8 @@ using namespace std;
 class CWinSystem
 {
 public:
-	CWinSystem(const CString &caption);
+	//desktopEntry: name of the file for the start menu, so that the desktop knows the icon
+	CWinSystem(const CString &caption, const char *desktopEntry = "ultimatestunts");
 	virtual ~CWinSystem();
 
 	int runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp = false);

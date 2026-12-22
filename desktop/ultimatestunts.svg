@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>Ultimate Stunts</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12245c"/>
+      <stop offset="0.55" stop-color="#3a5fc4"/>
+      <stop offset="0.80" stop-color="#ff9a4a"/>
+      <stop offset="1" stop-color="#ffd15c"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6b7180"/>
+      <stop offset="1" stop-color="#2c303b"/>
+    </linearGradient>
+    <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5a45"/>
+      <stop offset="0.5" stop-color="#e3171b"/>
+      <stop offset="1" stop-color="#960c14"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#bfe4ff"/>
+      <stop offset="1" stop-color="#1d3350"/>
+    </linearGradient>
+    <clipPath id="frame"><rect x="16" y="16" width="480" height="480" rx="96"/></clipPath>
+    <g id="wheel">
+      <circle r="39" fill="#14161c"/>
+      <circle r="22" fill="#d9dee6"/>
+      <circle r="22" fill="none" stroke="#8a919e" stroke-width="4"/>
+      <path d="M0-18V18M-18 0H18M-13-13L13 13M-13 13L13-13" stroke="#5b626f" stroke-width="5"/>
+      <circle r="6" fill="#14161c"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <!-- Hills and grass -->
+    <path d="M0 400C70 356 130 372 190 390S330 350 400 372S490 378 512 366V512H0Z" fill="#2f6b3a"/>
+    <rect y="420" width="512" height="92" fill="#3f8a45"/>
+    <!-- The looping -->
+    <rect y="420" width="512" height="54" fill="#2c303b"/>
+    <path d="M0 422H512M0 472H512" stroke="#f4f4ee" stroke-width="6"/>
+    <circle cx="270" cy="232" r="158" fill="none" stroke="#f4f4ee" stroke-width="66"/>
+    <circle cx="270" cy="232" r="158" fill="none" stroke="url(#road)" stroke-width="52"/>
+    <circle cx="270" cy="232" r="158" fill="none" stroke="#f4f4ee" stroke-width="7" stroke-dasharray="40 31" stroke-dashoffset="12"/>
+  </g>
+
+  <!-- The car jumps out of the frame -->
+  <g transform="translate(250 338) rotate(-13)">
+    <path d="M-222 34L-236 -8L-206 -52L-222 -78L-168 -78L-160 -54L-112 -62L-46 -106Q-36 -112 -22 -112H34Q46 -112 56 -104L112 -58L206 -30Q232 -22 234 4L230 34Z"
+      fill="url(#paint)" stroke="#3d060a" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M-88 -62L-40 -94H8V-62Z" fill="url(#glass)" stroke="#3d060a" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M20 -94H36L82 -56L20 -61Z" fill="url(#glass)" stroke="#3d060a" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M-228 -12L120 -20L226 -4" fill="none" stroke="#ffd633" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M176 -36L212 -24L204 -14L168 -22Z" fill="#fff6c8" stroke="#3d060a" stroke-width="4" stroke-linejoin="round"/>
+    <use xlink:href="#wheel" x="-138" y="38"/>
+    <use xlink:href="#wheel" x="140" y="38"/>
+  </g>
+</svg>

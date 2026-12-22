@@ -1699,6 +1699,16 @@ Original license:
 
 
 ./misc:
+icon.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, made from desktop/ultimatestunts.svg
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 signs.png
 ------------------------
 Original author:

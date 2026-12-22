@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Ultimate Stunts Track Editor
+Name[de]=Ultimate Stunts Streckeneditor
+Name[fr]=Ultimate Stunts Éditeur de circuits
+Name[hu]=Ultimate Stunts Pályaszerkesztő
+Name[nl]=Ultimate Stunts Circuiteditor
+Name[pt_BR]=Ultimate Stunts Editor de pistas
+Comment=Build your own tracks for Ultimate Stunts
+Comment[de]=Eigene Strecken für Ultimate Stunts bauen
+Comment[fr]=Construisez vos propres circuits pour Ultimate Stunts
+Comment[hu]=Saját pályák építése az Ultimate Stunts játékhoz
+Comment[nl]=Bouw je eigen circuits voor Ultimate Stunts
+Comment[pt_BR]=Construa suas próprias pistas para Ultimate Stunts
+Exec="@bindir@/ustuntstrackedit"
+Icon=ultimatestunts
+Terminal=false
+Categories=Game;
+Keywords=stunts;track;editor;
+StartupNotify=true
+StartupWMClass=ultimatestunts-trackedit

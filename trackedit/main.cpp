@@ -44,7 +44,7 @@ int main(int argc, char *argv[])
 	theMainConfig->setValue("animation", "watertesselation", "1");
 
 	printf("\nCreating a window\n");
-	CWinSystem *winsys = new CWinSystem("Ultimate Stunts Track Editor");
+	CWinSystem *winsys = new CWinSystem("Ultimate Stunts Track Editor", "ultimatestunts-trackedit");
 
 	theTrackDocument = new CTrackDocument;
 

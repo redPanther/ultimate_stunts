@@ -27,6 +27,10 @@
 
 #include "SDL.h"
 
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+
 #include "usmisc.h"
 #include "usmacros.h"
 
@@ -105,7 +109,12 @@ static CString getProgramDir()
 		}
 	return ret.mid(0, end);
 #else
-	return "./";
+	char path[4096];
+	ssize_t length = readlink("/proc/self/exe", path, sizeof(path) - 1);
+	if(length <= 0) return "./";
+	while(length > 0 && path[length - 1] != '/') length--;
+	path[length] = '\0';
+	return path;
 #endif
 }
 
@@ -133,6 +142,7 @@ bool copyConfiguration(CString &conffile)
 	locations.push_back("/usr/local/etc/ultimatestunts.conf");
 	locations.push_back("./ultimatestunts.conf");
 	locations.push_back(getProgramDir() + "ultimatestunts.conf");
+	locations.push_back(getProgramDir() + DATA_FROM_PROGRAM "/ultimatestunts.conf");
 
 #if defined(__APPLE__)
 	// find config path dynamically
@@ -285,6 +295,10 @@ void update_shared_configuration()
 
 	DataDir = expandDir(theMainConfig->getValue("files", "datadir"));
 	SaveDir = expandDir(theMainConfig->getValue("files", "savedir"));
+
+	//The game can have been moved since the configuration was written
+	CString own = expandDir("@programdir/" DATA_FROM_PROGRAM);
+	if(!fileExists(DataDir + "textures.dat") && fileExists(own + "textures.dat")) DataDir = own;
 
 	if(inDevelopmentTree())
 	{

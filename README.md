@@ -50,6 +50,23 @@ GitHub builds the same folder for every push: open the latest run in
 artifact `ultimatestunts-...-windows-x64` (you have to be logged in). Settings, results
 and the messages of the programs are in `%APPDATA%\.ultimatestunts`.
 
+## Installing (Linux)
+
+```bash
+tools/install.sh
+```
+
+builds the game and installs it into `~/.local`, for the current user and without
+administrator rights. The game and the track editor are then in the start menu. Results and
+settings from playing in the project folder are copied once to `~/.ultimatestunts`; after
+that, the installed game keeps its own. `tools/install.sh --uninstall` removes the game
+again, but not your results.
+
+For all users: `sudo cmake --install build` (into `/usr/local`).
+
+The icon is `desktop/ultimatestunts.svg`; `tools/makeicon.sh` makes the other pictures
+from it.
+
 ## Running
 
 From the project folder:

@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Ultimate Stunts
+GenericName=Racing game
+GenericName[de]=Rennspiel
+GenericName[fr]=Jeu de course
+GenericName[hu]=Autóverseny
+GenericName[nl]=Racespel
+GenericName[pt_BR]=Jogo de corrida
+Comment=Race over loopings, ramps and tracks of your own
+Comment[de]=Rennen über Loopings, Schanzen und selbst gebaute Strecken
+Comment[fr]=Des courses avec des loopings, des tremplins et vos propres circuits
+Comment[hu]=Versenyzés hurkokon, ugratókon és saját pályákon
+Comment[nl]=Race over loopings, schansen en je eigen circuits
+Comment[pt_BR]=Corridas com loopings, rampas e suas próprias pistas
+Exec="@bindir@/ustunts"
+Icon=ultimatestunts
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=stunts;racing;cars;looping;
+StartupNotify=true
+StartupWMClass=ultimatestunts
