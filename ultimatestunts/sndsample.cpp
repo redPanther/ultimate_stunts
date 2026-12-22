@@ -98,6 +98,7 @@ unsigned int CSndSample::loadVorbisChunk(OggVorbis_File *vf, char *buffer, unsig
 		else if(ret < 0)
 		{
 			printf("Received error %d while reading Ogg stream\n", (int)ret);
+			if(ret != OV_HOLE) break; //only after missing data, there can be more
 		}
 		else
 		{
@@ -131,7 +132,7 @@ void CSndSample::loadOgg(const CString &filename)
 		stat(filename.c_str(), &sbuf);
 		size = sbuf.st_size;
 		wave = malloc(size);
-		FILE *fp = fopen(filename.c_str(), "r");
+		FILE *fp = fopen(filename.c_str(), "rb");
 		if(fread(wave, size, 1, fp) != (size_t)size)
 		{
 			printf("Failed to read from file\n");
@@ -156,7 +157,7 @@ void CSndSample::loadOgg(const CString &filename)
 
 		m_isLoaded = true;
 
-		FILE *fp = fopen(filename.c_str(), "r");
+		FILE *fp = fopen(filename.c_str(), "rb");
 		OggVorbis_File vf;
 		if(ov_open(fp, &vf, nullptr, 0) < 0)
 		{
@@ -214,7 +215,7 @@ void CSndSample::loadMP3(const CString &filename)
 		stat(filename.c_str(), &sbuf);
 		size = sbuf.st_size;
 		wave = malloc(size);
-		FILE *fp = fopen(filename.c_str(), "r");
+		FILE *fp = fopen(filename.c_str(), "rb");
 		if(fread(wave, size, 1, fp) != (size_t)size)
 		{
 			printf("Failed to read from file\n");

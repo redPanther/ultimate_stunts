@@ -146,7 +146,7 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 		CDataFile f(m_Filename);
 		CString realfile = f.useExtern();
 
-		FILE *fp = fopen(realfile.c_str(), "r");
+		FILE *fp = fopen(realfile.c_str(), "rb");
 		if(ov_open(fp, &m_VorbisFile, nullptr, 0) < 0)
 		{
 			printf("Input does not appear to be an Ogg bitstream.\n");

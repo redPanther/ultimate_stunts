@@ -136,7 +136,17 @@ jobs:
               $process.Kill()
               $process.WaitForExit()
             }
-            Get-Content "$env:APPDATA\.ultimatestunts\$program-log.txt" -Tail 40
+            $log = "$env:APPDATA\.ultimatestunts\$program-log.txt"
+            Get-Content $log -Tail 40
+            # "Received error": a sound file can't be read
+            if (Select-String -Quiet -Path $log -Pattern "Received error") {
+              Write-Output "::error::$program can't read its files"
+              $failed = $true
+            }
+            if ($program -eq "ustunts" -and -not (Select-String -Quiet -Path $log -Pattern "Starting the GUI")) {
+              Write-Output "::error::$program doesn't get to the menu"
+              $failed = $true
+            }
           }
           "exit" | .\ustuntsserver.exe
           if ($LASTEXITCODE -ne 0) {
