@@ -18,7 +18,7 @@
 #ifndef BACKGROUND_H
 #define BACKGROUND_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include <memory>
 

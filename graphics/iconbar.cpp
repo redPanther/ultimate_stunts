@@ -15,7 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 #include <cstdio>
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "iconbar.h"
 #include "uidraw.h"

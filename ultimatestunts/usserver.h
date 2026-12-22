@@ -47,7 +47,11 @@ protected:
 
 private:
 	int m_ServerFD;
+#ifdef _WIN32
+	void *m_ServerProcess;
+#else
 	int m_ServerPID;
+#endif
 };
 
 #endif

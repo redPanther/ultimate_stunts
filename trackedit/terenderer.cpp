@@ -14,7 +14,7 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
-#include <GL/gl.h>
+#include "usgl.h"
 #include <cmath>
 #include <cstdio>
 

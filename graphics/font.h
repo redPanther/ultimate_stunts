@@ -18,7 +18,7 @@
 #ifndef FONT_H
 #define FONT_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "texture.h"
 

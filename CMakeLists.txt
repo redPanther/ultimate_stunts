@@ -20,6 +20,20 @@ find_package(Threads REQUIRED)
 pkg_check_modules(SDL REQUIRED IMPORTED_TARGET sdl2)
 pkg_check_modules(SDL_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
 
+# SDL2main and "main" as a macro are not needed, see shared_main(). The windows of the
+# programs are set below, so that the server and the tests keep their console.
+if(WIN32)
+  foreach(target PkgConfig::SDL PkgConfig::SDL_IMAGE)
+    foreach(property INTERFACE_COMPILE_OPTIONS INTERFACE_LINK_LIBRARIES INTERFACE_LINK_OPTIONS)
+      get_target_property(value ${target} ${property})
+      if(value)
+        list(FILTER value EXCLUDE REGEX "-Dmain=|SDL2main|-mwindows")
+        set_target_properties(${target} PROPERTIES ${property} "${value}")
+      endif()
+    endforeach()
+  endforeach()
+endif()
+
 # Sound is optional; without vorbisfile there are sound effects but no music.
 pkg_check_modules(OPENAL IMPORTED_TARGET openal)
 pkg_check_modules(ALUT IMPORTED_TARGET freealut)
@@ -49,7 +63,12 @@ configure_file(cmake/config.h.in ${CMAKE_BINARY_DIR}/generated/config.h @ONLY)
 add_library(us_common INTERFACE)
 target_compile_definitions(us_common INTERFACE
   HAVE_CONFIG_H
-  SYSCONFDIR="${CMAKE_INSTALL_FULL_SYSCONFDIR}")
+  SYSCONFDIR="${CMAKE_INSTALL_FULL_SYSCONFDIR}"
+  SDL_MAIN_HANDLED)
+if(WIN32)
+  target_compile_definitions(us_common INTERFACE
+    WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
+endif()
 target_include_directories(us_common INTERFACE ${CMAKE_BINARY_DIR}/generated)
 # The fonts are ISO 8859-1: write national characters in strings as escape codes.
 option(WARNINGS_AS_ERRORS "Stop when the compiler gives a warning" OFF)
@@ -66,6 +85,9 @@ add_library(us_shared STATIC
 target_include_directories(us_shared PUBLIC shared)
 target_link_libraries(us_shared PUBLIC
   us_common PkgConfig::SDL Threads::Threads)
+if(WIN32)
+  target_link_libraries(us_shared PUBLIC ws2_32)
+endif()
 
 add_library(us_simulation STATIC
   simulation/aiplayercar.cpp simulation/approximation.cpp simulation/bound.cpp
@@ -162,6 +184,11 @@ add_executable(ustunts3dedit
   stunts3dedit/main.cpp stunts3dedit/textureloader.cpp)
 target_link_libraries(ustunts3dedit PRIVATE us_graphics)
 
+if(WIN32)
+  # No console next to the window; the messages go to a file
+  set_target_properties(ustunts ustuntstrackedit PROPERTIES WIN32_EXECUTABLE ON)
+endif()
+
 # --------------------------------------------------------------------- tests
 include(CTest)
 if(BUILD_TESTING)
@@ -169,7 +196,12 @@ if(BUILD_TESTING)
 endif()
 
 # --------------------------------------------------------- configuration, data
-set(usdatadir ${CMAKE_INSTALL_FULL_DATADIR}/ultimatestunts/)
+if(WIN32)
+  # Everything is in one folder, which can be anywhere
+  set(usdatadir @programdir/data/)
+else()
+  set(usdatadir ${CMAKE_INSTALL_FULL_DATADIR}/ultimatestunts/)
+endif()
 configure_file(ultimatestunts.conf.in ${CMAKE_BINARY_DIR}/ultimatestunts.conf @ONLY)
 
 # When started from the source tree, the programs read ./ultimatestunts.conf
@@ -185,10 +217,21 @@ add_custom_target(run
   DEPENDS ustunts
   USES_TERMINAL)
 
-install(TARGETS ustunts ustuntstrackedit ustuntsserver ustuntsai ustunts3dedit)
-install(FILES ${CMAKE_BINARY_DIR}/ultimatestunts.conf
-        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR})
-install(DIRECTORY data/cars data/environment data/lang data/misc data/music
-                  data/textures data/tiles data/tracks
-        DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
-install(FILES data/textures.dat DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
+set(data_folders data/cars data/environment data/lang data/misc data/music
+                 data/textures data/tiles data/tracks)
+if(WIN32)
+  # A folder that runs without an installation: programs, libraries and data
+  install(TARGETS ustunts ustuntstrackedit ustuntsserver ustunts3dedit
+          RUNTIME DESTINATION .)
+  install(FILES ${CMAKE_BINARY_DIR}/ultimatestunts.conf README.md DESTINATION .)
+  install(FILES LICENSE DESTINATION . RENAME LICENSE.txt)
+  install(DIRECTORY ${data_folders} DESTINATION data)
+  install(FILES data/textures.dat data/licenses.txt DESTINATION data)
+else()
+  install(TARGETS ustunts ustuntstrackedit ustuntsserver ustuntsai ustunts3dedit)
+  install(FILES ${CMAKE_BINARY_DIR}/ultimatestunts.conf
+          DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR})
+  install(DIRECTORY ${data_folders}
+          DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
+  install(FILES data/textures.dat DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
+endif()

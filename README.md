@@ -25,6 +25,31 @@ cmake --build build -j
 
 Without `libvorbis-dev` the game builds as well, but it has no music.
 
+## Building (Windows)
+
+Install [MSYS2](https://www.msys2.org/), and open its "UCRT64" shell:
+
+```bash
+pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,SDL2,SDL2_image,openal,freealut,libvorbis}
+```
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+This makes a folder that also runs on computers without MSYS2:
+
+```bash
+cmake --install build --prefix ultimatestunts-windows --strip
+tools/copydlls.sh ultimatestunts-windows
+```
+
+GitHub builds the same folder for every push: open the latest run in
+[Actions](https://github.com/redPanther/ultimate_stunts/actions) and download the
+artifact `ultimatestunts-...-windows-x64` (you have to be logged in). Settings, results
+and the messages of the programs are in `%APPDATA%\.ultimatestunts`.
+
 ## Running
 
 From the project folder:
@@ -122,7 +147,7 @@ tabs, and braces on their own lines.
 
 The tests let the computer player drive without a window and faster than real time: on
 every track and with every car. GitHub runs them for every push, once normally and once
-with memory checks (ASan/UBSan).
+with memory checks (ASan/UBSan), and on Windows.
 
 ## Structure
 

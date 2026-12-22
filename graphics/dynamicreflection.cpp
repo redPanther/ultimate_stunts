@@ -15,7 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <GL/gl.h>
+#include "usgl.h"
 #include <cstdlib>
 #include <cstdio>
 

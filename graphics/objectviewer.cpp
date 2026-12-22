@@ -16,7 +16,7 @@
  ***************************************************************************/
 #include <cstdio>
 #include <cmath>
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "objectviewer.h"
 #include "usmacros.h"

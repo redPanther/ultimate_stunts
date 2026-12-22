@@ -18,7 +18,7 @@
 #ifndef DYNAMICREFLECTION_H
 #define DYNAMICREFLECTION_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "reflection.h"
 

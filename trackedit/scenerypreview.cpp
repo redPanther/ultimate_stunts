@@ -18,7 +18,7 @@
 #include <cmath>
 #include "pi.h"
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "scenerypreview.h"
 

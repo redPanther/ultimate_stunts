@@ -18,7 +18,7 @@
 #ifndef EDITGRAPHOBJ_H
 #define EDITGRAPHOBJ_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include <vector>
 namespace std

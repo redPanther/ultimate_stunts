@@ -18,7 +18,7 @@
 #include <cstdio>
 
 #include "SDL.h"
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "translate.h"
 
@@ -93,6 +93,7 @@ void CFileSelect::enterDirectory(const CString &dirname)
 	if(dirname == "..")
 	{
 		if(m_Directory == "/") return;
+		if(m_Directory.length() == 3 && m_Directory[1] == ':') return; //C:/
 
 #ifdef __CYGWIN__
 		if(m_Directory == "/cygdrive/") return;

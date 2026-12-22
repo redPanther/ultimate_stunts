@@ -41,6 +41,9 @@ Call whenever changes to the configuration options are made
 */
 void update_shared_configuration();
 
+//Adds a slash, and fills in the home folder for "~" and the folder of the program for "@programdir"
+CString expandDir(const CString &dir);
+
 bool inDevelopmentTree();
 
 vector<CString> getCredits();

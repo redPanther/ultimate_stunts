@@ -18,7 +18,7 @@
 #ifndef LODTEXTURE_H
 #define LODTEXTURE_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "texture.h"
 

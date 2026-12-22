@@ -19,7 +19,7 @@
 #include "image.h"
 #include "datafile.h"
 
-#include <GL/gl.h>
+#include "usgl.h"
 #include <cstdlib>
 #include <cstdio>
 

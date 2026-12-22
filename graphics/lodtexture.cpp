@@ -16,7 +16,7 @@
  ***************************************************************************/
 
 #include <cstdio>
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "lodtexture.h"
 

@@ -17,11 +17,9 @@
 #include <vector>
 #include <cstdio>
 #include <cstdlib>
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
-#include <netdb.h>
-#include <unistd.h>
+#include <cstring>
+
+#include "ussocket.h"
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -259,7 +257,7 @@ CString CMetaServer::httpReadBodyNormal()
 
 	while(remainLen > 0)
 	{
-		readLen = read(m_SockFD, writePtr, remainLen);
+		readLen = readSocket(m_SockFD, writePtr, remainLen);
 
 		if(readLen < 0)
 		{
@@ -442,7 +440,7 @@ int CMetaServer::readChar()
 {
 	int n;
 	unsigned char ret;
-	n = read(m_SockFD, &ret, 1);
+	n = readSocket(m_SockFD, &ret, 1);
 
 	if(n == 0)
 	{
@@ -464,7 +462,7 @@ CString CMetaServer::readStr(unsigned int maxlen)
 {
 	int n;
 	std::vector<char> buffer(maxlen); //filled with zeros, so it's always terminated
-	n = read(m_SockFD, buffer.data(), maxlen - 1);
+	n = readSocket(m_SockFD, buffer.data(), maxlen - 1);
 
 	if(n == 0)
 	{
@@ -483,7 +481,7 @@ bool CMetaServer::writeStr(const CString &data)
 {
 	//printf("%s\n", data.c_str());
 
-	int n = write(m_SockFD, data.c_str(), data.length());
+	int n = writeSocket(m_SockFD, data.c_str(), data.length());
 	if(n < 0)
 	{
 		printf("ERROR writing to socket\n");
@@ -503,6 +501,7 @@ bool CMetaServer::tcpConnect()
 	struct sockaddr_in serv_addr;
 	struct hostent *server;
 
+	startSockets();
 	m_SockFD = socket(AF_INET, SOCK_STREAM, 0);
 	if(m_SockFD < 0)
 	{
@@ -517,11 +516,9 @@ bool CMetaServer::tcpConnect()
 		return false;
 	}
 
-	bzero((char *)&serv_addr, sizeof(serv_addr));
+	memset(&serv_addr, 0, sizeof(serv_addr));
 	serv_addr.sin_family = AF_INET;
-	bcopy((char *)server->h_addr,
-		(char *)&serv_addr.sin_addr.s_addr,
-		server->h_length);
+	memcpy(&serv_addr.sin_addr.s_addr, server->h_addr_list[0], sizeof(serv_addr.sin_addr.s_addr));
 	serv_addr.sin_port = htons(m_Port);
 
 	if(connect(m_SockFD, (struct sockaddr *)(&serv_addr), sizeof(serv_addr)) < 0)
@@ -536,7 +533,7 @@ bool CMetaServer::tcpConnect()
 
 void CMetaServer::tcpDisconnect()
 {
-	close(m_SockFD);
+	closeSocket(m_SockFD);
 
 	m_Connected = false;
 }

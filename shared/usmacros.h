@@ -38,6 +38,8 @@
 #define ENDIANFIX32(X) SDL_Swap32(X)
 #endif
 
+#undef LOBYTE //windows.h has them too
+#undef HIBYTE
 #define LOBYTE(w) ((Uint8)(w))
 #define HIBYTE(w) ((Uint8)(((Uint16)(w) >> 8) & 0xFF))
 
@@ -69,14 +71,12 @@
 
 #ifdef __CYGWIN__
 
-#define NETTYPE char
 #undef UNIX_TREE
 #define DEBUGMSG
 #undef WINDOWRESIZE
 
 #else
 
-#define NETTYPE void
 #define UNIX_TREE //expect and use $HOME, /etc etc.
 #define DEBUGMSG
 #define WINDOWRESIZE

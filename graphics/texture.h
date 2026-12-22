@@ -17,7 +17,7 @@
 #ifndef TEXTURE_H
 #define TEXTURE_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "image.h"
 #include "vector.h"

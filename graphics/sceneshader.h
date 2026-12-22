@@ -14,7 +14,7 @@
 #ifndef SCENESHADER_H
 #define SCENESHADER_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include <vector>
 

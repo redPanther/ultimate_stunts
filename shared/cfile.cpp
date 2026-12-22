@@ -20,6 +20,9 @@
 #include <cstdlib>
 #include <dirent.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#endif
 
 CFile::CFile(CString filename, bool write)
 {
@@ -206,9 +209,17 @@ CString getAbsDir(const CString &dir)
 {
 	CString absdir;
 	char absdirbuffer[4096];
+#ifdef _WIN32
+	if(_fullpath(absdirbuffer, dir.c_str(), sizeof(absdirbuffer)) != nullptr)
+	{
+		for(char *c = absdirbuffer; *c != 0; c++)
+			if(*c == '\\') *c = '/';
+#else
 	if(realpath(dir.c_str(), absdirbuffer) != nullptr)
 	{
-		absdir = CString(absdirbuffer) + "/";
+#endif
+		absdir = absdirbuffer;
+		if(absdir[absdir.length() - 1] != '/') absdir += '/';
 	}
 	return absdir;
 }
@@ -239,7 +250,11 @@ bool makeDir(const CString &dirname)
 			if(!dirExists(subdir))
 			{
 				printf("Making dir %s\n", subdir.c_str());
+#ifdef _WIN32
+				_mkdir(subdir.c_str());
+#else
 				mkdir(subdir.c_str(), 00700);
+#endif
 			}
 
 			i = nextSlash;
@@ -277,10 +292,10 @@ bool makeFile(const CString &filename)
 
 bool copyFile(const CString &src, const CString &dest)
 {
-	FILE *fp1 = fopen(src.c_str(), "r");
+	FILE *fp1 = fopen(src.c_str(), "rb");
 	if(fp1 == nullptr) return false;
 
-	FILE *fp2 = fopen(dest.c_str(), "w");
+	FILE *fp2 = fopen(dest.c_str(), "wb");
 	if(fp2 == nullptr)
 	{
 		fclose(fp1);

@@ -16,7 +16,7 @@
  ***************************************************************************/
 
 #include "SDL.h"
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "inputbox.h"
 #include "uidraw.h"

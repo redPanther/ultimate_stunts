@@ -17,18 +17,9 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
-/*
-Watch out with netinet/in.h: it contains definitions of
-ntohl etc., and it should, but they conflict with other
-declarations in system headers on some systems.
-*/
-#include <netinet/in.h>
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <sys/poll.h>
-#include <fcntl.h>
-#include <unistd.h>
+#include "ussocket.h"
 
 #include "udpnet.h"
 
@@ -36,6 +27,7 @@ CUDPNet::CUDPNet(unsigned int port)
 {
 	m_SendCounter = 0;
 
+	startSockets();
 	m_Socket = socket(AF_INET, SOCK_DGRAM, 0);
 	if(m_Socket < 0)
 	{
@@ -44,10 +36,10 @@ CUDPNet::CUDPNet(unsigned int port)
 	}
 
 	int enable = 1;
-	if(setsockopt(m_Socket, SOL_SOCKET, SO_BROADCAST, &enable, sizeof(int)) != 0)
+	if(setsockopt(m_Socket, SOL_SOCKET, SO_BROADCAST, (const tSocketData *)&enable, sizeof(int)) != 0)
 	{
 		printf("Cannot use broadcast mode\n");
-		close(m_Socket);
+		closeSocket(m_Socket);
 		m_Socket = -1;
 		return;
 	}
@@ -62,12 +54,12 @@ CUDPNet::CUDPNet(unsigned int port)
 	if(rc < 0)
 	{
 		printf("cannot bind port number %d \n", port);
-		close(m_Socket);
+		closeSocket(m_Socket);
 		m_Socket = -1;
 		return;
 	}
 
-	fcntl(m_Socket, F_SETFL, O_NONBLOCK);
+	setNonBlocking(m_Socket);
 
 	printf("Connected on port %d\n", port);
 }
@@ -79,7 +71,7 @@ CUDPNet::~CUDPNet()
 
 void CUDPNet::closeConnection()
 {
-	if(m_Socket >= 0) close(m_Socket);
+	if(m_Socket >= 0) closeSocket(m_Socket);
 	m_Socket = -1;
 	printf("Disconnected\n");
 }
@@ -98,7 +90,8 @@ bool CUDPNet::receiveData(unsigned int millisec)
 	pfd.fd = m_Socket;
 	pfd.events = POLLIN;
 
-	poll(&pfd, 1, millisec);
+	pfd.revents = 0;
+	pollSocket(&pfd, millisec);
 	if((pfd.revents & POLLIN) == 0)
 	{
 		//printf("poll() says: no data on socket     \n");
@@ -118,7 +111,7 @@ bool CUDPNet::receiveData(unsigned int millisec)
 	while(true)
 	{
 		// receive message
-		int n = recvfrom(m_Socket, (NETTYPE *)buffer, len, 0, (struct sockaddr *)&caddr, &clen);
+		int n = recvfrom(m_Socket, (tSocketData *)buffer, len, 0, (struct sockaddr *)&caddr, &clen);
 
 		if(n < 0) //nothing received
 			break;
@@ -169,7 +162,7 @@ bool CUDPNet::sendData(CMessageBuffer &data)
 	remoteCliAddr.sin_port = htons(data.getPort());
 
 	unsigned int len = data.size();
-	int rc = sendto(m_Socket, (NETTYPE *)data.data(), len, 0,
+	int rc = sendto(m_Socket, (tSocketData *)data.data(), len, 0,
 		(struct sockaddr *)&remoteCliAddr,
 		sizeof(remoteCliAddr));
 

@@ -15,9 +15,11 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <unistd.h>
-#include <sys/types.h>
-#include <sys/wait.h>
+#ifdef _WIN32
+#include <windows.h>
+#undef near
+#undef far
+#endif
 
 #include <cstdio>
 #include <cstdlib>
@@ -26,6 +28,8 @@
 
 //internationalisation:
 #include "translate.h"
+
+#include "SDL.h"
 
 #include "usmisc.h"
 #include "usmacros.h"
@@ -75,6 +79,51 @@ bool setPathIfInBundle(CString &returnpath)
 #endif
 
 
+//The folder that contains the settings and the results of the player
+static CString getHomeDir()
+{
+#ifdef _WIN32
+	const char *home = getenv("APPDATA");
+#else
+	const char *home = getenv("HOME");
+#endif
+	CString ret = home == nullptr ? "." : home;
+	for(unsigned int i = 0; i < ret.length(); i++)
+		if(ret[i] == '\\') ret[i] = '/';
+	return ret;
+}
+
+//The folder with the program, with a slash at the end
+static CString getProgramDir()
+{
+#ifdef _WIN32
+	char path[MAX_PATH] = "";
+	GetModuleFileNameA(nullptr, path, sizeof(path) - 1);
+	CString ret = path;
+	int end = 0;
+	for(unsigned int i = 0; i < ret.length(); i++)
+		if(ret[i] == '\\' || ret[i] == '/')
+		{
+			ret[i] = '/';
+			end = i + 1;
+		}
+	return ret.mid(0, end);
+#else
+	return "./";
+#endif
+}
+
+CString expandDir(const CString &dir)
+{
+	if(dir == "") return dir;
+	CString ret = dir;
+	if(ret[ret.length() - 1] != '/') ret += '/';
+	if(ret.mid(0, 2) == "~/") return getHomeDir() + ret.mid(1);
+	const CString program = "@programdir/";
+	if(ret.mid(0, program.length()) == program) return getProgramDir() + ret.mid(program.length());
+	return ret;
+}
+
 bool copyConfiguration(CString &conffile)
 {
 	printf("File %s not found. Searching on alternative locations...\n", conffile.c_str());
@@ -87,6 +136,7 @@ bool copyConfiguration(CString &conffile)
 	locations.push_back("/etc/ultimatestunts.conf");
 	locations.push_back("/usr/local/etc/ultimatestunts.conf");
 	locations.push_back("./ultimatestunts.conf");
+	locations.push_back(getProgramDir() + "ultimatestunts.conf");
 
 #if defined(__APPLE__)
 	// find config path dynamically
@@ -137,8 +187,31 @@ bool inDevelopmentTree()
 
 CFileControl *fctl = nullptr;
 
+#ifdef _WIN32
+//Programs with a window have no console: write the messages to a file
+static void openLogFile()
+{
+	if(GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) != FILE_TYPE_UNKNOWN) return;
+
+	char path[MAX_PATH] = "";
+	GetModuleFileNameA(nullptr, path, sizeof(path) - 1);
+	CString name = CString(path).mid(getProgramDir().length());
+	CString dir = expandDir("~/.ultimatestunts/");
+	if(!makeDir(dir)) return;
+	CString file = dir + name.mid(0, name.length() - 4) + "-log.txt"; //without ".exe"
+	if(freopen(file.c_str(), "w", stdout) == nullptr) return;
+	setvbuf(stdout, nullptr, _IONBF, 0);
+	if(freopen(file.c_str(), "a", stderr) != nullptr) setvbuf(stderr, nullptr, _IONBF, 0);
+}
+#endif
+
 void shared_main(int argc, char *argv[])
 {
+	SDL_SetMainReady(); //we have our own main(), also on Windows
+#ifdef _WIN32
+	openLogFile();
+#endif
+
 	CString conffile;
 
 	//First process some commandline arguments
@@ -167,17 +240,13 @@ void shared_main(int argc, char *argv[])
 	}
 
 
-#ifdef UNIX_TREE
-	CString homedir = getenv("HOME");
-#endif
-
 	//Find the conf file location, if not given on commandline
 	if(conffile == "")
 	{
 		//the default directory of the configuration file
 		CString confdir;
 #ifdef UNIX_TREE
-		confdir = homedir + "/.ultimatestunts/";
+		confdir = expandDir("~/.ultimatestunts/");
 #else
 		confdir = "./";
 #endif
@@ -218,28 +287,8 @@ void update_shared_configuration()
 	//The data dir and the save dir
 	CString DataDir, SaveDir;
 
-	CString cnf = theMainConfig->getValue("files", "datadir");
-	if(cnf != "")
-	{
-		if(cnf[cnf.length() - 1] != '/') cnf += '/';
-		DataDir = cnf;
-	}
-
-	cnf = theMainConfig->getValue("files", "savedir");
-	if(cnf != "")
-	{
-		if(cnf[cnf.length() - 1] != '/') cnf += '/';
-		SaveDir = cnf;
-	}
-
-#ifdef UNIX_TREE
-	//fill in home dir for "~/"
-	CString homedir = getenv("HOME");
-	if(DataDir.mid(0, 2) == "~/")
-		DataDir = homedir + DataDir.mid(1);
-	if(SaveDir.mid(0, 2) == "~/")
-		SaveDir = homedir + SaveDir.mid(1);
-#endif
+	DataDir = expandDir(theMainConfig->getValue("files", "datadir"));
+	SaveDir = expandDir(theMainConfig->getValue("files", "savedir"));
 
 	if(inDevelopmentTree())
 	{

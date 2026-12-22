@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches-ignore: [gh-pages]
   pull_request:
 
 permissions:
@@ -63,3 +63,95 @@ jobs:
               exit 1
             fi
           done
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      # The tests compare files, so they need the original line ends
+      - run: git config --global core.autocrlf false
+        shell: bash
+
+      - uses: actions/checkout@v5
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          pacboy: >-
+            gcc:p cmake:p ninja:p pkgconf:p SDL2:p SDL2_image:p
+            openal:p freealut:p libvorbis:p mesa:p
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -j "$(nproc)"
+
+      - name: Make the package
+        run: |
+          version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          name="ultimatestunts-$version-windows-x64"
+          echo "PACKAGE=$name" >> "$GITHUB_ENV"
+          cmake --install build --prefix "package/$name" --strip
+          tools/copydlls.sh "package/$name"
+          ls -la "package/$name"
+
+          # A second copy with an OpenGL driver, because this computer has none
+          cp -r "package/$name" smoke
+          cp "$MINGW_PREFIX"/bin/{opengl32,libgallium_wgl}.dll smoke/
+          tools/copydlls.sh smoke
+
+      # Without the folders of MSYS2 in the path, like on the computer of a player
+      - name: Start the game, the track editor and the server
+        shell: powershell
+        env:
+          ALSOFT_DRIVERS: "null"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          New-Item -ItemType Directory screenshots | Out-Null
+          $failed = $false
+          Set-Location smoke
+          foreach ($program in "ustunts", "ustuntstrackedit") {
+            $process = Start-Process ".\$program.exe" -PassThru
+            Start-Sleep 25
+            $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $picture = New-Object System.Drawing.Bitmap $size.Width, $size.Height
+            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+            $picture.Save("$env:GITHUB_WORKSPACE\screenshots\$program.png")
+            if ($process.HasExited) {
+              Write-Output "::error::$program ended with status $($process.ExitCode)"
+              $failed = $true
+            } else {
+              $process.Kill()
+              $process.WaitForExit()
+            }
+            Get-Content "$env:APPDATA\.ultimatestunts\$program-log.txt" -Tail 40
+          }
+          "exit" | .\ustuntsserver.exe
+          if ($LASTEXITCODE -ne 0) {
+            Write-Output "::error::ustuntsserver ended with status $LASTEXITCODE"
+            $failed = $true
+          }
+          if ($failed) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-windows
+          path: screenshots
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE }}
+          path: package

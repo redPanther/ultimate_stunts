@@ -380,21 +380,7 @@ bool CGameGUI::reloadConfiguration()
 
 	//First check the validity of the datadir, before changing it
 	{
-		CString DataDir;
-		CString cnf = theMainConfig->getValue("files", "datadir");
-		if(cnf != "")
-		{
-			if(cnf[cnf.length() - 1] != '/') cnf += '/';
-			DataDir = cnf;
-		}
-
-#ifdef UNIX_TREE
-		//fill in home dir for "~/"
-		CString homedir = getenv("HOME");
-		if(DataDir.mid(0, 2) == "~/")
-			DataDir = homedir + DataDir.mid(1);
-#endif
-
+		CString DataDir = expandDir(theMainConfig->getValue("files", "datadir"));
 		if(inDevelopmentTree())
 			DataDir = "./data/";
 

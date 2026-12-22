@@ -16,7 +16,7 @@
  ***************************************************************************/
 #include <cstdlib>
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "renderwidget.h"
 #include "compass.h"

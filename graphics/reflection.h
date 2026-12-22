@@ -18,7 +18,7 @@
 #ifndef REFLECTION_H
 #define REFLECTION_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #include "renderer.h"
 #include "graphicsettings.h"

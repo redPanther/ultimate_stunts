@@ -17,23 +17,14 @@
 
 #include <cstdio>
 
-#include <arpa/inet.h>
-#include <sys/types.h>
-#include <sys/socket.h>
-/*
-Watch out with netinet/in.h: it contains definitions of
-ntohl etc., and it should, but they conflict with other
-declarations in system headers on some systems.
-*/
-#include <netinet/in.h>
-#include <netdb.h>
-
+#include "ussocket.h"
 #include "ipnumber.h"
 
 
 CIPNumber &CIPNumber::operator=(const CString &s)
 {
 	//converts string with hostname or IP address to struct
+	startSockets();
 	struct hostent *h = gethostbyname(s.c_str());
 
 	if(h == nullptr)
@@ -54,7 +45,7 @@ CIPNumber &CIPNumber::operator=(const CString &s)
 	return (*this);
 }
 
-CIPNumber &CIPNumber::operator=(u_int32_t s_addr)
+CIPNumber &CIPNumber::operator=(uint32_t s_addr)
 {
 	Uint8 *ptr = (Uint8 *)(&s_addr);
 

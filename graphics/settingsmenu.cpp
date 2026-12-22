@@ -13,7 +13,7 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <GL/gl.h>
+#include "usgl.h"
 #include <cmath>
 #include <cstdlib>
 

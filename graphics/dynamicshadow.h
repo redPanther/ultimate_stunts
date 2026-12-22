@@ -18,7 +18,7 @@
 #ifndef DYNAMICSHADOW_H
 #define DYNAMICSHADOW_H
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 /**
   *@author CJP

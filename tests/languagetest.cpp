@@ -66,7 +66,11 @@ int main(int argc, char *argv[])
 		{"xx_YY", "Career"}, {"de", "Karriere"}};
 	for(const auto &s : systems)
 	{
+#ifdef _WIN32
+		_putenv_s("LC_ALL", s[0]);
+#else
 		setenv("LC_ALL", s[0], 1);
+#endif
 		update_shared_configuration();
 		check(s[0], "Career", s[1]);
 	}

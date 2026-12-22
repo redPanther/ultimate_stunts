@@ -15,18 +15,24 @@
  *                                                                         *
  ***************************************************************************/
 
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <unistd.h>
-#include <sys/wait.h>
 #include <fcntl.h>
+#include <unistd.h>
+#ifdef _WIN32
+#include <io.h>
+#include <windows.h>
+#else
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#endif
 
 #include <errno.h>
 
 #include <cstdio>
 #include <cstdlib>
+#include <vector>
 
-
+#include "usmisc.h"
 #include "usserver.h"
 
 CUSServer::CUSServer(int port, const CString &serverName)
@@ -87,6 +93,69 @@ void CUSServer::giveCmd(const CString &cmd)
 
 	//printf("End of giveCmd(..)\n");
 }
+
+#ifdef _WIN32
+bool CUSServer::startServer(int port, const CString &serverName)
+{
+	printf("Starting a server process\n");
+	m_ServerFD = -1;
+	m_ServerProcess = nullptr;
+
+	//The name is one argument, so it can't contain quotes
+	CString name = serverName;
+	for(unsigned int i = 0; i < name.length(); i++)
+		if(name[i] == '"' || name[i] == '\\') name[i] = '_';
+	CString command = CString("ustuntsserver.exe port=") + port + " \"serverName=" + name + "\"";
+	printf("Server command is: %s\n", command.c_str());
+
+	//The server reads its commands from a pipe, and gets our ends of the files
+	SECURITY_ATTRIBUTES inherit = {sizeof(inherit), nullptr, TRUE};
+	HANDLE readEnd, writeEnd;
+	if(!CreatePipe(&readEnd, &writeEnd, &inherit, 0)) return false;
+	SetHandleInformation(writeEnd, HANDLE_FLAG_INHERIT, 0);
+	CString dir = expandDir("~/.ultimatestunts/");
+	HANDLE out = CreateFileA((dir + "server-stdout.txt").c_str(), GENERIC_WRITE, FILE_SHARE_READ, &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	HANDLE err = CreateFileA((dir + "server-stderr.txt").c_str(), GENERIC_WRITE, FILE_SHARE_READ, &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+
+	STARTUPINFOA startup = {};
+	startup.cb = sizeof(startup);
+	startup.dwFlags = STARTF_USESTDHANDLES;
+	startup.hStdInput = readEnd;
+	startup.hStdOutput = out;
+	startup.hStdError = err;
+	PROCESS_INFORMATION process = {};
+	std::vector<char> buffer(command.c_str(), command.c_str() + command.length() + 1); //it can be changed
+	bool ok = CreateProcessA(nullptr, buffer.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
+
+	CloseHandle(readEnd);
+	if(out != INVALID_HANDLE_VALUE) CloseHandle(out);
+	if(err != INVALID_HANDLE_VALUE) CloseHandle(err);
+	if(!ok)
+	{
+		printf("Error: server could not be started!\n");
+		CloseHandle(writeEnd);
+		return false;
+	}
+	CloseHandle(process.hThread);
+	m_ServerProcess = process.hProcess;
+	m_ServerFD = _open_osfhandle((intptr_t)writeEnd, _O_BINARY);
+	return true;
+}
+
+bool CUSServer::stopServer()
+{
+	if(m_ServerProcess == nullptr) return false;
+
+	giveCmd("exit");
+	close(m_ServerFD);
+	bool stopped = WaitForSingleObject(m_ServerProcess, 10000) == WAIT_OBJECT_0;
+	if(!stopped) TerminateProcess(m_ServerProcess, 1);
+	CloseHandle(m_ServerProcess);
+	m_ServerProcess = nullptr;
+	return stopped;
+}
+
+#else
 
 bool CUSServer::startServer(int port, const CString &serverName)
 {
@@ -186,3 +255,4 @@ bool CUSServer::stopServer()
 
 	return true;
 }
+#endif

@@ -15,7 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 #include <cstdio>
-#include <GL/gl.h>
+#include "usgl.h"
 #include "SDL.h"
 
 #include "translate.h"

@@ -25,7 +25,7 @@
 #include "usmacros.h"
 
 
-#include <GL/gl.h>
+#include "usgl.h"
 
 #if defined(HAVE_GLEXT_H) && !defined(__APPLE__)
 
