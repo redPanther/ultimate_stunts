@@ -21,7 +21,9 @@
 #include <cstdio> //for the type FILE
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -29,33 +31,33 @@ using namespace std;
 
 class CFile
 {
-	public:
-		CFile(CString filename, bool write=false);
-		CFile();
-		virtual ~CFile();
+public:
+	CFile(CString filename, bool write = false);
+	CFile();
+	virtual ~CFile();
 
-		virtual bool open(CString filename, bool write=false);
-		virtual void close();
-		virtual void reopen();
+	virtual bool open(CString filename, bool write = false);
+	virtual void close();
+	virtual void reopen();
 
-		virtual CString readl();
-		virtual void writel(CString l);
+	virtual CString readl();
+	virtual void writel(CString l);
 
-		virtual CBinBuffer readBytes(unsigned int maxlen);
-		virtual void writeBytes(const CBinBuffer &b);
+	virtual CBinBuffer readBytes(unsigned int maxlen);
+	virtual void writeBytes(const CBinBuffer &b);
 
-		virtual CString getName()
-			{return m_Filename;}
+	virtual CString getName()
+	{ return m_Filename; }
 
-	protected:
-		FILE * fp;
-		CString m_Filename;
-		bool m_Write;
+protected:
+	FILE *fp;
+	CString m_Filename;
+	bool m_Write;
 };
 
 bool fileExists(const CString &filename);
 bool dirExists(const CString &dirname);
-vector<CString> getDirContents(const CString &dir, const CString &ext = "", bool sort=true);
+vector<CString> getDirContents(const CString &dir, const CString &ext = "", bool sort = true);
 CString getAbsDir(const CString &dir);
 bool makeDir(const CString &dirname);
 bool makeFile(const CString &filename); //also makes top directories

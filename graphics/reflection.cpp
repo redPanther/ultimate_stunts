@@ -34,21 +34,21 @@ CReflection::~CReflection()
 void CReflection::enable(const SGraphicSettings *settings)
 {
 	m_CurrentSettings = settings;
-	
+
 	glEnable(GL_TEXTURE_2D);
 	glEnable(GL_POLYGON_OFFSET_FILL);
 	glEnable(GL_TEXTURE_GEN_S);
 	glEnable(GL_TEXTURE_GEN_T);
 	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);
 	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);
-	GLfloat newambient[] = {1.0,1.0,1.0,1.0};
+	GLfloat newambient[] = {1.0, 1.0, 1.0, 1.0};
 	glGetFloatv(GL_LIGHT_MODEL_AMBIENT, oldambient);
 	glLightModelfv(GL_LIGHT_MODEL_AMBIENT, newambient);
 
 	glPolygonOffset(0.0, -1.0);
 
 
-	glBindTexture(GL_TEXTURE_2D, m_Texture );
+	glBindTexture(GL_TEXTURE_2D, m_Texture);
 }
 
 void CReflection::disable()
@@ -58,4 +58,3 @@ void CReflection::disable()
 	glDisable(GL_TEXTURE_GEN_T);
 	glLightModelfv(GL_LIGHT_MODEL_AMBIENT, oldambient);
 }
-

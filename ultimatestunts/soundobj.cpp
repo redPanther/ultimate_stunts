@@ -58,9 +58,13 @@ CSoundObj::CSoundObj(int movingobjectID, bool looping)
 #ifdef HAVE_LIBOPENAL
 	alGenSources(1, &m_Source);
 	if(looping)
-		{alSourcei(m_Source, AL_LOOPING, AL_TRUE);}
+	{
+		alSourcei(m_Source, AL_LOOPING, AL_TRUE);
+	}
 	else
-		{alSourcei(m_Source, AL_LOOPING, AL_FALSE);}
+	{
+		alSourcei(m_Source, AL_LOOPING, AL_FALSE);
+	}
 
 	alSourcef(m_Source, AL_REFERENCE_DISTANCE, 10.0);
 
@@ -214,7 +218,7 @@ void CSoundObj::playOnce()
 	FSOUND_SetCurrentPosition(m_Channel, 0);
 	FSOUND_SetLoopMode(m_Channel, FSOUND_LOOP_OFF);
 	FSOUND_SetPaused(m_Channel, 0);
-	
+
 	//It seems that the state needs to be reloaded
 	setPosVel(m_Pos, m_Vel);
 	FSOUND_SetVolume(m_Channel, m_Volume);
@@ -234,5 +238,3 @@ float CSoundObj::getPlayTime() const
 {
 	return CTimer::getTime() - m_PlayStartTime;
 }
-
-

@@ -24,8 +24,9 @@
   *@author CJP
   */
 
-class CLongMenu : public CMenu  {
-public: 
+class CLongMenu : public CMenu
+{
+public:
 	CLongMenu();
 	~CLongMenu() override;
 

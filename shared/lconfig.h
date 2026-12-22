@@ -6,13 +6,13 @@
 #define _LCONFIG_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include <cstdio>
 #include "cstring.h"
-
-
 
 
 // -----
@@ -22,8 +22,8 @@ using namespace std;
 class CLCData
 {
 private:
-
-	typedef struct {
+	typedef struct
+	{
 		CString section;
 		CString field;
 		CString value;
@@ -38,7 +38,6 @@ private:
 	void clear();
 
 public:
-
 	CStringArray findAllSections() const;
 	CStringArray findAllFields(CString) const;
 
@@ -49,8 +48,7 @@ public:
 		const CString &field,
 		const CString &value,
 		const CString &line,
-		const CString &metadata=""
-		);
+		const CString &metadata = "");
 
 	CString find(CString section, CString field) const;
 	CString findMeta(CString section, CString field) const;
@@ -58,7 +56,6 @@ public:
 	void set(CString, CString, CString);
 
 	CStringArray findAll(CString) const;
-
 };
 
 
@@ -94,7 +91,6 @@ public:
 	CLConfig(int argc, char *argv[]);
 	CLConfig(CString, int argc, char *argv[]);
 	virtual ~CLConfig();
-
 };
 
 extern CLConfig *theMainConfig;

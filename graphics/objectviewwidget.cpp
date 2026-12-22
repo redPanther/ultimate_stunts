@@ -23,16 +23,15 @@
 
 #include "objectviewwidget.h"
 
-#define HORDST (3*TILESIZE)
+#define HORDST (3 * TILESIZE)
 #define VERDST (TILESIZE)
 
-CObjectViewWidget::CObjectViewWidget(CDataManager *world)
- : m_ObjectViewer(world)
+CObjectViewWidget::CObjectViewWidget(CDataManager *world) : m_ObjectViewer(world)
 {
 	m_Renderer = &m_ObjectViewer;
 	m_ObjectViewer.setCamera(&m_Camera);
 
-	CVector pos(0.0,VERDST,-HORDST);
+	CVector pos(0.0, VERDST, -HORDST);
 	CMatrix ori;
 	ori.targetZ(pos, true);
 
@@ -50,7 +49,7 @@ int CObjectViewWidget::onIdle()
 	CTimer t;
 	float time = t.getTime();
 
-	CVector pos(HORDST*sin(0.5*time),VERDST,HORDST*cos(0.5*time));
+	CVector pos(HORDST * sin(0.5 * time), VERDST, HORDST * cos(0.5 * time));
 	CMatrix ori;
 	ori.targetZ(pos, true);
 
@@ -59,4 +58,3 @@ int CObjectViewWidget::onIdle()
 
 	return WIDGET_REDRAW;
 }
-

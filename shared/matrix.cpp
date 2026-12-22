@@ -24,8 +24,8 @@
 
 CMatrix::CMatrix()
 {
-    m_M = new float[16];
-    reset();
+	m_M = new float[16];
+	reset();
 }
 
 CMatrix::CMatrix(CMatrix const &val)
@@ -36,33 +36,32 @@ CMatrix::CMatrix(CMatrix const &val)
 
 CMatrix::~CMatrix()
 {
-	delete [] m_M;
+	delete[] m_M;
 }
 
 const float *CMatrix::gl_mtr() const
-{return m_M;}
+{ return m_M; }
 
 CMatrix const &CMatrix::operator=(CMatrix const &val)
 {
 
-	for (int i=0; i<4; i++)
-		for (int j=0; j<4; j++)
-			setElement(i,j, val.Element(i,j) );
+	for(int i = 0; i < 4; i++)
+		for(int j = 0; j < 4; j++)
+			setElement(i, j, val.Element(i, j));
 
 	return (*this);
 }
 
 CMatrix const &CMatrix::operator*=(CMatrix const &val)
 {
-  CMatrix temp = *this;
+	CMatrix temp = *this;
 
-	for (int i=0; i<3; i++)
-		for (int j=0; j<3; j++)
-			temp.setElement(i,j,
-				Element(i,0) * val.Element(0,j) +
-				Element(i,1) * val.Element(1,j) +
-				Element(i,2) * val.Element(2,j)
-			);
+	for(int i = 0; i < 3; i++)
+		for(int j = 0; j < 3; j++)
+			temp.setElement(i, j,
+				Element(i, 0) * val.Element(0, j) +
+					Element(i, 1) * val.Element(1, j) +
+					Element(i, 2) * val.Element(2, j));
 
 	*this = temp;
 	return (*this);
@@ -70,8 +69,8 @@ CMatrix const &CMatrix::operator*=(CMatrix const &val)
 
 CMatrix const &CMatrix::operator*=(float val)
 {
-	for (int i=0; i<3; i++)
-		for (int j=0; j<3; j++)
+	for(int i = 0; i < 3; i++)
+		for(int j = 0; j < 3; j++)
 			setElement(i, j, Element(i, j) * val);
 
 	return (*this);
@@ -81,13 +80,12 @@ CMatrix const &CMatrix::operator/=(CMatrix const &val)
 {
 	CMatrix temp = *this;
 
-	for (int i=0; i<3; i++)
-		for (int j=0; j<3; j++)
-			temp.setElement(i,j,
-				Element(i,0) * val.Element(j,0) +
-				Element(i,1) * val.Element(j,1) +
-				Element(i,2) * val.Element(j,2)
-			);
+	for(int i = 0; i < 3; i++)
+		for(int j = 0; j < 3; j++)
+			temp.setElement(i, j,
+				Element(i, 0) * val.Element(j, 0) +
+					Element(i, 1) * val.Element(j, 1) +
+					Element(i, 2) * val.Element(j, 2));
 
 	*this = temp;
 	return (*this);
@@ -96,80 +94,95 @@ CMatrix const &CMatrix::operator/=(CMatrix const &val)
 CVector const CMatrix::operator*(CVector val) const
 {
 	return CVector(
-		Element(0,0)*val.x + Element(1,0)*val.y + Element(2,0)*val.z,
-		Element(0,1)*val.x + Element(1,1)*val.y + Element(2,1)*val.z,
-		Element(0,2)*val.x + Element(1,2)*val.y + Element(2,2)*val.z
-		);
+		Element(0, 0) * val.x + Element(1, 0) * val.y + Element(2, 0) * val.z,
+		Element(0, 1) * val.x + Element(1, 1) * val.y + Element(2, 1) * val.z,
+		Element(0, 2) * val.x + Element(1, 2) * val.y + Element(2, 2) * val.z);
 }
 
 CVector const CMatrix::operator/(CVector val) const
 {
 	return CVector(
-		Element(0,0)*val.x + Element(0,1)*val.y + Element(0,2)*val.z,
-		Element(1,0)*val.x + Element(1,1)*val.y + Element(1,2)*val.z,
-		Element(2,0)*val.x + Element(2,1)*val.y + Element(2,2)*val.z
-		);
+		Element(0, 0) * val.x + Element(0, 1) * val.y + Element(0, 2) * val.z,
+		Element(1, 0) * val.x + Element(1, 1) * val.y + Element(1, 2) * val.z,
+		Element(2, 0) * val.x + Element(2, 1) * val.y + Element(2, 2) * val.z);
 }
 
 CMatrix const CMatrix::operator*(float val) const
 {
 	CMatrix ret = *this;
-	for(unsigned int i=0; i<2; i++)
-		for(unsigned int j=0; j<2; j++)
-			ret.setElement(i, j, ret.Element(i,j) * val);
+	for(unsigned int i = 0; i < 2; i++)
+		for(unsigned int j = 0; j < 2; j++)
+			ret.setElement(i, j, ret.Element(i, j) * val);
 
 	return ret;
 }
 
 CMatrix const CMatrix::operator/(float val) const
 {
-	return (*this) * (1.0/val);
+	return (*this) * (1.0 / val);
 }
 
 CMatrix CMatrix::operator*(CMatrix const &val) const
 {
 	CMatrix temp;
 
-	for (int i=0; i<3; i++)
-		for (int j=0; j<3; j++)
-			temp.setElement(i,j,
-        Element(i,0) * val.Element(0,j) +
-        Element(i,1) * val.Element(1,j) +
-        Element(i,2) * val.Element(2,j)
-      );
+	for(int i = 0; i < 3; i++)
+		for(int j = 0; j < 3; j++)
+			temp.setElement(i, j,
+				Element(i, 0) * val.Element(0, j) +
+					Element(i, 1) * val.Element(1, j) +
+					Element(i, 2) * val.Element(2, j));
 
 	return temp;
 }
 
 float CMatrix::Element(int i, int j) const
 {
-	return *(m_M + 4*i + j);
+	return *(m_M + 4 * i + j);
 }
 
 void CMatrix::setElement(int i, int j, float e)
 {
-	*(m_M + 4*i + j) = e;
+	*(m_M + 4 * i + j) = e;
 }
 
-void  CMatrix::rotZ ( float angle)
+void CMatrix::rotZ(float angle)
 {
-	setElement(0,0,cos(angle));	setElement(1,0,-sin(angle));	setElement(2,0,0.0);
-	setElement(0,1,sin(angle));	setElement(1,1,cos(angle));	setElement(2,1,0.0);
-	setElement(0,2,0.0);		setElement(1,2,0.0);		setElement(2,2,1.0);
+	setElement(0, 0, cos(angle));
+	setElement(1, 0, -sin(angle));
+	setElement(2, 0, 0.0);
+	setElement(0, 1, sin(angle));
+	setElement(1, 1, cos(angle));
+	setElement(2, 1, 0.0);
+	setElement(0, 2, 0.0);
+	setElement(1, 2, 0.0);
+	setElement(2, 2, 1.0);
 }
 
-void  CMatrix::rotY ( float angle)
+void CMatrix::rotY(float angle)
 {
-	setElement(0,0,cos(angle));	setElement(1,0,0.0);	setElement(2,0,-sin(angle));
-	setElement(0,1,0.0);		setElement(1,1,1.0);	setElement(2,1,0.0);
-	setElement(0,2,sin(angle));	setElement(1,2,0.0);	setElement(2,2,cos(angle));
+	setElement(0, 0, cos(angle));
+	setElement(1, 0, 0.0);
+	setElement(2, 0, -sin(angle));
+	setElement(0, 1, 0.0);
+	setElement(1, 1, 1.0);
+	setElement(2, 1, 0.0);
+	setElement(0, 2, sin(angle));
+	setElement(1, 2, 0.0);
+	setElement(2, 2, cos(angle));
 }
 
-void  CMatrix::rotX ( float angle)
+void CMatrix::rotX(float angle)
 {
-	setElement(0,0,1.0);	setElement(0,1,0.0);		setElement(0,2,0.0);
-	setElement(1,0,0.0);	setElement(1,1,cos(angle));	setElement(1,2,-sin(angle));
-	setElement(2,0,0.0);	setElement(2,1,sin(angle));	setElement(2,2,cos(angle));
+	setElement(0, 0, 1.0);
+	setElement(0, 1, 0.0);
+	setElement(0, 2, 0.0);
+	setElement(1, 0, 0.0);
+	setElement(1, 1, cos(angle));
+	setElement(1, 2, -sin(angle));
+	setElement(2, 0, 0.0);
+	setElement(2, 1, sin(angle));
+	setElement(2, 2, cos(angle));
 }
 
 void CMatrix::targetZ(CVector d, bool normalize)
@@ -177,51 +190,58 @@ void CMatrix::targetZ(CVector d, bool normalize)
 	if(normalize)
 		d /= d.abs();
 
-	float sq =  sqrt(d.x*d.x+d.z*d.z);
+	float sq = sqrt(d.x * d.x + d.z * d.z);
 
 	if(sq < 0.01) //prevent division by zero
 	{
 		reset();
-		setElement(1,1, 0.0);		setElement(2,1, 1.0);
-		setElement(1,2, -1.0);		setElement(2,2, 0.0);
+		setElement(1, 1, 0.0);
+		setElement(2, 1, 1.0);
+		setElement(1, 2, -1.0);
+		setElement(2, 2, 0.0);
 		return;
 	}
 
 	float invsqrt = 1.0 / sq;
 
-	setElement(0,0, d.z * invsqrt);
-			setElement(1,0, -d.x*d.y * invsqrt);
-				setElement(2,0, d.x);
+	setElement(0, 0, d.z * invsqrt);
+	setElement(1, 0, -d.x * d.y * invsqrt);
+	setElement(2, 0, d.x);
 
-	setElement(0,1, 0.0);
-			setElement(1,1, sq);
-				setElement(2,1, d.y);
+	setElement(0, 1, 0.0);
+	setElement(1, 1, sq);
+	setElement(2, 1, d.y);
 
-	setElement(0,2, -d.x * invsqrt);
-			setElement(1,2, -d.z*d.y * invsqrt);
-				setElement(2,2, d.z);
-
+	setElement(0, 2, -d.x * invsqrt);
+	setElement(1, 2, -d.z * d.y * invsqrt);
+	setElement(2, 2, d.z);
 }
 
 void CMatrix::reset()
 {
-    for (int i=0; i<4; i++)
-    {
-        for (int j=0; j<4; j++)
-        {
-            if (i==j)
-                setElement(i,j,1.0);
-            else
-                setElement(i, j, 0.0);
-        }
-    }
+	for(int i = 0; i < 4; i++)
+	{
+		for(int j = 0; j < 4; j++)
+		{
+			if(i == j)
+				setElement(i, j, 1.0);
+			else
+				setElement(i, j, 0.0);
+		}
+	}
 }
 
 void CMatrix::setCrossProduct(CVector v)
 {
-	setElement(0,0,0.0); setElement(0,1,-v.z); setElement(0,2,v.y);
-	setElement(1,0,v.z); setElement(1,1,0.0); setElement(1,2,-v.x);
-	setElement(2,0,-v.y); setElement(2,1,v.x); setElement(2,2,0.0);
+	setElement(0, 0, 0.0);
+	setElement(0, 1, -v.z);
+	setElement(0, 2, v.y);
+	setElement(1, 0, v.z);
+	setElement(1, 1, 0.0);
+	setElement(1, 2, -v.x);
+	setElement(2, 0, -v.y);
+	setElement(2, 1, v.x);
+	setElement(2, 2, 0.0);
 }
 
 void CMatrix::setRotation(CVector v)
@@ -237,21 +257,25 @@ void CMatrix::setRotation(CVector v)
 	v3 = v.normal();
 
 	if(v3.z < 0.75 && v3.z > -0.75) //not parallel to 0,0,1
-		{v2 = CVector(v3.y,-v3.x,0);} //cross product with 0,0,1
+	{
+		v2 = CVector(v3.y, -v3.x, 0);
+	} //cross product with 0,0,1
 	else
-		{v2 = CVector(0,v3.z,-v3.y);} //cross product with 1,0,0
+	{
+		v2 = CVector(0, v3.z, -v3.y);
+	} //cross product with 1,0,0
 
 	v2.normalise();
 	v1 = v3.crossProduct(v2);
-	A.setElement(0,0,v1.x);
-	A.setElement(1,0,v1.y);
-	A.setElement(2,0,v1.z);
-	A.setElement(0,1,v2.x);
-	A.setElement(1,1,v2.y);
-	A.setElement(2,1,v2.z);
-	A.setElement(0,2,v3.x);
-	A.setElement(1,2,v3.y);
-	A.setElement(2,2,v3.z);
+	A.setElement(0, 0, v1.x);
+	A.setElement(1, 0, v1.y);
+	A.setElement(2, 0, v1.z);
+	A.setElement(0, 1, v2.x);
+	A.setElement(1, 1, v2.y);
+	A.setElement(2, 1, v2.z);
+	A.setElement(0, 2, v3.x);
+	A.setElement(1, 2, v3.y);
+	A.setElement(2, 2, v3.z);
 
 	rot.rotZ(v.abs());
 
@@ -282,9 +306,9 @@ CVector CMatrix::getRotation() const
 	//movement of the unit axes
 	//they are perpendicular to the rotation axis
 	CVector
-		dx(Element(0,0)-1, Element(1,0),   Element(2,0)  ),
-		dy(Element(0,1),   Element(1,1)-1, Element(2,1)  ),
-		dz(Element(0,2),   Element(1,2),   Element(2,2)-1);
+		dx(Element(0, 0) - 1, Element(1, 0), Element(2, 0)),
+		dy(Element(0, 1), Element(1, 1) - 1, Element(2, 1)),
+		dz(Element(0, 2), Element(1, 2), Element(2, 2) - 1);
 
 	//find the largest one
 	float dxabs2 = dx.abs2();
@@ -292,9 +316,13 @@ CVector CMatrix::getRotation() const
 	float dzabs2 = dz.abs2();
 	CVector u = dx;
 	if(dyabs2 > dxabs2 && dyabs2 > dzabs2)
-		{u = dy;}
+	{
+		u = dy;
+	}
 	else if(dzabs2 > dxabs2)
-		{u = dz;}
+	{
+		u = dz;
+	}
 
 	//normalise
 	u.normalise();
@@ -308,7 +336,9 @@ CVector CMatrix::getRotation() const
 	{
 		//we have either 0 degree or 180 degree rotation
 		if(u.dotProduct(urot) > 0.0) //0 degree
-			{return CVector(0,0,0);}
+		{
+			return CVector(0, 0, 0);
+		}
 		else
 		{
 			//for 180 degree, we still need to find the rotation axis
@@ -319,16 +349,20 @@ CVector CMatrix::getRotation() const
 				v1 = dx.crossProduct(u),
 				v2 = dy.crossProduct(u),
 				v3 = dz.crossProduct(u);
-			
+
 			//find the largest one
 			float v1abs2 = v1.abs2();
 			float v2abs2 = v2.abs2();
 			float v3abs2 = v3.abs2();
 			v = v1;
 			if(v2abs2 > v1abs2 && v2abs2 > v3abs2)
-				{v = v2;}
+			{
+				v = v2;
+			}
 			else if(v3abs2 > v1abs2)
-				{v = v3;}
+			{
+				v = v3;
+			}
 
 			v.normalise();
 			return M_PI * v; //180 degree
@@ -354,9 +388,9 @@ CMatrix CMatrix::transpose() const
 {
 	CMatrix ret;
 
-	for(int i=0; i<3; i++)
-		for(int j=0; j<3; j++)
-			ret.setElement(i,j, Element(j,i));
+	for(int i = 0; i < 3; i++)
+		for(int j = 0; j < 3; j++)
+			ret.setElement(i, j, Element(j, i));
 
 	return ret;
 }

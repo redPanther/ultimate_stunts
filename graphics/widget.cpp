@@ -34,7 +34,7 @@ CWidget::CWidget()
 }
 
 CWidget::~CWidget()
-{;}
+{ ; }
 
 int CWidget::onMouseMove(int /*x*/, int /*y*/, unsigned int /*buttons*/)
 {
@@ -75,15 +75,15 @@ int CWidget::onRedraw()
 	//glClear( GL_COLOR_BUFFER_BIT );
 
 	//the rectangle
-	glColor3f(0.2,0.2,0.2);
+	glColor3f(0.2, 0.2, 0.2);
 	glBindTexture(GL_TEXTURE_2D, 0); //no texture
 	glBegin(GL_LINE_LOOP);
-	glVertex2f(1,1);
-	glVertex2f(1,m_H-1);
-	glVertex2f(m_W-1,m_H-1);
-	glVertex2f(m_W-1,1);
+	glVertex2f(1, 1);
+	glVertex2f(1, m_H - 1);
+	glVertex2f(m_W - 1, m_H - 1);
+	glVertex2f(m_W - 1, 1);
 	glEnd();
-	glColor3f(1,1,1);
+	glColor3f(1, 1, 1);
 
 	return 0;
 }
@@ -96,16 +96,16 @@ int CWidget::onIdle()
 void CWidget::drawBackground()
 {
 	glBegin(GL_QUADS);
-	glVertex2f(2,2);
-	glVertex2f(m_W-2,2);
-	glVertex2f(m_W-2,m_H-2);
-	glVertex2f(2,m_H-2);
+	glVertex2f(2, 2);
+	glVertex2f(m_W - 2, 2);
+	glVertex2f(m_W - 2, m_H - 2);
+	glVertex2f(2, m_H - 2);
 	glEnd();
 }
 
 bool CWidget::isInWidget(int x, int y)
 {
-	return x >= m_X && x < m_X+m_W && y >= m_Y && y < m_Y+m_H;
+	return x >= m_X && x < m_X + m_W && y >= m_Y && y < m_Y + m_H;
 }
 
 #define SCROLLBAR_PIXELSIZE 20
@@ -129,7 +129,7 @@ void CWidget::drawScrollbar()
 	uiBegin();
 	float w = 6.0, x = m_W - SCROLLBAR_PIXELSIZE + 7;
 	uiRoundRect(x, 6, w, m_H - 12, w, uiControlColor);
-	uiRoundRect(x, 6 + (1.0-bot)*(m_H-12), w, (bot-top)*(m_H-12), w, uiDimTextColor);
+	uiRoundRect(x, 6 + (1.0 - bot) * (m_H - 12), w, (bot - top) * (m_H - 12), w, uiDimTextColor);
 	uiEnd();
 }
 
@@ -177,4 +177,3 @@ bool CWidget::handleScrollbarMove(int x, int y, unsigned int buttons)
 
 	return ret;
 }
-

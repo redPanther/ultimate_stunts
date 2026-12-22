@@ -33,7 +33,11 @@ int main(int argc, char *argv[])
 		CObjectChoice choice;
 		choice.m_Filename = "cars/ferrarispider.conf";
 		choice.m_PlayerName = "replaytest";
-		if(!game.addPlayer(&player, choice) || !game.readyAndLoad()) {check(false, "loads the game"); return 1;}
+		if(!game.addPlayer(&player, choice) || !game.readyAndLoad())
+		{
+			check(false, "loads the game");
+			return 1;
+		}
 		check(theWorld->m_Conditions.rain > 0.0 && theWorld->getTrack()->m_Environment.m_Night, "it rains at night");
 		game.setStartTime();
 		while(theWorld->m_LastTime < 8.0 && game.step(0.02)) path.push_back(theWorld->getMovingObject(0)->m_Position);
@@ -44,13 +48,17 @@ int main(int argc, char *argv[])
 	theMainConfig->setValue("simulation", "time_of_day", "day");
 	CHeadlessGame game;
 	game.initReplayGame("last_race.repl");
-	if(!game.readyAndLoad()) {check(false, "loads the replay"); return 1;}
+	if(!game.readyAndLoad())
+	{
+		check(false, "loads the replay");
+		return 1;
+	}
 	check(theWorld->m_Conditions.rain > 0.0, "it also rains in the replay");
 	check(theWorld->getTrack()->m_Environment.m_Night, "it is also night");
 	game.setStartTime();
 	float maxDistance = 0.0;
 	unsigned int i = 0;
-	for(; i+5 < path.size() && game.step(0.02); i++)
+	for(; i + 5 < path.size() && game.step(0.02); i++)
 	{
 		float d = (theWorld->getMovingObject(0)->m_Position - path[i]).abs();
 		if(theWorld->m_LastTime > 0.5 && d > maxDistance) maxDistance = d;

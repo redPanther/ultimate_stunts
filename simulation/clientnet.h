@@ -29,20 +29,21 @@
   *@author CJP
   */
 
-class CClientNet : public CStuntsNet {
-public: 
-	CClientNet(CString host="localhost", int port=DEFAULTPORT);
+class CClientNet : public CStuntsNet
+{
+public:
+	CClientNet(CString host = "localhost", int port = DEFAULTPORT);
 	~CClientNet() override;
 
 	bool isConnected() override;
 
 	//Replacements that only send to host:port
-	bool receiveData(unsigned int millisec=1) override;
+	bool receiveData(unsigned int millisec = 1) override;
 	bool sendData(CMessageBuffer &data) override; //NOT const: it sets IP number and port
 
 	//get server info
-	CString getHost(){return m_Hostname;}
-	unsigned int getPort(){return m_ServerPort;}
+	CString getHost() { return m_Hostname; }
+	unsigned int getPort() { return m_ServerPort; }
 
 	//Protocol tools
 	bool sendReady();
@@ -56,7 +57,7 @@ public:
 	};
 
 	static vector<SBroadcastResult> broadcast(int port);
-	
+
 protected:
 	CString m_Hostname;
 	CIPNumber m_ServerIP;

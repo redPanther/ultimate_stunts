@@ -38,7 +38,8 @@
 #include "textureloader.h"
 
 //Key configuration:
-enum eKeyconf {
+enum eKeyconf
+{
 	eExit = '\e',
 	eLoad = 'F',
 	eSave = 'f',
@@ -79,7 +80,7 @@ CString VisibleLODs;
 //State variables:
 int curr_primitive = 0, curr_vertex = 0;
 
-CString getInput(CString question="")
+CString getInput(CString question = "")
 {
 	printf("%s", question.c_str());
 	CString out;
@@ -182,7 +183,7 @@ int main(int argc, char *argv[])
 	printf("Welcome to the " PACKAGE " 3D editor version " VERSION "\n");
 
 	shared_main(argc, argv);
-	
+
 	VisibleLODs = "1234c";
 
 	printf("\nCreating a window\n");

@@ -27,8 +27,9 @@
   *@author CJP
   */
 
-class CTEGUI : public CGUI  {
-public: 
+class CTEGUI : public CGUI
+{
+public:
 	CTEGUI(CWinSystem *winsys);
 	~CTEGUI() override;
 

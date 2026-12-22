@@ -22,11 +22,11 @@
 #include "world.h"
 
 #define MAX_MARKS 4000
-#define MIN_SKID 0.25      //skid volume that leaves a mark
-#define MARK_LENGTH 0.4    //m
-#define MARK_WIDTH 0.11    //m, half of it
+#define MIN_SKID 0.25 //skid volume that leaves a mark
+#define MARK_LENGTH 0.4 //m
+#define MARK_WIDTH 0.11 //m, half of it
 #define MAX_SPARKS 300
-#define SOFT_ROLL 4.0      //rolling resistance of grass, sand and dirt
+#define SOFT_ROLL 4.0 //rolling resistance of grass, sand and dirt
 
 CRaceEffects::CRaceEffects()
 {
@@ -45,7 +45,7 @@ void CRaceEffects::reset()
 	m_Sparks.clear();
 
 	SCarState state;
-	for(int i=0; i < 4; i++) state.wheels[i].active = false;
+	for(int i = 0; i < 4; i++) state.wheels[i].active = false;
 	state.damage = 0.0;
 	m_Cars.assign(theWorld->getNumObjects(CDataObject::eMovingObject), state);
 }
@@ -60,7 +60,7 @@ void CRaceEffects::update()
 {
 	if(theWorld->m_Paused) return;
 
-	for(unsigned int i=0; i < m_Cars.size() && i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	for(unsigned int i = 0; i < m_Cars.size() && i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		const CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->getType() != CMessageBuffer::car || mo->m_Ghost) continue;
@@ -71,7 +71,7 @@ void CRaceEffects::update()
 	}
 
 	float dt = theWorld->m_Lastdt;
-	for(unsigned int i=0; i < m_Sparks.size(); )
+	for(unsigned int i = 0; i < m_Sparks.size();)
 	{
 		SSpark &s = m_Sparks[i];
 		s.age += dt;
@@ -95,19 +95,31 @@ void CRaceEffects::update()
 
 void CRaceEffects::updateSkidMarks(const CCar *car, SCarState &state)
 {
-	for(int i=0; i < 4; i++)
+	for(int i = 0; i < 4; i++)
 	{
 		SWheelTrack &track = state.wheels[i];
 		float skid = car->m_Wheel[i].m_SkidVolume;
-		if(skid < MIN_SKID || car->m_Velocity.abs2() < 1.0) {track.active = false; continue;}
+		if(skid < MIN_SKID || car->m_Velocity.abs2() < 1.0)
+		{
+			track.active = false;
+			continue;
+		}
 
-		const CVector &wheel = car->m_Bodies[i+1].m_Position;
+		const CVector &wheel = car->m_Bodies[i + 1].m_Position;
 		const CCollisionFace *ground = theWorld->m_Detector.getGroundFace(wheel);
-		if(ground == nullptr || ground->isWater) {track.active = false; continue;}
+		if(ground == nullptr || ground->isWater)
+		{
+			track.active = false;
+			continue;
+		}
 
 		//The contact point; not when the wheel is in the air
 		float height = wheel.dotProduct(ground->nor) - ground->d;
-		if(height > car->m_Wheel[i].m_Radius + 0.15) {track.active = false; continue;}
+		if(height > car->m_Wheel[i].m_Radius + 0.15)
+		{
+			track.active = false;
+			continue;
+		}
 		CVector contact = wheel - (height - 0.015) * ground->nor;
 
 		CVector side = car->m_Velocity.crossProduct(ground->nor);
@@ -204,18 +216,21 @@ void CRaceEffects::updateSparks(const CCar *car)
 	for(const CCollisionData &c : car->m_AllCollisions)
 	{
 		float v = c.getRadVel() + 0.35 * c.getTangVel();
-		if(v > speed) {speed = v; worst = &c;}
+		if(v > speed)
+		{
+			speed = v;
+			worst = &c;
+		}
 	}
 	if(speed < 4.0) return;
 
 	int number = int(2.5 * speed);
 	if(number > 90) number = 90;
-	for(int i=0; i < number && m_Sparks.size() < MAX_SPARKS; i++)
+	for(int i = 0; i < number && m_Sparks.size() < MAX_SPARKS; i++)
 	{
 		SSpark s;
 		s.position = worst->pos + 0.3 * CVector(random(), random(), random());
-		s.velocity = 0.5 * car->m_Velocity + (1.0 + 0.12 * speed) *
-			(CVector(1.4 * random(), 1.1 + random(), 1.4 * random()) + 0.7 * worst->nor);
+		s.velocity = 0.5 * car->m_Velocity + (1.0 + 0.12 * speed) * (CVector(1.4 * random(), 1.1 + random(), 1.4 * random()) + 0.7 * worst->nor);
 		s.age = 0.0;
 		s.life = 0.7 + 0.35 * random();
 		m_Sparks.push_back(s);
@@ -241,7 +256,7 @@ void CRaceEffects::drawSparks() const
 		//From white to red while cooling down
 		float heat = 1.0 - s.age / s.life;
 		CVector tail = s.position - 0.045 * s.velocity;
-		glColor4f(1.0, 0.35 + 0.6*heat, 0.1 + 0.6*heat*heat, 0.3 + 0.7*heat);
+		glColor4f(1.0, 0.35 + 0.6 * heat, 0.1 + 0.6 * heat * heat, 0.3 + 0.7 * heat);
 		glVertex3f(s.position.x, s.position.y, s.position.z);
 		glColor4f(1.0, 0.4, 0.1, 0.0);
 		glVertex3f(tail.x, tail.y, tail.z);
@@ -258,7 +273,7 @@ void CRaceEffects::drawSparks() const
 
 static float limit(float value, float max)
 {
-	return value > max ? max : value < -max ? -max : value;
+	return value > max ? max : (value < -max ? -max : value);
 }
 
 void CRaceEffects::updateDents(const CCar *car, SCarState &state)
@@ -308,9 +323,12 @@ void CRaceEffects::updateDents(const CCar *car, SCarState &state)
 		}
 
 	if(state.dents.size() < CSceneShader::MAX_DENTS)
-		{state.dents.push_back(dent); return;}
+	{
+		state.dents.push_back(dent);
+		return;
+	}
 	unsigned int smallest = 0;
-	for(unsigned int i=1; i < state.dents.size(); i++)
+	for(unsigned int i = 1; i < state.dents.size(); i++)
 		if(state.dents[i].depth < state.dents[smallest].depth) smallest = i;
 	if(dent.depth > state.dents[smallest].depth) state.dents[smallest] = dent;
 }

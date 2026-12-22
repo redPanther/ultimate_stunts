@@ -25,12 +25,12 @@ bool loadGLT(const CString &filename, CEditGraphObj &obj)
 
 	//State variables:
 	CVertex state;
-		state.pos = CVector(0,0,0);
-		state.nor = CVector(0,1,0);
-		state.col = CVector(1,1,1);
-		state.tex = CVector(0,0,0);
-		state.opacity = 1.0;
-		state.reflectance = 0.0;
+	state.pos = CVector(0, 0, 0);
+	state.nor = CVector(0, 1, 0);
+	state.col = CVector(1, 1, 1);
+	state.tex = CVector(0, 0, 0);
+	state.opacity = 1.0;
+	state.reflectance = 0.0;
 	int texid = -1;
 	CString name = "default-name";
 	CString LODs = "1234c";
@@ -46,29 +46,29 @@ bool loadGLT(const CString &filename, CEditGraphObj &obj)
 		if(sp > 0)
 		{
 			CString lhs = line.mid(0, sp);
-			CString rhs = line.mid(sp+1, line.length());
+			CString rhs = line.mid(sp + 1, line.length());
 			if(lhs == "#Tedit-name")
 				name = rhs;
 			if(lhs == "Lod")
 				LODs = rhs;
 			if(lhs == "Texture")
-				texid =rhs.toInt();
+				texid = rhs.toInt();
 			if(lhs == "Color")
 			{
 				state.col = rhs.toVector();
-				if(obj.m_Primitives.size()>0)
+				if(obj.m_Primitives.size() > 0)
 					obj.m_Primitives.back().m_Material.modulationColor = state.col;
 			}
 			if(lhs == "Opacity")
 			{
 				state.opacity = rhs.toFloat();
-				if(obj.m_Primitives.size()>0)
+				if(obj.m_Primitives.size() > 0)
 					obj.m_Primitives.back().m_Material.opacity = state.opacity;
 			}
 			if(lhs == "Reflectance")
 			{
 				state.reflectance = rhs.toFloat();
-				if(obj.m_Primitives.size()>0)
+				if(obj.m_Primitives.size() > 0)
 					obj.m_Primitives.back().m_Material.reflectance = state.reflectance;
 			}
 			if(lhs == "Normal")
@@ -78,49 +78,49 @@ bool loadGLT(const CString &filename, CEditGraphObj &obj)
 			if(lhs == "Vertex")
 			{
 				state.pos = rhs.toVector();
-				if(obj.m_Primitives.size()>0) obj.m_Primitives.back().m_Vertex.push_back(state);
+				if(obj.m_Primitives.size() > 0) obj.m_Primitives.back().m_Vertex.push_back(state);
 			}
 			if(lhs == "ReplacementColor")
-				if(obj.m_Primitives.size()>0)
+				if(obj.m_Primitives.size() > 0)
 					obj.m_Primitives.back().m_Material.replacementColor = rhs.toVector();
 			if(lhs == "Emissivity")
-				if(obj.m_Primitives.size()>0)
+				if(obj.m_Primitives.size() > 0)
 					obj.m_Primitives.back().m_Material.emissivity = rhs.toFloat();
 
 			if(lhs == "Index")
-				if(obj.m_Primitives.size()>0)
+				if(obj.m_Primitives.size() > 0)
 					obj.m_Primitives.back().m_Index.push_back((unsigned int)rhs.toInt());
 
 			if(lhs == "RotationAnimation")
-				if(obj.m_Primitives.size()>0)
+				if(obj.m_Primitives.size() > 0)
 				{
 					int scpos = rhs.inStr(';');
 					if(scpos > 0)
 					{
-						CVector origin   = rhs.mid(0, scpos).toVector();
-						CVector velocity = rhs.mid(scpos+1 ).toVector();
-						obj.m_Primitives.back().m_Animation.rotationEnabled  = true;
-						obj.m_Primitives.back().m_Animation.rotationOrigin   = origin;
+						CVector origin = rhs.mid(0, scpos).toVector();
+						CVector velocity = rhs.mid(scpos + 1).toVector();
+						obj.m_Primitives.back().m_Animation.rotationEnabled = true;
+						obj.m_Primitives.back().m_Animation.rotationOrigin = origin;
 						obj.m_Primitives.back().m_Animation.rotationVelocity = velocity;
 					}
 				}
 
 			if(lhs == "TextureAnimation")
-				if(obj.m_Primitives.size()>0)
+				if(obj.m_Primitives.size() > 0)
 				{
 					int pos = rhs.inStr(';');
 					if(pos > 0)
 					{
 						float period = rhs.mid(0, pos).toFloat();
 
-						obj.m_Primitives.back().m_Animation.textureEnabled  = true;
-						obj.m_Primitives.back().m_Animation.texturePeriod   = period;
+						obj.m_Primitives.back().m_Animation.textureEnabled = true;
+						obj.m_Primitives.back().m_Animation.texturePeriod = period;
 						obj.m_Primitives.back().m_Animation.textures.clear();
 
 						CString rest = rhs;
 						while(1)
 						{
-							rest = rest.mid(pos+1);
+							rest = rest.mid(pos + 1);
 							pos = rest.inStr(',');
 							if(pos < 0)
 							{
@@ -131,10 +131,9 @@ bool loadGLT(const CString &filename, CEditGraphObj &obj)
 							else
 							{
 								int texture = rest.mid(0, pos).toInt();
-								obj.m_Primitives.back().m_Animation.textures.push_back(texture);								
+								obj.m_Primitives.back().m_Animation.textures.push_back(texture);
 							}
 						}
-
 					}
 				}
 
@@ -197,7 +196,6 @@ bool loadGLT(const CString &filename, CEditGraphObj &obj)
 				texid = -1;
 			if(lhs == "End")
 				name = "default-name";
-
 		}
 		else
 		{

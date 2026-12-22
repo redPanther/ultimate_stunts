@@ -32,4 +32,3 @@ void checkForALError(const CString &context)
 }
 
 #endif
-

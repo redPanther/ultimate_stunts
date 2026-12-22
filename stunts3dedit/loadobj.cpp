@@ -16,7 +16,7 @@
  ***************************************************************************/
 
 #include <cstdio>
- 
+
 #include "datafile.h"
 
 #include "loadobj.h"
@@ -42,7 +42,7 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 
 		int pos = line.inStr(' ');
 		if(pos < 0) continue;
-		CString lhs = line.mid(0, pos), rhs = line.mid(pos+1);
+		CString lhs = line.mid(0, pos), rhs = line.mid(pos + 1);
 
 		if(lhs == "g" || lhs == "o") //I don't know the difference
 		{
@@ -55,7 +55,7 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 			pr.m_Material.emissivity = 0.0;
 			pr.m_Material.opacity = 1.0;
 			pr.m_Material.reflectance = 0.0;
-			pr.m_Material.modulationColor = CVector(1,1,1);
+			pr.m_Material.modulationColor = CVector(1, 1, 1);
 			pr.m_Material.texture = -1;
 			pr.m_Material.replacementColor = pr.m_Material.modulationColor;
 
@@ -67,19 +67,23 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 			CVector v;
 			int pos = rhs.inStr(' ');
 			if(pos < 0)
-				{v.x = rhs.toFloat();}
+			{
+				v.x = rhs.toFloat();
+			}
 			else
 			{
 				v.x = rhs.mid(0, pos).toFloat();
-				rhs = rhs.mid(pos+1);
+				rhs = rhs.mid(pos + 1);
 
 				pos = rhs.inStr(' ');
 				if(pos < 0)
-					{v.y = rhs.toFloat();}
+				{
+					v.y = rhs.toFloat();
+				}
 				else
 				{
 					v.y = rhs.mid(0, pos).toFloat();
-					rhs = rhs.mid(pos+1);
+					rhs = rhs.mid(pos + 1);
 
 					v.z = rhs.toFloat();
 				}
@@ -92,19 +96,23 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 			CVector v;
 			int pos = rhs.inStr(' ');
 			if(pos < 0)
-				{v.x = rhs.toFloat();}
+			{
+				v.x = rhs.toFloat();
+			}
 			else
 			{
 				v.x = rhs.mid(0, pos).toFloat();
-				rhs = rhs.mid(pos+1);
+				rhs = rhs.mid(pos + 1);
 
 				pos = rhs.inStr(' ');
 				if(pos < 0)
-					{v.y = rhs.toFloat();}
+				{
+					v.y = rhs.toFloat();
+				}
 				else
 				{
 					v.y = rhs.mid(0, pos).toFloat();
-					rhs = rhs.mid(pos+1);
+					rhs = rhs.mid(pos + 1);
 
 					v.z = rhs.toFloat();
 				}
@@ -117,19 +125,23 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 			CVector v;
 			int pos = rhs.inStr(' ');
 			if(pos < 0)
-				{v.x = rhs.toFloat();}
+			{
+				v.x = rhs.toFloat();
+			}
 			else
 			{
 				v.x = rhs.mid(0, pos).toFloat();
-				rhs = rhs.mid(pos+1);
+				rhs = rhs.mid(pos + 1);
 
 				pos = rhs.inStr(' ');
 				if(pos < 0)
-					{v.y = rhs.toFloat();}
+				{
+					v.y = rhs.toFloat();
+				}
 				else
 				{
 					v.y = rhs.mid(0, pos).toFloat();
-					rhs = rhs.mid(pos+1);
+					rhs = rhs.mid(pos + 1);
 
 					v.z = rhs.toFloat();
 				}
@@ -142,7 +154,7 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 			printf("Processing point list %s\n", rhs.c_str());
 			CPrimitive &pr = obj.m_Primitives.back();
 
-			unsigned int i=0;
+			unsigned int i = 0;
 			bool moreVertices = true;
 			while(moreVertices)
 			{
@@ -158,7 +170,7 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 				}
 
 				CString vtStr = rhs.mid(0, sppos);
-				rhs = rhs.mid(sppos+1);
+				rhs = rhs.mid(sppos + 1);
 
 				printf("Processing point %s\n", vtStr.c_str());
 
@@ -170,7 +182,7 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 				if(pos > 0)
 				{
 					vi = vtStr.mid(0, pos).toInt() - 1;
-					vtStr = vtStr.mid(pos+1);
+					vtStr = vtStr.mid(pos + 1);
 
 					ti = vtStr.mid(0, pos).toInt() - 1;
 
@@ -178,21 +190,25 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 					if(pos >= 0)
 					{
 						if(pos == 0)
-							{ti = 0;} //handle missing texture coordinate
+						{
+							ti = 0;
+						} //handle missing texture coordinate
 						else
-							{ti = vtStr.mid(0, pos).toInt() - 1;}
-						vtStr = vtStr.mid(pos+1);
+						{
+							ti = vtStr.mid(0, pos).toInt() - 1;
+						}
+						vtStr = vtStr.mid(pos + 1);
 
 						ni = vtStr.toInt() - 1;
 					}
 				}
 
-				printf("Adding %d/%d/%d\n", vi,ti,ni);
+				printf("Adding %d/%d/%d\n", vi, ti, ni);
 
 				if(vi >= v_arr.size())
 				{
 					printf("In line \"%s\":\n", line.c_str());
-					printf("Error: vertex index %d exceeds array size %lu\n", vi+1, static_cast<unsigned long>(v_arr.size()));
+					printf("Error: vertex index %d exceeds array size %lu\n", vi + 1, static_cast<unsigned long>(v_arr.size()));
 					return false;
 				}
 
@@ -206,28 +222,31 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 				}
 
 				int vti = -1; //vertex array index, -1 = not found
-				for(unsigned int j=0; j < pr.m_Vertex.size(); j++)
+				for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 					if(v_index[j] == vi && vn_index[j] == ni && vt_index[j] == ti)
-						{vti = j; break;}
+					{
+						vti = j;
+						break;
+					}
 
 				if(vti < 0) //then create a new array element
 				{
 					CVertex vt;
 					vt.pos = v_arr[vi];
-					vt.nor = (ti < vt_arr.size())? vn_arr[ni] : CVector(0,1,0);
-					vt.tex = (ti < vt_arr.size())? vt_arr[ti] : CVector(0,0,0);
+					vt.nor = (ti < vt_arr.size()) ? vn_arr[ni] : CVector(0, 1, 0);
+					vt.tex = (ti < vt_arr.size()) ? vt_arr[ti] : CVector(0, 0, 0);
 					pr.m_Vertex.push_back(vt);
 					v_index.push_back(vi);
 					vn_index.push_back(ni);
 					vt_index.push_back(ti);
-					vti = pr.m_Vertex.size()-1;
+					vti = pr.m_Vertex.size() - 1;
 				}
 
 				//For polygons with >3 vertices:
 				if(i >= 3)
 				{
-					unsigned int vt0 = pr.m_Index[pr.m_Index.size()-i];
-					unsigned int vt1 = pr.m_Index[pr.m_Index.size()-1];
+					unsigned int vt0 = pr.m_Index[pr.m_Index.size() - i];
+					unsigned int vt1 = pr.m_Index[pr.m_Index.size() - 1];
 					pr.m_Index.push_back(vt0);
 					pr.m_Index.push_back(vt1);
 				}

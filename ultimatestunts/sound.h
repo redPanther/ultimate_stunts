@@ -19,7 +19,9 @@
 #define SOUND_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "gamecamera.h"
@@ -33,15 +35,16 @@ using namespace std;
   *@author CJP
   */
 
-class CSound {
-public: 
+class CSound
+{
+public:
 	CSound();
 	~CSound();
 
 	bool reloadConfiguration();
 
 	void setCamera(const CCamera *cam)
-		{m_Camera = (CGameCamera *)cam;}
+	{ m_Camera = (CGameCamera *)cam; }
 
 	void playNextSong();
 

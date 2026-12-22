@@ -48,7 +48,7 @@ void CCollisionFace::cull(const CCollisionFace &plane, const CVector &dr)
 	bool inside_prev = inside_first;
 
 	//The next vertices
-	for(unsigned int j=1; j < size(); j++)
+	for(unsigned int j = 1; j < size(); j++)
 	{
 		float dist = operator[](j).dotProduct(plane_nor);
 		bool inside = (dist < plane_d);
@@ -57,7 +57,7 @@ void CCollisionFace::cull(const CCollisionFace &plane, const CVector &dr)
 		{
 			if(!inside_prev) //going inward
 			{
-				CVector mid = ((dist_prev-plane_d)*operator[](j) + (plane_d-dist)*operator[](j-1)) / (dist_prev-dist);
+				CVector mid = ((dist_prev - plane_d) * operator[](j) + (plane_d - dist) * operator[](j - 1)) / (dist_prev - dist);
 				theFace2.push_back(mid);
 			}
 
@@ -65,7 +65,7 @@ void CCollisionFace::cull(const CCollisionFace &plane, const CVector &dr)
 		}
 		else if(inside_prev) //going outward
 		{
-			CVector mid = ((dist_prev-plane_d)*operator[](j) + (plane_d-dist)*operator[](j-1)) / (dist_prev-dist);
+			CVector mid = ((dist_prev - plane_d) * operator[](j) + (plane_d - dist) * operator[](j - 1)) / (dist_prev - dist);
 			theFace2.push_back(mid);
 		}
 
@@ -76,8 +76,8 @@ void CCollisionFace::cull(const CCollisionFace &plane, const CVector &dr)
 	//The last vertex
 	if(inside_prev != inside_first) //first+last not the same
 	{
-		unsigned int j = size()-1;
-		CVector mid = ((dist_prev-plane_d)*operator[](0) + (plane_d-dist_first)*operator[](j)) / (dist_prev-dist_first);
+		unsigned int j = size() - 1;
+		CVector mid = ((dist_prev - plane_d) * operator[](0) + (plane_d - dist_first) * operator[](j)) / (dist_prev - dist_first);
 		theFace2.push_back(mid);
 	}
 
@@ -86,7 +86,7 @@ void CCollisionFace::cull(const CCollisionFace &plane, const CVector &dr)
 
 const CCollisionFace &CCollisionFace::operator+=(const CVector &r)
 {
-	for(unsigned int i=0; i < size(); i++)
+	for(unsigned int i = 0; i < size(); i++)
 		operator[](i) += r;
 
 	d += r.dotProduct(nor);
@@ -96,7 +96,7 @@ const CCollisionFace &CCollisionFace::operator+=(const CVector &r)
 
 const CCollisionFace &CCollisionFace::operator*=(const CMatrix &m)
 {
-	for(unsigned int i=0; i < size(); i++)
+	for(unsigned int i = 0; i < size(); i++)
 		operator[](i) *= m;
 
 	nor *= m;
@@ -106,7 +106,7 @@ const CCollisionFace &CCollisionFace::operator*=(const CMatrix &m)
 
 const CCollisionFace &CCollisionFace::operator/=(const CMatrix &m)
 {
-	for(unsigned int i=0; i < size(); i++)
+	for(unsigned int i = 0; i < size(); i++)
 		operator[](i) /= m;
 
 	nor /= m;
@@ -117,10 +117,10 @@ const CCollisionFace &CCollisionFace::operator/=(const CMatrix &m)
 bool CCollisionFace::isInside(const CVector &pt) const
 {
 	float angle = 0.0;
-	for(unsigned int j=1; j<size(); j++)
+	for(unsigned int j = 1; j < size(); j++)
 	{
 		CVector p1 = (*this)[j] - pt;
-		CVector p2 = (*this)[j-1] - pt;
+		CVector p2 = (*this)[j - 1] - pt;
 		float inpr = p1.dotProduct(p2);
 		inpr /= (p1.abs() * p2.abs());
 		angle += acos(inpr);

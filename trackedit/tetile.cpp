@@ -35,11 +35,11 @@ CTETile::~CTETile()
 }
 
 
-bool CTETile::load(const CString& filename, const CParamList& list)
+bool CTETile::load(const CString &filename, const CParamList &list)
 {
 	bool ret = false;
 
-	if(filename.mid(filename.length()-4) == ".glb")
+	if(filename.mid(filename.length() - 4) == ".glb")
 	{
 		m_Subset = list.getValue("subset", "");
 		m_Flags = list.getValue("flags", "");
@@ -117,8 +117,8 @@ void CTETile::loadRoutes()
 	m_Routes.resize(numRoutes);
 
 	if(numRoutes != 0)
-	for(unsigned int i=0; i < numRoutes; i++)
-		loadRoute(i);
+		for(unsigned int i = 0; i < numRoutes; i++)
+			loadRoute(i);
 }
 
 void CTETile::loadRoute(unsigned int i)
@@ -135,25 +135,24 @@ void CTETile::loadRoute(unsigned int i)
 	route.outPos.resize(num_out);
 
 	if(num_in != 0)
-	for(unsigned int j=0; j < num_in; j++)
-	{
-		CString field = CString("in_") + j;
-		CVector value = _TETile_conffile->getValue(section, field).toVector();
+		for(unsigned int j = 0; j < num_in; j++)
+		{
+			CString field = CString("in_") + j;
+			CVector value = _TETile_conffile->getValue(section, field).toVector();
 
-		route.inPos[j].x = (int)roundf(value.x);
-		route.inPos[j].y = (int)roundf(value.y);
-		route.inPos[j].z = (int)roundf(value.z);
-	}
+			route.inPos[j].x = (int)roundf(value.x);
+			route.inPos[j].y = (int)roundf(value.y);
+			route.inPos[j].z = (int)roundf(value.z);
+		}
 
 	if(num_out != 0)
-	for(unsigned int j=0; j < num_out; j++)
-	{
-		CString field = CString("out_") + j;
-		CVector value = _TETile_conffile->getValue(section, field).toVector();
+		for(unsigned int j = 0; j < num_out; j++)
+		{
+			CString field = CString("out_") + j;
+			CVector value = _TETile_conffile->getValue(section, field).toVector();
 
-		route.outPos[j].x = (int)roundf(value.x);
-		route.outPos[j].y = (int)roundf(value.y);
-		route.outPos[j].z = (int)roundf(value.z);
-	}
+			route.outPos[j].x = (int)roundf(value.x);
+			route.outPos[j].y = (int)roundf(value.y);
+			route.outPos[j].z = (int)roundf(value.z);
+		}
 }
-

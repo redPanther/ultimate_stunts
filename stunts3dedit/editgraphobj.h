@@ -21,7 +21,9 @@
 #include <GL/gl.h>
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 //#include "graphobj.h"
@@ -31,7 +33,8 @@ using namespace std;
   *@author CJP
   */
 
-class CVertex {
+class CVertex
+{
 public:
 	CVector pos, nor, tex; //position, normal, texcoord
 
@@ -40,7 +43,8 @@ public:
 	float opacity, reflectance;
 };
 
-class CPrimitive {
+class CPrimitive
+{
 public:
 	CPrimitive()
 	{
@@ -49,7 +53,7 @@ public:
 
 		m_Material.texture = -1;
 		m_Material.LODs = "1234cs";
-		m_Material.modulationColor = m_Material.replacementColor = CVector(1,1,1);
+		m_Material.modulationColor = m_Material.replacementColor = CVector(1, 1, 1);
 		m_Material.opacity = 1.0;
 		m_Material.reflectance = m_Material.emissivity = 0.0;
 
@@ -63,17 +67,18 @@ public:
 		Quads = GL_QUADS,
 		TriangleStrip = GL_TRIANGLE_STRIP,
 		QuadStrip = GL_QUAD_STRIP,
-		Polygon =GL_POLYGON,
+		Polygon = GL_POLYGON,
 		VertexArray
 	} m_Type;
-	
+
 	CString m_Name;
 	vector<CVertex> m_Vertex;
 	//For vertex array objects:
 	vector<unsigned int> m_Index;
 
 	//Material:
-	struct {
+	struct
+	{
 		int texture;
 		CString LODs;
 		CVector modulationColor, replacementColor;
@@ -81,14 +86,19 @@ public:
 	} m_Material;
 
 	//Animation:
-	struct {
-		bool rotationEnabled; CVector rotationOrigin, rotationVelocity;
-		bool textureEnabled; float texturePeriod; vector<int> textures;
+	struct
+	{
+		bool rotationEnabled;
+		CVector rotationOrigin, rotationVelocity;
+		bool textureEnabled;
+		float texturePeriod;
+		vector<int> textures;
 	} m_Animation;
 };
 
-class CEditGraphObj  { //no longer derived from CGraphObj
-public: 
+class CEditGraphObj
+{ //no longer derived from CGraphObj
+public:
 	CEditGraphObj();
 	~CEditGraphObj();
 
@@ -117,6 +127,7 @@ public:
 	vector<CPrimitive> m_Primitives;
 
 	CLODTexture **m_MatArray;
+
 protected:
 	unsigned int m_ObjList, m_ObjListRef;
 

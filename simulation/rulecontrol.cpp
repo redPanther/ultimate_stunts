@@ -36,7 +36,8 @@ CRuleControl::CRuleControl()
 	m_AllowReset = theMainConfig->getValue("simulation", "allow_reset") != "false";
 }
 
-CRuleControl::~CRuleControl(){
+CRuleControl::~CRuleControl()
+{
 }
 
 float CRuleControl::getStuntTime()
@@ -83,9 +84,13 @@ bool CRuleControl::update()
 
 			CChatMessage msg;
 			if(timedif > 0)
-				{msg.m_Message = CString(timedif);}
+			{
+				msg.m_Message = CString(timedif);
+			}
 			else
-				{msg.m_Message = _("GO!");}
+			{
+				msg.m_Message = _("GO!");
+			}
 
 			msg.m_ToMovingObject = -1;
 			theWorld->m_ChatSystem.sendMessage(msg);
@@ -95,7 +100,7 @@ bool CRuleControl::update()
 	{
 		//Normal racing rule update
 		vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
-		for(unsigned int i=0; i < objs.size(); i++)
+		for(unsigned int i = 0; i < objs.size(); i++)
 		{
 			CMovingObject *theObj = (CMovingObject *)objs[i];
 			if(theObj->m_Ghost) continue;
@@ -124,9 +129,10 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 	CVector pos = car->m_Position;
 
 	//integer position of the car
-	int x = (int)(0.5 + pos.x/TILESIZE);
-	int y = (int)(pos.y/VERTSIZE); if(pos.y < 0) y--;
-	int z = (int)(0.5 + pos.z/TILESIZE);
+	int x = (int)(0.5 + pos.x / TILESIZE);
+	int y = (int)(pos.y / VERTSIZE);
+	if(pos.y < 0) y--;
+	int z = (int)(0.5 + pos.z / TILESIZE);
 	CTrack::CCheckpoint carpos;
 	carpos.x = x;
 	carpos.y = y;
@@ -138,24 +144,27 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 	int routenr = -1, tilenr = -1;
 	if(track.m_Routes[status.currentRoute][status.currentTile] == carpos)
 	{
-		routenr = (int)status.currentRoute; tilenr = (int)status.currentTile;
+		routenr = (int)status.currentRoute;
+		tilenr = (int)status.currentTile;
 	}
 
 	//Find it on the current route ahead
-	if(routenr < 0 && (status.currentTile+1 < track.m_Routes[status.currentRoute].size()) )
-		for(int i=status.currentTile+1; i < (int)track.m_Routes[status.currentRoute].size() ; i++)
+	if(routenr < 0 && (status.currentTile + 1 < track.m_Routes[status.currentRoute].size()))
+		for(int i = status.currentTile + 1; i < (int)track.m_Routes[status.currentRoute].size(); i++)
 			if(track.m_Routes[status.currentRoute][i] == carpos)
 			{
-				routenr = (int)status.currentRoute; tilenr = i;
+				routenr = (int)status.currentRoute;
+				tilenr = i;
 				break;
 			}
 
 	//Find it on the current route behind
-	if(routenr < 0 && (status.currentTile > 0) )
-		for(int i=status.currentTile-1; i >= 0 ; i--)
+	if(routenr < 0 && (status.currentTile > 0))
+		for(int i = status.currentTile - 1; i >= 0; i--)
 			if(track.m_Routes[status.currentRoute][i] == carpos)
 			{
-				routenr = (int)status.currentRoute; tilenr = i;
+				routenr = (int)status.currentRoute;
+				tilenr = i;
 				break;
 			}
 
@@ -166,51 +175,51 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 	unsigned int prefLevel = 0; //0 = nothing, 1 = completed 2 = contains previous
 	if(routenr < 0)
 	{
-		for(int r=track.m_Routes.size()-1; r >= 0 ; r--)
-			for(int i=track.m_Routes[r].size()-1; i >= 0 ; i--)
+		for(int r = track.m_Routes.size() - 1; r >= 0; r--)
+			for(int i = track.m_Routes[r].size() - 1; i >= 0; i--)
 				if(track.m_Routes[r][i] == carpos)
 				{
 					unsigned int thisLevel = 0;
 
-					if(i <= status.lastPosition[r]+1)
+					if(i <= status.lastPosition[r] + 1)
 						thisLevel = 1;
 
 					if(i > 0 &&
-						track.m_Routes[r][i-1] ==
-						track.m_Routes[status.currentRoute][status.currentTile]
-						)
+						track.m_Routes[r][i - 1] ==
+							track.m_Routes[status.currentRoute][status.currentTile])
 						thisLevel = 2;
 
 					if(thisLevel >= prefLevel)
 					{
-						routenr = r; tilenr = i;
+						routenr = r;
+						tilenr = i;
 						prefLevel = thisLevel;
 					}
 				}
 	}
 
 	bool doFinishCheck = false;
-	if(routenr == 0 && tilenr == (int)(track.m_Routes[0].size()-1))
+	if(routenr == 0 && tilenr == (int)(track.m_Routes[0].size() - 1))
 	{
 		//printf("Enabling finish\n");
 		doFinishCheck = true;
 	}
 
 	//Check whether we are on a new route tile
-	if(routenr >= 0 && (routenr != (int)status.currentRoute || tilenr != (int)status.currentTile) )
+	if(routenr >= 0 && (routenr != (int)status.currentRoute || tilenr != (int)status.currentTile))
 	{
 		//printf("We are on route %d tile %d\n", routenr, tilenr);
 
 		CTrack::CRoute &theRoute = track.m_Routes[routenr];
 
-		if(tilenr == status.lastPosition[routenr]+1) //exploration of this route
+		if(tilenr == status.lastPosition[routenr] + 1) //exploration of this route
 		{
 			//printf("Normal following route %d\n", routenr);
 			status.lastPosition[routenr] = tilenr;
 
 			if(routenr > 0 &&
 				status.lastPosition[routenr] ==
-					(int)(track.m_Routes[routenr].size())-1) //end of sub-route
+					(int)(track.m_Routes[routenr].size()) - 1) //end of sub-route
 			{
 				//printf("End of route %d, continuing route %d\n", routenr, theRoute.finishRoute);
 				tilenr = theRoute.finishTile;
@@ -233,10 +242,8 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 			status.lastPosition[routenr] = tilenr;
 		}
 		else if(
-			(routenr == (int)(status.currentRoute) && tilenr == (int)(status.currentTile+1))
-				||
-			doFinishCheck
-			)
+			(routenr == (int)(status.currentRoute) && tilenr == (int)(status.currentTile + 1)) ||
+			doFinishCheck)
 		{
 			//Following the wrong route, not yet been there: must give penalty points
 
@@ -279,7 +286,7 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 		if(status.lastPosition[routenr] >= tilenr) //we are legally on this position
 		{
 			//Enter possible alternative routes
-			for(unsigned int r=0; r<track.m_Routes.size(); r++)
+			for(unsigned int r = 0; r < track.m_Routes.size(); r++)
 				if(track.m_Routes[r][0] == track.m_Routes[routenr][tilenr]) //we are on the start tile of the route
 				{
 					//printf("Allowing alternative route %d\n", r);
@@ -306,22 +313,22 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 		const CBound *b = (CBound *)theWorld->getObject(CDataObject::eBound, car->m_Bodies[0].m_Body);
 		float r = b->m_BSphere_r;
 
-		CVector relpos1 = m_PreviousCarPositions[movObjIndex] - CVector(TILESIZE*x, VERTSIZE*y, TILESIZE*z);
-		CVector relpos2 = pos - CVector(TILESIZE*x, VERTSIZE*y, TILESIZE*z);
+		CVector relpos1 = m_PreviousCarPositions[movObjIndex] - CVector(TILESIZE * x, VERTSIZE * y, TILESIZE * z);
+		CVector relpos2 = pos - CVector(TILESIZE * x, VERTSIZE * y, TILESIZE * z);
 
 		float dist1 = TILESIZE, dist2 = TILESIZE; //default: too great distance
 		switch(m_FinishRot)
 		{
-		case 0:
-		case 2:
-			dist1 = relpos1.z;
-			dist2 = relpos2.z;
-			break;
-		case 1:
-		case 3:
-			dist1 = relpos1.x;
-			dist2 = relpos2.x;
-			break;
+			case 0:
+			case 2:
+				dist1 = relpos1.z;
+				dist2 = relpos2.z;
+				break;
+			case 1:
+			case 3:
+				dist1 = relpos1.x;
+				dist2 = relpos2.x;
+				break;
 		}
 
 		//Finish...
@@ -361,17 +368,17 @@ void CRuleControl::updateCheckpoints(unsigned int movObjIndex, CCar *car)
 	if(status.lastPosition[c.pos.route] < int(c.pos.tile)) return; //not allowed to be there
 
 	const CTrack::CCheckpoint &tile = theWorld->getTrack()->m_Routes[c.pos.route][c.pos.tile];
-	if(tile.x != (int)(0.5 + car->m_Position.x/TILESIZE) ||
-		tile.z != (int)(0.5 + car->m_Position.z/TILESIZE)) return; //left the route
+	if(tile.x != (int)(0.5 + car->m_Position.x / TILESIZE) ||
+		tile.z != (int)(0.5 + car->m_Position.z / TILESIZE)) return; //left the route
 
 	if(!car->isOnRoad()) return;
 
 	//Not when sliding sideways or driving backwards: -z is forward
-	CVector forward = car->m_OrientationMatrix * CVector(0,0,-1);
+	CVector forward = car->m_OrientationMatrix * CVector(0, 0, -1);
 	float speed = car->m_Velocity.abs();
-	if(speed < 2.0 || forward.dotProduct(car->m_Velocity) < 0.95*speed) return;
+	if(speed < 2.0 || forward.dotProduct(car->m_Velocity) < 0.95 * speed) return;
 
-	for(unsigned int i=0; i < state.checkpoints.size(); i++)
+	for(unsigned int i = 0; i < state.checkpoints.size(); i++)
 		if(state.checkpoints[i].pos.route == c.pos.route && state.checkpoints[i].pos.tile == c.pos.tile)
 			return;
 
@@ -391,10 +398,10 @@ void CRuleControl::resetCar(unsigned int movObjIndex, CCar *car)
 	for(; index > 0; index--)
 	{
 		bool free = true;
-		for(unsigned int i=0; i < objs.size(); i++)
-			if(i != movObjIndex && !((CMovingObject *)objs[i])->m_Ghost && (((CMovingObject *)objs[i])->m_Position -
-				state.checkpoints[index].position).abs() < 6.0)
-					free = false;
+		for(unsigned int i = 0; i < objs.size(); i++)
+			if(i != movObjIndex && !((CMovingObject *)objs[i])->m_Ghost &&
+				(((CMovingObject *)objs[i])->m_Position - state.checkpoints[index].position).abs() < 6.0)
+				free = false;
 		if(free) break;
 	}
 
@@ -466,12 +473,12 @@ float CRuleControl::getSmallestDistance(
 	}
 
 	//Follow joins upstream
-	for(unsigned int i=0; i < track.m_Routes.size(); i++)
+	for(unsigned int i = 0; i < track.m_Routes.size(); i++)
 		if(track.m_Routes[i].finishRoute == to.route && track.m_Routes[i].finishTile == to.tile)
 		{
 			//First check if we already traversed this route
 			bool alreadyTraversed = false;
-			for(unsigned int j=0; j < traversedRoutes.size(); j++)
+			for(unsigned int j = 0; j < traversedRoutes.size(); j++)
 				if(traversedRoutes[j] == i)
 				{
 					alreadyTraversed = true;
@@ -483,7 +490,7 @@ float CRuleControl::getSmallestDistance(
 			//Traverse the joining route
 			SRoutePos to2, from2;
 			to2.route = i;
-			to2.tile = track.m_Routes[i].size()-1;
+			to2.tile = track.m_Routes[i].size() - 1;
 			float ret2 = getSmallestDistance(status, from2, to2, traversedRoutes);
 
 			if(ret2 < ret)
@@ -510,7 +517,7 @@ float CRuleControl::getDirectDistance(SRoutePos from, SRoutePos to)
 	float dy = VERTSIZE * ((float)p1.y - (float)p2.y);
 	float dz = TILESIZE * ((float)p1.z - (float)p2.z);
 
-	return sqrt(dx*dx + dy*dy + dz*dz);
+	return sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 void CRuleControl::addPenaltytime(CCar *car, float t)
@@ -548,17 +555,23 @@ bool CRuleControl::findStartFinish()
 		for(int y = 0; y < wth; y++)
 			for(int h = 0; h < hth; h++)
 			{
-				int index = h + hth*(y + wth*x);
+				int index = h + hth * (y + wth * x);
 				STile &tile = track.m_Track[index];
-				
+
 				if(theWorld->getTileModel(tile.m_Model)->m_isStart)
 				{
 					if(founds) //more than 1 start position
-						{printf(_("Error: more than one start in the track\n")); return false;}
+					{
+						printf(_("Error: more than one start in the track\n"));
+						return false;
+					}
 					else
 					{
 						founds = true;
-						m_StartX = x; m_StartY = y; m_StartH = tile.m_Z; m_StartRot = tile.m_R;
+						m_StartX = x;
+						m_StartY = y;
+						m_StartH = tile.m_Z;
+						m_StartRot = tile.m_R;
 						m_StartIndex = index;
 					}
 				}
@@ -566,11 +579,17 @@ bool CRuleControl::findStartFinish()
 				if(theWorld->getTileModel(tile.m_Model)->m_isFinish)
 				{
 					if(foundf) //more than 1 finish position
-						{printf(_("Error: more than one finish in the track\n")); return false;}
+					{
+						printf(_("Error: more than one finish in the track\n"));
+						return false;
+					}
 					else
 					{
 						foundf = true;
-						m_FinishX = x; m_FinishY = y; m_FinishH = tile.m_Z; m_FinishRot = tile.m_R;
+						m_FinishX = x;
+						m_FinishY = y;
+						m_FinishH = tile.m_Z;
+						m_FinishRot = tile.m_R;
 						m_FinishIndex = index;
 					}
 				}
@@ -589,8 +608,7 @@ void CRuleControl::placeStart()
 	CVector tilePos = CVector(
 		TILESIZE * m_StartX,
 		VERTSIZE * m_StartH,
-		TILESIZE * m_StartY
-	);
+		TILESIZE * m_StartY);
 
 	CMatrix tileOri;
 	tileOri.rotY(m_StartRot * -0.5 * M_PI);
@@ -604,13 +622,12 @@ void CRuleControl::placeStart()
 	|etc|
 	*---*
 	*/
-	for(unsigned int i=0; i<theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		CVector carPos = CVector(
-			-3.0*(i%2==0) +3.0*(i%2!=0),
+			-3.0 * (i % 2 == 0) + 3.0 * (i % 2 != 0),
 			0.4,
-			6.0*(i-i%2) + 3.0
-		);
+			6.0 * (i - i % 2) + 3.0);
 
 		CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->m_Ghost) continue; //always the last one
@@ -642,9 +659,9 @@ void CRuleControl::placeStart()
 bool CRuleControl::checkFinished()
 {
 	bool ret = true; //default: assume that everybody wants to stop
-	
+
 	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
-	for(unsigned int i=0; i < objs.size(); i++)
+	for(unsigned int i = 0; i < objs.size(); i++)
 	{
 		CMovingObject *theObj = (CMovingObject *)objs[i];
 		if(theObj->m_Ghost) continue;
@@ -653,17 +670,16 @@ bool CRuleControl::checkFinished()
 			CCarRuleStatus &status = ((CCar *)theObj)->m_RuleStatus;
 			if(status.state == CCarRuleStatus::eNotStarted || status.state == CCarRuleStatus::eRacing)
 			{
-				ret = false;  //some want to race -> continue
+				ret = false; //some want to race -> continue
 				break;
 			}
 
 			if(
 				(status.state == CCarRuleStatus::eFinished ||
-				 status.state == CCarRuleStatus::eCrashed)
-					&&
+					status.state == CCarRuleStatus::eCrashed) &&
 				theWorld->m_LastTime - status.finishTime < 3.0)
 			{
-				ret = false;  //wait some time after everybody is finished or crashed
+				ret = false; //wait some time after everybody is finished or crashed
 				break;
 			}
 		}

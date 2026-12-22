@@ -174,28 +174,28 @@ void CSky::createNoise()
 	//The same clouds every time
 	unsigned int seed = 12345;
 	std::vector<float> grid(cells * cells * 4);
-	for(unsigned int i=0; i < grid.size(); i++)
+	for(unsigned int i = 0; i < grid.size(); i++)
 	{
 		seed = seed * 1103515245u + 12345u;
 		grid[i] = ((seed >> 16) & 0x7FFF) / 32767.0;
 	}
 
 	std::vector<GLubyte> data(size * size * 4);
-	for(int y=0; y < size; y++)
-		for(int x=0; x < size; x++)
-			for(int c=0; c < 4; c++)
+	for(int y = 0; y < size; y++)
+		for(int x = 0; x < size; x++)
+			for(int c = 0; c < 4; c++)
 			{
 				float fx = float(x) * cells / size, fy = float(y) * cells / size;
 				int x0 = int(fx), y0 = int(fy);
 				fx -= x0;
 				fy -= y0;
-				fx = fx*fx*fx * (fx * (6.0f*fx - 15.0f) + 10.0f);
-				fy = fy*fy*fy * (fy * (6.0f*fy - 15.0f) + 10.0f);
+				fx = fx * fx * fx * (fx * (6.0f * fx - 15.0f) + 10.0f);
+				fy = fy * fy * fy * (fy * (6.0f * fy - 15.0f) + 10.0f);
 				int x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
 				float v =
-					(1.0f-fy) * ((1.0f-fx) * grid[4*(x0 + cells*y0) + c] + fx * grid[4*(x1 + cells*y0) + c]) +
-					fy        * ((1.0f-fx) * grid[4*(x0 + cells*y1) + c] + fx * grid[4*(x1 + cells*y1) + c]);
-				data[4*(x + size*y) + c] = GLubyte(255.0f * v);
+					(1.0f - fy) * ((1.0f - fx) * grid[4 * (x0 + cells * y0) + c] + fx * grid[4 * (x1 + cells * y0) + c]) +
+					fy * ((1.0f - fx) * grid[4 * (x0 + cells * y1) + c] + fx * grid[4 * (x1 + cells * y1) + c]);
+				data[4 * (x + size * y) + c] = GLubyte(255.0f * v);
 			}
 
 	glGenTextures(1, &m_NoiseTexture);
@@ -210,7 +210,7 @@ void CSky::createNoise()
 
 static CVector mix(const CVector &a, const CVector &b, float f)
 {
-	return (1.0-f) * a + f * b;
+	return (1.0 - f) * a + f * b;
 }
 
 void CSky::setEnvironment(const CVector &lightDir,
@@ -223,12 +223,12 @@ void CSky::setEnvironment(const CVector &lightDir,
 
 	//Gray, and the same everywhere, below thick clouds
 	float c = m_CloudCover;
-	m_Horizon     = mix(m_Horizon, fogColor, 0.9*c);
-	m_Zenith      = mix(m_Zenith, 0.8 * fogColor, 0.8*c);
-	m_SunGlow     = mix(m_SunGlow, m_Horizon, c);
-	m_SunColor    = (1.0 - 0.9*c) * m_SunColor;
-	m_CloudLight  = mix(m_CloudLight, 1.25 * fogColor, 0.85*c);
-	m_CloudShadow = mix(m_CloudShadow, 0.62 * fogColor, 0.85*c);
+	m_Horizon = mix(m_Horizon, fogColor, 0.9 * c);
+	m_Zenith = mix(m_Zenith, 0.8 * fogColor, 0.8 * c);
+	m_SunGlow = mix(m_SunGlow, m_Horizon, c);
+	m_SunColor = (1.0 - 0.9 * c) * m_SunColor;
+	m_CloudLight = mix(m_CloudLight, 1.25 * fogColor, 0.85 * c);
+	m_CloudShadow = mix(m_CloudShadow, 0.62 * fogColor, 0.85 * c);
 }
 
 void CSky::setColors(const CVector &horizonColor)
@@ -236,11 +236,11 @@ void CSky::setColors(const CVector &horizonColor)
 
 	if(m_Night > 0.5)
 	{
-		m_SunColor    = CVector(0.35, 0.40, 0.55);
-		m_Zenith      = CVector(0.012, 0.020, 0.055);
-		m_Horizon     = mix(CVector(0.07, 0.10, 0.19), horizonColor, 0.15);
-		m_SunGlow     = CVector(0.10, 0.13, 0.22);
-		m_CloudLight  = CVector(0.16, 0.19, 0.28);
+		m_SunColor = CVector(0.35, 0.40, 0.55);
+		m_Zenith = CVector(0.012, 0.020, 0.055);
+		m_Horizon = mix(CVector(0.07, 0.10, 0.19), horizonColor, 0.15);
+		m_SunGlow = CVector(0.10, 0.13, 0.22);
+		m_CloudLight = CVector(0.16, 0.19, 0.28);
 		m_CloudShadow = CVector(0.025, 0.03, 0.055);
 		return;
 	}
@@ -250,11 +250,11 @@ void CSky::setColors(const CVector &horizonColor)
 	if(low < 0.0) low = 0.0;
 	if(low > 1.0) low = 1.0;
 
-	m_SunColor    = mix(CVector(1.0, 0.96, 0.88),  CVector(1.0, 0.62, 0.30),  low);
-	m_Zenith      = mix(CVector(0.10, 0.27, 0.60), CVector(0.11, 0.25, 0.54), low);
-	m_Horizon     = mix(CVector(0.62, 0.76, 0.90), CVector(0.68, 0.71, 0.77), low);
-	m_SunGlow     = mix(CVector(0.90, 0.92, 0.94), CVector(0.98, 0.66, 0.40),  low);
-	m_CloudLight  = mix(CVector(1.0, 0.99, 0.97),  CVector(1.0, 0.80, 0.62),  low);
+	m_SunColor = mix(CVector(1.0, 0.96, 0.88), CVector(1.0, 0.62, 0.30), low);
+	m_Zenith = mix(CVector(0.10, 0.27, 0.60), CVector(0.11, 0.25, 0.54), low);
+	m_Horizon = mix(CVector(0.62, 0.76, 0.90), CVector(0.68, 0.71, 0.77), low);
+	m_SunGlow = mix(CVector(0.90, 0.92, 0.94), CVector(0.98, 0.66, 0.40), low);
+	m_CloudLight = mix(CVector(1.0, 0.99, 0.97), CVector(1.0, 0.80, 0.62), low);
 	m_CloudShadow = mix(CVector(0.54, 0.60, 0.70), CVector(0.44, 0.43, 0.52), low);
 
 	//Respect a conspicuous color of the horizon that the track has chosen
@@ -296,15 +296,15 @@ void CSky::draw(float time) const
 	const float s = 20.0;
 	static const float corners[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
 	glBegin(GL_QUADS);
-	for(int i=0; i < 4; i++) glVertex3f(s*corners[i][0], s, s*corners[i][1]);
-	for(int i=0; i < 4; i++) glVertex3f(s*corners[i][0], -s, s*corners[i][1]);
-	for(int side=0; side < 4; side++)
+	for(int i = 0; i < 4; i++) glVertex3f(s * corners[i][0], s, s * corners[i][1]);
+	for(int i = 0; i < 4; i++) glVertex3f(s * corners[i][0], -s, s * corners[i][1]);
+	for(int side = 0; side < 4; side++)
 	{
-		const float *a = corners[side], *b = corners[(side+1) % 4];
-		glVertex3f(s*a[0], -s, s*a[1]);
-		glVertex3f(s*b[0], -s, s*b[1]);
-		glVertex3f(s*b[0],  s, s*b[1]);
-		glVertex3f(s*a[0],  s, s*a[1]);
+		const float *a = corners[side], *b = corners[(side + 1) % 4];
+		glVertex3f(s * a[0], -s, s * a[1]);
+		glVertex3f(s * b[0], -s, s * b[1]);
+		glVertex3f(s * b[0], s, s * b[1]);
+		glVertex3f(s * a[0], s, s * a[1]);
 	}
 	glEnd();
 

@@ -30,12 +30,12 @@ CResizeAction::~CResizeAction()
 }
 
 
-bool CResizeAction::doAction(CEditTrack* track) const
+bool CResizeAction::doAction(CEditTrack *track) const
 {
 	if(m_dxmin + m_dxmax + track->m_L <= 0) return false;
 	if(m_dzmin + m_dzmax + track->m_W <= 0) return false;
 
-	vector<STile>  oldTrack = track->m_Track;
+	vector<STile> oldTrack = track->m_Track;
 	vector<STile> &newTrack = track->m_Track;
 	int oldL = track->m_L;
 	int oldW = track->m_W;
@@ -49,28 +49,27 @@ bool CResizeAction::doAction(CEditTrack* track) const
 	empty.m_Model = 0;
 	empty.m_Z = 0;
 	empty.m_R = 0;
-	for(unsigned int i=0; i < newTrack.size(); i++)
+	for(unsigned int i = 0; i < newTrack.size(); i++)
 		newTrack[i] = empty;
 
 	//Copy from the old track:
-	for(int x=0; x < oldL; x++)
+	for(int x = 0; x < oldL; x++)
 	{
 		if(x + m_dxmin < 0) continue;
 		if(x + m_dxmin >= track->m_L) break;
 
-		for(int z=0; z < oldW; z++)
+		for(int z = 0; z < oldW; z++)
 		{
 			if(z + m_dzmin < 0) continue;
 			if(z + m_dzmin >= track->m_W) break;
 
-			int oldOffset = track->m_H * (oldW*x + z);
-			int newOffset = track->m_H * (track->m_W*(x+m_dxmin) + (z+m_dzmin));
+			int oldOffset = track->m_H * (oldW * x + z);
+			int newOffset = track->m_H * (track->m_W * (x + m_dxmin) + (z + m_dzmin));
 
-			for(int y=0; y < track->m_H; y++)
-				newTrack[newOffset+y] = oldTrack[oldOffset+y];
+			for(int y = 0; y < track->m_H; y++)
+				newTrack[newOffset + y] = oldTrack[oldOffset + y];
 		}
 	}
 
 	return true;
 }
-

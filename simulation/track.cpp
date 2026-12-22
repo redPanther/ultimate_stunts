@@ -66,9 +66,9 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		CParamList plist;
 
 		int pos = line.inStr(' ');
-		if(pos  > 0) //there is a space
+		if(pos > 0) //there is a space
 		{
-			plist = CParamList(line.mid(pos+1));
+			plist = CParamList(line.mid(pos + 1));
 			line = line.mid(0, pos);
 		}
 
@@ -97,31 +97,52 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		int ispos = line.inStr('=');
 		if(ispos <= 0) continue;
 
-		CString name = line.mid(0, ispos), value = line.mid(ispos+1);
-		name.Trim(); value.Trim();
+		CString name = line.mid(0, ispos), value = line.mid(ispos + 1);
+		name.Trim();
+		value.Trim();
 
 		if(name == "sky")
-			{m_Environment.m_SkyFilename = value;}
+		{
+			m_Environment.m_SkyFilename = value;
+		}
 		else if(name == "horizon")
-			{m_Environment.m_HorizonFilename = value;}
+		{
+			m_Environment.m_HorizonFilename = value;
+		}
 		else if(name == "envmap")
-			{m_Environment.m_EnvMapFilename = value;}
+		{
+			m_Environment.m_EnvMapFilename = value;
+		}
 
 		else if(name == "lightdir")
-			{m_Environment.m_LightDirection = value.toVector();}
+		{
+			m_Environment.m_LightDirection = value.toVector();
+		}
 		else if(name == "lightcol")
-			{m_Environment.m_LightColor = value.toVector();}
+		{
+			m_Environment.m_LightColor = value.toVector();
+		}
 		else if(name == "ambientcol")
-			{m_Environment.m_AmbientColor = value.toVector();}
+		{
+			m_Environment.m_AmbientColor = value.toVector();
+		}
 
 		else if(name == "skycol")
-			{m_Environment.m_SkyColor = value.toVector();}
+		{
+			m_Environment.m_SkyColor = value.toVector();
+		}
 		else if(name == "horizonskycol")
-			{m_Environment.m_HorizonSkyColor = value.toVector();}
+		{
+			m_Environment.m_HorizonSkyColor = value.toVector();
+		}
 		else if(name == "fogcol")
-			{m_Environment.m_FogColor = value.toVector();}
+		{
+			m_Environment.m_FogColor = value.toVector();
+		}
 		else if(name == "envcol")
-			{m_Environment.m_EnvironmentColor = value.toVector();}
+		{
+			m_Environment.m_EnvironmentColor = value.toVector();
+		}
 	}
 
 	//Second: loading collision (and graphics) data
@@ -139,17 +160,21 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 
 		CString tile_flags, texture_indices;
 		int pos = line.inStr(' ');
-		if(pos  > 0) //a space exists
+		if(pos > 0) //a space exists
 		{
-			if((unsigned int)pos < line.length()-1)
-				{texture_indices = line.mid(pos+1, line.length()-pos-1);}
+			if((unsigned int)pos < line.length() - 1)
+			{
+				texture_indices = line.mid(pos + 1, line.length() - pos - 1);
+			}
 			line = line.mid(0, pos);
 		}
 		pos = line.inStr(':');
 		if(pos > 0) //a : exists
 		{
-			if((unsigned int)pos < line.length()-1)
-				{tile_flags = line.mid(pos+1, line.length()-pos-1);}
+			if((unsigned int)pos < line.length() - 1)
+			{
+				tile_flags = line.mid(pos + 1, line.length() - pos - 1);
+			}
 			line = line.mid(0, pos);
 		}
 
@@ -171,7 +196,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 
 	//Third: initialising track array
 	m_Track.resize(m_L * m_W * m_H);
-	for(int y=0; y<m_H; y++)
+	for(int y = 0; y < m_H; y++)
 	{
 		if(!findBeginTag(tfile)) //Find "BEGIN"
 		{
@@ -179,37 +204,36 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 			return false;
 		}
 
-		for(int z=0; z<m_W; z++)
+		for(int z = 0; z < m_W; z++)
 		{
 			line = tfile.readl();
 
-			for(int x=0; x<m_L; x++)
+			for(int x = 0; x < m_L; x++)
 			{
-				int n = y + m_H * (z+m_W*x);
+				int n = y + m_H * (z + m_W * x);
 				int tp = line.inStr('\t');
-				line = line.mid(tp+1, line.length());
+				line = line.mid(tp + 1, line.length());
 
 				STile &t = m_Track[n];
 				t.m_Model = line.toInt();
-				line = line.mid(line.inStr('/')+1, line.length());
+				line = line.mid(line.inStr('/') + 1, line.length());
 				t.m_R = line.toInt();
-				line = line.mid(line.inStr('/')+1, line.length());
+				line = line.mid(line.inStr('/') + 1, line.length());
 				t.m_Z = line.toInt();
 			}
-       }
+		}
 
-		if(tfile.readl()!="END") printf(
+		if(tfile.readl() != "END") printf(
 			"   Error while reading track data: END expected\n"
-			"   after track layer %d\n"
-			, y);
-
+			"   after track layer %d\n",
+			y);
 	}
 
 	int s = m_Track.size();
 	printf("   Loaded track aray: total %d tiles\n", s);
 
 	//Fourth: loading the possible routes
-	
+
 	if(!findBeginTag(tfile)) //Find "BEGIN"
 	{
 		printf("Error: could not find the route section in the track file\n");
@@ -222,11 +246,11 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		if(line == "END") break;
 
 		int pos = line.inStr(':');
-		if(pos > 0 && !(line.inStr('#') >=0 && pos > line.inStr('#')) )
+		if(pos > 0 && !(line.inStr('#') >= 0 && pos > line.inStr('#')))
 		{
 			CVector p = line.mid(0, pos).toVector();
 
-			bool isEnd = line.mid(pos+1).toLower().inStr("end") >= 0;
+			bool isEnd = line.mid(pos + 1).toLower().inStr("end") >= 0;
 
 			//New route tracker:
 			CCheckpoint newPoint;
@@ -234,19 +258,20 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 			newPoint.y = (int)roundf(p.z);
 			newPoint.z = (int)roundf(p.y);
 
-			STile &t = m_Track[newPoint.y + m_H * (newPoint.z+m_W*newPoint.x)];
+			STile &t = m_Track[newPoint.y + m_H * (newPoint.z + m_W * newPoint.x)];
 			CDataObject *tmodel = m_DataManager->getObject(CDataObject::eTileModel, t.m_Model);
 
 			newPoint.y = t.m_Z; //height translation
 			//printf("%.f, %.f, %.f -> %d %d %d\n", p.x, p.y, p.z, newPoint.x,newPoint.y,newPoint.z);
 
 			//Check whether it already exists
-			int exroute=-1, extile=-1;
-			for(unsigned int r=0; r < m_Routes.size(); r++)
-				for(int i=m_Routes[r].size()-1; i >= 0 ; i--)
+			int exroute = -1, extile = -1;
+			for(unsigned int r = 0; r < m_Routes.size(); r++)
+				for(int i = m_Routes[r].size() - 1; i >= 0; i--)
 					if(m_Routes[r][i] == newPoint)
 					{
-						exroute = (int)r; extile = i;
+						exroute = (int)r;
+						extile = i;
 						break;
 					}
 
@@ -334,7 +359,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 	//Remove last empty route
 	if(m_Routes.size() > 0 && m_Routes.back().size() == 0)
 	{
-		m_Routes.resize(m_Routes.size()-1);
+		m_Routes.resize(m_Routes.size() - 1);
 	}
 
 	printf("   Succesfully loaded the track\n");
@@ -378,7 +403,7 @@ CString CTrack::translateTextureIndices(const CString &original, const vector<in
 		else
 		{
 			IDold = src.mid(0, pos).toInt();
-			src = src.mid(pos+1);
+			src = src.mid(pos + 1);
 		}
 
 		ret += CString(table[IDold]) + " ";
@@ -389,4 +414,3 @@ CString CTrack::translateTextureIndices(const CString &original, const vector<in
 
 	return ret;
 }
-

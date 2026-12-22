@@ -41,13 +41,13 @@ CGamepads::~CGamepads()
 
 void CGamepads::openAll()
 {
-	for(int i=0; i < SDL_NumJoysticks(); i++)
+	for(int i = 0; i < SDL_NumJoysticks(); i++)
 		open(i);
 }
 
 void CGamepads::closeAll()
 {
-	for(unsigned int i=0; i < m_Devices.size(); i++)
+	for(unsigned int i = 0; i < m_Devices.size(); i++)
 		if(m_Devices[i].joystick != nullptr)
 			close(SDL_JoystickInstanceID(m_Devices[i].joystick));
 }
@@ -62,7 +62,8 @@ void CGamepads::open(int deviceIndex)
 	if(SDL_IsGameController(deviceIndex))
 		d.controller = SDL_GameControllerOpen(deviceIndex);
 	d.joystick = d.controller != nullptr ?
-		SDL_GameControllerGetJoystick(d.controller) : SDL_JoystickOpen(deviceIndex);
+		SDL_GameControllerGetJoystick(d.controller) :
+		SDL_JoystickOpen(deviceIndex);
 	if(d.joystick == nullptr)
 	{
 		printf("   Couldn't open joystick: %s\n", SDL_GetError());
@@ -73,11 +74,11 @@ void CGamepads::open(int deviceIndex)
 
 	//Pedals and triggers of unknown devices can rest at the end of the axis
 	if(d.controller == nullptr)
-		for(int i=0; i < SDL_JoystickNumAxes(d.joystick); i++)
+		for(int i = 0; i < SDL_JoystickNumAxes(d.joystick); i++)
 		{
 			Sint16 value = 0;
 			SDL_JoystickGetAxisInitialState(d.joystick, i, &value);
-			d.restValue.push_back(value < -24000 ? -1.0 : value > 24000 ? 1.0 : 0.0);
+			d.restValue.push_back(value < -24000 ? -1.0 : (value > 24000 ? 1.0 : 0.0));
 		}
 
 	//Use the place of a disconnected device, so that a reconnected one keeps working
@@ -114,7 +115,7 @@ void CGamepads::close(SDL_JoystickID id)
 
 int CGamepads::find(SDL_JoystickID id) const
 {
-	for(unsigned int i=0; i < m_Devices.size(); i++)
+	for(unsigned int i = 0; i < m_Devices.size(); i++)
 		if(m_Devices[i].joystick != nullptr && SDL_JoystickInstanceID(m_Devices[i].joystick) == id)
 			return i;
 	return -1;
@@ -168,7 +169,7 @@ int CGamepads::axisCode(int axis, bool positive)
 {
 	if(axis == 0) return positive ? JOY_RIGHT : JOY_LEFT;
 	if(axis == 1) return positive ? JOY_DOWN : JOY_UP;
-	return JOY_AXIS + 2*axis + (positive ? 0 : 1);
+	return JOY_AXIS + 2 * axis + (positive ? 0 : 1);
 }
 
 float CGamepads::getValue(unsigned int code) const
@@ -221,7 +222,7 @@ unsigned int CGamepads::updateDown(unsigned int joystick, int offset, bool down)
 	if(!pressed) return 0;
 
 	d.wasPressed[offset] = true;
-	return JOYSTICK + JOY_NUMCODES*joystick + offset;
+	return JOYSTICK + JOY_NUMCODES * joystick + offset;
 }
 
 unsigned int CGamepads::updateAxis(unsigned int joystick, int axis)
@@ -230,7 +231,7 @@ unsigned int CGamepads::updateAxis(unsigned int joystick, int axis)
 
 	float value = getAxis(m_Devices[joystick], axis);
 	unsigned int ret = 0;
-	for(int i=0; i < 2; i++)
+	for(int i = 0; i < 2; i++)
 	{
 		int offset = axisCode(axis, i == 0);
 		float level = i == 0 ? value : -value;
@@ -286,9 +287,9 @@ unsigned int CGamepads::handleEvent(const SDL_Event &event)
 			if(i < 0 || m_Devices[i].controller != nullptr || event.jhat.hat >= MAX_NUM_JOYHATS) break;
 			static const int masks[] = {SDL_HAT_UP, SDL_HAT_RIGHT, SDL_HAT_DOWN, SDL_HAT_LEFT};
 			unsigned int ret = 0;
-			for(int j=0; j < 4; j++)
+			for(int j = 0; j < 4; j++)
 			{
-				unsigned int code = updateDown(i, JOY_HAT + 4*event.jhat.hat + j,
+				unsigned int code = updateDown(i, JOY_HAT + 4 * event.jhat.hat + j,
 					(event.jhat.value & masks[j]) != 0);
 				if(code != 0) ret = code;
 			}
@@ -310,7 +311,7 @@ bool CGamepads::wasPressed(unsigned int code)
 
 void CGamepads::clearPresses()
 {
-	for(unsigned int i=0; i < m_Devices.size(); i++)
+	for(unsigned int i = 0; i < m_Devices.size(); i++)
 		memset(m_Devices[i].wasPressed, 0, sizeof(m_Devices[i].wasPressed));
 }
 
@@ -321,34 +322,34 @@ unsigned int CGamepads::getMenuKey(unsigned int code) const
 	int offset = (code - JOYSTICK) % JOY_NUMCODES;
 	switch(offset)
 	{
-		case JOY_LEFT:  return SDLK_LEFT;
+		case JOY_LEFT: return SDLK_LEFT;
 		case JOY_RIGHT: return SDLK_RIGHT;
-		case JOY_UP:    return SDLK_UP;
-		case JOY_DOWN:  return SDLK_DOWN;
-		case JOY_HAT:   return SDLK_UP;
-		case JOY_HAT+1: return SDLK_RIGHT;
-		case JOY_HAT+2: return SDLK_DOWN;
-		case JOY_HAT+3: return SDLK_LEFT;
+		case JOY_UP: return SDLK_UP;
+		case JOY_DOWN: return SDLK_DOWN;
+		case JOY_HAT: return SDLK_UP;
+		case JOY_HAT + 1: return SDLK_RIGHT;
+		case JOY_HAT + 2: return SDLK_DOWN;
+		case JOY_HAT + 3: return SDLK_LEFT;
 	}
 
 	if(m_Devices[getJoystick(code)].controller == nullptr)
 	{
 		if(offset == JOY_BTN) return SDLK_RETURN;
-		if(offset == JOY_BTN+1) return SDLK_ESCAPE;
+		if(offset == JOY_BTN + 1) return SDLK_ESCAPE;
 		return 0;
 	}
 
 	switch(offset - JOY_BTN)
 	{
 		case SDL_CONTROLLER_BUTTON_A:
-		case SDL_CONTROLLER_BUTTON_START:         return SDLK_RETURN;
+		case SDL_CONTROLLER_BUTTON_START: return SDLK_RETURN;
 		case SDL_CONTROLLER_BUTTON_B:
-		case SDL_CONTROLLER_BUTTON_BACK:          return SDLK_ESCAPE;
-		case SDL_CONTROLLER_BUTTON_DPAD_UP:       return SDLK_UP;
-		case SDL_CONTROLLER_BUTTON_DPAD_DOWN:     return SDLK_DOWN;
-		case SDL_CONTROLLER_BUTTON_DPAD_LEFT:     return SDLK_LEFT;
-		case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:    return SDLK_RIGHT;
-		case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:  return SDLK_PAGEUP;
+		case SDL_CONTROLLER_BUTTON_BACK: return SDLK_ESCAPE;
+		case SDL_CONTROLLER_BUTTON_DPAD_UP: return SDLK_UP;
+		case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return SDLK_DOWN;
+		case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return SDLK_LEFT;
+		case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return SDLK_RIGHT;
+		case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return SDLK_PAGEUP;
 		case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return SDLK_PAGEDOWN;
 	}
 	return 0;
@@ -376,7 +377,7 @@ CString CGamepads::code2name(unsigned int code)
 		ret.format("joy%ubutton%d", 40, joystick, offset - JOY_BTN);
 	else if(offset < JOY_HAT)
 		ret.format("joy%uaxis%d%c", 40, joystick, (offset - JOY_AXIS) / 2, (offset - JOY_AXIS) % 2 ? '-' : '+');
-	else if(offset < JOY_HAT + 4*MAX_NUM_JOYHATS)
+	else if(offset < JOY_HAT + 4 * MAX_NUM_JOYHATS)
 		ret.format("joy%uhat%d%s", 40, joystick, (offset - JOY_HAT) / 4, hatNames[(offset - JOY_HAT) % 4]);
 	return ret;
 }
@@ -389,7 +390,7 @@ unsigned int CGamepads::name2code(const CString &name)
 	unsigned int base = JOYSTICK + JOY_NUMCODES * (name[3] - '0');
 	CString rest = name.mid(4);
 
-	for(int i=0; i < 4; i++)
+	for(int i = 0; i < 4; i++)
 		if(rest == CString(directionNames[i])) return base + i;
 
 	int number = -1;
@@ -399,12 +400,13 @@ unsigned int CGamepads::name2code(const CString &name)
 
 	if(sscanf(rest.c_str(), "axis%d%c", &number, &sign) == 2)
 		return number >= 0 && number < MAX_NUM_JOYAXES && (sign == '+' || sign == '-') ?
-			base + axisCode(number, sign == '+') : 0;
+			base + axisCode(number, sign == '+') :
+			0;
 
 	char direction[8] = "";
 	if(sscanf(rest.c_str(), "hat%d%7s", &number, direction) == 2 && number >= 0 && number < MAX_NUM_JOYHATS)
-		for(int i=0; i < 4; i++)
-			if(strcmp(direction, hatNames[i]) == 0) return base + JOY_HAT + 4*number + i;
+		for(int i = 0; i < 4; i++)
+			if(strcmp(direction, hatNames[i]) == 0) return base + JOY_HAT + 4 * number + i;
 
 	return 0;
 }
@@ -416,10 +418,10 @@ CString CGamepads::getControllerLabel(unsigned int code)
 	int offset = (code - JOYSTICK) % JOY_NUMCODES;
 	switch(offset)
 	{
-		case JOY_LEFT:  return "LS \253";
+		case JOY_LEFT: return "LS \253";
 		case JOY_RIGHT: return "LS \273";
-		case JOY_UP:    return "LS +";
-		case JOY_DOWN:  return "LS -";
+		case JOY_UP: return "LS +";
+		case JOY_DOWN: return "LS -";
 	}
 
 	if(offset >= JOY_BTN && offset < JOY_BTN + SDL_CONTROLLER_BUTTON_DPAD_RIGHT + 1)
@@ -429,12 +431,12 @@ CString CGamepads::getControllerLabel(unsigned int code)
 		return names[offset - JOY_BTN];
 	}
 
-	if(offset == JOY_AXIS + 2*SDL_CONTROLLER_AXIS_RIGHTX)      return "RS \273";
-	if(offset == JOY_AXIS + 2*SDL_CONTROLLER_AXIS_RIGHTX + 1)  return "RS \253";
-	if(offset == JOY_AXIS + 2*SDL_CONTROLLER_AXIS_RIGHTY)      return "RS -";
-	if(offset == JOY_AXIS + 2*SDL_CONTROLLER_AXIS_RIGHTY + 1)  return "RS +";
-	if(offset == JOY_AXIS + 2*SDL_CONTROLLER_AXIS_TRIGGERLEFT)  return "LT";
-	if(offset == JOY_AXIS + 2*SDL_CONTROLLER_AXIS_TRIGGERRIGHT) return "RT";
+	if(offset == JOY_AXIS + 2 * SDL_CONTROLLER_AXIS_RIGHTX) return "RS \273";
+	if(offset == JOY_AXIS + 2 * SDL_CONTROLLER_AXIS_RIGHTX + 1) return "RS \253";
+	if(offset == JOY_AXIS + 2 * SDL_CONTROLLER_AXIS_RIGHTY) return "RS -";
+	if(offset == JOY_AXIS + 2 * SDL_CONTROLLER_AXIS_RIGHTY + 1) return "RS +";
+	if(offset == JOY_AXIS + 2 * SDL_CONTROLLER_AXIS_TRIGGERLEFT) return "LT";
+	if(offset == JOY_AXIS + 2 * SDL_CONTROLLER_AXIS_TRIGGERRIGHT) return "RT";
 
 	return code2name(code).mid(4);
 }

@@ -27,8 +27,9 @@
   *@author CJP
   */
 
-class CGamecoreThread : public CBThread  {
-public: 
+class CGamecoreThread : public CBThread
+{
+public:
 	CGamecoreThread();
 	~CGamecoreThread() override;
 

@@ -50,7 +50,7 @@ CGUIPage::CGUIPage()
 
 CGUIPage::~CGUIPage()
 {
-	for(unsigned int i=0; i < m_Widgets.size(); i++)
+	for(unsigned int i = 0; i < m_Widgets.size(); i++)
 		delete m_Widgets[i];
 }
 
@@ -58,8 +58,8 @@ int CGUIPage::onKeyPress(int key)
 {
 	if(m_Widgets.size() == 0) return 0;
 
-	m_EventWidget = m_Widgets.size()-1;
-	return m_Widgets[m_Widgets.size()-1]->onKeyPress(key);
+	m_EventWidget = m_Widgets.size() - 1;
+	return m_Widgets[m_Widgets.size() - 1]->onKeyPress(key);
 }
 
 int CGUIPage::onGamepadButton(unsigned int code)
@@ -71,20 +71,20 @@ int CGUIPage::onMouseWheel(int dy)
 {
 	if(m_Widgets.size() == 0) return 0;
 
-	m_EventWidget = m_Widgets.size()-1;
-	return m_Widgets[m_Widgets.size()-1]->onMouseWheel(dy);
+	m_EventWidget = m_Widgets.size() - 1;
+	return m_Widgets[m_Widgets.size() - 1]->onMouseWheel(dy);
 }
 
 int CGUIPage::onMouseMove(int x, int y, unsigned int buttons)
 {
 	if(m_Widgets.size() == 0) return 0;
 
-	m_EventWidget = m_Widgets.size()-1;
-	if(m_Widgets[m_Widgets.size()-1]->isInWidget(x, y))
-		return m_Widgets[m_Widgets.size()-1]->onMouseMove(x, y, buttons);
+	m_EventWidget = m_Widgets.size() - 1;
+	if(m_Widgets[m_Widgets.size() - 1]->isInWidget(x, y))
+		return m_Widgets[m_Widgets.size() - 1]->onMouseMove(x, y, buttons);
 
 	if(!m_OnlyTopGetsMouseEvents && m_Widgets.size() > 1)
-		for(int i = m_Widgets.size()-2; i >= 0; i--)
+		for(int i = m_Widgets.size() - 2; i >= 0; i--)
 			if(m_Widgets[i]->isInWidget(x, y))
 			{
 				m_EventWidget = i;
@@ -98,12 +98,12 @@ int CGUIPage::onMouseClick(int x, int y, unsigned int buttons)
 {
 	if(m_Widgets.size() == 0) return 0;
 
-	m_EventWidget = m_Widgets.size()-1;
-	if(m_Widgets[m_Widgets.size()-1]->isInWidget(x, y))
-		return m_Widgets[m_Widgets.size()-1]->onMouseClick(x, y, buttons);
+	m_EventWidget = m_Widgets.size() - 1;
+	if(m_Widgets[m_Widgets.size() - 1]->isInWidget(x, y))
+		return m_Widgets[m_Widgets.size() - 1]->onMouseClick(x, y, buttons);
 
 	if(!m_OnlyTopGetsMouseEvents && m_Widgets.size() > 1)
-		for(int i = m_Widgets.size()-2; i >= 0; i--)
+		for(int i = m_Widgets.size() - 2; i >= 0; i--)
 			if(m_Widgets[i]->isInWidget(x, y))
 			{
 				m_EventWidget = i;
@@ -122,33 +122,33 @@ int CGUIPage::onRedraw()
 	{
 		_thePageBackground->draw();
 		glBegin(GL_QUADS);
-		glTexCoord2f(0,0);
-		glVertex2f(0,0);
-		glTexCoord2f(1,0);
-		glVertex2f(m_W,0);
-		glTexCoord2f(1,1);
-		glVertex2f(m_W,m_H);
-		glTexCoord2f(0,1);
-		glVertex2f(0,m_H);
+		glTexCoord2f(0, 0);
+		glVertex2f(0, 0);
+		glTexCoord2f(1, 0);
+		glVertex2f(m_W, 0);
+		glTexCoord2f(1, 1);
+		glVertex2f(m_W, m_H);
+		glTexCoord2f(0, 1);
+		glVertex2f(0, m_H);
 		glEnd();
 	}
 	else
 	{
-		glColor3f(0,0,0);
+		glColor3f(0, 0, 0);
 		drawBackground();
-		glColor3f(1,1,1);
+		glColor3f(1, 1, 1);
 	}
 
 	if(m_Title.length() > 0)
 	{
 		uiBegin();
-		uiText(0.5*m_W, 0.775*m_H, 22.0*uiUnit(), m_Title, uiTextColor, eUICenter);
+		uiText(0.5 * m_W, 0.775 * m_H, 22.0 * uiUnit(), m_Title, uiTextColor, eUICenter);
 		uiEnd();
 	}
 
 	if(m_Widgets.size() == 0) return 0;
 
-	for(unsigned int i=0; i < m_Widgets.size(); i++)
+	for(unsigned int i = 0; i < m_Widgets.size(); i++)
 		m_Widgets[i]->onRedraw();
 
 	return 0;
@@ -160,7 +160,7 @@ int CGUIPage::onIdle()
 
 	int ret = 0;
 
-	for(unsigned int i=0; i < m_Widgets.size(); i++)
+	for(unsigned int i = 0; i < m_Widgets.size(); i++)
 		ret |= m_Widgets[i]->onIdle();
 
 	return ret;
@@ -169,16 +169,15 @@ int CGUIPage::onIdle()
 int CGUIPage::onResize(int x, int y, int w, int h)
 {
 	int ret = CWidget::onResize(x, y, w, h);
-	
+
 	if(m_Widgets.size() == 0) return ret;
 
-	for(unsigned int i=0; i < m_Widgets.size(); i++)
+	for(unsigned int i = 0; i < m_Widgets.size(); i++)
 		ret |= m_Widgets[i]->onResize(
-			int(x+m_Widgets[i]->m_Xrel*w),
-			int(y+m_Widgets[i]->m_Yrel*h),
-			int(m_Widgets[i]->m_Wrel*w),
-			int(m_Widgets[i]->m_Hrel*h)
-			);
+			int(x + m_Widgets[i]->m_Xrel * w),
+			int(y + m_Widgets[i]->m_Yrel * h),
+			int(m_Widgets[i]->m_Wrel * w),
+			int(m_Widgets[i]->m_Hrel * h));
 
 	return ret;
 }

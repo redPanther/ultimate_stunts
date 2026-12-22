@@ -36,7 +36,13 @@ public:
 		setAutomaticGear(input->m_Forward, input->m_Backward);
 		return true;
 	}
-	void set(float g, float b, float s, bool h) {gas = g; brake = b; steer = s; handbrake = h;}
+	void set(float g, float b, float s, bool h)
+	{
+		gas = g;
+		brake = b;
+		steer = s;
+		handbrake = h;
+	}
 };
 
 static CHeadlessGame *game;
@@ -46,13 +52,12 @@ static CCar *car;
 //Everything becomes one large area with this surface
 static void setSurface(CMaterial::eSurface surface)
 {
-	for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMaterial); i++)
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMaterial); i++)
 	{
 		CMaterial *m = theWorld->getMaterial(i);
 		m->m_Surface = surface;
 		m->m_Mu = surface == CMaterial::eIce ? 0.7 : (surface == CMaterial::eRoad ? 1.0 : 0.9);
-		m->m_Roll = surface == CMaterial::eIce ? 0.5 : (surface == CMaterial::eRoad ? 1.0 :
-			(surface == CMaterial::eDirt ? 10.0 : 20.0));
+		m->m_Roll = surface == CMaterial::eIce ? 0.5 : (surface == CMaterial::eRoad ? 1.0 : (surface == CMaterial::eDirt ? 10.0 : 20.0));
 	}
 }
 
@@ -60,15 +65,15 @@ static void setSurface(CMaterial::eSurface surface)
 static void start(float speed)
 {
 	player.set(0.0, 0.0, 0.0, false);
-	car->placeAt(CVector(2.0*TILESIZE, 1.0, 5.0*TILESIZE), CMatrix());
-	for(int i=0; i < 50; i++) game->step(0.02);
+	car->placeAt(CVector(2.0 * TILESIZE, 1.0, 5.0 * TILESIZE), CMatrix());
+	for(int i = 0; i < 50; i++) game->step(0.02);
 	car->m_Velocity = CVector(0, 0, -speed);
-	for(int i=0; i < 4; i++) car->m_Wheel[i].m_w = speed / car->m_Wheel[i].m_Radius;
+	for(int i = 0; i < 4; i++) car->m_Wheel[i].m_w = speed / car->m_Wheel[i].m_Radius;
 	car->m_Engine.m_Gear = 3;
-	for(int i=0; i < 5; i++) game->step(0.02);
+	for(int i = 0; i < 5; i++) game->step(0.02);
 }
 
-static float deg(float rad) {return rad * 57.2958;}
+static float deg(float rad) { return rad * 57.2958; }
 
 int main(int argc, char *argv[])
 {
@@ -81,7 +86,7 @@ int main(int argc, char *argv[])
 	float brakeDistance[4][4], driftAngle[4];
 	static const char *models[] = {"classic", "arcade", "sport", "simulation"};
 	static const char *surfaces[] = {"road", "dirt", "ice", "grass"};
-	for(int m=0; m < 4; m++)
+	for(int m = 0; m < 4; m++)
 	{
 		theMainConfig->setValue("simulation", "handling", models[m]);
 		CHeadlessGame g;
@@ -90,12 +95,16 @@ int main(int argc, char *argv[])
 		CObjectChoice choice;
 		choice.m_Filename = carfile;
 		choice.m_PlayerName = "test";
-		if(!g.addPlayer(&player, choice) || !g.readyAndLoad()) {printf("FAIL: could not be loaded\n"); return 1;}
+		if(!g.addPlayer(&player, choice) || !g.readyAndLoad())
+		{
+			printf("FAIL: could not be loaded\n");
+			return 1;
+		}
 		g.setStartTime();
 		car = (CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
-		for(int i=0; i < 170; i++) g.step(0.02); //the start
+		for(int i = 0; i < 170; i++) g.step(0.02); //the start
 
-		for(int s=0; s < 4; s++)
+		for(int s = 0; s < 4; s++)
 		{
 			setSurface(CMaterial::eSurface(s));
 
@@ -103,14 +112,14 @@ int main(int argc, char *argv[])
 			start(30.0);
 			player.set(0.0, 1.0, 0.0, false);
 			CVector from = car->m_Position;
-			for(int i=0; i < 1500 && car->m_Velocity.abs() > 5.5; i++) g.step(0.02);
+			for(int i = 0; i < 1500 && car->m_Velocity.abs() > 5.5; i++) g.step(0.02);
 			brakeDistance[m][s] = (car->m_Position - from).abs();
 
 			//Getting away
 			start(1.0);
 			car->m_Engine.m_Gear = 1;
 			player.set(1.0, 0.0, 0.0, false);
-			for(int i=0; i < 200; i++) g.step(0.02);
+			for(int i = 0; i < 200; i++) g.step(0.02);
 			check(m == 0 || car->m_Velocity.abs() > 9.0, "the car can accelerate", models[m]);
 			if(s == 3) printf("%-11s grass: %.1f m/s after 4 s\n", models[m], car->m_Velocity.abs());
 
@@ -118,7 +127,7 @@ int main(int argc, char *argv[])
 			start(22.0);
 			player.set(0.4, 0.0, 1.0, false);
 			float slip = 0.0, corner = 0.0;
-			for(int i=0; i < 100; i++)
+			for(int i = 0; i < 100; i++)
 			{
 				CVector before = car->m_Velocity;
 				g.step(0.02);
@@ -130,13 +139,13 @@ int main(int argc, char *argv[])
 			start(24.0);
 			player.set(0.0, 0.0, 1.0, true);
 			float drift = 0.0;
-			for(int i=0; i < 40; i++)
+			for(int i = 0; i < 40; i++)
 			{
 				g.step(0.02);
 				if(fabsf(car->getSlipAngle()) > drift) drift = fabsf(car->getSlipAngle());
 			}
 			player.set(0.5, 0.0, 0.0, false);
-			for(int i=0; i < 125; i++)
+			for(int i = 0; i < 125; i++)
 			{
 				g.step(0.02);
 				if(fabsf(car->getSlipAngle()) > drift) drift = fabsf(car->getSlipAngle());

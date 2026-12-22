@@ -25,8 +25,9 @@
   *@author CJP
   */
 
-class CUSServer {
-public: 
+class CUSServer
+{
+public:
 	CUSServer(int port, const CString &serverName);
 	~CUSServer();
 
@@ -37,11 +38,13 @@ public:
 	void stop();
 	void online();
 	void offline();
+
 protected:
 	void giveCmd(const CString &cmd);
 
 	bool startServer(int port, const CString &serverName);
 	bool stopServer();
+
 private:
 	int m_ServerFD;
 	int m_ServerPID;

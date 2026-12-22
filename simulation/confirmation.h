@@ -38,7 +38,7 @@ public:
 		m_ReturnValue = b.getUint8(pos);
 		return true;
 	}
-	
+
 	CBinBuffer &getData(CBinBuffer &b) const override
 	{
 		b += (Uint8)m_MessageType;
@@ -47,8 +47,7 @@ public:
 		return b;
 	}
 
-	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::confirmation;}
+	CMessageBuffer::eMessageType getType() const override { return CMessageBuffer::confirmation; }
 };
 
 #endif
-

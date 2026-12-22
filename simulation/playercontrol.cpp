@@ -29,13 +29,13 @@ int CPlayerControl::addPlayer(CObjectChoice choice)
 {
 	//Default behaviour: always accept a player
 	m_LocalChoices.push_back(choice);
-	return m_LocalChoices.size()-1;
+	return m_LocalChoices.size() - 1;
 }
 
 bool CPlayerControl::loadObjects()
 {
 	bool ret = true;
-	for(unsigned int i=0; i < m_LocalChoices.size(); i++)
+	for(unsigned int i = 0; i < m_LocalChoices.size(); i++)
 		ret = loadOneObject(m_LocalChoices[i], i) && ret;
 
 	return ret;

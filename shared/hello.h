@@ -23,12 +23,13 @@
   *@author CJP
   */
 
-class hello {
-public: 
+class hello
+{
+public:
 	hello();
 	~hello();
 
-  void writeHello();
+	void writeHello();
 };
 
 #endif

@@ -54,7 +54,6 @@ public:
 	virtual int attachToChannel(int c);
 
 protected:
-
 #ifdef HAVE_LIBFMOD
 	FSOUND_SAMPLE *m_Sample;
 #endif
@@ -72,7 +71,6 @@ protected:
 	unsigned int m_Buffer;
 	bool m_isLoaded;
 #endif
-
 };
 
 #endif

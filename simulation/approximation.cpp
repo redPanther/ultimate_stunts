@@ -36,13 +36,13 @@ bool CApproximation::update()
 
 	float dt = theWorld->m_Lastdt;
 
-	for(unsigned int i=0; i < objs.size(); i++)
+	for(unsigned int i = 0; i < objs.size(); i++)
 	{
 		/*
 		A very simple approximation: just extrapolate the
 		positions according to the velocities
 		*/
-			
+
 		CMovingObject *mo = (CMovingObject *)objs[i];
 
 		mo->m_LastUpdateTime = theWorld->m_LastTime;

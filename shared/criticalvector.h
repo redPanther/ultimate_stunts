@@ -21,10 +21,9 @@
 
 #include "bthread.h"
 
-template<typename T>
+template <typename T>
 class CCriticalVector : public std::vector<T>, public CBCriticalSection
 {
 };
 
 #endif
-

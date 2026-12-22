@@ -19,7 +19,9 @@
 #define UDPNET_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "messagebuffer.h"
@@ -30,15 +32,16 @@ using namespace std;
   *@author CJP
   */
 
-class CUDPNet {
-public: 
+class CUDPNet
+{
+public:
 	CUDPNet(unsigned int port); //0 = take a free port (like for clients)
 	virtual ~CUDPNet();
 
 
 	virtual bool isConnected();
 
-	virtual bool receiveData(unsigned int millisec=1); //returns true if new data has arrived
+	virtual bool receiveData(unsigned int millisec = 1); //returns true if new data has arrived
 	vector<CMessageBuffer> m_ReceiveBuffer;
 
 	virtual bool sendData(CMessageBuffer &data);

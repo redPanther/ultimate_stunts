@@ -21,7 +21,7 @@
 #include "soundtools.h"
 #include "datafile.h"
 
-void (CALLBACKFUN *_endCallbackFunc)() = nullptr;
+void(CALLBACKFUN *_endCallbackFunc)() = nullptr;
 
 #ifdef HAVE_LIBFMOD
 
@@ -37,7 +37,7 @@ F_CALLBACKAPI signed char endCallback(FSOUND_STREAM *stream, void *buff, int len
 {
 	//printf("endCallback:\n");
 
-	if( *((bool *)param) && _endCallbackFunc != nullptr)
+	if(*((bool *)param) && _endCallbackFunc != nullptr)
 		_endCallbackFunc();
 
 	//printf("...endCallback done\n");
@@ -46,7 +46,7 @@ F_CALLBACKAPI signed char endCallback(FSOUND_STREAM *stream, void *buff, int len
 
 CMusic::CMusic(CDataManager *manager) : CSndSample(manager)
 {
-	  m_Stream = nullptr;
+	m_Stream = nullptr;
 }
 
 CMusic::~CMusic()
@@ -58,10 +58,10 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 {
 	CDataObject::load(filename, list);
 	CDataFile f(m_Filename);
-	
+
 	m_Stream = FSOUND_Stream_Open(f.useExtern().c_str(), FSOUND_NORMAL, 0, 0);
 
-	if (!m_Stream)
+	if(!m_Stream)
 	{
 		printf("   FMOD error: %s\n", FMOD_ErrorString(FSOUND_GetError()));
 		return false;
@@ -72,13 +72,13 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 
 int CMusic::attachToChannel(int c)
 {
-  return FSOUND_Stream_PlayEx(c, m_Stream, nullptr, true);
+	return FSOUND_Stream_PlayEx(c, m_Stream, nullptr, true);
 }
 
 void CMusic::update()
-{;}
+{ ; }
 
-void CMusic::setEndCallback(void (CALLBACKFUN *endfunc)())
+void CMusic::setEndCallback(void(CALLBACKFUN *endfunc)())
 {
 	if(endfunc == nullptr) //disable callback
 	{
@@ -122,7 +122,7 @@ CMusic::~CMusic()
 #endif
 
 		//Remove all streamed OpenALbuffers
-		for(unsigned int i=0; i < m_StreamBuffers.size(); i++)
+		for(unsigned int i = 0; i < m_StreamBuffers.size(); i++)
 			alDeleteBuffers(1, &(m_StreamBuffers[i]));
 
 		m_isLoaded = false;
@@ -171,7 +171,7 @@ int CMusic::attachToChannel(int c)
 		m_Source = c;
 
 		//places first data in queue:
-		for(unsigned int i=0; i<10; i++)
+		for(unsigned int i = 0; i < 10; i++)
 			update();
 
 		return 0;
@@ -200,13 +200,13 @@ void CMusic::update()
 #ifdef HAVE_VORBISFILE
 		if(!m_streamIsFinished)
 		{
-			const unsigned int bufferSize = 4096*16;
+			const unsigned int bufferSize = 4096 * 16;
 			char pcmData[bufferSize];
-	
+
 			unsigned int ret = loadVorbisChunk(
 				&m_VorbisFile, pcmData, bufferSize);
-	
-			if (ret == 0)
+
+			if(ret == 0)
 			{
 				m_streamIsFinished = true;
 				printf("Finished loading Ogg music file (used %lu buffers)\n",
@@ -230,7 +230,7 @@ void CMusic::update()
 	}
 }
 
-void CMusic::setEndCallback(void (CALLBACKFUN *endfunc)())
+void CMusic::setEndCallback(void(CALLBACKFUN *endfunc)())
 {
 	_endCallbackFunc = endfunc;
 }
@@ -238,25 +238,25 @@ void CMusic::setEndCallback(void (CALLBACKFUN *endfunc)())
 #else //libfmod and libopenal
 
 CMusic::CMusic(CDataManager *manager) : CSndSample(manager)
-{;}
+{ ; }
 
 CMusic::~CMusic()
-{;}
+{ ; }
 
-bool CMusic::load(const CString &/*filename*/, const CParamList &/*list*/)
+bool CMusic::load(const CString & /*filename*/, const CParamList & /*list*/)
 {
-  return true;
+	return true;
 }
 
 int CMusic::attachToChannel(int /*c*/)
 {
-  return -1; //no sound implementation
+	return -1; //no sound implementation
 }
 
 void CMusic::update()
-{;}
+{ ; }
 
-void CMusic::setEndCallback(void (CALLBACKFUN */*endfunc*/)())
-{;}
+void CMusic::setEndCallback(void(CALLBACKFUN * /*endfunc*/)())
+{ ; }
 
 #endif //libfmod and libopenal

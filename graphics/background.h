@@ -32,7 +32,7 @@
 
 class CBackground : public CTexture
 {
-public: 
+public:
 	CBackground(CDataManager *manager);
 	~CBackground() override;
 
@@ -45,6 +45,7 @@ public:
 
 
 	void draw() const;
+
 protected:
 	CTimer m_Timer;
 

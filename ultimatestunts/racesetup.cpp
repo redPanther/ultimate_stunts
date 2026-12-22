@@ -51,7 +51,7 @@ void CRaceSetup::update()
 		s->options.push_back(SSettingOption("tracks/" + t, t.mid(0, t.length() - 6)));
 
 	s = &add(SSetting::eChoice, "", "car", m_Car, _("Your car"));
-	for(unsigned int i=0; i < m_CarNames.size(); i++)
+	for(unsigned int i = 0; i < m_CarNames.size(); i++)
 		s->options.push_back(SSettingOption(i, m_CarNames[i]));
 
 	add(SSetting::eSwitch, "", "gearbox", CString(m_AutomaticGearbox), _("Automatic gearbox"));

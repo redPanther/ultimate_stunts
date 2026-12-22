@@ -24,8 +24,9 @@
   *@author CJP
   */
 
-class CTileModel : public CCollisionModel  {
-public: 
+class CTileModel : public CCollisionModel
+{
+public:
 	CTileModel(CDataManager *manager);
 	~CTileModel() override;
 

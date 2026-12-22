@@ -36,13 +36,13 @@
 //dirty hack on systems that don't have glext.h:
 
 #ifdef __CYGWIN__
-#define APIENTRY __attribute__ ((__stdcall__))
+#define APIENTRY __attribute__((__stdcall__))
 #else
 #define APIENTRY
 #endif
 
-typedef void (APIENTRY * PFNGLLOCKARRAYSEXTPROC) (GLint, GLsizei);
-typedef void (APIENTRY * PFNGLUNLOCKARRAYSEXTPROC) (void);
+typedef void(APIENTRY *PFNGLLOCKARRAYSEXTPROC)(GLint, GLsizei);
+typedef void(APIENTRY *PFNGLUNLOCKARRAYSEXTPROC)(void);
 
 #undef APIENTRY
 

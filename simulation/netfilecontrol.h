@@ -25,9 +25,10 @@
   */
 
 class CClientNet;
-  
-class CNetFileControl : protected CFileControl  {
-public: 
+
+class CNetFileControl : protected CFileControl
+{
+public:
 	CNetFileControl();
 	~CNetFileControl() override;
 

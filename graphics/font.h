@@ -28,7 +28,7 @@
 
 class CFont : protected CTexture
 {
-public: 
+public:
 	CFont(CDataManager *manager);
 	~CFont() override;
 
@@ -40,8 +40,8 @@ public:
 	void disable();
 	void drawString(const CString &str);
 
-	float getFontW(){return m_W;}
-	float getFontH(){return m_H;}
+	float getFontW() { return m_W; }
+	float getFontH() { return m_H; }
 
 protected:
 	float m_W, m_H;

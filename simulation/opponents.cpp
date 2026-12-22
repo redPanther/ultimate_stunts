@@ -29,8 +29,7 @@ const std::vector<SCharacter> &getCharacters()
 		{"Jonas", N_("always takes too many risks"), {"subaruimpreza", "countach", "dunefox"},
 			N_("Brakes are for cowards!"), N_("I had it under control. Almost."), 0.02, 0.5, 0.0, 1.0, false},
 		{"Aiko", N_("can't jump without a barrel roll"), {"countach", "ferrarispider", "porsche911"},
-			N_("Watch this!"), N_("But my jumps are nicer."), 0.0, 0.3, 0.2, 0.3, true}
-	};
+			N_("Watch this!"), N_("But my jumps are nicer."), 0.0, 0.3, 0.2, 0.3, true}};
 	return characters;
 }
 

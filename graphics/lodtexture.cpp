@@ -46,8 +46,8 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 	in_image = CTexture::loadFromImage(in_image, xs, ys);
 	if(m_TextureSmooth) setMipmapFilter();
 
-	RGBImageRec *image = scaleImage(in_image, xs/2, ys/2);
-	if(image==nullptr)
+	RGBImageRec *image = scaleImage(in_image, xs / 2, ys / 2);
+	if(image == nullptr)
 	{
 		m_Texture2 = m_Texture;
 		sizex2 = m_Sizex;
@@ -59,22 +59,26 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 		glBindTexture(GL_TEXTURE_2D, m_Texture2);
 
 		if(image->format == 1) //RGBA
-			{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);}
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);
+		}
 		else //Assume RGB
-			{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGB8,  image->sizeX, image->sizeY, 0, GL_RGB,  GL_UNSIGNED_BYTE, image->data);}
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, image->sizeX, image->sizeY, 0, GL_RGB, GL_UNSIGNED_BYTE, image->data);
+		}
 
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 		if(m_TextureSmooth)
 		{
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		}
 		else
 		{
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 		}
 
 		sizex2 = image->sizeX;
@@ -84,8 +88,8 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 		in_image = image;
 	}
 
-	image = scaleImage(in_image, xs/4,ys/4);
-	if(image==nullptr)
+	image = scaleImage(in_image, xs / 4, ys / 4);
+	if(image == nullptr)
 	{
 		m_Texture3 = m_Texture2;
 		sizex3 = sizex2;
@@ -97,22 +101,26 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 		glBindTexture(GL_TEXTURE_2D, m_Texture3);
 
 		if(image->format == 1) //RGBA
-			{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);}
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);
+		}
 		else //Assume RGB
-			{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGB8,  image->sizeX, image->sizeY, 0, GL_RGB,  GL_UNSIGNED_BYTE, image->data);}
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, image->sizeX, image->sizeY, 0, GL_RGB, GL_UNSIGNED_BYTE, image->data);
+		}
 
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 		if(m_TextureSmooth)
 		{
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		}
 		else
 		{
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 		}
 
 		sizex3 = image->sizeX;
@@ -122,8 +130,8 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 		in_image = image;
 	}
 
-	image = scaleImage(in_image, xs/8,ys/8);
-	if(image==nullptr)
+	image = scaleImage(in_image, xs / 8, ys / 8);
+	if(image == nullptr)
 	{
 		m_Texture4 = m_Texture3;
 		sizex4 = sizex3;
@@ -135,22 +143,26 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 		glBindTexture(GL_TEXTURE_2D, m_Texture4);
 
 		if(image->format == 1) //RGBA
-			{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);}
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);
+		}
 		else //Assume RGB
-			{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGB8,  image->sizeX, image->sizeY, 0, GL_RGB,  GL_UNSIGNED_BYTE, image->data);}
+		{
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, image->sizeX, image->sizeY, 0, GL_RGB, GL_UNSIGNED_BYTE, image->data);
+		}
 
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 		if(m_TextureSmooth)
 		{
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		}
 		else
 		{
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 		}
 
 		sizex4 = image->sizeX;
@@ -176,7 +188,7 @@ int CLODTexture::getSizeX(int i) const
 		case 4:
 			return sizex4;
 	}
-  return 0;
+	return 0;
 }
 
 int CLODTexture::getSizeY(int i) const
@@ -192,28 +204,32 @@ int CLODTexture::getSizeY(int i) const
 		case 4:
 			return sizey4;
 	}
-  return 0;
+	return 0;
 }
 
 void CLODTexture::draw(int lod) const
 {
-	if (getSizeX(lod) <= 4 || getSizeY(lod) <= 4)
-		{printf("   Error: trying to draw a too small texture:\n"
-		"   lod=%d, x=%d, y=%d\n", lod, getSizeX(lod), getSizeY(lod)); return;}
+	if(getSizeX(lod) <= 4 || getSizeY(lod) <= 4)
+	{
+		printf("   Error: trying to draw a too small texture:\n"
+			   "   lod=%d, x=%d, y=%d\n",
+			lod, getSizeX(lod), getSizeY(lod));
+		return;
+	}
 
 	switch(lod)
 	{
-	case 1:
-		glBindTexture(GL_TEXTURE_2D, m_Texture );
-		break;
-	case 2:
-		glBindTexture(GL_TEXTURE_2D, m_Texture2);
-		break;
-	case 3:
-		glBindTexture(GL_TEXTURE_2D, m_Texture3);
-		break;
-	case 4:
-		glBindTexture(GL_TEXTURE_2D, m_Texture4);
+		case 1:
+			glBindTexture(GL_TEXTURE_2D, m_Texture);
+			break;
+		case 2:
+			glBindTexture(GL_TEXTURE_2D, m_Texture2);
+			break;
+		case 3:
+			glBindTexture(GL_TEXTURE_2D, m_Texture3);
+			break;
+		case 4:
+			glBindTexture(GL_TEXTURE_2D, m_Texture4);
 	}
 }
 
@@ -221,17 +237,17 @@ unsigned int CLODTexture::getTextureID(int lod) const
 {
 	switch(lod)
 	{
-	case 1:
-		return m_Texture;
-		break;
-	case 2:
-		return m_Texture2;
-		break;
-	case 3:
-		return m_Texture3;
-		break;
-	case 4:
-		return m_Texture4;
+		case 1:
+			return m_Texture;
+			break;
+		case 2:
+			return m_Texture2;
+			break;
+		case 3:
+			return m_Texture3;
+			break;
+		case 4:
+			return m_Texture4;
 	}
 
 	return 0;

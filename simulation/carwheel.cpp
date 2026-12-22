@@ -30,7 +30,7 @@ CCarWheel::CCarWheel()
 
 	m_Height = 0.0;
 	m_dHeight = 0.0;
-	m_Z = CVector(0.0,0.0,1.0);
+	m_Z = CVector(0.0, 0.0, 1.0);
 
 	m_DesiredSt = 0.0;
 	m_SkidVolume = 0.0;
@@ -52,7 +52,8 @@ CCarWheel::CCarWheel()
 	if(slipmodel == "circlepriority") m_SlipModel = eCirclePriority;
 }
 
-CCarWheel::~CCarWheel(){
+CCarWheel::~CCarWheel()
+{
 }
 
 void CCarWheel::load(CLConfig &cfile, const CString &section)
@@ -92,7 +93,7 @@ void staticlimit(float max, CVector &F, float &skidvolume)
 		//Two parts: first a parabola, then a staight line
 		float outval = 1.0;
 		if(skidding < 2.0)
-			outval = 1.0 - 0.25*(skidding-2.0)*(skidding-2.0);
+			outval = 1.0 - 0.25 * (skidding - 2.0) * (skidding - 2.0);
 
 		float mul = outval / skidding;
 
@@ -166,67 +167,67 @@ CVector CCarWheel::getGroundForce(
 	float speedfactor = fabsf(vlong);
 	if(speedfactor < 3.0) speedfactor = 3.0; //avoid weird effects at low speeds
 	float klong = -m_tractionStiffness / speedfactor;
-	float klat  = -m_cornerStiffness   / speedfactor;
+	float klat = -m_cornerStiffness / speedfactor;
 
 	float slip_long = klong * vlong_rel;
-	float slip_lat  = klat  * vlat;
+	float slip_lat = klat * vlat;
 
 	CVector Slip;
 	switch(m_SlipModel)
 	{
-	case eCircleProportional:
-	{
-		Slip = CVector(slip_lat, 0.0, slip_long);
-		staticlimit(contactMu, Slip, m_SkidVolume);
-		//fprintf(stderr, "%.f; %.f; %.f; ", 1000*vlong_rel, 1000*slip_long, 1000*Slip.z);
-		break;
-	}
-	case eCirclePriority:
-	{
-		//Lateral:
-		Slip = CVector(slip_lat, 0.0, 0.0);
-		staticlimit(contactMu, Slip, m_SkidVolume);
-		slip_lat = Slip.x;
-	
-		//Longitudinal
-		//assumes slip_lat <= contactMu
-		float longMu = sqrt(contactMu*contactMu - 0.99*slip_lat*slip_lat);
-		Slip = CVector(0.0, 0.0, slip_long);
-		staticlimit(longMu, Slip, m_SkidVolume);
-		slip_long = Slip.z;
-	
-		//fprintf(stderr, "slip (lat, long) = (%f, %f)\n", slip_lat, slip_long);
-	
-		Slip = CVector(slip_lat, 0.0, slip_long);
-		break;
-	}
-	case eSquare:
-	{
-		//Lateral:
-		Slip = CVector(slip_lat, 0.0, 0.0);
-		staticlimit(contactMu, Slip, m_SkidVolume);
-		slip_lat = Slip.x;
-	
-		//Longitudinal
-		Slip = CVector(0.0, 0.0, slip_long);
-		staticlimit(contactMu, Slip, m_SkidVolume);
-		slip_long = Slip.z;
-	
-		//fprintf(stderr, "slip (lat, long) = (%f, %f)\n", slip_lat, slip_long);
-	
-		Slip = CVector(slip_lat, 0.0, slip_long);
-		break;
-	}
+		case eCircleProportional:
+		{
+			Slip = CVector(slip_lat, 0.0, slip_long);
+			staticlimit(contactMu, Slip, m_SkidVolume);
+			//fprintf(stderr, "%.f; %.f; %.f; ", 1000*vlong_rel, 1000*slip_long, 1000*Slip.z);
+			break;
+		}
+		case eCirclePriority:
+		{
+			//Lateral:
+			Slip = CVector(slip_lat, 0.0, 0.0);
+			staticlimit(contactMu, Slip, m_SkidVolume);
+			slip_lat = Slip.x;
+
+			//Longitudinal
+			//assumes slip_lat <= contactMu
+			float longMu = sqrt(contactMu * contactMu - 0.99 * slip_lat * slip_lat);
+			Slip = CVector(0.0, 0.0, slip_long);
+			staticlimit(longMu, Slip, m_SkidVolume);
+			slip_long = Slip.z;
+
+			//fprintf(stderr, "slip (lat, long) = (%f, %f)\n", slip_lat, slip_long);
+
+			Slip = CVector(slip_lat, 0.0, slip_long);
+			break;
+		}
+		case eSquare:
+		{
+			//Lateral:
+			Slip = CVector(slip_lat, 0.0, 0.0);
+			staticlimit(contactMu, Slip, m_SkidVolume);
+			slip_lat = Slip.x;
+
+			//Longitudinal
+			Slip = CVector(0.0, 0.0, slip_long);
+			staticlimit(contactMu, Slip, m_SkidVolume);
+			slip_long = Slip.z;
+
+			//fprintf(stderr, "slip (lat, long) = (%f, %f)\n", slip_lat, slip_long);
+
+			Slip = CVector(slip_lat, 0.0, slip_long);
+			break;
+		}
 	};
 
 	//Correct skid volume for velocity difference
 	// (low relative velocity = no skid sound)
-	float v_rel = sqrt(vlong_rel*vlong_rel + vlat*vlat);
+	float v_rel = sqrt(vlong_rel * vlong_rel + vlat * vlat);
 	float volume_mult = v_rel / 10.0;
 	if(volume_mult > 1.0) volume_mult = 1.0;
 	m_SkidVolume *= volume_mult;
 
-	CVector rollFriction(contactRoll * vlong/speedfactor, 0.0, 0.0);
+	CVector rollFriction(contactRoll * vlong / speedfactor, 0.0, 0.0);
 	groundM = m_Fnormal * rollFriction;
 
 	return m_Fnormal * (Slip + CVector(0.0, 1.0, 0.0));
@@ -259,7 +260,7 @@ float CCarWheel::getBrakeTorque(float brakeFactor)
 	The critical speed is 1 rad/s
 	*/
 	float M = brakeFactor * m_BrakeMax * m_w;
-	if(M >  m_BrakeMax) M =  m_BrakeMax;
+	if(M > m_BrakeMax) M = m_BrakeMax;
 	if(M < -m_BrakeMax) M = -m_BrakeMax;
 	return M;
 }
@@ -272,7 +273,7 @@ static float tireCurve(float slip, float slideGrip)
 {
 	if(slip < 1.0) return slip * (2.0 - slip);
 	float over = (slip - 1.0) / 2.5;
-	return slideGrip + (1.0 - slideGrip) / (1.0 + over*over);
+	return slideGrip + (1.0 - slideGrip) / (1.0 + over * over);
 }
 
 //The coordinate system is explained at getGroundForce
@@ -284,16 +285,16 @@ CVector CCarWheel::getTireForce(const SHandling &handling, float vlong, float vl
 	if(speed < 3.0) speed = 3.0; //avoid weird effects at low speeds
 
 	float slipLong = -vlong_rel / (speed * handling.peakSlip * slipFactor);
-	float slipLat  = -vlat / (speed * tanf(handling.peakAngle) * slipFactor);
-	float slip = sqrtf(slipLong*slipLong + slipLat*slipLat);
+	float slipLat = -vlat / (speed * tanf(handling.peakAngle) * slipFactor);
+	float slip = sqrtf(slipLong * slipLong + slipLat * slipLat);
 
-	CVector F(0,0,0); //relative to the normal force
+	CVector F(0, 0, 0); //relative to the normal force
 	if(slip > 0.0001)
 	{
 		//Together, or independent of each other
 		float together = tireCurve(slip, handling.slideGrip) / slip, r = handling.roundness;
-		F.x = r * together * slipLat + (1.0-r) * copysignf(tireCurve(fabsf(slipLat), handling.slideGrip), slipLat);
-		F.z = r * together * slipLong + (1.0-r) * copysignf(tireCurve(fabsf(slipLong), handling.slideGrip), slipLong);
+		F.x = r * together * slipLat + (1.0 - r) * copysignf(tireCurve(fabsf(slipLat), handling.slideGrip), slipLat);
+		F.z = r * together * slipLong + (1.0 - r) * copysignf(tireCurve(fabsf(slipLong), handling.slideGrip), slipLong);
 	}
 	F *= grip;
 
@@ -308,7 +309,7 @@ CVector CCarWheel::getTireForce(const SHandling &handling, float vlong, float vl
 	float skid = (slip - 0.8) / 1.2;
 	if(skid < 0.0) skid = 0.0;
 	if(skid > 1.0) skid = 1.0;
-	float volume = sqrtf(vlong_rel*vlong_rel + vlat*vlat) / 6.0;
+	float volume = sqrtf(vlong_rel * vlong_rel + vlat * vlat) / 6.0;
 	m_SkidVolume = skid * (volume < 1.0 ? volume : 1.0);
 
 	return m_Fnormal * (F + CVector(0.0, 1.0, 0.0));

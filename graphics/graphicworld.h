@@ -57,7 +57,7 @@ public:
 
 class CGraphicWorld : public CDataManager
 {
-public: 
+public:
 	CGraphicWorld();
 	~CGraphicWorld() override;
 
@@ -68,22 +68,22 @@ public:
 	bool loadObjects();
 
 	CGraphObj *getTile(unsigned int n)
-		{return (CGraphObj *)getObject(CDataObject::eTileModel, n);}
+	{ return (CGraphObj *)getObject(CDataObject::eTileModel, n); }
 
 	CGraphObj *getMovObjBound(unsigned int n)
-		{return (CGraphObj *)getObject(CDataObject::eBound, n);}
+	{ return (CGraphObj *)getObject(CDataObject::eBound, n); }
 
 	const CGraphObj *getMovObjBound(unsigned int n) const
-		{return (const CGraphObj *)getObject(CDataObject::eBound, n);}
+	{ return (const CGraphObj *)getObject(CDataObject::eBound, n); }
 
 	CGraphicMovObj *getMovObj(unsigned int n)
-		{return (CGraphicMovObj *)getObject(CDataObject::eMovingObject, n);}
+	{ return (CGraphicMovObj *)getObject(CDataObject::eMovingObject, n); }
 	CDynamicReflection *getMovObjReflection(unsigned int n, unsigned int cam)
-		{return &(getMovObj(n)->m_Reflections[cam]);}
+	{ return &(getMovObj(n)->m_Reflections[cam]); }
 	CDynamicShadow *getMovObjShadow(unsigned int n)
-		{return getMovObj(n)->m_Shadow;}
+	{ return getMovObj(n)->m_Shadow; }
 	CDashboard *getMovObjDashboard(unsigned int n)
-		{return getMovObj(n)->m_Dashboard;}
+	{ return getMovObj(n)->m_Dashboard; }
 
 	void drawTrackMap();
 

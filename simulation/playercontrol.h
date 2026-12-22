@@ -19,7 +19,9 @@
 #define PLAYERCONTROL_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "world.h"
@@ -29,8 +31,9 @@ using namespace std;
   *@author CJP
   */
 
-class CPlayerControl {
-public: 
+class CPlayerControl
+{
+public:
 	CPlayerControl();
 	virtual ~CPlayerControl();
 
@@ -39,7 +42,8 @@ public:
 	virtual void clearPlayerList();
 
 	const vector<CObjectChoice> &getChoiceList() const
-		{return m_LocalChoices;}
+	{ return m_LocalChoices; }
+
 protected:
 	vector<CObjectChoice> m_LocalChoices;
 

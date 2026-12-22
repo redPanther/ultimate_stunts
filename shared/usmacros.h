@@ -31,20 +31,20 @@
 #include "SDL.h"
 
 #if SDL_BYTEORDER == SDL_LIL_ENDIAN
-#define ENDIANFIX16(X)    (X)
-#define ENDIANFIX32(X)    (X)
+#define ENDIANFIX16(X) (X)
+#define ENDIANFIX32(X) (X)
 #else
-#define ENDIANFIX16(X)    SDL_Swap16(X)
-#define ENDIANFIX32(X)    SDL_Swap32(X)
+#define ENDIANFIX16(X) SDL_Swap16(X)
+#define ENDIANFIX32(X) SDL_Swap32(X)
 #endif
 
-#define LOBYTE(w)           ((Uint8)(w))
-#define HIBYTE(w)           ((Uint8)(((Uint16)(w) >> 8) & 0xFF))
+#define LOBYTE(w) ((Uint8)(w))
+#define HIBYTE(w) ((Uint8)(((Uint16)(w) >> 8) & 0xFF))
 
 #define DEFAULTPORT 4301
 
 #define TILESIZE 60 //60 meter horizontal
-#define VERTSIZE 18  //18 meter vertical
+#define VERTSIZE 18 //18 meter vertical
 /*
 
              /--------------/    N
@@ -91,4 +91,3 @@
 #else
 #define CopyToTexture(size) glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 0, 0, (size), (size), 0)
 #endif
-

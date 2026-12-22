@@ -21,7 +21,9 @@
 
 #include "SDL.h"
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -29,20 +31,16 @@ using namespace std;
 class CIPNumber
 {
 public:
-	Uint8 operator[] (const Uint8 ix) const;
-	CIPNumber & operator = (const CString & s);
-	CIPNumber & operator = (u_int32_t s_addr);
-	bool operator==(const CIPNumber & two) const;
+	Uint8 operator[](const Uint8 ix) const;
+	CIPNumber &operator=(const CString &s);
+	CIPNumber &operator=(u_int32_t s_addr);
+	bool operator==(const CIPNumber &two) const;
 
-	CString toString () const;
+	CString toString() const;
 
 private:
 	Uint8 m_IP[4] = {0, 0, 0, 0};
-
 };
 
 
 #endif
-
-
-

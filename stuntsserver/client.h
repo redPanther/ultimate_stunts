@@ -19,7 +19,9 @@
 #define CLIENT_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "criticalvector.h"
@@ -51,7 +53,7 @@ public:
 	{
 		enter();
 		playerRequests.push_back(oc);
-		int ret = playerRequests.size()-1;
+		int ret = playerRequests.size() - 1;
 		operator[](ID).playerRequests.push_back(ret);
 		leave();
 		return ret;

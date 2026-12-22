@@ -19,7 +19,9 @@
 #define CONSOLE_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -31,8 +33,9 @@ using namespace std;
   *@author CJP
   */
 
-class CConsole {
-public: 
+class CConsole
+{
+public:
 	CConsole(CWinSystem *winsys);
 	~CConsole();
 

@@ -27,8 +27,9 @@
 
 //it does not need to be derived from CBThread,
 //because this is actually the main thread
-class CConsoleThread {
-public: 
+class CConsoleThread
+{
+public:
 	CConsoleThread();
 	~CConsoleThread();
 
@@ -50,7 +51,7 @@ public:
 	bool m_IsOnline;
 
 private:
-	CString getInput(CString question="");
+	CString getInput(CString question = "");
 
 	bool executeCommand(const CString &cmd);
 

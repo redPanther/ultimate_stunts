@@ -44,25 +44,33 @@ float CCollisionDetector::getLineCollision(const CVector &pos, const CVector &di
 	int width = theWorld->getTrack()->m_W;
 	int height = theWorld->getTrack()->m_H;
 
-	int xp = (int)(0.5 + (pos.x)/TILESIZE);
-	int zp = (int)(0.5 + (pos.z)/TILESIZE);
+	int xp = (int)(0.5 + (pos.x) / TILESIZE);
+	int zp = (int)(0.5 + (pos.z) / TILESIZE);
 
-	int xmin=xp, xmax = xp;
-	int zmin=zp, zmax = zp;
+	int xmin = xp, xmax = xp;
+	int zmin = zp, zmax = zp;
 
-	if(dir.x < 0.0) {xmin-=2;} else {xmax+=2;}
-	if(dir.z < 0.0) {zmin-=2;} else {zmax+=2;}
+	if(dir.x < 0.0) { xmin -= 2; }
+	else
+	{
+		xmax += 2;
+	}
+	if(dir.z < 0.0) { zmin -= 2; }
+	else
+	{
+		zmax += 2;
+	}
 
-	if(xmin < 0)         xmin = 0;
-	if(xmax > length-1)  xmax = length-1;
-	if(zmin < 0)         zmin = 0;
-	if(zmax > width-1) zmax = width-1;
+	if(xmin < 0) xmin = 0;
+	if(xmax > length - 1) xmax = length - 1;
+	if(zmin < 0) zmin = 0;
+	if(zmax > width - 1) zmax = width - 1;
 
 	//TODO: follow line over large area
 
-	for(int x=xmin; x<=xmax; x++)
-		for(int z=zmin; z<=zmax; z++)
-			for(int h=0; h<height; h++)
+	for(int x = xmin; x <= xmax; x++)
+		for(int z = zmin; z <= zmax; z++)
+			for(int h = 0; h < height; h++)
 			{
 				float ret = LineTileTest(pos, dirnorm, x, z, h);
 				if(ret >= 0.0)
@@ -99,34 +107,33 @@ vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *ob
 	{
 		CVector pos = obj->m_Position;
 
-		int x = (int)(0.5 + (pos.x)/TILESIZE);
-		int z = (int)(0.5 + (pos.z)/TILESIZE);
+		int x = (int)(0.5 + (pos.x) / TILESIZE);
+		int z = (int)(0.5 + (pos.z) / TILESIZE);
 
-		int xmin = (x-1 < 0)? 0 : x-1;
-		int xmax = (x+1 > length-1)? length-1 : x+1;
-		int zmin = (z-1 < 0)? 0 : z-1;
-		int zmax = (z+1 > width-1)? width-1 : z+1;
+		int xmin = (x - 1 < 0) ? 0 : x - 1;
+		int xmax = (x + 1 > length - 1) ? length - 1 : x + 1;
+		int zmin = (z - 1 < 0) ? 0 : z - 1;
+		int zmax = (z + 1 > width - 1) ? width - 1 : z + 1;
 
-		for(x=xmin; x<=xmax; x++)
-			for(z=zmin; z<=zmax; z++)
-				for(int h=0; h<height; h++)
+		for(x = xmin; x <= xmax; x++)
+			for(z = zmin; z <= zmax; z++)
+				for(int h = 0; h < height; h++)
 				{
 					vector<CCollisionData> tcolls = ObjTileTest(obj, x, z, h);
-					for(unsigned int c=0 ; c < tcolls.size(); c++)
+					for(unsigned int c = 0; c < tcolls.size(); c++)
 						ret.push_back(tcolls[c]);
 				}
 	}
 
 	//Moving object to moving object collisions
-	for(unsigned int i=0; i < objs.size(); i++)
+	for(unsigned int i = 0; i < objs.size(); i++)
 	{
 		CMovingObject *o2 = (CMovingObject *)objs[i];
 
 		if(o2 == obj || o2->m_Ghost) continue;
 
 		CVector vmean =
-			(obj->m_Velocity * o2->getInvMass() + o2->m_Velocity * obj->getInvMass())
-			/ (o2->getInvMass() + obj->getInvMass());
+			(obj->m_Velocity * o2->getInvMass() + o2->m_Velocity * obj->getInvMass()) / (o2->getInvMass() + obj->getInvMass());
 
 		CVector vdiff = o2->m_Velocity - obj->m_Velocity;
 
@@ -150,17 +157,17 @@ const CCollisionFace *CCollisionDetector::getGroundFace(const CVector &pos)
 	int width = theWorld->getTrack()->m_W;
 	int height = theWorld->getTrack()->m_H;
 
-	int x = (int)(0.5 + (pos.x)/TILESIZE);
-	int z = (int)(0.5 + (pos.z)/TILESIZE);
+	int x = (int)(0.5 + (pos.x) / TILESIZE);
+	int z = (int)(0.5 + (pos.z) / TILESIZE);
 
-	int xmin = (x-1 < 0)? 0 : x-1;
-	int xmax = (x+1 > length-1)? length-1 : x+1;
-	int zmin = (z-1 < 0)? 0 : z-1;
-	int zmax = (z+1 > width-1)? width-1 : z+1;
+	int xmin = (x - 1 < 0) ? 0 : x - 1;
+	int xmax = (x + 1 > length - 1) ? length - 1 : x + 1;
+	int zmin = (z - 1 < 0) ? 0 : z - 1;
+	int zmax = (z + 1 > width - 1) ? width - 1 : z + 1;
 
-	for(x=xmin; x<=xmax; x++)
-		for(z=zmin; z<=zmax; z++)
-			for(int h=0; h<height; h++)
+	for(x = xmin; x <= xmax; x++)
+		for(z = zmin; z <= zmax; z++)
+			for(int h = 0; h < height; h++)
 			{
 				const CCollisionFace *grnd = getTileGround(x, z, h, pos, dmax);
 				if(grnd != nullptr)
@@ -175,13 +182,13 @@ const CCollisionFace *CCollisionDetector::getGroundFace(const CVector &pos)
 float CCollisionDetector::getLineDistance(const CVector &pos, const CVector &dir)
 {
 	const CTrack *track = theWorld->getTrack();
-	int x0 = int(0.5 + pos.x/TILESIZE), z0 = int(0.5 + pos.z/TILESIZE);
+	int x0 = int(0.5 + pos.x / TILESIZE), z0 = int(0.5 + pos.z / TILESIZE);
 	float ret = -1.0;
-	for(int x = max(0, x0-3); x <= min(track->m_L-1, x0+3); x++)
-		for(int z = max(0, z0-3); z <= min(track->m_W-1, z0+3); z++)
-			for(int h=0; h < track->m_H; h++)
+	for(int x = max(0, x0 - 3); x <= min(track->m_L - 1, x0 + 3); x++)
+		for(int z = max(0, z0 - 3); z <= min(track->m_W - 1, z0 + 3); z++)
+			for(int h = 0; h < track->m_H; h++)
 			{
-				if(track->m_Track[h + track->m_H*(z + track->m_W*x)].m_Model == 0 && h > 0) break;
+				if(track->m_Track[h + track->m_H * (z + track->m_W * x)].m_Model == 0 && h > 0) break;
 				float distance = LineTileTest(pos, dir, x, z, h);
 				if(distance >= 0.0 && distance < 100.0 && (ret < 0.0 || distance < ret)) ret = distance;
 			}
@@ -191,8 +198,8 @@ float CCollisionDetector::getLineDistance(const CVector &pos, const CVector &dir
 float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, int xtile, int ztile, int htile)
 {
 	//Tile data
-	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H*(ztile + theWorld->getTrack()->m_W*xtile)];
-	CVector tilepos = CVector(xtile*TILESIZE, theTile.m_Z*VERTSIZE, ztile*TILESIZE);
+	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H * (ztile + theWorld->getTrack()->m_W * xtile)];
+	CVector tilepos = CVector(xtile * TILESIZE, theTile.m_Z * VERTSIZE, ztile * TILESIZE);
 	CTileModel *tilemodel = theWorld->getTileModel(theTile.m_Model);
 
 	//relative to the tile
@@ -211,7 +218,7 @@ float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, i
 	float mint = -1.0; //negative = not found
 
 	//Per tile-face
-	for(unsigned int tf=0; tf<tilemodel->m_Faces.size(); tf++)
+	for(unsigned int tf = 0; tf < tilemodel->m_Faces.size(); tf++)
 	{
 		//fprintf(stderr, "Tileface # %d\n", tf);
 		CCollisionFace &theFace = tilemodel->m_Faces[tf];
@@ -239,10 +246,10 @@ float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, i
 const CCollisionFace *CCollisionDetector::getTileGround(int xtile, int ztile, int htile, const CVector &pos, float &dmax)
 {
 	const CCollisionFace *ret = nullptr;
-	
+
 	//Tile data
-	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H*(ztile + theWorld->getTrack()->m_W*xtile)];
-	CVector tilepos = CVector(xtile*TILESIZE, theTile.m_Z*VERTSIZE, ztile*TILESIZE);
+	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H * (ztile + theWorld->getTrack()->m_W * xtile)];
+	CVector tilepos = CVector(xtile * TILESIZE, theTile.m_Z * VERTSIZE, ztile * TILESIZE);
 	CTileModel *tilemodel = theWorld->getTileModel(theTile.m_Model);
 
 	//fprintf(stderr, "Testing tile model %d\n", theTile.m_Model);
@@ -256,7 +263,7 @@ const CCollisionFace *CCollisionDetector::getTileGround(int xtile, int ztile, in
 	//fprintf(stderr, "Test 2: succesful sphere test\n");
 
 	//Per tile-face
-	for(unsigned int tf=0; tf<tilemodel->m_Faces.size(); tf++)
+	for(unsigned int tf = 0; tf < tilemodel->m_Faces.size(); tf++)
 	{
 		//fprintf(stderr, "Tileface # %d\n", tf);
 
@@ -271,7 +278,7 @@ const CCollisionFace *CCollisionDetector::getTileGround(int xtile, int ztile, in
 
 		//Make a rotated copy
 		CCollisionFace theFace = tilemodel->m_Faces[tf];
-		for(unsigned int j=0; j<theFace.size(); j++)
+		for(unsigned int j = 0; j < theFace.size(); j++)
 			tileRotate(theFace[j], theTile.m_R);
 
 		tileRotate(theFace.nor, theTile.m_R);
@@ -317,25 +324,25 @@ void CCollisionDetector::calculateTrackBounds()
 		for(int y = 0; y < wth; y++)
 			for(int h = 0; h < hth; h++)
 			{
-				int z = theWorld->getTrack()->m_Track[h + hth*(y + wth*x)].m_Z;
+				int z = theWorld->getTrack()->m_Track[h + hth * (y + wth * x)].m_Z;
 				if(z < minz) minz = z;
 				if(z > maxz) maxz = z;
 			}
 
 	m_TrackMin = CVector(
-		-0.5*TILESIZE,
-		(minz-1)*VERTSIZE,
-		-0.5*TILESIZE);
+		-0.5 * TILESIZE,
+		(minz - 1) * VERTSIZE,
+		-0.5 * TILESIZE);
 	m_TrackMax = CVector(
-		((float)lth-0.5)*TILESIZE,
-		(maxz+30)*VERTSIZE,
-		((float)wth-0.5)*TILESIZE);
+		((float)lth - 0.5) * TILESIZE,
+		(maxz + 30) * VERTSIZE,
+		((float)wth - 0.5) * TILESIZE);
 }
 
 vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, CVector vdiff)
 {
 	vector<CCollisionData> ret;
-	
+
 	CVector p = body.m_Position;
 	//CVector v = body.getVelocity();
 
@@ -347,10 +354,10 @@ vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, 
 		CCollisionData c;
 		c.pos = p;
 		c.pos.x = m_TrackMin.x;
-		c.nor = CVector(1,0,0);
+		c.nor = CVector(1, 0, 0);
 		c.depth = m_TrackMin.x + r - p.x;
 		c.vdiff = vdiff;
-		c.vmean = CVector(0,0,0);
+		c.vmean = CVector(0, 0, 0);
 		ret.push_back(c);
 	}
 	if(p.y - r < m_TrackMin.y) //the bottom of the track
@@ -358,10 +365,10 @@ vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, 
 		CCollisionData c;
 		c.pos = p;
 		c.pos.y = m_TrackMin.y;
-		c.nor = CVector(0,1,0);
+		c.nor = CVector(0, 1, 0);
 		c.depth = -p.y; //m_TrackMin.y + r - p.y;
 		c.vdiff = vdiff;
-		c.vmean = CVector(0,0,0);
+		c.vmean = CVector(0, 0, 0);
 		ret.push_back(c);
 	}
 	if(p.z - r < m_TrackMin.z)
@@ -369,10 +376,10 @@ vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, 
 		CCollisionData c;
 		c.pos = p;
 		c.pos.z = m_TrackMin.z;
-		c.nor = CVector(0,0,1);
+		c.nor = CVector(0, 0, 1);
 		c.depth = m_TrackMin.z + r - p.z;
 		c.vdiff = vdiff;
-		c.vmean = CVector(0,0,0);
+		c.vmean = CVector(0, 0, 0);
 		ret.push_back(c);
 	}
 	if(p.x + r > m_TrackMax.x)
@@ -380,10 +387,10 @@ vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, 
 		CCollisionData c;
 		c.pos = p;
 		c.pos.x = m_TrackMax.x;
-		c.nor = CVector(-1,0,0);
+		c.nor = CVector(-1, 0, 0);
 		c.depth = p.x + r - m_TrackMax.x;
 		c.vdiff = vdiff;
-		c.vmean = CVector(0,0,0);
+		c.vmean = CVector(0, 0, 0);
 		ret.push_back(c);
 	}
 	if(p.y + r > m_TrackMax.y)
@@ -391,10 +398,10 @@ vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, 
 		CCollisionData c;
 		c.pos = p;
 		c.pos.y = m_TrackMax.y;
-		c.nor = CVector(0,-1,0);
+		c.nor = CVector(0, -1, 0);
 		c.depth = p.y + r - m_TrackMax.y;
 		c.vdiff = vdiff;
-		c.vmean = CVector(0,0,0);
+		c.vmean = CVector(0, 0, 0);
 		ret.push_back(c);
 	}
 	if(p.z + r > m_TrackMax.z)
@@ -402,10 +409,10 @@ vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, 
 		CCollisionData c;
 		c.pos = p;
 		c.pos.z = m_TrackMax.z;
-		c.nor = CVector(0,0,-1);
+		c.nor = CVector(0, 0, -1);
 		c.depth = p.z + r - m_TrackMax.z;
 		c.vdiff = vdiff;
-		c.vmean = CVector(0,0,0);
+		c.vmean = CVector(0, 0, 0);
 		ret.push_back(c);
 	}
 
@@ -415,7 +422,7 @@ vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, 
 CCollisionData CCollisionDetector::ObjObjTest(const CBody &body1, const CBody &body2, CVector vdiff, CVector vmean)
 {
 	CCollisionData ret;
-	ret.nor = CVector(0,0,0); //this will mean that there is no collision
+	ret.nor = CVector(0, 0, 0); //this will mean that there is no collision
 
 	CVector p1 = body1.m_Position;
 	CVector p2 = body2.m_Position;
@@ -444,7 +451,7 @@ CCollisionData CCollisionDetector::ObjObjTest(const CBody &body1, const CBody &b
 	CVector minDepthDir;
 
 	//first try all faces of body 1
-	for(unsigned int i=0; i < b1->m_Faces.size(); i++)
+	for(unsigned int i = 0; i < b1->m_Faces.size(); i++)
 	{
 		CCollisionFace theFace = b1->m_Faces[i];
 		theFace *= o1;
@@ -461,7 +468,7 @@ CCollisionData CCollisionDetector::ObjObjTest(const CBody &body1, const CBody &b
 	}
 
 	//then try all faces of body 2
-	for(unsigned int i=0; i < b2->m_Faces.size(); i++)
+	for(unsigned int i = 0; i < b2->m_Faces.size(); i++)
 	{
 		CCollisionFace theFace = b2->m_Faces[i];
 		theFace *= o2;
@@ -492,7 +499,7 @@ CCollisionData CCollisionDetector::ObjObjTest(const CBody &body1, const CBody &b
 
 	//Position
 	//TODO: more accurate (mostly relevant for torques)
-	ret.pos = 0.5*(p1+p2);
+	ret.pos = 0.5 * (p1 + p2);
 
 	ret.vdiff = vdiff;
 	ret.vmean = vmean;
@@ -506,8 +513,8 @@ vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theO
 	vector<CCollisionData> ret;
 
 	//Tile data
-	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H*(ztile + theWorld->getTrack()->m_W*xtile)];
-	CVector tilepos = CVector(xtile*TILESIZE, theTile.m_Z*VERTSIZE, ztile*TILESIZE);
+	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H * (ztile + theWorld->getTrack()->m_W * xtile)];
+	CVector tilepos = CVector(xtile * TILESIZE, theTile.m_Z * VERTSIZE, ztile * TILESIZE);
 	CTileModel *tilemodel = theWorld->getTileModel(theTile.m_Model);
 
 	//fprintf(stderr, "New tile\n");
@@ -531,12 +538,12 @@ vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theO
 	//fprintf(stderr, "Test 2: succesful sphere test\n");
 
 	//Per tile-face
-	for(unsigned int tf=0; tf<tilemodel->m_Faces.size(); tf++)
+	for(unsigned int tf = 0; tf < tilemodel->m_Faces.size(); tf++)
 	{
 		//fprintf(stderr, "Tileface # %d\n", tf);
 
 		if(tilemodel->m_Faces[tf].isSurface) continue; //do not collide with surface faces
-		if(tilemodel->m_Faces[tf].isWater  ) continue; //do not collide with water   faces
+		if(tilemodel->m_Faces[tf].isWater) continue; //do not collide with water   faces
 
 		if(tilemodel->m_Faces[tf].nor.abs2() < 0.5) continue; //invalid plane
 		//fprintf(stderr, "Test 4: it's a valid plane\n");
@@ -545,7 +552,7 @@ vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theO
 
 		//1.1: Make a rotated copy
 		CCollisionFace theFace = tilemodel->m_Faces[tf];
-		for(unsigned int j=0; j<theFace.size(); j++)
+		for(unsigned int j = 0; j < theFace.size(); j++)
 			tileRotate(theFace[j], theTile.m_R);
 
 		tileRotate(theFace.nor, theTile.m_R);
@@ -576,10 +583,10 @@ vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theO
 		theFace /= ori;
 
 		//2.3: Cut pieces away per plane
-		for(unsigned int of=0; of < theBound->m_Faces.size(); of++)
+		for(unsigned int of = 0; of < theBound->m_Faces.size(); of++)
 		{
 			//fprintf(stderr, "  %d -> Culling with face %d ->", theFace.size(), of);
-			theFace.cull(theBound->m_Faces[of], CVector(0,0,0));
+			theFace.cull(theBound->m_Faces[of], CVector(0, 0, 0));
 			//fprintf(stderr, "%d\n", theFace.size());
 
 			if(theFace.size() < 3) break;
@@ -593,7 +600,7 @@ vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theO
 		//2.5: calculate penetration depth
 		penetr_depth = 0.0;
 		unsigned int colpt = 0;
-		for(unsigned int pt=0; pt < theBound->m_Points.size(); pt++)
+		for(unsigned int pt = 0; pt < theBound->m_Points.size(); pt++)
 		{
 			float depth = theFace.d - theBound->m_Points[pt].dotProduct(theFace.nor);
 			if(depth > penetr_depth)
@@ -603,7 +610,7 @@ vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theO
 			}
 		}
 		//float max_dist = -(dr.dotProduct(theFace.nor));
-		
+
 		cnor = ori * theFace.nor; //rotate back
 		cpos = theBound->m_Points[colpt] + penetr_depth * cnor;
 		cpos += pos; //to absolute coordinates
@@ -614,7 +621,7 @@ vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theO
 		c.nor = cnor;
 		c.depth = penetr_depth;
 		c.vdiff = -theObj->m_Velocity;
-		c.vmean = CVector(0,0,0);
+		c.vmean = CVector(0, 0, 0);
 		ret.push_back(c);
 
 	} //for tf
@@ -626,16 +633,16 @@ void CCollisionDetector::tileRotate(CVector &v, int rot)
 {
 	switch(rot % 4)
 	{
-	case 0:
-		return;
-	case 1:
-		v = CVector(v.z, v.y, -v.x);
-		return;
-	case 2:
-		v = CVector(-v.x, v.y, -v.z);
-		return;
-	case 3:
-		v = CVector(-v.z, v.y, v.x);
+		case 0:
+			return;
+		case 1:
+			v = CVector(v.z, v.y, -v.x);
+			return;
+		case 2:
+			v = CVector(-v.x, v.y, -v.z);
+			return;
+		case 3:
+			v = CVector(-v.z, v.y, v.x);
 	}
 }
 
@@ -643,7 +650,7 @@ void CCollisionDetector::tileRotate(CVector &v, int rot)
 
 bool CCollisionDetector::sphereTest(const CVector &p1, const CCollisionModel *b1, const CVector &p2, const CCollisionModel *b2)
 {
-	float abs2 = (p2-p1).abs2();
+	float abs2 = (p2 - p1).abs2();
 	float rsum = b1->m_BSphere_r + b2->m_BSphere_r;
 	return abs2 < (rsum * rsum);
 }
@@ -659,7 +666,7 @@ float CCollisionDetector::dirTest(
 	float dmax2 = 0.0;
 
 	//determine the range of the points of body 1
-	for(unsigned int i=0; i < b1->m_Points.size(); i++)
+	for(unsigned int i = 0; i < b1->m_Points.size(); i++)
 	{
 		CVector thePoint = b1->m_Points[i];
 		thePoint *= o1;
@@ -677,7 +684,7 @@ float CCollisionDetector::dirTest(
 	}
 
 	//determine the range of the points of body 2
-	for(unsigned int i=0; i < b2->m_Points.size(); i++)
+	for(unsigned int i = 0; i < b2->m_Points.size(); i++)
 	{
 		CVector thePoint = b2->m_Points[i];
 		thePoint *= o2;
@@ -702,7 +709,7 @@ float CCollisionDetector::dirTest(
 
 	//Collision: negative distance
 
-	float dx = (dmin1+dmax1) - (dmin2+dmax2);
+	float dx = (dmin1 + dmax1) - (dmin2 + dmax2);
 	if(dx > 0.0) //body 1 on the right side
 	{
 		return dmin1 - dmax2;

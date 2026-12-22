@@ -30,8 +30,9 @@
   *@author CJP
   */
 
-class CGameRenderer : public CRenderer  {
-public: 
+class CGameRenderer : public CRenderer
+{
+public:
 	CGameRenderer();
 	~CGameRenderer() override;
 
@@ -63,7 +64,7 @@ protected:
 	//Used for faster, object-level clipping
 	//(compared to OpenGL face-based clipping)
 	CVector m_CamPlaneNor;
-	float   m_CamPlaneDist;
+	float m_CamPlaneDist;
 
 	void clearScreen();
 	void updateShadows();
@@ -93,9 +94,9 @@ protected:
 	void viewTrack_displaylist();
 
 	void viewTrackPart(
-		int xmin,int ymin,
-		int xmax,int ymax,
-		int dx,  int dy,
+		int xmin, int ymin,
+		int xmax, int ymax,
+		int dx, int dy,
 		int cur_zpos);
 	void viewPillar(int x, int y, int cur_zpos);
 

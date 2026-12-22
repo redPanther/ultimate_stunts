@@ -25,12 +25,13 @@
   *@author CJP
   */
 
-class CTextureLoader {
-public: 
+class CTextureLoader
+{
+public:
 	CTextureLoader(CString texdatfile);
 	~CTextureLoader();
 
-	CLODTexture ** m_TexArray;
+	CLODTexture **m_TexArray;
 	int m_N;
 
 protected:

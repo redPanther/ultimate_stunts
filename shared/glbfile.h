@@ -19,7 +19,9 @@
 #define GLBFILE_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "vector.h"
@@ -30,8 +32,9 @@ using namespace std;
   *@author CJP
   */
 
-class CGLBFile {
-public: 
+class CGLBFile
+{
+public:
 	CGLBFile();
 	~CGLBFile();
 
@@ -65,7 +68,8 @@ public:
 		{
 			unsigned int AnimationFlags;
 			CVector rotationOrigin, rotationVelocity;
-			float texturePeriod; vector<int> textures;
+			float texturePeriod;
+			vector<int> textures;
 		} animation;
 	};
 	vector<SPrimitive> m_Primitives;
@@ -77,7 +81,7 @@ protected:
 	bool processGeometry_07(const CString &name, CBinBuffer &data);
 
 	bool processVertices(SPrimitive &pr, CBinBuffer &data, unsigned int numVertices);
-	bool processIndices (SPrimitive &pr, CBinBuffer &data, unsigned int numIndices );
+	bool processIndices(SPrimitive &pr, CBinBuffer &data, unsigned int numIndices);
 };
 
 void tesselateSquare(CGLBFile::SPrimitive &pr, unsigned int tess);

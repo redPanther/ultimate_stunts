@@ -54,11 +54,11 @@ CTextureLoader::CTextureLoader(CString texdatfile)
 			break;
 	}
 
-	line=f.readl();  //# of textures
+	line = f.readl(); //# of textures
 	m_N = line.toInt();
 	m_TexArray = new CLODTexture *[m_N];
 
-	for(int i=0; i<m_N; i++) //textures
+	for(int i = 0; i < m_N; i++) //textures
 	{
 		line = f.readl();
 		m_TexArray[i] = new CLODTexture(nullptr);
@@ -77,13 +77,12 @@ CTextureLoader::CTextureLoader(CString texdatfile)
 		plist.push_back(p);
 		m_TexArray[i]->load(line, plist);
 	}
-
 }
 
 CTextureLoader::~CTextureLoader()
 {
-	for(int i=0; i<m_N; i++)
+	for(int i = 0; i < m_N; i++)
 		delete m_TexArray[i];
 
-	delete [] m_TexArray;
+	delete[] m_TexArray;
 }

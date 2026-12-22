@@ -19,7 +19,9 @@
 #define UPLOADMANAGER_H
 
 #include <list>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -29,16 +31,17 @@ using namespace std;
   *@author CJP
   */
 
-class CUploadManager {
-public: 
+class CUploadManager
+{
+public:
 	CUploadManager();
 	~CUploadManager();
 
 	int addFileRequest(unsigned int clientID, const CString &file);
 
 	bool sendNextChunk();
-protected:
 
+protected:
 	struct SFile
 	{
 		unsigned int clientID;

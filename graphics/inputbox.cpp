@@ -27,7 +27,8 @@ CInputBox::CInputBox()
 	m_Cancelled = false;
 }
 
-CInputBox::~CInputBox(){
+CInputBox::~CInputBox()
+{
 }
 
 int CInputBox::onKeyPress(int key)
@@ -41,7 +42,7 @@ int CInputBox::onKeyPress(int key)
 	if(key == SDLK_BACKSPACE)
 	{
 		if(m_Text.length() > 0)
-			m_Text = m_Text.mid(0, m_Text.length()-1);
+			m_Text = m_Text.mid(0, m_Text.length() - 1);
 
 		return WIDGET_REDRAW;
 	}
@@ -61,11 +62,11 @@ int CInputBox::onRedraw()
 	enterArea();
 	uiBegin();
 	uiDialog(m_W, m_H, m_Title);
-	float u = uiUnit(), h = 32.0*u, y = 0.16*m_H;
-	uiRoundRect(0.08*m_W, y, 0.84*m_W, h, 6.0*u, uiControlColor);
-	uiText(0.5*m_W, y + 0.5*h, 16.0*u, m_Text, uiHighlightColor, eUICenter);
-	float cursor = 0.5*(m_W + uiTextWidth(m_Text, 16.0*u)) + 2.0*u;
-	uiRoundRect(cursor, y + 7.0*u, 2.0*u, h - 14.0*u, 1.0*u, uiTextColor);
+	float u = uiUnit(), h = 32.0 * u, y = 0.16 * m_H;
+	uiRoundRect(0.08 * m_W, y, 0.84 * m_W, h, 6.0 * u, uiControlColor);
+	uiText(0.5 * m_W, y + 0.5 * h, 16.0 * u, m_Text, uiHighlightColor, eUICenter);
+	float cursor = 0.5 * (m_W + uiTextWidth(m_Text, 16.0 * u)) + 2.0 * u;
+	uiRoundRect(cursor, y + 7.0 * u, 2.0 * u, h - 14.0 * u, 1.0 * u, uiTextColor);
 	uiEnd();
 	return 0;
 }

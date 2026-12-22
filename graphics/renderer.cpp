@@ -92,18 +92,18 @@ bool CRenderer::reloadConfiguration()
 	//printf("Fog mode: %s\n", cnf.c_str());
 	if(cnf != "")
 	{
-		if(cnf == "off")	m_Settings.m_FogMode = -1;
-		if(cnf == "linear")	m_Settings.m_FogMode = GL_LINEAR;
-		if(cnf == "exp")	m_Settings.m_FogMode = GL_EXP;
-		if(cnf == "exp2")	m_Settings.m_FogMode = GL_EXP2;
+		if(cnf == "off") m_Settings.m_FogMode = -1;
+		if(cnf == "linear") m_Settings.m_FogMode = GL_LINEAR;
+		if(cnf == "exp") m_Settings.m_FogMode = GL_EXP;
+		if(cnf == "exp2") m_Settings.m_FogMode = GL_EXP2;
 	}
 
 	cnf = theMainConfig->getValue("graphics", "transparency");
 	//printf("Transparency: %s\n", cnf.c_str());
 	if(cnf != "")
 	{
-		if(cnf == "off")	m_Settings.m_Transparency = SGraphicSettings::off;
-		if(cnf == "blend")	m_Settings.m_Transparency = SGraphicSettings::blend;
+		if(cnf == "off") m_Settings.m_Transparency = SGraphicSettings::off;
+		if(cnf == "blend") m_Settings.m_Transparency = SGraphicSettings::blend;
 	}
 
 	cnf = theMainConfig->getValue("animation", "watertesselation");
@@ -130,19 +130,25 @@ bool CRenderer::reloadConfiguration()
 
 	//Next: use these settings
 	if(m_Settings.m_ZBuffer)
-		{glEnable(GL_DEPTH_TEST);}
+	{
+		glEnable(GL_DEPTH_TEST);
+	}
 	else
-		{glDisable(GL_DEPTH_TEST);}
+	{
+		glDisable(GL_DEPTH_TEST);
+	}
 
-	if(m_Settings.m_FogMode  < 0)
-		{glDisable(GL_FOG);}
+	if(m_Settings.m_FogMode < 0)
+	{
+		glDisable(GL_FOG);
+	}
 	else
 	{
 		glEnable(GL_FOG);
 		glFogi(GL_FOG_MODE, m_Settings.m_FogMode);
-		glFogf(GL_FOG_DENSITY, 2.0/(float)(TILESIZE*m_Settings.m_VisibleTiles));
+		glFogf(GL_FOG_DENSITY, 2.0 / (float)(TILESIZE * m_Settings.m_VisibleTiles));
 		glFogi(GL_FOG_START, 0);
-		glFogi(GL_FOG_END, TILESIZE*m_Settings.m_VisibleTiles);
+		glFogi(GL_FOG_END, TILESIZE * m_Settings.m_VisibleTiles);
 	}
 
 	if(m_Settings.m_Transparency == SGraphicSettings::blend)
@@ -169,16 +175,16 @@ bool CRenderer::reloadConfiguration()
 	*/
 
 	if(m_Settings.m_ShadowSmooth)
-		glShadeModel( GL_SMOOTH );
+		glShadeModel(GL_SMOOTH);
 	else
-		glShadeModel( GL_FLAT );
+		glShadeModel(GL_FLAT);
 
 	return true;
 }
 
 CRenderer::~CRenderer()
 {
-	delete [] m_FogColor;
+	delete[] m_FogColor;
 }
 
 void CRenderer::update()
@@ -187,21 +193,21 @@ void CRenderer::update()
 
 	//Set up openGL viewport + frustum stuff to window size
 
-	float ratio = (float) m_W / (float) m_H;
+	float ratio = (float)m_W / (float)m_H;
 	GLfloat near = 1.0;
 	GLfloat far = TILESIZE * m_Settings.m_VisibleTiles;
 	float hor_mul = near / 5.0;
-	GLfloat xs = ratio*hor_mul;
-	GLfloat ys = 1.0*hor_mul;
+	GLfloat xs = ratio * hor_mul;
+	GLfloat ys = 1.0 * hor_mul;
 
 	//printf("glViewport(%d, %d, %d, %d);\n", m_X, m_Y, m_W, m_H);
-	glViewport( m_X, m_Y, m_W, m_H );
+	glViewport(m_X, m_Y, m_W, m_H);
 
-	glMatrixMode( GL_PROJECTION );
+	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	glFrustum( -xs, xs, -ys, ys, near, far );
+	glFrustum(-xs, xs, -ys, ys, near, far);
 
-	glMatrixMode( GL_MODELVIEW );
+	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 }
 

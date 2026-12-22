@@ -20,13 +20,21 @@ int main(int argc, char *argv[])
 	if(argc > 6) options.theme = CTrackGenerator::SOptions::eTheme(atoi(argv[6]));
 
 	int created = 0, finished = 0;
-	for(unsigned int seed=first; seed <= last; seed++)
+	for(unsigned int seed = first; seed <= last; seed++)
 	{
 		CTrackGenerator generator;
-		if(!generator.generate(seed, options)) {fprintf(stderr, "%u: no way back\n", seed); continue;}
+		if(!generator.generate(seed, options))
+		{
+			fprintf(stderr, "%u: no way back\n", seed);
+			continue;
+		}
 		created++;
 		CString name = CString("tracks/random") + CString(seed) + ".track";
-		if(!generator.save(name)) {fprintf(stderr, "FAIL: can't save\n"); return 1;}
+		if(!generator.save(name))
+		{
+			fprintf(stderr, "FAIL: can't save\n");
+			return 1;
+		}
 		float time = CTrackGenerator::test(name, 400.0);
 		if(time > 0.0) finished++;
 		fprintf(stderr, "%u: %d tiles, %.1f s\n", seed, generator.getLength(), time);

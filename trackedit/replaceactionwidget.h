@@ -25,13 +25,14 @@
 /**
 	@author CJP <cornware-cjp@users.sourceforge.net>
 */
-class CReplaceActionWidget : public CActionWidget {
+class CReplaceActionWidget : public CActionWidget
+{
 public:
 	CReplaceActionWidget();
 	~CReplaceActionWidget() override;
 
 	int onKeyPress(int key) override;
-	int onMouseWheel(int dy) override {return m_TileSelect.onMouseWheel(dy);}
+	int onMouseWheel(int dy) override { return m_TileSelect.onMouseWheel(dy); }
 
 	//What the icon under the mouse does, or the name of the selected tile
 	CString getDescription() const;

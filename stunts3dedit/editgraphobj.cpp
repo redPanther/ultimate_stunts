@@ -50,7 +50,7 @@ bool CEditGraphObj::loadGLBFile(CString filename)
 	if(!f.load(filename)) return false;
 
 	clear();
-	for(unsigned int p=0; p < f.m_Primitives.size(); p++)
+	for(unsigned int p = 0; p < f.m_Primitives.size(); p++)
 	{
 		m_Primitives.push_back(CPrimitive());
 		CPrimitive &pr2 = m_Primitives.back();
@@ -80,7 +80,7 @@ bool CEditGraphObj::loadGLBFile(CString filename)
 		pr2.m_Animation.texturePeriod = pr1.animation.texturePeriod;
 		pr2.m_Animation.textures = pr1.animation.textures;
 
-		for(unsigned int v=0; v < pr1.vertex.size(); v++)
+		for(unsigned int v = 0; v < pr1.vertex.size(); v++)
 		{
 			CVertex vt2;
 			CGLBFile::SVertex &vt1 = pr1.vertex[v];
@@ -132,35 +132,38 @@ void CEditGraphObj::merge(const CEditGraphObj &obj, const CString &lods)
 	//calculate CG position
 	CVector CG1, CG2;
 	unsigned int num1 = 0, num2 = 0;
-	for(unsigned int i=0; i < obj.m_Primitives.size(); i++)
-		for(unsigned int j=0; j < obj.m_Primitives[i].m_Vertex.size(); j++)
+	for(unsigned int i = 0; i < obj.m_Primitives.size(); i++)
+		for(unsigned int j = 0; j < obj.m_Primitives[i].m_Vertex.size(); j++)
 		{
 			CG2 += obj.m_Primitives[i].m_Vertex[j].pos;
 			num2++;
 		}
 	CG2 /= num2;
 
-	for(unsigned int i=0; i < m_Primitives.size(); i++)
-		for(unsigned int j=0; j < m_Primitives[i].m_Vertex.size(); j++)
+	for(unsigned int i = 0; i < m_Primitives.size(); i++)
+		for(unsigned int j = 0; j < m_Primitives[i].m_Vertex.size(); j++)
 		{
 			CG1 += m_Primitives[i].m_Vertex[j].pos;
 			num1++;
 		}
 	CG1 /= num1;
 
-	for(unsigned int i=0; i < obj.m_Primitives.size(); i++)
+	for(unsigned int i = 0; i < obj.m_Primitives.size(); i++)
 	{
 		CPrimitive thePrimitive = obj.m_Primitives[i];
 
 		//Correct CG position
 		thePrimitive.m_Material.LODs = lods;
-		for(unsigned int j=0; j < thePrimitive.m_Vertex.size(); j++)
+		for(unsigned int j = 0; j < thePrimitive.m_Vertex.size(); j++)
 			thePrimitive.m_Vertex[j].pos += CG1 - CG2;
 
 		int match = -1;
-		for(unsigned int j=0; j < m_Primitives.size(); j++)
+		for(unsigned int j = 0; j < m_Primitives.size(); j++)
 			if(m_Primitives[j].m_Name == thePrimitive.m_Name)
-				{match = j; break;}
+			{
+				match = j;
+				break;
+			}
 
 		if(match < 0) //no match: just add it to the end
 		{
@@ -172,15 +175,14 @@ void CEditGraphObj::merge(const CEditGraphObj &obj, const CString &lods)
 		thePrimitive.m_Name = thePrimitive.m_Name + "_" + lods;
 
 		//set the color
-		for(unsigned int j=0; j < thePrimitive.m_Vertex.size(); j++)
+		for(unsigned int j = 0; j < thePrimitive.m_Vertex.size(); j++)
 		{
 			thePrimitive.m_Vertex[j].col = m_Primitives[match].m_Vertex[0].col;
 			thePrimitive.m_Vertex[j].opacity = m_Primitives[match].m_Vertex[0].opacity;
 			thePrimitive.m_Vertex[j].reflectance = m_Primitives[match].m_Vertex[0].reflectance;
 		}
-		
+
 		m_Primitives.insert(m_Primitives.begin() + match, thePrimitive);
-		
 	}
 }
 
@@ -203,17 +205,17 @@ void CEditGraphObj::saveGLTFile(const CString &filename)
 
 	//State variables:
 	CVertex state;
-		state.pos = CVector(0,0,0);
-		state.nor = CVector(0,1,0);
-		state.col = CVector(1,1,1);
-		state.opacity = 1.0;
-		state.reflectance = 0.0;
-		state.tex = CVector(0,0,0);
+	state.pos = CVector(0, 0, 0);
+	state.nor = CVector(0, 1, 0);
+	state.col = CVector(1, 1, 1);
+	state.opacity = 1.0;
+	state.reflectance = 0.0;
+	state.tex = CVector(0, 0, 0);
 	int texid = -1;
 	CString name = "default-name";
 	CString LODs = "1234c";
 
-	for(unsigned int i=0; i<m_Primitives.size(); i++)
+	for(unsigned int i = 0; i < m_Primitives.size(); i++)
 	{
 		CPrimitive &pr = m_Primitives[i];
 
@@ -232,7 +234,7 @@ void CEditGraphObj::saveGLTFile(const CString &filename)
 			//rewrite the entire state (set the current state totally invalid)
 			//TODO: more efficient
 			texid = -2;
-			state.col = state.nor = state.tex = CVector(2,2,2);
+			state.col = state.nor = state.tex = CVector(2, 2, 2);
 			state.opacity = state.reflectance = 2;
 		}
 		if(!(pr.m_Material.texture == texid))
@@ -267,46 +269,45 @@ void CEditGraphObj::saveGLTFile(const CString &filename)
 			{
 				line += CString(pr.m_Animation.textures[0]);
 				if(pr.m_Animation.textures.size() > 1)
-					for(unsigned int i=1; i < pr.m_Animation.textures.size(); i++)
+					for(unsigned int i = 1; i < pr.m_Animation.textures.size(); i++)
 						line += CString(",") + pr.m_Animation.textures[i];
 			}
 			f.writel(line);
 		}
-		
-		for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
+
+		for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 		{
 			CVertex &vt = pr.m_Vertex[j];
 
 			//normal
-			if((vt.nor-state.nor).abs2() > 0.0001)
+			if((vt.nor - state.nor).abs2() > 0.0001)
 			{
-				f.writel(CString("Normal ")+vt.nor.x+", "+vt.nor.y+", "+vt.nor.z);
+				f.writel(CString("Normal ") + vt.nor.x + ", " + vt.nor.y + ", " + vt.nor.z);
 				state.nor = vt.nor;
 			}
 
 			//texcoord
-			if((vt.tex-state.tex).abs2() > 0.000001)
+			if((vt.tex - state.tex).abs2() > 0.000001)
 			{
-				f.writel(CString("TexCoord ")+vt.tex.x+", "+vt.tex.y);
+				f.writel(CString("TexCoord ") + vt.tex.x + ", " + vt.tex.y);
 				state.tex = vt.tex;
 			}
 
 			//vertex
-			f.writel(CString("Vertex ")+vt.pos.x+", "+vt.pos.y+", "+vt.pos.z);
+			f.writel(CString("Vertex ") + vt.pos.x + ", " + vt.pos.y + ", " + vt.pos.z);
 		}
-		for(unsigned int j=0; j<pr.m_Index.size(); j++)
+		for(unsigned int j = 0; j < pr.m_Index.size(); j++)
 			f.writel(CString("Index ") + pr.m_Index[j]);
 
 		f.writel("End");
 	}
-
 }
 
 void CEditGraphObj::saveGLBFile(const CString &filename)
 {
 	CGLBFile f;
 
-	for(unsigned int p=0; p < m_Primitives.size(); p++)
+	for(unsigned int p = 0; p < m_Primitives.size(); p++)
 	{
 		CPrimitive &pr1 = m_Primitives[p];
 		f.m_Primitives.push_back(CGLBFile::SPrimitive());
@@ -317,8 +318,8 @@ void CEditGraphObj::saveGLBFile(const CString &filename)
 		//Animation
 		pr2.animation.AnimationFlags = 0;
 		if(pr1.m_Animation.rotationEnabled) pr2.animation.AnimationFlags |= 0x1;
-		if(pr1.m_Animation.textureEnabled)  pr2.animation.AnimationFlags |= 0x2;
-		pr2.animation.rotationOrigin   = pr1.m_Animation.rotationOrigin;
+		if(pr1.m_Animation.textureEnabled) pr2.animation.AnimationFlags |= 0x2;
+		pr2.animation.rotationOrigin = pr1.m_Animation.rotationOrigin;
 		pr2.animation.rotationVelocity = pr1.m_Animation.rotationVelocity;
 		pr2.animation.texturePeriod = pr1.m_Animation.texturePeriod;
 		pr2.animation.textures = pr1.m_Animation.textures;
@@ -339,7 +340,7 @@ void CEditGraphObj::saveGLBFile(const CString &filename)
 		pr2.material.Texture = pr1.m_Material.texture;
 
 		//Vertices
-		for(unsigned int v=0; v < pr1.m_Vertex.size(); v++)
+		for(unsigned int v = 0; v < pr1.m_Vertex.size(); v++)
 		{
 			CGLBFile::SVertex vt2;
 			CVertex &vt1 = pr1.m_Vertex[v];
@@ -360,7 +361,7 @@ void CEditGraphObj::saveGLBFile(const CString &filename)
 
 void CEditGraphObj::convertToVertexArrays()
 {
-	for(unsigned int p=0; p < m_Primitives.size(); p++)
+	for(unsigned int p = 0; p < m_Primitives.size(); p++)
 	{
 		CPrimitive &pr = m_Primitives[p];
 
@@ -375,7 +376,9 @@ void CEditGraphObj::convertToVertexArrays()
 			pr.m_Material.replacementColor.z *= pr.m_Material.modulationColor.z;
 		}
 		else
-			{pr.m_Material.replacementColor = pr.m_Material.modulationColor;}
+		{
+			pr.m_Material.replacementColor = pr.m_Material.modulationColor;
+		}
 		pr.m_Material.emissivity = 0;
 
 		unsigned int maxIndex = pr.m_Vertex.size() - 1;
@@ -384,99 +387,98 @@ void CEditGraphObj::convertToVertexArrays()
 
 		switch(pr.m_Type)
 		{
-		case CPrimitive::VertexArray:
-			writeIndex = maxIndex+1;
-			break;
+			case CPrimitive::VertexArray:
+				writeIndex = maxIndex + 1;
+				break;
 
-		case CPrimitive::Triangles:
-			for(readIndex=0; readIndex <= maxIndex; readIndex++)
-			{
-				CVertex v = pr.m_Vertex[readIndex];
-				pr.m_Index.push_back(findOrAdd(pr, v, writeIndex));
-			}
-			break;
-		
-		case CPrimitive::Quads:
-			for(readIndex=0; readIndex <= maxIndex; readIndex+= 4)
-			{
-				CVertex v1 = pr.m_Vertex[readIndex];
-				CVertex v2 = pr.m_Vertex[readIndex+1];
-				CVertex v3 = pr.m_Vertex[readIndex+2];
-				CVertex v4 = pr.m_Vertex[readIndex+3];
-
-				unsigned int index1 = findOrAdd(pr, v1, writeIndex);
-				unsigned int index2 = findOrAdd(pr, v2, writeIndex);
-				unsigned int index3 = findOrAdd(pr, v3, writeIndex);
-				unsigned int index4 = findOrAdd(pr, v4, writeIndex);
-
-				pr.m_Index.push_back(index1);
-				pr.m_Index.push_back(index2);
-				pr.m_Index.push_back(index3);
-				pr.m_Index.push_back(index1);
-				pr.m_Index.push_back(index3);
-				pr.m_Index.push_back(index4);
-			}
-			break;
-
-		case CPrimitive::TriangleStrip:
-		case CPrimitive::QuadStrip:
-		{
-			if(maxIndex < 2) break;
-			unsigned int index1 = 0;
-			unsigned int index2 = 1;
-			writeIndex = 2;
-			bool even = false;
-			for(readIndex=2; readIndex <= maxIndex; readIndex++)
-			{
-				CVertex v3 = pr.m_Vertex[readIndex];
-
-				unsigned int index3 = findOrAdd(pr, v3, writeIndex);
-
-				if(even)
+			case CPrimitive::Triangles:
+				for(readIndex = 0; readIndex <= maxIndex; readIndex++)
 				{
-					pr.m_Index.push_back(index3);
-					pr.m_Index.push_back(index2);
-					pr.m_Index.push_back(index1);
+					CVertex v = pr.m_Vertex[readIndex];
+					pr.m_Index.push_back(findOrAdd(pr, v, writeIndex));
 				}
-				else
+				break;
+
+			case CPrimitive::Quads:
+				for(readIndex = 0; readIndex <= maxIndex; readIndex += 4)
 				{
+					CVertex v1 = pr.m_Vertex[readIndex];
+					CVertex v2 = pr.m_Vertex[readIndex + 1];
+					CVertex v3 = pr.m_Vertex[readIndex + 2];
+					CVertex v4 = pr.m_Vertex[readIndex + 3];
+
+					unsigned int index1 = findOrAdd(pr, v1, writeIndex);
+					unsigned int index2 = findOrAdd(pr, v2, writeIndex);
+					unsigned int index3 = findOrAdd(pr, v3, writeIndex);
+					unsigned int index4 = findOrAdd(pr, v4, writeIndex);
+
 					pr.m_Index.push_back(index1);
 					pr.m_Index.push_back(index2);
 					pr.m_Index.push_back(index3);
+					pr.m_Index.push_back(index1);
+					pr.m_Index.push_back(index3);
+					pr.m_Index.push_back(index4);
 				}
+				break;
 
-				index1 = index2;
-				index2 = index3;
-				even = !even;
-			}
-			break;
-		}
-		
-		case CPrimitive::Polygon:
-		{
-			if(maxIndex < 2) break;
-			unsigned int index1 = 1;
-			writeIndex = 2;
-			for(readIndex=2; readIndex <= maxIndex; readIndex++)
+			case CPrimitive::TriangleStrip:
+			case CPrimitive::QuadStrip:
 			{
-				CVertex v2 = pr.m_Vertex[readIndex];
+				if(maxIndex < 2) break;
+				unsigned int index1 = 0;
+				unsigned int index2 = 1;
+				writeIndex = 2;
+				bool even = false;
+				for(readIndex = 2; readIndex <= maxIndex; readIndex++)
+				{
+					CVertex v3 = pr.m_Vertex[readIndex];
 
-				unsigned int index2 = findOrAdd(pr, v2, writeIndex);
+					unsigned int index3 = findOrAdd(pr, v3, writeIndex);
 
-				pr.m_Index.push_back(0);
-				pr.m_Index.push_back(index1);
-				pr.m_Index.push_back(index2);
+					if(even)
+					{
+						pr.m_Index.push_back(index3);
+						pr.m_Index.push_back(index2);
+						pr.m_Index.push_back(index1);
+					}
+					else
+					{
+						pr.m_Index.push_back(index1);
+						pr.m_Index.push_back(index2);
+						pr.m_Index.push_back(index3);
+					}
 
-				index1 = index2;
+					index1 = index2;
+					index2 = index3;
+					even = !even;
+				}
+				break;
 			}
-			break;
-		}
 
+			case CPrimitive::Polygon:
+			{
+				if(maxIndex < 2) break;
+				unsigned int index1 = 1;
+				writeIndex = 2;
+				for(readIndex = 2; readIndex <= maxIndex; readIndex++)
+				{
+					CVertex v2 = pr.m_Vertex[readIndex];
+
+					unsigned int index2 = findOrAdd(pr, v2, writeIndex);
+
+					pr.m_Index.push_back(0);
+					pr.m_Index.push_back(index1);
+					pr.m_Index.push_back(index2);
+
+					index1 = index2;
+				}
+				break;
+			}
 		}
 
 		pr.m_Vertex.resize(writeIndex);
 		printf("Object %s reduced from %d to %d vertices\n",
-			pr.m_Name.c_str(), maxIndex+1, writeIndex);
+			pr.m_Name.c_str(), maxIndex + 1, writeIndex);
 
 		pr.m_Type = CPrimitive::VertexArray;
 	}
@@ -485,9 +487,12 @@ void CEditGraphObj::convertToVertexArrays()
 unsigned int CEditGraphObj::findOrAdd(CPrimitive &pr, const CVertex &v, unsigned int &writeIndex)
 {
 	int found = -1;
-	for(unsigned int i=0; i < writeIndex; i++)
+	for(unsigned int i = 0; i < writeIndex; i++)
 		if(isEqual(pr.m_Vertex[i], v))
-			{found = i; break;}
+		{
+			found = i;
+			break;
+		}
 
 	if(found < 0)
 	{
@@ -501,8 +506,7 @@ unsigned int CEditGraphObj::findOrAdd(CPrimitive &pr, const CVertex &v, unsigned
 
 bool CEditGraphObj::isEqual(const CVertex &v1, const CVertex &v2)
 {
-	return
-		(v1.pos - v2.pos).abs() < 0.001 &&
+	return (v1.pos - v2.pos).abs() < 0.001 &&
 		(v1.nor - v2.nor).abs() < 0.001 &&
 		(v1.col - v2.col).abs() < 0.001 &&
 		(v1.tex - v2.tex).abs() < 0.0001 &&
@@ -526,15 +530,18 @@ void CEditGraphObj::render(const CString &visibleLODs)
 	m_ObjList = glGenLists(1);
 	glNewList(m_ObjList, GL_COMPILE);
 
-	for(unsigned int i=0; i<m_Primitives.size(); i++)
+	for(unsigned int i = 0; i < m_Primitives.size(); i++)
 	{
 		CPrimitive &pr = m_Primitives[i];
 
 		CString LODs = pr.m_Material.LODs;
 		bool doit = false;
-		for(unsigned int j=0; j < LODs.length(); j++)
-			if(visibleLODs.inStr( (LODs[j]) ) >= 0)
-				{doit = true; break;}
+		for(unsigned int j = 0; j < LODs.length(); j++)
+			if(visibleLODs.inStr((LODs[j])) >= 0)
+			{
+				doit = true;
+				break;
+			}
 		if(!doit) continue;
 
 		//Standard colors
@@ -565,7 +572,7 @@ void CEditGraphObj::render(const CString &visibleLODs)
 		setMaterialColor();
 
 		glBegin(GL_TRIANGLES);
-		for(unsigned int k=0; k<pr.m_Index.size(); k++)
+		for(unsigned int k = 0; k < pr.m_Index.size(); k++)
 		{
 			unsigned int j = pr.m_Index[k];
 			CVertex &vt = pr.m_Vertex[j];
@@ -586,14 +593,14 @@ void CEditGraphObj::render(const CString &visibleLODs)
 
 			glDisable(GL_TEXTURE_2D);
 			glDisable(GL_LIGHTING);
-			glColor4f(0,1,1,1);
+			glColor4f(0, 1, 1, 1);
 
 			glBegin(GL_LINES);
 			glVertex3f(p1.x, p1.y, p1.z);
 			glVertex3f(p2.x, p2.y, p2.z);
 			glEnd();
 
-			glColor4f(1,1,1,1);
+			glColor4f(1, 1, 1, 1);
 			glEnable(GL_LIGHTING);
 		}
 	}
@@ -604,8 +611,8 @@ void CEditGraphObj::render(const CString &visibleLODs)
 	m_ObjListRef = glGenLists(1);
 	glNewList(m_ObjListRef, GL_COMPILE);
 
-	m_ColorState = CVector(1,1,1);
-	for(unsigned int i=0; i<m_Primitives.size(); i++)
+	m_ColorState = CVector(1, 1, 1);
+	for(unsigned int i = 0; i < m_Primitives.size(); i++)
 	{
 		CPrimitive &pr = m_Primitives[i];
 		if(pr.m_Material.LODs.inStr('1') < 0) continue; //reflection model = LOD 1
@@ -616,7 +623,7 @@ void CEditGraphObj::render(const CString &visibleLODs)
 			setMaterialColor();
 
 			glBegin(GL_TRIANGLES);
-			for(unsigned int k=0; k<pr.m_Index.size(); k++)
+			for(unsigned int k = 0; k < pr.m_Index.size(); k++)
 			{
 				unsigned int j = pr.m_Index[k];
 				CVertex &vt = pr.m_Vertex[j];
@@ -630,7 +637,7 @@ void CEditGraphObj::render(const CString &visibleLODs)
 		else
 		{
 			glBegin(pr.m_Type);
-			for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
+			for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 			{
 				CVertex &vt = pr.m_Vertex[j];
 				CVector &nor = vt.nor;
@@ -646,7 +653,7 @@ void CEditGraphObj::render(const CString &visibleLODs)
 
 	glEndList();
 
-	
+
 	isRendered = true;
 }
 

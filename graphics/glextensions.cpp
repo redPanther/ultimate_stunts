@@ -67,7 +67,8 @@ PFNGLDELETEBUFFERSPROC CGLExtensions::glDeleteBuffers;
 
 float CGLExtensions::maxAnisotropy = 1.0;
 
-template<class T> static bool load(T &function, const char *name)
+template <class T>
+static bool load(T &function, const char *name)
 {
 	function = (T)SDL_GL_GetProcAddress(name);
 	return function != nullptr;

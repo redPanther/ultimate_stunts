@@ -48,33 +48,33 @@ CMainPage::CMainPage() : CGUIPage()
 	};
 	m_RenderWidget = new CRenderWidget;
 	m_RenderWidget->m_Renderer = m_Renderer;
-	add(m_RenderWidget, side, 0.05, 1.0-side, top-0.09);
+	add(m_RenderWidget, side, 0.05, 1.0 - side, top - 0.09);
 
 	m_HintLabel = new CLabel;
-	add(m_HintLabel, side, 0.0, 1.0-side, 0.05);
+	add(m_HintLabel, side, 0.0, 1.0 - side, 0.05);
 
 	m_FilanemeLabel = new CLabel;
-	add(m_FilanemeLabel, side, top-0.04, 1.0-side, 0.04);
+	add(m_FilanemeLabel, side, top - 0.04, 1.0 - side, 0.04);
 
 	m_Compass = new CCompass;
 	m_Compass->setCamera(m_Camera);
 	add(m_Compass, 0.0, 0.0, side, 0.12);
 
 	m_ActionWidget = new CReplaceActionWidget;
-	add(m_ActionWidget, 0.0, 0.12, side, top-0.12);
+	add(m_ActionWidget, 0.0, 0.12, side, top - 0.12);
 
 	m_IconBar = new CIconBar;
 	m_IconBar->m_ShowLabels = true;
-	m_IconBar->addIcon(CIconList::eLoad       , 0.1, _("Load track"), _("Load"));
-	m_IconBar->addIcon(CIconList::eImport     , 1.1, _("Import Stunts track"), _("Import"));
-	m_IconBar->addIcon(CIconList::eSave       , 1.1, _("Save track"), _("Save"));
-	m_IconBar->addIcon(CIconList::eQuit       , 1.1, _("Exit"), _("Exit"));
-	m_IconBar->addIcon(CIconList::eUndo       , 2.1, _("Undo"), _("Undo"));
-	m_IconBar->addIcon(CIconList::eRedo       , 1.1, _("Redo"), _("Redo"));
-	m_IconBar->addIcon(CIconList::eTiles      , 2.1, _("Change tiles collection"), _("Tiles"));
-	m_IconBar->addIcon(CIconList::eScenery    , 1.1, _("Change scenery settings"), _("Scenery"));
+	m_IconBar->addIcon(CIconList::eLoad, 0.1, _("Load track"), _("Load"));
+	m_IconBar->addIcon(CIconList::eImport, 1.1, _("Import Stunts track"), _("Import"));
+	m_IconBar->addIcon(CIconList::eSave, 1.1, _("Save track"), _("Save"));
+	m_IconBar->addIcon(CIconList::eQuit, 1.1, _("Exit"), _("Exit"));
+	m_IconBar->addIcon(CIconList::eUndo, 2.1, _("Undo"), _("Undo"));
+	m_IconBar->addIcon(CIconList::eRedo, 1.1, _("Redo"), _("Redo"));
+	m_IconBar->addIcon(CIconList::eTiles, 2.1, _("Change tiles collection"), _("Tiles"));
+	m_IconBar->addIcon(CIconList::eScenery, 1.1, _("Change scenery settings"), _("Scenery"));
 	m_IconBar->addIcon(CIconList::eResizeTrack, 1.1, _("Resize the track"), _("Size"));
-	add(m_IconBar, 0.0, top, 1.0, 1.0-top);
+	add(m_IconBar, 0.0, top, 1.0, 1.0 - top);
 
 	m_NormalNumWidgets = m_Widgets.size();
 
@@ -155,10 +155,9 @@ void CMainPage::moveCursor(int dx, int dy, int dz)
 {
 	m_Clicked = false;
 	theTrackDocument->moveCursor(
-		theTrackDocument->getCursorX()+dx,
-		theTrackDocument->getCursorY()+dy,
-		theTrackDocument->getCursorZ()+dz
-		);
+		theTrackDocument->getCursorX() + dx,
+		theTrackDocument->getCursorY() + dy,
+		theTrackDocument->getCursorZ() + dz);
 	theTrackDocument->applyAction(); //action could be changed
 	m_Camera->setTargetPos(theTrackDocument->getCursorPos());
 }
@@ -191,13 +190,13 @@ int CMainPage::onGamepadButton(unsigned int code)
 	if(m_Widgets.size() != m_NormalNumWidgets) return 0;
 	switch(int((code - JOYSTICK) % JOY_NUMCODES) - JOY_BTN)
 	{
-	case SDL_CONTROLLER_BUTTON_X:         return onKeyPress('r');
-	case SDL_CONTROLLER_BUTTON_Y:         return onKeyPress(SDLK_TAB);
-	case SDL_CONTROLLER_BUTTON_LEFTSTICK: return onKeyPress(SDLK_DELETE);
-	case SDL_CONTROLLER_BUTTON_START:     return startTestDrive();
-	case SDL_CONTROLLER_BUTTON_BACK:
-		theTrackDocument->undo();
-		return WIDGET_REDRAW;
+		case SDL_CONTROLLER_BUTTON_X: return onKeyPress('r');
+		case SDL_CONTROLLER_BUTTON_Y: return onKeyPress(SDLK_TAB);
+		case SDL_CONTROLLER_BUTTON_LEFTSTICK: return onKeyPress(SDLK_DELETE);
+		case SDL_CONTROLLER_BUTTON_START: return startTestDrive();
+		case SDL_CONTROLLER_BUTTON_BACK:
+			theTrackDocument->undo();
+			return WIDGET_REDRAW;
 	}
 	return 0;
 }
@@ -211,12 +210,12 @@ int CMainPage::moveCamera()
 
 	const CGamepads &pads = theWinSystem->m_Gamepads;
 	bool moved = false;
-	for(unsigned int i=0; i < MAX_NUM_JOYSTICKS; i++)
+	for(unsigned int i = 0; i < MAX_NUM_JOYSTICKS; i++)
 	{
 		if(!pads.isConnected(i)) continue;
 		auto axis = [&pads, i](int nr)
 		{
-			unsigned int code = JOYSTICK + i*JOY_NUMCODES + JOY_AXIS + 2*nr;
+			unsigned int code = JOYSTICK + i * JOY_NUMCODES + JOY_AXIS + 2 * nr;
 			return pads.getValue(code) - pads.getValue(code + 1);
 		};
 		float x = axis(SDL_CONTROLLER_AXIS_RIGHTX), y = axis(SDL_CONTROLLER_AXIS_RIGHTY);
@@ -239,9 +238,9 @@ int CMainPage::onKeyPress(int key)
 {
 	SDL_Keymod modState = SDL_GetModState();
 
-	if(m_Widgets.size()==m_NormalNumWidgets) //otherwise, maybe there is e.g. a messagebox.
+	if(m_Widgets.size() == m_NormalNumWidgets) //otherwise, maybe there is e.g. a messagebox.
 	{
-		CVector movement(0,0,0);
+		CVector movement(0, 0, 0);
 
 		//Action-based key handling
 		int action_ret = m_ActionWidget->onKeyPress(key);
@@ -250,57 +249,61 @@ int CMainPage::onKeyPress(int key)
 		//Otherwise, default key handling
 		switch(key)
 		{
-		case SDLK_ESCAPE:
-			return WIDGET_CANCELLED | WIDGET_QUIT;
-		case SDLK_PAGEUP:
-			movement.y = 1;
-			break;
-		case SDLK_PAGEDOWN:
-			movement.y = -1;
-			break;
-		case SDLK_LEFT:
-			movement.x = -1;
-			break;
-		case SDLK_RIGHT:
-			movement.x = 1;
-			break;
-		case SDLK_UP:
-			movement.z = -1;
-			break;
-		case SDLK_DOWN:
-			movement.z = 1;
-			break;
-		case 't':
-			return startTestDrive();
-		case 'q':
-			m_Camera->turnRight(-0.15);
-			return WIDGET_REDRAW;
-		case 'e':
-			m_Camera->turnRight(0.15);
-			return WIDGET_REDRAW;
-		case '+':
-			return onMouseWheel(1);
-		case '-':
-			return onMouseWheel(-1);
-		case 'z':
-		case 'Z':
-			if(modState & KMOD_CTRL)
-			{
-				if(modState & KMOD_SHIFT)
-					{theTrackDocument->redo();} //Ctrl-Shift-z = redo`
-				else
-					{theTrackDocument->undo();} //Ctrl-z = undo
-			}
-			break;
+			case SDLK_ESCAPE:
+				return WIDGET_CANCELLED | WIDGET_QUIT;
+			case SDLK_PAGEUP:
+				movement.y = 1;
+				break;
+			case SDLK_PAGEDOWN:
+				movement.y = -1;
+				break;
+			case SDLK_LEFT:
+				movement.x = -1;
+				break;
+			case SDLK_RIGHT:
+				movement.x = 1;
+				break;
+			case SDLK_UP:
+				movement.z = -1;
+				break;
+			case SDLK_DOWN:
+				movement.z = 1;
+				break;
+			case 't':
+				return startTestDrive();
+			case 'q':
+				m_Camera->turnRight(-0.15);
+				return WIDGET_REDRAW;
+			case 'e':
+				m_Camera->turnRight(0.15);
+				return WIDGET_REDRAW;
+			case '+':
+				return onMouseWheel(1);
+			case '-':
+				return onMouseWheel(-1);
+			case 'z':
+			case 'Z':
+				if(modState & KMOD_CTRL)
+				{
+					if(modState & KMOD_SHIFT)
+					{
+						theTrackDocument->redo();
+					} //Ctrl-Shift-z = redo`
+					else
+					{
+						theTrackDocument->undo();
+					} //Ctrl-z = undo
+				}
+				break;
 		}
 
 		if(movement.abs2() > 0.1)
 		{
-			int dx=0,dy=0,dz=0;
+			int dx = 0, dy = 0, dz = 0;
 
 			if(fabsf(movement.y) > 0.1)
 			{
-				dy = (movement.y>0) ? 1 : -1;
+				dy = (movement.y > 0) ? 1 : -1;
 			}
 			else
 			{
@@ -310,11 +313,11 @@ int CMainPage::onKeyPress(int key)
 
 				if(fabsf(movement.x) > fabsf(movement.z))
 				{
-					dx = (movement.x>0) ? 1 : -1;
+					dx = (movement.x > 0) ? 1 : -1;
 				}
 				else
 				{
-					dz = (movement.z>0) ? 1 : -1;
+					dz = (movement.z > 0) ? 1 : -1;
 				}
 			}
 
@@ -343,7 +346,7 @@ int CMainPage::onMouseClick(int x, int y, unsigned int buttons)
 		int tileX = 0, tileZ = 0;
 		if(dragged || buttons != SDL_BUTTON_LEFT ||
 			!m_Renderer->getTileAt(x - m_RenderWidget->getX(), y - m_RenderWidget->getY(), tileX, tileZ))
-				return 0;
+			return 0;
 		int dx = tileX - theTrackDocument->getCursorX(), dz = tileZ - theTrackDocument->getCursorZ();
 		//The first click never changes anything, also not at the place where the cursor already is
 		if(dx == 0 && dz == 0 && m_Clicked) return m_ActionWidget->onKeyPress(SDLK_RETURN);
@@ -358,30 +361,30 @@ int CMainPage::onMouseClick(int x, int y, unsigned int buttons)
 	if(m_Compass->isInWidget(x, y))
 		if(m_Compass->onMouseClick(x, y, buttons) & WIDGET_QUIT)
 		{
-			int dx=0,dy=0,dz=0;
+			int dx = 0, dy = 0, dz = 0;
 
 			switch(m_Compass->m_Selection)
 			{
-			case CCompass::eXup:
-				dx = 1;
-				break;
-			case CCompass::eXdn:
-				dx = -1;
-				break;
-			case CCompass::eYup:
-				dy = 1;
-				break;
-			case CCompass::eYdn:
-				dy = -1;
-				break;
-			case CCompass::eZup:
-				dz = 1;
-				break;
-			case CCompass::eZdn:
-				dz = -1;
-				break;
-			case CCompass::eNone:
-				break;
+				case CCompass::eXup:
+					dx = 1;
+					break;
+				case CCompass::eXdn:
+					dx = -1;
+					break;
+				case CCompass::eYup:
+					dy = 1;
+					break;
+				case CCompass::eYdn:
+					dy = -1;
+					break;
+				case CCompass::eZup:
+					dz = 1;
+					break;
+				case CCompass::eZdn:
+					dz = -1;
+					break;
+				case CCompass::eNone:
+					break;
 			}
 
 			moveCursor(dx, dy, dz);
@@ -397,7 +400,7 @@ int CMainPage::onMouseMove(int x, int y, unsigned int buttons)
 	m_MouseX = x;
 	m_MouseY = y;
 
-	if(m_Widgets.size()==m_NormalNumWidgets) //otherwise, maybe there is e.g. a messagebox.
+	if(m_Widgets.size() == m_NormalNumWidgets) //otherwise, maybe there is e.g. a messagebox.
 	{
 		if(m_ActionWidget->isInWidget(x, y))
 			return m_ActionWidget->onMouseMove(x, y, buttons);
@@ -405,36 +408,36 @@ int CMainPage::onMouseMove(int x, int y, unsigned int buttons)
 		if(m_Compass->isInWidget(x, y))
 			return m_Compass->onMouseMove(x, y, buttons);
 
-		if(m_RenderWidget->isInWidget(x,y) && buttons != 0)
+		if(m_RenderWidget->isInWidget(x, y) && buttons != 0)
 		{
 			if(m_PrevMouseX < 0 || m_PrevMouseY < 0)
 			{
 				m_PrevMouseX = x;
 				m_PrevMouseY = y;
 			}
-	
+
 			int dx = x - m_PrevMouseX;
 			int dy = y - m_PrevMouseY;
 			m_DragDistance += abs(dx) + abs(dy);
-			if(dx >  10) dx =  10;
+			if(dx > 10) dx = 10;
 			if(dx < -10) dx = -10;
-			if(dy >  10) dy =  10;
+			if(dy > 10) dy = 10;
 			if(dy < -10) dy = -10;
-	
+
 			if(buttons & SDL_BUTTON(1))
 			{
-				m_Camera->turnRight(-0.01*dx);
-				m_Camera->turnUp(-0.01*dy);
+				m_Camera->turnRight(-0.01 * dx);
+				m_Camera->turnUp(-0.01 * dy);
 			}
-	
+
 			if(buttons & SDL_BUTTON(3))
 			{
-				m_Camera->zoomOut(1.0 - 0.005*dy);
+				m_Camera->zoomOut(1.0 - 0.005 * dy);
 			}
-	
+
 			m_PrevMouseX = x;
 			m_PrevMouseY = y;
-	
+
 			return WIDGET_REDRAW;
 		}
 		else
@@ -444,7 +447,7 @@ int CMainPage::onMouseMove(int x, int y, unsigned int buttons)
 		}
 
 		int ret = CGUIPage::onMouseMove(x, y, buttons);
-	
+
 		return ret;
 	}
 

@@ -45,8 +45,7 @@ protected:
 	//Result is true if there was a split:
 	bool goBackToLastSplit(
 		unsigned int routenr,
-		CTrack::CCheckpoint &pos, unsigned int &route, bool &forward
-		);
+		CTrack::CCheckpoint &pos, unsigned int &route, bool &forward);
 
 	void removeSplitRoutes(unsigned int routenr);
 
@@ -56,15 +55,13 @@ protected:
 		CTrack::CCheckpoint tilepos,
 		CTETile::SIntVector relpos,
 		int rotation,
-		unsigned int extendedPos=0
-		) const;
+		unsigned int extendedPos = 0) const;
 
 	//Result is a "matching score": higher is better; 0 is non-matching
 	unsigned int backtrackScore(
 		const CTrack::CCheckpoint currentPos,
 		const CTrack::CCheckpoint newPos,
-		const CTrack::CCheckpoint backtrackPos
-		) const;
+		const CTrack::CCheckpoint backtrackPos) const;
 
 	bool isInTrack(const CTrack::CCheckpoint &pos) const;
 	bool isFinish(const CTrack::CCheckpoint &pos) const;

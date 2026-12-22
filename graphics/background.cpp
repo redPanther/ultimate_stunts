@@ -27,9 +27,11 @@
 #include "background.h"
 
 CBackground::CBackground(CDataManager *manager) : CTexture(manager)
-{}
+{
+}
 
-CBackground::~CBackground(){
+CBackground::~CBackground()
+{
 }
 
 bool CBackground::load(const CString &filename, const CParamList &list)
@@ -67,14 +69,14 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	{
 		CDataFile f(m_ParamList.getValue("horizon", "[NO HORIZON FILENAME PROVIDED]"));
 		RGBImageRec *in_image = loadImage(f.useExtern());
-	
+
 		int sx = list.getValue("sizex", "256").toInt();
 		int sy = list.getValue("sizey", "256").toInt();
 
 		m_ShowTextures = sx > 4 && sy > 4;
 
 		image = scaleImage(in_image, sx, sy);
-		if(image==nullptr)
+		if(image == nullptr)
 		{
 			image = in_image; //in_image is not freed because we use it
 		}
@@ -88,22 +90,26 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	glBindTexture(GL_TEXTURE_2D, m_HorizonTex);
 
 	if(image->format == 1) //RGBA
-		{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);}
+	{
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);
+	}
 	else //Assume RGB
-		{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGB8,  image->sizeX, image->sizeY, 0, GL_RGB,  GL_UNSIGNED_BYTE, image->data);}
+	{
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, image->sizeX, image->sizeY, 0, GL_RGB, GL_UNSIGNED_BYTE, image->data);
+	}
 
-	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
-	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP );
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 
 	if(m_TextureSmooth)
 	{
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	}
 	else
 	{
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	}
 
 	freeImage(image);
@@ -124,14 +130,14 @@ void CBackground::unload()
 //The fog should disappear in the sky
 CVector CBackground::getFogColor() const
 {
-	if(m_Sky) return 0.35*m_FogColor + 0.65*m_Sky->getHorizonColor();
+	if(m_Sky) return 0.35 * m_FogColor + 0.65 * m_Sky->getHorizonColor();
 	return m_FogColor;
 }
 
 CVector CBackground::getClearColor() const
 {
 	if(m_Sky) return m_Sky->getHorizonColor();
-	return 0.5*(m_HorizonSkyColor + m_SkyColor);
+	return 0.5 * (m_HorizonSkyColor + m_SkyColor);
 }
 
 
@@ -158,7 +164,7 @@ void CBackground::draw() const
 		glColor4f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z, m_HorizonAlpha);
 		drawHorizon();
 
-		glColor3f(1,1,1);
+		glColor3f(1, 1, 1);
 	}
 
 	if(fogEnabled) glEnable(GL_FOG);
@@ -170,7 +176,7 @@ void CBackground::draw() const
 void CBackground::drawSkybox() const
 {
 	float vmax = 10.0;
-	float hmax = 10.0*vmax;
+	float hmax = 10.0 * vmax;
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 
@@ -197,7 +203,7 @@ void CBackground::drawSkybox() const
 void CBackground::drawClouds() const
 {
 	float vmax = 10.0;
-	float hmax = 100.0*vmax;
+	float hmax = 100.0 * vmax;
 	float tiling = 10.0;
 
 	float t = 0.01 * m_Timer.getTime();
@@ -252,45 +258,44 @@ void CBackground::drawHorizon() const
 	glBegin(GL_QUADS);
 
 	//North
-	glTexCoord2f(0,0);
-	glVertex3f(-vmax,-0.05*vmax,-vmax);
-	glTexCoord2f(2,0);
-	glVertex3f( vmax,-0.05*vmax,-vmax);
-	glTexCoord2f(2,1);
-	glVertex3f( vmax, 0.05*vmax,-vmax);
-	glTexCoord2f(0,1);
-	glVertex3f(-vmax, 0.05*vmax,-vmax);
+	glTexCoord2f(0, 0);
+	glVertex3f(-vmax, -0.05 * vmax, -vmax);
+	glTexCoord2f(2, 0);
+	glVertex3f(vmax, -0.05 * vmax, -vmax);
+	glTexCoord2f(2, 1);
+	glVertex3f(vmax, 0.05 * vmax, -vmax);
+	glTexCoord2f(0, 1);
+	glVertex3f(-vmax, 0.05 * vmax, -vmax);
 
 	//South
-	glTexCoord2f(0,0);
-	glVertex3f( vmax,-0.05*vmax,vmax);
-	glTexCoord2f(2,0);
-	glVertex3f(-vmax,-0.05*vmax,vmax);
-	glTexCoord2f(2,1);
-	glVertex3f(-vmax, 0.05*vmax,vmax);
-	glTexCoord2f(0,1);
-	glVertex3f( vmax, 0.05*vmax,vmax);
+	glTexCoord2f(0, 0);
+	glVertex3f(vmax, -0.05 * vmax, vmax);
+	glTexCoord2f(2, 0);
+	glVertex3f(-vmax, -0.05 * vmax, vmax);
+	glTexCoord2f(2, 1);
+	glVertex3f(-vmax, 0.05 * vmax, vmax);
+	glTexCoord2f(0, 1);
+	glVertex3f(vmax, 0.05 * vmax, vmax);
 
 	//West
-	glTexCoord2f(0,0);
-	glVertex3f(-vmax,-0.05*vmax,vmax);
-	glTexCoord2f(2,0);
-	glVertex3f(-vmax,-0.05*vmax,-vmax);
-	glTexCoord2f(2,1);
-	glVertex3f(-vmax, 0.05*vmax,-vmax);
-	glTexCoord2f(0,1);
-	glVertex3f(-vmax, 0.05*vmax,vmax);
+	glTexCoord2f(0, 0);
+	glVertex3f(-vmax, -0.05 * vmax, vmax);
+	glTexCoord2f(2, 0);
+	glVertex3f(-vmax, -0.05 * vmax, -vmax);
+	glTexCoord2f(2, 1);
+	glVertex3f(-vmax, 0.05 * vmax, -vmax);
+	glTexCoord2f(0, 1);
+	glVertex3f(-vmax, 0.05 * vmax, vmax);
 
 	//East
-	glTexCoord2f(0,0);
-	glVertex3f(vmax,-0.05*vmax,-vmax);
-	glTexCoord2f(2,0);
-	glVertex3f(vmax,-0.05*vmax,vmax);
-	glTexCoord2f(2,1);
-	glVertex3f(vmax, 0.05*vmax,vmax);
-	glTexCoord2f(0,1);
-	glVertex3f(vmax, 0.05*vmax,-vmax);
+	glTexCoord2f(0, 0);
+	glVertex3f(vmax, -0.05 * vmax, -vmax);
+	glTexCoord2f(2, 0);
+	glVertex3f(vmax, -0.05 * vmax, vmax);
+	glTexCoord2f(2, 1);
+	glVertex3f(vmax, 0.05 * vmax, vmax);
+	glTexCoord2f(0, 1);
+	glVertex3f(vmax, 0.05 * vmax, -vmax);
 
 	glEnd();
 }
-

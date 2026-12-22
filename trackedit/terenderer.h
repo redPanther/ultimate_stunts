@@ -29,8 +29,9 @@
   *@author CJP
   */
 
-class CTERenderer : public CRenderer  {
-public: 
+class CTERenderer : public CRenderer
+{
+public:
 	CTERenderer();
 	~CTERenderer() override;
 
@@ -56,9 +57,9 @@ protected:
 	void drawSky();
 	void setLights();
 	void viewTrackPart(
-		int xmin,int ymin,
-		int xmax,int ymax,
-		int dx,  int dy,
+		int xmin, int ymin,
+		int xmax, int ymax,
+		int dx, int dy,
 		int cur_zpos);
 
 	void viewPillar(int x, int y, int cur_zpos);

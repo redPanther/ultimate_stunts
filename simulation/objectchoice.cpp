@@ -27,7 +27,8 @@ CObjectChoice::CObjectChoice()
 }
 
 CObjectChoice::~CObjectChoice()
-{}
+{
+}
 
 
 CBinBuffer &CObjectChoice::getData(CBinBuffer &b) const
@@ -36,7 +37,7 @@ CBinBuffer &CObjectChoice::getData(CBinBuffer &b) const
 	b += m_Filename;
 	b += m_PlayerName;
 	b += (Uint8)(m_Parameters.size());
-	for(unsigned int i=0; i < m_Parameters.size(); i++)
+	for(unsigned int i = 0; i < m_Parameters.size(); i++)
 	{
 		b += m_Parameters[i].name;
 		b += m_Parameters[i].value;
@@ -45,14 +46,14 @@ CBinBuffer &CObjectChoice::getData(CBinBuffer &b) const
 	return b;
 }
 
-bool CObjectChoice::setData(const CBinBuffer & b, unsigned int &pos)
+bool CObjectChoice::setData(const CBinBuffer &b, unsigned int &pos)
 {
 	m_ObjType = (CMessageBuffer::eMessageType)b.getUint8(pos);
 	m_Filename = b.getCString(pos);
 	m_PlayerName = b.getCString(pos);
 	unsigned int size = b.getUint8(pos);
 	m_Parameters.resize(size);
-	for(unsigned int i=0; i < size; i++)
+	for(unsigned int i = 0; i < size; i++)
 	{
 		m_Parameters[i].name = b.getCString(pos);
 		m_Parameters[i].value = b.getCString(pos);
@@ -60,4 +61,3 @@ bool CObjectChoice::setData(const CBinBuffer & b, unsigned int &pos)
 
 	return true;
 }
-

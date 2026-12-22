@@ -24,10 +24,10 @@
 #include "cstring.h"
 
 static const CCarRuleStatus::SDamageModel damageModels[] = {
-	{"easy"   , 8.0, 70.0, 0.2},
-	{"normal" , 6.0, 45.0, 0.4},
-	{"hard"   , 5.0, 25.0, 0.6},
-	{"classic",10.0, 10.0, 0.0}  //like the original game: every crash is fatal
+	{"easy", 8.0, 70.0, 0.2},
+	{"normal", 6.0, 45.0, 0.4},
+	{"hard", 5.0, 25.0, 0.6},
+	{"classic", 10.0, 10.0, 0.0} //like the original game: every crash is fatal
 };
 
 //Collisions within this time (s) belong together
@@ -46,7 +46,7 @@ static const CCarRuleStatus::SDamageModel *getDamageModel()
 
 	if(cnf == "off") return nullptr;
 
-	for(unsigned int i=0; i < sizeof(damageModels) / sizeof(damageModels[0]); i++)
+	for(unsigned int i = 0; i < sizeof(damageModels) / sizeof(damageModels[0]); i++)
 		if(cnf == damageModels[i].name)
 			return damageModels + i;
 
@@ -62,9 +62,9 @@ CCarRuleStatus::CCarRuleStatus()
 
 	float t = 0.0; //theWorld->m_LastTime;
 
-	startTime = t;		//time when it started racing
-	penaltyTime = 0.0;	//penalty time accumulated while playing
-	finishTime = t;		//time when it finished racing
+	startTime = t; //time when it started racing
+	penaltyTime = 0.0; //penalty time accumulated while playing
+	finishTime = t; //time when it finished racing
 
 	//maxTileTime = 0.0;
 
@@ -80,9 +80,9 @@ bool CCarRuleStatus::start()
 {
 	float t = theWorld->m_LastTime;
 
-	startTime = t;		//time when it started racing
-	penaltyTime = 0.0;	//penalty time accumulated while playing
-	finishTime = t;		//time when it finished racing
+	startTime = t; //time when it started racing
+	penaltyTime = 0.0; //penalty time accumulated while playing
+	finishTime = t; //time when it finished racing
 
 	//maxTileTime = 0.0;
 
@@ -93,7 +93,7 @@ bool CCarRuleStatus::start()
 	state = eRacing;
 
 	lastPosition.resize(theWorld->getTrack()->m_Routes.size());
-	for(unsigned int i=0; i < lastPosition.size(); i++)
+	for(unsigned int i = 0; i < lastPosition.size(); i++)
 		lastPosition[i] = -1;
 	lastPosition[0] = 0;
 	currentRoute = 0;
@@ -106,7 +106,7 @@ bool CCarRuleStatus::finish()
 {
 	if(state == eRacing)
 	{
-		finishTime = theWorld->m_LastTime;	//time when it finished racing
+		finishTime = theWorld->m_LastTime; //time when it finished racing
 		state = eFinished;
 
 		printf(
@@ -117,8 +117,7 @@ bool CCarRuleStatus::finish()
 			"Total time:   %s\n",
 			CString().fromTime(finishTime - startTime).c_str(),
 			CString().fromTime(penaltyTime).c_str(),
-			CString().fromTime(finishTime - startTime + penaltyTime).c_str()
-			);
+			CString().fromTime(finishTime - startTime + penaltyTime).c_str());
 
 		return true;
 	}
@@ -135,7 +134,7 @@ bool CCarRuleStatus::crash()
 	*/
 	if(state == eRacing || state == eNotStarted)
 	{
-		finishTime = theWorld->m_LastTime;	//time when it finished racing
+		finishTime = theWorld->m_LastTime; //time when it finished racing
 		state = eCrashed;
 		m_Damage = 1.0;
 		return true;
@@ -153,7 +152,7 @@ bool CCarRuleStatus::addImpact(float speed, float time)
 	float v0 = m_DamageModel->minSpeed, v1 = m_DamageModel->wreckSpeed;
 	float damage = 1.0;
 	if(speed < v1)
-		damage = (speed*speed - v0*v0) / (v1*v1 - v0*v0);
+		damage = (speed * speed - v0 * v0) / (v1 * v1 - v0 * v0);
 
 	//Only count the part that is worse than what we already had in this collision
 	if(time < m_ImpactTime || time > m_ImpactTime + IMPACT_TIME)
@@ -174,15 +173,14 @@ float CCarRuleStatus::getPowerFactor() const
 {
 	if(m_DamageModel == nullptr || m_Damage <= POWER_LOSS_DAMAGE) return 1.0;
 
-	return 1.0 - m_DamageModel->powerLoss *
-		(m_Damage - POWER_LOSS_DAMAGE) / (1.0 - POWER_LOSS_DAMAGE);
+	return 1.0 - m_DamageModel->powerLoss * (m_Damage - POWER_LOSS_DAMAGE) / (1.0 - POWER_LOSS_DAMAGE);
 }
 
 bool CCarRuleStatus::giveUp()
 {
 	if(state != eGivenUp && state != eFinished)
 	{
-		finishTime = theWorld->m_LastTime;	//time when it finished racing
+		finishTime = theWorld->m_LastTime; //time when it finished racing
 		state = eGivenUp;
 		return true;
 	}
@@ -195,10 +193,9 @@ bool CCarRuleStatus::addPenalty(float time)
 	if(state == eRacing)
 	{
 		printf("PENALTY TIME: %.2f s\n", time);
-		penaltyTime += time;	//penalty time accumulated while playing
+		penaltyTime += time; //penalty time accumulated while playing
 		return true;
 	}
 
 	return false;
 }
-

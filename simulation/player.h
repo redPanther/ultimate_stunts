@@ -26,21 +26,23 @@
   *@author CJP
   */
 
-class CPlayer {
-public: 
+class CPlayer
+{
+public:
 	CPlayer();
 	virtual ~CPlayer();
 
 	virtual bool update()
-		{return true;} //default empty implementation
+	{ return true; } //default empty implementation
 
 	virtual bool isHuman() const
-		{return false;}
+	{ return false; }
 
 	int m_MovingObjectId;
 	int m_PlayerId;
 
 	CString m_Name;
+
 protected:
 	const CWorld *m_World;
 

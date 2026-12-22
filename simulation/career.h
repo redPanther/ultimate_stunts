@@ -44,8 +44,8 @@ public:
 	struct SLeague
 	{
 		const char *name; //to be translated
-		int prizes[3];    //for the first three places
-		float skill;      //of the opponents
+		int prizes[3]; //for the first three places
+		float skill; //of the opponents
 		std::vector<SEvent> events;
 	};
 	static const std::vector<SLeague> &getLeagues();
@@ -57,17 +57,17 @@ public:
 		int engine = 0, tires = 0; //levels
 	};
 	static const int maxLevel = 3;
-	static float getEngineFactor(int level) {return 1.0 + 0.07*level;}
-	static float getTireFactor(int level) {return 1.0 + 0.04*level;}
+	static float getEngineFactor(int level) { return 1.0 + 0.07 * level; }
+	static float getTireFactor(int level) { return 1.0 + 0.04 * level; }
 
-	bool isActive() const {return m_Active;}
+	bool isActive() const { return m_Active; }
 	void start();
 	void load(const CString &filename);
 	bool save(const CString &filename) const;
 
-	int getMoney() const {return m_Money;}
-	const std::vector<SCar> &getCars() const {return m_Cars;}
-	unsigned int getCurrentCar() const {return m_CurrentCar;}
+	int getMoney() const { return m_Money; }
+	const std::vector<SCar> &getCars() const { return m_Cars; }
+	unsigned int getCurrentCar() const { return m_CurrentCar; }
 	void selectCar(unsigned int car);
 	bool ownsCar(const CString &file) const;
 
@@ -86,7 +86,11 @@ public:
 	bool canDrive(unsigned int league) const; //with the current car
 	bool isChampion() const; //won everything in the last league
 
-	struct SResult {int prize, stuntMoney; bool newLeague;};
+	struct SResult
+	{
+		int prize, stuntMoney;
+		bool newLeague;
+	};
 	//place = 0: not finished
 	SResult addResult(unsigned int league, unsigned int event, unsigned int place, int stuntPoints, float damage);
 

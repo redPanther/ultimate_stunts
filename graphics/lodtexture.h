@@ -26,8 +26,9 @@
   *@author CJP
   */
 
-class CLODTexture : public CTexture  {
-public: 
+class CLODTexture : public CTexture
+{
+public:
 	CLODTexture(CDataManager *manager);
 	~CLODTexture() override;
 
@@ -43,9 +44,9 @@ protected:
 	GLuint m_Texture3;
 	GLuint m_Texture4;
 
-	int sizex2,sizey2,
-			sizex3,sizey3,
-			sizex4,sizey4;
+	int sizex2, sizey2,
+		sizex3, sizey3,
+		sizex4, sizey4;
 
 	RGBImageRec *loadFromImage(RGBImageRec *in_image, int xs, int ys) override;
 };

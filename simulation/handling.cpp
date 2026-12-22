@@ -76,10 +76,10 @@ float SHandling::getSurfaceGrip(CMaterial::eSurface surface) const
 {
 	switch(surface)
 	{
-	case CMaterial::eDirt:  return m_Dirt;
-	case CMaterial::eIce:   return m_Ice;
-	case CMaterial::eGrass: return m_Grass;
-	default:                return 1.0;
+		case CMaterial::eDirt: return m_Dirt;
+		case CMaterial::eIce: return m_Ice;
+		case CMaterial::eGrass: return m_Grass;
+		default: return 1.0;
 	}
 }
 
@@ -88,14 +88,14 @@ float SHandling::getSurfaceSlip(CMaterial::eSurface surface) const
 	//On loose ground, a tire has to dig in: the car starts to slide more gently
 	switch(surface)
 	{
-	case CMaterial::eDirt:  return 2.0;
-	case CMaterial::eGrass: return 1.7;
-	case CMaterial::eIce:   return 1.3;
-	default:                return 1.0;
+		case CMaterial::eDirt: return 2.0;
+		case CMaterial::eGrass: return 1.7;
+		case CMaterial::eIce: return 1.3;
+		default: return 1.0;
 	}
 }
 
 float SHandling::getSurfaceDrag(CMaterial::eSurface surface) const
 {
-	return surface == CMaterial::eGrass ? 0.55 : surface == CMaterial::eDirt ? 0.8 : 1.0;
+	return surface == CMaterial::eGrass ? 0.55 : (surface == CMaterial::eDirt ? 0.8 : 1.0);
 }

@@ -28,8 +28,9 @@
   *@author bones
   */
 
-class CObjectChoice : public CMessage  {
-public: 
+class CObjectChoice : public CMessage
+{
+public:
 	CObjectChoice();
 	~CObjectChoice() override;
 
@@ -42,7 +43,7 @@ public:
 
 	CString m_PlayerName;
 
-	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::objectChoice;}
+	CMessageBuffer::eMessageType getType() const override { return CMessageBuffer::objectChoice; }
 };
 
 #endif

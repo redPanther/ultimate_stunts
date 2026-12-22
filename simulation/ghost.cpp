@@ -44,7 +44,7 @@ CGhost::CGhost(const CString &trackfile)
 		while(true)
 		{
 			CBinBuffer data = f.readBytes(4096);
-			for(unsigned int i=0; i < data.size(); i++)
+			for(unsigned int i = 0; i < data.size(); i++)
 				m_TrackChecksum = (m_TrackChecksum ^ data[i]) * 16777619u;
 			if(data.size() < 4096) break;
 		}
@@ -80,13 +80,13 @@ bool CGhost::load()
 
 	pos = 0;
 	m_Samples.resize(numSamples);
-	for(int i=0; i < numSamples; i++)
+	for(int i = 0; i < numSamples; i++)
 	{
 		SSample &s = m_Samples[i];
 		s.time = data.getFloat32(pos, 0.001);
 		s.position = data.getVector32(pos, 0.001);
 		s.orientation.setRotation(data.getVector16(pos, 0.0001));
-		for(int w=0; w < 4; w++)
+		for(int w = 0; w < 4; w++)
 		{
 			s.steering[w] = data.getFloat8(pos, 0.008);
 			s.height[w] = data.getFloat8(pos, 0.008);
@@ -101,13 +101,13 @@ void CGhost::save(const SRecorder &recorder, float totalTime)
 {
 	CBinBuffer choice, data;
 	recorder.choice.getData(choice);
-	for(unsigned int i=0; i < recorder.samples.size(); i++)
+	for(unsigned int i = 0; i < recorder.samples.size(); i++)
 	{
 		const SSample &s = recorder.samples[i];
 		data.addFloat32(s.time, 0.001);
 		data.addVector32(s.position, 0.001);
 		data.addVector16(s.orientation.getRotation(), 0.0001);
-		for(int w=0; w < 4; w++)
+		for(int w = 0; w < 4; w++)
 		{
 			data.addFloat8(s.steering[w], 0.008);
 			data.addFloat8(s.height[w], 0.008);
@@ -178,7 +178,7 @@ bool CGhost::update()
 {
 	if(theWorld->m_Paused || theWorld->m_LastTime <= 0.0) return true;
 
-	for(unsigned int i=0; i < m_Recorders.size(); i++)
+	for(unsigned int i = 0; i < m_Recorders.size(); i++)
 		if(!m_Recorders[i].ready) record(m_Recorders[i]);
 
 	if(m_Car != nullptr && !m_Recorders.empty())
@@ -199,14 +199,13 @@ void CGhost::record(SRecorder &r)
 	float time = theWorld->m_LastTime - status.startTime;
 	bool racing = status.state == CCarRuleStatus::eRacing;
 
-	if(r.samples.size() < MAX_SAMPLES && (!racing || r.samples.empty() ||
-		time >= r.samples.back().time + SAMPLE_INTERVAL))
+	if(r.samples.size() < MAX_SAMPLES && (!racing || r.samples.empty() || time >= r.samples.back().time + SAMPLE_INTERVAL))
 	{
 		SSample s;
 		s.time = time;
 		s.position = car->m_Position;
 		s.orientation = car->m_OrientationMatrix;
-		for(int w=0; w < 4; w++)
+		for(int w = 0; w < 4; w++)
 		{
 			s.steering[w] = car->m_Wheel[w].m_DesiredSt;
 			s.height[w] = car->m_Wheel[w].m_Height;
@@ -241,20 +240,20 @@ void CGhost::record(SRecorder &r)
 
 static CVector mix(const CVector &a, const CVector &b, float f)
 {
-	return (1.0-f) * a + f * b;
+	return (1.0 - f) * a + f * b;
 }
 
 CMatrix mixOrientation(const CMatrix &a, const CMatrix &b, float f)
 {
-	CVector x = mix(a * CVector(1,0,0), b * CVector(1,0,0), f).normal();
-	CVector y = mix(a * CVector(0,1,0), b * CVector(0,1,0), f);
+	CVector x = mix(a * CVector(1, 0, 0), b * CVector(1, 0, 0), f).normal();
+	CVector y = mix(a * CVector(0, 1, 0), b * CVector(0, 1, 0), f);
 	y = (y - y.component(x)).normal();
 	CVector z = x.crossProduct(y);
-	if(z.dotProduct(a * CVector(0,0,1)) < 0.0) z = -z;
+	if(z.dotProduct(a * CVector(0, 0, 1)) < 0.0) z = -z;
 
 	CMatrix m;
 	const CVector axes[3] = {x, y, z};
-	for(int i=0; i < 3; i++) //element i,j is component j of the image of axis i
+	for(int i = 0; i < 3; i++) //element i,j is component j of the image of axis i
 	{
 		m.setElement(i, 0, axes[i].x);
 		m.setElement(i, 1, axes[i].y);
@@ -265,9 +264,9 @@ CMatrix mixOrientation(const CMatrix &a, const CMatrix &b, float f)
 
 void CGhost::updateCar(float time)
 {
-	while(m_Current + 2 < m_Samples.size() && m_Samples[m_Current+1].time <= time) m_Current++;
+	while(m_Current + 2 < m_Samples.size() && m_Samples[m_Current + 1].time <= time) m_Current++;
 
-	const SSample &a = m_Samples[m_Current], &b = m_Samples[m_Current+1];
+	const SSample &a = m_Samples[m_Current], &b = m_Samples[m_Current + 1];
 	float f = b.time > a.time ? (time - a.time) / (b.time - a.time) : 1.0;
 	if(f < 0.0) f = 0.0;
 	if(f > 1.0) f = 1.0;
@@ -278,12 +277,12 @@ void CGhost::updateCar(float time)
 	CVector oldPosition = m_Car->m_Position;
 	m_Car->m_Position = mix(a.position, b.position, f);
 	float distance = (m_Car->m_Position - oldPosition).abs();
-	for(int w=0; w < 4; w++)
+	for(int w = 0; w < 4; w++)
 	{
-		m_Car->m_Wheel[w].m_DesiredSt = (1.0-f) * a.steering[w] + f * b.steering[w];
-		m_Car->m_Wheel[w].m_Height = (1.0-f) * a.height[w] + f * b.height[w];
+		m_Car->m_Wheel[w].m_DesiredSt = (1.0 - f) * a.steering[w] + f * b.steering[w];
+		m_Car->m_Wheel[w].m_Height = (1.0 - f) * a.height[w] + f * b.height[w];
 		if(distance < 10.0)
-			m_Car->m_Wheel[w].m_a = fmodf(m_Car->m_Wheel[w].m_a - distance / m_Car->m_Wheel[w].m_Radius, 2.0*M_PI);
+			m_Car->m_Wheel[w].m_a = fmodf(m_Car->m_Wheel[w].m_a - distance / m_Car->m_Wheel[w].m_Radius, 2.0 * M_PI);
 	}
 	m_Car->resetBodyPositions();
 }
@@ -296,9 +295,9 @@ void CGhost::updateDelta(SRecorder &r, float time)
 	//Only search nearby, because the track can cross itself
 	unsigned int from = r.nearest > 25 ? r.nearest - 25 : 0, to = r.nearest + 250;
 	if(to > m_Samples.size()) to = m_Samples.size();
-	float best = 30.0*30.0;
+	float best = 30.0 * 30.0;
 	bool found = false;
-	for(unsigned int i=from; i < to; i++)
+	for(unsigned int i = from; i < to; i++)
 	{
 		float distance = (m_Samples[i].position - car->m_Position).abs2();
 		if(distance < best)

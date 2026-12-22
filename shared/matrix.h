@@ -21,46 +21,46 @@
 
 class CMatrix
 {
-	public:
-		CMatrix();
-		//CMatrix(CVector v); //use setRotation instead
-		CMatrix(CMatrix const &val);
-		~CMatrix();
-		void reset();
-		void setCrossProduct(CVector v);
-		
-		void setRotation(CVector v);
-		CVector getRotation() const;
+public:
+	CMatrix();
+	//CMatrix(CVector v); //use setRotation instead
+	CMatrix(CMatrix const &val);
+	~CMatrix();
+	void reset();
+	void setCrossProduct(CVector v);
 
-		//Matrix-operations:
-		CMatrix const &operator=(CMatrix const &val);
-		CMatrix const &operator*=(CMatrix const &val);
-		CMatrix const &operator*=(float val);
-		CMatrix const &operator/=(CMatrix const &val);
-		CMatrix operator*(CMatrix const &val) const;
-		CMatrix transpose() const;
+	void setRotation(CVector v);
+	CVector getRotation() const;
 
-		//Multiplication with a vector
-		CVector const operator*(CVector val) const;
-		CVector const operator/(CVector val) const;
+	//Matrix-operations:
+	CMatrix const &operator=(CMatrix const &val);
+	CMatrix const &operator*=(CMatrix const &val);
+	CMatrix const &operator*=(float val);
+	CMatrix const &operator/=(CMatrix const &val);
+	CMatrix operator*(CMatrix const &val) const;
+	CMatrix transpose() const;
 
-		//Multiplication with a scalar
-		CMatrix const operator*(float val) const;
-		CMatrix const operator/(float val) const;
+	//Multiplication with a vector
+	CVector const operator*(CVector val) const;
+	CVector const operator/(CVector val) const;
+
+	//Multiplication with a scalar
+	CMatrix const operator*(float val) const;
+	CMatrix const operator/(float val) const;
 
 
-		//Special ways to create the right rotation matrix:
-		void  rotX ( float angle);
-		void  rotY ( float angle);
-		void  rotZ ( float angle);
-		void targetZ(CVector d, bool normalize=true);
+	//Special ways to create the right rotation matrix:
+	void rotX(float angle);
+	void rotY(float angle);
+	void rotZ(float angle);
+	void targetZ(CVector d, bool normalize = true);
 
-		float Element(int i, int j) const;
-		void setElement(int i, int j, float e);
-		const float *gl_mtr() const;
+	float Element(int i, int j) const;
+	void setElement(int i, int j, float e);
+	const float *gl_mtr() const;
 
-	protected:
-		float *m_M;
+protected:
+	float *m_M;
 };
 
 #endif

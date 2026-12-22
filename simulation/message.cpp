@@ -20,15 +20,17 @@
 #include "message.h"
 
 CMessage::CMessage()
-{}
+{
+}
 
-CMessage::CMessage(const CMessageBuffer & mb)
+CMessage::CMessage(const CMessageBuffer &mb)
 {
 	setBuffer(mb);
 }
 
 CMessage::~CMessage()
-{}
+{
+}
 
 CMessageBuffer CMessage::getBuffer()
 {
@@ -40,8 +42,8 @@ CMessageBuffer CMessage::getBuffer()
 	ret.setData(getData(b));
 	return ret;
 }
- 	
-bool CMessage::setBuffer(const CMessageBuffer & b)
+
+bool CMessage::setBuffer(const CMessageBuffer &b)
 {
 	//TODO: check buffer type ID
 	unsigned int pos = b.getHeaderLength();
@@ -62,4 +64,3 @@ void CMessage::setAC(const bool & ac) {
 	if (ac) m_Data.setAC(1); else m_Data.setAC(0);
 }
 */
-

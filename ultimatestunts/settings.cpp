@@ -78,7 +78,7 @@ std::vector<SSettingOption> getLanguages()
 void CGameSettings::addSizes(int from, int to)
 {
 	addOption("0", _("Off"));
-	for(int size=from; size <= to; size *= 2)
+	for(int size = from; size <= to; size *= 2)
 		addOption(size, size);
 }
 
@@ -164,7 +164,7 @@ void CGameSettings::update()
 		addOption("desktop", _("Like the desktop"));
 		vector<CString> modes = m_WinSys->getFullscreenModes();
 		for(unsigned int i = modes.size(); i > 0; i--) //smallest first
-			addOption(modes[i-1], modes[i-1]);
+			addOption(modes[i - 1], modes[i - 1]);
 	}
 	else
 	{
@@ -172,7 +172,7 @@ void CGameSettings::update()
 			{1366, 768}, {1600, 900}, {1600, 1200}, {1920, 1080}, {2560, 1440}};
 		SDL_DisplayMode desktop;
 		bool known = SDL_GetDesktopDisplayMode(0, &desktop) == 0;
-		for(unsigned int i=0; i < sizeof(sizes) / sizeof(sizes[0]); i++)
+		for(unsigned int i = 0; i < sizeof(sizes) / sizeof(sizes[0]); i++)
 		{
 			if(known && (sizes[i][0] > desktop.w || sizes[i][1] > desktop.h)) continue;
 			CString size;
@@ -239,10 +239,10 @@ void CGameSettings::update()
 	//CONTROLS
 	addTab(_("Controls"));
 	add(SSetting::eChoice, "", "keyset", "0", _("Keys for"), _("Every player has separate keys."));
-	for(int i=0; i < 4; i++)
+	for(int i = 0; i < 4; i++)
 	{
 		CString name;
-		name.format(_("Player %d"), 40, i+1);
+		name.format(_("Player %d"), 40, i + 1);
 		addOption(i, name);
 	}
 	addOption("4", _("Everybody"));
@@ -273,7 +273,7 @@ void CGameSettings::update()
 		if(m_ShowGamepad)
 			addGamepadSettings(section);
 		else
-			for(int i=0; i < 11; i++)
+			for(int i = 0; i < 11; i++)
 				addKey(section, fields[i], defaults[m_KeySet][i], labels[i]);
 	}
 
@@ -315,8 +315,8 @@ void CGameSettings::update()
 		_("Only for problems with this very old graphics card."));
 
 	//Get all values
-	for(unsigned int i=0; i < m_Tabs.size(); i++)
-		for(unsigned int j=0; j < m_Tabs[i].settings.size(); j++)
+	for(unsigned int i = 0; i < m_Tabs.size(); i++)
+		for(unsigned int j = 0; j < m_Tabs[i].settings.size(); j++)
 		{
 			SSetting &s = m_Tabs[i].settings[j];
 			s.value = getValue(s);
@@ -328,20 +328,20 @@ void CGameSettings::addGamepadSettings(const CString &section)
 	add(SSetting::eChoice, section.c_str(), "gamepad", CString(m_KeySet + 1).c_str(), _("Gamepad"),
 		_("Which gamepad this player uses."));
 	addOption("0", _("None"));
-	for(int i=0; i < 4; i++)
+	for(int i = 0; i < 4; i++)
 	{
-		CString name = m_WinSys->m_Gamepads.getDeviceName(i), label = CString(i+1) + ": ";
+		CString name = m_WinSys->m_Gamepads.getDeviceName(i), label = CString(i + 1) + ": ";
 		if(name == "")
 			label += _("not connected");
 		else
 			label += name.length() > 22 ? name.mid(0, 20) + "..." : name;
-		addOption(i+1, label);
+		addOption(i + 1, label);
 	}
 
 	const char *labels[] = {_("Accelerate"), _("Brake / reverse"), _("Left"), _("Right"),
 		_("Gear up"), _("Gear down"), _("Horn"), _("Change the camera"), _("Watch another car"),
 		_("Back to the road"), _("Pause"), _("End the race"), _("Handbrake")};
-	for(unsigned int i=0; i < CGameWinSystem::m_NumGamepadActions; i++)
+	for(unsigned int i = 0; i < CGameWinSystem::m_NumGamepadActions; i++)
 	{
 		const SGamepadAction &action = CGameWinSystem::m_GamepadActions[i];
 		SSetting &s = add(SSetting::eKey, "gamepad", action.field, action.defaultValue, labels[i],
@@ -372,7 +372,7 @@ CString CGameSettings::getValue(const SSetting &setting) const
 			return CString(display.mid(0, 10) == "fullscreen");
 
 		int pos = display.inStr(':');
-		if(pos >= 0) return display.mid(pos+1);
+		if(pos >= 0) return display.mid(pos + 1);
 		return display == "fullscreen" ? "desktop" : "1024x768";
 	}
 
@@ -382,7 +382,7 @@ CString CGameSettings::getValue(const SSetting &setting) const
 	//Missing in older configuration files
 	if(setting.field == "difficulty" &&
 		theMainConfig->getValue("simulation", "cars_can_crash") == "false")
-			return "off";
+		return "off";
 	return setting.defaultValue;
 }
 
@@ -394,7 +394,9 @@ void CGameSettings::setValue(const SSetting &setting, const CString &value)
 		selectDevice();
 	}
 	else if(setting.field == "device")
-		{m_ShowGamepad = value == "true";}
+	{
+		m_ShowGamepad = value == "true";
+	}
 	else if(setting.field == "fullscreen")
 	{
 		if(value == getValue(setting)) return; //keep the resolution
@@ -403,7 +405,8 @@ void CGameSettings::setValue(const SSetting &setting, const CString &value)
 	else if(setting.field == "resolution")
 	{
 		CString mode = theMainConfig->getValue("graphics", "display").mid(0, 10) == "fullscreen" ?
-			"fullscreen" : "window";
+			"fullscreen" :
+			"window";
 		if(value != "desktop") mode = mode + ":" + value;
 		theMainConfig->setValue("graphics", "display", mode);
 	}
@@ -422,10 +425,10 @@ void CGameSettings::setKey(const SSetting &setting, int key)
 	//A key can only do one thing: exchange the keys if it was already in use
 	static const char *fields[] = {"up", "down", "left", "right", "handbrake", "reset", "shiftup",
 		"shiftdown", "horn", "camerachange", "cameratoggle", "nextsong", "pause"};
-	for(int set=0; set <= 4; set++)
+	for(int set = 0; set <= 4; set++)
 	{
 		CString section = set == 4 ? CString("input_global") : CString("input_player") + CString(set);
-		for(unsigned int i=0; i < sizeof(fields) / sizeof(fields[0]); i++)
+		for(unsigned int i = 0; i < sizeof(fields) / sizeof(fields[0]); i++)
 		{
 			CString used = theMainConfig->getValue(section, fields[i]);
 			if(used == "" || int(m_WinSys->name2key(used)) != key) continue;
@@ -437,7 +440,7 @@ void CGameSettings::setKey(const SSetting &setting, int key)
 					newName.c_str(), oldName.c_str());
 			else
 				m_Notice.format(_("Key \"%s\" was in use for player %d. It is exchanged with \"%s\"."), 200,
-					newName.c_str(), set+1, oldName.c_str());
+					newName.c_str(), set + 1, oldName.c_str());
 		}
 	}
 
@@ -455,7 +458,7 @@ void CGameSettings::setGamepadButton(const SSetting &setting, int code)
 	//The settings are for the first gamepad, but they can be made with every gamepad
 	CString oldName = getValue(setting);
 	CString newName = CGamepads::code2name(CGamepads::onJoystick(code, 0));
-	for(unsigned int i=0; i < settings().size(); i++)
+	for(unsigned int i = 0; i < settings().size(); i++)
 	{
 		const SSetting &other = settings()[i];
 		if(other.type != SSetting::eKey || other.field == setting.field || getValue(other) != newName)
@@ -482,7 +485,7 @@ void CGameSettings::applyChange()
 void CGameSettings::applyDefaults()
 {
 	std::vector<SSetting> list = settings();
-	for(unsigned int i=0; i < list.size(); i++)
+	for(unsigned int i = 0; i < list.size(); i++)
 		if(list[i].section != "") setValue(list[i], list[i].defaultValue);
 	update();
 }

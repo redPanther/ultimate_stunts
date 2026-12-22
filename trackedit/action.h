@@ -27,12 +27,12 @@
 class CAction
 {
 public:
-	CAction(){;}
-	virtual ~CAction(){;}
+	CAction() { ; }
+	virtual ~CAction() { ; }
 
-	virtual bool doAction(CEditTrack *track) const =0;
+	virtual bool doAction(CEditTrack *track) const = 0;
 
-	virtual CAction *copy() const=0;
+	virtual CAction *copy() const = 0;
 };
 
 #endif

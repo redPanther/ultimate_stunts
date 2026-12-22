@@ -28,8 +28,9 @@
   */
 
 //ONLY USE DERIVED CLASSES (CStaticReflection and CDynamicReflection)
-class CReflection  {
-public: 
+class CReflection
+{
+public:
 	CReflection();
 	~CReflection();
 

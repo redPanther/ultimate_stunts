@@ -53,8 +53,8 @@ bool CFont::load(const CString &filename, const CParamList &list)
 	if(m_BaseDispList == 0) return false;
 	//fprintf(stderr, "Font @ %d\n", m_BaseDispList);
 
-	float dx = 1.0/16.0, dy = 1.0/16.0;
-	for(unsigned int i=0; i < 256; i++)
+	float dx = 1.0 / 16.0, dy = 1.0 / 16.0;
+	for(unsigned int i = 0; i < 256; i++)
 	{
 		float x = (float)(i % 16) / 16.0;
 		float y = (float)(i - i % 16) / 256.0;
@@ -65,22 +65,22 @@ bool CFont::load(const CString &filename, const CParamList &list)
 		glNewList(m_BaseDispList + i, GL_COMPILE);
 
 		glBegin(GL_QUADS);
-		glTexCoord2f(x,y);
-		glVertex2f(0,0);
+		glTexCoord2f(x, y);
+		glVertex2f(0, 0);
 
-		glTexCoord2f(x+dx,y);
-		glVertex2f(wth,0);
+		glTexCoord2f(x + dx, y);
+		glVertex2f(wth, 0);
 
-		glTexCoord2f(x+dx,y+dy);
-		glVertex2f(wth,hth);
+		glTexCoord2f(x + dx, y + dy);
+		glVertex2f(wth, hth);
 
-		glTexCoord2f(x,y+dy);
-		glVertex2f(0,hth);
+		glTexCoord2f(x, y + dy);
+		glVertex2f(0, hth);
 
 		glEnd();
 
-		glTranslatef(wth,0,0);
-		
+		glTranslatef(wth, 0, 0);
+
 		glEndList();
 	}
 

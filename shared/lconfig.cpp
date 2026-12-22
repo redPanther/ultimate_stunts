@@ -15,12 +15,14 @@ CLConfig *theMainConfig = nullptr;
 // CLCData class implementation (helper class)
 ///////////////////
 
-void CLCData::clear() {
- m_Data.clear();
+void CLCData::clear()
+{
+	m_Data.clear();
 }
 
-CLCData::CLCData() {
- clear();
+CLCData::CLCData()
+{
+	clear();
 }
 
 CLCData::~CLCData()
@@ -30,27 +32,29 @@ CLCData::~CLCData()
 CLCData::CStringArray CLCData::findAll(CString sec) const
 {
 
-	  CStringArray res;
-      d_data d;
+	CStringArray res;
+	d_data d;
 
-	  for (unsigned int i=0;i < m_Data.size(); i++) {
-      	  d = m_Data[i];
+	for(unsigned int i = 0; i < m_Data.size(); i++)
+	{
+		d = m_Data[i];
 
-		  if  (d.section == sec)  {
-			  res.push_back(d.line);
-		  }
+		if(d.section == sec)
+		{
+			res.push_back(d.line);
+		}
 	}
-   return (res);
+	return (res);
 }
 
 
 CString CLCData::find(CString section, CString field) const
 {
 	d_data d;
-	for (unsigned int i=0;i < m_Data.size(); i++)
+	for(unsigned int i = 0; i < m_Data.size(); i++)
 	{
 		d = m_Data[i];
-		if ( (d.section.toUpper() == section.toUpper()) && (d.field.toUpper() == field.toUpper()) )
+		if((d.section.toUpper() == section.toUpper()) && (d.field.toUpper() == field.toUpper()))
 		{
 			return (d.value);
 		}
@@ -61,10 +65,10 @@ CString CLCData::find(CString section, CString field) const
 CString CLCData::findMeta(CString section, CString field) const
 {
 	d_data d;
-	for (unsigned int i=0;i < m_Data.size(); i++)
+	for(unsigned int i = 0; i < m_Data.size(); i++)
 	{
 		d = m_Data[i];
-		if ( (d.section.toUpper() == section.toUpper()) && (d.field.toUpper() == field.toUpper()) )
+		if((d.section.toUpper() == section.toUpper()) && (d.field.toUpper() == field.toUpper()))
 		{
 			return (d.metadata);
 		}
@@ -77,10 +81,10 @@ void CLCData::set(CString sec, CString field, CString value)
 	const CString section = sec, name = field; //toUpper() changes the originals
 	d_data d;
 	bool found = false;
-	for (unsigned int i=0;i < m_Data.size(); i++)
+	for(unsigned int i = 0; i < m_Data.size(); i++)
 	{
 		d = m_Data[i];
-		if ( (d.section.toUpper() == sec.toUpper()) && (d.field.toUpper() == field.toUpper()) )
+		if((d.section.toUpper() == sec.toUpper()) && (d.field.toUpper() == field.toUpper()))
 		{
 			m_Data[i].value = value;
 			found = true;
@@ -97,18 +101,21 @@ CLCData::CStringArray CLCData::findAllSections() const
 	CStringArray res;
 
 	CString secUpper, resUpper;
-	for (unsigned int i=0;i < m_Data.size(); i++)
+	for(unsigned int i = 0; i < m_Data.size(); i++)
 	{
 		secUpper = m_Data[i].section;
 		secUpper.toUpper();
 
 		bool found = false;
-		for(unsigned int j=0; j < res.size(); j++)
+		for(unsigned int j = 0; j < res.size(); j++)
 		{
 			resUpper = res[j];
 			resUpper.toUpper();
 			if(secUpper == resUpper)
-				{found = true; break;}
+			{
+				found = true;
+				break;
+			}
 		}
 		if(found) continue;
 
@@ -120,19 +127,19 @@ CLCData::CStringArray CLCData::findAllSections() const
 
 CLCData::CStringArray CLCData::findAllFields(CString sec) const
 {
-  CStringArray a = findAll(sec);
-  CStringArray res;
-  for (int unsigned i=0;i<a.size();i++)
-  {
-		   int sep=a[i].find_first_of("=");
-		
-		   CString val;
+	CStringArray a = findAll(sec);
+	CStringArray res;
+	for(int unsigned i = 0; i < a.size(); i++)
+	{
+		int sep = a[i].find_first_of("=");
 
-		   CString field = a[i].subStr(0, sep);
-		   field.Trim();
-		   res.push_back(field);
-  }
-  return (res);
+		CString val;
+
+		CString field = a[i].subStr(0, sep);
+		field.Trim();
+		res.push_back(field);
+	}
+	return (res);
 }
 
 
@@ -141,8 +148,7 @@ bool CLCData::push(
 	const CString &field,
 	const CString &value,
 	const CString &line,
-	const CString &metadata
-	)
+	const CString &metadata)
 {
 	d_data d;
 	d.section = section;
@@ -154,7 +160,6 @@ bool CLCData::push(
 	m_Data.push_back(d);
 	return (true);
 }
-
 
 
 /////////////////////////////////////
@@ -195,11 +200,11 @@ vector<CString> CLConfig::getFieldsInSection(CString sec) const
 
 bool CLConfig::setFilename(CString fn)
 {
-    m_szFilename = fn;
+	m_szFilename = fn;
 	return readFile();
 }
 
-bool CLConfig::setArgs(int /*argc*/, char */*argv*/[])
+bool CLConfig::setArgs(int /*argc*/, char * /*argv*/[])
 {
 	//TODO: do something
 	return true;
@@ -212,21 +217,21 @@ bool CLConfig::readFile(void)
 	CString cSection;
 	CString cMetaString;
 
-	strcpy(buffer,m_szFilename.c_str());
+	strcpy(buffer, m_szFilename.c_str());
 
-	FILE *f=fopen(m_szFilename.c_str(), "r");
-	
-	if (f == nullptr) return (false);
-	
-	while (fgets(&buffer[0], 512, f) != nullptr)
+	FILE *f = fopen(m_szFilename.c_str(), "r");
+
+	if(f == nullptr) return (false);
+
+	while(fgets(&buffer[0], 512, f) != nullptr)
 	{
 		CString tbuf;
-        CString s;
+		CString s;
 
 		tbuf.assign(buffer);
 		tbuf.Trim();
 
-		if (tbuf.length() == 0) continue; //empty lines
+		if(tbuf.length() == 0) continue; //empty lines
 
 		//Check for special meta-information comments
 		if(tbuf.mid(0, 6) == "#meta ")
@@ -236,14 +241,14 @@ bool CLConfig::readFile(void)
 		}
 
 		//Comments
-		if ((tbuf[0] == '#') ||
+		if((tbuf[0] == '#') ||
 			(tbuf[0] == '\'')) continue;
 
 
-		if (tbuf[0] == '[')
-		{						// check for new section
+		if(tbuf[0] == '[')
+		{ // check for new section
 			int last = tbuf.find_last_of("]");
-			if (last < 0)
+			if(last < 0)
 			{
 				fclose(f);
 				return (false);
@@ -251,15 +256,15 @@ bool CLConfig::readFile(void)
 			cSection = tbuf.subStr(1, last - 1);
 		}
 		else
-		{									// otherwise field == value
-			int sep=tbuf.find_first_of("=");
-			if(sep > 0)						//else it is not a valid line, ignore it
+		{ // otherwise field == value
+			int sep = tbuf.find_first_of("=");
+			if(sep > 0) //else it is not a valid line, ignore it
 			{
 				CString field;
 				CString val;
 
 				field = tbuf.subStr(0, sep);
-				val = tbuf.subStr(sep+1);
+				val = tbuf.subStr(sep + 1);
 				field.Trim();
 				val.Trim();
 				m_data.push(cSection, field, val, tbuf, cMetaString);
@@ -280,13 +285,13 @@ bool CLConfig::writeFile()
 	{
 		char buffer[512];
 
-		strcpy(buffer,m_szFilename.c_str());
+		strcpy(buffer, m_szFilename.c_str());
 
-		FILE *f=fopen(m_szFilename.c_str(), "r");
+		FILE *f = fopen(m_szFilename.c_str(), "r");
 
 		if(f != nullptr)
 		{
-			while (fgets(&buffer[0], 512, f) != nullptr)
+			while(fgets(&buffer[0], 512, f) != nullptr)
 			{
 				CString line = buffer;
 				line.trimR();
@@ -302,10 +307,10 @@ bool CLConfig::writeFile()
 	vector<CString> section, field;
 	{
 		vector<CString> sections = getSections();
-		for(unsigned int i=0; i < sections.size(); i++)
+		for(unsigned int i = 0; i < sections.size(); i++)
 		{
 			vector<CString> fields = getFieldsInSection(sections[i]);
-			for(unsigned int j=0; j < fields.size(); j++)
+			for(unsigned int j = 0; j < fields.size(); j++)
 			{
 				section.push_back(sections[i]);
 				field.push_back(fields[j]);
@@ -315,38 +320,40 @@ bool CLConfig::writeFile()
 
 	//Do replacements in file contents
 	CString cSection;
-	for(unsigned int i=0; i < fileContent.size(); i++)
+	for(unsigned int i = 0; i < fileContent.size(); i++)
 	{
 		CString tbuf = fileContent[i];
 		tbuf.Trim();
 
-		if (tbuf.length() == 0) continue;			// comments or empty lines
-		if ((tbuf[0] == '#') ||
+		if(tbuf.length() == 0) continue; // comments or empty lines
+		if((tbuf[0] == '#') ||
 			(tbuf[0] == '\'')) continue;
 
 
-		if (tbuf[0] == '[') 						// check for new section
+		if(tbuf[0] == '[') // check for new section
 		{
 			int last = tbuf.find_last_of("]");
-			if (last < 0) //invalid line, make it a comment
+			if(last < 0) //invalid line, make it a comment
 			{
 				fileContent[i] = CString("#") + fileContent[i];
 			}
 			cSection = tbuf.subStr(1, last - 1);
-		} else {									// otherwise field == value
-			int sep=tbuf.find_first_of("=");
-			if(sep > 0)								//else it is not a valid line, ignore it
+		}
+		else
+		{ // otherwise field == value
+			int sep = tbuf.find_first_of("=");
+			if(sep > 0) //else it is not a valid line, ignore it
 			{
 				CString name;
 				CString val;
 
 				name = tbuf.subStr(0, sep);
-				val = tbuf.subStr(sep+1);
+				val = tbuf.subStr(sep + 1);
 				name.Trim();
 				val.Trim();
 
 				//Found a field=value pair on this line. Searching for replacement:
-				for(unsigned int j=0; j < section.size(); j++)
+				for(unsigned int j = 0; j < section.size(); j++)
 					if(section[j] == cSection && field[j] == name)
 					{
 						//Do the replacement
@@ -360,11 +367,10 @@ bool CLConfig::writeFile()
 					}
 			}
 		}
-
 	}
 
 	//Append new items to file contents
-	for(unsigned int i=0; i < section.size(); i++)
+	for(unsigned int i = 0; i < section.size(); i++)
 	{
 		//Write section header:
 		if(section[i] != cSection)
@@ -382,10 +388,10 @@ bool CLConfig::writeFile()
 	}
 
 	//Save file contents
-	FILE *f=fopen(m_szFilename.c_str(), "w");
-	if(f==nullptr) return false;
+	FILE *f = fopen(m_szFilename.c_str(), "w");
+	if(f == nullptr) return false;
 
-	for(unsigned int i=0; i < fileContent.size(); i++)
+	for(unsigned int i = 0; i < fileContent.size(); i++)
 		fprintf(f, "%s\n", fileContent[i].c_str());
 
 	fclose(f);
@@ -407,18 +413,18 @@ CLConfig::CLConfig()
 
 CLConfig::CLConfig(CString fn)
 {
-  this->setFilename(fn);
+	this->setFilename(fn);
 }
 
 CLConfig::CLConfig(int argc, char *argv[])
 {
-  this->setArgs(argc, argv);
+	this->setArgs(argc, argv);
 }
 
 CLConfig::CLConfig(CString fn, int argc, char *argv[])
 {
-  this->setFilename(fn);
-  this->setArgs(argc, argv);
+	this->setFilename(fn);
+	this->setArgs(argc, argv);
 }
 
 

@@ -43,8 +43,8 @@ public:
 
 	bool update() override;
 
-	bool isLoaded() const {return !m_Samples.empty();}
-	float getTotalTime() const {return m_TotalTime;}
+	bool isLoaded() const { return !m_Samples.empty(); }
+	float getTotalTime() const { return m_TotalTime; }
 
 protected:
 	struct SSample

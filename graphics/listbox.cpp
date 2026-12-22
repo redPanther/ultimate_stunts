@@ -60,7 +60,7 @@ int CListBox::onResize(int x, int y, int w, int h)
 {
 	int ret = CWidget::onResize(x, y, w, h);
 
-	ret = ret | m_Menu.onResize(int(x + 0.1*w), int(y + 0.2*h), int(0.8*w), int(0.5*h));
+	ret = ret | m_Menu.onResize(int(x + 0.1 * w), int(y + 0.2 * h), int(0.8 * w), int(0.5 * h));
 
 	return ret;
 }
@@ -105,7 +105,7 @@ int CListBox::onRedraw()
 	enterArea();
 	uiBegin();
 	uiDialog(m_W, m_H, m_Title);
-	uiButton(0.3*m_W, 0.04*m_H, 0.4*m_W, 0.12*m_H, _("Cancel"), false);
+	uiButton(0.3 * m_W, 0.04 * m_H, 0.4 * m_W, 0.12 * m_H, _("Cancel"), false);
 	uiEnd();
 	return m_Menu.onRedraw();
 }

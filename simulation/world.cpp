@@ -33,7 +33,8 @@ CWorld::CWorld()
 	theWorld = this;
 }
 
-CWorld::~CWorld(){
+CWorld::~CWorld()
+{
 	unloadAll();
 
 	theWorld = nullptr;

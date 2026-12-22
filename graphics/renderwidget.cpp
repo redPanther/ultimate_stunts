@@ -15,7 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 #include <GL/gl.h>
- 
+
 #include "renderwidget.h"
 
 #include "winsystem.h"
@@ -30,7 +30,7 @@ CRenderWidget::CRenderWidget(bool enableDepth, bool enableFog, bool idleRedraw)
 }
 
 CRenderWidget::~CRenderWidget()
-{;}
+{ ; }
 
 int CRenderWidget::onRedraw()
 {
@@ -66,7 +66,7 @@ int CRenderWidget::onIdle()
 void _enter2DMode(unsigned int x, unsigned int y, bool depth, bool fog)
 {
 	if(depth) glDisable(GL_DEPTH_TEST);
-	if(fog)   glDisable(GL_FOG);
+	if(fog) glDisable(GL_FOG);
 	glDisable(GL_LIGHTING);
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST);
 
@@ -75,10 +75,10 @@ void _enter2DMode(unsigned int x, unsigned int y, bool depth, bool fog)
 	//Back to original projection:
 	unsigned int w = theWinSystem->getWidth();
 	unsigned int h = theWinSystem->getHeight();
-	glMatrixMode( GL_PROJECTION );
+	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 	glOrtho(0, w, 0, h, -1, 1);
-	glMatrixMode( GL_MODELVIEW );
+	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	glViewport(0, 0, w, h);
 
@@ -98,12 +98,12 @@ void _clear3DArea(unsigned int w, unsigned int h)
 
 		glColor3f(0.02, 0.05, 0.10);
 		glBegin(GL_QUADS);
-		glVertex2f(2,2);
-		glVertex2f(w-2,2);
-		glVertex2f(w-2,h-2);
-		glVertex2f(2,h-2);
+		glVertex2f(2, 2);
+		glVertex2f(w - 2, 2);
+		glVertex2f(w - 2, h - 2);
+		glVertex2f(2, h - 2);
 		glEnd();
-		glColor3f(1,1,1);
+		glColor3f(1, 1, 1);
 	}
 }
 
@@ -127,4 +127,3 @@ void CRenderWidget::leave2DMode()
 {
 	_leave2DMode(m_EnableDepth, m_EnableFog);
 }
-

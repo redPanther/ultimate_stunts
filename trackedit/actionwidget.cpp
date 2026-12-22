@@ -16,8 +16,7 @@
  ***************************************************************************/
 #include "actionwidget.h"
 
-CActionWidget::CActionWidget()
- : CWidget()
+CActionWidget::CActionWidget() : CWidget()
 {
 }
 
@@ -25,5 +24,3 @@ CActionWidget::CActionWidget()
 CActionWidget::~CActionWidget()
 {
 }
-
-

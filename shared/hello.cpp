@@ -21,11 +21,13 @@
 
 #include "hello.h"
 
-hello::hello(){
+hello::hello()
+{
 }
-hello::~hello(){
+hello::~hello()
+{
 }
 void hello::writeHello()
 {
-  printf(_("Hello, world!\n"));
+	printf(_("Hello, world!\n"));
 }

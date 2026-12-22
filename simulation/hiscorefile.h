@@ -26,15 +26,16 @@
 #include "cstring.h"
 #include "hiscore.h"
 
-class CHiscoreFile {
-public: 
+class CHiscoreFile
+{
+public:
 	CHiscoreFile(const CString &trackfile, const CString &suffix = "", bool stuntPoints = false);
 	~CHiscoreFile();
 
 	void addEntries(const CHiscore &entries);
 
 	CHiscore getEntries()
-		{return m_Entries;}
+	{ return m_Entries; }
 
 protected:
 	CString m_HiscoreFile;

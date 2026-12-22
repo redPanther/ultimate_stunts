@@ -22,7 +22,8 @@ CTileModel::CTileModel(CDataManager *manager) : CCollisionModel(manager)
 	m_DataType = CDataObject::eTileModel;
 }
 
-CTileModel::~CTileModel(){
+CTileModel::~CTileModel()
+{
 }
 
 bool CTileModel::load(const CString &filename, const CParamList &list)

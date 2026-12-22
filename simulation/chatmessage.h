@@ -24,18 +24,19 @@
   *@author CJP
   */
 
-class CChatMessage : public CTextMessage  {
+class CChatMessage : public CTextMessage
+{
 public:
 	CChatMessage(const CString &str);
 	CChatMessage();
 	~CChatMessage() override;
 
 	//For network transfer & other stuff
-	CBinBuffer &getData(CBinBuffer &b) const override;            // returns class data as binbuffer
-	bool setData(const CBinBuffer &b, unsigned int &pos) override;// rebuild class data from binbuffer
+	CBinBuffer &getData(CBinBuffer &b) const override; // returns class data as binbuffer
+	bool setData(const CBinBuffer &b, unsigned int &pos) override; // rebuild class data from binbuffer
 
 	CMessageBuffer::eMessageType getType() const override
-		{return CMessageBuffer::chat;}
+	{ return CMessageBuffer::chat; }
 
 	float m_SendTime; //moment of creation (relative to start of the game)
 	int m_ToMovingObject; //who should receive it, -1 = all

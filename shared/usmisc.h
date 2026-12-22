@@ -22,7 +22,9 @@
 #endif
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -44,4 +46,3 @@ bool inDevelopmentTree();
 vector<CString> getCredits();
 
 #endif
-

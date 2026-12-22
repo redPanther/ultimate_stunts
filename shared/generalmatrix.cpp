@@ -32,10 +32,10 @@ CGeneralMatrix::CGeneralMatrix(unsigned int rows, unsigned int cols)
 	m_numRows = rows;
 	m_numCols = cols;
 
-	for(unsigned int i=0; i < rows; i++)
+	for(unsigned int i = 0; i < rows; i++)
 	{
 		CGeneralVector v;
-		for(unsigned int j=0; j < cols; j++)
+		for(unsigned int j = 0; j < cols; j++)
 			v.push_back(0.0);
 		m_Matrix.push_back(v);
 	}
@@ -65,14 +65,13 @@ int CGeneralMatrix::solve(CGeneralVector *b, unsigned int solvemethod)
 
 	switch(solvemethod)
 	{
-	case GM_GAUSS:
-		return solveGauss();
-	//case (GM_GAUSS | GM_MODIFIED):
-	//	return solveModified();
-	//case (GM_INEQUAL):
-		//return solveInequal();
-	default:
-		;
+		case GM_GAUSS:
+			return solveGauss();
+			//case (GM_GAUSS | GM_MODIFIED):
+			//	return solveModified();
+			//case (GM_INEQUAL):
+			//return solveInequal();
+		default:;
 	}
 
 	return -1; //succes
@@ -84,7 +83,7 @@ int CGeneralMatrix::solveGauss()
 
 	fprintf(stderr, "Forward\n");
 	//Forward
-	for(unsigned int i=0; i < m_numRows-1; i++)
+	for(unsigned int i = 0; i < m_numRows - 1; i++)
 	{
 
 		unsigned int p = 0;
@@ -101,27 +100,26 @@ int CGeneralMatrix::solveGauss()
 			swaprow(i, p);
 
 		float aii = m_Matrix[i][i];
-		for(unsigned int j=i+1; j < m_numRows; j++)
+		for(unsigned int j = i + 1; j < m_numRows; j++)
 		{
 			float mji = m_Matrix[j][i] / aii;
 			addrow(j, -mji, i);
 		}
-
 	}
 
-	float ann = m_Matrix[m_numRows-1][m_numCols-1];
-	if(isSmall(ann)) return m_numRows-1; //no unique solution exists
+	float ann = m_Matrix[m_numRows - 1][m_numCols - 1];
+	if(isSmall(ann)) return m_numRows - 1; //no unique solution exists
 
-	(*m_Vector)[m_numRows-1] /= ann;
+	(*m_Vector)[m_numRows - 1] /= ann;
 
 	if(m_numRows > 1)
 	{
 		fprintf(stderr, "Backward\n");
 		//Backward
-		for(unsigned int i=m_numRows-1; i-- > 0; ) //from m_numRows-2 to 0
+		for(unsigned int i = m_numRows - 1; i-- > 0;) //from m_numRows-2 to 0
 		{
 			float sum = 0.0;
-			for(unsigned int j=i+1; j < m_numCols; j++)
+			for(unsigned int j = i + 1; j < m_numCols; j++)
 			{
 				sum += m_Matrix[i][j] * (*m_Vector)[j];
 			}
@@ -638,15 +636,16 @@ int CGeneralMatrix::solveInequal()
 bool CGeneralMatrix::satisfiesInequalities(const CGeneralVector &m) const
 {
 	bool isvalid = true;
-	for(unsigned int i=0; i < m_numRows; i++)
+	for(unsigned int i = 0; i < m_numRows; i++)
 	{
 		float dotpr = 1.1 * m.dotProduct(m_Matrix[i]);
 		if(dotpr < (*m_Vector)[i])
 		{
 			if(m_debug)
 				fprintf(stderr, "%.3f < %.3f: does not satisfy inequality %d\n", dotpr, (*m_Vector)[i], i);
-			
-			isvalid = false; break;
+
+			isvalid = false;
+			break;
 		}
 	}
 
@@ -655,7 +654,7 @@ bool CGeneralMatrix::satisfiesInequalities(const CGeneralVector &m) const
 
 void CGeneralMatrix::restrictPositive(CGeneralVector &v, float desiredSize) const
 {
-	for(unsigned int j=0; j < v.size(); j++)
+	for(unsigned int j = 0; j < v.size(); j++)
 		if(v[j] < 0.0)
 			v[j] = 0.0; //restriction
 
@@ -667,7 +666,7 @@ void CGeneralMatrix::restrictPositive(CGeneralVector &v, float desiredSize) cons
 
 void CGeneralMatrix::swaprow(unsigned int i, unsigned int j)
 {
-	for(unsigned int k=0; k < m_numCols; k++)
+	for(unsigned int k = 0; k < m_numCols; k++)
 	{
 		float t = m_Matrix[i][k];
 		m_Matrix[i][k] = m_Matrix[j][k];
@@ -681,7 +680,7 @@ void CGeneralMatrix::swaprow(unsigned int i, unsigned int j)
 
 void CGeneralMatrix::addrow(unsigned int i, float mul, unsigned int j)
 {
-	for(unsigned int k=0; k < m_numCols; k++)
+	for(unsigned int k = 0; k < m_numCols; k++)
 		m_Matrix[i][k] += mul * m_Matrix[j][k];
 
 	(*m_Vector)[i] += mul * (*m_Vector)[j];
@@ -699,7 +698,7 @@ float CGeneralMatrix::getElement(unsigned int i, unsigned int j) const
 
 void CGeneralMatrix::removeRowCol(unsigned int n)
 {
-	for(unsigned int i=0; i < m_numRows; i++)
+	for(unsigned int i = 0; i < m_numRows; i++)
 		m_Matrix[i].erase(m_Matrix[i].begin() + n);
 
 	m_Matrix.erase(m_Matrix.begin() + n);
@@ -712,10 +711,10 @@ CGeneralVector CGeneralMatrix::operator*(const CGeneralVector &val) const
 {
 	CGeneralVector ret;
 
-	for(unsigned int i=0; i < m_numRows; i++)
+	for(unsigned int i = 0; i < m_numRows; i++)
 	{
 		float sum = 0.0;
-		for(unsigned int j=0; j < m_numCols; j++)
+		for(unsigned int j = 0; j < m_numCols; j++)
 			sum += val[j] * m_Matrix[i][j];
 
 		ret.push_back(sum);
@@ -728,16 +727,16 @@ CGeneralMatrix CGeneralMatrix::operator*(const CGeneralMatrix &val) const
 {
 	CGeneralMatrix ret(m_numRows, val.getNumCols());
 
-	for(unsigned int i=0; i < m_numRows; i++)
-		for(unsigned int j=0; j < val.getNumCols(); j++)
+	for(unsigned int i = 0; i < m_numRows; i++)
+		for(unsigned int j = 0; j < val.getNumCols(); j++)
 		{
 			float sum = 0.0;
-			for(unsigned int k=0; k < m_numCols; k++)
+			for(unsigned int k = 0; k < m_numCols; k++)
 				sum += m_Matrix[i][k] * val.getElement(k, j);
 
 			ret.setElement(i, j, sum);
 		}
-	
+
 	return ret;
 }
 
@@ -745,8 +744,8 @@ CGeneralMatrix CGeneralMatrix::transpose()
 {
 	CGeneralMatrix ret(m_numCols, m_numRows);
 
-	for(unsigned int i=0; i < m_numCols; i++)
-		for(unsigned int j=0; j < m_numRows; j++)
+	for(unsigned int i = 0; i < m_numCols; i++)
+		for(unsigned int j = 0; j < m_numRows; j++)
 			ret.setElement(i, j, m_Matrix[j][i]);
 
 	return ret;

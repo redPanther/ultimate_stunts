@@ -23,12 +23,12 @@
 
 static CVector mix(const CVector &a, const CVector &b, float f)
 {
-	return (1.0-f) * a + f * b;
+	return (1.0 - f) * a + f * b;
 }
 
 static float brightness(const CVector &c)
 {
-	return 0.3*c.x + 0.6*c.y + 0.1*c.z;
+	return 0.3 * c.x + 0.6 * c.y + 0.1 * c.z;
 }
 
 struct STimeOfDay
@@ -38,15 +38,14 @@ struct STimeOfDay
 };
 
 static const STimeOfDay times[] = {
-	{"morning", CVector( 0.80,-0.32,-0.45), CVector(1.00,0.86,0.66), CVector(0.10,0.12,0.18),
-		CVector(0.30,0.40,0.80), CVector(0.95,0.85,0.80), CVector(0.60,0.60,0.62), CVector(0.95,0.90,0.90)},
-	{"day",     CVector(-0.55,-0.85,-0.30), CVector(1.00,0.98,0.92), CVector(0.10,0.11,0.13),
-		CVector(0.30,0.40,0.80), CVector(0.90,0.90,0.90), CVector(0.60,0.65,0.70), CVector(1.00,1.00,1.00)},
-	{"evening", CVector(-0.85,-0.22, 0.45), CVector(1.00,0.68,0.36), CVector(0.10,0.09,0.13),
-		CVector(0.30,0.30,0.70), CVector(1.00,0.70,0.45), CVector(0.55,0.45,0.42), CVector(1.00,0.78,0.65)},
-	{"night",   CVector(-0.45,-0.60,-0.65), CVector(0.16,0.19,0.30), CVector(0.03,0.035,0.06),
-		CVector(0.00,0.00,0.00), CVector(0.05,0.05,0.15), CVector(0.03,0.04,0.07), CVector(0.10,0.11,0.20)}
-};
+	{"morning", CVector(0.80, -0.32, -0.45), CVector(1.00, 0.86, 0.66), CVector(0.10, 0.12, 0.18),
+		CVector(0.30, 0.40, 0.80), CVector(0.95, 0.85, 0.80), CVector(0.60, 0.60, 0.62), CVector(0.95, 0.90, 0.90)},
+	{"day", CVector(-0.55, -0.85, -0.30), CVector(1.00, 0.98, 0.92), CVector(0.10, 0.11, 0.13),
+		CVector(0.30, 0.40, 0.80), CVector(0.90, 0.90, 0.90), CVector(0.60, 0.65, 0.70), CVector(1.00, 1.00, 1.00)},
+	{"evening", CVector(-0.85, -0.22, 0.45), CVector(1.00, 0.68, 0.36), CVector(0.10, 0.09, 0.13),
+		CVector(0.30, 0.30, 0.70), CVector(1.00, 0.70, 0.45), CVector(0.55, 0.45, 0.42), CVector(1.00, 0.78, 0.65)},
+	{"night", CVector(-0.45, -0.60, -0.65), CVector(0.16, 0.19, 0.30), CVector(0.03, 0.035, 0.06),
+		CVector(0.00, 0.00, 0.00), CVector(0.05, 0.05, 0.15), CVector(0.03, 0.04, 0.07), CVector(0.10, 0.11, 0.20)}};
 
 static CString getChoice(const char *field, const char *options[], int numOptions)
 {
@@ -85,7 +84,7 @@ void SConditions::setText(const CString &text)
 {
 	int pos = text.inStr('/');
 	time = pos > 0 ? text.mid(0, pos) : CString("");
-	weather = pos >= 0 ? text.mid(pos+1) : CString("");
+	weather = pos >= 0 ? text.mid(pos + 1) : CString("");
 }
 
 void SConditions::apply(CTrack::SEnv &env)
@@ -108,9 +107,25 @@ void SConditions::apply(CTrack::SEnv &env)
 
 	//Clouds take away the direct light, but spread a part of it. The colors get gray.
 	float clouds = 0.0, lost = 0.0;
-	if(weather == "cloudy") {clouds = 0.75; lost = 0.60;}
-	if(weather == "fog")    {clouds = 0.95; lost = 0.70; env.m_FogDistance = 0.28;}
-	if(weather == "rain")   {clouds = 1.00; lost = 0.80; env.m_FogDistance = 0.70; rain = 1.0; grip = RAIN_GRIP;}
+	if(weather == "cloudy")
+	{
+		clouds = 0.75;
+		lost = 0.60;
+	}
+	if(weather == "fog")
+	{
+		clouds = 0.95;
+		lost = 0.70;
+		env.m_FogDistance = 0.28;
+	}
+	if(weather == "rain")
+	{
+		clouds = 1.00;
+		lost = 0.80;
+		env.m_FogDistance = 0.70;
+		rain = 1.0;
+		grip = RAIN_GRIP;
+	}
 	if(clouds == 0.0f) return;
 	if(env.m_Night) lost *= 0.3; //otherwise nothing would be left
 
@@ -118,9 +133,9 @@ void SConditions::apply(CTrack::SEnv &env)
 	CVector gray(light, light, light);
 	env.m_CloudCover = clouds;
 	env.m_AmbientColor += 0.28 * lost * mix(env.m_LightColor, gray, 0.7);
-	env.m_LightColor = (1.0-lost) * mix(env.m_LightColor, gray, 0.6);
+	env.m_LightColor = (1.0 - lost) * mix(env.m_LightColor, gray, 0.6);
 	env.m_FogColor = mix(env.m_FogColor, 0.6 * gray, 0.8 * clouds);
-	env.m_EnvironmentColor = (1.0 - 0.4*lost) * env.m_EnvironmentColor;
+	env.m_EnvironmentColor = (1.0 - 0.4 * lost) * env.m_EnvironmentColor;
 
 	//The lights of the towns are reflected by the clouds; without it, there is nothing to see
 	if(env.m_Night)

@@ -36,12 +36,12 @@ bool CGraphicMovObj::load(const CString &filename, const CParamList &list)
 {
 	CDataObject::load(filename, list);
 
-	unsigned int refln = m_ParamList.getValue("reflnum" , "1"   ).toInt();
+	unsigned int refln = m_ParamList.getValue("reflnum", "1").toInt();
 	unsigned int refls = m_ParamList.getValue("reflsize", "1024").toInt();
 	unsigned int shads = m_ParamList.getValue("shadsize", "1024").toInt();
-	unsigned int ID    = m_ParamList.getValue("ID"      , "0"   ).toInt();
+	unsigned int ID = m_ParamList.getValue("ID", "0").toInt();
 
-	for(unsigned int i=0; i < refln; i++)
+	for(unsigned int i = 0; i < refln; i++)
 	{
 		//fprintf(stderr, "Reflection added: cam %d\n", i);
 		m_Reflections.push_back(CDynamicReflection(refls));
@@ -66,9 +66,6 @@ void CGraphicMovObj::unload()
 	if(m_Shadow != nullptr) delete m_Shadow;
 	if(m_Dashboard != nullptr) delete m_Dashboard;
 }
-
-
-
 
 
 CGraphicWorld::CGraphicWorld()
@@ -99,7 +96,7 @@ bool CGraphicWorld::reloadConfiguration()
 	cnf = theMainConfig->getValue("graphics", "reflection_size");
 	if(cnf != "")
 		m_ReflectionSize = cnf.toInt();
-	
+
 	cnf = theMainConfig->getValue("graphics", "shadow_size");
 	if(cnf != "")
 		m_ShadowSize = cnf.toInt();
@@ -111,15 +108,15 @@ bool CGraphicWorld::reloadConfiguration()
 	m_DrawMap = (cnf != "false");
 
 	//Unload previous lens flare
-	for(unsigned int i=0; i < m_LensFlare.size(); i++)
+	for(unsigned int i = 0; i < m_LensFlare.size(); i++)
 		delete m_LensFlare[i].image;
 	m_LensFlare.clear();
 
 	//Load lens flare
 	if(theMainConfig->getValue("graphics", "lensflare_enable") == "true")
 	{
-		CString flare_files     = theMainConfig->getValue("graphics", "lensflare_files");
-		CString flare_sizes     = theMainConfig->getValue("graphics", "lensflare_sizes");
+		CString flare_files = theMainConfig->getValue("graphics", "lensflare_files");
+		CString flare_sizes = theMainConfig->getValue("graphics", "lensflare_sizes");
 		CString flare_distances = theMainConfig->getValue("graphics", "lensflare_distances");
 
 		while(true)
@@ -132,27 +129,33 @@ bool CGraphicWorld::reloadConfiguration()
 			float size, distance;
 
 			if(comma_files < 0)
-				{file = flare_files;}
+			{
+				file = flare_files;
+			}
 			else
 			{
 				file = flare_files.mid(0, comma_files);
-				flare_files = flare_files.mid(comma_files+1);
+				flare_files = flare_files.mid(comma_files + 1);
 			}
 
 			if(comma_sizes < 0)
-				{size = flare_sizes.toFloat();}
+			{
+				size = flare_sizes.toFloat();
+			}
 			else
 			{
 				size = flare_sizes.mid(0, comma_sizes).toFloat();
-				flare_sizes = flare_sizes.mid(comma_sizes+1);
+				flare_sizes = flare_sizes.mid(comma_sizes + 1);
 			}
 
 			if(comma_distances < 0)
-				{distance = flare_distances.toFloat();}
+			{
+				distance = flare_distances.toFloat();
+			}
 			else
 			{
 				distance = flare_distances.mid(0, comma_distances).toFloat();
-				flare_distances = flare_distances.mid(comma_distances+1);
+				flare_distances = flare_distances.mid(comma_distances + 1);
 			}
 
 			printf("Loading lensflare distance %.3f size %.3f file %s\n",
@@ -178,7 +181,7 @@ CGraphicWorld::~CGraphicWorld()
 	delete m_Background;
 	delete m_EnvMap;
 
-	for(unsigned int i=0; i < m_LensFlare.size(); i++)
+	for(unsigned int i = 0; i < m_LensFlare.size(); i++)
 		delete m_LensFlare[i].image;
 	m_LensFlare.clear();
 }
@@ -217,7 +220,7 @@ bool CGraphicWorld::loadWorld()
 	unloadAll(CDataObject::eMaterial);
 
 	vector<int> trackTextures;
-	for(unsigned int i=0; i<m_World->getNumObjects(CDataObject::eMaterial); i++)
+	for(unsigned int i = 0; i < m_World->getNumObjects(CDataObject::eMaterial); i++)
 	{
 		int mul = m_World->getMaterial(i)->m_Mul;
 		int xs = m_TexMaxSize / mul;
@@ -246,14 +249,14 @@ bool CGraphicWorld::loadWorld()
 	printf("  Loading tiles:\n");
 	//First unload all currently loaded tiles to get the IDs right
 	unloadAll(CDataObject::eTileModel);
-	for(unsigned int i=0; i<m_World->getNumObjects(CDataObject::eTileModel); i++)
+	for(unsigned int i = 0; i < m_World->getNumObjects(CDataObject::eTileModel); i++)
 	{
 		//Modify the texture subset:
 		CString texture_indices = m_World->getTileModel(i)->getSubset();
 		texture_indices = CTrack::translateTextureIndices(texture_indices, trackTextures);
 
 		CParamList plist = m_World->getTileModel(i)->getParamList();
-		for(unsigned int j=0; j < plist.size(); j++)
+		for(unsigned int j = 0; j < plist.size(); j++)
 			if(plist[j].name == "subset")
 			{
 				plist.erase(plist.begin() + j);
@@ -342,7 +345,7 @@ bool CGraphicWorld::loadObjects()
 
 	//Load the rest of the textures
 	vector<int> objectTextures;
-	for(unsigned int i=0; i<m_World->getNumObjects(CDataObject::eMaterial); i++)
+	for(unsigned int i = 0; i < m_World->getNumObjects(CDataObject::eMaterial); i++)
 	{
 		int mul = m_World->getMaterial(i)->m_Mul;
 		int xs = m_TexMaxSize / mul;
@@ -372,11 +375,11 @@ bool CGraphicWorld::loadObjects()
 	//First unload all currently loaded models to get the IDs right
 	unloadAll(CDataObject::eBound);
 	vector<const CDataObject *> bounds = m_World->getObjectArray(CDataObject::eBound);
-	for(unsigned int i=0; i<bounds.size(); i++)
+	for(unsigned int i = 0; i < bounds.size(); i++)
 	{
 		CParamList plist = bounds[i]->getParamList(); //parameters like "subset"
 
-		for(unsigned int j=0; j < plist.size(); j++)
+		for(unsigned int j = 0; j < plist.size(); j++)
 			if(plist[j].name == "subset")
 				plist[j].value = CTrack::translateTextureIndices(plist[j].value, objectTextures);
 
@@ -390,7 +393,7 @@ bool CGraphicWorld::loadObjects()
 	}
 
 	//Allocate room for reflection and shadow textures
-	for(unsigned int i=0; i<m_World->getNumObjects(CDataObject::eMovingObject); i++)
+	for(unsigned int i = 0; i < m_World->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		CParamList plist;
 		SParameter p;
@@ -426,17 +429,17 @@ void CGraphicWorld::loadTrackMap()
 		float size = (track->m_L > track->m_W) ? track->m_L : track->m_W;
 		glScalef(1.0 / size, 1.0 / size, 1.0);
 
-		for(unsigned int i=0; i < track->m_Routes.size(); i++)
+		for(unsigned int i = 0; i < track->m_Routes.size(); i++)
 		{
 			const CTrack::CRoute &route = track->m_Routes[i];
 			if(route.size() < 2) continue;
 
 			glBegin(GL_LINE_STRIP);
 
-			for(unsigned int j=1; j < route.size(); j++)
+			for(unsigned int j = 1; j < route.size(); j++)
 			{
-				const CTrack::CCheckpoint &c1 = route[j-1];
-				const CTrack::CCheckpoint &c2 = route[j  ];
+				const CTrack::CCheckpoint &c1 = route[j - 1];
+				const CTrack::CCheckpoint &c2 = route[j];
 
 				glVertex2f(c1.x, c1.z);
 				glVertex2f(c2.x, c2.z);
@@ -453,4 +456,3 @@ void CGraphicWorld::drawTrackMap()
 {
 	glCallList(m_TrackMapDisplayList);
 }
-

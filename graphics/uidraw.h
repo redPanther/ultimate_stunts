@@ -28,7 +28,7 @@ matrix. Call the drawing functions between uiBegin() and uiEnd().
 struct SUIColor
 {
 	float r, g, b, a;
-	SUIColor(float red, float green, float blue, float alpha=1.0) :
+	SUIColor(float red, float green, float blue, float alpha = 1.0) :
 		r(red), g(green), b(blue), a(alpha) {}
 };
 
@@ -48,13 +48,18 @@ void uiRoundRect(float x, float y, float w, float h, float radius, const SUIColo
 //An arrow head around x,y; pointing to the right, or to the left if size is negative
 void uiArrow(float x, float y, float size, const SUIColor &color);
 
-enum eUIAlign {eUILeft, eUICenter, eUIRight};
+enum eUIAlign
+{
+	eUILeft,
+	eUICenter,
+	eUIRight
+};
 
 float uiTextWidth(const CString &text, float size);
 
 //y is the vertical middle of the text
 void uiText(float x, float y, float size, const CString &text,
-	const SUIColor &color, eUIAlign align=eUILeft);
+	const SUIColor &color, eUIAlign align = eUILeft);
 
 //Splits a text into lines that are not wider than the given width
 std::vector<CString> uiWrap(const CString &text, float size, float width);

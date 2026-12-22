@@ -25,10 +25,12 @@
   *@author CJP
   */
 
-class CGameCamera : public CCamera  {
-public: 
-	enum eCameraMode {
-		In=1,
+class CGameCamera : public CCamera
+{
+public:
+	enum eCameraMode
+	{
+		In = 1,
 		Tracking,
 		UserDefined,
 		Top,
@@ -41,19 +43,20 @@ public:
 	void setCameraMode(eCameraMode mode);
 	void swithCameraMode();
 	eCameraMode getCameraMode()
-		{return m_Mode;}
+	{ return m_Mode; }
 
 	void setTrackedObject(int id);
 	int getTrackedObject()
-		{return m_Id;}
+	{ return m_Id; }
 
 	void switchTrackedObject();
 
 	unsigned int m_PrimaryTarget; //e.g. for the dashboard
 
-	const CVector &getVelocity() const {return m_Velocity;}
+	const CVector &getVelocity() const { return m_Velocity; }
 
 	void update() override;
+
 protected:
 	CVector m_Velocity;
 	CTimer m_Timer;

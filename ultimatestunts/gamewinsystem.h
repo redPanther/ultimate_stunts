@@ -19,7 +19,9 @@
 #define GAMEWINSYSTEM_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "winsystem.h"
@@ -31,28 +33,28 @@ using namespace std;
 
 enum ePlayerKey
 {
-	eShiftUp=0,
-	eShiftDown=1,
-	eHorn=2,
-	eCameraChange=3,
-	eCameraToggle=4,
-	eReset=5 //put the car back on the road
+	eShiftUp = 0,
+	eShiftDown = 1,
+	eHorn = 2,
+	eCameraChange = 3,
+	eCameraToggle = 4,
+	eReset = 5 //put the car back on the road
 };
 
 enum ePlayerControl
 {
-	eUp=0,
-	eDown=1,
-	eLeft=2,
-	eRight=3,
-	eHandbrake=4
+	eUp = 0,
+	eDown = 1,
+	eLeft = 2,
+	eRight = 3,
+	eHandbrake = 4
 };
 
 enum eGlobalKey
 {
-	eNextSong=0,
-	ePause=1,
-	eQuit=2 //end the race
+	eNextSong = 0,
+	ePause = 1,
+	eQuit = 2 //end the race
 };
 
 /*
@@ -61,12 +63,13 @@ together with the keys of that player.
 */
 struct SGamepadAction
 {
-	const char *field;        //in section "gamepad" of the configuration file
+	const char *field; //in section "gamepad" of the configuration file
 	const char *defaultValue; //for the first gamepad
 };
 
-class CGameWinSystem : public CWinSystem  {
-public: 
+class CGameWinSystem : public CWinSystem
+{
+public:
 	CGameWinSystem(const CString &caption);
 	~CGameWinSystem() override;
 
@@ -102,14 +105,14 @@ protected:
 
 	bool keyCodeWasPressed(unsigned int code);
 	float getControlCodeState(unsigned int code);
-private:
 
+private:
 	static void initKeyNameTranslationTable();
 	struct SKeyName
 	{
-		SKeyName(int k, const CString &n)
-			: key(k), name(n)
-			{}
+		SKeyName(int k, const CString &n) : key(k), name(n)
+		{
+		}
 
 		int key;
 		CString name;

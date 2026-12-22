@@ -25,7 +25,7 @@ class CTestPlayer : public CAIPlayerCar
 {
 public:
 	bool m_Human = true;
-	bool isHuman() const override {return m_Human;}
+	bool isHuman() const override { return m_Human; }
 };
 
 struct SRace
@@ -98,7 +98,7 @@ int main(int argc, char *argv[])
 	check(second.time > 0.0 && second.time == first.time, "the ghost doesn't influence the race");
 
 	float maxDistance = 0.0;
-	for(unsigned int i=0; i < second.ghostPath.size() && i < first.path.size(); i++)
+	for(unsigned int i = 0; i < second.ghostPath.size() && i < first.path.size(); i++)
 	{
 		float distance = (second.ghostPath[i] - first.path[i]).abs();
 		if(distance > maxDistance) maxDistance = distance;

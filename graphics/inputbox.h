@@ -25,8 +25,9 @@
   *@author CJP
   */
 
-class CInputBox : public CMessageBox  {
-public: 
+class CInputBox : public CMessageBox
+{
+public:
 	CInputBox();
 	~CInputBox() override;
 

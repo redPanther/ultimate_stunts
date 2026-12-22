@@ -83,13 +83,13 @@ CSound::CSound()
 	drivername = conf.getValue("sound", "linuxdriver");
 #endif
 
-	if (FSOUND_GetVersion() < FMOD_VERSION)
+	if(FSOUND_GetVersion() < FMOD_VERSION)
 	{
 		printf("   Error : You are using the wrong DLL version!  You should be using FMOD %.02f\n", FMOD_VERSION);
 		return;
 	}
 
-  // SELECT OUTPUT METHOD
+	// SELECT OUTPUT METHOD
 	if(drivername == "directsound")
 		FSOUND_SetOutput(FSOUND_OUTPUT_DSOUND);
 	else if(drivername == "winmm")
@@ -116,19 +116,19 @@ CSound::CSound()
 		CString subdriver = conf.getValue("sound", "subdriver");
 		printf("   Selected driver: %s\n", subdriver.c_str());
 		printf("   Available drivers:\n");
-		for (int i=0; i < FSOUND_GetNumDrivers(); i++)
+		for(int i = 0; i < FSOUND_GetNumDrivers(); i++)
 		{
-			printf("   %d: %s\n", i+1, FSOUND_GetDriverName(i));
+			printf("   %d: %s\n", i + 1, FSOUND_GetDriverName(i));
 
 			if(subdriver == (char *)FSOUND_GetDriverName(i))
 				FSOUND_SetDriver(i);
 		}
 	}
 
-	printf("   Loaded driver: %s\n", FSOUND_GetDriverName(FSOUND_GetDriver()) );
+	printf("   Loaded driver: %s\n", FSOUND_GetDriverName(FSOUND_GetDriver()));
 
 	// INITIALIZE
-	if (!FSOUND_Init(44100, 32, 0))
+	if(!FSOUND_Init(44100, 32, 0))
 	{
 		printf("  Init: %s\n", FMOD_ErrorString(FSOUND_GetError()));
 		return;
@@ -174,11 +174,11 @@ bool CSound::reloadConfiguration()
 	vector<CString> mp3files = getDataDirContents("music", ".mp3");
 	vector<CString> oggfiles = getDataDirContents("music", ".ogg");
 	m_Playlist = wavfiles;
-	for(unsigned int i=0; i < mp3files.size(); i++)
+	for(unsigned int i = 0; i < mp3files.size(); i++)
 		m_Playlist.push_back(mp3files[i]);
-	for(unsigned int i=0; i < oggfiles.size(); i++)
+	for(unsigned int i = 0; i < oggfiles.size(); i++)
 		m_Playlist.push_back(oggfiles[i]);
-	for(unsigned int i=0; i < m_Playlist.size(); i++)
+	for(unsigned int i = 0; i < m_Playlist.size(); i++)
 		m_Playlist[i] = CString("music/") + m_Playlist[i];
 
 	return true;
@@ -262,8 +262,8 @@ void CSound::update()
 
 #ifdef HAVE_LIBOPENAL
 	float ori_arr[] =
-		{-ori.Element(2,0), -ori.Element(2,1), -ori.Element(2,2),
-		  ori.Element(1,0),  ori.Element(1,1),  ori.Element(1,2)};
+		{-ori.Element(2, 0), -ori.Element(2, 1), -ori.Element(2, 2),
+			ori.Element(1, 0), ori.Element(1, 1), ori.Element(1, 2)};
 	alListener3f(AL_POSITION, p.x, p.y, p.z);
 	alListener3f(AL_VELOCITY, v.x, v.y, v.z);
 	alListenerfv(AL_ORIENTATION, ori_arr);
@@ -271,9 +271,13 @@ void CSound::update()
 	if(theWorld != nullptr)
 	{
 		if(theWorld->m_Paused && theWorld->m_LastTime > 0.0)
-			{alListenerf(AL_GAIN, 0.0);} //mute all when paused
+		{
+			alListenerf(AL_GAIN, 0.0);
+		} //mute all when paused
 		else
-			{alListenerf(AL_GAIN, 1.0);}
+		{
+			alListenerf(AL_GAIN, 1.0);
+		}
 	}
 
 	//Debug:
@@ -304,13 +308,12 @@ void CSound::update()
 	//Arguments: pos, vel, front x,y,z, top x,y,z
 	FSOUND_3D_Listener_SetAttributes(
 		&pos[0], &vel[0],
-		-ori.Element(0,2), -ori.Element(1,2),  ori.Element(2,2),
-		 ori.Element(0,1),  ori.Element(1,1), -ori.Element(2,1)
-	);
+		-ori.Element(0, 2), -ori.Element(1, 2), ori.Element(2, 2),
+		ori.Element(0, 1), ori.Element(1, 1), -ori.Element(2, 1));
 #endif
 
 	//Objects:
-	for(unsigned int i=0; i<m_SoundWorld->m_Channels.size(); i++)
+	for(unsigned int i = 0; i < m_SoundWorld->m_Channels.size(); i++)
 	{
 		CSoundObj *chn = m_SoundWorld->m_Channels[i];
 		if(chn->m_SoundType == CSoundObj::eRain)
@@ -318,7 +321,7 @@ void CSound::update()
 			//Everywhere, and louder at high speeds
 			chn->setPosVel(m_Camera->getPosition(), m_Camera->getVelocity());
 			float speed = m_Camera->getVelocity().abs();
-			float vol = theWorld->m_Conditions.rain * (0.35 + (speed < 60.0 ? 0.004*speed : 0.24));
+			float vol = theWorld->m_Conditions.rain * (0.35 + (speed < 60.0 ? 0.004 * speed : 0.24));
 			chn->setVolume(int(vol * m_SoundVolume));
 			continue;
 		}
@@ -331,86 +334,86 @@ void CSound::update()
 
 			switch(chn->m_SoundType)
 			{
-			case CSoundObj::eSkid:
-			{
-				float vol = 0;
-				
-				for(unsigned int w=0; w < 4; w++)
+				case CSoundObj::eSkid:
 				{
-					vol += 0.2 * theCar->m_Wheel[w].m_SkidVolume;
-				}
+					float vol = 0;
 
-				chn->setVolume(int(vol * m_SoundVolume));
-				break;
-			}
-			case CSoundObj::eEngine:
-			{
-				float engineRPS = theCar->m_Engine.m_MainAxisW * theCar->m_Engine.getGearRatio();
-				float vol = 0.2 + 0.4 * theCar->m_Engine.m_Gas;
-				if(vol > 1.0) vol = 1.0;
-				chn->setFrequency(fabsf(engineRPS / theCar->m_EngineSoundBaseRPS));
-				chn->setVolume(int(vol * m_SoundVolume));
-				break;
-			}
-			case CSoundObj::eWallSkid:
-			{
-				//Calculate skid intensity
-				float intensity = 0.0;
-				for(unsigned int j=0; j < o->m_AllCollisions.size(); j++)
-				{
-					const CCollisionData &coll = o->m_AllCollisions[j];
-					float v = coll.getTangVel();
-					//printf("Collision %f\n", v);
-					if(0.02*v > intensity) intensity = 0.02*v; //max @ 50 m/s
-				}
-				if(intensity > 1.0) intensity = 1.0;
+					for(unsigned int w = 0; w < 4; w++)
+					{
+						vol += 0.2 * theCar->m_Wheel[w].m_SkidVolume;
+					}
 
-				//printf("Intensity %f\n", intensity);
-				chn->setVolume(int(intensity * m_SoundVolume));
-				break;
-			}
-			case CSoundObj::eRain:
-				break; //see above
-			case CSoundObj::eCrash:
-			case CSoundObj::eFatalCrash:
-				if(o->m_AllCollisions.size() != 0)
+					chn->setVolume(int(vol * m_SoundVolume));
+					break;
+				}
+				case CSoundObj::eEngine:
 				{
-					//Calculate crash intensity
+					float engineRPS = theCar->m_Engine.m_MainAxisW * theCar->m_Engine.getGearRatio();
+					float vol = 0.2 + 0.4 * theCar->m_Engine.m_Gas;
+					if(vol > 1.0) vol = 1.0;
+					chn->setFrequency(fabsf(engineRPS / theCar->m_EngineSoundBaseRPS));
+					chn->setVolume(int(vol * m_SoundVolume));
+					break;
+				}
+				case CSoundObj::eWallSkid:
+				{
+					//Calculate skid intensity
 					float intensity = 0.0;
-					bool fatal = false;
-					for(unsigned int j=0; j < o->m_AllCollisions.size(); j++)
+					for(unsigned int j = 0; j < o->m_AllCollisions.size(); j++)
 					{
 						const CCollisionData &coll = o->m_AllCollisions[j];
-						float v = coll.getRadVel();
-						if(0.2*v > intensity) intensity = 0.2*v; //max @ 5 m/s
-
-						if(coll.fatal)
-							fatal = true;
+						float v = coll.getTangVel();
+						//printf("Collision %f\n", v);
+						if(0.02 * v > intensity) intensity = 0.02 * v; //max @ 50 m/s
 					}
-	
-					if(chn->m_SoundType == CSoundObj::eCrash)
-					{
-						if(intensity > 1.0) intensity = 1.0;
-						float newVolume = 1.0*intensity;
+					if(intensity > 1.0) intensity = 1.0;
 
-						float oldVolume = float(chn->getVolume()) / float(m_SoundVolume);
-						float playTime = chn->getPlayTime();
-						oldVolume -= 0.5*playTime; //assumes fade-out in 2 sec.
-		
-						if(newVolume > oldVolume)
+					//printf("Intensity %f\n", intensity);
+					chn->setVolume(int(intensity * m_SoundVolume));
+					break;
+				}
+				case CSoundObj::eRain:
+					break; //see above
+				case CSoundObj::eCrash:
+				case CSoundObj::eFatalCrash:
+					if(o->m_AllCollisions.size() != 0)
+					{
+						//Calculate crash intensity
+						float intensity = 0.0;
+						bool fatal = false;
+						for(unsigned int j = 0; j < o->m_AllCollisions.size(); j++)
 						{
-							chn->setVolume(int(newVolume*m_SoundVolume));
+							const CCollisionData &coll = o->m_AllCollisions[j];
+							float v = coll.getRadVel();
+							if(0.2 * v > intensity) intensity = 0.2 * v; //max @ 5 m/s
+
+							if(coll.fatal)
+								fatal = true;
+						}
+
+						if(chn->m_SoundType == CSoundObj::eCrash)
+						{
+							if(intensity > 1.0) intensity = 1.0;
+							float newVolume = 1.0 * intensity;
+
+							float oldVolume = float(chn->getVolume()) / float(m_SoundVolume);
+							float playTime = chn->getPlayTime();
+							oldVolume -= 0.5 * playTime; //assumes fade-out in 2 sec.
+
+							if(newVolume > oldVolume)
+							{
+								chn->setVolume(int(newVolume * m_SoundVolume));
+								chn->playOnce();
+							}
+						}
+
+						if(fatal && chn->m_SoundType == CSoundObj::eFatalCrash)
+						{
+							chn->setVolume(m_SoundVolume);
 							chn->playOnce();
 						}
 					}
-
-					if(fatal && chn->m_SoundType == CSoundObj::eFatalCrash)
-					{
-						chn->setVolume(m_SoundVolume);
-						chn->playOnce();
-					}
-				}
-				break;
+					break;
 			}
 		}
 	}

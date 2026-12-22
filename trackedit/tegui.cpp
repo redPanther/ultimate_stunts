@@ -42,7 +42,7 @@ CTEGUI::CTEGUI(CWinSystem *winsys) : CGUI(winsys)
 {
 	{
 		vector<CString> conffiles = getDataDirContents("tiles", ".conf");
-		for(unsigned int i=0; i < conffiles.size(); i++)
+		for(unsigned int i = 0; i < conffiles.size(); i++)
 		{
 			CDataFile dfile("tiles/" + conffiles[i]);
 			CLConfig conf(dfile.useExtern());
@@ -50,9 +50,9 @@ CTEGUI::CTEGUI(CWinSystem *winsys) : CGUI(winsys)
 			STileDescr tile;
 			tile.conffile = "tiles/" + conffiles[i];
 			tile.description = conf.getValue("description", "text");
-			tile.glbfile     = conf.getValue("model"      , "glbfile");
-			tile.textures    = conf.getValue("model"      , "textures");
-			tile.flags       = conf.getValue("model"      , "flags");
+			tile.glbfile = conf.getValue("model", "glbfile");
+			tile.textures = conf.getValue("model", "textures");
+			tile.flags = conf.getValue("model", "flags");
 
 			m_TileFiles.push_back(tile);
 		}
@@ -172,31 +172,37 @@ void CTEGUI::start()
 	{
 		updateMenuTexts();
 
-		if(section=="mainmenu")
+		if(section == "mainmenu")
 			section = viewMainMenu();
-		else if(section=="loadmenu")
+		else if(section == "loadmenu")
 			section = viewLoadMenu();
-		else if(section=="saveasmenu")
+		else if(section == "saveasmenu")
 			section = viewSaveAsMenu();
-		else if(section=="importmenu")
+		else if(section == "importmenu")
 			section = viewImportMenu();
-		else if(section=="tilesmenu")
+		else if(section == "tilesmenu")
 			section = viewTilesMenu();
-		else if(section=="tilemenu")
+		else if(section == "tilemenu")
 			section = viewTileMenu();
-		else if(section=="loadtilemenu")
+		else if(section == "loadtilemenu")
 			section = viewLoadTileMenu();
-		else if(section=="scenerymenu")
+		else if(section == "scenerymenu")
 			section = viewSceneryMenu();
 		else
-			{printf("Error: unknown menu\n");}
+		{
+			printf("Error: unknown menu\n");
+		}
 
 		if(section == "exit" || section == "")
 		{
-			if(showYNMessageBox(_("Do you really want to quit?")) )
-				{break;}
+			if(showYNMessageBox(_("Do you really want to quit?")))
+			{
+				break;
+			}
 			else
-				{section = "mainmenu";}
+			{
+				section = "mainmenu";
+			}
 		}
 	}
 
@@ -275,12 +281,16 @@ CString CTEGUI::viewImportMenu()
 
 	//Set trackname to filename without directory
 	int lastSlash = -1;
-	for(unsigned int i=0; i < importedfile.length(); i++)
+	for(unsigned int i = 0; i < importedfile.length(); i++)
 		if(importedfile[i] == '/') lastSlash = i;
 	if(lastSlash < 0)
-		{theTrackDocument->m_Trackname = importedfile;}
+	{
+		theTrackDocument->m_Trackname = importedfile;
+	}
 	else
-		{theTrackDocument->m_Trackname = importedfile.mid(lastSlash+1);}
+	{
+		theTrackDocument->m_Trackname = importedfile.mid(lastSlash + 1);
+	}
 
 	//Load the file
 	if(!theTrackDocument->import(importedfile))
@@ -307,21 +317,21 @@ CString CTEGUI::viewSaveAsMenu()
 	int pos = name.inStr('/');
 	while(pos >= 0)
 	{
-		name = name.mid(pos+1);
+		name = name.mid(pos + 1);
 		pos = name.inStr('/');
 	}
 
 	//Add .track extension
-	if(name.mid(name.length()-6) != ".track")
-			name += ".track";
+	if(name.mid(name.length() - 6) != ".track")
+		name += ".track";
 
 	//Allow user to modify name
 	bool cancelled = false;
 	name = showInputBox(_("Enter the filename:"), name, &cancelled);
 
 	//Add .track extension again if user deleted it
-	if(name.mid(name.length()-6) != ".track")
-			name += ".track";
+	if(name.mid(name.length() - 6) != ".track")
+		name += ".track";
 
 	if(!cancelled)
 	{
@@ -341,7 +351,7 @@ CString CTEGUI::viewSaveAsMenu()
 			//Remove the hiscore file
 			CString hiscoreFile = theTrackDocument->m_Trackname;
 			hiscoreFile =
-				hiscoreFile.mid(0, hiscoreFile.length()-6) + ".high";
+				hiscoreFile.mid(0, hiscoreFile.length() - 6) + ".high";
 			deleteDataFile(hiscoreFile);
 		}
 		else
@@ -374,8 +384,8 @@ CString CTEGUI::viewTilesMenu()
 
 			bool cancelled = false;
 			if(showYNMessageBox(
-				_("This tile is in use in the track. Do you really want to change it?")
-				, &cancelled) && !cancelled)
+				   _("This tile is in use in the track. Do you really want to change it?"), &cancelled) &&
+				!cancelled)
 			{
 				return "tilemenu"; //change tile
 			}
@@ -390,16 +400,16 @@ CString CTEGUI::viewTilesMenu()
 		CMenu *menu = (CMenu *)(m_TilesPage.m_Widgets[1]);
 		switch(menu->m_Selected)
 		{
-		case 0: //New tile
-			printf("New tile\n");
-			m_CurrentTile = -1;
-			return "loadtilemenu";
-		case 1: //Delete unused tiles
-			theTrackDocument->deleteUnusedTiles();
-			return "tilesmenu";
-		case 2: //Return to main menu
-		default:
-			break;
+			case 0: //New tile
+				printf("New tile\n");
+				m_CurrentTile = -1;
+				return "loadtilemenu";
+			case 1: //Delete unused tiles
+				theTrackDocument->deleteUnusedTiles();
+				return "tilesmenu";
+			case 2: //Return to main menu
+			default:
+				break;
 		}
 	}
 
@@ -417,7 +427,7 @@ CString CTEGUI::viewTileMenu()
 	CObjectViewWidget *tileview = (CObjectViewWidget *)(m_TilePage.m_Widgets[0]);
 	tileview->m_ObjectViewer.m_Objects.clear();
 	tileview->m_ObjectViewer.addObject(tile->getFilename(), tile->getParamList(),
-			CVector(0,0,0), CMatrix(), false, CDataObject::eTileModel);
+		CVector(0, 0, 0), CMatrix(), false, CDataObject::eTileModel);
 
 	m_ChildWidget = &m_TilePage;
 	if(!m_WinSys->runLoop(this))
@@ -426,30 +436,30 @@ CString CTEGUI::viewTileMenu()
 	CMenu *menu = (CMenu *)(m_TilePage.m_Widgets[1]);
 	switch(menu->m_Selected)
 	{
-	case 0: //Change model
-		return "loadtilemenu";
-	case 1: //Delete
-		if(theTrackDocument->getCurrentTrack()->tileIsUsed(m_CurrentTile))
-		{
-
-			bool cancelled = false;
-			if(showYNMessageBox(
-				_("This tile is in use in the track. Do you really want to delete it?")
-				, &cancelled) && !cancelled)
+		case 0: //Change model
+			return "loadtilemenu";
+		case 1: //Delete
+			if(theTrackDocument->getCurrentTrack()->tileIsUsed(m_CurrentTile))
 			{
-				theTrackDocument->deleteTile(m_CurrentTile);
-				return "tilesmenu";
+
+				bool cancelled = false;
+				if(showYNMessageBox(
+					   _("This tile is in use in the track. Do you really want to delete it?"), &cancelled) &&
+					!cancelled)
+				{
+					theTrackDocument->deleteTile(m_CurrentTile);
+					return "tilesmenu";
+				}
+
+				//Don't remove it
+				return "tilemenu";
 			}
 
-			//Don't remove it
-			return "tilemenu";
-		}
-
-		theTrackDocument->deleteTile(m_CurrentTile);
-		return "tilesmenu";
-	case 2: //Ready
-	default:
-		return "tilesmenu";
+			theTrackDocument->deleteTile(m_CurrentTile);
+			return "tilesmenu";
+		case 2: //Ready
+		default:
+			return "tilesmenu";
 	}
 
 	return "tilesmenu";
@@ -461,7 +471,7 @@ CString CTEGUI::viewLoadTileMenu()
 	CMenu *menu = (CMenu *)(m_LoadPage.m_Widgets[0]);
 
 	menu->m_Lines.clear();
-	for(unsigned int i=0; i < m_TileFiles.size(); i++)
+	for(unsigned int i = 0; i < m_TileFiles.size(); i++)
 	{
 		const CString &text = m_TileFiles[i].description;
 		menu->m_Lines.push_back(text == "" ? m_TileFiles[i].conffile : CString(_(text.c_str())));
@@ -532,49 +542,48 @@ CString CTEGUI::viewSceneryMenu()
 		CMenu *menu = (CMenu *)(m_SceneryPage.m_Widgets[1]);
 		switch(menu->m_Selected)
 		{
-		case 0: //cloud image
-			preview->m_Environment.m_SkyFilename =
-				showInputBox(_("Cloud image file:"),
-					preview->m_Environment.m_SkyFilename);
-			break;
-		case 1: //background image
-			preview->m_Environment.m_HorizonFilename =
-				showInputBox(_("Background image file:"),
-					preview->m_Environment.m_HorizonFilename);
-			break;
-		case 2: //sky color
-			preview->m_Environment.m_SkyColor =
-				showColorSelect(_("Sky color:"),
-					preview->m_Environment.m_SkyColor);
-			break;
-		case 3: //horizon sky color
-			preview->m_Environment.m_HorizonSkyColor =
-				showColorSelect(_("Horizon sky color:"),
-					preview->m_Environment.m_HorizonSkyColor);
-			break;
-		case 4: //cloud and background color
-			preview->m_Environment.m_EnvironmentColor =
-				showColorSelect(_("Cloud and background color:"),
-					preview->m_Environment.m_EnvironmentColor);
-			break;
-		case 5: //fog color
-			preview->m_Environment.m_FogColor =
-				showColorSelect(_("Fog color:"),
-					preview->m_Environment.m_FogColor);
-			break;
-		case 6: //light color
-			preview->m_Environment.m_LightColor =
-				showColorSelect(_("Light color:"),
-					preview->m_Environment.m_LightColor);
-			break;
-		case 7: //light direction
+			case 0: //cloud image
+				preview->m_Environment.m_SkyFilename =
+					showInputBox(_("Cloud image file:"),
+						preview->m_Environment.m_SkyFilename);
+				break;
+			case 1: //background image
+				preview->m_Environment.m_HorizonFilename =
+					showInputBox(_("Background image file:"),
+						preview->m_Environment.m_HorizonFilename);
+				break;
+			case 2: //sky color
+				preview->m_Environment.m_SkyColor =
+					showColorSelect(_("Sky color:"),
+						preview->m_Environment.m_SkyColor);
+				break;
+			case 3: //horizon sky color
+				preview->m_Environment.m_HorizonSkyColor =
+					showColorSelect(_("Horizon sky color:"),
+						preview->m_Environment.m_HorizonSkyColor);
+				break;
+			case 4: //cloud and background color
+				preview->m_Environment.m_EnvironmentColor =
+					showColorSelect(_("Cloud and background color:"),
+						preview->m_Environment.m_EnvironmentColor);
+				break;
+			case 5: //fog color
+				preview->m_Environment.m_FogColor =
+					showColorSelect(_("Fog color:"),
+						preview->m_Environment.m_FogColor);
+				break;
+			case 6: //light color
+				preview->m_Environment.m_LightColor =
+					showColorSelect(_("Light color:"),
+						preview->m_Environment.m_LightColor);
+				break;
+			case 7: //light direction
 			{
 				float lightY = asin(
-					-preview->m_Environment.m_LightDirection.normal().y
-					);
+					-preview->m_Environment.m_LightDirection.normal().y);
 				float lightX = atan2f(
 					-preview->m_Environment.m_LightDirection.x,
-					 preview->m_Environment.m_LightDirection.z);
+					preview->m_Environment.m_LightDirection.z);
 				lightX *= 180.0 / M_PI;
 				lightY *= 180.0 / M_PI;
 				if(lightX < 0.0) lightX += 360.0;
@@ -586,32 +595,33 @@ CString CTEGUI::viewSceneryMenu()
 
 				lightX =
 					showInputBox(_("Light compass direction (degrees):"),
-						CString(lightX)).toFloat();
+						CString(lightX))
+						.toFloat();
 
 				lightY =
 					showInputBox(_("Light angle above the horizon (degrees):"),
-						CString(lightY)).toFloat();
+						CString(lightY))
+						.toFloat();
 
 				//printf("%f, %f\n", lightX, lightY);
 
-				lightX *= M_PI/180.0;
-				lightY *= M_PI/180.0;
+				lightX *= M_PI / 180.0;
+				lightY *= M_PI / 180.0;
 
 				preview->m_Environment.m_LightDirection =
 					CVector(
-						-cos(lightY)*sin(lightX),
+						-cos(lightY) * sin(lightX),
 						-sin(lightY),
-						cos(lightY)*cos(lightX)
-					);
+						cos(lightY) * cos(lightX));
 
 				//printf("%s\n", CString(
 				//	preview->m_Environment.m_LightDirection).c_str()
 				//	);
 			}
 			break;
-		case 8: //main menu
-			toMainMenu = true;
-			break;
+			case 8: //main menu
+				toMainMenu = true;
+				break;
 		}
 	}
 
@@ -635,21 +645,13 @@ CString CTEGUI::viewSceneryMenu()
 void CTEGUI::resizeTrack()
 {
 	bool cancelled = false;
-	int dx_min = showInputBox(
-		_("Number of tiles to add on the west side (negative = remove tiles): "),
-		"0", &cancelled).toInt();
+	int dx_min = showInputBox(_("Number of tiles to add on the west side (negative = remove tiles): "), "0", &cancelled).toInt();
 	if(cancelled) return;
-	int dx_max = showInputBox(
-		_("Number of tiles to add on the east side (negative = remove tiles): "),
-		"0", &cancelled).toInt();
+	int dx_max = showInputBox(_("Number of tiles to add on the east side (negative = remove tiles): "), "0", &cancelled).toInt();
 	if(cancelled) return;
-	int dz_min = showInputBox(
-		_("Number of tiles to add on the north side (negative = remove tiles): "),
-		"0", &cancelled).toInt();
+	int dz_min = showInputBox(_("Number of tiles to add on the north side (negative = remove tiles): "), "0", &cancelled).toInt();
 	if(cancelled) return;
-	int dz_max = showInputBox(
-		_("Number of tiles to add on the south side (negative = remove tiles): "),
-		"0", &cancelled).toInt();
+	int dz_max = showInputBox(_("Number of tiles to add on the south side (negative = remove tiles): "), "0", &cancelled).toInt();
 	if(cancelled) return;
 
 	//Apply the changes to the track:
@@ -661,13 +663,10 @@ void CTEGUI::resizeTrack()
 	theTrackDocument->moveCursor(
 		theTrackDocument->getCursorX() + dx_min,
 		theTrackDocument->getCursorY(),
-		theTrackDocument->getCursorZ() + dz_min
-		);
+		theTrackDocument->getCursorZ() + dz_min);
 
 	//TODO: find some way to update the camera
 
 	//Enable the original action
 	m_MainPage.enableActionWidgetAction();
 }
-
-

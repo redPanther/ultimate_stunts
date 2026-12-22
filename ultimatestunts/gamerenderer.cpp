@@ -95,8 +95,8 @@ bool CGameRenderer::loadTrackData()
 
 	{
 		CVector cc = m_GraphicWorld->m_Background->getClearColor();
-		glClearColor(cc.x, cc.y, cc.z,1.0);
-	
+		glClearColor(cc.x, cc.y, cc.z, 1.0);
+
 		CVector fc = m_GraphicWorld->m_Background->getFogColor();
 		m_FogColor[0] = fc.x;
 		m_FogColor[1] = fc.y;
@@ -111,7 +111,7 @@ bool CGameRenderer::loadTrackData()
 		const CTrack::SEnv &env = theWorld->getTrack()->m_Environment;
 		float distance = TILESIZE * m_Settings.m_VisibleTiles * env.m_FogDistance;
 		glFogf(GL_FOG_END, distance);
-		glFogf(GL_FOG_DENSITY, 2.0/distance);
+		glFogf(GL_FOG_DENSITY, 2.0 / distance);
 	}
 
 	//Lighting:
@@ -120,7 +120,7 @@ bool CGameRenderer::loadTrackData()
 	CVector ambCol = theTrack->m_Environment.m_AmbientColor;
 
 	GLfloat light_color[] = {lightCol.x, lightCol.y, lightCol.z, 1.0};
-	GLfloat specular_color[] = {3.0f*lightCol.x, 3.0f*lightCol.y, 3.0f*lightCol.z, 1.0f};
+	GLfloat specular_color[] = {3.0f * lightCol.x, 3.0f * lightCol.y, 3.0f * lightCol.z, 1.0f};
 	GLfloat ambient_color[] = {ambCol.x, ambCol.y, ambCol.z, 1.0};
 
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, light_color);
@@ -170,7 +170,7 @@ void CGameRenderer::update()
 		//fprintf(stderr, "Update reflections: %.5f\n\n\n", _DebugTimer.getTime() - tstart);
 
 		clearScreen();
-		for(unsigned int i=0; i < m_NumCameras; i++)
+		for(unsigned int i = 0; i < m_NumCameras; i++)
 		{
 			//float tcam = _DebugTimer.getTime();
 			m_CurrentCamera = i;
@@ -195,27 +195,27 @@ void CGameRenderer::update()
 void CGameRenderer::clearScreen()
 {
 	if(m_Settings.m_ZBuffer)
-		glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	else
-		glClear( GL_COLOR_BUFFER_BIT );
+		glClear(GL_COLOR_BUFFER_BIT);
 }
 
 void CGameRenderer::updateShadows()
 {
 	if(m_Settings.m_ShadowSize <= 4 || m_Shader != nullptr) return;
 
-	CVector lightDir     = theWorld->getTrack()->m_Environment.m_LightDirection;
-	CVector lightColor   = theWorld->getTrack()->m_Environment.m_LightColor;
+	CVector lightDir = theWorld->getTrack()->m_Environment.m_LightDirection;
+	CVector lightColor = theWorld->getTrack()->m_Environment.m_LightColor;
 	CVector ambientColor = theWorld->getTrack()->m_Environment.m_AmbientColor;
 
-	CVector totalColor = 1.4*lightColor + ambientColor;
+	CVector totalColor = 1.4 * lightColor + ambientColor;
 
 	CVector shadowColor(
 		lightColor.x / totalColor.x,
 		lightColor.y / totalColor.y,
 		lightColor.z / totalColor.z);
 
-	for(unsigned int i=0; i < m_GraphicWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	for(unsigned int i = 0; i < m_GraphicWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		if(theWorld->getMovingObject(i)->m_Ghost) continue;
 		CDynamicShadow *shadow = m_GraphicWorld->getMovObjShadow(i);
@@ -235,7 +235,7 @@ void CGameRenderer::updateShadowMaps()
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
-	for(unsigned int cascade=0; cascade < CSceneShader::NUM_CASCADES; cascade++)
+	for(unsigned int cascade = 0; cascade < CSceneShader::NUM_CASCADES; cascade++)
 	{
 		m_Shader->beginShadowMap(cascade, *m_Camera, track->m_Environment.m_LightDirection);
 
@@ -244,34 +244,33 @@ void CGameRenderer::updateShadowMaps()
 		CVector center = m_Shader->getShadowCenter();
 		CVector dir = track->m_Environment.m_LightDirection.normal();
 		float range = 1.5 * m_Shader->getShadowRadius() + 0.75 * TILESIZE;
-		int tiles = 1 + int((range + 2*TILESIZE) / TILESIZE);
+		int tiles = 1 + int((range + 2 * TILESIZE) / TILESIZE);
 		int cx = int(0.5 + center.x / TILESIZE), cz = int(0.5 + center.z / TILESIZE);
 
-		for(int x = max(0, cx-tiles); x <= min(track->m_L-1, cx+tiles); x++)
-			for(int z = max(0, cz-tiles); z <= min(track->m_W-1, cz+tiles); z++)
-				for(int h=0; h < track->m_H; h++)
+		for(int x = max(0, cx - tiles); x <= min(track->m_L - 1, cx + tiles); x++)
+			for(int z = max(0, cz - tiles); z <= min(track->m_W - 1, cz + tiles); z++)
+				for(int h = 0; h < track->m_H; h++)
 				{
-					const STile &tile = track->m_Track[h + track->m_H*(z + track->m_W*x)];
+					const STile &tile = track->m_Track[h + track->m_H * (z + track->m_W * x)];
 					if(tile.m_Model == 0) break;
 
-					CVector pos(x*TILESIZE, tile.m_Z*VERTSIZE, z*TILESIZE);
+					CVector pos(x * TILESIZE, tile.m_Z * VERTSIZE, z * TILESIZE);
 					CVector diff = pos - center;
 					diff -= diff.component(dir); //as seen from the light
 					if(diff.abs() > range) continue;
 
 					glPushMatrix();
 					glTranslatef(pos.x, pos.y, pos.z);
-					glRotatef(90*tile.m_R, 0,1,0);
-					m_GraphicWorld->getTile(tile.m_Model)->draw(
-						&m_Settings, nullptr, cascade == 0 ? 1 : 3, theWorld->m_LastTime);
+					glRotatef(90 * tile.m_R, 0, 1, 0);
+					m_GraphicWorld->getTile(tile.m_Model)->draw(&m_Settings, nullptr, cascade == 0 ? 1 : 3, theWorld->m_LastTime);
 					glPopMatrix();
 				}
 
-		for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+		for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 		{
 			CMovingObject *mo = theWorld->getMovingObject(i);
 			if(mo->m_Ghost) continue;
-			for(unsigned int j=0; j < mo->m_Bodies.size(); j++)
+			for(unsigned int j = 0; j < mo->m_Bodies.size(); j++)
 			{
 				CBody &b = mo->m_Bodies[j];
 				if((b.m_Position - center).abs() > 1.5 * m_Shader->getShadowRadius()) continue;
@@ -326,11 +325,11 @@ void CGameRenderer::updateReflections()
 	//Updating the reflection images
 	if(m_Settings.m_UpdRefAllObjs)
 	{
-		for(unsigned int cam=0; cam < m_NumCameras; cam++)
+		for(unsigned int cam = 0; cam < m_NumCameras; cam++)
 		{
 			m_CurrentCamera = cam;
 
-			for(unsigned int obj=0; obj < theWorld->getNumObjects(CDataObject::eMovingObject); obj++)
+			for(unsigned int obj = 0; obj < theWorld->getNumObjects(CDataObject::eMovingObject); obj++)
 			{
 				CMovingObject *mo = theWorld->getMovingObject(obj);
 				if(mo->m_Ghost) continue;
@@ -353,11 +352,14 @@ void CGameRenderer::updateReflections()
 				//CDynamicReflection *theRefl = m_MovingObjectReflections[index];
 
 				if(m_Settings.m_UpdRefAllSides)
-					{theRefl->update(this, &front);}
+				{
+					theRefl->update(this, &front);
+				}
 				else
-					{theRefl->update(this, &front, currentSide);}
+				{
+					theRefl->update(this, &front, currentSide);
+				}
 			}
-
 		}
 	}
 	else
@@ -386,9 +388,13 @@ void CGameRenderer::updateReflections()
 			//CDynamicReflection *theRefl = m_MovingObjectReflections[index];
 
 			if(m_Settings.m_UpdRefAllSides)
-				{theRefl->update(this, &front);}
+			{
+				theRefl->update(this, &front);
+			}
 			else
-				{theRefl->update(this, &front, currentSide);}
+			{
+				theRefl->update(this, &front, currentSide);
+			}
 		}
 	}
 
@@ -400,7 +406,7 @@ void CGameRenderer::updateReflections()
 
 void CGameRenderer::updateParticleSystems()
 {
-	for(unsigned int i=0; i < m_GraphicWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	for(unsigned int i = 0; i < m_GraphicWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		CMovingObject *mo = theWorld->getMovingObject(i);
 		CGraphicMovObj *gmo = m_GraphicWorld->getMovObj(i);
@@ -411,7 +417,7 @@ void CGameRenderer::updateParticleSystems()
 			CSmoke &smoke = gmo->m_CrashSmoke;
 
 			if(mo->getType() != CMessageBuffer::car) continue;
-		
+
 			CCar *theCar = (CCar *)mo;
 			bool crashed = theCar->m_RuleStatus.state == CCarRuleStatus::eCrashed;
 
@@ -420,7 +426,7 @@ void CGameRenderer::updateParticleSystems()
 			smoke.m_Enabled = crashed || damage > SMOKE_DAMAGE;
 			smoke.m_Density = crashed ? 1.0 : 0.5 * (damage - SMOKE_DAMAGE) / (1.0 - SMOKE_DAMAGE);
 			smoke.m_SourcePosition = mo->m_Bodies[0].m_Position;
-	
+
 			//Then update the particles
 			smoke.update(theWorld->m_Lastdt, true);
 		}
@@ -444,37 +450,37 @@ void CGameRenderer::selectCamera(unsigned int n, bool threed)
 	{
 		if(n == 0 || n == 1) y = sh / 2;
 		if(n == 1 || n == 3) x = sw / 2;
-		
+
 		w = sw / 2;
 		h = sh / 2;
 	}
-	
+
 	//Set up openGL viewport + frustum stuff to window size
 
-	float ratio = (float) w / (float) h;
+	float ratio = (float)w / (float)h;
 	GLfloat near = 1.0;
 	GLfloat far = TILESIZE * m_Settings.m_VisibleTiles;
 	float hor_mul = near * FOV_MULTIPLIER;
-	GLfloat xs = ratio*hor_mul;
-	GLfloat ys = 1.0*hor_mul;
+	GLfloat xs = ratio * hor_mul;
+	GLfloat ys = 1.0 * hor_mul;
 
-	glViewport( x, y, w, h );
+	glViewport(x, y, w, h);
 	m_ViewportW = w;
 	m_ViewportH = h;
 
-	glMatrixMode( GL_PROJECTION );
+	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 
 	if(threed)
 	{
-		glFrustum( -xs, xs, -ys, ys, near, far );
+		glFrustum(-xs, xs, -ys, ys, near, far);
 	}
 	else
 	{
 		glOrtho(0, w, 0, h, -1, 1);
 	}
 
-	glMatrixMode( GL_MODELVIEW );
+	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 
 	setCamera(m_Cameras[n]);
@@ -504,15 +510,15 @@ void CGameRenderer::renderScene()
 
 	const CVector &camera = m_Camera->getPosition();
 
-	glTranslatef (-camera.x, -camera.y, -camera.z);
+	glTranslatef(-camera.x, -camera.y, -camera.z);
 
 	//Camera position in tile units
-	camx = (int)(0.5 + (camera.x)/TILESIZE);
-	camy = (int)(0.5 + (camera.y)/VERTSIZE);
-	camz = (int)(0.5 + (camera.z)/TILESIZE);
+	camx = (int)(0.5 + (camera.x) / TILESIZE);
+	camy = (int)(0.5 + (camera.y) / VERTSIZE);
+	camz = (int)(0.5 + (camera.z) / TILESIZE);
 
 	//Camera clipping plane
-	m_CamPlaneNor  = cammat * CVector(0.0,0.0,-1.0);
+	m_CamPlaneNor = cammat * CVector(0.0, 0.0, -1.0);
 	m_CamPlaneDist = camera.dotProduct(m_CamPlaneNor);
 
 	glEnableClientState(GL_VERTEX_ARRAY);
@@ -524,9 +530,13 @@ void CGameRenderer::renderScene()
 
 	//Draw the track
 	if(m_Settings.m_TrackDisplayList)
-		{viewTrack_displaylist();}
+	{
+		viewTrack_displaylist();
+	}
 	else
-		{viewTrack_normal();}
+	{
+		viewTrack_normal();
+	}
 
 	if(!m_Settings.m_ReflectionDrawMovingObjects && m_UpdateBodyReflection >= 0)
 	{
@@ -545,7 +555,7 @@ void CGameRenderer::renderScene()
 	//float tobj = _DebugTimer.getTime();
 	CGameCamera *gcam = (CGameCamera *)m_Camera;
 	int num_objs = theWorld->getNumObjects(CDataObject::eMovingObject);
-	for(int i=0; i<num_objs; i++)
+	for(int i = 0; i < num_objs; i++)
 	{
 		if(i == m_UpdateBodyReflection)
 			continue; //don't draw the object in its own reflection
@@ -556,7 +566,7 @@ void CGameRenderer::renderScene()
 
 	//Transparent, so after everything else
 	if(m_UpdateBodyReflection < 0)
-		for(int i=0; i<num_objs; i++)
+		for(int i = 0; i < num_objs; i++)
 			if(theWorld->getMovingObject(i)->m_Ghost) viewGhost(i);
 
 	if(m_Shader != nullptr) m_Shader->end();
@@ -579,7 +589,7 @@ void CGameRenderer::updateLamps()
 	std::vector<CSceneShader::SLamp> lamps;
 	std::vector<float> distances;
 	if(theWorld->getTrack()->m_Environment.m_Night)
-		for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+		for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 		{
 			const CMovingObject *mo = theWorld->getMovingObject(i);
 			if(mo->m_Ghost || mo->getType() != CMessageBuffer::car) continue;
@@ -603,7 +613,7 @@ void CGameRenderer::viewRain()
 	const float size = 24.0, height = 14.0; //of the box around the camera
 	static std::vector<float> random;
 	if(random.empty())
-		for(int i=0; i < 3*numDrops; i++) random.push_back(float(rand() / (1.0 + RAND_MAX)));
+		for(int i = 0; i < 3 * numDrops; i++) random.push_back(float(rand() / (1.0 + RAND_MAX)));
 
 	//The streaks point in the direction in which the drops move for the viewer
 	const CVector fall(1.0, -11.0, 0.5);
@@ -622,17 +632,17 @@ void CGameRenderer::viewRain()
 
 	float light = theWorld->getTrack()->m_Environment.m_Night ? 0.35 : 0.85;
 	glBegin(GL_LINES);
-	for(int i=0; i < numDrops; i++)
+	for(int i = 0; i < numDrops; i++)
 	{
-		CVector p(size*random[3*i], height*random[3*i+1], size*random[3*i+2]);
+		CVector p(size * random[3 * i], height * random[3 * i + 1], size * random[3 * i + 2]);
 		p += t * fall - camera;
-		p.x -= size   * (floorf(p.x / size)   + 0.5);
+		p.x -= size * (floorf(p.x / size) + 0.5);
 		p.y -= height * (floorf(p.y / height) + 0.5);
-		p.z -= size   * (floorf(p.z / size)   + 0.5);
+		p.z -= size * (floorf(p.z / size) + 0.5);
 		p += camera;
-		glColor4f(light, light, 1.05*light, 0.05);
+		glColor4f(light, light, 1.05 * light, 0.05);
 		glVertex3f(p.x, p.y, p.z);
-		glColor4f(light, light, 1.05*light, 0.50);
+		glColor4f(light, light, 1.05 * light, 0.50);
 		glVertex3f(p.x + streak.x, p.y + streak.y, p.z + streak.z);
 	}
 	glEnd();
@@ -698,30 +708,29 @@ void CGameRenderer::viewTrack_normal()
 
 	//The drawing starts here
 	int length = theWorld->getTrack()->m_L;
-	int  width = theWorld->getTrack()->m_W;
+	int width = theWorld->getTrack()->m_W;
 
 	//printf ("x,y,z = %d,%d,%d\n",camx,camy,camz);
 
 	//Only draw what is close enough, for a higher speed
-	int xmin = (camx-m_Settings.m_VisibleTiles < 0)? 0 : camx-m_Settings.m_VisibleTiles;
-	int xmax = (camx+m_Settings.m_VisibleTiles >= length)? length : camx+m_Settings.m_VisibleTiles+1;
-	int zmin = (camz-m_Settings.m_VisibleTiles < 0)? 0 : camz-m_Settings.m_VisibleTiles;
-	int zmax = (camz+m_Settings.m_VisibleTiles >= width)? width : camz+m_Settings.m_VisibleTiles+1;
+	int xmin = (camx - m_Settings.m_VisibleTiles < 0) ? 0 : camx - m_Settings.m_VisibleTiles;
+	int xmax = (camx + m_Settings.m_VisibleTiles >= length) ? length : camx + m_Settings.m_VisibleTiles + 1;
+	int zmin = (camz - m_Settings.m_VisibleTiles < 0) ? 0 : camz - m_Settings.m_VisibleTiles;
+	int zmax = (camz + m_Settings.m_VisibleTiles >= width) ? width : camz + m_Settings.m_VisibleTiles + 1;
 
 	//if(!m_ZBuffer)
 	//always back to front (because of transparency)
 	{
-		if (camx >= 0) //left part
+		if(camx >= 0) //left part
 		{
-			if (camz <= width) viewTrackPart(xmin,zmax-1, camx,camz, 1,-1, camy); //back
-			if (camz >= 0) viewTrackPart(xmin,zmin, camx,camz+1, 1,1, camy); //front and left strip
+			if(camz <= width) viewTrackPart(xmin, zmax - 1, camx, camz, 1, -1, camy); //back
+			if(camz >= 0) viewTrackPart(xmin, zmin, camx, camz + 1, 1, 1, camy); //front and left strip
 		}
-		if (camx <= length) //right part
+		if(camx <= length) //right part
 		{
-			if (camz <= width) viewTrackPart(xmax-1,zmax-1, camx-1,camz, -1,-1, camy); //back
-			if (camz >= 0) viewTrackPart(xmax-1,zmin, camx-1,camz+1, -1,1, camy); //front and right strip
+			if(camz <= width) viewTrackPart(xmax - 1, zmax - 1, camx - 1, camz, -1, -1, camy); //back
+			if(camz >= 0) viewTrackPart(xmax - 1, zmin, camx - 1, camz + 1, -1, 1, camy); //front and right strip
 		}
-
 	}
 	/*
 	else //zbuffer
@@ -735,30 +744,30 @@ void CGameRenderer::viewTrack_normal()
 }
 
 void CGameRenderer::viewTrackPart(
-	int xmin,int ymin,
-	int xmax,int ymax,
-	int dx,  int dy,
+	int xmin, int ymin,
+	int xmax, int ymax,
+	int dx, int dy,
 	int cur_zpos)
 {
 	int length = theWorld->getTrack()->m_L;
-	int  width = theWorld->getTrack()->m_W;
+	int width = theWorld->getTrack()->m_W;
 
 	glPushMatrix();
 	glTranslatef(xmin * TILESIZE, 0, ymin * TILESIZE);
 
-	if(xmin<0) xmin=0;
-	if(ymin<0) ymin=0;
-	if(xmin>=length) xmin=length-1;
-	if(ymin>=width) ymin=width-1;
-	if(xmax<-1) xmax=-1;
-	if(ymax<-1) ymax=-1;
-	if(xmax>length) xmax=length;
-	if(ymax>width) ymax=width;
+	if(xmin < 0) xmin = 0;
+	if(ymin < 0) ymin = 0;
+	if(xmin >= length) xmin = length - 1;
+	if(ymin >= width) ymin = width - 1;
+	if(xmax < -1) xmax = -1;
+	if(ymax < -1) ymax = -1;
+	if(xmax > length) xmax = length;
+	if(ymax > width) ymax = width;
 
-	for (int i = xmin; dx*i < dx*xmax; i+=dx)
+	for(int i = xmin; dx * i < dx * xmax; i += dx)
 	{
 		glPushMatrix();
-		for (int j = ymin; dy*j < dy*ymax; j+=dy)
+		for(int j = ymin; dy * j < dy * ymax; j += dy)
 		{
 			viewPillar(i, j, cur_zpos);
 			glTranslatef(0, 0, dy * TILESIZE);
@@ -772,7 +781,7 @@ void CGameRenderer::viewTrackPart(
 
 void CGameRenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 {
-	int  width = theWorld->getTrack()->m_W;
+	int width = theWorld->getTrack()->m_W;
 	int height = theWorld->getTrack()->m_H;
 
 	CVector tilepos;
@@ -780,93 +789,91 @@ void CGameRenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 
 	glPushMatrix();
 
-		int lod;
-		int dx=abs(camx-x);
-		int dy=abs(camz-y); //This (camz) is not a typo!!!
+	int lod;
+	int dx = abs(camx - x);
+	int dy = abs(camz - y); //This (camz) is not a typo!!!
 
-		int d = dx;
-		if(dy>d) d=dy; //d is the largest of the 2
+	int d = dx;
+	if(dy > d) d = dy; //d is the largest of the 2
 
-		if(d>7)
-			lod = 4;
-		else if(d>3)
-			lod = 3;
-		else if(d>1)
-			lod = 2;
-		else
-			lod = 1;
+	if(d > 7)
+		lod = 4;
+	else if(d > 3)
+		lod = 3;
+	else if(d > 1)
+		lod = 2;
+	else
+		lod = 1;
 
-		float dist = TILESIZE*sqrt((double)(dx*dx+dy*dy));
-		CReflection *refl = nullptr;
-		if(dist < m_Settings.m_ReflectionDist)
-			refl = m_GraphicWorld->m_EnvMap;
+	float dist = TILESIZE * sqrt((double)(dx * dx + dy * dy));
+	CReflection *refl = nullptr;
+	if(dist < m_Settings.m_ReflectionDist)
+		refl = m_GraphicWorld->m_EnvMap;
 
-		int pillarIndex = height * y + height * width * x;
-		int ynu = 0;
-		int rnu = 0;
+	int pillarIndex = height * y + height * width * x;
+	int ynu = 0;
+	int rnu = 0;
 
-		for (int i = 0; i < height; i++) //bottom to top
+	for(int i = 0; i < height; i++) //bottom to top
+	{
+		STile temp = theWorld->getTrack()->m_Track[pillarIndex + i]; //which tile?
+
+		if(temp.m_Model == 0) break; //0 = empty tile
+
+		//right height
+		int ystrax = temp.m_Z;
+
+		tilepos = CVector(x * TILESIZE, ystrax * VERTSIZE, y * TILESIZE);
+		if(tilepos.dotProduct(m_CamPlaneNor) < m_CamPlaneDist - TILESIZE)
+			continue; //behind clipping plane
+
+		if(ystrax >= camy)
 		{
-			STile temp = theWorld->getTrack()->m_Track[pillarIndex + i]; //which tile?
-
-			if(temp.m_Model == 0) break; //0 = empty tile
-
-			//right height
-			int ystrax = temp.m_Z;
-
-			tilepos = CVector(x*TILESIZE, ystrax*VERTSIZE, y*TILESIZE);
-			if(tilepos.dotProduct(m_CamPlaneNor) < m_CamPlaneDist-TILESIZE)
-				continue; //behind clipping plane
-
-			if(ystrax >= camy)
+			for(int j = height - 1; j >= i; j--) //top to bottom
 			{
-				for(int j = height-1; j >= i; j--) //top to bottom
+				temp = theWorld->getTrack()->m_Track[pillarIndex + j]; //which tile?
+
+				if(temp.m_Model > 0) //0 = empty tile
 				{
-					temp = theWorld->getTrack()->m_Track[pillarIndex + j]; //which tile?
+					//right height
+					ystrax = temp.m_Z;
 
-					if(temp.m_Model > 0) //0 = empty tile
+					tilepos = CVector(x * TILESIZE, ystrax * VERTSIZE, y * TILESIZE);
+					if(tilepos.dotProduct(m_CamPlaneNor) < m_CamPlaneDist - TILESIZE)
+						continue; //behind clipping plane
+
+					glTranslatef(0, VERTSIZE * (ystrax - ynu), 0);
+					ynu = ystrax;
+
+					//right orientation
+					int rstrax = temp.m_R;
+					if(rstrax != rnu)
 					{
-						//right height
-						ystrax = temp.m_Z;
-
-						tilepos = CVector(x*TILESIZE, ystrax*VERTSIZE, y*TILESIZE);
-						if(tilepos.dotProduct(m_CamPlaneNor) < m_CamPlaneDist-TILESIZE)
-							continue; //behind clipping plane
-
-						glTranslatef(0, VERTSIZE*(ystrax-ynu),0);
-						ynu = ystrax;
-
-						//right orientation
-						int rstrax = temp.m_R;
-						if (rstrax != rnu)
-						{
-							glRotatef(90*(rstrax-rnu),0,1,0);
-							rnu = rstrax;
-						}
-
-						//draw the model
-						m_GraphicWorld->getTile(temp.m_Model)->draw(
-							&m_Settings, refl, lod, theWorld->m_LastTime);
+						glRotatef(90 * (rstrax - rnu), 0, 1, 0);
+						rnu = rstrax;
 					}
+
+					//draw the model
+					m_GraphicWorld->getTile(temp.m_Model)->draw(&m_Settings, refl, lod, theWorld->m_LastTime);
 				}
-				break;
 			}
-
-			glTranslatef(0, VERTSIZE*(ystrax-ynu),0);
-			ynu = ystrax;
-
-			//right orientation
-			int rstrax = temp.m_R;
-			if (rstrax != rnu)
-			{
-				glRotatef(90*(rstrax-rnu),0,1,0);
-				rnu = rstrax;
-			}
-
-			//draw
-			m_GraphicWorld->getTile(temp.m_Model)->draw(
-				&m_Settings, refl, lod, theWorld->m_LastTime);
+			break;
 		}
+
+		glTranslatef(0, VERTSIZE * (ystrax - ynu), 0);
+		ynu = ystrax;
+
+		//right orientation
+		int rstrax = temp.m_R;
+		if(rstrax != rnu)
+		{
+			glRotatef(90 * (rstrax - rnu), 0, 1, 0);
+			rnu = rstrax;
+		}
+
+		//draw
+		m_GraphicWorld->getTile(temp.m_Model)->draw(&m_Settings, refl, lod, theWorld->m_LastTime);
+	}
 
 	glPopMatrix();
 }
@@ -900,9 +907,9 @@ void CGameRenderer::viewGhost(unsigned int n)
 		glColorMask(color, color, color, color);
 		glDepthFunc(GL_LEQUAL);
 
-		for(unsigned int i=mo->m_Bodies.size(); i > 0; i--)
+		for(unsigned int i = mo->m_Bodies.size(); i > 0; i--)
 		{
-			CBody &b = mo->m_Bodies[i-1];
+			CBody &b = mo->m_Bodies[i - 1];
 			glPushMatrix();
 			glTranslatef(b.m_Position.x, b.m_Position.y, b.m_Position.z);
 			glMultMatrixf(b.m_OrientationMatrix.gl_mtr());
@@ -936,9 +943,9 @@ void CGameRenderer::viewMovObj(unsigned int n)
 
 	if(inShadow) glDisable(GL_LIGHT0);
 
-	for(unsigned int i=mo->m_Bodies.size(); i > 0; i--) //TODO: depth sorting?
+	for(unsigned int i = mo->m_Bodies.size(); i > 0; i--) //TODO: depth sorting?
 	{
-		CBody &b = mo->m_Bodies[i-1];
+		CBody &b = mo->m_Bodies[i - 1];
 		CVector r = b.m_Position;
 
 		float dist = (m_Camera->getPosition() - r).abs();
@@ -959,7 +966,7 @@ void CGameRenderer::viewMovObj(unsigned int n)
 		if(lod < 1) lod = 1;
 
 		glPushMatrix();
-		glTranslatef (r.x, r.y, r.z);
+		glTranslatef(r.x, r.y, r.z);
 		glMultMatrixf(b.m_OrientationMatrix.gl_mtr());
 
 		if(m_Shader != nullptr && m_ShowEffects && i == 1) m_Shader->setDents(m_Effects.getDents(n));
@@ -1003,15 +1010,14 @@ void CGameRenderer::viewMovObj(unsigned int n)
 
 				float ps = shadow->getPhysicalSize();
 				CVector texcoords[] = {
-					CVector(0,0,0),
-					CVector(1,0,0),
-					CVector(1,1,0),
-					CVector(0,1,0)
-					};
+					CVector(0, 0, 0),
+					CVector(1, 0, 0),
+					CVector(1, 1, 0),
+					CVector(0, 1, 0)};
 				CVector corners[4];
-				for(unsigned int i=0; i<4; i++)
+				for(unsigned int i = 0; i < 4; i++)
 				{
-					corners[i] = ps*(2*texcoords[i]-CVector(1,1,0));
+					corners[i] = ps * (2 * texcoords[i] - CVector(1, 1, 0));
 					corners[i] *= shadow->getLightOrientation();
 					corners[i] += r;
 					corners[i] -= difference * (corners[i].dotProduct(plane->nor) - plane->d - 0.01);
@@ -1020,10 +1026,10 @@ void CGameRenderer::viewMovObj(unsigned int n)
 				shadow->enable();
 
 				glBegin(GL_QUADS);
-				for(unsigned int i=0; i<4; i++)
+				for(unsigned int i = 0; i < 4; i++)
 				{
-					glTexCoord2f(texcoords[i].x,texcoords[i].y);
-					glVertex3f(corners[i].x,corners[i].y,corners[i].z);
+					glTexCoord2f(texcoords[i].x, texcoords[i].y);
+					glVertex3f(corners[i].x, corners[i].y, corners[i].z);
 				}
 				glEnd();
 
@@ -1054,7 +1060,7 @@ void CGameRenderer::viewDriverNames()
 	CMatrix toCamera = m_Camera->getOrientation().transpose();
 	float ratio = float(m_ViewportW) / m_ViewportH;
 	int own = ((CGameCamera *)m_Camera)->getTrackedObject();
-	for(int i=0; i < int(theWorld->getNumObjects(CDataObject::eMovingObject)); i++)
+	for(int i = 0; i < int(theWorld->getNumObjects(CDataObject::eMovingObject)); i++)
 	{
 		const CMovingObject *mo = theWorld->getMovingObject(i);
 		if(i == own || mo->m_Ghost || mo->getType() != CMessageBuffer::car) continue;
@@ -1070,7 +1076,7 @@ void CGameRenderer::viewDriverNames()
 
 		float alpha = distance < 50.0 ? 0.85 : 0.85 * (70.0 - distance) / 20.0;
 		float size = (distance < 25.0 ? 15.0 : 11.0) * uiUnit();
-		uiText(x + 1, y - 1, size, name, SUIColor(0, 0, 0, 0.6*alpha), eUICenter);
+		uiText(x + 1, y - 1, size, name, SUIColor(0, 0, 0, 0.6 * alpha), eUICenter);
 		uiText(x, y, size, name, SUIColor(1, 1, 1, alpha), eUICenter);
 	}
 	uiEnd();
@@ -1090,9 +1096,9 @@ void CGameRenderer::viewReplayTitle()
 	uiBegin();
 	uiRoundRect(0, 0, w, bar, 0, SUIColor(0, 0, 0));
 	uiRoundRect(0, h - bar, w, bar, 0, SUIColor(0, 0, 0));
-	uiText(24.0*u, h - 0.5*bar, 20.0*u, _("Slow motion"), SUIColor(1.0, 0.45, 0.35));
-	uiText(w - 24.0*u, h - 0.5*bar, 20.0*u, m_ReplayTitle, uiHighlightColor, eUIRight);
-	uiText(0.5*w, 0.5*bar, 13.0*u, _("Enter or Esc: skip"), uiDimTextColor, eUICenter);
+	uiText(24.0 * u, h - 0.5 * bar, 20.0 * u, _("Slow motion"), SUIColor(1.0, 0.45, 0.35));
+	uiText(w - 24.0 * u, h - 0.5 * bar, 20.0 * u, m_ReplayTitle, uiHighlightColor, eUIRight);
+	uiText(0.5 * w, 0.5 * bar, 13.0 * u, _("Enter or Esc: skip"), uiDimTextColor, eUICenter);
 	uiEnd();
 
 	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
@@ -1107,7 +1113,7 @@ void CGameRenderer::viewDashboard(unsigned int n)
 	glDisable(GL_LIGHTING);
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST);
 
-	if( ((CGameCamera *)m_Camera)->getCameraMode() == CGameCamera::In )
+	if(((CGameCamera *)m_Camera)->getCameraMode() == CGameCamera::In)
 	{
 		m_GraphicWorld->getMovObjDashboard(n)->draw(m_ViewportW, m_ViewportH, CDashboard::eFull);
 	}
@@ -1187,16 +1193,16 @@ void CGameRenderer::viewLensFlare()
 	if(distance >= 2.0) return; //out of view
 	float intensity = 0.5 * (2.0 - distance);
 
-	float angle = atan2f(lightdir.y, lightdir.x) * (180.0/M_PI);
+	float angle = atan2f(lightdir.y, lightdir.x) * (180.0 / M_PI);
 
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE); //additive blending
 
 	glPushMatrix();
-	glTranslatef(0.5*m_ViewportW, 0.5*m_ViewportH, 0.0);
+	glTranslatef(0.5 * m_ViewportW, 0.5 * m_ViewportH, 0.0);
 	glScalef(m_ViewportW, m_ViewportW, 1.0);
 
 	//Flare images
-	for(unsigned int i=0; i < m_GraphicWorld->m_LensFlare.size(); i++)
+	for(unsigned int i = 0; i < m_GraphicWorld->m_LensFlare.size(); i++)
 	{
 		const CGraphicWorld::SLensFlare &flare = m_GraphicWorld->m_LensFlare[i];
 
@@ -1214,13 +1220,13 @@ void CGameRenderer::viewLensFlare()
 		glRotatef(2 * angle, 0.0, 0.0, 1.0);
 
 		glBegin(GL_QUADS);
-		glTexCoord2f(0,0);
-		glVertex2f(-flaresize,-flaresize);
-		glTexCoord2f(1,0);
-		glVertex2f( flaresize,-flaresize);
-		glTexCoord2f(1,1);
-		glVertex2f( flaresize, flaresize);
-		glTexCoord2f(0,1);
+		glTexCoord2f(0, 0);
+		glVertex2f(-flaresize, -flaresize);
+		glTexCoord2f(1, 0);
+		glVertex2f(flaresize, -flaresize);
+		glTexCoord2f(1, 1);
+		glVertex2f(flaresize, flaresize);
+		glTexCoord2f(0, 1);
 		glVertex2f(-flaresize, flaresize);
 		glEnd();
 
@@ -1228,12 +1234,12 @@ void CGameRenderer::viewLensFlare()
 	}
 
 	//Whitening
-	glColor4f(lightcol.x, lightcol.y, lightcol.z, 0.15*intensity);
+	glColor4f(lightcol.x, lightcol.y, lightcol.z, 0.15 * intensity);
 	glBindTexture(GL_TEXTURE_2D, 0); //no texture
-	glRectf(-0.5,-0.5,0.5,0.5);
+	glRectf(-0.5, -0.5, 0.5, 0.5);
 
 	glPopMatrix();
 
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); //default blending function
-	glColor4f(1,1,1,1);
+	glColor4f(1, 1, 1, 1);
 }

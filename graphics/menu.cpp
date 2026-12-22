@@ -29,25 +29,34 @@ CMenu::CMenu()
 	m_Selectable = true;
 }
 
-CMenu::~CMenu(){
+CMenu::~CMenu()
+{
 }
 
 int CMenu::onKeyPress(int key)
 {
 	if(key == SDLK_DOWN)
 	{
-		if(m_Selected < m_Lines.size()-1)
-			{m_Selected++;}
+		if(m_Selected < m_Lines.size() - 1)
+		{
+			m_Selected++;
+		}
 		else
-			{m_Selected = 0;}
+		{
+			m_Selected = 0;
+		}
 	}
 
 	if(key == SDLK_UP)
 	{
 		if(m_Selected > 0)
-			{m_Selected--;}
+		{
+			m_Selected--;
+		}
 		else
-			{m_Selected = m_Lines.size()-1;}
+		{
+			m_Selected = m_Lines.size() - 1;
+		}
 	}
 
 	if(key == SDLK_RETURN) return WIDGET_QUIT;
@@ -81,8 +90,8 @@ int CMenu::onMouseMove(int /*x*/, int y, unsigned int /*buttons*/)
 	{
 		int s = yrel;
 		if(s < 0) s = 0;
-		if(s >= numl) s = numl-1;
-		
+		if(s >= numl) s = numl - 1;
+
 		m_Selected = s;
 		return WIDGET_REDRAW;
 	}
@@ -102,32 +111,35 @@ int CMenu::onMouseClick(int x, int y, unsigned int buttons)
 
 void CMenu::drawLine(const CString &line, float middle, float height, float width, bool selected)
 {
-	float u = uiUnit(), margin = 12.0*u, size = 14.0*u;
-	if(size > 0.7*height) size = 0.7*height;
+	float u = uiUnit(), margin = 12.0 * u, size = 14.0 * u;
+	if(size > 0.7 * height) size = 0.7 * height;
 
 	if(selected)
-		uiRoundRect(3.0*u, middle - 0.5*height + 1.0*u, width - 6.0*u, height - 2.0*u, 6.0*u, uiAccentColor);
+		uiRoundRect(3.0 * u, middle - 0.5 * height + 1.0 * u, width - 6.0 * u, height - 2.0 * u, 6.0 * u, uiAccentColor);
 
 	vector<CString> parts;
 	CString rest = line;
 	for(int pos = rest.inStr('\t'); pos >= 0; pos = rest.inStr('\t'))
 	{
 		parts.push_back(rest.mid(0, pos));
-		rest = rest.mid(pos+1);
+		rest = rest.mid(pos + 1);
 	}
 	parts.push_back(rest);
 
 	if(parts.size() == 1 && !m_AlignLeft)
-		{uiText(0.5*width, middle, size, line, uiTextColor, eUICenter); return;}
+	{
+		uiText(0.5 * width, middle, size, line, uiTextColor, eUICenter);
+		return;
+	}
 
-	for(unsigned int i=0; i < parts.size(); i++)
+	for(unsigned int i = 0; i < parts.size(); i++)
 	{
 		if(i < m_Columns.size())
-			uiText(margin + m_Columns[i]*(width - 2.0*margin), middle, size, parts[i], uiTextColor);
+			uiText(margin + m_Columns[i] * (width - 2.0 * margin), middle, size, parts[i], uiTextColor);
 		else if(i == 0)
 			uiText(margin, middle, size, parts[i], uiTextColor);
 		else
-			uiText(width - margin, middle, 0.9*size, parts[i], selected ? uiTextColor : uiDimTextColor, eUIRight);
+			uiText(width - margin, middle, 0.9 * size, parts[i], selected ? uiTextColor : uiDimTextColor, eUIRight);
 	}
 }
 
@@ -138,13 +150,13 @@ int CMenu::onRedraw()
 
 	int dy = getdy();
 	uiBegin();
-	float height = dy * m_Lines.size() + 4.0*uiUnit();
+	float height = dy * m_Lines.size() + 4.0 * uiUnit();
 	if(height > m_H) height = m_H;
-	uiRoundRect(0, m_H - height, m_W, height, 8.0*uiUnit(), uiPanelColor);
+	uiRoundRect(0, m_H - height, m_W, height, 8.0 * uiUnit(), uiPanelColor);
 
 	float width = m_RequestH > m_H ? m_W - 18 : m_W; //scrollbar
-	for(unsigned int i=0; i < m_Lines.size(); i++)
-		drawLine(m_Lines[i], m_H - 2.0*uiUnit() - (i+0.5)*dy, dy, width, i == m_Selected && m_Selectable);
+	for(unsigned int i = 0; i < m_Lines.size(); i++)
+		drawLine(m_Lines[i], m_H - 2.0 * uiUnit() - (i + 0.5) * dy, dy, width, i == m_Selected && m_Selectable);
 	uiEnd();
 	return 0;
 }

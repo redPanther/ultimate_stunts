@@ -68,8 +68,9 @@ struct SCarDashboardInfo
 	float songtitle_wth;
 };
 
-class CCar : public CMovingObject  {
-public: 
+class CCar : public CMovingObject
+{
+public:
 	CCar(CDataManager *manager);
 	~CCar() override;
 
@@ -78,9 +79,9 @@ public:
 
 	void resetBodyPositions() override;
 
-	CBinBuffer &getData(CBinBuffer &b) const override;            //override for car-specific data
-	bool setData(const CBinBuffer &b, unsigned int &pos) override;//override for car-specific data
-	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::car;}
+	CBinBuffer &getData(CBinBuffer &b) const override; //override for car-specific data
+	bool setData(const CBinBuffer &b, unsigned int &pos) override; //override for car-specific data
+	CMessageBuffer::eMessageType getType() const override { return CMessageBuffer::car; }
 
 	void update(CPhysics *simulator, float dt) override;
 	void correctCollisions() override;
@@ -108,11 +109,15 @@ public:
 
 	//State variables:
 	float m_DesiredSteering;
-	enum {eRiding, eFlying} m_SimState;
+	enum
+	{
+		eRiding,
+		eFlying
+	} m_SimState;
 	CCarRuleStatus m_RuleStatus;
 	float m_StartDamage = 0.0; //from the previous race
 	SHandling m_Handling; //computer players always have the driving aids
-	float getSlipAngle() const {return m_SlipAngle;}
+	float getSlipAngle() const { return m_SlipAngle; }
 
 	//Information for the driver, see racestatus.h
 	struct SRace
@@ -128,7 +133,18 @@ public:
 	//Filled in by CStunts
 	struct SStunts
 	{
-		enum eType {eNone, eJump, eAirRoll, eFlip, eSpin, eLoop, eCorkscrew, eWallRide, eDrift};
+		enum eType
+		{
+			eNone,
+			eJump,
+			eAirRoll,
+			eFlip,
+			eSpin,
+			eLoop,
+			eCorkscrew,
+			eWallRide,
+			eDrift
+		};
 
 		int points = 0;
 		unsigned int number = 0; //of all stunts until now
@@ -149,8 +165,8 @@ public:
 	float m_GhostDelta = 0.0;
 	bool m_HasGhostDelta = false;
 
-	const CVector &getBodySize() const {return m_BodySize;}
-	float getMaxSteeringAngle() const {return m_FrontSteerMax;}
+	const CVector &getBodySize() const { return m_BodySize; }
+	float getMaxSteeringAngle() const { return m_FrontSteerMax; }
 	float getMaxBrakeDeceleration() const; //the grip of the wheels is not included
 
 protected:
@@ -160,11 +176,11 @@ protected:
 	void simulateGround(CPhysics *simulator, float dt);
 
 	void updateWheelOrientation();
-	void updateWheelTorques(float dt);             //engine + brakes
-	void calculateNormalForces();          //vertical force through wheels
-	void applyWheelForces(float dt);               //tyre surface
+	void updateWheelTorques(float dt); //engine + brakes
+	void calculateNormalForces(); //vertical force through wheels
+	void applyWheelForces(float dt); //tyre surface
 
-	void addDownforce();         //aerodynamic downforce
+	void addDownforce(); //aerodynamic downforce
 	void doSteering(float dt);
 	float getSteerAngle(float input) const; //of the front wheels
 	void setWheelAngles(float desiredfront, float desiredrear);

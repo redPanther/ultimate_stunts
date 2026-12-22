@@ -17,9 +17,11 @@
 
 #include "textmessage.h"
 
-CTextMessage::CTextMessage(){
+CTextMessage::CTextMessage()
+{
 }
-CTextMessage::~CTextMessage(){
+CTextMessage::~CTextMessage()
+{
 }
 
 CBinBuffer &CTextMessage::getData(CBinBuffer &b) const

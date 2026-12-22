@@ -27,12 +27,14 @@
 #include "generalmatrix.h"
 #include "lconfig.h"
 
-class CPhysics : public CSimulation {
-public: 
+class CPhysics : public CSimulation
+{
+public:
 	CPhysics(const CLConfig *conf);
 	~CPhysics() override;
 
 	bool update() override;
+
 protected:
 	bool m_FastCPUMode;
 

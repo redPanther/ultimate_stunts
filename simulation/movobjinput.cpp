@@ -24,7 +24,7 @@ CMovObjInput::CMovObjInput()
 	m_Forward = m_Backward = m_Up = m_Right = 0.0;
 }
 
-CBinBuffer &CMovObjInput::getData(CBinBuffer & b) const
+CBinBuffer &CMovObjInput::getData(CBinBuffer &b) const
 {
 	b += m_MovObjID;
 	b.addFloat8(m_Up, 0.008);
@@ -34,7 +34,7 @@ CBinBuffer &CMovObjInput::getData(CBinBuffer & b) const
 	return b;
 }
 
-bool CMovObjInput::setData(const CBinBuffer & b, unsigned int &pos)
+bool CMovObjInput::setData(const CBinBuffer &b, unsigned int &pos)
 {
 	Uint8 ID = b.getUint8(pos);
 	if(m_MovObjID != ID)

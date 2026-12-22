@@ -25,31 +25,31 @@
 #include "vector.h"
 
 //  class CString : public std::basic_string<char>
- class CString : public std::string
- {
-  private:
-    char c_up(const char c) const;
-    char c_down(const char c) const;
+class CString : public std::string
+{
+private:
+	char c_up(const char c) const;
+	char c_down(const char c) const;
 
- public:
+public:
 	//Constructors:
-   CString(const char *s);
-   CString();
+	CString(const char *s);
+	CString();
 	CString(const CVector &v);
 
 	//Bones functions:
-   CString & trimL();
-   CString & trimR();
-   CString & Trim();
+	CString &trimL();
+	CString &trimR();
+	CString &Trim();
 
-   CString & toUpper();
-   CString & toLower();
-   CString subStr(const int unsigned pos = 0, const int n = -1) const;
-   CString & operator= (const char *str);
-   CString getFirstLine();
-   int countChar(const char c) const;
-   int toInt();
-   CString dump() const;
+	CString &toUpper();
+	CString &toLower();
+	CString subStr(const int unsigned pos = 0, const int n = -1) const;
+	CString &operator=(const char *str);
+	CString getFirstLine();
+	int countChar(const char c) const;
+	int toInt();
+	CString dump() const;
 
 	//CJP functions:
 	CString(bool val);
@@ -61,11 +61,11 @@
 
 	CString operator+(CString const &val) const; //std didn't do what I wanted
 	CString operator+(const char *val) const;
-	bool operator!= (const char *str) const;
-	bool operator!= (const CString &val) const;
+	bool operator!=(const char *str) const;
+	bool operator!=(const CString &val) const;
 
 	//Don't know how to do these with std::string:
-	CString mid(unsigned int i, int l=-1) const; //-1 means as long as possible
+	CString mid(unsigned int i, int l = -1) const; //-1 means as long as possible
 	CString right(unsigned int len) const;
 	int inStr(char c) const;
 	int inStr(const CString &s) const;
@@ -82,4 +82,3 @@
 CString operator+(const char *val1, CString const &val2);
 
 #endif
-

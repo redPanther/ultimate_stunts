@@ -36,14 +36,18 @@ static std::string currentLanguage = "en";
 static std::string toLatin1(const std::string &utf8)
 {
 	std::string ret;
-	for(unsigned int i=0; i < utf8.size(); i++)
+	for(unsigned int i = 0; i < utf8.size(); i++)
 	{
 		unsigned char c = utf8[i];
-		if(c < 0x80) {ret += char(c); continue;}
+		if(c < 0x80)
+		{
+			ret += char(c);
+			continue;
+		}
 
-		int extra = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : 1;
+		int extra = c >= 0xF0 ? 3 : (c >= 0xE0 ? 2 : 1);
 		unsigned int code = c & (0x3F >> extra);
-		for(; extra > 0 && i+1 < utf8.size() && (utf8[i+1] & 0xC0) == 0x80; extra--)
+		for(; extra > 0 && i + 1 < utf8.size() && (utf8[i + 1] & 0xC0) == 0x80; extra--)
 			code = (code << 6) | (utf8[++i] & 0x3F);
 
 		if(code == 0x151) code = 0xF5; //Hungarian: the most similar letters that exist
@@ -69,16 +73,24 @@ static bool load(const std::string &filename, SCatalog &catalog)
 	bool bigEndian = false, ok = true;
 	auto number = [&](size_t pos) -> uint32_t
 	{
-		if(pos + 4 > data.size()) {ok = false; return 0;}
+		if(pos + 4 > data.size())
+		{
+			ok = false;
+			return 0;
+		}
 		uint32_t ret = 0;
-		for(int i=0; i < 4; i++)
-			ret |= uint32_t((unsigned char)data[pos+i]) << (bigEndian ? 24 - 8*i : 8*i);
+		for(int i = 0; i < 4; i++)
+			ret |= uint32_t((unsigned char)data[pos + i]) << (bigEndian ? 24 - 8 * i : 8 * i);
 		return ret;
 	};
 	auto text = [&](size_t table, uint32_t index) -> std::string
 	{
-		size_t length = number(table + 8*size_t(index)), pos = number(table + 8*size_t(index) + 4);
-		if(!ok || pos > data.size() || length > data.size() - pos) {ok = false; return "";}
+		size_t length = number(table + 8 * size_t(index)), pos = number(table + 8 * size_t(index) + 4);
+		if(!ok || pos > data.size() || length > data.size() - pos)
+		{
+			ok = false;
+			return "";
+		}
 		return data.substr(pos, length);
 	};
 
@@ -90,7 +102,7 @@ static bool load(const std::string &filename, SCatalog &catalog)
 	}
 	uint32_t numTexts = number(8), originals = number(12), translations = number(16);
 	bool utf8 = true;
-	for(uint32_t i=0; ok && i < numTexts; i++)
+	for(uint32_t i = 0; ok && i < numTexts; i++)
 	{
 		std::string original = text(originals, i), translation = text(translations, i);
 		if(original.empty())
@@ -104,7 +116,7 @@ static bool load(const std::string &filename, SCatalog &catalog)
 
 		//Several forms are separated by zeroes
 		std::vector<std::string> &forms = catalog.texts[original.c_str()];
-		for(size_t pos = 0; pos <= translation.size(); )
+		for(size_t pos = 0; pos <= translation.size();)
 		{
 			size_t end = translation.find('\0', pos);
 			if(end == std::string::npos) end = translation.size();
@@ -151,7 +163,11 @@ static std::vector<std::string> getSystemLanguages()
 	for(const char *variable : {"LC_ALL", "LC_MESSAGES", "LANG"})
 	{
 		const char *value = getenv(variable);
-		if(value != nullptr && value[0] != 0) {ret.push_back(value); break;}
+		if(value != nullptr && value[0] != 0)
+		{
+			ret.push_back(value);
+			break;
+		}
 	}
 	return ret;
 }

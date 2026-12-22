@@ -39,17 +39,17 @@ CHiscoreFile::~CHiscoreFile()
 
 void CHiscoreFile::addEntries(const CHiscore &entries)
 {
-	for(unsigned int newe=0; newe < entries.size(); newe++)
+	for(unsigned int newe = 0; newe < entries.size(); newe++)
 	{
 		float time = entries[newe].time;
 		if(time < 0) continue; //crashed, stopped etc.
 
 		bool inserted = false;
 
-		for(unsigned int i=0; i < m_Entries.size(); i++)
+		for(unsigned int i = 0; i < m_Entries.size(); i++)
 			if(m_StuntPoints ? m_Entries[i].time < time : m_Entries[i].time > time)
 			{
-				m_Entries.insert(m_Entries.begin()+i, entries[newe]);
+				m_Entries.insert(m_Entries.begin() + i, entries[newe]);
 				inserted = true;
 				break;
 			}
@@ -93,10 +93,10 @@ bool CHiscoreFile::save()
 {
 	CDataFile f(m_HiscoreFile, true);
 
-	for(unsigned int i=0; i < m_Entries.size(); i++)
+	for(unsigned int i = 0; i < m_Entries.size(); i++)
 	{
 		SHiscoreEntry e = m_Entries[i];
-		
+
 		f.writel(e.name);
 		f.writel(e.carname);
 		f.writel(e.time);
@@ -104,4 +104,3 @@ bool CHiscoreFile::save()
 
 	return true;
 }
-

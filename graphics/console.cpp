@@ -105,12 +105,12 @@ void CConsole::draw()
 
 	glLoadIdentity();
 	glTranslatef(0.0, m_WinSystem->getHeight() - theConsoleFont->getFontH(), 0); //set cursor
-	for(unsigned int i=0; i < m_ScreenContent.size(); i++)
+	for(unsigned int i = 0; i < m_ScreenContent.size(); i++)
 	{
 		glPushMatrix();
 		theConsoleFont->drawString(m_ScreenContent[i]);
 		glPopMatrix();
-		glTranslatef(0,-theConsoleFont->getFontH(),0); //next line
+		glTranslatef(0, -theConsoleFont->getFontH(), 0); //next line
 	}
 
 	if(!wasWriting) leaveWriteMode();
@@ -126,12 +126,12 @@ void CConsole::enterWriteMode()
 	int h = m_WinSystem->getHeight();
 
 	//no perspective
-	glMatrixMode( GL_PROJECTION );
+	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 	glOrtho(0, w, 0, h, -1, 1);
-	glMatrixMode( GL_MODELVIEW );
+	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	
+
 
 	glViewport(0, 0, w, h);
 

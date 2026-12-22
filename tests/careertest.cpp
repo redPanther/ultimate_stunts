@@ -69,8 +69,9 @@ int main(int argc, char *argv[])
 	CCareer d;
 	d.load("career.txt");
 	check(d.isActive() && d.getMoney() == c.getMoney() && d.getCars().size() == 1 &&
-		d.getCars()[0].file == "jeep" && d.getCars()[0].engine == 1 && d.getCars()[0].tires == c.getCars()[0].tires &&
-		std::abs(d.getCars()[0].damage - 0.1) < 0.002 && d.getBestPlace(0, 2) == 2 && d.isOpen(1), "is the same after loading");
+			d.getCars()[0].file == "jeep" && d.getCars()[0].engine == 1 && d.getCars()[0].tires == c.getCars()[0].tires &&
+			std::abs(d.getCars()[0].damage - 0.1) < 0.002 && d.getBestPlace(0, 2) == 2 && d.isOpen(1),
+		"is the same after loading");
 
 	//Without any money
 	while(d.getMoney() > 0)
@@ -83,7 +84,7 @@ int main(int argc, char *argv[])
 	check(d.canDrive(0) && d.getMoney() == 0, "it's always possible to go on");
 	unsigned int number = d.getCars().size();
 	d.sellCar(0);
-	check(d.getCars().size() == number-1 && d.getMoney() > 0, "cars can be sold");
+	check(d.getCars().size() == number - 1 && d.getMoney() > 0, "cars can be sold");
 
 	//A championship can be continued, too
 	CChampionship cup;
@@ -98,8 +99,8 @@ int main(int argc, char *argv[])
 	CChampionship cup2;
 	cup2.load("championship.txt");
 	check(cup2.isActive() && cup2.getRace() == 1 && cup2.getTrackFile() == cup.getTrackFile() &&
-		cup2.getDrivers().size() == 2 && cup2.getDrivers()[0].name == "A B" && cup2.getDrivers()[1].car == "Car Two" &&
-		cup2.getDrivers()[1].points == 10 && cup2.getDrivers()[0].places == std::vector<unsigned int>({2}),
+			cup2.getDrivers().size() == 2 && cup2.getDrivers()[0].name == "A B" && cup2.getDrivers()[1].car == "Car Two" &&
+			cup2.getDrivers()[1].points == 10 && cup2.getDrivers()[0].places == std::vector<unsigned int>({2}),
 		"it is the same after loading");
 	cup2.stop();
 	cup2.save("championship.txt");

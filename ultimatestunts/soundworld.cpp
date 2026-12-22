@@ -32,7 +32,7 @@ CSoundWorld::~CSoundWorld()
 bool CSoundWorld::loadObjects()
 {
 	vector<CDataObject *> sounds = theWorld->getObjectArray(CDataObject::eSample);
-	for(unsigned int i=0; i<sounds.size(); i++)
+	for(unsigned int i = 0; i < sounds.size(); i++)
 	{
 		//TODO: check ID
 		loadObject(sounds[i]->getFilename(), CParamList(), CDataObject::eSample);
@@ -56,7 +56,7 @@ bool CSoundWorld::loadObjects()
 		m_Channels.push_back(so);
 	}
 
-	for(unsigned int i=0; i<theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		const CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->m_Ghost) continue;
@@ -64,35 +64,35 @@ bool CSoundWorld::loadObjects()
 		{ //engine sound
 			CSoundObj *so = new CSoundObj(i);
 			so->setSample((CSndSample *)getObject(CDataObject::eSample, mo->m_Sounds[0]));
-			so->setPosVel(CVector(0,0,0), CVector(0,0,0));
+			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eEngine;
 			m_Channels.push_back(so);
 		}
 		{ //skid sound
 			CSoundObj *so = new CSoundObj(i);
 			so->setSample((CSndSample *)getObject(CDataObject::eSample, skidsoundID));
-			so->setPosVel(CVector(0,0,0), CVector(0,0,0));
+			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eSkid;
 			m_Channels.push_back(so);
 		}
 		{ //wall skid sound
 			CSoundObj *so = new CSoundObj(i);
 			so->setSample((CSndSample *)getObject(CDataObject::eSample, metalskidsoundID));
-			so->setPosVel(CVector(0,0,0), CVector(0,0,0));
+			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eWallSkid;
 			m_Channels.push_back(so);
 		}
 		{ //crash sound
 			CSoundObj *so = new CSoundObj(i, false);
 			so->setSample((CSndSample *)getObject(CDataObject::eSample, crashsoundID));
-			so->setPosVel(CVector(0,0,0), CVector(0,0,0));
+			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eCrash;
 			m_Channels.push_back(so);
 		}
 		{ //fatal crash sound
 			CSoundObj *so = new CSoundObj(i, false);
 			so->setSample((CSndSample *)getObject(CDataObject::eSample, fatalcrashsoundID));
-			so->setPosVel(CVector(0,0,0), CVector(0,0,0));
+			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eFatalCrash;
 			m_Channels.push_back(so);
 		}
@@ -106,7 +106,7 @@ bool CSoundWorld::loadObjects()
 void CSoundWorld::unloadObjects()
 {
 
-	for(unsigned int i=0; i<m_Channels.size(); i++)
+	for(unsigned int i = 0; i < m_Channels.size(); i++)
 		delete m_Channels[i];
 
 	m_Channels.clear();

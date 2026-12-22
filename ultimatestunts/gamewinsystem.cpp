@@ -25,19 +25,19 @@
 
 //The numbers of the buttons and axes are explained in gamepad.h
 const SGamepadAction CGameWinSystem::m_GamepadActions[] = {
-	{"up"          , "joy0axis5+"   }, //right trigger
-	{"down"        , "joy0axis4+"   }, //left trigger
-	{"left"        , "joy0left"     }, //left stick
-	{"right"       , "joy0right"    },
-	{"shiftup"     , "joy0button10" }, //right shoulder
-	{"shiftdown"   , "joy0button9"  }, //left shoulder
-	{"horn"        , "joy0button2"  }, //X
-	{"camerachange", "joy0button3"  }, //Y
-	{"cameratoggle", "joy0button8"  }, //right stick click
-	{"reset"       , "joy0button1"  }, //B
-	{"pause"       , "joy0button6"  }, //start
-	{"quit"        , "joy0button4"  }, //back
-	{"handbrake"   , "joy0button0"  }  //A
+	{"up", "joy0axis5+"}, //right trigger
+	{"down", "joy0axis4+"}, //left trigger
+	{"left", "joy0left"}, //left stick
+	{"right", "joy0right"},
+	{"shiftup", "joy0button10"}, //right shoulder
+	{"shiftdown", "joy0button9"}, //left shoulder
+	{"horn", "joy0button2"}, //X
+	{"camerachange", "joy0button3"}, //Y
+	{"cameratoggle", "joy0button8"}, //right stick click
+	{"reset", "joy0button1"}, //B
+	{"pause", "joy0button6"}, //start
+	{"quit", "joy0button4"}, //back
+	{"handbrake", "joy0button0"} //A
 };
 const unsigned int CGameWinSystem::m_NumGamepadActions =
 	sizeof(m_GamepadActions) / sizeof(m_GamepadActions[0]);
@@ -47,7 +47,7 @@ vector<CGameWinSystem::SKeyName> CGameWinSystem::m_KeyNames;
 CGameWinSystem::CGameWinSystem(const CString &caption) : CWinSystem(caption)
 {
 	//allocate the keycode arrays
-	for(unsigned int p=0; p < 4; p++)
+	for(unsigned int p = 0; p < 4; p++)
 	{
 		tCodeArray keys(10), controls(5);
 		m_PlayerGamepad.push_back(-1);
@@ -69,11 +69,11 @@ bool CGameWinSystem::reloadConfiguration()
 
 	//set default values
 	m_GlobalKeyCode[eNextSong] = name2key(conf.getValue("input_global", "nextsong"));
-	m_GlobalKeyCode[ePause]    = name2key(conf.getValue("input_global", "pause"));
+	m_GlobalKeyCode[ePause] = name2key(conf.getValue("input_global", "pause"));
 
-	m_GlobalKeyCode[eQuit]     = SDLK_ESCAPE;
+	m_GlobalKeyCode[eQuit] = SDLK_ESCAPE;
 
-	for(unsigned int i=0; i < m_NumGamepadActions; i++)
+	for(unsigned int i = 0; i < m_NumGamepadActions; i++)
 	{
 		CString name = conf.getValue("gamepad", m_GamepadActions[i].field);
 		m_GamepadCode[i] = CGamepads::name2code(name == "" ? m_GamepadActions[i].defaultValue : name);
@@ -95,25 +95,25 @@ CGameWinSystem::~CGameWinSystem()
 void CGameWinSystem::setupKeys(const CString &section, unsigned int player)
 {
 	CLConfig &conf = *theMainConfig;
-	m_PlayerKeyCode[player][eShiftUp]      = name2key(conf.getValue(section, "shiftup"));
-	m_PlayerKeyCode[player][eShiftDown]    = name2key(conf.getValue(section, "shiftdown"));
-	m_PlayerKeyCode[player][eHorn]         = name2key(conf.getValue(section, "horn"));
+	m_PlayerKeyCode[player][eShiftUp] = name2key(conf.getValue(section, "shiftup"));
+	m_PlayerKeyCode[player][eShiftDown] = name2key(conf.getValue(section, "shiftdown"));
+	m_PlayerKeyCode[player][eHorn] = name2key(conf.getValue(section, "horn"));
 	m_PlayerKeyCode[player][eCameraChange] = name2key(conf.getValue(section, "camerachange"));
 	m_PlayerKeyCode[player][eCameraToggle] = name2key(conf.getValue(section, "cameratoggle"));
 	//These are missing in older configuration files
 	static const char *resetKeys[] = {"backspace", "r", "kp+", "joy3button9"};
 	CString cnf = conf.getValue(section, "reset");
-	m_PlayerKeyCode[player][eReset]        = name2key(cnf == "" ? resetKeys[player] : cnf);
+	m_PlayerKeyCode[player][eReset] = name2key(cnf == "" ? resetKeys[player] : cnf);
 	static const char *handbrakeKeys[] = {"space", "f", "kp1", "joy3button5"};
 	cnf = conf.getValue(section, "handbrake");
 	m_PlayerControlCode[player][eHandbrake] = name2key(cnf == "" ? handbrakeKeys[player] : cnf);
 	cnf = conf.getValue(section, "gamepad"); //1 = the first one, 0 = none
 	m_PlayerGamepad[player] = cnf == "" ? int(player) : cnf.toInt() - 1;
 
-	m_PlayerControlCode[player][eUp]       = name2key(conf.getValue(section, "up"));
-	m_PlayerControlCode[player][eDown]     = name2key(conf.getValue(section, "down"));
-	m_PlayerControlCode[player][eLeft]     = name2key(conf.getValue(section, "left"));
-	m_PlayerControlCode[player][eRight]    = name2key(conf.getValue(section, "right"));
+	m_PlayerControlCode[player][eUp] = name2key(conf.getValue(section, "up"));
+	m_PlayerControlCode[player][eDown] = name2key(conf.getValue(section, "down"));
+	m_PlayerControlCode[player][eLeft] = name2key(conf.getValue(section, "left"));
+	m_PlayerControlCode[player][eRight] = name2key(conf.getValue(section, "right"));
 }
 
 
@@ -136,7 +136,7 @@ float CGameWinSystem::getPlayerControlState(ePlayerControl ctl, unsigned int pla
 		unsigned int code = JOYSTICK + JOY_BTN +
 			(ctl == eLeft ? SDL_CONTROLLER_BUTTON_DPAD_LEFT : SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
 		bool used = false;
-		for(unsigned int i=0; i < m_GamepadCode.size(); i++)
+		for(unsigned int i = 0; i < m_GamepadCode.size(); i++)
 			if(m_GamepadCode[i] == code) used = true;
 		if(!used && m_Gamepads.isPressed(CGamepads::onJoystick(code, gamepad))) ret = 1.0;
 	}
@@ -158,7 +158,7 @@ bool CGameWinSystem::globalKeyWasPressed(eGlobalKey key)
 	bool ret = keyCodeWasPressed(getGlobalKeyCode(key));
 
 	if(key == ePause || key == eQuit)
-		for(unsigned int player=0; player < m_PlayerGamepad.size(); player++)
+		for(unsigned int player = 0; player < m_PlayerGamepad.size(); player++)
 		{
 			int gamepad = getPlayerGamepad(player);
 			if(gamepad >= 0 && keyCodeWasPressed(getGamepadCode(key == ePause ? "pause" : "quit", gamepad)))
@@ -181,36 +181,36 @@ void CGameWinSystem::initKeyNameTranslationTable()
 	for(char i = 'a'; i <= 'z'; i++)
 	{
 		c[0] = i;
-		m_KeyNames.push_back(SKeyName(i , c));
+		m_KeyNames.push_back(SKeyName(i, c));
 	}
 	for(char i = '0'; i <= '9'; i++)
 	{
 		c[0] = i;
-		m_KeyNames.push_back(SKeyName(i , c));
+		m_KeyNames.push_back(SKeyName(i, c));
 	}
 	c = "`~!@#$%^&*()-=_+[]{}\\|;\':\",./<>?";
-	for(unsigned int i=0; i < c.length(); i++)
+	for(unsigned int i = 0; i < c.length(); i++)
 	{
-		m_KeyNames.push_back(SKeyName(c[i] , c.mid(i, 1)));
+		m_KeyNames.push_back(SKeyName(c[i], c.mid(i, 1)));
 	}
 
 	//misc keys
-	m_KeyNames.push_back(SKeyName(SDLK_RETURN   , "return"));
-	m_KeyNames.push_back(SKeyName(SDLK_RETURN   , "enter")); //used in the default configuration
-	m_KeyNames.push_back(SKeyName(' '           , "space"));
-	m_KeyNames.push_back(SKeyName(SDLK_TAB      , "tab"));
-	m_KeyNames.push_back(SKeyName(SDLK_ESCAPE   , "escape"));
+	m_KeyNames.push_back(SKeyName(SDLK_RETURN, "return"));
+	m_KeyNames.push_back(SKeyName(SDLK_RETURN, "enter")); //used in the default configuration
+	m_KeyNames.push_back(SKeyName(' ', "space"));
+	m_KeyNames.push_back(SKeyName(SDLK_TAB, "tab"));
+	m_KeyNames.push_back(SKeyName(SDLK_ESCAPE, "escape"));
 	m_KeyNames.push_back(SKeyName(SDLK_BACKSPACE, "backspace"));
 
 	//modifier keys
-	m_KeyNames.push_back(SKeyName(SDLK_LCTRL , "lctrl"));
-	m_KeyNames.push_back(SKeyName(SDLK_RCTRL , "rctrl"));
+	m_KeyNames.push_back(SKeyName(SDLK_LCTRL, "lctrl"));
+	m_KeyNames.push_back(SKeyName(SDLK_RCTRL, "rctrl"));
 	m_KeyNames.push_back(SKeyName(SDLK_LSHIFT, "lshift"));
 	m_KeyNames.push_back(SKeyName(SDLK_RSHIFT, "rshift"));
-	m_KeyNames.push_back(SKeyName(SDLK_LALT  , "lalt"));
-	m_KeyNames.push_back(SKeyName(SDLK_RALT  , "ralt"));
-	m_KeyNames.push_back(SKeyName(SDLK_LGUI , "lmeta"));
-	m_KeyNames.push_back(SKeyName(SDLK_RGUI , "rmeta"));
+	m_KeyNames.push_back(SKeyName(SDLK_LALT, "lalt"));
+	m_KeyNames.push_back(SKeyName(SDLK_RALT, "ralt"));
+	m_KeyNames.push_back(SKeyName(SDLK_LGUI, "lmeta"));
+	m_KeyNames.push_back(SKeyName(SDLK_RGUI, "rmeta"));
 
 	//keypad
 	m_KeyNames.push_back(SKeyName(SDLK_KP_0, "kp0"));
@@ -223,42 +223,42 @@ void CGameWinSystem::initKeyNameTranslationTable()
 	m_KeyNames.push_back(SKeyName(SDLK_KP_7, "kp7"));
 	m_KeyNames.push_back(SKeyName(SDLK_KP_8, "kp8"));
 	m_KeyNames.push_back(SKeyName(SDLK_KP_9, "kp9"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP_ENTER   , "kpenter"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP_DIVIDE  , "kp/"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_ENTER, "kpenter"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_DIVIDE, "kp/"));
 	m_KeyNames.push_back(SKeyName(SDLK_KP_MULTIPLY, "kp*"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP_PLUS    , "kp+"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP_MINUS   , "kp-"));
-	m_KeyNames.push_back(SKeyName(SDLK_KP_PERIOD  , "kp."));
-	m_KeyNames.push_back(SKeyName(SDLK_KP_EQUALS  , "kp="));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_PLUS, "kp+"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_MINUS, "kp-"));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_PERIOD, "kp."));
+	m_KeyNames.push_back(SKeyName(SDLK_KP_EQUALS, "kp="));
 
 	//navigation island
-	m_KeyNames.push_back(SKeyName(SDLK_INSERT  , "insert"));
-	m_KeyNames.push_back(SKeyName(SDLK_DELETE  , "delete"));
-	m_KeyNames.push_back(SKeyName(SDLK_HOME    , "home"));
-	m_KeyNames.push_back(SKeyName(SDLK_END     , "end"));
-	m_KeyNames.push_back(SKeyName(SDLK_PAGEUP  , "pageup"));
+	m_KeyNames.push_back(SKeyName(SDLK_INSERT, "insert"));
+	m_KeyNames.push_back(SKeyName(SDLK_DELETE, "delete"));
+	m_KeyNames.push_back(SKeyName(SDLK_HOME, "home"));
+	m_KeyNames.push_back(SKeyName(SDLK_END, "end"));
+	m_KeyNames.push_back(SKeyName(SDLK_PAGEUP, "pageup"));
 	m_KeyNames.push_back(SKeyName(SDLK_PAGEDOWN, "pagedown"));
 
-	m_KeyNames.push_back(SKeyName(SDLK_PAUSE  , "pause"));
+	m_KeyNames.push_back(SKeyName(SDLK_PAUSE, "pause"));
 
 	//function keys
-	m_KeyNames.push_back(SKeyName(SDLK_F1 , "f1"));
-	m_KeyNames.push_back(SKeyName(SDLK_F2 , "f2"));
-	m_KeyNames.push_back(SKeyName(SDLK_F3 , "f3"));
-	m_KeyNames.push_back(SKeyName(SDLK_F4 , "f4"));
-	m_KeyNames.push_back(SKeyName(SDLK_F5 , "f5"));
-	m_KeyNames.push_back(SKeyName(SDLK_F6 , "f6"));
-	m_KeyNames.push_back(SKeyName(SDLK_F7 , "f7"));
-	m_KeyNames.push_back(SKeyName(SDLK_F8 , "f8"));
-	m_KeyNames.push_back(SKeyName(SDLK_F9 , "f9"));
+	m_KeyNames.push_back(SKeyName(SDLK_F1, "f1"));
+	m_KeyNames.push_back(SKeyName(SDLK_F2, "f2"));
+	m_KeyNames.push_back(SKeyName(SDLK_F3, "f3"));
+	m_KeyNames.push_back(SKeyName(SDLK_F4, "f4"));
+	m_KeyNames.push_back(SKeyName(SDLK_F5, "f5"));
+	m_KeyNames.push_back(SKeyName(SDLK_F6, "f6"));
+	m_KeyNames.push_back(SKeyName(SDLK_F7, "f7"));
+	m_KeyNames.push_back(SKeyName(SDLK_F8, "f8"));
+	m_KeyNames.push_back(SKeyName(SDLK_F9, "f9"));
 	m_KeyNames.push_back(SKeyName(SDLK_F10, "f10"));
 	m_KeyNames.push_back(SKeyName(SDLK_F11, "f11"));
 	m_KeyNames.push_back(SKeyName(SDLK_F12, "f12"));
 
 	//cursor keys
-	m_KeyNames.push_back(SKeyName(SDLK_UP   , "up"));
-	m_KeyNames.push_back(SKeyName(SDLK_DOWN , "down"));
-	m_KeyNames.push_back(SKeyName(SDLK_LEFT , "left"));
+	m_KeyNames.push_back(SKeyName(SDLK_UP, "up"));
+	m_KeyNames.push_back(SKeyName(SDLK_DOWN, "down"));
+	m_KeyNames.push_back(SKeyName(SDLK_LEFT, "left"));
 	m_KeyNames.push_back(SKeyName(SDLK_RIGHT, "right"));
 }
 
@@ -268,7 +268,7 @@ CString CGameWinSystem::key2name(unsigned int key) const
 
 	if(m_KeyNames.size() == 0) initKeyNameTranslationTable();
 
-	for(unsigned int i=0; i < m_KeyNames.size(); i++)
+	for(unsigned int i = 0; i < m_KeyNames.size(); i++)
 		if(m_KeyNames[i].key == (int)key)
 			return m_KeyNames[i].name;
 
@@ -283,7 +283,7 @@ unsigned int CGameWinSystem::name2key(const CString &name) const
 
 	if(m_KeyNames.size() == 0) initKeyNameTranslationTable();
 
-	for(unsigned int i=0; i < m_KeyNames.size(); i++)
+	for(unsigned int i = 0; i < m_KeyNames.size(); i++)
 		if(m_KeyNames[i].name == name)
 			return m_KeyNames[i].key;
 
@@ -313,7 +313,6 @@ unsigned int CGameWinSystem::getPlayerControlCode(ePlayerControl ctl, unsigned i
 }
 
 
-
 //Get state from keycode
 
 bool CGameWinSystem::keyCodeWasPressed(unsigned int code)
@@ -331,7 +330,7 @@ float CGameWinSystem::getControlCodeState(unsigned int code)
 
 unsigned int CGameWinSystem::getGamepadCode(const char *field, unsigned int gamepad) const
 {
-	for(unsigned int i=0; i < m_NumGamepadActions; i++)
+	for(unsigned int i = 0; i < m_NumGamepadActions; i++)
 		if(CString(field) == CString(m_GamepadActions[i].field) && m_GamepadCode[i] != 0)
 			return CGamepads::onJoystick(m_GamepadCode[i], gamepad);
 	return 0;

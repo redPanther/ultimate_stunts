@@ -19,7 +19,9 @@
 #define FILESELECT_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "widget.h"
@@ -30,8 +32,9 @@ using namespace std;
   *@author CJP
   */
 
-class CFileSelect : public CWidget  {
-public: 
+class CFileSelect : public CWidget
+{
+public:
 	CFileSelect();
 	~CFileSelect() override;
 
@@ -44,9 +47,12 @@ public:
 	void setTitle(const CString &title);
 
 	void setExtension(const CString &ext)
-		{m_Extension = ext; updateDirListing();}
+	{
+		m_Extension = ext;
+		updateDirListing();
+	}
 	CString getFullName()
-		{return m_Directory + m_File;}
+	{ return m_Directory + m_File; }
 
 	bool m_Cancelled;
 
@@ -62,7 +68,11 @@ protected:
 	int selectEntry();
 	void enterDirectory(const CString &dirname);
 
-	enum {eCancel, eNone} m_Selected;
+	enum
+	{
+		eCancel,
+		eNone
+	} m_Selected;
 };
 
 #endif

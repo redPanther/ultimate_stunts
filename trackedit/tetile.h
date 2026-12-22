@@ -18,7 +18,9 @@
 #define TETILE_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "graphobj.h"
@@ -32,7 +34,7 @@ public:
 	CTETile(CDataManager *manager);
 	~CTETile() override;
 
-	bool load(const CString& filename, const CParamList& list) override;
+	bool load(const CString &filename, const CParamList &list) override;
 
 	CString m_ConfFilename;
 	CString m_GLBFilename;
@@ -40,7 +42,7 @@ public:
 	CString m_Flags;
 
 	struct SIntVector
-	{int x,y,z;};
+	{ int x, y, z; };
 
 	struct SRoute
 	{
@@ -48,7 +50,11 @@ public:
 	};
 
 	vector<SRoute> m_Routes;
-	enum eRouteType {eCross, eSplit} m_RouteType;
+	enum eRouteType
+	{
+		eCross,
+		eSplit
+	} m_RouteType;
 
 protected:
 	bool loadGLB(const CString &filename, const CParamList &list);

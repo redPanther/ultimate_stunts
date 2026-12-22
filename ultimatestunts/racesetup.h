@@ -31,7 +31,7 @@ public:
 	std::vector<CString> m_CarNames;
 
 	void open();
-	void update();      //creates all texts and values
+	void update(); //creates all texts and values
 	void applyChange(); //writes to the variables above or to theMainConfig
 
 protected:
@@ -39,7 +39,7 @@ protected:
 
 	void drawSideBar(float x, float y, float w, float h) override;
 	SSetting &add(SSetting::eType type, const char *section, const char *field,
-		const CString &value, const CString &label, const CString &hint="");
+		const CString &value, const CString &label, const CString &hint = "");
 };
 
 #endif

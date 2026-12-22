@@ -40,7 +40,7 @@
 
 #include <CoreFoundation/CoreFoundation.h>
 
-bool setPathIfInBundle(CString& returnpath)
+bool setPathIfInBundle(CString &returnpath)
 {
 	char path[1024];
 
@@ -96,7 +96,7 @@ bool copyConfiguration(CString &conffile)
 #endif
 
 	CString sourceConffile;
-	for(unsigned int i=0; i < locations.size(); i++)
+	for(unsigned int i = 0; i < locations.size(); i++)
 	{
 		CString &loc = locations[i];
 
@@ -142,22 +142,21 @@ void shared_main(int argc, char *argv[])
 	CString conffile;
 
 	//First process some commandline arguments
-	for(int i=0; i < argc; i++)
+	for(int i = 0; i < argc; i++)
 	{
 		CString arg = argv[i];
 
 		if(arg == "--help")
 		{
 			printf(
-			"Usage: %s [--help] [--conf=conffile] [SECTION:OPTION=VALUE]...\n"
-			"Starts the Ultimate Stunts program %s\n"
-			"\n"
-			"  --help                Show this help and exit\n"
-			"  --conf=conffile       Load settings from conffile\n"
-			"  SECTION:OPTION=VALUE  Override a conffile setting (NYI!)\n"
-			"\n",
-			argv[0], argv[0]
-			);
+				"Usage: %s [--help] [--conf=conffile] [SECTION:OPTION=VALUE]...\n"
+				"Starts the Ultimate Stunts program %s\n"
+				"\n"
+				"  --help                Show this help and exit\n"
+				"  --conf=conffile       Load settings from conffile\n"
+				"  SECTION:OPTION=VALUE  Override a conffile setting (NYI!)\n"
+				"\n",
+				argv[0], argv[0]);
 			exit(EXIT_SUCCESS);
 		}
 
@@ -173,7 +172,7 @@ void shared_main(int argc, char *argv[])
 #endif
 
 	//Find the conf file location, if not given on commandline
-	if(conffile=="")
+	if(conffile == "")
 	{
 		//the default directory of the configuration file
 		CString confdir;
@@ -189,8 +188,7 @@ void shared_main(int argc, char *argv[])
 				"execselect.sh detected:\n"
 				"  We are probably in the Ultimate Stunts SOURCE TREE\n"
 				"EXECUTED FROM THE SOURCE TREE:\n"
-				"  Using the conf file in the source tree\n"
-				);
+				"  Using the conf file in the source tree\n");
 			confdir = "./";
 		}
 
@@ -202,7 +200,7 @@ void shared_main(int argc, char *argv[])
 		if(!fileExists(conffile))
 			copyConfiguration(conffile);
 	}
-	
+
 	printf("Using configuration file %s\n", conffile.c_str());
 
 	theMainConfig = new CLConfig(argc, argv);
@@ -223,14 +221,14 @@ void update_shared_configuration()
 	CString cnf = theMainConfig->getValue("files", "datadir");
 	if(cnf != "")
 	{
-		if(cnf[cnf.length()-1] != '/') cnf += '/';
+		if(cnf[cnf.length() - 1] != '/') cnf += '/';
 		DataDir = cnf;
 	}
 
 	cnf = theMainConfig->getValue("files", "savedir");
 	if(cnf != "")
 	{
-		if(cnf[cnf.length()-1] != '/') cnf += '/';
+		if(cnf[cnf.length() - 1] != '/') cnf += '/';
 		SaveDir = cnf;
 	}
 

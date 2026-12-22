@@ -101,13 +101,13 @@ bool CUSCore::update()
 	bool retval = true;
 
 	//Escape:
-	retval = retval && ( !(m_WinSys->globalKeyWasPressed(eQuit)) );
+	retval = retval && (!(m_WinSys->globalKeyWasPressed(eQuit)));
 
 	if(m_WinSys->globalKeyWasPressed(ePause))
 		setPause(!m_World->m_Paused);
 
 	//Cameras:
-	for(unsigned int i=0; i < m_NumCameras; i++)
+	for(unsigned int i = 0; i < m_NumCameras; i++)
 	{
 		CGameCamera *theCam = (CGameCamera *)m_Cameras[i];
 		if(m_WinSys->playerKeyWasPressed(eCameraChange, i)) theCam->swithCameraMode();
@@ -123,7 +123,7 @@ bool CUSCore::update()
 
 	//Debugging and text output display:
 	m_Console->clear();
-	m_Console->print(CString().format( _("Frame rate: %.1f FPS"), 80, m_FPS ));
+	m_Console->print(CString().format(_("Frame rate: %.1f FPS"), 80, m_FPS));
 	/*
 	for(unsigned int i=0; i<m_World->getNumObjects(CDataObject::eMovingObject); i++)
 	{
@@ -219,7 +219,9 @@ void CUSCore::loadMovObjData()
 
 	printf("---Graphics object data\n");
 	if(!m_Renderer->loadObjData())
-		{printf("Error while loading object graphics\n");}
+	{
+		printf("Error while loading object graphics\n");
+	}
 
 	printf("---Sound data\n");
 	m_SoundSystem->load();
@@ -237,7 +239,7 @@ void CUSCore::unloadData()
 	m_SoundSystem->unload();
 
 	printf("---Cameras\n");
-	for(unsigned int i=0; i < m_NumCameras; i++)
-		delete *(m_Cameras+i);
+	for(unsigned int i = 0; i < m_NumCameras; i++)
+		delete *(m_Cameras + i);
 	m_NumCameras = 0;
 }

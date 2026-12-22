@@ -25,13 +25,15 @@
   *@author CJP
   */
 
-class CClientPlayerControl : public CPlayerControl  {
-public: 
+class CClientPlayerControl : public CPlayerControl
+{
+public:
 	CClientPlayerControl(CClientNet *net);
 	~CClientPlayerControl() override;
 
 	int addPlayer(CObjectChoice choice) override;
 	bool loadObjects() override;
+
 protected:
 	CClientNet *m_Net;
 };

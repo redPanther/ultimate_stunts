@@ -34,10 +34,10 @@ public:
 	bool init();
 
 	void setEnvironment(const CVector &lightDir, const CVector &horizonColor,
-		const CVector &fogColor,		bool night, float cloudCover);
+		const CVector &fogColor, bool night, float cloudCover);
 
 	//The average color just above the horizon, for the fog
-	const CVector &getHorizonColor() const {return m_Horizon;}
+	const CVector &getHorizonColor() const { return m_Horizon; }
 
 	//The modelview matrix should only have the rotation of the camera
 	void draw(float time) const;

@@ -41,11 +41,11 @@ public:
 typedef std::map<int, int> tCounts;
 
 //Drives for some time, and returns how often every stunt was done
-static tCounts run(CHeadlessGame &game, const CCar *car, float seconds, bool verbose=true)
+static tCounts run(CHeadlessGame &game, const CCar *car, float seconds, bool verbose = true)
 {
 	tCounts ret;
 	unsigned int number = car->m_Stunts.number;
-	for(int i=0; i < int(seconds / 0.02) && game.step(0.02); i++)
+	for(int i = 0; i < int(seconds / 0.02) && game.step(0.02); i++)
 	{
 		const CCar::SStunts &s = car->m_Stunts;
 		if(s.number == number) continue;
@@ -65,7 +65,10 @@ static bool load(CHeadlessGame &game, CTestPlayer &player, const char *track)
 	choice.m_Filename = "cars/ferrarispider.conf";
 	choice.m_PlayerName = "stunttest";
 	if(!game.addPlayer(&player, choice) || !game.readyAndLoad())
-		{check(false, "loads the game"); return false;}
+	{
+		check(false, "loads the game");
+		return false;
+	}
 	game.setStartTime();
 	return true;
 }
@@ -74,6 +77,10 @@ int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
 	theMainConfig->setValue("simulation", "difficulty", "off");
+	{
+		//Without the results of an earlier run
+		CDataFile old("tracks/small" + SHandling::fromConfig().getFileSuffix() + "-stunts.high", true);
+	}
 
 	const char *argTrack = argc > 2 ? argv[2] : nullptr;
 	for(const char *track : {argTrack != nullptr ? argTrack : "tracks/hill.track", "tracks/andr1.track"})
@@ -82,7 +89,7 @@ int main(int argc, char *argv[])
 		CTestPlayer player;
 		if(!load(game, player, track)) return 1;
 		const CCar *car = (const CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
-		tCounts counts = run(game, car, argTrack != nullptr ? 400.0 : track == CString("tracks/hill.track") ? 95.0 : 20.0);
+		tCounts counts = run(game, car, argTrack != nullptr ? 400.0 : (track == CString("tracks/hill.track") ? 95.0 : 20.0));
 		if(argTrack != nullptr) return failures;
 		if(track == CString("tracks/hill.track"))
 		{
@@ -103,9 +110,9 @@ int main(int argc, char *argv[])
 		run(game, car, 4.0);
 
 		//Thrown into the air
-		for(int turns=0; turns < 3; turns++)
+		for(int turns = 0; turns < 3; turns++)
 		{
-			car->placeAt(CVector(2.0*TILESIZE, 12.0, 6.0*TILESIZE), CMatrix());
+			car->placeAt(CVector(2.0 * TILESIZE, 12.0, 6.0 * TILESIZE), CMatrix());
 			car->m_Velocity = CVector(0, 8, -25);
 			run(game, car, 0.1);
 			player.m_Handbrake = true;
@@ -113,11 +120,12 @@ int main(int argc, char *argv[])
 			run(game, car, turns == 2 ? 0.45 : 0.95);
 			player.m_Handbrake = turns == 2; //keep it upside down
 			player.m_Right = 0.0;
-			if(turns == 2) for(int i=0; i < 200 && car->m_SimState == CCar::eFlying; i++)
-			{
-				game.step(0.02);
-				car->m_AngularVelocity = CVector(0,0,0);
-			}
+			if(turns == 2)
+				for(int i = 0; i < 200 && car->m_SimState == CCar::eFlying; i++)
+				{
+					game.step(0.02);
+					car->m_AngularVelocity = CVector(0, 0, 0);
+				}
 			tCounts counts = run(game, car, 3.0);
 			fprintf(stderr, "     landing angle %.2f\n", car->m_LandingAngle);
 			if(turns < 2) check(counts[CCar::SStunts::eJump] == 1, "a jump is recognised");
@@ -128,7 +136,7 @@ int main(int argc, char *argv[])
 		}
 
 		//A drift with the handbrake
-		car->placeAt(CVector(2.0*TILESIZE, 0.6, 6.0*TILESIZE), CMatrix());
+		car->placeAt(CVector(2.0 * TILESIZE, 0.6, 6.0 * TILESIZE), CMatrix());
 		run(game, car, 1.0);
 		car->m_Velocity = CVector(0, 0, -30);
 		player.m_Handbrake = true;
@@ -161,7 +169,8 @@ int main(int argc, char *argv[])
 	CHiscoreFile file("tracks/small.track", SHandling::fromConfig().getFileSuffix(), true);
 	CHiscore more = file.getEntries();
 	bool found = false;
-	for(const SHiscoreEntry &e : more) if(std::abs(e.time - 700.0) < 0.5) found = true;
+	for(const SHiscoreEntry &e : more)
+		if(std::abs(e.time - 700.0) < 0.5) found = true;
 	check(found, "the points are saved");
 	more.resize(1);
 	more[0].time = 900.0;

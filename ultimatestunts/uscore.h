@@ -35,8 +35,9 @@
   *@author CJP
   */
 
-class CUSCore : public CGameCore  {
-public: 
+class CUSCore : public CGameCore
+{
+public:
 	CUSCore(CGameWinSystem *winsys, CSound *soundsys);
 	~CUSCore() override;
 

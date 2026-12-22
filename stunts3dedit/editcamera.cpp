@@ -28,25 +28,47 @@ CEditCamera::CEditCamera()
 	updatePosition();
 }
 
-CEditCamera::~CEditCamera(){
+CEditCamera::~CEditCamera()
+{
 }
 
 void CEditCamera::setDist(float dist)
-{m_Dist = dist; updatePosition();}
+{
+	m_Dist = dist;
+	updatePosition();
+}
 void CEditCamera::setXAngle(float xangle)
-{m_XAngle = xangle; updatePosition();}
+{
+	m_XAngle = xangle;
+	updatePosition();
+}
 void CEditCamera::setYAngle(float yangle)
-{m_YAngle = yangle; updatePosition();}
+{
+	m_YAngle = yangle;
+	updatePosition();
+}
 
 void CEditCamera::incrDist(float dist)
-{m_Dist += dist; updatePosition();}
+{
+	m_Dist += dist;
+	updatePosition();
+}
 void CEditCamera::incrXAngle(float xangle)
-{m_XAngle += xangle; updatePosition();}
+{
+	m_XAngle += xangle;
+	updatePosition();
+}
 void CEditCamera::incrYAngle(float yangle)
-{m_YAngle += yangle; updatePosition();}
+{
+	m_YAngle += yangle;
+	updatePosition();
+}
 
 void CEditCamera::flipCameraCenter()
-{m_TileCenter = !m_TileCenter; updatePosition();}
+{
+	m_TileCenter = !m_TileCenter;
+	updatePosition();
+}
 
 void CEditCamera::updatePosition()
 {
@@ -62,6 +84,5 @@ void CEditCamera::updatePosition()
 
 	//Origin
 	if(m_TileCenter)
-		m_Position += CVector(0.0, VERTSIZE/2, 0.0);
-
+		m_Position += CVector(0.0, VERTSIZE / 2, 0.0);
 }

@@ -24,7 +24,8 @@ CUploadManager::CUploadManager()
 	m_ClientSchedule = 0;
 }
 
-CUploadManager::~CUploadManager(){
+CUploadManager::~CUploadManager()
+{
 }
 
 int CUploadManager::addFileRequest(unsigned int clientID, const CString &file)

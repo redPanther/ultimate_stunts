@@ -42,7 +42,11 @@ CTERenderer::CTERenderer()
 	if(m_Settings.m_Shaders)
 	{
 		m_Shader = new CSceneShader;
-		if(!m_Shader->init(m_Settings.m_ShadowMapSize)) {delete m_Shader; m_Shader = nullptr;}
+		if(!m_Shader->init(m_Settings.m_ShadowMapSize))
+		{
+			delete m_Shader;
+			m_Shader = nullptr;
+		}
 	}
 }
 
@@ -73,17 +77,17 @@ void CTERenderer::update()
 	const CMatrix &cammat = m_Camera->getOrientation();
 	glLoadMatrixf(cammat.transpose().gl_mtr());
 	const CVector &camera = m_Camera->getPosition();
-	glTranslatef (-camera.x, -camera.y, -camera.z);
+	glTranslatef(-camera.x, -camera.y, -camera.z);
 
-	camx = (int)(0.5 + (camera.x)/TILESIZE);
-	camy = (int)(0.5 + (camera.y)/VERTSIZE);
-	camz = (int)(0.5 + (camera.z)/TILESIZE);
+	camx = (int)(0.5 + (camera.x) / TILESIZE);
+	camy = (int)(0.5 + (camera.y) / VERTSIZE);
+	camz = (int)(0.5 + (camera.z) / TILESIZE);
 	tgtx = theTrackDocument->getCursorX();
 	tgty = theTrackDocument->getCursorY();
 	tgtz = theTrackDocument->getCursorZ();
 	//printf ("x,y,z = %d,%d,%d\n",camx,camy,camz);
 
-	glColor3f(1,1,1);
+	glColor3f(1, 1, 1);
 	const CVector &lightDir = m_TrackCache->m_Environment.m_LightDirection;
 	GLfloat light_direction[] = {-lightDir.x, -lightDir.y, -lightDir.z, 0.0};
 	glLightfv(GL_LIGHT0, GL_POSITION, light_direction);
@@ -102,13 +106,13 @@ void CTERenderer::update()
 
 	//Draw the markers:
 	vector<CEditTrack::SMarker> &markers = m_TrackCache->m_Markers;
-	for(unsigned int i=0; i < markers.size(); i++)
+	for(unsigned int i = 0; i < markers.size(); i++)
 	{
 		glPushMatrix();
 		glTranslatef(
-			TILESIZE*markers[i].pos.x,
-			VERTSIZE*markers[i].pos.y,
-			TILESIZE*markers[i].pos.z);
+			TILESIZE * markers[i].pos.x,
+			VERTSIZE * markers[i].pos.y,
+			TILESIZE * markers[i].pos.z);
 
 		m_RouteErrorMarker->draw(&m_Settings, nullptr, 1, 0.0);
 
@@ -125,7 +129,7 @@ void CTERenderer::update()
 	glDisable(GL_DEPTH_TEST);
 	glLineWidth(2.5);
 	vector<CTrack::CRoute> &routes = m_TrackCache->m_Routes;
-	for(unsigned int r=0; r < routes.size(); r++)
+	for(unsigned int r = 0; r < routes.size(); r++)
 	{
 		if(routes[r].size() < 2) continue;
 
@@ -136,25 +140,25 @@ void CTERenderer::update()
 
 		glBegin(GL_LINES);
 
-		for(unsigned int i=1; i < routes[r].size(); i++)
+		for(unsigned int i = 1; i < routes[r].size(); i++)
 		{
 			CVector pos1(
-				TILESIZE*routes[r][i-1].x, VERTSIZE*routes[r][i-1].y, TILESIZE*routes[r][i-1].z);
+				TILESIZE * routes[r][i - 1].x, VERTSIZE * routes[r][i - 1].y, TILESIZE * routes[r][i - 1].z);
 			CVector pos2(
-				TILESIZE*routes[r][i].x, VERTSIZE*routes[r][i].y, TILESIZE*routes[r][i].z);
+				TILESIZE * routes[r][i].x, VERTSIZE * routes[r][i].y, TILESIZE * routes[r][i].z);
 
-			pos1 += CVector(0.0, 0.5*VERTSIZE, 0.0); //in the middle of the tile
-			pos2 += CVector(0.0, 0.5*VERTSIZE, 0.0); //in the middle of the tile
+			pos1 += CVector(0.0, 0.5 * VERTSIZE, 0.0); //in the middle of the tile
+			pos2 += CVector(0.0, 0.5 * VERTSIZE, 0.0); //in the middle of the tile
 
 			glVertex3f(pos1.x, pos1.y, pos1.z);
 			glVertex3f(pos2.x, pos2.y, pos2.z);
 
-			glVertex3f(pos2.x-2.0, pos2.y, pos2.z);
-			glVertex3f(pos2.x+2.0, pos2.y, pos2.z);
-			glVertex3f(pos2.x, pos2.y-2.0, pos2.z);
-			glVertex3f(pos2.x, pos2.y+2.0, pos2.z);
-			glVertex3f(pos2.x, pos2.y, pos2.z-2.0);
-			glVertex3f(pos2.x, pos2.y, pos2.z+2.0);
+			glVertex3f(pos2.x - 2.0, pos2.y, pos2.z);
+			glVertex3f(pos2.x + 2.0, pos2.y, pos2.z);
+			glVertex3f(pos2.x, pos2.y - 2.0, pos2.z);
+			glVertex3f(pos2.x, pos2.y + 2.0, pos2.z);
+			glVertex3f(pos2.x, pos2.y, pos2.z - 2.0);
+			glVertex3f(pos2.x, pos2.y, pos2.z + 2.0);
 		}
 
 		glEnd();
@@ -164,15 +168,15 @@ void CTERenderer::update()
 	glLineWidth(3.5);
 
 	//The active tile
-	int  length = m_TrackCache->m_L;
-	int  width = m_TrackCache->m_W;
-	if(tgtx>=0 && tgtx<length && tgtz>=0 && tgtz<width)
+	int length = m_TrackCache->m_L;
+	int width = m_TrackCache->m_W;
+	if(tgtx >= 0 && tgtx < length && tgtz >= 0 && tgtz < width)
 	{
 		int height = m_TrackCache->m_H;
 		int pillarIndex = height * tgtz + height * width * tgtx;
 
 		int ymin = 1000, ymax = -1000;
-		for (int i = 0; i < height; i++) //bottom to top
+		for(int i = 0; i < height; i++) //bottom to top
 		{
 			STile temp = m_TrackCache->m_Track[pillarIndex + i]; //which tile?
 
@@ -189,36 +193,36 @@ void CTERenderer::update()
 		}
 
 		glPushMatrix();
-		glTranslatef(TILESIZE*tgtx, 0.0, TILESIZE*tgtz);
+		glTranslatef(TILESIZE * tgtx, 0.0, TILESIZE * tgtz);
 
 		glBegin(GL_LINE_LOOP);
 
-		glVertex3f(-TILESIZE/2,VERTSIZE*ymin,-TILESIZE/2);
-		glVertex3f(-TILESIZE/2,VERTSIZE*ymin, TILESIZE/2);
-		glVertex3f( TILESIZE/2,VERTSIZE*ymin, TILESIZE/2);
-		glVertex3f( TILESIZE/2,VERTSIZE*ymin,-TILESIZE/2);
+		glVertex3f(-TILESIZE / 2, VERTSIZE * ymin, -TILESIZE / 2);
+		glVertex3f(-TILESIZE / 2, VERTSIZE * ymin, TILESIZE / 2);
+		glVertex3f(TILESIZE / 2, VERTSIZE * ymin, TILESIZE / 2);
+		glVertex3f(TILESIZE / 2, VERTSIZE * ymin, -TILESIZE / 2);
 
 		glEnd();
 
 		glBegin(GL_LINE_LOOP);
 
-		glVertex3f(-TILESIZE/2,VERTSIZE*ymax,-TILESIZE/2);
-		glVertex3f(-TILESIZE/2,VERTSIZE*ymax, TILESIZE/2);
-		glVertex3f( TILESIZE/2,VERTSIZE*ymax, TILESIZE/2);
-		glVertex3f( TILESIZE/2,VERTSIZE*ymax,-TILESIZE/2);
+		glVertex3f(-TILESIZE / 2, VERTSIZE * ymax, -TILESIZE / 2);
+		glVertex3f(-TILESIZE / 2, VERTSIZE * ymax, TILESIZE / 2);
+		glVertex3f(TILESIZE / 2, VERTSIZE * ymax, TILESIZE / 2);
+		glVertex3f(TILESIZE / 2, VERTSIZE * ymax, -TILESIZE / 2);
 
 		glEnd();
 
 		glBegin(GL_LINES);
 
-		glVertex3f(-TILESIZE/2,VERTSIZE*ymin,-TILESIZE/2);
-		glVertex3f(-TILESIZE/2,VERTSIZE*ymax,-TILESIZE/2);
-		glVertex3f(-TILESIZE/2,VERTSIZE*ymin, TILESIZE/2);
-		glVertex3f(-TILESIZE/2,VERTSIZE*ymax, TILESIZE/2);
-		glVertex3f( TILESIZE/2,VERTSIZE*ymin, TILESIZE/2);
-		glVertex3f( TILESIZE/2,VERTSIZE*ymax, TILESIZE/2);
-		glVertex3f( TILESIZE/2,VERTSIZE*ymin,-TILESIZE/2);
-		glVertex3f( TILESIZE/2,VERTSIZE*ymax,-TILESIZE/2);
+		glVertex3f(-TILESIZE / 2, VERTSIZE * ymin, -TILESIZE / 2);
+		glVertex3f(-TILESIZE / 2, VERTSIZE * ymax, -TILESIZE / 2);
+		glVertex3f(-TILESIZE / 2, VERTSIZE * ymin, TILESIZE / 2);
+		glVertex3f(-TILESIZE / 2, VERTSIZE * ymax, TILESIZE / 2);
+		glVertex3f(TILESIZE / 2, VERTSIZE * ymin, TILESIZE / 2);
+		glVertex3f(TILESIZE / 2, VERTSIZE * ymax, TILESIZE / 2);
+		glVertex3f(TILESIZE / 2, VERTSIZE * ymin, -TILESIZE / 2);
+		glVertex3f(TILESIZE / 2, VERTSIZE * ymax, -TILESIZE / 2);
 
 		glEnd();
 
@@ -226,7 +230,7 @@ void CTERenderer::update()
 	}
 
 	glLineWidth(1.0);
-	glColor3f(1,1,1); //back to white
+	glColor3f(1, 1, 1); //back to white
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_LIGHTING);
 	glEnable(GL_TEXTURE_2D);
@@ -262,10 +266,10 @@ void CTERenderer::drawSky()
 	glLoadIdentity();
 	glBegin(GL_QUADS);
 	glColor3f(env.m_HorizonSkyColor.x, env.m_HorizonSkyColor.y, env.m_HorizonSkyColor.z);
-	glVertex2f(-1,-1);
-	glVertex2f( 1,-1);
+	glVertex2f(-1, -1);
+	glVertex2f(1, -1);
 	glColor3f(env.m_SkyColor.x, env.m_SkyColor.y, env.m_SkyColor.z);
-	glVertex2f( 1, 1);
+	glVertex2f(1, 1);
 	glVertex2f(-1, 1);
 	glEnd();
 	glMatrixMode(GL_PROJECTION);
@@ -286,26 +290,26 @@ void CTERenderer::updateShadowMaps()
 
 	//The camera can be far away: the shadows are needed around the cursor
 	CCamera camera;
-	CVector forward = m_Camera->getOrientation() * CVector(0,0,-1);
+	CVector forward = m_Camera->getOrientation() * CVector(0, 0, -1);
 	forward.y = 0.0;
 	camera.setPosition(((const CTECamera *)m_Camera)->getTargetPos() - 40.0 * forward);
 	camera.setOrientation(m_Camera->getOrientation());
 
-	for(unsigned int cascade=0; cascade < CSceneShader::NUM_CASCADES; cascade++)
+	for(unsigned int cascade = 0; cascade < CSceneShader::NUM_CASCADES; cascade++)
 	{
 		m_Shader->beginShadowMap(cascade, camera, m_TrackCache->m_Environment.m_LightDirection);
 		CVector center = m_Shader->getShadowCenter();
 		int tiles = 2 + int(1.5 * m_Shader->getShadowRadius() / TILESIZE);
 		int cx = int(0.5 + center.x / TILESIZE), cz = int(0.5 + center.z / TILESIZE);
-		for(int x = max(0, cx-tiles); x <= min(m_TrackCache->m_L-1, cx+tiles); x++)
-			for(int z = max(0, cz-tiles); z <= min(m_TrackCache->m_W-1, cz+tiles); z++)
-				for(int h=0; h < m_TrackCache->m_H; h++)
+		for(int x = max(0, cx - tiles); x <= min(m_TrackCache->m_L - 1, cx + tiles); x++)
+			for(int z = max(0, cz - tiles); z <= min(m_TrackCache->m_W - 1, cz + tiles); z++)
+				for(int h = 0; h < m_TrackCache->m_H; h++)
 				{
-					const STile &tile = m_TrackCache->m_Track[h + m_TrackCache->m_H*(z + m_TrackCache->m_W*x)];
+					const STile &tile = m_TrackCache->m_Track[h + m_TrackCache->m_H * (z + m_TrackCache->m_W * x)];
 					if(tile.m_Model == 0) break;
 					glPushMatrix();
-					glTranslatef(x*TILESIZE, tile.m_Z*VERTSIZE, z*TILESIZE);
-					glRotatef(90*tile.m_R, 0,1,0);
+					glTranslatef(x * TILESIZE, tile.m_Z * VERTSIZE, z * TILESIZE);
+					glRotatef(90 * tile.m_R, 0, 1, 0);
 					theTrackDocument->m_DataManager->getTile(tile.m_Model)->draw(&m_Settings, nullptr, 2, 0.0);
 					glPopMatrix();
 				}
@@ -323,7 +327,7 @@ bool CTERenderer::getTileAt(int x, int y, int &tileX, int &tileZ) const
 	if(m_W == 0 || m_H == 0) return false;
 
 	//See CRenderer::update for the size of the view
-	float ys = 0.2 * (2.0*y/m_H - 1.0), xs = 0.2 * (2.0*x/m_W - 1.0) * m_W/m_H;
+	float ys = 0.2 * (2.0 * y / m_H - 1.0), xs = 0.2 * (2.0 * x / m_W - 1.0) * m_W / m_H;
 	CVector direction = m_Camera->getOrientation() * CVector(xs, ys, -1.0);
 	CVector position = m_Camera->getPosition();
 	float height = VERTSIZE * theTrackDocument->getCursorY();
@@ -344,7 +348,7 @@ void CTERenderer::drawTrack()
 
 	//The drawing starts here
 	int length = m_TrackCache->m_L;
-	int  width = m_TrackCache->m_W;
+	int width = m_TrackCache->m_W;
 
 	//Only draw what is close enough, for a higher speed
 	/*
@@ -358,45 +362,45 @@ void CTERenderer::drawTrack()
 	int zmin = 0;
 	int zmax = width;
 
-	if (camx >= 0) //left part
+	if(camx >= 0) //left part
 	{
-		if (camz <= width) viewTrackPart(xmin,zmax-1, camx,camz, 1,-1, camy); //back
-		if (camz >= 0) viewTrackPart(xmin,zmin, camx,camz+1, 1,1, camy); //front and left strip
+		if(camz <= width) viewTrackPart(xmin, zmax - 1, camx, camz, 1, -1, camy); //back
+		if(camz >= 0) viewTrackPart(xmin, zmin, camx, camz + 1, 1, 1, camy); //front and left strip
 	}
-	if (camx <= length) //right part
+	if(camx <= length) //right part
 	{
-		if (camz <= width) viewTrackPart(xmax-1,zmax-1, camx-1,camz, -1,-1, camy); //back
-		if (camz >= 0) viewTrackPart(xmax-1,zmin, camx-1,camz+1, -1,1, camy); //front and right strip
+		if(camz <= width) viewTrackPart(xmax - 1, zmax - 1, camx - 1, camz, -1, -1, camy); //back
+		if(camz >= 0) viewTrackPart(xmax - 1, zmin, camx - 1, camz + 1, -1, 1, camy); //front and right strip
 	}
 
 	glPopMatrix();
 }
 
 void CTERenderer::viewTrackPart(
-	int xmin,int ymin,
-	int xmax,int ymax,
-	int dx,  int dy,
+	int xmin, int ymin,
+	int xmax, int ymax,
+	int dx, int dy,
 	int cur_zpos)
 {
 	int length = m_TrackCache->m_L;
-	int  width = m_TrackCache->m_W;
+	int width = m_TrackCache->m_W;
 
 	glPushMatrix();
 	glTranslatef(xmin * TILESIZE, 0, ymin * TILESIZE);
 
-	if(xmin<0) xmin=0;
-	if(ymin<0) ymin=0;
-	if(xmin>=length) xmin=length-1;
-	if(ymin>=width) ymin=width-1;
-	if(xmax<-1) xmax=-1;
-	if(ymax<-1) ymax=-1;
-	if(xmax>length) xmax=length;
-	if(ymax>width) ymax=width;
+	if(xmin < 0) xmin = 0;
+	if(ymin < 0) ymin = 0;
+	if(xmin >= length) xmin = length - 1;
+	if(ymin >= width) ymin = width - 1;
+	if(xmax < -1) xmax = -1;
+	if(ymax < -1) ymax = -1;
+	if(xmax > length) xmax = length;
+	if(ymax > width) ymax = width;
 
-	for (int i = xmin; dx*i < dx*xmax; i+=dx)
+	for(int i = xmin; dx * i < dx * xmax; i += dx)
 	{
 		glPushMatrix();
-		for (int j = ymin; dy*j < dy*ymax; j+=dy)
+		for(int j = ymin; dy * j < dy * ymax; j += dy)
 		{
 			viewPillar(i, j, cur_zpos);
 			glTranslatef(0, 0, dy * TILESIZE);
@@ -410,84 +414,84 @@ void CTERenderer::viewTrackPart(
 
 void CTERenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 {
-	int  width = m_TrackCache->m_W;
+	int width = m_TrackCache->m_W;
 	int height = m_TrackCache->m_H;
 
 	glPushMatrix();
 
-		int lod;
-		int d=abs(camx-x);
-		int dy=abs(camz-y); //This (camz) is not a typing error!
-		if(dy>d) d=dy; //d is the larger one of the two
+	int lod;
+	int d = abs(camx - x);
+	int dy = abs(camz - y); //This (camz) is not a typing error!
+	if(dy > d) d = dy; //d is the larger one of the two
 
-		if(d>7)
-			lod = 4;
-		else if(d>3)
-			lod = 3;
-		else if(d>1)
-			lod = 2;
-		else
-			lod = 1;
+	if(d > 7)
+		lod = 4;
+	else if(d > 3)
+		lod = 3;
+	else if(d > 1)
+		lod = 2;
+	else
+		lod = 1;
 
-		//One LOD closer in the track editor:
-		if(lod>1) lod--;
+	//One LOD closer in the track editor:
+	if(lod > 1) lod--;
 
-		int pillarIndex = height * y + height * width * x;
-		int ynu = 0;
-		int rnu = 0;
+	int pillarIndex = height * y + height * width * x;
+	int ynu = 0;
+	int rnu = 0;
 
-		for (int i = 0; i < height; i++) //bottom to top
+	for(int i = 0; i < height; i++) //bottom to top
+	{
+		STile temp = m_TrackCache->m_Track[pillarIndex + i]; //which tile?
+
+		if(temp.m_Model == 0) break; //0 = empty tile
+
+		//right height
+		int ystrax = temp.m_Z;
+
+		if(ystrax >= camy)
 		{
-			STile temp = m_TrackCache->m_Track[pillarIndex + i]; //which tile?
-
-			if(temp.m_Model == 0) break; //0 = empty tile
-
-			//right height
-			int ystrax = temp.m_Z;
-
-			if(ystrax >= camy)
+			for(int j = height - 1; j >= i; j--) //top to bottom
 			{
-				for(int j = height-1; j >= i; j--) //top to bottom
+				temp = m_TrackCache->m_Track[pillarIndex + j]; //which tile?
+
+				if(temp.m_Model > 0) //0 = empty tile
 				{
-					temp = m_TrackCache->m_Track[pillarIndex + j]; //which tile?
+					//right height
+					ystrax = temp.m_Z;
 
-					if(temp.m_Model > 0) //0 = empty tile
+					glTranslatef(0, VERTSIZE * (ystrax - ynu), 0);
+					ynu = ystrax;
+
+					//right orientation
+					int rstrax = temp.m_R;
+					if(rstrax != rnu)
 					{
-						//right height
-						ystrax = temp.m_Z;
-
-						glTranslatef(0, VERTSIZE*(ystrax-ynu),0);
-						ynu = ystrax;
-
-						//right orientation
-						int rstrax = temp.m_R;
-						if (rstrax != rnu)
-						{
-							glRotatef(90*(rstrax-rnu),0,1,0);
-							rnu = rstrax;
-						}
-
-						//draw the model
-						theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, nullptr, lod, 0.0);
+						glRotatef(90 * (rstrax - rnu), 0, 1, 0);
+						rnu = rstrax;
 					}
+
+					//draw the model
+					theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, nullptr, lod, 0.0);
 				}
-				break;
 			}
-
-			glTranslatef(0, VERTSIZE*(ystrax-ynu),0);
-			ynu = ystrax;
-
-			//right orientation
-			int rstrax = temp.m_R;
-			if (rstrax != rnu)
-			{
-				glRotatef(90*(rstrax-rnu),0,1,0);
-				rnu = rstrax;
-			}
-
-			//draw
-			theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, nullptr, lod, 0.0);
+			break;
 		}
+
+		glTranslatef(0, VERTSIZE * (ystrax - ynu), 0);
+		ynu = ystrax;
+
+		//right orientation
+		int rstrax = temp.m_R;
+		if(rstrax != rnu)
+		{
+			glRotatef(90 * (rstrax - rnu), 0, 1, 0);
+			rnu = rstrax;
+		}
+
+		//draw
+		theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, nullptr, lod, 0.0);
+	}
 
 	glPopMatrix();
 }

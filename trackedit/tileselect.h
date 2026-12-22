@@ -40,7 +40,8 @@ public:
 
 	void setSelection(unsigned int sel);
 	unsigned int getSelection() const
-		{return m_Selection;}
+	{ return m_Selection; }
+
 protected:
 	CObjectViewWidget *m_RenderWidget;
 	int getCellSize() const;

@@ -19,7 +19,9 @@
 #define TRACK_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "dataobject.h"
@@ -30,13 +32,15 @@ using namespace std;
   *@author CJP
   */
 
-struct STile {
+struct STile
+{
 	int m_Model;
 	int m_Z, m_R; //height, orientation. 0 <= m_R <= 3
 };
 
-class CTrack : public CDataObject  {
-public: 
+class CTrack : public CDataObject
+{
+public:
 	CTrack(CDataManager *manager);
 	~CTrack() override;
 
@@ -53,10 +57,10 @@ public:
 		int x, y, z;
 
 		inline bool operator==(const CCheckpoint &val) const
-			{return x==val.x && y==val.y && z==val.z;}
+		{ return x == val.x && y == val.y && z == val.z; }
 
 		inline bool operator!=(const CCheckpoint &val) const
-			{return x!=val.x || y!=val.y || z!=val.z;}
+		{ return x != val.x || y != val.y || z != val.z; }
 	};
 	class CRoute : public vector<CCheckpoint>
 	{
@@ -87,7 +91,7 @@ public:
 
 		//Not in the track file, see conditions.h
 		bool m_Night = false;
-		float m_CloudCover = 0.0;  //0.0 = some clouds, 1.0 = overcast
+		float m_CloudCover = 0.0; //0.0 = some clouds, 1.0 = overcast
 		float m_FogDistance = 1.0; //factor for the viewing distance
 	} m_Environment;
 
@@ -96,7 +100,6 @@ public:
 
 private:
 	bool findBeginTag(CDataFile &f);
-
 };
 
 #endif

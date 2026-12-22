@@ -19,7 +19,9 @@
 #define MESSAGEBOX_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "widget.h"
@@ -29,8 +31,9 @@ using namespace std;
   *@author CJP
   */
 
-class CMessageBox : public CWidget  {
-public: 
+class CMessageBox : public CWidget
+{
+public:
 	CMessageBox();
 	~CMessageBox() override;
 
@@ -41,10 +44,15 @@ public:
 
 	void setTitle(const CString &title);
 
-	enum {eYesNo, eOK} m_Type;
+	enum
+	{
+		eYesNo,
+		eOK
+	} m_Type;
 	unsigned int m_Selected;
 
 	bool m_Cancelled;
+
 protected:
 	CString m_Title; //the total text
 };

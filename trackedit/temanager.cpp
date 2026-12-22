@@ -23,9 +23,11 @@
 #include "lodtexture.h"
 #include "graphobj.h"
 
-CTEManager::CTEManager(){
+CTEManager::CTEManager()
+{
 }
-CTEManager::~CTEManager(){
+CTEManager::~CTEManager()
+{
 }
 
 CDataObject *CTEManager::createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type)
@@ -61,7 +63,7 @@ void CTEManager::removeUnusedTextures()
 	vector<bool> isUsed(numTextures, false);
 
 	vector<CDataObject *> tiles = getObjectArray(CDataObject::eTileModel);
-	for(unsigned int i=0; i < tiles.size(); i++)
+	for(unsigned int i = 0; i < tiles.size(); i++)
 	{
 		const CParamList &plist = tiles[i]->getParamList();
 		CString subset = plist.getValue("subset", ""); //the texture subset of this tile
@@ -70,7 +72,7 @@ void CTEManager::removeUnusedTextures()
 		while(!(subset.empty()))
 		{
 			int ID = 0;
-	
+
 			int pos = subset.inStr(' ');
 			if(pos < 0)
 			{
@@ -80,16 +82,15 @@ void CTEManager::removeUnusedTextures()
 			else
 			{
 				ID = subset.mid(0, pos).toInt();
-				subset = subset.mid(pos+1);
+				subset = subset.mid(pos + 1);
 			}
 
 			isUsed[ID] = true;
 		}
-
 	}
 
 	//Delete all these textures, from high to low to preserve later IDs in this loop
-	for(int i=numTextures-1; i >= 0; i--)
+	for(int i = numTextures - 1; i >= 0; i--)
 	{
 		if(!isUsed[i])
 			unloadObject(CDataObject::eMaterial, i);
@@ -98,18 +99,18 @@ void CTEManager::removeUnusedTextures()
 	//Now make the ID translation table
 	int decrease = 0;
 	vector<int> newID(numTextures, 0);
-	for(unsigned int i=0; i < numTextures; i++)
+	for(unsigned int i = 0; i < numTextures; i++)
 	{
 		if(!isUsed[i]) decrease++;
 		newID[i] = i - decrease;
 	}
 
 	//And translate all subset parameters
-	for(unsigned int i=0; i < tiles.size(); i++)
+	for(unsigned int i = 0; i < tiles.size(); i++)
 	{
 		CParamList plist = tiles[i]->getParamList();
 
-		for(unsigned int j=0; j < plist.size(); j++)
+		for(unsigned int j = 0; j < plist.size(); j++)
 			if(plist[j].name == "subset")
 			{
 				plist[j].value = CTrack::translateTextureIndices(plist[j].value, newID);
@@ -120,6 +121,4 @@ void CTEManager::removeUnusedTextures()
 		//This also makes sure that all internal pointers etc. are updated
 		tiles[i]->load(tiles[i]->getFilename(), plist);
 	}
-
 }
-

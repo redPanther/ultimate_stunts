@@ -50,7 +50,7 @@
 CSndSample::CSndSample(CDataManager *manager) : CDataObject(manager, CDataObject::eSample)
 {
 #ifdef HAVE_LIBFMOD
-	  m_Sample = nullptr;
+	m_Sample = nullptr;
 #endif
 
 #ifdef HAVE_LIBOPENAL
@@ -90,12 +90,12 @@ unsigned int CSndSample::loadVorbisChunk(OggVorbis_File *vf, char *buffer, unsig
 			2, //2 bytes per sample
 			1, //1 = signed data
 			&current_section //logical bitstream
-			);
-		if (ret == 0)
+		);
+		if(ret == 0)
 		{
 			break; //end of file
 		}
-		else if (ret < 0)
+		else if(ret < 0)
 		{
 			printf("Received error %d while reading Ogg stream\n", (int)ret);
 		}
@@ -168,7 +168,7 @@ void CSndSample::loadOgg(const CString &filename)
 
 		ogg_int64_t size = ov_pcm_total(&vf, -1);
 
-		int numBytes = 4*size; //16bit stereo
+		int numBytes = 4 * size; //16bit stereo
 		char *pcmData = new char[numBytes];
 
 		loadVorbisChunk(&vf, pcmData, numBytes);
@@ -180,7 +180,7 @@ void CSndSample::loadOgg(const CString &filename)
 			pcmData, numBytes,
 			44100); //TODO: get sample rate from Ogg file
 
-		delete [] pcmData;
+		delete[] pcmData;
 
 		ov_clear(&vf);
 		//ov_clear has already called fclose(fp)
@@ -188,7 +188,7 @@ void CSndSample::loadOgg(const CString &filename)
 #else
 	{
 		printf("Warning: trying to load a .ogg file,"
-			"but ALUT ogg extention is not present.\n");
+			   "but ALUT ogg extention is not present.\n");
 		loadOther(filename);
 	}
 #endif
@@ -234,7 +234,7 @@ void CSndSample::loadMP3(const CString &filename)
 	else
 	{
 		printf("Warning: trying to load a .mp3 file,"
-			"but ALUT mp3 extention is not present.\n");
+			   "but ALUT mp3 extention is not present.\n");
 		loadOther(filename);
 	}
 }
@@ -267,7 +267,7 @@ bool CSndSample::load(const CString &filename, const CParamList &list)
 
 	m_Sample = FSOUND_Sample_Load(FSOUND_FREE, f.useExtern().c_str(), FSOUND_HW3D, 0, 0);
 
-	if (!m_Sample)
+	if(!m_Sample)
 	{
 		printf("   FMOD error: %s\n", FMOD_ErrorString(FSOUND_GetError()));
 		m_isLoaded = false;
@@ -275,8 +275,8 @@ bool CSndSample::load(const CString &filename, const CParamList &list)
 	}
 
 	// increasing mindistnace makes it louder in 3d space
-	FSOUND_Sample_SetMinMaxDistance((FSOUND_SAMPLE  *)m_Sample, 4.0f, 1000.0f);
-	FSOUND_Sample_SetMode((FSOUND_SAMPLE  *)m_Sample, FSOUND_LOOP_NORMAL);
+	FSOUND_Sample_SetMinMaxDistance((FSOUND_SAMPLE *)m_Sample, 4.0f, 1000.0f);
+	FSOUND_Sample_SetMode((FSOUND_SAMPLE *)m_Sample, FSOUND_LOOP_NORMAL);
 #endif
 
 #ifdef HAVE_LIBOPENAL

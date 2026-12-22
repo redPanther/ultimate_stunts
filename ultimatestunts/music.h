@@ -23,7 +23,9 @@
   */
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #ifdef HAVE_CONFIG_H
@@ -47,7 +49,7 @@ using namespace std;
 
 class CMusic : public CSndSample
 {
-  public:
+public:
 	CMusic(CDataManager *manager);
 	~CMusic() override;
 
@@ -57,10 +59,9 @@ class CMusic : public CSndSample
 
 	void update();
 
-	void setEndCallback(void (CALLBACKFUN *endfunc)());
+	void setEndCallback(void(CALLBACKFUN *endfunc)());
 
 protected:
-
 #ifdef HAVE_LIBFMOD
 	FSOUND_STREAM *m_Stream;
 #endif

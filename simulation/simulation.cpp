@@ -22,5 +22,6 @@ CSimulation::CSimulation()
 {
 }
 
-CSimulation::~CSimulation(){
+CSimulation::~CSimulation()
+{
 }

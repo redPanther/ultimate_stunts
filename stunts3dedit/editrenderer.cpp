@@ -50,15 +50,15 @@ void CEditRenderer::update()
 
 	//Clear the screen
 	if(m_Settings.m_ZBuffer)
-		glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	else
-		glClear( GL_COLOR_BUFFER_BIT );
+		glClear(GL_COLOR_BUFFER_BIT);
 
 	//Set the camera
 	const CMatrix &cammat = m_Camera->getOrientation();
 	glLoadMatrixf(cammat.transpose().gl_mtr());
 	const CVector &camera = m_Camera->getPosition();
-	glTranslatef (-camera.x, -camera.y, -camera.z);
+	glTranslatef(-camera.x, -camera.y, -camera.z);
 
 	//The model
 	m_GraphObj->draw();
@@ -71,7 +71,7 @@ void CEditRenderer::update()
 	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);
 	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);
 	GLfloat oldambient[4];
-	GLfloat newambient[] = {1.0,1.0,1.0,1.0};
+	GLfloat newambient[] = {1.0, 1.0, 1.0, 1.0};
 	glGetFloatv(GL_LIGHT_MODEL_AMBIENT, oldambient);
 	glLightModelfv(GL_LIGHT_MODEL_AMBIENT, newambient);
 	glPolygonOffset(0.0, -1.0);
@@ -90,14 +90,14 @@ void CEditRenderer::update()
 	glDisable(GL_TEXTURE_2D);
 
 	glBegin(GL_LINES);
-	glVertex3f(-TILESIZE/2,0.0,0.0);
-	glVertex3f(TILESIZE/2,0.0,0.0);
+	glVertex3f(-TILESIZE / 2, 0.0, 0.0);
+	glVertex3f(TILESIZE / 2, 0.0, 0.0);
 
-	glVertex3f(0.0,0.0,-TILESIZE/2);
-	glVertex3f(0.0,0.0,TILESIZE/2);
+	glVertex3f(0.0, 0.0, -TILESIZE / 2);
+	glVertex3f(0.0, 0.0, TILESIZE / 2);
 
-	glVertex3f(0.0,0.0,0.0);
-	glVertex3f(0.0,VERTSIZE,0.0);
+	glVertex3f(0.0, 0.0, 0.0);
+	glVertex3f(0.0, VERTSIZE, 0.0);
 
 	glEnd();
 

@@ -53,8 +53,7 @@ void CObjectViewer::addObject(
 		//Re-use object
 
 		reloadData();
-		CGraphObj *obj = (CGraphObj *)
-			(m_World->getObject(m_Objects[replace].type, m_Objects[replace].objectID));
+		CGraphObj *obj = (CGraphObj *)(m_World->getObject(m_Objects[replace].type, m_Objects[replace].objectID));
 
 		if(obj != nullptr) obj->load(filename, list); //re-use CGraphObj object, if existing
 
@@ -120,12 +119,12 @@ void CObjectViewer::update()
 	const CMatrix &cammat = m_Camera->getOrientation();
 	glLoadMatrixf(cammat.transpose().gl_mtr());
 	const CVector &camera = m_Camera->getPosition();
-	glTranslatef (-camera.x, -camera.y, -camera.z);
+	glTranslatef(-camera.x, -camera.y, -camera.z);
 
-	glColor4f(1,1,1,1);
+	glColor4f(1, 1, 1, 1);
 
 	glPushMatrix();
-	glScalef(1.0,-1.0,1.0);
+	glScalef(1.0, -1.0, 1.0);
 	glCullFace(GL_FRONT);
 
 	//The reflection
@@ -162,10 +161,9 @@ void CObjectViewer::viewObjects(bool isReflection)
 	}
 	*/
 
-	for(unsigned int i=0; i < m_Objects.size(); i++)
+	for(unsigned int i = 0; i < m_Objects.size(); i++)
 	{
-		CGraphObj *obj = (CGraphObj *)
-			(m_World->getObject(m_Objects[i].type, m_Objects[i].objectID));
+		CGraphObj *obj = (CGraphObj *)(m_World->getObject(m_Objects[i].type, m_Objects[i].objectID));
 
 		if(obj == nullptr) continue; //error
 
@@ -196,13 +194,13 @@ void CObjectViewer::updateScreenSize()
 
 void CObjectViewer::reloadData()
 {
-	for(unsigned int i=0; i < m_Textures.size(); i++)
+	for(unsigned int i = 0; i < m_Textures.size(); i++)
 	{
 		m_Textures[i].textureID = m_World->loadObject(
 			m_Textures[i].filename, CParamList(), CDataObject::eMaterial);
 	}
 
-	for(unsigned int i=0; i < m_Objects.size(); i++)
+	for(unsigned int i = 0; i < m_Objects.size(); i++)
 	{
 		m_Objects[i].objectID = m_World->loadObject(
 			m_Objects[i].filename, m_Objects[i].parameters, m_Objects[i].type);

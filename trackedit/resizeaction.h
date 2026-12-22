@@ -27,11 +27,11 @@ class CResizeAction : public CAction
 public:
 	CResizeAction(int dxmin, int dxmax, int dzmin, int dzmax);
 	~CResizeAction() override;
-	
-	bool doAction(CEditTrack* track) const override;
 
-	CAction* copy() const override
-		{return new CResizeAction(*this);}
+	bool doAction(CEditTrack *track) const override;
+
+	CAction *copy() const override
+	{ return new CResizeAction(*this); }
 
 	int m_dxmin;
 	int m_dxmax;

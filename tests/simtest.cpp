@@ -26,9 +26,9 @@ static CString tileName(int x, int y, int z)
 	if(x < 0 || z < 0 || x >= track->m_L || z >= track->m_W) return "(outside)";
 
 	CString ret;
-	for(int h=0; h < track->m_H; h++)
+	for(int h = 0; h < track->m_H; h++)
 	{
-		const STile &tile = track->m_Track[h + track->m_H*(z + track->m_W*x)];
+		const STile &tile = track->m_Track[h + track->m_H * (z + track->m_W * x)];
 		if(tile.m_Model == 0 || (tile.m_Z != y && ret != "")) continue;
 		CString name = theWorld->getTileModel(tile.m_Model)->getFilename();
 		name = name.mid(6, name.length() - 11); //without tiles/ and .conf
@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
 	float maxTime = 300.0, skill = 1.0;
 	unsigned int numOpponents = 0;
 	std::vector<const char *> files;
-	for(int i=1; i < argc; i++)
+	for(int i = 1; i < argc; i++)
 	{
 		if(strcmp(argv[i], "--require-finish") == 0) requireFinish = true;
 		else if(strcmp(argv[i], "--verbose") == 0) verbose = true;
@@ -69,7 +69,7 @@ int main(int argc, char *argv[])
 
 	int failures = 0;
 	CHeadlessGame game;
-	for(unsigned int i=1; i < files.size(); i++)
+	for(unsigned int i = 1; i < files.size(); i++)
 	{
 		game.initLocalGame(files[i]);
 
@@ -107,8 +107,8 @@ int main(int argc, char *argv[])
 			{
 				CString line;
 				line.format("  t=%.2f (%.2f,%.2f,%.2f) %.1f m/s, gas %.1f brake %.1f right %.2f", 200,
-					theWorld->m_LastTime, car->m_Position.x/TILESIZE, car->m_Position.y/VERTSIZE,
-					car->m_Position.z/TILESIZE, car->m_Velocity.abs(), ((CCarInput *)car->m_InputData)->m_Forward,
+					theWorld->m_LastTime, car->m_Position.x / TILESIZE, car->m_Position.y / VERTSIZE,
+					car->m_Position.z / TILESIZE, car->m_Velocity.abs(), ((CCarInput *)car->m_InputData)->m_Forward,
 					((CCarInput *)car->m_InputData)->m_Backward, ((CCarInput *)car->m_InputData)->m_Right);
 				trace.push_back(line);
 			}
@@ -125,7 +125,7 @@ int main(int argc, char *argv[])
 			ok ? "ok  " : "FAIL", files[i], stateName(status.state),
 			(finished ? status.finishTime : theWorld->m_LastTime) - status.startTime,
 			status.penaltyTime,
-			status.lastPosition.empty() ? -1 : status.lastPosition[0], routeLength-1,
+			status.lastPosition.empty() ? -1 : status.lastPosition[0], routeLength - 1,
 			valid ? "" : " INVALID POSITION");
 		if(!ok) failures++;
 		for(const CAIPlayerCar &o : opponents)
@@ -137,14 +137,14 @@ int main(int argc, char *argv[])
 		if(verbose)
 		{
 			const CTrack::CRoute &route = theWorld->getTrack()->m_Routes[0];
-			for(unsigned int j=0; j < route.size(); j++)
+			for(unsigned int j = 0; j < route.size(); j++)
 				fprintf(stderr, "  %s%3d (%d,%d,%d) %s\n", (int)j == status.lastPosition[0] ? "*" : " ",
 					j, route[j].x, route[j].y, route[j].z,
 					tileName(route[j].x, route[j].y, route[j].z).c_str());
-			for(unsigned int j = trace.size() > 200 ? trace.size()-200 : 0; j < trace.size(); j++)
+			for(unsigned int j = trace.size() > 200 ? trace.size() - 200 : 0; j < trace.size(); j++)
 				fprintf(stderr, "%s\n", trace[j].c_str());
-			fprintf(stderr, "  car at (%.2f,%.2f,%.2f), %.1f m/s\n", car->m_Position.x/TILESIZE,
-				car->m_Position.y/VERTSIZE, car->m_Position.z/TILESIZE, car->m_Velocity.abs());
+			fprintf(stderr, "  car at (%.2f,%.2f,%.2f), %.1f m/s\n", car->m_Position.x / TILESIZE,
+				car->m_Position.y / VERTSIZE, car->m_Position.z / TILESIZE, car->m_Velocity.abs());
 		}
 
 		game.stopGame(false);

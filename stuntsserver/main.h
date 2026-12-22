@@ -18,7 +18,9 @@
 #define MAIN_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "criticalvector.h"

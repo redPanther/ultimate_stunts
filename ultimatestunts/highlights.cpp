@@ -22,9 +22,9 @@
 #include "stunts.h"
 #include "world.h"
 
-#define FRAME_TIME 0.015     //s between the recorded frames
-#define RECORD_TIME 12.0     //s
-#define MAX_STUNT_TIME 6.0   //s
+#define FRAME_TIME 0.015 //s between the recorded frames
+#define RECORD_TIME 12.0 //s
+#define MAX_STUNT_TIME 6.0 //s
 #define MIN_STUNT_POINTS 300 //less isn't worth looking at
 
 CHighlights::CHighlights()
@@ -49,14 +49,14 @@ CHighlights::SFrame CHighlights::getFrame()
 {
 	SFrame ret;
 	ret.time = theWorld->m_LastTime;
-	for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		const CCar *car = (const CCar *)theWorld->getMovingObject(i);
 		SCarState s;
 		s.position = car->m_Position;
 		s.velocity = car->m_Velocity;
 		s.orientation = car->m_OrientationMatrix;
-		for(int w=0; w < 4; w++)
+		for(int w = 0; w < 4; w++)
 		{
 			s.steering[w] = car->m_Wheel[w].m_DesiredSt;
 			s.rotation[w] = car->m_Wheel[w].m_a;
@@ -69,19 +69,19 @@ CHighlights::SFrame CHighlights::getFrame()
 
 void CHighlights::setFrame(const SFrame &a, const SFrame &b, float f)
 {
-	for(unsigned int i=0; i < a.cars.size() && i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	for(unsigned int i = 0; i < a.cars.size() && i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		CCar *car = (CCar *)theWorld->getMovingObject(i);
 		const SCarState &sa = a.cars[i], &sb = b.cars[i];
 		float g = (sa.position - sb.position).abs() < 5.0 ? f : 0.0; //not after a reset
-		car->m_Position = (1.0-g) * sa.position + g * sb.position;
+		car->m_Position = (1.0 - g) * sa.position + g * sb.position;
 		car->m_Velocity = sa.velocity;
 		car->m_OrientationMatrix = g > 0.0 ? mixOrientation(sa.orientation, sb.orientation, g) : sa.orientation;
-		for(int w=0; w < 4; w++)
+		for(int w = 0; w < 4; w++)
 		{
 			car->m_Wheel[w].m_DesiredSt = sa.steering[w];
 			car->m_Wheel[w].m_a = sa.rotation[w];
-			car->m_Wheel[w].m_Height = (1.0-g) * sa.height[w] + g * sb.height[w];
+			car->m_Wheel[w].m_Height = (1.0 - g) * sa.height[w] + g * sb.height[w];
 		}
 		car->resetBodyPositions();
 	}
@@ -159,29 +159,33 @@ void CHighlights::placeCamera()
 	CVector direction = to - from;
 	direction.y = 0.0;
 	float length = direction.abs();
-	if(length < 1.0) {direction = CVector(0,0,-1); length = 1.0;}
+	if(length < 1.0)
+	{
+		direction = CVector(0, 0, -1);
+		length = 1.0;
+	}
 	direction = direction.normal();
-	CVector side = direction.crossProduct(CVector(0,1,0));
+	CVector side = direction.crossProduct(CVector(0, 1, 0));
 
 	float bestScore = -1.0;
-	for(float distance : {0.28f*length + 9.0f, 9.0f})
+	for(float distance : {0.28f * length + 9.0f, 9.0f})
 		for(float sign : {1.0f, -1.0f})
 			for(float height : {2.5f, 7.0f})
 			{
-				CVector base = 0.5*(from + to) + sign * distance * side;
+				CVector base = 0.5 * (from + to) + sign * distance * side;
 				base.y = middle.y + height;
 				const CCollisionFace *ground = theWorld->m_Detector.getGroundFace(base);
 				if(ground != nullptr && ground->nor.y > 0.3)
 				{
-					float y = (ground->d - ground->nor.x*base.x - ground->nor.z*base.z) / ground->nor.y;
+					float y = (ground->d - ground->nor.x * base.x - ground->nor.z * base.z) / ground->nor.y;
 					if(base.y < y + 1.5) base.y = y + 1.5;
 				}
 
 				//From how many places can the car be seen?
 				float score = 0.0;
-				for(int i=0; i <= 8; i++)
+				for(int i = 0; i <= 8; i++)
 				{
-					CVector car = m_Show[(m_Show.size()-1) * i / 8].cars[m_Driver].position + CVector(0, 1, 0);
+					CVector car = m_Show[(m_Show.size() - 1) * i / 8].cars[m_Driver].position + CVector(0, 1, 0);
 					CVector view = car - base;
 					float hit = theWorld->m_Detector.getLineDistance(base, view.normal());
 					if(hit < 0.0 || hit > view.abs() - 0.5) score += 1.0;
@@ -190,7 +194,7 @@ void CHighlights::placeCamera()
 				{
 					bestScore = score;
 					m_CameraFrom = base - 0.12 * length * direction;
-					m_CameraTo   = base + 0.12 * length * direction;
+					m_CameraTo = base + 0.12 * length * direction;
 				}
 			}
 }
@@ -201,13 +205,13 @@ bool CHighlights::play(float dt)
 	if(m_Time >= m_Show.back().time) return false;
 
 	unsigned int i = 0;
-	while(i + 2 < m_Show.size() && m_Show[i+1].time <= m_Time) i++;
-	const SFrame &a = m_Show[i], &b = m_Show[i+1];
+	while(i + 2 < m_Show.size() && m_Show[i + 1].time <= m_Time) i++;
+	const SFrame &a = m_Show[i], &b = m_Show[i + 1];
 	float f = b.time > a.time ? (m_Time - a.time) / (b.time - a.time) : 0.0;
-	setFrame(a, b, f < 0.0 ? 0.0 : f > 1.0 ? 1.0 : f);
+	setFrame(a, b, f < 0.0 ? 0.0 : (f > 1.0 ? 1.0 : f));
 
 	float part = (m_Time - m_Show.front().time) / (m_Show.back().time - m_Show.front().time);
-	CVector position = (1.0-part) * m_CameraFrom + part * m_CameraTo;
+	CVector position = (1.0 - part) * m_CameraFrom + part * m_CameraTo;
 	CMatrix orientation;
 	orientation.targetZ(position - theWorld->getMovingObject(m_Driver)->m_Position - CVector(0, 0.5, 0), true);
 	m_Camera.setPosition(position);

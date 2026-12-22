@@ -26,15 +26,16 @@ CMaterial::CMaterial(CDataManager *manager) : CDataObject(manager, CDataObject::
 }
 
 CMaterial::~CMaterial()
-{}
+{
+}
 
 bool CMaterial::load(const CString &filename, const CParamList &list)
 {
 	CDataObject::load(filename, list);
 
-	m_Mul  = m_ParamList.getValue("scale", "1"  ).toInt();
-	m_Mu   = m_ParamList.getValue("mu"   , "1.0").toFloat();
-	m_Roll = m_ParamList.getValue("roll" , "1.0").toFloat();
+	m_Mul = m_ParamList.getValue("scale", "1").toInt();
+	m_Mu = m_ParamList.getValue("mu", "1.0").toFloat();
+	m_Roll = m_ParamList.getValue("roll", "1.0").toFloat();
 
 	//The rolling resistance of the tiles tells what they are made of
 	m_Surface = eRoad;

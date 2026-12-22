@@ -23,7 +23,9 @@
 #include <cstdio>
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #undef USE_SDL
@@ -66,7 +68,7 @@ int main(int argc, char *argv[])
 #endif
 
 	printf("Parsing input arguments\n");
-	for(int i=0; i<argc; i++)
+	for(int i = 0; i < argc; i++)
 	{
 		CString arg = argv[i];
 		int is = arg.inStr('=');

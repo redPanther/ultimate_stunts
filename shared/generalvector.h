@@ -19,7 +19,9 @@
 #define GENERALVECTOR_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 /**

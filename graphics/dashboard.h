@@ -30,13 +30,18 @@
 #include "uidraw.h"
 #include "vector.h"
 
-class CDashboard {
-public: 
+class CDashboard
+{
+public:
 	CDashboard(CGraphicWorld *manager, unsigned int movObjID);
 	~CDashboard();
 
 	enum eShowMode
-	{eFull, eGauges, eTimer};
+	{
+		eFull,
+		eGauges,
+		eTimer
+	};
 	void draw(unsigned int w, unsigned int h, eShowMode mode = eFull);
 
 protected:

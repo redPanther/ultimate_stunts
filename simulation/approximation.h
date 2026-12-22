@@ -24,8 +24,9 @@
   *@author CJP
   */
 
-class CApproximation : public CSimulation  {
-public: 
+class CApproximation : public CSimulation
+{
+public:
 	CApproximation();
 	~CApproximation() override;
 

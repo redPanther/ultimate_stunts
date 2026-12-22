@@ -20,8 +20,7 @@
 
 #include "label.h"
 
-CLabel::CLabel()
- : CWidget()
+CLabel::CLabel() : CWidget()
 {
 }
 
@@ -34,10 +33,9 @@ int CLabel::onRedraw()
 {
 	enterArea();
 	uiBegin();
-	float size = 14.0*uiUnit(), width = uiTextWidth(m_Text, size), room = m_W - 12.0*uiUnit();
+	float size = 14.0 * uiUnit(), width = uiTextWidth(m_Text, size), room = m_W - 12.0 * uiUnit();
 	if(width > room) size *= room / width;
-	uiText(0.5*m_W, 0.5*m_H, size, m_Text, uiTextColor, eUICenter);
+	uiText(0.5 * m_W, 0.5 * m_H, size, m_Text, uiTextColor, eUICenter);
 	uiEnd();
 	return 0;
 }
-

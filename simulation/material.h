@@ -25,14 +25,21 @@
   *@author CJP
   */
 
-class CMaterial : public CDataObject {
+class CMaterial : public CDataObject
+{
 public:
 	CMaterial(CDataManager *manager);
 	~CMaterial() override;
 
 	bool load(const CString &filename, const CParamList &list) override;
 
-	enum eSurface {eRoad, eDirt, eIce, eGrass};
+	enum eSurface
+	{
+		eRoad,
+		eDirt,
+		eIce,
+		eGrass
+	};
 	eSurface m_Surface;
 
 	int m_Mul; //texture size multiplier

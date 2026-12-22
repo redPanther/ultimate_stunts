@@ -29,7 +29,7 @@ public:
 	~CMouseCursor() override;
 
 	void draw() const
-		{CTexture::draw();}
+	{ CTexture::draw(); }
 };
 
 #endif

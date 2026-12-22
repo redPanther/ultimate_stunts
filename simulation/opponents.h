@@ -27,11 +27,11 @@ struct SCharacter
 	const char *cars[3] = {"", "", ""}; //favourite cars, without directory and extension
 	const char *overtakes = "", *overtaken = ""; //what they say; to be translated
 
-	float speed = 0.0;      //added to the skill
+	float speed = 0.0; //added to the skill
 	float aggression = 0.0; //0.0 = keeps distance, 1.0 = pushes others out of the way
-	float blocking = 0.0;   //how much they keep others behind them
-	float risk = 0.0;       //how often they enter a corner too fast
-	bool showOff = false;   //barrel rolls during long jumps
+	float blocking = 0.0; //how much they keep others behind them
+	float risk = 0.0; //how often they enter a corner too fast
+	bool showOff = false; //barrel rolls during long jumps
 };
 
 const std::vector<SCharacter> &getCharacters();

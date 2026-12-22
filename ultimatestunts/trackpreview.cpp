@@ -43,11 +43,15 @@ void CTrackPreview::load()
 	{
 		CDataFile f(m_Filename);
 		bool inside = false;
-		for(int empty=0; empty < 100; )
+		for(int empty = 0; empty < 100;)
 		{
 			CString line = f.readl();
-			empty = (line == "" || line == "\n") ? empty+1 : 0; //also at the end of the file
-			if(line == "BEGIN") {section.clear(); inside = true;}
+			empty = (line == "" || line == "\n") ? empty + 1 : 0; //also at the end of the file
+			if(line == "BEGIN")
+			{
+				section.clear();
+				inside = true;
+			}
 			else if(line == "END") inside = false;
 			else if(inside) section.push_back(line);
 		}
@@ -59,7 +63,7 @@ void CTrackPreview::load()
 		if(pos <= 0 || line[0] == '#') continue;
 		CVector v = line.mid(0, pos).toVector();
 		m_Routes.back().push_back({v.x, v.z, v.y});
-		if(line.mid(pos+1).toLower().inStr("end") >= 0) m_Routes.resize(m_Routes.size() + 1);
+		if(line.mid(pos + 1).toLower().inStr("end") >= 0) m_Routes.resize(m_Routes.size() + 1);
 	}
 
 	CHiscore hiscore = CHiscoreFile(m_Filename, SHandling::fromConfig().getFileSuffix(), m_StuntPoints).getEntries();
@@ -82,7 +86,7 @@ int CTrackPreview::onRedraw()
 
 	enterArea();
 	uiBegin();
-	uiRoundRect(0, 0, m_W, m_H, 8.0*uiUnit(), uiPanelColor);
+	uiRoundRect(0, 0, m_W, m_H, 8.0 * uiUnit(), uiPanelColor);
 	draw(0, 0, m_W, m_H);
 	uiEnd();
 	return 0;
@@ -90,7 +94,7 @@ int CTrackPreview::onRedraw()
 
 void CTrackPreview::draw(float x, float y, float w, float h)
 {
-	float u = uiUnit(), margin = 14.0*u, textHeight = 74.0*u;
+	float u = uiUnit(), margin = 14.0 * u, textHeight = 74.0 * u;
 
 	//The map
 	float minX = 1e6, maxX = -1e6, minZ = 1e6, maxZ = -1e6;
@@ -104,26 +108,26 @@ void CTrackPreview::draw(float x, float y, float w, float h)
 		}
 	if(maxX >= minX)
 	{
-		float mapW = w - 2.0*margin, mapH = h - textHeight - 2.0*margin;
+		float mapW = w - 2.0 * margin, mapH = h - textHeight - 2.0 * margin;
 		float sizeX = maxX - minX + 0.5, sizeZ = maxZ - minZ + 0.5;
 		float scale = mapW / sizeX < mapH / sizeZ ? mapW / sizeX : mapH / sizeZ;
-		if(scale > 40.0*u) scale = 40.0*u;
-		float cx = x + 0.5*w, cy = y + textHeight + margin + 0.5*mapH;
+		if(scale > 40.0 * u) scale = 40.0 * u;
+		float cx = x + 0.5 * w, cy = y + textHeight + margin + 0.5 * mapH;
 
 		//First a wide dark line, and then the road
 		glBindTexture(GL_TEXTURE_2D, 0); //no texture
 		glEnable(GL_LINE_SMOOTH);
-		for(int pass=0; pass < 2; pass++)
+		for(int pass = 0; pass < 2; pass++)
 		{
 			glLineWidth((pass == 0 ? 7.0 : 2.5) * u);
-			for(unsigned int r=0; r < m_Routes.size(); r++)
+			for(unsigned int r = 0; r < m_Routes.size(); r++)
 			{
 				if(pass == 0) glColor4f(0.10, 0.22, 0.42, 0.8);
 				else if(r == 0) glColor4f(0.75, 0.88, 1.0, 1.0);
 				else glColor4f(0.40, 0.55, 0.75, 1.0); //another way
 				glBegin(GL_LINE_STRIP);
 				for(const SPoint &p : m_Routes[r])
-					glVertex2f(cx + scale*(p.x - 0.5*(minX+maxX)), cy - scale*(p.z - 0.5*(minZ+maxZ)));
+					glVertex2f(cx + scale * (p.x - 0.5 * (minX + maxX)), cy - scale * (p.z - 0.5 * (minZ + maxZ)));
 				glEnd();
 			}
 		}
@@ -133,29 +137,29 @@ void CTrackPreview::draw(float x, float y, float w, float h)
 		if(!m_Routes[0].empty())
 		{
 			const SPoint &p = m_Routes[0][0];
-			float dot = 10.0*u;
-			uiRoundRect(cx + scale*(p.x - 0.5*(minX+maxX)) - 0.5*dot, cy - scale*(p.z - 0.5*(minZ+maxZ)) - 0.5*dot,
+			float dot = 10.0 * u;
+			uiRoundRect(cx + scale * (p.x - 0.5 * (minX + maxX)) - 0.5 * dot, cy - scale * (p.z - 0.5 * (minZ + maxZ)) - 0.5 * dot,
 				dot, dot, dot, uiHighlightColor);
 		}
 	}
 
 	CString name = m_Filename.mid(7, m_Filename.length() - 13); //without tracks/ and .track
-	uiText(x + 0.5*w, y + 62.0*u, 16.0*u, name, uiTextColor, eUICenter);
+	uiText(x + 0.5 * w, y + 62.0 * u, 16.0 * u, name, uiTextColor, eUICenter);
 
 	CString length;
 	if(!m_Routes.empty() && m_Routes[0].size() > 1)
 		length.format(_("Length: %.1f km"), 80, TILESIZE * (m_Routes[0].size() - 1) / 1000.0);
-	uiText(x + 0.5*w, y + 44.0*u, 11.0*u, length, uiDimTextColor, eUICenter);
+	uiText(x + 0.5 * w, y + 44.0 * u, 11.0 * u, length, uiDimTextColor, eUICenter);
 
 	if(m_BestTime == "")
-		uiText(x + 0.5*w, y + 28.0*u, 11.0*u, m_StuntPoints ? _("No best result available") : _("No best time available"), uiDimTextColor, eUICenter);
+		uiText(x + 0.5 * w, y + 28.0 * u, 11.0 * u, m_StuntPoints ? _("No best result available") : _("No best time available"), uiDimTextColor, eUICenter);
 	else
 	{
-		uiText(x + 0.5*w, y + 28.0*u, 11.0*u, CString(m_StuntPoints ? _("Best result: ") : _("Best time: ")) + m_BestTime, uiTextColor, eUICenter);
+		uiText(x + 0.5 * w, y + 28.0 * u, 11.0 * u, CString(m_StuntPoints ? _("Best result: ") : _("Best time: ")) + m_BestTime, uiTextColor, eUICenter);
 		CString driver = m_BestDriver;
-		while(driver.length() > 4 && uiTextWidth(driver, 10.0*u) > w - margin) driver = driver.mid(0, driver.length()-1);
-		uiText(x + 0.5*w, y + 13.0*u, 10.0*u, driver, uiDimTextColor, eUICenter);
+		while(driver.length() > 4 && uiTextWidth(driver, 10.0 * u) > w - margin) driver = driver.mid(0, driver.length() - 1);
+		uiText(x + 0.5 * w, y + 13.0 * u, 10.0 * u, driver, uiDimTextColor, eUICenter);
 	}
 	if(m_HasGhost)
-		uiText(x + w - margin, y + h - 14.0*u, 10.0*u, _("Ghost"), uiHighlightColor, eUIRight);
+		uiText(x + w - margin, y + h - 14.0 * u, 10.0 * u, _("Ghost"), uiHighlightColor, eUIRight);
 }

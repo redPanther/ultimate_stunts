@@ -25,7 +25,11 @@ struct SGraphicSettings
 	int m_VisibleTiles;
 	int m_FogMode;
 	int m_MovingObjectLOD;
-	enum {off, blend} m_Transparency;
+	enum
+	{
+		off,
+		blend
+	} m_Transparency;
 	bool m_TexSmooth;
 	bool m_ShadowSmooth;
 	float m_ReflectionDist;

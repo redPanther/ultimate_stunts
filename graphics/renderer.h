@@ -26,15 +26,16 @@
   *@author CJP
   */
 
-class CRenderer {
-public: 
+class CRenderer
+{
+public:
 	CRenderer();
 	virtual ~CRenderer();
 
 	virtual bool reloadConfiguration();
 
 	void setCamera(const CCamera *cam)
-		{m_Camera = cam;}
+	{ m_Camera = cam; }
 
 	virtual void update(); //default: set up viewport
 

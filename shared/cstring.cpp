@@ -21,7 +21,7 @@
 
 #include "cstring.h"
 
- using namespace std;
+using namespace std;
 
 /*
 	Some code comes from cstring.h, originally written by bones
@@ -29,16 +29,18 @@
 
 char CString::c_up(const char c) const
 {
-	if ((int (c) >= 97) && (int (c) <= 122)) {
-		return ((char) (  ( (int) c) - 32));
+	if((int(c) >= 97) && (int(c) <= 122))
+	{
+		return ((char)(((int)c) - 32));
 	}
 	return (c);
 }
 
 char CString::c_down(const char c) const
 {
-	if ((int (c) >= 65) && (int (c) <= 90)) {
-		return ((char) (  ( (int) c) + 32));
+	if((int(c) >= 65) && (int(c) <= 90))
+	{
+		return ((char)(((int)c) + 32));
 	}
 	return (c);
 }
@@ -56,142 +58,158 @@ CString::CString()
 CString::CString(const CVector &v)
 {
 	this->assign("");
-	operator= (CString(v.x) + "," + v.y + "," + v.z);
+	operator=(CString(v.x) + "," + v.y + "," + v.z);
 }
 
 CString::CString(bool val)
 {
 	if(val)
-		{this->assign("true");}
+	{
+		this->assign("true");
+	}
 	else
-		{this->assign("false");}
+	{
+		this->assign("false");
+	}
 }
 
 //
 // LTrim: Trim left
 //
-CString & CString::trimL()
+CString &CString::trimL()
 {
-  while (this->length() > 0)
-  {
-    bool e = false;
-    switch ((char) (*this)[0]) {
-      case '\n':
-      case (char) 1:
-      case '\r':
-      case ' ': this->erase(0,1);
-                break;
-      default: e = true;
-
-    }
-    if (e) break;
-  }
-  return (*this);
+	while(this->length() > 0)
+	{
+		bool e = false;
+		switch((char)(*this)[0])
+		{
+			case '\n':
+			case(char)1:
+			case '\r':
+			case ' ':
+				this->erase(0, 1);
+				break;
+			default: e = true;
+		}
+		if(e) break;
+	}
+	return (*this);
 }
 
 //
 // RTrim: Trim right
 //
-CString & CString::trimR()
+CString &CString::trimR()
 {
-  while (this->length() > 0)
-  {
-    bool e = false;
-    switch ((char) (*this)[this->length()-1]) {
-      case '\n':
-      case (char) 1:
-      case '\r':
-      case ' ': this->erase(this->length()-1,1);
-                break;
-      default: e = true;
-
-    }
-    if (e) break;
-  }
-  return (*this);
+	while(this->length() > 0)
+	{
+		bool e = false;
+		switch((char)(*this)[this->length() - 1])
+		{
+			case '\n':
+			case(char)1:
+			case '\r':
+			case ' ':
+				this->erase(this->length() - 1, 1);
+				break;
+			default: e = true;
+		}
+		if(e) break;
+	}
+	return (*this);
 }
 
 //
 //  Trim: Trim string
 //
-CString & CString::Trim()
+CString &CString::Trim()
 {
-   trimR();
-   trimL();
-   return (*this);
+	trimR();
+	trimL();
+	return (*this);
 }
 
-CString & CString::toUpper()
+CString &CString::toUpper()
 {
-  for (int unsigned i=0;i<this->size();i++) {
-    (*this)[i] = c_up((*this)[i]);
-  }
-  return *this;
+	for(int unsigned i = 0; i < this->size(); i++)
+	{
+		(*this)[i] = c_up((*this)[i]);
+	}
+	return *this;
 }
 
-CString & CString::toLower()
+CString &CString::toLower()
 {
-  for (int unsigned i=0;i<this->size();i++) {
-    (*this)[i] = c_down((*this)[i]);
-  }
-  return *this;
+	for(int unsigned i = 0; i < this->size(); i++)
+	{
+		(*this)[i] = c_down((*this)[i]);
+	}
+	return *this;
 }
 
-CString & CString::operator= (const char *str)
+CString &CString::operator=(const char *str)
 {
-   this->assign(str);
-   return *this;
+	this->assign(str);
+	return *this;
 }
 
 CString CString::getFirstLine()
 {
-  CString *res = new CString();
-  for (int unsigned i=0; i < this->length(); i++) {
-     if (((*this)[i] == '\n') || ((*this)[i] == '\r')) {
-//           for (;(((*this)[i+1] == '\n') || ((*this)[i+1] == '\r'));i++);
-        if (i<this->length()-1) { if (((*this)[i+1] == '\n') || ((*this)[i+1] == '\r')) i++; }
+	CString *res = new CString();
+	for(int unsigned i = 0; i < this->length(); i++)
+	{
+		if(((*this)[i] == '\n') || ((*this)[i] == '\r'))
+		{
+			//           for (;(((*this)[i+1] == '\n') || ((*this)[i+1] == '\r'));i++);
+			if(i < this->length() - 1)
+			{
+				if(((*this)[i + 1] == '\n') || ((*this)[i + 1] == '\r')) i++;
+			}
 
-        res->assign(this->subStr(0,i+1));
-//           res->Trim();
-        (*this) = this->subStr(i+1);
-//           this->LTrim();
-        return (*res);
-     }
-  }
-  return ("");
+			res->assign(this->subStr(0, i + 1));
+			//           res->Trim();
+			(*this) = this->subStr(i + 1);
+			//           this->LTrim();
+			return (*res);
+		}
+	}
+	return ("");
 }
 
 int CString::countChar(const char c) const
 {
-  int res = 0;
-  for (int unsigned i=0;i<this->length(); i++) {
-    if ((*this)[i] == c) res++;
-  }
-  return  (res);
+	int res = 0;
+	for(int unsigned i = 0; i < this->length(); i++)
+	{
+		if((*this)[i] == c) res++;
+	}
+	return (res);
 }
 
 int CString::toInt()
 {
-  return (atol(this->c_str()));
+	return (atol(this->c_str()));
 }
 
 CString CString::dump() const
 {
-  CString res;
-  for (int unsigned i=0;i<this->length();i++) {
-    char c=(*this)[i];
-    char s[32];
-    if ( ((int (c) >= 97) && (int (c) <= 122)) ||
-         ((int (c) >= 65) && (int (c) <= 90))
-       )
-    {
-       snprintf(s, sizeof(s), "('%c' 0x%x)", c, (unsigned char) c);
-    } else {
-       snprintf(s, sizeof(s), "('?' 0x%x)", (unsigned char) c);
-    }
-    res+=s;
-  }
-  return res;
+	CString res;
+	for(int unsigned i = 0; i < this->length(); i++)
+	{
+		char c = (*this)[i];
+		char s[32];
+		if(((int(c) >= 97) && (int(c) <= 122)) ||
+			((int(c) >= 65) && (int(c) <= 90)))
+		{
+			snprintf(s, sizeof(s), "('%c' 0x%x)", c, (unsigned char)c);
+		}
+		else
+		{
+			snprintf(s, sizeof(s), "('?' 0x%x)", (unsigned char)c);
+		}
+		res += s;
+	}
+	return res;
 }
 
 //CJP functions:
@@ -219,10 +237,10 @@ CString::CString(float val)
 CString &CString::fromTime(float t)
 {
 	int minutes = int(t / 60);
-	t -= 60*minutes;
+	t -= 60 * minutes;
 	int seconds = int(t);
 	t -= seconds;
-	int hundreds = int(100*t);
+	int hundreds = int(100 * t);
 
 	CString secS = CString(seconds);
 	CString hunS = CString(hundreds);
@@ -258,12 +276,12 @@ CString operator+(const char *val1, CString const &val2)
 	return ret;
 }
 
-bool CString::operator!= (const char *str) const
+bool CString::operator!=(const char *str) const
 {
 	return !(*this == str);
 }
 
-bool CString::operator!= (const CString &val) const
+bool CString::operator!=(const CString &val) const
 {
 	return !(*this == val);
 }
@@ -272,8 +290,10 @@ CString CString::mid(unsigned int i, int l) const
 {
 	if(i > length())
 		return "";
-	if (l == -1)
-		{ l = length() - i;}
+	if(l == -1)
+	{
+		l = length() - i;
+	}
 
 	CString ret;
 	ret.assign(*this, i, l);
@@ -296,20 +316,21 @@ CString CString::right(unsigned int len) const
 	if(len >= length()) return *this;
 
 	CString ret;
-	ret.assign(*this, length()-len, len);
+	ret.assign(*this, length() - len, len);
 	return ret;
 }
 
 //actually the same as mid:
 CString CString::subStr(const int unsigned pos, const int n) const
 {
- CString res;
- if (pos <= this->length()) {
-    int len = n;
-    if (len == -1) { len = this->size() -pos; }
-    res.assign(*this, pos, len);
- }
- return res;
+	CString res;
+	if(pos <= this->length())
+	{
+		int len = n;
+		if(len == -1) { len = this->size() - pos; }
+		res.assign(*this, pos, len);
+	}
+	return res;
 }
 
 int CString::inStr(char c) const
@@ -322,7 +343,7 @@ int CString::inStr(char c) const
 
 	return ret;
 	*/
-    return find(c);
+	return find(c);
 }
 
 int CString::inStr(const CString &s) const
@@ -345,11 +366,11 @@ CString &CString::format(const char *format, int maxsize, ...)
 
 float CString::toFloat()
 {
-    float ret;
-    if(sscanf(c_str(), " %f ", &ret) < 1) //watch the spaces
-    	return 0.0;
+	float ret;
+	if(sscanf(c_str(), " %f ", &ret) < 1) //watch the spaces
+		return 0.0;
 
-    return ret;
+	return ret;
 }
 
 CVector CString::toVector()
@@ -359,7 +380,7 @@ CVector CString::toVector()
 	int comma = inStr(',');
 	if(comma < 0)
 		return CVector(x, 0.0, 0.0);
-	CString sub = mid(comma+1);
+	CString sub = mid(comma + 1);
 
 	float y = sub.toFloat();
 
@@ -367,9 +388,9 @@ CVector CString::toVector()
 	if(comma < 0)
 		return CVector(x, y, 0.0);
 
-	sub = sub.mid(comma+1);
+	sub = sub.mid(comma + 1);
 	float z = sub.toFloat();
-	return CVector(x,y,z);
+	return CVector(x, y, z);
 }
 
 CString CString::forceLength(unsigned int l) const
@@ -378,7 +399,7 @@ CString CString::forceLength(unsigned int l) const
 		return mid(0, l);
 
 	CString ret = *this;
-	for(unsigned int i=0; i<l-length(); i++)
+	for(unsigned int i = 0; i < l - length(); i++)
 		ret += ' ';
 
 	return ret;

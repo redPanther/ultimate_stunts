@@ -25,7 +25,7 @@ CCarInput::CCarInput()
 	m_Reset = false;
 }
 
-CBinBuffer &CCarInput::getData(CBinBuffer & b) const
+CBinBuffer &CCarInput::getData(CBinBuffer &b) const
 {
 	CMovObjInput::getData(b);
 
@@ -35,7 +35,7 @@ CBinBuffer &CCarInput::getData(CBinBuffer & b) const
 	return b;
 }
 
-bool CCarInput::setData(const CBinBuffer & b, unsigned int &pos)
+bool CCarInput::setData(const CBinBuffer &b, unsigned int &pos)
 {
 	if(!CMovObjInput::setData(b, pos)) return false;
 

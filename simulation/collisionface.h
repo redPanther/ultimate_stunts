@@ -19,7 +19,9 @@
 #define COLLISIONFACE_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "vector.h"
@@ -30,8 +32,9 @@ using namespace std;
   *@author CJP
   */
 
-class CCollisionFace : public vector<CVector>  {
-public: 
+class CCollisionFace : public vector<CVector>
+{
+public:
 	CVector nor;
 	float d = 0.0;
 	bool reverse = false; //points are defined clockwise instead of ccw

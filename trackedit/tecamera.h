@@ -24,8 +24,9 @@
   *@author CJP
   */
 
-class CTECamera : public CCamera  {
-public: 
+class CTECamera : public CCamera
+{
+public:
 	CTECamera();
 	~CTECamera() override;
 
@@ -34,7 +35,7 @@ public:
 	void zoomOut(float factor);
 
 	void setTargetPos(CVector p);
-	const CVector &getTargetPos() const {return m_TargetPos;}
+	const CVector &getTargetPos() const { return m_TargetPos; }
 
 protected:
 	void updatePosition();

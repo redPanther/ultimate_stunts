@@ -43,7 +43,7 @@ CParamList::CParamList(const CString &paramline)
 		else
 		{
 			parval = theString.mid(0, space);
-			theString = theString.mid(space+1);
+			theString = theString.mid(space + 1);
 		}
 
 		parval.Trim();
@@ -53,7 +53,7 @@ CParamList::CParamList(const CString &paramline)
 
 		SParameter p;
 		p.name = parval.mid(0, equal);
-		p.value = parval.mid(equal+1);
+		p.value = parval.mid(equal + 1);
 
 		printf("  \"%s\" = \"%s\"\n", p.name.c_str(), p.value.c_str());
 		push_back(p);
@@ -66,7 +66,7 @@ CParamList::~CParamList()
 
 bool CParamList::operator==(const CParamList &val) const
 {
-	for(unsigned int i=0; i < val.size(); i++)
+	for(unsigned int i = 0; i < val.size(); i++)
 	{
 		CString name = val[i].name;
 		CString value = val[i].value;
@@ -74,8 +74,8 @@ bool CParamList::operator==(const CParamList &val) const
 		CString ownval = getValue(name, "__NoTaVaLuE__");
 		if(ownval != value) return false;
 	}
-	
-	for(unsigned int i=0; i < size(); i++)
+
+	for(unsigned int i = 0; i < size(); i++)
 	{
 		CString name = (*this)[i].name;
 		CString ownval = (*this)[i].value;
@@ -89,8 +89,8 @@ bool CParamList::operator==(const CParamList &val) const
 
 CString CParamList::getValue(const CString &var, const CString &deflt) const
 {
-	for(unsigned int i=0; i < size(); i++)
-		if ((*this)[i].name == var)
+	for(unsigned int i = 0; i < size(); i++)
+		if((*this)[i].name == var)
 			return (*this)[i].value;
 
 	return deflt;
@@ -98,8 +98,8 @@ CString CParamList::getValue(const CString &var, const CString &deflt) const
 
 void CParamList::setValue(const CString &name, const CString &value)
 {
-	for(unsigned int i=0; i < size(); i++)
-		if ((*this)[i].name == name)
+	for(unsigned int i = 0; i < size(); i++)
+		if((*this)[i].name == name)
 		{
 			(*this)[i].value = value;
 			return;
@@ -110,7 +110,6 @@ void CParamList::setValue(const CString &name, const CString &value)
 	p.value = value;
 	push_back(p);
 }
-
 
 
 CDataObject::CDataObject(CDataManager *manager, eDataType type)
@@ -129,7 +128,7 @@ CDataObject::~CDataObject()
 bool CDataObject::load(const CString &filename, const CParamList &list)
 {
 	printf("   Loading file %s\n", filename.c_str());
-	for(unsigned int i=0; i < list.size(); i++)
+	for(unsigned int i = 0; i < list.size(); i++)
 		printf("     %s = \"%s\"\n", list[i].name.c_str(), list[i].value.c_str());
 
 	if(m_isLoaded) unload();

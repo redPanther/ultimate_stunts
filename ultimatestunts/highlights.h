@@ -42,9 +42,9 @@ public:
 	bool play(float dt); //false = ready
 	void end(); //puts everything back
 
-	CGameCamera *getCamera() {return &m_Camera;}
-	const CString &getTitle() const {return m_Title;}
-	bool isPlaying() const {return m_Playing;}
+	CGameCamera *getCamera() { return &m_Camera; }
+	const CString &getTitle() const { return m_Title; }
+	bool isPlaying() const { return m_Playing; }
 
 private:
 	struct SCarState

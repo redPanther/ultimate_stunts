@@ -24,8 +24,9 @@
   *@author CJP
   */
 
-class CCarViewer : public CObjectViewer {
-public: 
+class CCarViewer : public CObjectViewer
+{
+public:
 	CCarViewer(CDataManager *world);
 	~CCarViewer() override;
 

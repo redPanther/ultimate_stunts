@@ -26,13 +26,14 @@
   *@author CJP
   */
 
-class CEditRenderer : public CRenderer  {
-public: 
+class CEditRenderer : public CRenderer
+{
+public:
 	CEditRenderer();
 	~CEditRenderer() override;
 
 	void setGraphobj(const CEditGraphObj *obj)
-		{m_GraphObj = obj;}
+	{ m_GraphObj = obj; }
 
 	void update() override;
 

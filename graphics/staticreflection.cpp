@@ -19,7 +19,7 @@
 
 #include "staticreflection.h"
 
-CStaticReflection::CStaticReflection() : CReflection() , CTexture(nullptr)
+CStaticReflection::CStaticReflection() : CReflection(), CTexture(nullptr)
 {
 }
 

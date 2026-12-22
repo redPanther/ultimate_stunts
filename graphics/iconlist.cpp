@@ -20,8 +20,7 @@
 
 CIconList *theIconList = nullptr;
 
-CIconList::CIconList()
- : CTexture(nullptr)
+CIconList::CIconList() : CTexture(nullptr)
 {
 	theIconList = this;
 
@@ -64,17 +63,16 @@ void CIconList::draw(eIconID ID)
 
 	//Draw
 	glBegin(GL_QUADS);
-	glTexCoord2f(xmin,ymax);
-	glVertex2f(-16,-16);
+	glTexCoord2f(xmin, ymax);
+	glVertex2f(-16, -16);
 
-	glTexCoord2f(xmax,ymax);
-	glVertex2f( 16,-16);
+	glTexCoord2f(xmax, ymax);
+	glVertex2f(16, -16);
 
-	glTexCoord2f(xmax,ymin);
-	glVertex2f( 16, 16);
+	glTexCoord2f(xmax, ymin);
+	glVertex2f(16, 16);
 
-	glTexCoord2f(xmin,ymin);
+	glTexCoord2f(xmin, ymin);
 	glVertex2f(-16, 16);
 	glEnd();
 }
-

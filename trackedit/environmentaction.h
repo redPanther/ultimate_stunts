@@ -27,11 +27,11 @@ class CEnvironmentAction : public CAction
 public:
 	CEnvironmentAction(const CTrack::SEnv &e);
 	~CEnvironmentAction() override;
-	
-	bool doAction(CEditTrack* track) const override;
 
-	CAction* copy() const override
-		{return new CEnvironmentAction(*this);}
+	bool doAction(CEditTrack *track) const override;
+
+	CAction *copy() const override
+	{ return new CEnvironmentAction(*this); }
 
 	CTrack::SEnv m_Environment;
 };

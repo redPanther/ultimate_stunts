@@ -23,9 +23,9 @@ CPlayer::CPlayer()
 {
 	m_World = theWorld;
 
-  //These have not been set:
-  m_MovingObjectId = -1;
-  m_PlayerId = -1;
+	//These have not been set:
+	m_MovingObjectId = -1;
+	m_PlayerId = -1;
 }
 
 CPlayer::~CPlayer()
@@ -53,7 +53,7 @@ int CPlayer::setAutomaticGear(float &gas, float &brake)
 
 	if(gear < maxgear && gear > 0) //gear up if possible (and no reverse gear)
 	{
-		float rhigher = theCar->m_Engine.getGearRatio(gear+1);
+		float rhigher = theCar->m_Engine.getGearRatio(gear + 1);
 		float whigher = theCar->m_Engine.m_MainAxisW * rhigher;
 		float Mhigher = theCar->m_Engine.getEngineM(whigher) * rhigher;
 
@@ -66,10 +66,10 @@ int CPlayer::setAutomaticGear(float &gas, float &brake)
 
 	if(gear > 1) //gear down if possible
 	{
-		float rlower = theCar->m_Engine.getGearRatio(gear-1);
+		float rlower = theCar->m_Engine.getGearRatio(gear - 1);
 		float wlower = theCar->m_Engine.m_MainAxisW * rlower;
 		float Mlower = theCar->m_Engine.getEngineM(wlower) * rlower;
-		
+
 		if(Mlower > M)
 		{
 			carin->m_Gear = gear - 1;

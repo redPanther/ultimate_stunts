@@ -44,35 +44,35 @@ CDynamicShadow::~CDynamicShadow()
 
 void CDynamicShadow::initialiseShadow()
 {
-	unsigned char *data = new unsigned char[3*m_Size*m_Size];
+	unsigned char *data = new unsigned char[3 * m_Size * m_Size];
 
-	for(unsigned int x=0; x < m_Size; x++)
-		for(unsigned int y=0; y < m_Size; y++)
+	for(unsigned int x = 0; x < m_Size; x++)
+		for(unsigned int y = 0; y < m_Size; y++)
 		{
-			unsigned int i = m_Size*x + y;
-			int dx = int(x) - m_Size/2;
-			int dy = int(y) - m_Size/2;
-			unsigned int r2 = dx*dx + dy*dy;
+			unsigned int i = m_Size * x + y;
+			int dx = int(x) - m_Size / 2;
+			int dy = int(y) - m_Size / 2;
+			unsigned int r2 = dx * dx + dy * dy;
 
 			unsigned char val = 0;
-			if(r2 < m_Size*m_Size/5)
+			if(r2 < m_Size * m_Size / 5)
 				val = 128;
 
-			data[3*i+0] = val;
-			data[3*i+1] = val;
-			data[3*i+2] = val;
+			data[3 * i + 0] = val;
+			data[3 * i + 1] = val;
+			data[3 * i + 2] = val;
 		}
 
 	glGenTextures(1, &m_Texture);
 	glBindTexture(GL_TEXTURE_2D, m_Texture);
-	glTexImage2D( GL_TEXTURE_2D, 0, 3, m_Size, m_Size, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP );
-	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP );
+	glTexImage2D(GL_TEXTURE_2D, 0, 3, m_Size, m_Size, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 
-	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
-	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-	delete [] data;
+	delete[] data;
 }
 
 bool CDynamicShadow_fEnabled = true;
@@ -128,10 +128,10 @@ void CDynamicShadow::update(const SGraphicSettings *settings, float t)
 	m_PhysicalSize = Rsphere;
 
 	//no perspective
-	glMatrixMode( GL_PROJECTION );
+	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	glOrtho(-Rsphere, Rsphere,-Rsphere, Rsphere,-Rsphere, Rsphere);
-	glMatrixMode( GL_MODELVIEW );
+	glOrtho(-Rsphere, Rsphere, -Rsphere, Rsphere, -Rsphere, Rsphere);
+	glMatrixMode(GL_MODELVIEW);
 
 
 	//set shadow size viewport
@@ -150,12 +150,12 @@ void CDynamicShadow::update(const SGraphicSettings *settings, float t)
 	//Clear:
 	float oldClear[4];
 	glGetFloatv(GL_COLOR_CLEAR_VALUE, oldClear);
-	glClearColor(0,0,0,0);
+	glClearColor(0, 0, 0, 0);
 	glClear(GL_COLOR_BUFFER_BIT);
 
 	//Draw the model:
 	CVector pos0 = mo->m_Bodies[0].m_Position;
-	for(unsigned int i=0; i < mo->m_Bodies.size(); i++)
+	for(unsigned int i = 0; i < mo->m_Bodies.size(); i++)
 	{
 		CBody &b = mo->m_Bodies[i];
 		CVector r = b.m_Position - pos0;
@@ -166,7 +166,7 @@ void CDynamicShadow::update(const SGraphicSettings *settings, float t)
 		if(lod < 1) lod = 1;
 
 		glPushMatrix();
-		glTranslatef (r.x, r.y, r.z);
+		glTranslatef(r.x, r.y, r.z);
 		glMultMatrixf(b.m_OrientationMatrix.gl_mtr());
 
 		//The model
@@ -175,9 +175,9 @@ void CDynamicShadow::update(const SGraphicSettings *settings, float t)
 		glPopMatrix();
 	}
 
-	glClearColor(oldClear[0],oldClear[1],oldClear[2],oldClear[3]);
+	glClearColor(oldClear[0], oldClear[1], oldClear[2], oldClear[3]);
 
-	glColor3f(1,1,1);
+	glColor3f(1, 1, 1);
 	glEnable(GL_LIGHTING);
 	glEnable(GL_TEXTURE_2D);
 	if(zEnabled) glEnable(GL_DEPTH_TEST);

@@ -19,7 +19,9 @@
 #define GUI_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "widget.h"
@@ -55,13 +57,13 @@ protected:
 	void enter2DMode();
 	void leave2DMode();
 
-	CString showInputBox(const CString &title, const CString &deflt="", bool *cancelled=nullptr);
-	CString showKeyInputBox(const CString &title, const CString &deflt="", bool *cancelled=nullptr);
-	CString showChoiceBox(const CString &title, const vector<CString> &options, const CString &deflt="", bool *cancelled=nullptr);
-	bool showYNMessageBox(const CString &title, bool *cancelled=nullptr);
+	CString showInputBox(const CString &title, const CString &deflt = "", bool *cancelled = nullptr);
+	CString showKeyInputBox(const CString &title, const CString &deflt = "", bool *cancelled = nullptr);
+	CString showChoiceBox(const CString &title, const vector<CString> &options, const CString &deflt = "", bool *cancelled = nullptr);
+	bool showYNMessageBox(const CString &title, bool *cancelled = nullptr);
 	void showMessageBox(const CString &title);
-	CVector showColorSelect(const CString &title, CVector deflt, bool *cancelled=nullptr);
-	CString showFileSelect(const CString &title, CString extension, bool *cancelled=nullptr);
+	CVector showColorSelect(const CString &title, CVector deflt, bool *cancelled = nullptr);
+	CString showFileSelect(const CString &title, CString extension, bool *cancelled = nullptr);
 
 	//To be implemented in a derived class.
 	//Implementation is only required for correct

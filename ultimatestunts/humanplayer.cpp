@@ -30,7 +30,8 @@ CHumanPlayer::CHumanPlayer(CGameWinSystem *ws, unsigned int ID) : CPlayer()
 	m_ResetTime = -1000.0;
 }
 
-CHumanPlayer::~CHumanPlayer(){
+CHumanPlayer::~CHumanPlayer()
+{
 }
 
 bool CHumanPlayer::update()
@@ -56,7 +57,7 @@ bool CHumanPlayer::update()
 
 		//default
 		carin->m_Gear = ((CCar *)theWorld->getMovingObject(m_MovingObjectId))->m_Engine.m_Gear;
-		
+
 		//try the automatic gear, if requested
 		if(m_AutomaticGear)
 			setAutomaticGear(carin->m_Forward, carin->m_Backward);
@@ -66,7 +67,7 @@ bool CHumanPlayer::update()
 			carin->m_Gear++;
 		if(m_WinSys->playerKeyWasPressed(eShiftDown, m_LocalHumanPlayerID) && carin->m_Gear > 0)
 			carin->m_Gear--;
-		
+
 		carin->m_CarHorn = m_WinSys->playerKeyWasPressed(eHorn, m_LocalHumanPlayerID);
 
 		//Keep it for some time: in a network game, not every state reaches the server
@@ -77,11 +78,11 @@ bool CHumanPlayer::update()
 		//Feel the collisions
 		float impact = 0.0;
 		const CMovingObject *car = theWorld->getMovingObject(m_MovingObjectId);
-		for(unsigned int i=0; i < car->m_AllCollisions.size(); i++)
+		for(unsigned int i = 0; i < car->m_AllCollisions.size(); i++)
 			if(car->m_AllCollisions[i].getRadVel() > impact)
 				impact = car->m_AllCollisions[i].getRadVel();
 		if(impact > 2.0) //m/s
-			m_WinSys->rumble(m_LocalHumanPlayerID, 0.3 + impact/20.0, 0.25);
+			m_WinSys->rumble(m_LocalHumanPlayerID, 0.3 + impact / 20.0, 0.25);
 
 		return true; //input has changed (TODO: make a better system)
 	}

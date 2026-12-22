@@ -45,13 +45,13 @@
 #define OFFROAD_DISTANCE 7.0
 #define OFFROAD_SPEED 9.0 //slow enough to survive a collision
 #define GAP_SPEED 37.0 //lands on the ramp at the other side
-#define SLOPE (float(VERTSIZE)/TILESIZE)
+#define SLOPE (float(VERTSIZE) / TILESIZE)
 #define MIN_CREST_SPEED 13.0
 #define CREST_SPEED 38.0
 
 static float horizontalDistance(const CVector &a, const CVector &b)
 {
-	return sqrtf((a.x-b.x)*(a.x-b.x) + (a.z-b.z)*(a.z-b.z));
+	return sqrtf((a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z));
 }
 
 //From 0 to 1 with a horizontal start and end
@@ -59,12 +59,12 @@ static float smoothStep(float t)
 {
 	if(t <= 0.0) return 0.0;
 	if(t >= 1.0) return 1.0;
-	return t*t*(3.0 - 2.0*t);
+	return t * t * (3.0 - 2.0 * t);
 }
 
 static CVector gridToWorld(const CTrack::CCheckpoint &c)
 {
-	return CVector(TILESIZE*c.x, VERTSIZE*c.y, TILESIZE*c.z);
+	return CVector(TILESIZE * c.x, VERTSIZE * c.y, TILESIZE * c.z);
 }
 
 //The tile that makes a route pass through a grid position
@@ -73,9 +73,9 @@ static const STile *findTile(const CTrack &track, const CTrack::CCheckpoint &c)
 	if(c.x < 0 || c.z < 0 || c.x >= track.m_L || c.z >= track.m_W) return nullptr;
 
 	const STile *ret = nullptr;
-	for(int h=0; h < track.m_H; h++)
+	for(int h = 0; h < track.m_H; h++)
 	{
-		const STile &tile = track.m_Track[h + track.m_H*(c.z + track.m_W*c.x)];
+		const STile &tile = track.m_Track[h + track.m_H * (c.z + track.m_W * c.x)];
 		if(tile.m_Model != 0 && (ret == nullptr || tile.m_Z == c.y)) ret = &tile;
 	}
 	return ret;
@@ -117,15 +117,15 @@ static int getSlope(const CTrack &track, const CTrack::CRoute &route, unsigned i
 	const STile *tile = findTile(track, route[i]);
 	if(!isSlope(tile)) return 0;
 
-	unsigned int from = (i+1 < route.size()) ? i : i-1;
-	int dx = route[from+1].x - route[from].x, dz = route[from+1].z - route[from].z;
+	unsigned int from = (i + 1 < route.size()) ? i : i - 1;
+	int dx = route[from + 1].x - route[from].x, dz = route[from + 1].z - route[from].z;
 	int along = 0;
 	switch(tile->m_R)
 	{
-		case 0:  along = -dz; break;
-		case 1:  along = -dx; break;
-		case 2:  along =  dz; break;
-		default: along =  dx; break;
+		case 0: along = -dz; break;
+		case 1: along = -dx; break;
+		case 2: along = dz; break;
+		default: along = dx; break;
 	}
 	return (along > 0) - (along < 0);
 }
@@ -147,7 +147,8 @@ CAIPlayerCar::CAIPlayerCar() : CPlayer()
 	m_Roll = -1.0;
 }
 
-CAIPlayerCar::~CAIPlayerCar(){
+CAIPlayerCar::~CAIPlayerCar()
+{
 }
 
 bool CAIPlayerCar::update()
@@ -209,9 +210,13 @@ bool CAIPlayerCar::update()
 
 	//Drive backwards for a while if we can't get forward
 	if(theWorld->m_LastTime > 1.0 && speed < 1.0)
-		{m_StuckTime += dt;}
+	{
+		m_StuckTime += dt;
+	}
 	else
-		{m_StuckTime = 0.0;}
+	{
+		m_StuckTime = 0.0;
+	}
 
 	if(m_StuckTime > 1.5 && m_ReverseTime <= 0.0)
 	{
@@ -250,7 +255,7 @@ void CAIPlayerCar::setTargetSpeed(float v, float &gas, float &brake)
 	}
 	else
 	{
-		brake = -0.3*vdiff;
+		brake = -0.3 * vdiff;
 		if(brake > 1.0) brake = 1.0;
 	}
 }
@@ -278,10 +283,10 @@ void CAIPlayerCar::addCurve(
 	CVector c2 = p2 - handle * dir2;
 
 	int n = int(1.1 * dist / POINT_DISTANCE) + 1;
-	for(int i=1; i <= n; i++)
+	for(int i = 1; i <= n; i++)
 	{
 		float t = float(i) / n, r = 1.0 - t;
-		addPoint(r*r*r*p1 + 3.0*r*r*t*c1 + 3.0*r*t*t*c2 + t*t*t*p2, mu, maxSpeed);
+		addPoint(r * r * r * p1 + 3.0 * r * r * t * c1 + 3.0 * r * t * t * c2 + t * t * t * p2, mu, maxSpeed);
 	}
 }
 
@@ -289,7 +294,7 @@ void CAIPlayerCar::createLine()
 {
 	const CTrack &track = *(theWorld->getTrack());
 	const CTrack::CRoute &route = track.m_Routes[0]; //the main route
-	const CVector up(0,1,0);
+	const CVector up(0, 1, 0);
 
 	m_Line.clear();
 	m_LinePos = 0;
@@ -298,11 +303,15 @@ void CAIPlayerCar::createLine()
 	//Driving direction when entering the current tile
 	CVector dir = gridToWorld(route[1]) - gridToWorld(route[0]);
 	dir.y = 0.0;
-	if(fabsf(dir.x) > fabsf(dir.z)) {dir.z = 0.0;} else {dir.x = 0.0;}
+	if(fabsf(dir.x) > fabsf(dir.z)) { dir.z = 0.0; }
+	else
+	{
+		dir.x = 0.0;
+	}
 	dir.normalise();
 
 	//Where the line enters the current tile
-	CVector pos = gridToWorld(route[0]) - 0.5*TILESIZE * dir;
+	CVector pos = gridToWorld(route[0]) - 0.5 * TILESIZE * dir;
 	addPoint(pos, 1.0);
 
 	float side = 1.0; //side of the pipe where we pass the last wall
@@ -310,27 +319,28 @@ void CAIPlayerCar::createLine()
 	while(i < route.size())
 	{
 		//(a gap has a fixed speed)
-		if(i > 0 && abs(route[i].x - route[i-1].x) + abs(route[i].z - route[i-1].z) == 1)
-			m_Line.back().crest = getSlope(track, route, i-1) - getSlope(track, route, i);
+		if(i > 0 && abs(route[i].x - route[i - 1].x) + abs(route[i].z - route[i - 1].z) == 1)
+			m_Line.back().crest = getSlope(track, route, i - 1) - getSlope(track, route, i);
 
 		CVector center = gridToWorld(route[i]);
 		CVector right = dir.crossProduct(up);
 		const STile *tile = findTile(track, route[i]);
 		float mu = getFriction(tile);
 
-		if(i+3 < route.size() && isTile(tile, "looping-bottom") &&
-			isTile(findTile(track, route[i+1]), "looping-top"))
+		if(i + 3 < route.size() && isTile(tile, "looping-bottom") &&
+			isTile(findTile(track, route[i + 1]), "looping-top"))
 		{
 			//Up at the right side in the next tile, down at the left side in this one
-			CVector edge = center + 0.5*TILESIZE * dir;
+			CVector edge = center + 0.5 * TILESIZE * dir;
 			CVector bottom = edge + LOOP_OFFSET * right;
 			addCurve(pos, dir, bottom, dir, mu, LOOP_SPEED);
-			for(int angle=6; angle <= 360; angle += 6)
+			for(int angle = 6; angle <= 360; angle += 6)
 			{
 				float a = angle * M_PI / 180.0;
-				float side = LOOP_OFFSET * (1.0 - 2.0*smoothStep((angle-90.0) / 180.0));
-				addPoint(edge + LOOP_RADIUS*sinf(a) * dir + side * right +
-					LOOP_RADIUS*(1.0 - cosf(a)) * up, mu, LOOP_SPEED);
+				float side = LOOP_OFFSET * (1.0 - 2.0 * smoothStep((angle - 90.0) / 180.0));
+				addPoint(edge + LOOP_RADIUS * sinf(a) * dir + side * right +
+						LOOP_RADIUS * (1.0 - cosf(a)) * up,
+					mu, LOOP_SPEED);
 			}
 			CVector end = edge + TILESIZE * dir;
 			addCurve(edge - LOOP_OFFSET * right, dir, end, dir, mu, LOOP_SPEED);
@@ -339,18 +349,19 @@ void CAIPlayerCar::createLine()
 			continue;
 		}
 
-		if(i+1 < route.size() && isTile(tile, "corklr") &&
-			isTile(findTile(track, route[i+1]), "corklr"))
+		if(i + 1 < route.size() && isTile(tile, "corklr") &&
+			isTile(findTile(track, route[i + 1]), "corklr"))
 		{
 			//Once around the inside of the pipe, starting at the right side
-			CVector start = center - 0.5*TILESIZE * dir;
-			for(float d = POINT_DISTANCE; d < 2*TILESIZE + 0.1; d += POINT_DISTANCE)
+			CVector start = center - 0.5 * TILESIZE * dir;
+			for(float d = POINT_DISTANCE; d < 2 * TILESIZE + 0.1; d += POINT_DISTANCE)
 			{
-				float a = 2.0*M_PI * smoothStep((d - 10.0) / 100.0);
-				addPoint(start + d * dir + PIPE_RADIUS*sinf(a) * right +
-					PIPE_RADIUS*(1.0 - cosf(a)) * up, mu, CORKSCREW_SPEED);
+				float a = 2.0 * M_PI * smoothStep((d - 10.0) / 100.0);
+				addPoint(start + d * dir + PIPE_RADIUS * sinf(a) * right +
+						PIPE_RADIUS * (1.0 - cosf(a)) * up,
+					mu, CORKSCREW_SPEED);
 			}
-			pos = start + 2*TILESIZE * dir;
+			pos = start + 2 * TILESIZE * dir;
 			i += 2;
 			continue;
 		}
@@ -358,10 +369,10 @@ void CAIPlayerCar::createLine()
 		if(isTile(tile, "blockedpipe"))
 		{
 			//Drive over the side of the pipe to pass the wall in the middle of this tile
-			CVector start = center - 0.5*TILESIZE * dir;
-			bool blockedBefore = i > 0 && isTile(findTile(track, route[i-1]), "blockedpipe");
-			bool blockedAfter = i+1 < route.size() &&
-				isTile(findTile(track, route[i+1]), "blockedpipe");
+			CVector start = center - 0.5 * TILESIZE * dir;
+			bool blockedBefore = i > 0 && isTile(findTile(track, route[i - 1]), "blockedpipe");
+			bool blockedAfter = i + 1 < route.size() &&
+				isTile(findTile(track, route[i + 1]), "blockedpipe");
 			//If there are several of them, swing from one side to the other
 			side = blockedBefore ? -side : 1.0;
 			for(float d = POINT_DISTANCE; d < TILESIZE + 0.1; d += POINT_DISTANCE)
@@ -369,12 +380,13 @@ void CAIPlayerCar::createLine()
 				float part = d / TILESIZE;
 				float height;
 				if(part < 0.5)
-					height = blockedBefore ? sinf(M_PI*part) : smoothStep(2.0*part);
+					height = blockedBefore ? sinf(M_PI * part) : smoothStep(2.0 * part);
 				else
-					height = blockedAfter ? sinf(M_PI*part) : smoothStep((1.0 - part) / 0.42);
+					height = blockedAfter ? sinf(M_PI * part) : smoothStep((1.0 - part) / 0.42);
 				float a = side * PIPE_BLOCK_ANGLE * height;
-				addPoint(start + d * dir + PIPE_RADIUS*sinf(a) * right +
-					PIPE_RADIUS*(1.0 - cosf(a)) * up, mu, PIPE_BLOCK_SPEED);
+				addPoint(start + d * dir + PIPE_RADIUS * sinf(a) * right +
+						PIPE_RADIUS * (1.0 - cosf(a)) * up,
+					mu, PIPE_BLOCK_SPEED);
 			}
 			pos = start + TILESIZE * dir;
 			i++;
@@ -384,9 +396,9 @@ void CAIPlayerCar::createLine()
 		if(isTile(tile, "slalom"))
 		{
 			//The first barrier is at the left side, the second one at the right side
-			CVector p1 = center - 0.25*TILESIZE * dir + SLALOM_OFFSET * right;
-			CVector p2 = center + 0.25*TILESIZE * dir - SLALOM_OFFSET * right;
-			CVector end = center + 0.5*TILESIZE * dir;
+			CVector p1 = center - 0.25 * TILESIZE * dir + SLALOM_OFFSET * right;
+			CVector p2 = center + 0.25 * TILESIZE * dir - SLALOM_OFFSET * right;
+			CVector end = center + 0.5 * TILESIZE * dir;
 			addCurve(pos, dir, p1, dir, mu, SLALOM_SPEED);
 			addCurve(p1, dir, p2, dir, mu, SLALOM_SPEED);
 			addCurve(p2, dir, end, dir, mu);
@@ -398,11 +410,11 @@ void CAIPlayerCar::createLine()
 		//Direction towards the next tile
 		CVector step = dir;
 		bool gap = false;
-		if(i+1 < route.size())
+		if(i + 1 < route.size())
 		{
-			step = gridToWorld(route[i+1]) - center;
+			step = gridToWorld(route[i + 1]) - center;
 			step.y = 0.0;
-			gap = step.abs() > 1.9*TILESIZE;
+			gap = step.abs() > 1.9 * TILESIZE;
 		}
 		float forward = step.dotProduct(dir);
 		CVector sideways = step - forward * dir;
@@ -410,23 +422,23 @@ void CAIPlayerCar::createLine()
 		if(sideways.abs() < 1.0)
 		{
 			//Straight ahead
-			CVector end = center + 0.5*TILESIZE * dir;
-			if(i+1 < route.size()) end.y = 0.5 * (center.y + VERTSIZE*route[i+1].y);
+			CVector end = center + 0.5 * TILESIZE * dir;
+			if(i + 1 < route.size()) end.y = 0.5 * (center.y + VERTSIZE * route[i + 1].y);
 
 			float maxSpeed = 0.0;
 			if(gap)
 				maxSpeed = GAP_SPEED;
 			else if(isTile(tile, "pipein") && i > 0 &&
-				isTile(findTile(track, route[i-1]), "blockedpipe"))
-					maxSpeed = PIPE_BLOCK_SPEED; //leaving the pipe while coming down from its side
-			else if(i+1 < route.size() &&
+				isTile(findTile(track, route[i - 1]), "blockedpipe"))
+				maxSpeed = PIPE_BLOCK_SPEED; //leaving the pipe while coming down from its side
+			else if(i + 1 < route.size() &&
 				(isTile(tile, "jump1") || isTile(tile, "roaddiag") || isTile(tile, "climb")))
-					maxSpeed = CREST_SPEED;
+				maxSpeed = CREST_SPEED;
 
 			//Pass obstacles in the middle of the road at the right side
 			float offset = getSideOffset(tile);
-			float offsetBefore = (i == 0) ? 0.0 : getSideOffset(findTile(track, route[i-1]));
-			float offsetAfter = (i+1 >= route.size()) ? 0.0 : getSideOffset(findTile(track, route[i+1]));
+			float offsetBefore = (i == 0) ? 0.0 : getSideOffset(findTile(track, route[i - 1]));
+			float offsetAfter = (i + 1 >= route.size()) ? 0.0 : getSideOffset(findTile(track, route[i + 1]));
 			if(offset < 0.1 && (offsetBefore > 0.1 || offsetAfter > 0.1))
 			{
 				//In "hroade" and "heroade", the obstacle starts halfway the tile
@@ -469,7 +481,7 @@ void CAIPlayerCar::createLine()
 			if(fabsf(forward) < 1.0)
 			{
 				//Corner within a tile
-				CVector end = center + 0.5*TILESIZE * newDir;
+				CVector end = center + 0.5 * TILESIZE * newDir;
 				addCurve(pos, dir, end, newDir, mu);
 				pos = end;
 				dir = newDir;
@@ -478,15 +490,15 @@ void CAIPlayerCar::createLine()
 			else
 			{
 				//Corner or S-bend covering several tiles: the route goes diagonally to its last tile
-				CVector last = gridToWorld(route[i+1]);
+				CVector last = gridToWorld(route[i + 1]);
 				CVector outDir = newDir;
-				if(i+2 < route.size())
+				if(i + 2 < route.size())
 				{
-					CVector outStep = gridToWorld(route[i+2]) - last;
+					CVector outStep = gridToWorld(route[i + 2]) - last;
 					if(outStep.dotProduct(dir) > fabsf(outStep.dotProduct(newDir)))
 						outDir = dir;
 				}
-				CVector end = last + 0.5*TILESIZE * outDir;
+				CVector end = last + 0.5 * TILESIZE * outDir;
 				addCurve(pos, dir, end, outDir, mu);
 				pos = end;
 				dir = outDir;
@@ -496,7 +508,7 @@ void CAIPlayerCar::createLine()
 	}
 
 	//Keep going after the finish
-	addCurve(pos, dir, pos + 5*TILESIZE * dir, dir, 1.0);
+	addCurve(pos, dir, pos + 5 * TILESIZE * dir, dir, 1.0);
 }
 
 void CAIPlayerCar::planSpeed()
@@ -513,15 +525,19 @@ void CAIPlayerCar::planSpeed()
 	if(height > 0.0 && rollLimit < carMu) carMu = rollLimit;
 
 	float corner = 0.0;
-	for(unsigned int i=0; i < m_Line.size(); i++)
+	for(unsigned int i = 0; i < m_Line.size(); i++)
 	{
 		SLinePoint &p = m_Line[i];
 		p.speed = 100.0;
-		if(p.maxSpeed > 0.0) {p.speed = p.maxSpeed; continue;}
-		if(i < 2 || i+2 >= m_Line.size()) continue;
+		if(p.maxSpeed > 0.0)
+		{
+			p.speed = p.maxSpeed;
+			continue;
+		}
+		if(i < 2 || i + 2 >= m_Line.size()) continue;
 
 		//Curvature from the change of direction, ignoring height differences
-		CVector a = p.pos - m_Line[i-2].pos, b = m_Line[i+2].pos - p.pos;
+		CVector a = p.pos - m_Line[i - 2].pos, b = m_Line[i + 2].pos - p.pos;
 		a.y = b.y = 0.0;
 		float length = 0.5 * (a.abs() + b.abs());
 		if(length < 0.1) continue;
@@ -541,19 +557,19 @@ void CAIPlayerCar::planSpeed()
 	}
 
 	vector<float> cornerSpeed(m_Line.size());
-	for(unsigned int i=0; i < m_Line.size(); i++) cornerSpeed[i] = m_Line[i].speed;
+	for(unsigned int i = 0; i < m_Line.size(); i++) cornerSpeed[i] = m_Line[i].speed;
 
 	//Backward, because the speed at every point depends on what comes after it
-	for(int i=int(m_Line.size())-2; i >= 0; i--)
+	for(int i = int(m_Line.size()) - 2; i >= 0; i--)
 	{
 		SLinePoint &p = m_Line[i];
 
 		//Brake in time
-		float distance = (m_Line[i+1].pos - p.pos).abs();
+		float distance = (m_Line[i + 1].pos - p.pos).abs();
 		float grip = BRAKE_GRIP * GRAVITY * carMu * p.mu;
 		grip = min(grip, 0.8f * m_Car->getMaxBrakeDeceleration());
-		float next = m_Line[i+1].speed;
-		p.speed = min(p.speed, sqrtf(next*next + 2.0f*grip*distance));
+		float next = m_Line[i + 1].speed;
+		p.speed = min(p.speed, sqrtf(next * next + 2.0f * grip * distance));
 
 		if(p.crest <= 0) continue;
 
@@ -561,13 +577,13 @@ void CAIPlayerCar::planSpeed()
 		float v = min(p.speed, (float)CREST_SPEED);
 		for(; v > MIN_CREST_SPEED; v -= 1.0)
 		{
-			float flight = 2.0 * SLOPE * p.crest * v*v / GRAVITY;
+			float flight = 2.0 * SLOPE * p.crest * v * v / GRAVITY;
 			bool ok = true;
 			unsigned int j = i + 1;
 			for(float d = 0.0; ok && d < flight && j < m_Line.size(); j++)
 			{
-				d += (m_Line[j].pos - m_Line[j-1].pos).abs();
-				ok = cornerSpeed[j] > 1.5*v || m_Line[j].maxSpeed > 0.0;
+				d += (m_Line[j].pos - m_Line[j - 1].pos).abs();
+				ok = cornerSpeed[j] > 1.5 * v || m_Line[j].maxSpeed > 0.0;
 			}
 			if(ok && (j >= m_Line.size() || m_Line[j].speed >= v)) break;
 		}
@@ -581,23 +597,27 @@ void CAIPlayerCar::updateLinePos()
 	const CVector &pos = m_Car->m_Position;
 	int from = int(m_LinePos) - 10, to = int(m_LinePos) + 20;
 	if(from < 0) from = 0;
-	if((m_Line[m_LinePos].pos - pos).abs2() > 50.0*50.0) from = 0; //after a reset
-	if(to > int(m_Line.size())-1) to = int(m_Line.size())-1;
+	if((m_Line[m_LinePos].pos - pos).abs2() > 50.0 * 50.0) from = 0; //after a reset
+	if(to > int(m_Line.size()) - 1) to = int(m_Line.size()) - 1;
 
 	float best = (m_Line[m_LinePos].pos - pos).abs2();
-	for(int i=from; i <= to; i++)
+	for(int i = from; i <= to; i++)
 	{
 		float dist = (m_Line[i].pos - pos).abs2();
-		if(dist < best) {best = dist; m_LinePos = i;}
+		if(dist < best)
+		{
+			best = dist;
+			m_LinePos = i;
+		}
 	}
 }
 
 CVector CAIPlayerCar::getPointAhead(float distance) const
 {
 	unsigned int i = m_LinePos;
-	while(i+1 < m_Line.size() && distance > 0.0)
+	while(i + 1 < m_Line.size() && distance > 0.0)
 	{
-		distance -= (m_Line[i+1].pos - m_Line[i].pos).abs();
+		distance -= (m_Line[i + 1].pos - m_Line[i].pos).abs();
 		i++;
 	}
 	if(m_Line[i].maxSpeed > 0.0) return m_Line[i].pos; //there is only one way
@@ -606,12 +626,12 @@ CVector CAIPlayerCar::getPointAhead(float distance) const
 
 CVector CAIPlayerCar::getRight(unsigned int linePos) const
 {
-	unsigned int next = linePos+1 < m_Line.size() ? linePos+1 : linePos;
-	unsigned int previous = linePos > 0 ? linePos-1 : 0;
+	unsigned int next = linePos + 1 < m_Line.size() ? linePos + 1 : linePos;
+	unsigned int previous = linePos > 0 ? linePos - 1 : 0;
 	CVector dir = m_Line[next].pos - m_Line[previous].pos;
 	dir.y = 0.0;
-	if(dir.abs2() < 0.01) return CVector(0,0,0);
-	return dir.normal().crossProduct(CVector(0,1,0));
+	if(dir.abs2() < 0.01) return CVector(0, 0, 0);
+	return dir.normal().crossProduct(CVector(0, 1, 0));
 }
 
 //How far the cars can leave the driving line without leaving the road
@@ -623,15 +643,15 @@ void CAIPlayerCar::updateLane(float &maxSpeed)
 {
 	float dt = theWorld->m_Lastdt, speed = m_Car->m_Velocity.abs();
 	CVector right = getRight(m_LinePos);
-	CVector forward = CVector(0,1,0).crossProduct(right);
+	CVector forward = CVector(0, 1, 0).crossProduct(right);
 	float own = (m_Car->m_Position - m_Line[m_LinePos].pos).dotProduct(right);
 
 	float wanted = 0.0;
 	if(right.abs2() > 0.5 && theWorld->m_LastTime > 3.0)
 	{
 		const CCar *ahead = nullptr, *beside = nullptr, *behind = nullptr;
-		float distAhead = 8.0 + 0.9*speed, distBehind = 18.0;
-		for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+		float distAhead = 8.0 + 0.9 * speed, distBehind = 18.0;
+		for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 		{
 			const CMovingObject *mo = theWorld->getMovingObject(i);
 			if(mo == m_Car || mo->m_Ghost || mo->getType() != CMessageBuffer::car) continue;
@@ -639,8 +659,16 @@ void CAIPlayerCar::updateLane(float &maxSpeed)
 			float along = diff.dotProduct(forward), sideways = diff.dotProduct(right);
 			if(fabsf(diff.y) > 3.0 || fabsf(sideways) > 8.0) continue;
 			if(fabsf(along) < 5.0) beside = (const CCar *)mo;
-			else if(along > 0.0 && along < distAhead) {distAhead = along; ahead = (const CCar *)mo;}
-			else if(along < 0.0 && -along < distBehind) {distBehind = -along; behind = (const CCar *)mo;}
+			else if(along > 0.0 && along < distAhead)
+			{
+				distAhead = along;
+				ahead = (const CCar *)mo;
+			}
+			else if(along < 0.0 && -along < distBehind)
+			{
+				distBehind = -along;
+				behind = (const CCar *)mo;
+			}
 		}
 
 		float aggression = m_Character.aggression;
@@ -659,7 +687,7 @@ void CAIPlayerCar::updateLane(float &maxSpeed)
 			float gap = distAhead - 5.0, sideGap = fabsf(own - other);
 			if(sideGap < CAR_WIDTH - 0.4 && speed > otherSpeed)
 			{
-				float safe = otherSpeed + (0.6 + 1.0*aggression) * (gap > 0.0 ? gap : 0.0) + 3.0*aggression;
+				float safe = otherSpeed + (0.6 + 1.0 * aggression) * (gap > 0.0 ? gap : 0.0) + 3.0 * aggression;
 				if(safe < 3.0) safe = 3.0;
 				if(safe < maxSpeed) maxSpeed = safe;
 			}
@@ -669,7 +697,7 @@ void CAIPlayerCar::updateLane(float &maxSpeed)
 			//Keep some distance, or close the door
 			float other = (beside->m_Position - m_Line[m_LinePos].pos).dotProduct(right);
 			float side = other > own ? 1.0 : -1.0;
-			wanted = aggression > 0.7 ? other - 0.7*CAR_WIDTH*side : other - (CAR_WIDTH + 0.6) * side;
+			wanted = aggression > 0.7 ? other - 0.7 * CAR_WIDTH * side : other - (CAR_WIDTH + 0.6) * side;
 			if(aggression <= 0.7 && wanted * side > 0.0) wanted = 0.0; //there is enough room already
 		}
 		else if(behind != nullptr && m_Character.blocking > 0.0 &&
@@ -680,9 +708,9 @@ void CAIPlayerCar::updateLane(float &maxSpeed)
 		}
 	}
 
-	if(wanted >  MAX_LANE_OFFSET) wanted =  MAX_LANE_OFFSET;
+	if(wanted > MAX_LANE_OFFSET) wanted = MAX_LANE_OFFSET;
 	if(wanted < -MAX_LANE_OFFSET) wanted = -MAX_LANE_OFFSET;
-	float change = (2.0 + 1.5*m_Character.aggression) * dt;
+	float change = (2.0 + 1.5 * m_Character.aggression) * dt;
 	float diff = wanted - m_LaneOffset;
 	m_LaneOffset += fabsf(diff) < change ? diff : copysignf(change, diff);
 }
@@ -692,7 +720,11 @@ void CAIPlayerCar::doTricks()
 {
 	m_Carin->m_Handbrake = false;
 	if(!m_Character.showOff || m_Car->m_Handling.classic) return;
-	if(m_Car->m_SimState != CCar::eFlying) {m_Roll = -1.0; return;}
+	if(m_Car->m_SimState != CCar::eFlying)
+	{
+		m_Roll = -1.0;
+		return;
+	}
 
 	if(m_Roll < 0.0)
 	{
@@ -703,14 +735,14 @@ void CAIPlayerCar::doTricks()
 		//How fast the car gets closer to a sloping ground
 		float vy = m_Car->m_Velocity.dotProduct(ground->nor) / ground->nor.y;
 		if(height < 0.3) return;
-		float time = (vy + sqrtf(vy*vy + 2.0*GRAVITY*height)) / GRAVITY;
+		float time = (vy + sqrtf(vy * vy + 2.0 * GRAVITY * height)) / GRAVITY;
 		if(time < 1.35 || time > 5.0) return;
 		m_Roll = 0.0;
 	}
 
-	CVector nose = m_Car->m_OrientationMatrix * CVector(0,0,-1);
+	CVector nose = m_Car->m_OrientationMatrix * CVector(0, 0, -1);
 	m_Roll += theWorld->m_Lastdt * fabsf(m_Car->m_AngularVelocity.dotProduct(nose));
-	if(m_Roll < 2.0*M_PI - 0.35)
+	if(m_Roll < 2.0 * M_PI - 0.35)
 	{
 		m_Carin->m_Handbrake = true;
 		m_Carin->m_Right = 1.0;
@@ -723,7 +755,7 @@ void CAIPlayerCar::talk()
 {
 	float now = theWorld->m_LastTime;
 	const CCar *human = nullptr;
-	for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject) && human == nullptr; i++)
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject) && human == nullptr; i++)
 	{
 		const CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->getType() == CMessageBuffer::car && ((const CCar *)mo)->m_HumanDriver) human = (const CCar *)mo;
@@ -747,8 +779,8 @@ void CAIPlayerCar::talk()
 void CAIPlayerCar::steerTowards(const CVector &target)
 {
 	//In the coordinate system of the car, so that it also works in a looping
-	CVector nose = m_Car->m_OrientationMatrix * CVector(0,0,-1);
-	CVector right = m_Car->m_OrientationMatrix * CVector(1,0,0);
+	CVector nose = m_Car->m_OrientationMatrix * CVector(0, 0, -1);
+	CVector right = m_Car->m_OrientationMatrix * CVector(1, 0, 0);
 	CVector diff = target - m_Car->m_Position;
 	float x = diff.dotProduct(right), z = diff.dotProduct(nose);
 	float speed = m_Car->m_Velocity.abs();
@@ -762,7 +794,7 @@ void CAIPlayerCar::steerTowards(const CVector &target)
 	}
 
 	//The circle through the target that starts in the current direction
-	float curvature = 2.0 * x / (x*x + z*z + 0.01);
+	float curvature = 2.0 * x / (x * x + z * z + 0.01);
 	float wheelBase = fabsf(m_Car->m_Wheel[0].m_NeutralPos.z - m_Car->m_Wheel[2].m_NeutralPos.z);
 	float steer = atanf(wheelBase * curvature);
 
@@ -770,8 +802,7 @@ void CAIPlayerCar::steerTowards(const CVector &target)
 	float dt = theWorld->m_Lastdt;
 	if(speed > 5.0 && dt > 0.0001 && m_PreviousNose.abs2() > 0.5)
 	{
-		float turning = nose.crossProduct(m_PreviousNose).dotProduct(
-			m_Car->m_OrientationMatrix * CVector(0,1,0)) / (dt * speed);
+		float turning = nose.crossProduct(m_PreviousNose).dotProduct(m_Car->m_OrientationMatrix * CVector(0, 1, 0)) / (dt * speed);
 		steer += 1.0 * wheelBase * (curvature - turning);
 	}
 	m_PreviousNose = nose;

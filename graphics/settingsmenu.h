@@ -31,13 +31,19 @@ struct SSettingOption
 	CString value, label;
 	CString hint; //optional; replaces the hint of the setting
 
-	SSettingOption(const CString &v, const CString &l, const CString &h="") :
+	SSettingOption(const CString &v, const CString &l, const CString &h = "") :
 		value(v), label(l), hint(h) {}
 };
 
 struct SSetting
 {
-	enum eType {eSwitch, eSlider, eChoice, eKey} type;
+	enum eType
+	{
+		eSwitch,
+		eSlider,
+		eChoice,
+		eKey
+	} type;
 
 	CString section, field; //identifies the setting
 	CString label, hint;
@@ -54,9 +60,9 @@ struct SSetting
 	bool percent; //show as a percentage of max
 
 	SSetting(eType t, const CString &s, const CString &f, const CString &deflt,
-		const CString &l, const CString &h="") :
-			type(t), section(s), field(f), label(l), hint(h), defaultValue(deflt),
-			min(0.0), max(1.0), step(1.0), percent(false) {}
+		const CString &l, const CString &h = "") :
+		type(t), section(s), field(f), label(l), hint(h), defaultValue(deflt),
+		min(0.0), max(1.0), step(1.0), percent(false) {}
 };
 
 struct SSettingsTab
@@ -80,10 +86,10 @@ public:
 	{
 		eBack,
 		eDefaults, //restore the default values of this tab
-		eChange    //m_Changed must get the value m_NewValue
+		eChange //m_Changed must get the value m_NewValue
 	} m_Action;
 	unsigned int m_Changed; //index in the settings of the visible tab
-	CString m_NewValue;     //for keys: the key code
+	CString m_NewValue; //for keys: the key code
 
 	void reset(); //go to the first setting of the first tab
 
@@ -101,7 +107,7 @@ protected:
 		SRect() : x(0), y(0), w(0), h(0) {}
 		SRect(float x_, float y_, float w_, float h_) : x(x_), y(y_), w(w_), h(h_) {}
 		bool contains(float px, float py) const
-			{return px >= x && px < x+w && py >= y && py < y+h;}
+		{ return px >= x && px < x + w && py >= y && py < y + h; }
 	};
 
 	//Layout; everything is scaled with the window size
@@ -119,20 +125,25 @@ protected:
 	//The selected row; after the last setting come the two buttons
 	unsigned int m_Row;
 	unsigned int m_Scroll; //first visible row
-	int m_HoverTab;        //-1: none
-	bool m_Capturing;      //waiting for a new key
-	bool m_ButtonDown;     //mouse button, as seen in the last move event
-	enum {eNoDrag, eDragSlider, eDragScrollbar} m_Drag;
+	int m_HoverTab; //-1: none
+	bool m_Capturing; //waiting for a new key
+	bool m_ButtonDown; //mouse button, as seen in the last move event
+	enum
+	{
+		eNoDrag,
+		eDragSlider,
+		eDragScrollbar
+	} m_Drag;
 	float m_DragValue;
 
-	std::vector<SSetting> &settings() {return m_Tabs[m_Tab].settings;}
-	const std::vector<SSetting> &settings() const {return m_Tabs[m_Tab].settings;}
+	std::vector<SSetting> &settings() { return m_Tabs[m_Tab].settings; }
+	const std::vector<SSetting> &settings() const { return m_Tabs[m_Tab].settings; }
 
 	void selectTab(unsigned int tab);
 	void selectRow(unsigned int row);
 	void setCapturing(bool capture);
 	int change(unsigned int row, const CString &value); //returns widget messages
-	int activate(unsigned int row);          //enter key
+	int activate(unsigned int row); //enter key
 	int adjust(unsigned int row, int steps); //left and right keys
 	int quit(eAction action);
 

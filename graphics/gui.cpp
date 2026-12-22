@@ -39,7 +39,8 @@ CGUI::CGUI(CWinSystem *winsys)
 	m_in2DMode = false;
 }
 
-CGUI::~CGUI(){
+CGUI::~CGUI()
+{
 }
 
 bool znabled, fnabled;
@@ -116,17 +117,17 @@ int CGUI::onResize(int x, int y, int w, int h)
 	CWidget::onResize(x, y, w, h);
 
 	//no perspective
-	glMatrixMode( GL_PROJECTION );
+	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 	glOrtho(0, w, 0, h, -1, 1);
-	glMatrixMode( GL_MODELVIEW );
+	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	glViewport(0, 0, w, h);
 	glScissor(0, 0, w, h);
 
 	if(m_ChildWidget == nullptr) return 0;
 
-	return m_ChildWidget->onResize(1, 1, w-2, h-2);
+	return m_ChildWidget->onResize(1, 1, w - 2, h - 2);
 }
 
 int CGUI::onRedraw()
@@ -151,7 +152,7 @@ CString CGUI::showChoiceBox(const CString &title, const vector<CString> &options
 	listbox->setOptions(options);
 
 	//Set default
-	for(unsigned int i=0; i < options.size(); i++)
+	for(unsigned int i = 0; i < options.size(); i++)
 		if(options[i] == deflt)
 		{
 			listbox->setSelected(i);
@@ -168,7 +169,7 @@ CString CGUI::showChoiceBox(const CString &title, const vector<CString> &options
 	if(cancelled != nullptr)
 		*cancelled = listbox->m_Cancelled;
 
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes messagebox
+	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes messagebox
 	delete listbox;
 
 	return ret;
@@ -194,7 +195,7 @@ CString CGUI::showInputBox(const CString &title, const CString &deflt, bool *can
 	if(inputbox->m_Cancelled)
 		ret = deflt;
 
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes inputbox
+	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes inputbox
 	delete inputbox;
 
 	return ret;
@@ -222,7 +223,7 @@ CString CGUI::showKeyInputBox(const CString &title, const CString &deflt, bool *
 	if(inputbox->m_Cancelled)
 		ret = deflt;
 
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes inputbox
+	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes inputbox
 	delete inputbox;
 
 	return ret;
@@ -244,7 +245,7 @@ bool CGUI::showYNMessageBox(const CString &title, bool *cancelled)
 	if(cancelled != nullptr)
 		*cancelled = messagebox->m_Cancelled;
 
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes messagebox
+	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes messagebox
 	delete messagebox;
 
 	return ret;
@@ -262,7 +263,7 @@ void CGUI::showMessageBox(const CString &title)
 	messagebox->m_Yrel = 0.3;
 	m_ChildWidget->m_Widgets.push_back(messagebox);
 	m_WinSys->runLoop(this);
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes messagebox
+	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes messagebox
 	delete messagebox;
 }
 
@@ -286,7 +287,7 @@ CVector CGUI::showColorSelect(const CString &title, CVector deflt, bool *cancell
 	if(selector->m_Cancelled)
 		ret = deflt;
 
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes selector
+	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes selector
 	delete selector;
 
 	return ret;
@@ -313,7 +314,7 @@ CString CGUI::showFileSelect(const CString &title, CString extension, bool *canc
 	if(selector->m_Cancelled)
 		ret = "";
 
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes selector
+	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes selector
 	delete selector;
 
 	return ret;
@@ -324,7 +325,7 @@ CString CGUI::key2name(int /*key*/) const
 	return "";
 }
 
-int CGUI::name2key(const CString &/*name*/) const
+int CGUI::name2key(const CString & /*name*/) const
 {
 	return -1;
 }

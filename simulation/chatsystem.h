@@ -19,7 +19,9 @@
 #define CHATSYSTEM_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "chatmessage.h"
@@ -29,8 +31,9 @@ using namespace std;
   *@author CJP
   */
 
-class CChatSystem {
-public: 
+class CChatSystem
+{
+public:
 	CChatSystem();
 	~CChatSystem();
 

@@ -19,7 +19,9 @@
 #define OBJECTVIEWER_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "renderer.h"
@@ -30,8 +32,9 @@ using namespace std;
   *@author CJP
   */
 
-class CObjectViewer : public CRenderer {
-public: 
+class CObjectViewer : public CRenderer
+{
+public:
 	CObjectViewer(CDataManager *world);
 	~CObjectViewer() override;
 
@@ -52,7 +55,7 @@ public:
 	vector<SObject> m_Objects;
 	void addObject(
 		const CString &filename, CParamList list, CVector pos,
-		CMatrix ori, bool reflect, CDataObject::eDataType type, int replace=-1);
+		CMatrix ori, bool reflect, CDataObject::eDataType type, int replace = -1);
 
 	struct STexture
 	{
@@ -63,6 +66,7 @@ public:
 	void addTexture(const CString &filename);
 
 	void setReflection(const CString &filename);
+
 protected:
 	void updateScreenSize() override;
 

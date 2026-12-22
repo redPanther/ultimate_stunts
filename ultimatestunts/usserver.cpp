@@ -25,7 +25,7 @@
 
 #include <cstdio>
 #include <cstdlib>
- 
+
 
 #include "usserver.h"
 
@@ -41,7 +41,7 @@ CUSServer::~CUSServer()
 
 void CUSServer::addai(const CString &name, const CString &car)
 {
-	giveCmd(CString("addai ") +name + ", " + car);
+	giveCmd(CString("addai ") + name + ", " + car);
 }
 
 void CUSServer::clearai()
@@ -82,9 +82,8 @@ void CUSServer::giveCmd(const CString &cmd)
 
 	//while(true);
 
-	if(write(m_ServerFD, cmd2.c_str(), cmd2.length())
-		!= (ssize_t)(cmd2.length()))
-			printf("write error.\n");
+	if(write(m_ServerFD, cmd2.c_str(), cmd2.length()) != (ssize_t)(cmd2.length()))
+		printf("write error.\n");
 
 	//printf("End of giveCmd(..)\n");
 }
@@ -181,8 +180,7 @@ bool CUSServer::stopServer()
 	do
 	{
 		wait_pid = waitpid(m_ServerPID, &wstatus, 0);
-	}
-	while(wait_pid == -1 && errno == EINTR);
+	} while(wait_pid == -1 && errno == EINTR);
 
 	if(wait_pid == -1) return false;
 

@@ -26,7 +26,7 @@ static void check(const char *language, const char *text, const char *expected)
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
-	for(int i=0; i < 2; i++)
+	for(int i = 0; i < 2; i++)
 	{
 		theMainConfig->setValue("user_interface", "language", "de_DE");
 		update_shared_configuration();

@@ -128,13 +128,13 @@ vector<CClientNet::SBroadcastResult> CClientNet::broadcast(int port)
 	while(true)
 	{
 		//printf("Receiving (again)...\n");
-		if(!(tmpnet.receiveData(3000)) ) //we don't expect big lag times on a LAN
+		if(!(tmpnet.receiveData(3000))) //we don't expect big lag times on a LAN
 		{
 			printf("No more data after 3 seconds\n");
 			return ret; //no server found
 		}
 
-		for(unsigned int i=0; i < tmpnet.m_ReceiveBuffer.size(); i++)
+		for(unsigned int i = 0; i < tmpnet.m_ReceiveBuffer.size(); i++)
 		{
 			CMessageBuffer &buf = tmpnet.m_ReceiveBuffer[i];
 			if(buf.getAC() != 0)
@@ -156,11 +156,11 @@ vector<CClientNet::SBroadcastResult> CClientNet::broadcast(int port)
 					br.port = port;
 
 					//Now, erase it from the buffer
-					tmpnet.m_ReceiveBuffer.erase(tmpnet.m_ReceiveBuffer.begin()+i);
+					tmpnet.m_ReceiveBuffer.erase(tmpnet.m_ReceiveBuffer.begin() + i);
 					i--; //check the same index again
 
 					//first check if we don't already know this server
-					for(unsigned int j=0; j < ret.size(); j++)
+					for(unsigned int j = 0; j < ret.size(); j++)
 						if(ret[j].hostName == br.hostName)
 							continue;
 

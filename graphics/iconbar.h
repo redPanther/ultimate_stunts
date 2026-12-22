@@ -18,7 +18,9 @@
 #define ICONBAR_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "iconlist.h"

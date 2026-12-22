@@ -36,7 +36,8 @@ CGamecoreThread::CGamecoreThread()
 	m_GameStatus = "Error: uninitialised status"; //should never occur
 }
 
-CGamecoreThread::~CGamecoreThread(){
+CGamecoreThread::~CGamecoreThread()
+{
 }
 
 void CGamecoreThread::GO_minPlayers()
@@ -77,7 +78,8 @@ CString CGamecoreThread::getGameStatus()
 		CString status;
 		status.format(
 			NN_("Waiting for %d remaining player to join", "Waiting for %d remaining players to join",
-			minimum - players), 80, minimum - players);
+				minimum - players),
+			80, minimum - players);
 		return status;
 	}
 }
@@ -99,7 +101,7 @@ void CGamecoreThread::threadFunc()
 
 	//keep running until the game has ended
 	//or a stop command is given
-	while( m_GameCore->update() && (!m_terminate) )
+	while(m_GameCore->update() && (!m_terminate))
 	{
 		processInputQueue();
 
@@ -110,14 +112,14 @@ void CGamecoreThread::threadFunc()
 			t = tnow;
 
 			vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
-			for(unsigned int i=0; i < objs.size(); i++)
+			for(unsigned int i = 0; i < objs.size(); i++)
 			{
 				//send object state
 				CMovingObject *mo = (CMovingObject *)objs[i];
 				networkthread.sendToAll(mo->getBuffer());
 
 				//send messages
-				for(unsigned int j=0; j < mo->m_IncomingMessages.size(); j++)
+				for(unsigned int j = 0; j < mo->m_IncomingMessages.size(); j++)
 				{
 					CChatMessage &msg = mo->m_IncomingMessages[j];
 					msg.m_ToMovingObject = mo->getMovObjID(); //prevents multiplication of "to all" messages
@@ -155,15 +157,15 @@ void CGamecoreThread::processInputQueue()
 		//the moving objects:
 		vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
-		for(unsigned int i=0; i < m_InputQueue.size(); i++)
+		for(unsigned int i = 0; i < m_InputQueue.size(); i++)
 		{
 			CMessageBuffer &buffer = m_InputQueue[i];
 
 			CBinBuffer b = buffer.getData();
-			unsigned int pos=0;
+			unsigned int pos = 0;
 			Uint8 ID = b.getUint8(pos);
 
-			
+
 			//find the corresponding moving object
 			CMovingObject *mo = nullptr;
 			//first candidate
@@ -175,7 +177,7 @@ void CGamecoreThread::processInputQueue()
 			}
 			//all other objects
 			if(mo == nullptr)
-				for(unsigned int j=0; j < objs.size(); j++)
+				for(unsigned int j = 0; j < objs.size(); j++)
 				{
 					CMovingObject *tmp = (CMovingObject *)objs[j];
 					if(tmp->getMovObjID() == ID)
@@ -193,7 +195,6 @@ void CGamecoreThread::processInputQueue()
 			//consolethread.write(CString("Steering input ") + ID + ":" + mo->m_InputData->m_Right);
 		}
 		m_InputQueue.clear();
-
 	}
 	m_InputQueue.leave();
 }
@@ -201,7 +202,7 @@ void CGamecoreThread::processInputQueue()
 void CGamecoreThread::unReadyPlayers()
 {
 	Clients.enter();
-	for(unsigned int i=0; i < Clients.size(); i++)
+	for(unsigned int i = 0; i < Clients.size(); i++)
 		Clients[i].ready = false;
 	Clients.leave();
 }
@@ -214,9 +215,12 @@ void CGamecoreThread::wait4ReadyPlayers()
 		bool ready = true;
 
 		Clients.enter();
-		for(unsigned int i=0; i < Clients.size(); i++)
+		for(unsigned int i = 0; i < Clients.size(); i++)
 			if(!Clients[i].ready)
-				{ready = false; break;}
+			{
+				ready = false;
+				break;
+			}
 		Clients.leave();
 
 		if(ready) break;
@@ -229,15 +233,15 @@ void CGamecoreThread::wait4ReadyPlayers()
 void CGamecoreThread::clearPlayerLists()
 {
 	printf("\n---Players\n");
-	for(unsigned int i=0; i < m_AIPlayers.size(); i++)
+	for(unsigned int i = 0; i < m_AIPlayers.size(); i++)
 		delete m_AIPlayers[i];
 	m_AIPlayers.clear();
-	for(unsigned int i=0; i < m_RemotePlayers.size(); i++)
+	for(unsigned int i = 0; i < m_RemotePlayers.size(); i++)
 		delete m_RemotePlayers[i];
 	m_RemotePlayers.clear();
 
 	Clients.enter();
-	for(unsigned int i=0; i < Clients.size(); i++)
+	for(unsigned int i = 0; i < Clients.size(); i++)
 	{
 		Clients[i].players.clear();
 		Clients[i].ready = false;
@@ -255,7 +259,7 @@ void CGamecoreThread::addRemotePlayers()
 	Clients.enter();
 
 	//add them
-	for(unsigned int i=0; i < Clients.playerRequests.size(); i++)
+	for(unsigned int i = 0; i < Clients.playerRequests.size(); i++)
 	{
 		m_RemotePlayers.push_back(new CPlayer);
 		CPlayer *p = m_RemotePlayers.back();
@@ -280,7 +284,7 @@ void CGamecoreThread::addRemotePlayers()
 	Clients.playerRequests.clear();
 
 	//Make references in the client info
-	for(unsigned int i=0; i < Clients.size(); i++)
+	for(unsigned int i = 0; i < Clients.size(); i++)
 	{
 		Clients[i].players = Clients[i].playerRequests;
 		Clients[i].playerRequests.clear();
@@ -310,7 +314,7 @@ void CGamecoreThread::clearAI()
 
 void CGamecoreThread::addAIPlayers()
 {
-	for(unsigned int i=0; i<m_AIDescriptions.size(); i++)
+	for(unsigned int i = 0; i < m_AIDescriptions.size(); i++)
 	{
 		m_AIPlayers.push_back(new CAIPlayerCar);
 		CAIPlayerCar *p = m_AIPlayers.back();

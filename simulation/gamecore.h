@@ -19,7 +19,9 @@
 #define GAMECORE_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 //Frequently used
@@ -51,28 +53,29 @@ using namespace std;
 
 class CGhost;
 
-class CGameCore {
-public: 
+class CGameCore
+{
+public:
 	CGameCore();
 	virtual ~CGameCore();
 
 	//step 1: initialise network connection etc.
 	//the last function call defines the current state
 	bool initLocalGame(const CString &trackfile);
-	bool initClientGame(const CString &host, unsigned int port, bool keepOldReplay=false);
+	bool initClientGame(const CString &host, unsigned int port, bool keepOldReplay = false);
 	bool initReplayGame(const CString &replayfile);
 
 	//The next local games are about stunt points instead of time
 	bool m_StuntMode;
 
 	//The weather of the next game, for the server
-	CString getConditionsText() const {return m_NextConditions.getText();}
+	CString getConditionsText() const { return m_NextConditions.getText(); }
 
 	//step 2: add players
 	bool addPlayer(CPlayer *p, CObjectChoice choice);
 
 	//step 3: wait for the start signal and load everything
-	typedef bool (* LoadStatusCallback) (const CString &t, float);
+	typedef bool (*LoadStatusCallback)(const CString &t, float);
 	virtual bool readyAndLoad(LoadStatusCallback callBackFun = nullptr);
 
 	//step 4: start the game time counter
@@ -89,20 +92,25 @@ public:
 
 	//step 7: Get result information of last game (hiscore, replay)
 	//The places of the players in the last local game; empty if it hasn't really started
-	const vector<unsigned int> &getPlaces() const {return m_LastPlaces;}
+	const vector<unsigned int> &getPlaces() const { return m_LastPlaces; }
 
 	//More about the cars of the players, in the same order
-	struct SResult {bool finished; float damage; int stuntPoints;};
-	const vector<SResult> &getResults() const {return m_LastResults;}
+	struct SResult
+	{
+		bool finished;
+		float damage;
+		int stuntPoints;
+	};
+	const vector<SResult> &getResults() const { return m_LastResults; }
 
 	CHiscore getHiscore(bool onlyThisGame = false);
-	CString getReplayFile() {return m_ReplayFile;}
+	CString getReplayFile() { return m_ReplayFile; }
 
 	//some tools
 	//TODO: place these e.g. in CWorld
 	bool isLocalPlayer(unsigned int ID);
 
-	float getFPS(){return m_FPS;}
+	float getFPS() { return m_FPS; }
 
 protected:
 	CWorld *m_World;
@@ -121,7 +129,12 @@ protected:
 
 	CString m_ReplayFile;
 
-	enum {eLocalGame, eNetworkGame, eReplayGame} m_GameType;
+	enum
+	{
+		eLocalGame,
+		eNetworkGame,
+		eReplayGame
+	} m_GameType;
 
 	CHiscore m_LastHiscores;
 	CHiscore m_LastHiscoresThisGame;

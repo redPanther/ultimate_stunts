@@ -19,7 +19,9 @@
 #define DATAOBJECT_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -48,11 +50,12 @@ public:
 	void setValue(const CString &name, const CString &value);
 };
 
-class CDataObject {
-public: 
+class CDataObject
+{
+public:
 	enum eDataType
 	{
-		eNone=0,
+		eNone = 0,
 		eTrack,
 		eCollisionModel,
 		eBound,
@@ -67,17 +70,17 @@ public:
 
 	CDataObject(CDataManager *manager, eDataType type);
 	virtual ~CDataObject();
-	
+
 	virtual bool load(const CString &filename, const CParamList &list);
 	virtual void unload();
 
-	bool isLoaded()const {return m_isLoaded;}
-	CString getFilename() const {return m_Filename;}
-	const CParamList &getParamList() const {return m_ParamList;}
-	eDataType getType() const {return m_DataType;}
+	bool isLoaded() const { return m_isLoaded; }
+	CString getFilename() const { return m_Filename; }
+	const CParamList &getParamList() const { return m_ParamList; }
+	eDataType getType() const { return m_DataType; }
 
 	inline CDataManager *getManager() const
-		{return m_DataManager;}
+	{ return m_DataManager; }
 
 protected:
 	CDataManager *m_DataManager;

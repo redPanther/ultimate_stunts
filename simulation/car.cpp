@@ -19,7 +19,7 @@
 #include <cmath>
 
 #include "pi.h"
-#define DBLPI (2.0*M_PI)
+#define DBLPI (2.0 * M_PI)
 
 #include "bound.h"
 #include "car.h"
@@ -33,7 +33,7 @@
 
 CCar::CCar(CDataManager *manager) : CMovingObject(manager)
 {
-	m_Ground.nor = CVector(0,0,0);
+	m_Ground.nor = CVector(0, 0, 0);
 	m_SimState = eFlying;
 	m_Handling = theWorld->m_Handling;
 	m_SlipAngle = 0.0;
@@ -65,9 +65,9 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	//Mass + moment of inertia
 	m_InvMass = 1.0 / cfile.getValue("body", "mass").toFloat();
 	m_BodySize = cfile.getValue("body", "size").toVector();
-	m_InvInertia.setElement(0, 0, 1.0 / (m_BodySize.y*m_BodySize.y + m_BodySize.z*m_BodySize.z));
-	m_InvInertia.setElement(1, 1, 1.0 / (m_BodySize.x*m_BodySize.x + m_BodySize.z*m_BodySize.z));
-	m_InvInertia.setElement(2, 2, 1.0 / (m_BodySize.x*m_BodySize.x + m_BodySize.y*m_BodySize.y));
+	m_InvInertia.setElement(0, 0, 1.0 / (m_BodySize.y * m_BodySize.y + m_BodySize.z * m_BodySize.z));
+	m_InvInertia.setElement(1, 1, 1.0 / (m_BodySize.x * m_BodySize.x + m_BodySize.z * m_BodySize.z));
+	m_InvInertia.setElement(2, 2, 1.0 / (m_BodySize.x * m_BodySize.x + m_BodySize.y * m_BodySize.y));
 	m_InvInertia *= 12.0 * m_InvMass;
 	m_CenterOfMass = cfile.getValue("body", "centerofmass").toVector();
 
@@ -78,20 +78,20 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_RotationDamping = cfile.getValue("body", "rotationdamping").toFloat();
 
 	//wheels
-	CString frontwheelgeomfile        = cfile.getValue("frontwheels", "geometry");
-	CString rearwheelgeomfile         = cfile.getValue("rearwheels", "geometry");
-	m_FrontSteerMax                   = cfile.getValue("frontwheels", "steermax").toFloat();
-	m_RearSteerMax                    = -cfile.getValue("rearwheels", "steermax").toFloat();
-	m_Engine.m_FrontTraction          = cfile.getValue("frontwheels", "traction").toFloat();
-	m_Engine.m_RearTraction           = cfile.getValue("rearwheels", "traction").toFloat();
-	m_FrontDownforce                  = cfile.getValue("frontwheels", "downforce").toFloat();
-	m_RearDownforce                   = cfile.getValue("rearwheels", "downforce").toFloat();
+	CString frontwheelgeomfile = cfile.getValue("frontwheels", "geometry");
+	CString rearwheelgeomfile = cfile.getValue("rearwheels", "geometry");
+	m_FrontSteerMax = cfile.getValue("frontwheels", "steermax").toFloat();
+	m_RearSteerMax = -cfile.getValue("rearwheels", "steermax").toFloat();
+	m_Engine.m_FrontTraction = cfile.getValue("frontwheels", "traction").toFloat();
+	m_Engine.m_RearTraction = cfile.getValue("rearwheels", "traction").toFloat();
+	m_FrontDownforce = cfile.getValue("frontwheels", "downforce").toFloat();
+	m_RearDownforce = cfile.getValue("rearwheels", "downforce").toFloat();
 
 	//Engine torque curve:
-	m_Engine.m_M0     = cfile.getValue("engine", "zerotorque").toFloat();
-	m_Engine.m_Mmax   = cfile.getValue("engine", "maxtorque").toFloat();
+	m_Engine.m_M0 = cfile.getValue("engine", "zerotorque").toFloat();
+	m_Engine.m_Mmax = cfile.getValue("engine", "maxtorque").toFloat();
 	m_Engine.m_w_Mmax = cfile.getValue("engine", "w_maxtorque").toFloat();
-	m_Engine.m_Pmax   = cfile.getValue("engine", "maxpower").toFloat();
+	m_Engine.m_Pmax = cfile.getValue("engine", "maxpower").toFloat();
 	m_Engine.m_w_Pmax = cfile.getValue("engine", "w_maxpower").toFloat();
 	m_Engine.m_w_Zero = cfile.getValue("engine", "w_zero").toFloat();
 
@@ -137,7 +137,7 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_Dashboard.background_hth = cfile.getValue("dashboard", "background_hth").toFloat();
 
 	m_Dashboard.crash_background_tex = cfile.getValue("dashboard", "crash_background_tex");
-	m_Dashboard.crash_tex            = cfile.getValue("dashboard", "crash_tex");
+	m_Dashboard.crash_tex = cfile.getValue("dashboard", "crash_tex");
 
 	m_Dashboard.steer_tex = cfile.getValue("dashboard", "steer_tex");
 	m_Dashboard.steer_pos = cfile.getValue("dashboard", "steer_pos").toVector();
@@ -169,8 +169,8 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_Dashboard.songtitle_wth = cfile.getValue("dashboard", "songtitle_wth").toFloat();
 
 	m_SteerSpeedOut = cfile.getValue("controls", "steerspeed_out").toFloat();
-	m_SteerSpeedIn  = cfile.getValue("controls", "steerspeed_in").toFloat();
-	m_SteerSpeed_v_factor  = cfile.getValue("controls", "steerspeed_v_factor").toFloat();
+	m_SteerSpeedIn = cfile.getValue("controls", "steerspeed_in").toFloat();
+	m_SteerSpeed_v_factor = cfile.getValue("controls", "steerspeed_v_factor").toFloat();
 
 	//The input object: CCarInput instead of CMovObjInput
 	delete m_InputData;
@@ -226,22 +226,20 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_Wheel[2].load(cfile, "rearwheels");
 	m_Wheel[3].load(cfile, "rearwheels");
 
-	for(unsigned int i=0; i < 4; i++) m_Wheel[i].m_Mu *= list.getValue("grip", "1.0").toFloat();
+	for(unsigned int i = 0; i < 4; i++) m_Wheel[i].m_Mu *= list.getValue("grip", "1.0").toFloat();
 
 	//Correcting the neutral position
 	m_Wheel[0].m_NeutralPos.x = -m_Wheel[0].m_NeutralPos.x;
 	m_Wheel[2].m_NeutralPos.x = -m_Wheel[2].m_NeutralPos.x;
 
-	for(unsigned int i=0; i<4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 		m_Wheel[i].m_NeutralPos -= m_CenterOfMass; //save as relative to center of mass
 
 	//Calculate the position above the ground:
-	m_PositionAboveGround = 0.5 * (
-		m_Wheel[0].m_Radius - m_Wheel[0].m_NeutralPos.y +
-		m_Wheel[2].m_Radius - m_Wheel[2].m_NeutralPos.y);
+	m_PositionAboveGround = 0.5 * (m_Wheel[0].m_Radius - m_Wheel[0].m_NeutralPos.y + m_Wheel[2].m_Radius - m_Wheel[2].m_NeutralPos.y);
 
 	//Setting the initial positions
-	m_Position = CVector(0,0,0);
+	m_Position = CVector(0, 0, 0);
 	m_OrientationMatrix = CMatrix();
 	resetBodyPositions();
 
@@ -266,7 +264,7 @@ void CCar::placeBodies()
 
 	m_Bodies[0].m_OrientationMatrix = m_OrientationMatrix;
 
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		float steeringAngle = m_Wheel[i].m_DesiredSt;
 		float rotationAngle = m_Wheel[i].m_a;
@@ -283,13 +281,12 @@ void CCar::placeBodies()
 		r.rotX(rotationAngle);
 
 		//i+1 because body 0 is the car main body
-		m_Bodies[i+1].m_Position = m_Position + m_OrientationMatrix *
-			(m_Wheel[i].m_NeutralPos + CVector(0,m_Wheel[i].m_Height,0));
-		m_Bodies[i+1].m_OrientationMatrix = r * s * m_OrientationMatrix;
+		m_Bodies[i + 1].m_Position = m_Position + m_OrientationMatrix * (m_Wheel[i].m_NeutralPos + CVector(0, m_Wheel[i].m_Height, 0));
+		m_Bodies[i + 1].m_OrientationMatrix = r * s * m_OrientationMatrix;
 	}
 }
 
-void CCar::determineGroundPlane(CPhysics */*simulator*/)
+void CCar::determineGroundPlane(CPhysics * /*simulator*/)
 {
 	vector<CCollisionFace> wheelGround;
 	vector<CVector> contactPoint;
@@ -302,12 +299,12 @@ void CCar::determineGroundPlane(CPhysics */*simulator*/)
 	//fprintf(stderr, "\n\ndetermineGroundPlane\n");
 
 	//get the ground faces for the wheels
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
-		CVector pos = m_OrientationMatrix * (m_Wheel[i].m_NeutralPos + CVector(0,m_Wheel[i].m_Radius,0));
+		CVector pos = m_OrientationMatrix * (m_Wheel[i].m_NeutralPos + CVector(0, m_Wheel[i].m_Radius, 0));
 		//fprintf(stderr, "Wheel %d height: %.3f\n", i, (pos + m_Position).y);
 
-		const CCollisionFace * theFace = theWorld->m_Detector.getGroundFace(pos + m_Position);
+		const CCollisionFace *theFace = theWorld->m_Detector.getGroundFace(pos + m_Position);
 		if(theFace != nullptr)
 		{
 			//In absolute coordinates:
@@ -336,181 +333,185 @@ void CCar::determineGroundPlane(CPhysics */*simulator*/)
 
 	switch(wheelGround.size())
 	{
-	case 4:
-	{
-		//a plane through each combination of 3 wheels
-		CCollisionFace planes[4];
-
-		for(unsigned int i=0; i < 4; i++)
+		case 4:
 		{
-			int indices[3]; //the 3 points
+			//a plane through each combination of 3 wheels
+			CCollisionFace planes[4];
 
-			//only the points that are not i
-			int count = 0;
-			for(unsigned int j=0; j < 4; j++)
-				if(j != i)
-				{
-					indices[count] = j;
-					count++;
-				}
+			for(unsigned int i = 0; i < 4; i++)
+			{
+				int indices[3]; //the 3 points
 
-			CVector line1 = contactPoint[indices[1]] - contactPoint[indices[0]];
-			CVector line2 = contactPoint[indices[2]] - contactPoint[indices[0]];
-			
-			planes[i].nor = line1.crossProduct(line2).normal();
+				//only the points that are not i
+				int count = 0;
+				for(unsigned int j = 0; j < 4; j++)
+					if(j != i)
+					{
+						indices[count] = j;
+						count++;
+					}
 
-			CVector norsum =
-				wheelGround[indices[0]].nor +
-				wheelGround[indices[1]].nor +
-				wheelGround[indices[2]].nor;
+				CVector line1 = contactPoint[indices[1]] - contactPoint[indices[0]];
+				CVector line2 = contactPoint[indices[2]] - contactPoint[indices[0]];
 
-			if(norsum.dotProduct(planes[i].nor) < 0.0) //the real normals point to the other side
-				planes[i].nor = -planes[i].nor;
+				planes[i].nor = line1.crossProduct(line2).normal();
 
-			planes[i].d = contactPoint[indices[0]].dotProduct(planes[i].nor);
-		}
+				CVector norsum =
+					wheelGround[indices[0]].nor +
+					wheelGround[indices[1]].nor +
+					wheelGround[indices[2]].nor;
 
-		//now choose a plane. The other wheel should be as much above its own plane as possible
-		//so its contact point should be as much below the chosen plane as possible
+				if(norsum.dotProduct(planes[i].nor) < 0.0) //the real normals point to the other side
+					planes[i].nor = -planes[i].nor;
 
-		//to make the simulation more continuous, we don't choose, but
-		//we use the height as a weight
+				planes[i].d = contactPoint[indices[0]].dotProduct(planes[i].nor);
+			}
 
-		m_Ground.nor = CVector(0,0,0);
-		m_Ground.d = 0.0;
+			//now choose a plane. The other wheel should be as much above its own plane as possible
+			//so its contact point should be as much below the chosen plane as possible
 
-		float weight[4];
-		for(unsigned int i=0; i < 4; i++)
-		{
-			float height = contactPoint[i].dotProduct(planes[i].nor) - planes[i].d;
-			if(height < 0.0)
-				{weight[i] = 1.0;}
-			else
-				{weight[i] = 0.1;}
-			//weight[i] =  exp(-height); //always positive, >> 0 for height = 0
+			//to make the simulation more continuous, we don't choose, but
+			//we use the height as a weight
 
-			m_Ground.nor += weight[i] * planes[i].nor;
-			m_Ground.d += weight[i] * planes[i].d;
-		}
-		float weightsum = weight[0] + weight[1] + weight[2] + weight[3];
-		if(fabs(weightsum) > 0.01)
-		{
-			m_Ground.d /= weightsum;
-		}
-		else
-		{
+			m_Ground.nor = CVector(0, 0, 0);
 			m_Ground.d = 0.0;
+
+			float weight[4];
+			for(unsigned int i = 0; i < 4; i++)
+			{
+				float height = contactPoint[i].dotProduct(planes[i].nor) - planes[i].d;
+				if(height < 0.0)
+				{
+					weight[i] = 1.0;
+				}
+				else
+				{
+					weight[i] = 0.1;
+				}
+				//weight[i] =  exp(-height); //always positive, >> 0 for height = 0
+
+				m_Ground.nor += weight[i] * planes[i].nor;
+				m_Ground.d += weight[i] * planes[i].d;
+			}
+			float weightsum = weight[0] + weight[1] + weight[2] + weight[3];
+			if(fabs(weightsum) > 0.01)
+			{
+				m_Ground.d /= weightsum;
+			}
+			else
+			{
+				m_Ground.d = 0.0;
+			}
+			m_Ground.nor.normalise();
+
+			float norcomp0, norcomp1, norcomp2, norcomp3;
+			norcomp0 = wheelGround[0].nor.dotProduct(m_Ground.nor);
+			norcomp1 = wheelGround[1].nor.dotProduct(m_Ground.nor);
+			norcomp2 = wheelGround[2].nor.dotProduct(m_Ground.nor);
+			norcomp3 = wheelGround[3].nor.dotProduct(m_Ground.nor);
+
+			if(norcomp0 > norcomp1 && norcomp0 > norcomp2 && norcomp0 > norcomp3)
+			{
+				m_Ground.material = wheelGround[0].material;
+				m_Ground.isSurface = wheelGround[0].isSurface;
+				m_Ground.isWater = wheelGround[0].isWater;
+			}
+			else if(norcomp1 > norcomp2 && norcomp1 > norcomp3)
+			{
+				m_Ground.material = wheelGround[1].material;
+				m_Ground.isSurface = wheelGround[1].isSurface;
+				m_Ground.isWater = wheelGround[1].isWater;
+			}
+			else if(norcomp2 > norcomp3)
+			{
+				m_Ground.material = wheelGround[2].material;
+				m_Ground.isSurface = wheelGround[2].isSurface;
+				m_Ground.isWater = wheelGround[2].isWater;
+			}
+			else
+			{
+				m_Ground.material = wheelGround[3].material;
+				m_Ground.isSurface = wheelGround[3].isSurface;
+				m_Ground.isWater = wheelGround[3].isWater;
+			}
+
+			break;
 		}
-		m_Ground.nor.normalise();
-
-		float norcomp0, norcomp1, norcomp2, norcomp3;
-		norcomp0 = wheelGround[0].nor.dotProduct(m_Ground.nor);
-		norcomp1 = wheelGround[1].nor.dotProduct(m_Ground.nor);
-		norcomp2 = wheelGround[2].nor.dotProduct(m_Ground.nor);
-		norcomp3 = wheelGround[3].nor.dotProduct(m_Ground.nor);
-
-		if(norcomp0 > norcomp1 && norcomp0 > norcomp2 && norcomp0 > norcomp3)
+		case 3:
 		{
-			m_Ground.material = wheelGround[0].material;
-			m_Ground.isSurface = wheelGround[0].isSurface;
-			m_Ground.isWater = wheelGround[0].isWater;
+			CVector line1 = contactPoint[1] - contactPoint[0];
+			CVector line2 = contactPoint[2] - contactPoint[0];
+
+			m_Ground.nor = line1.crossProduct(line2).normal();
+
+			CVector norsum = wheelGround[0].nor + wheelGround[1].nor + wheelGround[2].nor;
+
+			if(norsum.dotProduct(m_Ground.nor) < 0.0) //the real normals point to the other side
+				m_Ground.nor = -m_Ground.nor;
+
+			m_Ground.d = contactPoint[0].dotProduct(m_Ground.nor);
+
+			float norcomp0, norcomp1, norcomp2;
+			norcomp0 = wheelGround[0].nor.dotProduct(m_Ground.nor);
+			norcomp1 = wheelGround[1].nor.dotProduct(m_Ground.nor);
+			norcomp2 = wheelGround[2].nor.dotProduct(m_Ground.nor);
+
+			if(norcomp0 > norcomp1 && norcomp0 > norcomp2)
+			{
+				m_Ground.material = wheelGround[0].material;
+				m_Ground.isSurface = wheelGround[0].isSurface;
+				m_Ground.isWater = wheelGround[0].isWater;
+			}
+			else if(norcomp1 > norcomp2)
+			{
+				m_Ground.material = wheelGround[1].material;
+				m_Ground.isSurface = wheelGround[1].isSurface;
+				m_Ground.isWater = wheelGround[1].isWater;
+			}
+			else
+			{
+				m_Ground.material = wheelGround[2].material;
+				m_Ground.isSurface = wheelGround[2].isSurface;
+				m_Ground.isWater = wheelGround[2].isWater;
+			}
+
+			break;
 		}
-		else if(norcomp1 > norcomp2 && norcomp1 > norcomp3)
+		case 2:
 		{
-			m_Ground.material = wheelGround[1].material;
-			m_Ground.isSurface = wheelGround[1].isSurface;
-			m_Ground.isWater = wheelGround[1].isWater;
+			CVector line = (contactPoint[1] - contactPoint[0]).normal();
+
+			CVector nor0_comp = wheelGround[0].nor - wheelGround[0].nor.component(line);
+			CVector nor1_comp = wheelGround[1].nor - wheelGround[1].nor.component(line);
+
+			m_Ground.nor = (nor0_comp + nor1_comp).normal();
+			m_Ground.d = contactPoint[0].dotProduct(m_Ground.nor);
+
+			if(nor0_comp.abs2() > nor1_comp.abs2())
+			{
+				m_Ground.material = wheelGround[0].material;
+				m_Ground.isSurface = wheelGround[0].isSurface;
+				m_Ground.isWater = wheelGround[0].isWater;
+			}
+			else
+			{
+				m_Ground.material = wheelGround[1].material;
+				m_Ground.isSurface = wheelGround[1].isSurface;
+				m_Ground.isWater = wheelGround[1].isWater;
+			}
+
+			break;
 		}
-		else if(norcomp2 > norcomp3)
+		case 1:
 		{
-			m_Ground.material = wheelGround[2].material;
-			m_Ground.isSurface = wheelGround[2].isSurface;
-			m_Ground.isWater = wheelGround[2].isWater;
+			m_Ground = wheelGround[0];
+			break;
 		}
-		else
+		case 0:
 		{
-			m_Ground.material = wheelGround[3].material;
-			m_Ground.isSurface = wheelGround[3].isSurface;
-			m_Ground.isWater = wheelGround[3].isWater;
+			m_Ground.nor = CVector(0, 0, 0);
+			break;
 		}
-
-		break;
-	}
-	case 3:
-	{
-		CVector line1 = contactPoint[1] - contactPoint[0];
-		CVector line2 = contactPoint[2] - contactPoint[0];
-
-		m_Ground.nor = line1.crossProduct(line2).normal();
-
-		CVector norsum = wheelGround[0].nor + wheelGround[1].nor + wheelGround[2].nor;
-
-		if(norsum.dotProduct(m_Ground.nor) < 0.0) //the real normals point to the other side
-			m_Ground.nor = -m_Ground.nor;
-
-		m_Ground.d = contactPoint[0].dotProduct(m_Ground.nor);
-
-		float norcomp0, norcomp1, norcomp2;
-		norcomp0 = wheelGround[0].nor.dotProduct(m_Ground.nor);
-		norcomp1 = wheelGround[1].nor.dotProduct(m_Ground.nor);
-		norcomp2 = wheelGround[2].nor.dotProduct(m_Ground.nor);
-
-		if(norcomp0 > norcomp1 && norcomp0 > norcomp2)
-		{
-			m_Ground.material = wheelGround[0].material;
-			m_Ground.isSurface = wheelGround[0].isSurface;
-			m_Ground.isWater = wheelGround[0].isWater;
-		}
-		else if(norcomp1 > norcomp2)
-		{
-			m_Ground.material = wheelGround[1].material;
-			m_Ground.isSurface = wheelGround[1].isSurface;
-			m_Ground.isWater = wheelGround[1].isWater;
-		}
-		else
-		{
-			m_Ground.material = wheelGround[2].material;
-			m_Ground.isSurface = wheelGround[2].isSurface;
-			m_Ground.isWater = wheelGround[2].isWater;
-		}
-
-		break;
-	}
-	case 2:
-	{
-		CVector line = (contactPoint[1] - contactPoint[0]).normal();
-
-		CVector nor0_comp = wheelGround[0].nor - wheelGround[0].nor.component(line);
-		CVector nor1_comp = wheelGround[1].nor - wheelGround[1].nor.component(line);
-
-		m_Ground.nor = (nor0_comp + nor1_comp).normal();
-		m_Ground.d = contactPoint[0].dotProduct(m_Ground.nor);
-
-		if(nor0_comp.abs2() > nor1_comp.abs2())
-		{
-			m_Ground.material = wheelGround[0].material;
-			m_Ground.isSurface = wheelGround[0].isSurface;
-			m_Ground.isWater = wheelGround[0].isWater;
-		}
-		else
-		{
-			m_Ground.material = wheelGround[1].material;
-			m_Ground.isSurface = wheelGround[1].isSurface;
-			m_Ground.isWater = wheelGround[1].isWater;
-		}
-
-		break;
-	}
-	case 1:
-	{
-		m_Ground = wheelGround[0];
-		break;
-	}
-	case 0:
-	{
-		m_Ground.nor = CVector(0,0,0);
-		break;
-	}
 	}
 
 	//back to absolute coordinates:
@@ -520,10 +521,10 @@ void CCar::determineGroundPlane(CPhysics */*simulator*/)
 void CCar::placeOnGround()
 {
 	//Place wheels on ground
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		const CCollisionFace &ground = m_Wheel[i].m_Ground;
-		float ndoty = ground.nor.dotProduct(m_OrientationMatrix * CVector(0,1,0));
+		float ndoty = ground.nor.dotProduct(m_OrientationMatrix * CVector(0, 1, 0));
 
 		if(ndoty < 0.1)
 		{
@@ -539,8 +540,7 @@ void CCar::placeOnGround()
 		m_Wheel[i].m_Height = ndoty_inv * (ground.d + m_Wheel[i].m_Radius - ground.nor.dotProduct(neutral));
 
 		//Assuming that ndoty is more or less constant:
-		m_Wheel[i].m_dHeight = -ndoty_inv * ground.nor.dotProduct(
-			m_Velocity - m_AngularVelocity.crossProduct(neutral_rel));
+		m_Wheel[i].m_dHeight = -ndoty_inv * ground.nor.dotProduct(m_Velocity - m_AngularVelocity.crossProduct(neutral_rel));
 
 		if(m_Wheel[i].m_Height < 0.0)
 		{
@@ -562,13 +562,13 @@ void CCar::landOnGround()
 	//The right rotation:
 	CMatrix &Mnu = m_OrientationMatrix;
 	CVector ynu;
-	ynu.x = Mnu.Element(1,0);
-	ynu.y = Mnu.Element(1,1);
-	ynu.z = Mnu.Element(1,2);
+	ynu.x = Mnu.Element(1, 0);
+	ynu.y = Mnu.Element(1, 1);
+	ynu.z = Mnu.Element(1, 2);
 
 	CVector ystr = m_Ground.nor;
 	CVector cp = ystr.crossProduct(ynu);
-	
+
 	float abscp = cp.abs();
 	if(abscp > 0.001) cp *= (asin(abscp < 1.0 ? abscp : 1.0) / abscp); //can be > 1 by rounding
 
@@ -604,9 +604,9 @@ bool CCar::controlFlight(float dt)
 	const CCarInput *input = (const CCarInput *)m_InputData;
 	if(m_Handling.classic || m_RuleStatus.state == CCarRuleStatus::eCrashed) return false;
 
-	CVector right = m_OrientationMatrix * CVector(1,0,0);
-	CVector up    = m_OrientationMatrix * CVector(0,1,0);
-	CVector nose  = m_OrientationMatrix * CVector(0,0,-1);
+	CVector right = m_OrientationMatrix * CVector(1, 0, 0);
+	CVector up = m_OrientationMatrix * CVector(0, 1, 0);
+	CVector nose = m_OrientationMatrix * CVector(0, 0, -1);
 
 	float roll = 0.0, pitch = 0.0; //rad/s; positive = to the right, nose up
 	if(input->m_Handbrake && (fabsf(input->m_Right) > 0.1 || input->m_Forward > 0.1 || input->m_Backward > 0.1))
@@ -634,7 +634,7 @@ bool CCar::controlFlight(float dt)
 	float pitchSign = (rotation * nose).dotProduct(up) > 0.0 ? 1.0 : -1.0;
 
 	CVector wanted = rollSign * roll * nose + pitchSign * pitch * right;
-	m_AngularVelocity += (1.0 - expf(-12.0*dt)) * (wanted - m_AngularVelocity);
+	m_AngularVelocity += (1.0 - expf(-12.0 * dt)) * (wanted - m_AngularVelocity);
 	return true;
 }
 
@@ -648,7 +648,7 @@ void CCar::fixFlyingOrientation()
 	if(m_Velocity.abs2() < 100.0) return;
 
 	//The Y-axis orientation:
-	CVector yNow = m_OrientationMatrix * CVector(0,1,0);
+	CVector yNow = m_OrientationMatrix * CVector(0, 1, 0);
 
 	//The velocity vector, normalised:
 	CVector v = m_Velocity.normal();
@@ -667,7 +667,7 @@ void CCar::fixFlyingOrientation()
 
 	//Don't rotate too much:
 	angle *= 0.5; //some kind of under-compensation
-	if(angle >  0.01) angle =  0.01;
+	if(angle > 0.01) angle = 0.01;
 
 	rAxis *= (angle / rAxisSize);
 
@@ -682,7 +682,7 @@ void CCar::update(CPhysics *simulator, float dt)
 {
 	//Reset the skid volume to 0.0
 	//Reset the torque on the wheel to 0.0
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_SkidVolume = 0.0;
 		m_Wheel[i].m_M = 0.0;
@@ -715,12 +715,12 @@ void CCar::update(CPhysics *simulator, float dt)
 
 		//When the car has rolled over, the wheels no longer support it and it would
 		//sink through the ground: put it back on its wheels.
-		CVector up = m_OrientationMatrix * CVector(0,1,0);
+		CVector up = m_OrientationMatrix * CVector(0, 1, 0);
 		if(up.dotProduct(m_Ground.nor) < 0.5 && dobj < m_PositionAboveGround)
 			landOnGround();
 
 		unsigned numFloatingWheels = 0;
-		for(unsigned int i=0; i<4; i++)
+		for(unsigned int i = 0; i < 4; i++)
 			if(m_Wheel[i].m_Height < 0.001) numFloatingWheels++;
 
 		if(vvert > 0.1 && numFloatingWheels == 4)
@@ -743,7 +743,7 @@ void CCar::update(CPhysics *simulator, float dt)
 	}
 
 	//integration step for the wheels
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_a += m_Wheel[i].m_w * dt;
 		if(m_Wheel[i].m_a > DBLPI) m_Wheel[i].m_a -= DBLPI;
@@ -764,15 +764,15 @@ bool CCar::isOnRoad() const
 {
 	if(m_SimState != eRiding) return false;
 
-	CVector up = m_OrientationMatrix * CVector(0,1,0);
+	CVector up = m_OrientationMatrix * CVector(0, 1, 0);
 	if(up.y < 0.95) return false;
 
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		const CCollisionFace &ground = m_Wheel[i].m_Ground;
 		if(ground.material == nullptr || ground.isWater || ground.nor.y < 0.95 ||
 			ground.material->m_Roll > MAX_ROAD_ROLL || m_Wheel[i].m_Height < 0.001)
-				return false;
+			return false;
 	}
 	return true;
 }
@@ -781,12 +781,12 @@ void CCar::placeAt(const CVector &position, const CMatrix &orientation)
 {
 	m_Position = position;
 	m_OrientationMatrix = orientation;
-	m_Velocity = m_AngularVelocity = CVector(0,0,0);
+	m_Velocity = m_AngularVelocity = CVector(0, 0, 0);
 	m_DesiredSteering = 0.0;
 	m_SimState = eRiding;
 	m_Engine.m_Gear = 1;
 	m_Engine.m_MainAxisW = 0.0;
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_w = 0.0;
 		m_Wheel[i].m_DesiredSt = 0.0;
@@ -796,7 +796,7 @@ void CCar::placeAt(const CVector &position, const CMatrix &orientation)
 
 void CCar::correctCollisions()
 {
-	for(unsigned int c=0; c < m_SimCollisions.size(); c++)
+	for(unsigned int c = 0; c < m_SimCollisions.size(); c++)
 	{
 		CCollisionData col = m_SimCollisions[c];
 
@@ -813,7 +813,7 @@ void CCar::correctCollisions()
 			if(col.nor.dotProduct(m_Ground.nor) < -0.9) continue;
 
 			CVector newcolnor = (col.nor - col.nor.component(m_Ground.nor)).normal();
-			
+
 			float dotpr = newcolnor.dotProduct(col.nor);
 			if(fabs(dotpr) < 0.001) continue;
 
@@ -832,7 +832,7 @@ void CCar::correctCollisions()
 	}
 }
 
-void CCar::simulateGeneral(CPhysics */*simulator*/, float dt)
+void CCar::simulateGeneral(CPhysics * /*simulator*/, float dt)
 {
 	/*
 	I know that this defies the law of gravity, but,
@@ -840,7 +840,7 @@ void CCar::simulateGeneral(CPhysics */*simulator*/, float dt)
 
 	Bugs Bunny
 	*/
-	addForce(CVector(0,-9.81 / m_InvMass, 0));
+	addForce(CVector(0, -9.81 / m_InvMass, 0));
 
 	addDownforce();
 
@@ -872,11 +872,11 @@ void CCar::simulateGeneral(CPhysics */*simulator*/, float dt)
 	updateWheelTorques(dt);
 }
 
-void CCar::simulateAir(CPhysics */*simulator*/, float dt)
+void CCar::simulateAir(CPhysics * /*simulator*/, float dt)
 {
 	//printf("Flying\n");
 	m_SimState = eFlying;
-	for(unsigned int i=0; i<4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_Fnormal = 0.0;
 		m_Wheel[i].m_Height = 0.0;
@@ -886,11 +886,11 @@ void CCar::simulateAir(CPhysics */*simulator*/, float dt)
 	if(!controlFlight(dt)) fixFlyingOrientation();
 }
 
-void CCar::simulateGround(CPhysics */*simulator*/, float dt)
+void CCar::simulateGround(CPhysics * /*simulator*/, float dt)
 {
 	if(m_SimState == eFlying)
 	{
-		float c = (m_OrientationMatrix * CVector(0,1,0)).dotProduct(m_Ground.nor);
+		float c = (m_OrientationMatrix * CVector(0, 1, 0)).dotProduct(m_Ground.nor);
 		m_LandingAngle = acosf(max(-1.0f, min(1.0f, c)));
 		landOnGround();
 	}
@@ -908,7 +908,7 @@ void CCar::simulateGround(CPhysics */*simulator*/, float dt)
 void CCar::addDownforce()
 {
 	const CMatrix &ori = m_Bodies[0].m_OrientationMatrix;
-	
+
 	CVector v = m_Velocity;
 
 	v /= ori;
@@ -918,8 +918,8 @@ void CCar::addDownforce()
 		CVector frontpos(0.0, 0.0, m_Wheel[0].m_NeutralPos.z);
 		CVector rearpos(0.0, 0.0, m_Wheel[2].m_NeutralPos.z);
 
-		CVector frontF(0.0, -m_FrontDownforce*v.z*v.z, 0.0);
-		CVector rearF(0.0, -m_RearDownforce*v.z*v.z, 0.0);
+		CVector frontF(0.0, -m_FrontDownforce * v.z * v.z, 0.0);
+		CVector rearF(0.0, -m_RearDownforce * v.z * v.z, 0.0);
 
 		frontpos *= ori;
 		rearpos *= ori;
@@ -940,12 +940,12 @@ void CCar::doSteering(float dt)
 	if(!m_Handling.classic)
 	{
 		//Back to neutral is faster than away from it
-		float change = m_Handling.steerSpeed * dt / (1.0 + 0.01*m_Velocity.abs());
+		float change = m_Handling.steerSpeed * dt / (1.0 + 0.01 * m_Velocity.abs());
 		if(steer * m_DesiredSteering < 0.0 || fabsf(steer) < fabsf(m_DesiredSteering)) change *= 2.0;
 		float diff = steer - m_DesiredSteering;
 		m_DesiredSteering += fabsf(diff) < change ? diff : copysignf(change, diff);
 		if(m_DesiredSteering < -1.0) m_DesiredSteering = -1.0;
-		if(m_DesiredSteering >  1.0) m_DesiredSteering =  1.0;
+		if(m_DesiredSteering > 1.0) m_DesiredSteering = 1.0;
 		float angle = getSteerAngle(m_DesiredSteering);
 		setWheelAngles(angle, m_RearSteerMax * max(-1.0f, min(1.0f, angle / m_FrontSteerMax)));
 		return;
@@ -954,7 +954,7 @@ void CCar::doSteering(float dt)
 	//the speed of steering
 	float steerspeed = m_SteerSpeedOut;
 	if((m_DesiredSteering < 0.0 && steer > m_DesiredSteering) ||
-		(m_DesiredSteering > 0.0 && steer < m_DesiredSteering)) 
+		(m_DesiredSteering > 0.0 && steer < m_DesiredSteering))
 		steerspeed = m_SteerSpeedIn; //steer back to neutral is faster
 
 	//faster velocity -> slower steering
@@ -965,7 +965,7 @@ void CCar::doSteering(float dt)
 	float steerchange = copysign(steerspeed * dt, steer - m_DesiredSteering);
 	m_DesiredSteering += steerchange;
 	if(m_DesiredSteering < -1.0) m_DesiredSteering = -1.0;
-	if(m_DesiredSteering >  1.0) m_DesiredSteering =  1.0;
+	if(m_DesiredSteering > 1.0) m_DesiredSteering = 1.0;
 
 	//fixing straight road driving:
 	if(fabsf(steer) < 0.05 && fabsf(m_DesiredSteering) < 0.05)
@@ -983,7 +983,7 @@ while driving slowly or backward.
 */
 void CCar::updateSlipAngle()
 {
-	CVector nose = m_OrientationMatrix * CVector(0,0,-1), right = m_OrientationMatrix * CVector(1,0,0);
+	CVector nose = m_OrientationMatrix * CVector(0, 0, -1), right = m_OrientationMatrix * CVector(1, 0, 0);
 	float forward = m_Velocity.dotProduct(nose), sideways = m_Velocity.dotProduct(right);
 	m_SlipAngle = 0.0;
 	if(m_SimState == eRiding && forward > 3.0)
@@ -999,7 +999,7 @@ float CCar::getSteerAngle(float input) const
 	float speed = m_Velocity.abs() + 0.1;
 	float wheelBase = fabsf(m_Wheel[0].m_NeutralPos.z - m_Wheel[2].m_NeutralPos.z);
 	float lock = m_FrontSteerMax * m_Handling.steerLock;
-	float limit = 1.25 * wheelBase * m_Wheel[0].m_Mu * 9.81 / (speed*speed) + 1.2 * m_Handling.peakAngle;
+	float limit = 1.25 * wheelBase * m_Wheel[0].m_Mu * 9.81 / (speed * speed) + 1.2 * m_Handling.peakAngle;
 
 	//Steering against a slide always is useful
 	if(input * m_SlipAngle > 0.0) limit += fabsf(m_SlipAngle);
@@ -1024,14 +1024,14 @@ void CCar::limitDrift(float dt)
 {
 	if(m_Handling.classic || m_Handling.yawDamping <= 0.0 || fabsf(m_SlipAngle) < 0.1) return;
 
-	CVector up = m_OrientationMatrix * CVector(0,1,0);
-	CVector nose = m_OrientationMatrix * CVector(0,0,-1);
+	CVector up = m_OrientationMatrix * CVector(0, 1, 0);
+	CVector nose = m_OrientationMatrix * CVector(0, 0, -1);
 	float yaw = m_AngularVelocity.dotProduct(up);
 
 	//How fast the slip angle grows because of the rotation
 	CMatrix rotation;
 	rotation.setRotation(0.01 * up);
-	CVector right = m_OrientationMatrix * CVector(1,0,0);
+	CVector right = m_OrientationMatrix * CVector(1, 0, 0);
 	float sign = (rotation * nose).dotProduct(right) > 0.0 ? -1.0 : 1.0; //turning right lets the car slide to the left
 	bool growing = sign * yaw * m_SlipAngle > 0.0;
 
@@ -1050,14 +1050,14 @@ void CCar::setWheelAngles(float desiredfront, float desiredrear)
 {
 	//desired angles
 	//important: default to zero
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 		m_Wheel[i].m_DesiredSt = 0.0;
 
 	if(fabs(desiredfront) > 0.0001 || fabs(desiredrear) > 0.0001)
 	{
 		//This correction is actually better than that
 		//is possible in a real car
-		float lth = m_Wheel[2].m_NeutralPos.z  - m_Wheel[0].m_NeutralPos.z;
+		float lth = m_Wheel[2].m_NeutralPos.z - m_Wheel[0].m_NeutralPos.z;
 		float halfwthf = m_Wheel[1].m_NeutralPos.x;
 		float halfwthr = m_Wheel[3].m_NeutralPos.x;
 		float tanaf = tanf(desiredfront);
@@ -1066,9 +1066,13 @@ void CCar::setWheelAngles(float desiredfront, float desiredrear)
 		float yr = lth - yf;
 		float radius = 0.0;
 		if(fabs(tanaf) > 0.0001)
-			{radius = 0.5*lth / tanaf;} //yf / tanaf}
+		{
+			radius = 0.5 * lth / tanaf;
+		} //yf / tanaf}
 		else
-			{radius = yr / tanar;}
+		{
+			radius = yr / tanar;
+		}
 
 		m_Wheel[0].m_DesiredSt = atanf(yf / (radius + halfwthf));
 		m_Wheel[1].m_DesiredSt = atanf(yf / (radius - halfwthf));
@@ -1094,7 +1098,7 @@ void CCar::updateWheelOrientation()
 float CCar::getMaxBrakeDeceleration() const
 {
 	float force = 0.0;
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 		force += m_Wheel[i].m_BrakeMax / m_Wheel[i].m_Radius;
 	return force * m_InvMass;
 }
@@ -1105,7 +1109,7 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 
 	if(!m_Handling.classic)
 	{
-		for(unsigned int i=0; i < 4; i++)
+		for(unsigned int i = 0; i < 4; i++)
 		{
 			CCarWheel &w = m_Wheel[i];
 			float engine = m_Engine.getWheelM(i), brake = w.getBrakeTorque(input->m_Backward);
@@ -1114,7 +1118,7 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 			float limit = w.m_Fnormal * w.m_Radius * w.m_Mu * theWorld->m_Conditions.grip;
 			if(w.m_Ground.material != nullptr)
 				limit *= w.m_Ground.material->m_Mu * m_Handling.getSurfaceGrip(w.m_Ground.material->m_Surface);
-			if(m_Handling.abs && fabsf(brake) > 0.85*limit) brake = copysignf(0.85*limit, brake);
+			if(m_Handling.abs && fabsf(brake) > 0.85 * limit) brake = copysignf(0.85 * limit, brake);
 			float traction = 0.95 * limit * max(0.3f, 1.0f - fabsf(m_SlipAngle)); //less while drifting
 			if(m_Handling.tractionControl && fabsf(engine) > traction) engine = copysignf(traction, engine);
 
@@ -1130,7 +1134,7 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 	m_Wheel[3].m_M += m_Engine.getWheelM(3) - m_Wheel[3].getBrakeTorque(input->m_Backward);
 
 	//adding the opposite torques to the body
-	for(unsigned int i=0; i < 3; i++)
+	for(unsigned int i = 0; i < 3; i++)
 	{
 		CVector wz = m_Wheel[i].m_Z;
 
@@ -1139,7 +1143,7 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 			wz = -wz;
 
 		//x direction: (TODO: write out explicitly; this is inefficient)
-		CVector wx = wz.crossProduct(CVector(0,-1,0));
+		CVector wx = wz.crossProduct(CVector(0, -1, 0));
 
 		addTorque(-m_Wheel[i].m_M * wx);
 	}
@@ -1150,7 +1154,7 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 
 void CCar::calculateNormalForces()
 {
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		//y difference:
 		float y = m_Wheel[i].m_Height, dy = m_Wheel[i].m_dHeight;
@@ -1173,7 +1177,7 @@ void CCar::applyWheelForces(float dt)
 	CVector LinVel = Rmat_inv * m_Velocity;
 	CVector AngVel = Rmat_inv * m_AngularVelocity;
 
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		if(m_Wheel[i].m_Ground.nor.abs2() < 0.25 || m_Wheel[i].m_Ground.material == nullptr)
 			continue;
@@ -1195,13 +1199,13 @@ void CCar::applyWheelForces(float dt)
 
 		//x direction:
 		//TODO: write out explicitly (this is inefficient)
-		CVector wx = wz.crossProduct(CVector(0,-1,0));
+		CVector wx = wz.crossProduct(CVector(0, -1, 0));
 
 		//velocity of the center of the wheel:
 		CVector Vcent = LinVel + r.crossProduct(AngVel);
 
 		float vlong = Vcent.dotProduct(wz); //longitudinal velocity. Positive is backward
-		float vlat =  Vcent.dotProduct(wx); //lateral velocity. Positive is right
+		float vlat = Vcent.dotProduct(wx); //lateral velocity. Positive is right
 
 		CVector Mwheel;
 		CVector Fwheel;
@@ -1221,7 +1225,7 @@ void CCar::applyWheelForces(float dt)
 		}
 
 		//Transform from wheel coordinates to car coordinates:
-		Fwheel = CVector(0,Fwheel.y,0) + Fwheel.x * wx + Fwheel.z * wz;
+		Fwheel = CVector(0, Fwheel.y, 0) + Fwheel.x * wx + Fwheel.z * wz;
 
 		//feedback to the net torque on the wheel:
 		m_Wheel[i].m_M += Fwheel.z * m_Wheel[i].m_Radius + Mwheel.x;
@@ -1259,7 +1263,7 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 	b.addFloat8(m_Engine.m_Gas, 0.008);
 
 	//wheels
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		b.addFloat16(m_Wheel[i].m_w, 0.4);
 		b.addFloat8(m_Wheel[i].m_a, 0.025);
@@ -1284,7 +1288,7 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 		bool fatal = false;
 		float radMax = 0.0, tangMax = 0.0;
 
-		for(unsigned int i=0; i < m_AllCollisions.size(); i++)
+		for(unsigned int i = 0; i < m_AllCollisions.size(); i++)
 		{
 			float rad = m_AllCollisions[i].getRadVel();
 			float tang = m_AllCollisions[i].getTangVel();
@@ -1299,7 +1303,7 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 
 		b.addFloat8(radMax, 0.40);
 		b.addFloat8(tangMax, 0.40);
-		b += (Uint8) fatal;
+		b += (Uint8)fatal;
 	}
 
 	//Add damage. It is at the end, so older versions just ignore it.
@@ -1324,7 +1328,7 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 	m_Engine.m_Gas = b.getFloat8(pos, 0.008);
 
 	//wheels
-	for(unsigned int i=0; i < 4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_w = b.getFloat16(pos, 0.4);
 		m_Wheel[i].m_a = b.getFloat8(pos, 0.025);
@@ -1349,9 +1353,9 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 		//Make a virtual collision that mimics the collision sound
 		CCollisionData collision;
 		collision.fatal = fatal;
-		collision.nor = CVector(1,0,0);
+		collision.nor = CVector(1, 0, 0);
 		collision.pos = m_Position;
-		collision.vmean = CVector(0,0,0);
+		collision.vmean = CVector(0, 0, 0);
 		collision.vdiff = CVector(radMax, 0.0, tangMax);
 
 		m_AllCollisions.push_back(collision);

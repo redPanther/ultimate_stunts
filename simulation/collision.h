@@ -17,7 +17,8 @@
 #ifndef COLLISION_H
 #define COLLISION_H
 
-class CCollision {
+class CCollision
+{
 public:
 	float t; //0 <= t <= 1
 
@@ -28,7 +29,7 @@ public:
 	float p; //impulse transfer parallel to normal for non-resting contact (no friction included)
 	//float penetrationDepth;
 	bool isResting;
-	
+
 
 	//objects & materials. 1 = the object itself 2 = the other object
 	int object1, object2; //the object that collided

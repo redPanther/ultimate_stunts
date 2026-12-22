@@ -24,17 +24,15 @@ CReplaceAction::CReplaceAction()
 }
 
 CReplaceAction::~CReplaceAction()
-{;}
+{ ; }
 
 bool CReplaceAction::doAction(CEditTrack *track) const
 {
 	STile newTile = m_Tile;
 	newTile.m_Z = theTrackDocument->getCursorY();
 
-	if(m_Tile.m_Model >= int(
-		theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel)
-		))
-			newTile.m_Model = 1;
+	if(m_Tile.m_Model >= int(theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel)))
+		newTile.m_Model = 1;
 
 	//Do some action
 	unsigned int pillarIndex = track->m_H *
@@ -42,7 +40,7 @@ bool CReplaceAction::doAction(CEditTrack *track) const
 
 	if(newTile.m_Model == 0) //delete everything on the tile height
 	{
-		for(int h=0; h < track->m_H; h++)
+		for(int h = 0; h < track->m_H; h++)
 		{
 			if(track->m_Track[pillarIndex + h].m_Model == 0) break;
 
@@ -56,7 +54,7 @@ bool CReplaceAction::doAction(CEditTrack *track) const
 		return true;
 	}
 
-	for(int h=0; h < track->m_H; h++)
+	for(int h = 0; h < track->m_H; h++)
 	{
 		STile &tile = track->m_Track[pillarIndex + h];
 
@@ -72,21 +70,21 @@ bool CReplaceAction::doAction(CEditTrack *track) const
 				tile = newTile;
 
 				//Remove everything else on this height
-				if(h < track->m_H-1)
-					while(track->m_Track[pillarIndex + h+1].m_Z == tile.m_Z)
-						removeTile(track, pillarIndex, h+1);
+				if(h < track->m_H - 1)
+					while(track->m_Track[pillarIndex + h + 1].m_Z == tile.m_Z)
+						removeTile(track, pillarIndex, h + 1);
 			}
 			else
 			{
 				//If full, increase the track height and try again:
-				if(track->m_Track[pillarIndex + track->m_H-1].m_Model != 0)
+				if(track->m_Track[pillarIndex + track->m_H - 1].m_Model != 0)
 				{
 					track->setHeight(track->m_H + 1);
 					return doAction(track);
 				}
 
 				//Determine lowest "other" tile
-				int h2=h;
+				int h2 = h;
 				for(; h2 < track->m_H; h2++)
 				{
 					if(track->m_Track[pillarIndex + h2].m_Z > newTile.m_Z) break;
@@ -95,7 +93,6 @@ bool CReplaceAction::doAction(CEditTrack *track) const
 
 				//Insert there
 				insertTile(track, pillarIndex, h2, newTile);
-
 			}
 
 			return true;
@@ -103,7 +100,7 @@ bool CReplaceAction::doAction(CEditTrack *track) const
 		else if(tile.m_Z > newTile.m_Z)
 		{
 			//If full, increase the track height and try again:
-			if(track->m_Track[pillarIndex + track->m_H-1].m_Model != 0)
+			if(track->m_Track[pillarIndex + track->m_H - 1].m_Model != 0)
 			{
 				track->setHeight(track->m_H + 1);
 				return doAction(track);
@@ -122,8 +119,8 @@ bool CReplaceAction::doAction(CEditTrack *track) const
 void CReplaceAction::insertTile(CEditTrack *track, unsigned int offset, int h, STile &tile) const
 {
 	//Move up
-	for(int h2=track->m_H-1; h2 > h; h2--)
-		track->m_Track[offset + h2] = track->m_Track[offset + h2-1];
+	for(int h2 = track->m_H - 1; h2 > h; h2--)
+		track->m_Track[offset + h2] = track->m_Track[offset + h2 - 1];
 
 	track->m_Track[offset + h] = tile;
 }
@@ -131,14 +128,14 @@ void CReplaceAction::insertTile(CEditTrack *track, unsigned int offset, int h, S
 void CReplaceAction::removeTile(CEditTrack *track, unsigned int offset, int h) const
 {
 	//Move down
-	for(int h2=h; h2 < track->m_H-1; h2++)
-		track->m_Track[offset + h2] = track->m_Track[offset + h2+1];
+	for(int h2 = h; h2 < track->m_H - 1; h2++)
+		track->m_Track[offset + h2] = track->m_Track[offset + h2 + 1];
 
 	STile empty;
 	empty.m_Model = 0;
 	empty.m_R = 0;
-	empty.m_Z = track->m_Track[offset + track->m_H-1].m_Z+1;
-	if(track->m_Track[offset + track->m_H-1].m_Model != 0) empty.m_Z += 9;
+	empty.m_Z = track->m_Track[offset + track->m_H - 1].m_Z + 1;
+	if(track->m_Track[offset + track->m_H - 1].m_Model != 0) empty.m_Z += 9;
 
-	track->m_Track[offset + track->m_H-1] = empty;
+	track->m_Track[offset + track->m_H - 1] = empty;
 }

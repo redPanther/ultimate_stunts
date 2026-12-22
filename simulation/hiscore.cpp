@@ -17,16 +17,18 @@
 
 #include "hiscore.h"
 
-CHiscore::CHiscore(){
+CHiscore::CHiscore()
+{
 }
-CHiscore::~CHiscore(){
+CHiscore::~CHiscore()
+{
 }
 
 CBinBuffer &CHiscore::getData(CBinBuffer &b) const
 {
 	b += (Uint8)size();
 
-	for(unsigned int i=0; i < size(); i++)
+	for(unsigned int i = 0; i < size(); i++)
 	{
 		SHiscoreEntry ent = operator[](i);
 
@@ -45,7 +47,7 @@ bool CHiscore::setData(const CBinBuffer &b, unsigned int &pos)
 
 	unsigned int s = b.getUint8(pos);
 
-	for(unsigned int i=0; i < s; i++)
+	for(unsigned int i = 0; i < s; i++)
 	{
 		SHiscoreEntry ent;
 
@@ -59,4 +61,3 @@ bool CHiscore::setData(const CBinBuffer &b, unsigned int &pos)
 
 	return true;
 }
-

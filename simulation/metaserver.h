@@ -18,7 +18,9 @@
 #define METASERVER_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -29,7 +31,8 @@ using namespace std;
 /**
 	@author CJP <cornware-cjp@users.sourceforge.net>
 */
-class CMetaServer {
+class CMetaServer
+{
 public:
 	CMetaServer();
 	~CMetaServer();

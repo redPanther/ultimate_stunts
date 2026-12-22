@@ -59,14 +59,13 @@ CDashboard::CDashboard(CGraphicWorld *manager, unsigned int movObjID)
 		{
 			m_BackgroundTexture =
 				(CTexture *)(manager->getObject(CDataObject::eTexture,
-				manager->loadObject(
-					m_Info.background_tex, CParamList(), CDataObject::eTexture)
-				));
+					manager->loadObject(
+						m_Info.background_tex, CParamList(), CDataObject::eTexture)));
 
 			//Get rid of texture repeating artifact
 			m_BackgroundTexture->draw();
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP );
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP );
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 		}
 
 		if(m_Info.crash_background_tex == "")
@@ -77,50 +76,45 @@ CDashboard::CDashboard(CGraphicWorld *manager, unsigned int movObjID)
 		{
 			m_CrashBackgroundTexture =
 				(CTexture *)(manager->getObject(CDataObject::eTexture,
-				manager->loadObject(
-					m_Info.crash_background_tex, CParamList(), CDataObject::eTexture)
-				));
+					manager->loadObject(
+						m_Info.crash_background_tex, CParamList(), CDataObject::eTexture)));
 
 			//Get rid of texture repeating artifact
 			m_CrashBackgroundTexture->draw();
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP );
-			glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP );
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 		}
 
 		if(m_Info.crash_tex != "")
 		{
-			m_CrashTexture = 
+			m_CrashTexture =
 				(CTexture *)(manager->getObject(CDataObject::eTexture,
-				manager->loadObject(
-					m_Info.crash_tex, CParamList(), CDataObject::eTexture)
-				));
+					manager->loadObject(
+						m_Info.crash_tex, CParamList(), CDataObject::eTexture)));
 		}
 
 		if(m_Info.steer_tex != "")
 		{
-			m_SteerTexture = 
+			m_SteerTexture =
 				(CTexture *)(manager->getObject(CDataObject::eTexture,
-				manager->loadObject(
-					m_Info.steer_tex, CParamList(), CDataObject::eTexture)
-				));
+					manager->loadObject(
+						m_Info.steer_tex, CParamList(), CDataObject::eTexture)));
 		}
 
 		if(m_Info.analog_vel_tex != "")
 		{
-			m_VelGaugeTex = 
+			m_VelGaugeTex =
 				(CTexture *)(manager->getObject(CDataObject::eTexture,
-				manager->loadObject(
-					m_Info.analog_vel_tex, CParamList(), CDataObject::eTexture)
-				));
+					manager->loadObject(
+						m_Info.analog_vel_tex, CParamList(), CDataObject::eTexture)));
 		}
 
 		if(m_Info.analog_rpm_tex != "")
 		{
-			m_RPMGaugeTex = 
+			m_RPMGaugeTex =
 				(CTexture *)(manager->getObject(CDataObject::eTexture,
-				manager->loadObject(
-					m_Info.analog_rpm_tex, CParamList(), CDataObject::eTexture)
-				));
+					manager->loadObject(
+						m_Info.analog_rpm_tex, CParamList(), CDataObject::eTexture)));
 		}
 	}
 }
@@ -142,19 +136,19 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		m_CrashTexture->draw();
 
 		glBegin(GL_QUADS);
-		glTexCoord2f(0,0);
-		glVertex2f(0,0);
-		glTexCoord2f(1,0);
-		glVertex2f(w,0);
-		glTexCoord2f(1,1);
-		glVertex2f(w,h);
-		glTexCoord2f(0,1);
-		glVertex2f(0,h);
+		glTexCoord2f(0, 0);
+		glVertex2f(0, 0);
+		glTexCoord2f(1, 0);
+		glVertex2f(w, 0);
+		glTexCoord2f(1, 1);
+		glVertex2f(w, h);
+		glTexCoord2f(0, 1);
+		glVertex2f(0, h);
 		glEnd();
 	}
 
 	//Switch from full to timer mode at a certain aspect ratio
-	if(mode == eFull && h < 0.6*w)
+	if(mode == eFull && h < 0.6 * w)
 		mode = eGauges;
 
 	glPushMatrix();
@@ -168,14 +162,14 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		background->draw();
 
 		glBegin(GL_QUADS);
-		glTexCoord2f(0,0);
-		glVertex2f(0,0);
-		glTexCoord2f(1,0);
-		glVertex2f(1,0);
-		glTexCoord2f(1,1);
-		glVertex2f(1,m_Info.background_hth);
-		glTexCoord2f(0,1);
-		glVertex2f(0,m_Info.background_hth);
+		glTexCoord2f(0, 0);
+		glVertex2f(0, 0);
+		glTexCoord2f(1, 0);
+		glVertex2f(1, 0);
+		glTexCoord2f(1, 1);
+		glVertex2f(1, m_Info.background_hth);
+		glTexCoord2f(0, 1);
+		glVertex2f(0, m_Info.background_hth);
 		glEnd();
 	}
 
@@ -199,34 +193,34 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 			m_VelGaugeTex->draw();
 
 			glBegin(GL_QUADS);
-			glTexCoord2f(0,0);
-			glVertex2f(x-r,y-r);
-			glTexCoord2f(1,0);
-			glVertex2f(x+r,y-r);
-			glTexCoord2f(1,1);
-			glVertex2f(x+r,y+r);
-			glTexCoord2f(0,1);
-			glVertex2f(x-r,y+r);
+			glTexCoord2f(0, 0);
+			glVertex2f(x - r, y - r);
+			glTexCoord2f(1, 0);
+			glVertex2f(x + r, y - r);
+			glTexCoord2f(1, 1);
+			glVertex2f(x + r, y + r);
+			glTexCoord2f(0, 1);
+			glVertex2f(x - r, y + r);
 			glEnd();
 		}
 
 		float needle_angle =
 			m_Info.analog_vel_an0 +
 			(m_Info.analog_vel_an1 - m_Info.analog_vel_an0) *
-			theCar->m_Velocity.abs() / m_Info.analog_vel_max;
+				theCar->m_Velocity.abs() / m_Info.analog_vel_max;
 
-		needle_angle *= (M_PI/180.0); //to radians
+		needle_angle *= (M_PI / 180.0); //to radians
 
-		float xend = x + 0.8*r * sin(needle_angle);
-		float yend = y + 0.8*r * cos(needle_angle);
+		float xend = x + 0.8 * r * sin(needle_angle);
+		float yend = y + 0.8 * r * cos(needle_angle);
 
-		glColor3f(1,0,0);
+		glColor3f(1, 0, 0);
 		glBindTexture(GL_TEXTURE_2D, 0); //no texture
 		glBegin(GL_LINES);
-		glVertex2f(x,y);
-		glVertex2f(xend,yend);
+		glVertex2f(x, y);
+		glVertex2f(xend, yend);
 		glEnd();
-		glColor3f(1,1,1);
+		glColor3f(1, 1, 1);
 	}
 
 	//printf("Velocity: %.f km/h\n", theCar->m_Velocity.abs() * 3.6);
@@ -251,14 +245,14 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 			m_RPMGaugeTex->draw();
 
 			glBegin(GL_QUADS);
-			glTexCoord2f(0,0);
-			glVertex2f(x-r,y-r);
-			glTexCoord2f(1,0);
-			glVertex2f(x+r,y-r);
-			glTexCoord2f(1,1);
-			glVertex2f(x+r,y+r);
-			glTexCoord2f(0,1);
-			glVertex2f(x-r,y+r);
+			glTexCoord2f(0, 0);
+			glVertex2f(x - r, y - r);
+			glTexCoord2f(1, 0);
+			glVertex2f(x + r, y - r);
+			glTexCoord2f(1, 1);
+			glVertex2f(x + r, y + r);
+			glTexCoord2f(0, 1);
+			glVertex2f(x - r, y + r);
 			glEnd();
 		}
 
@@ -267,20 +261,20 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		float needle_angle =
 			m_Info.analog_rpm_an0 +
 			(m_Info.analog_rpm_an1 - m_Info.analog_rpm_an0) *
-			engineRPS / m_Info.analog_rpm_max;
+				engineRPS / m_Info.analog_rpm_max;
 
-		needle_angle *= (M_PI/180.0); //to radians
+		needle_angle *= (M_PI / 180.0); //to radians
 
-		float xend = x + 0.8*r * sin(needle_angle);
-		float yend = y + 0.8*r * cos(needle_angle);
+		float xend = x + 0.8 * r * sin(needle_angle);
+		float yend = y + 0.8 * r * cos(needle_angle);
 
-		glColor3f(1,0,0);
+		glColor3f(1, 0, 0);
 		glBindTexture(GL_TEXTURE_2D, 0); //no texture
 		glBegin(GL_LINES);
-		glVertex2f(x,y);
-		glVertex2f(xend,yend);
+		glVertex2f(x, y);
+		glVertex2f(xend, yend);
 		glEnd();
-		glColor3f(1,1,1);
+		glColor3f(1, 1, 1);
 	}
 
 	//The steer
@@ -290,19 +284,19 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 
 		glPushMatrix();
 		glTranslatef(m_Info.steer_pos.x, m_Info.steer_pos.y, 0.0);
-		glRotatef(-m_Info.steer_ang * theCar->m_DesiredSteering,  0.0,0.0,1.0);
+		glRotatef(-m_Info.steer_ang * theCar->m_DesiredSteering, 0.0, 0.0, 1.0);
 
 		m_SteerTexture->draw();
 
 		glBegin(GL_QUADS);
-		glTexCoord2f(0,0);
-		glVertex2f(-r,-r);
-		glTexCoord2f(1,0);
-		glVertex2f(r,-r);
-		glTexCoord2f(1,1);
-		glVertex2f(r,r);
-		glTexCoord2f(0,1);
-		glVertex2f(-r,r);
+		glTexCoord2f(0, 0);
+		glVertex2f(-r, -r);
+		glTexCoord2f(1, 0);
+		glVertex2f(r, -r);
+		glTexCoord2f(1, 1);
+		glVertex2f(r, r);
+		glTexCoord2f(0, 1);
+		glVertex2f(-r, r);
 		glEnd();
 
 		glPopMatrix();
@@ -352,7 +346,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	float unit = getUnit(w, h);
 	uiBegin();
 	if(message.length() > 0)
-		drawShadowText(0.5*w, 0.55*h, 34.0*unit, message, SUIColor(1, 1, 1, msgAlpha), eUICenter);
+		drawShadowText(0.5 * w, 0.55 * h, 34.0 * unit, message, SUIColor(1, 1, 1, msgAlpha), eUICenter);
 
 	//The time, or how much of it is left
 	float clock = theWorld->m_LastTime;
@@ -364,7 +358,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		if(clock < 10.0) clockColor = SUIColor(1.0, 0.45, 0.35);
 	}
 	if(theWorld->m_LastTime > 0.0)
-		drawShadowText(0.5*w, h - 24.0*unit, 30.0*unit, CString().fromTime(clock),
+		drawShadowText(0.5 * w, h - 24.0 * unit, 30.0 * unit, CString().fromTime(clock),
 			clockColor, eUICenter);
 	uiEnd();
 
@@ -377,36 +371,42 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	if(m_GraphicWorld->m_DrawMap)
 	{
 		glPushMatrix();
-		glTranslatef(0.79*w, h - 0.01*w, 0);
-	
+		glTranslatef(0.79 * w, h - 0.01 * w, 0);
+
 		glBindTexture(GL_TEXTURE_2D, 0); //no texture
 
 		glPushMatrix();
-		glTranslatef(1,1,0);
-		glScalef(0.2*w,-0.2*w, 1.0);
-		glColor3f(0.25,0.25,0.25);
+		glTranslatef(1, 1, 0);
+		glScalef(0.2 * w, -0.2 * w, 1.0);
+		glColor3f(0.25, 0.25, 0.25);
 		m_GraphicWorld->drawTrackMap();
 		glPopMatrix();
 
-		glScalef(0.2*w,-0.2*w, 1.0);
-		glColor3f(1,1,1);
+		glScalef(0.2 * w, -0.2 * w, 1.0);
+		glColor3f(1, 1, 1);
 		m_GraphicWorld->drawTrackMap();
 
 		glPointSize(4.0);
 		glBegin(GL_POINTS);
 
 		unsigned int num_objs = theWorld->getNumObjects(CDataObject::eMovingObject);
-		for(unsigned int i=0; i < num_objs; i++)
+		for(unsigned int i = 0; i < num_objs; i++)
 		{
 			CVector pos = theWorld->getMovingObject(i)->m_Position;
-			pos *= 1.0/TILESIZE;
+			pos *= 1.0 / TILESIZE;
 
 			if(i == m_MovObjID)
-				{glColor3f(1,0,0);}
+			{
+				glColor3f(1, 0, 0);
+			}
 			else if(theWorld->getMovingObject(i)->m_Ghost)
-				{glColor3f(0.7,0.9,1);}
+			{
+				glColor3f(0.7, 0.9, 1);
+			}
 			else
-				{glColor3f(0,0,1);}
+			{
+				glColor3f(0, 0, 1);
+			}
 
 			glVertex2f(pos.x, pos.z);
 		}
@@ -416,7 +416,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 
 		glPopMatrix();
 
-		glColor3f(1,1,1);
+		glColor3f(1, 1, 1);
 	}
 }
 
@@ -429,30 +429,30 @@ float CDashboard::getUnit(unsigned int w, unsigned int h)
 
 void CDashboard::drawShadowText(float x, float y, float size, const CString &text, const SUIColor &color, eUIAlign align)
 {
-	float offset = 1.0 + 0.04*size;
-	uiText(x + offset, y - offset, size, text, SUIColor(0, 0, 0, 0.5*color.a), align);
+	float offset = 1.0 + 0.04 * size;
+	uiText(x + offset, y - offset, size, text, SUIColor(0, 0, 0, 0.5 * color.a), align);
 	uiText(x, y, size, text, color, align);
 }
 
 void CDashboard::drawRaceStatus(unsigned int w, unsigned int h, const CCar *car)
 {
 	const CCar::SRace &race = car->m_Race;
-	float unit = getUnit(w, h), x = 14.0*unit, y = h - 48.0*unit;
+	float unit = getUnit(w, h), x = 14.0 * unit, y = h - 48.0 * unit;
 
 	uiBegin();
 	if(race.numCars > 1)
 	{
 		CString place = race.place, total = CString("/") + CString(race.numCars);
 		SUIColor color = race.place == 1 ? SUIColor(1.0, 0.85, 0.2) : SUIColor(1, 1, 1);
-		drawShadowText(x, y, 44.0*unit, place, color, eUILeft);
-		drawShadowText(x + uiTextWidth(place, 44.0*unit) + 3.0*unit, y - 7.0*unit, 20.0*unit, total,
+		drawShadowText(x, y, 44.0 * unit, place, color, eUILeft);
+		drawShadowText(x + uiTextWidth(place, 44.0 * unit) + 3.0 * unit, y - 7.0 * unit, 20.0 * unit, total,
 			SUIColor(0.9, 0.9, 0.9), eUILeft);
-		y -= 36.0*unit;
+		y -= 36.0 * unit;
 	}
 
 	//The way to the finish
-	float barW = 90.0*unit, barH = 5.0*unit;
-	uiRoundRect(x - unit, y - unit, barW + 2.0*unit, barH + 2.0*unit, barH, SUIColor(0, 0, 0, 0.45));
+	float barW = 90.0 * unit, barH = 5.0 * unit;
+	uiRoundRect(x - unit, y - unit, barW + 2.0 * unit, barH + 2.0 * unit, barH, SUIColor(0, 0, 0, 0.45));
 	uiRoundRect(x, y, barW * race.progress, barH, barH, SUIColor(0.45, 0.75, 1.0));
 
 	float now = theWorld->m_LastTime - car->m_RuleStatus.startTime;
@@ -460,21 +460,21 @@ void CDashboard::drawRaceStatus(unsigned int w, unsigned int h, const CCar *car)
 	if(race.split > 0 && now < race.splitTime + 4.0 && racing)
 	{
 		CString text = CString().format(_("Split %d: %s"), 80, race.split, CString().fromTime(race.splitTime).c_str());
-		float size = 18.0*unit, delta = 0.0;
+		float size = 18.0 * unit, delta = 0.0;
 		CString deltaText;
 		if(race.hasSplitDelta)
 		{
 			delta = race.splitDelta;
 			deltaText.format("  %+.2f", 40, delta);
 		}
-		float left = 0.5*(w - uiTextWidth(text + deltaText, size)), top = h - 104.0*unit;
+		float left = 0.5 * (w - uiTextWidth(text + deltaText, size)), top = h - 104.0 * unit;
 		drawShadowText(left, top, size, text, SUIColor(1, 1, 1), eUILeft);
 		drawShadowText(left + uiTextWidth(text, size), top, size, deltaText,
 			delta <= 0.0 ? SUIColor(0.35, 1.0, 0.45) : SUIColor(1.0, 0.45, 0.35), eUILeft);
 	}
 
 	if(race.wrongWay && racing && fmodf(theWorld->m_LastTime, 0.8) < 0.55)
-		drawShadowText(0.5*w, 0.70*h, 38.0*unit, _("Wrong way!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
+		drawShadowText(0.5 * w, 0.70 * h, 38.0 * unit, _("Wrong way!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
 	uiEnd();
 }
 
@@ -487,35 +487,35 @@ void CDashboard::drawStunts(unsigned int w, unsigned int h, const CCar *car)
 	uiBegin();
 	if(theWorld->m_StuntMode || s.points > 0)
 	{
-		float x = 14.0*unit, y = h - (car->m_Race.numCars > 1 ? 112.0 : 76.0)*unit;
-		float size = theWorld->m_StuntMode ? 30.0*unit : 18.0*unit;
+		float x = 14.0 * unit, y = h - (car->m_Race.numCars > 1 ? 112.0 : 76.0) * unit;
+		float size = theWorld->m_StuntMode ? 30.0 * unit : 18.0 * unit;
 		CString points = s.points;
 		drawShadowText(x, y, size, points, SUIColor(1.0, 0.85, 0.2), eUILeft);
-		drawShadowText(x + uiTextWidth(points, size) + 6.0*unit, y - 0.12*size, 0.55*size, _("points"),
+		drawShadowText(x + uiTextWidth(points, size) + 6.0 * unit, y - 0.12 * size, 0.55 * size, _("points"),
 			SUIColor(0.9, 0.9, 0.9), eUILeft);
 	}
 
 	//What is going on now, or the last stunt
 	float age = now - s.lastTime;
 	if(s.driftPoints > 0.0)
-		drawShadowText(0.5*w, 0.66*h, 22.0*unit,
-			CStunts::getName(CCar::SStunts::eDrift) + "  " + CString(10 * int(0.1*s.driftPoints)),
+		drawShadowText(0.5 * w, 0.66 * h, 22.0 * unit,
+			CStunts::getName(CCar::SStunts::eDrift) + "  " + CString(10 * int(0.1 * s.driftPoints)),
 			SUIColor(0.55, 0.85, 1.0), eUICenter);
 	else if(s.airTime > 0.5)
-		drawShadowText(0.5*w, 0.66*h, 22.0*unit, CString().format(_("%.1f s in the air"), 60, s.airTime),
+		drawShadowText(0.5 * w, 0.66 * h, 22.0 * unit, CString().format(_("%.1f s in the air"), 60, s.airTime),
 			SUIColor(0.55, 0.85, 1.0), eUICenter);
 	else if(s.lastType != CCar::SStunts::eNone && age >= 0.0 && age < 2.2)
 	{
 		float alpha = age < 1.6 ? 1.0 : (2.2 - age) / 0.6;
-		float size = (age < 0.15 ? 26.0 + 60.0*(0.15 - age) : 26.0) * unit;
+		float size = (age < 0.15 ? 26.0 + 60.0 * (0.15 - age) : 26.0) * unit;
 		CString text = CStunts::getName(s.lastType);
 		bool turns = s.lastType == CCar::SStunts::eAirRoll || s.lastType == CCar::SStunts::eFlip ||
 			s.lastType == CCar::SStunts::eSpin;
 		if(turns && s.lastValue > 1.5) text = text + " " + CString(int(s.lastValue)) + "x";
-		drawShadowText(0.5*w, 0.66*h, size, text + "  +" + CString(s.lastPoints),
+		drawShadowText(0.5 * w, 0.66 * h, size, text + "  +" + CString(s.lastPoints),
 			SUIColor(1.0, 0.85, 0.2, alpha), eUICenter);
 		if(s.combo > 1)
-			drawShadowText(0.5*w, 0.66*h - 26.0*unit, 17.0*unit, CString().format(_("Combination x%d"), 60, s.combo),
+			drawShadowText(0.5 * w, 0.66 * h - 26.0 * unit, 17.0 * unit, CString().format(_("Combination x%d"), 60, s.combo),
 				SUIColor(1.0, 0.6, 0.3, alpha), eUICenter);
 	}
 	uiEnd();
@@ -532,20 +532,20 @@ void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus
 
 	float unit = getUnit(w, h);
 
-	float barW = 130.0*unit, barH = 9.0*unit, border = 2.0*unit;
-	float x = 0.5*(w - barW), y = h - 68.0*unit;
+	float barW = 130.0 * unit, barH = 9.0 * unit, border = 2.0 * unit;
+	float x = 0.5 * (w - barW), y = h - 68.0 * unit;
 
 	//From green via yellow to red
 	float damage = status.m_Damage < 1.0 ? status.m_Damage : 1.0;
-	SUIColor color(damage < 0.5 ? 2.0*damage : 1.0, damage < 0.5 ? 0.8 : 1.6*(1.0-damage), 0.1);
+	SUIColor color(damage < 0.5 ? 2.0 * damage : 1.0, damage < 0.5 ? 0.8 : 1.6 * (1.0 - damage), 0.1);
 
 	uiBegin();
-	uiRoundRect(x - border, y - border, barW + 2.0*border, barH + 2.0*border, barH,
+	uiRoundRect(x - border, y - border, barW + 2.0 * border, barH + 2.0 * border, barH,
 		SUIColor(0.0, 0.0, 0.0, 0.55));
 	uiRoundRect(x, y, barW * damage, barH, barH, color);
-	uiText(0.5*w, y + barH + 9.0*unit, 11.0*unit, _("Damage"), SUIColor(1.0, 1.0, 1.0, 0.9), eUICenter);
+	uiText(0.5 * w, y + barH + 9.0 * unit, 11.0 * unit, _("Damage"), SUIColor(1.0, 1.0, 1.0, 0.9), eUICenter);
 	if(crashed)
-		uiText(0.5*w, y - 24.0*unit, 26.0*unit, _("Wrecked!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
+		uiText(0.5 * w, y - 24.0 * unit, 26.0 * unit, _("Wrecked!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
 	uiEnd();
 }
 
@@ -558,10 +558,10 @@ void CDashboard::drawGhostDelta(unsigned int w, unsigned int h, float delta)
 	SUIColor color = delta <= 0.0 ? SUIColor(0.35, 1.0, 0.45) : SUIColor(1.0, 0.45, 0.35);
 
 	//To the left of the time
-	float size = 15.0*unit, width = uiTextWidth(text, size) + 16.0*unit;
-	float x = 0.5*w - 90.0*unit - width, y = h - 24.0*unit;
+	float size = 15.0 * unit, width = uiTextWidth(text, size) + 16.0 * unit;
+	float x = 0.5 * w - 90.0 * unit - width, y = h - 24.0 * unit;
 	uiBegin();
-	uiRoundRect(x, y - 0.8*size, width, 1.6*size, 5.0*unit, SUIColor(0.0, 0.0, 0.0, 0.45));
-	uiText(x + 0.5*width, y, size, text, color, eUICenter);
+	uiRoundRect(x, y - 0.8 * size, width, 1.6 * size, 5.0 * unit, SUIColor(0.0, 0.0, 0.0, 0.45));
+	uiText(x + 0.5 * width, y, size, text, color, eUICenter);
 	uiEnd();
 }

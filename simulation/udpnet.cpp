@@ -36,7 +36,7 @@ CUDPNet::CUDPNet(unsigned int port)
 {
 	m_SendCounter = 0;
 
-	m_Socket = socket(AF_INET,SOCK_DGRAM,0);
+	m_Socket = socket(AF_INET, SOCK_DGRAM, 0);
 	if(m_Socket < 0)
 	{
 		printf("Cannot open socket\n");
@@ -58,7 +58,7 @@ CUDPNet::CUDPNet(unsigned int port)
 	MyAddress.sin_addr.s_addr = htonl(INADDR_ANY);
 	MyAddress.sin_port = htons(port);
 
-	int rc = bind (m_Socket, (struct sockaddr *) &MyAddress, sizeof(MyAddress));
+	int rc = bind(m_Socket, (struct sockaddr *)&MyAddress, sizeof(MyAddress));
 	if(rc < 0)
 	{
 		printf("cannot bind port number %d \n", port);
@@ -99,7 +99,7 @@ bool CUDPNet::receiveData(unsigned int millisec)
 	pfd.events = POLLIN;
 
 	poll(&pfd, 1, millisec);
-	if ((pfd.revents & POLLIN) == 0)
+	if((pfd.revents & POLLIN) == 0)
 	{
 		//printf("poll() says: no data on socket     \n");
 		return false;
@@ -117,8 +117,8 @@ bool CUDPNet::receiveData(unsigned int millisec)
 	//Receive:
 	while(true)
 	{
-	    // receive message
-		int n = recvfrom(m_Socket, (NETTYPE *)buffer, len, 0, (struct sockaddr *) &caddr, &clen);
+		// receive message
+		int n = recvfrom(m_Socket, (NETTYPE *)buffer, len, 0, (struct sockaddr *)&caddr, &clen);
 
 		if(n < 0) //nothing received
 			break;
@@ -128,7 +128,7 @@ bool CUDPNet::receiveData(unsigned int millisec)
 		int portnr = ntohs(caddr.sin_port);
 
 		CBinBuffer binbuffer;
-		for(unsigned int i=0; i < (unsigned int)n; i++)
+		for(unsigned int i = 0; i < (unsigned int)n; i++)
 			binbuffer.push_back(Uint8(buffer[i]));
 
 		m_ReceiveBuffer.push_back(CMessageBuffer());
@@ -153,7 +153,7 @@ bool CUDPNet::sendData(CMessageBuffer &data)
 	CIPNumber ipnum = data.getIP();
 
 	Uint8 num8[4];
-	for(unsigned int i=0; i<4; i++)
+	for(unsigned int i = 0; i < 4; i++)
 		num8[i] = ipnum[i];
 	Uint32 num32;
 	memcpy(&num32, num8, sizeof(num32));
@@ -170,7 +170,7 @@ bool CUDPNet::sendData(CMessageBuffer &data)
 
 	unsigned int len = data.size();
 	int rc = sendto(m_Socket, (NETTYPE *)data.data(), len, 0,
-		(struct sockaddr *) &remoteCliAddr,
+		(struct sockaddr *)&remoteCliAddr,
 		sizeof(remoteCliAddr));
 
 	return (rc >= 0);

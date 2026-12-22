@@ -38,19 +38,19 @@ struct SHandling
 	bool classic; //all values below are not used
 
 	//Tires
-	float roundness;  //0.0 = full grip for steering and braking together; 1.0 = they share it
-	float slideGrip;  //grip of a sliding tire, compared with the maximum
-	float peakAngle;  //slip angle (rad) at which a tire has its maximum grip
-	float peakSlip;   //the same for braking and accelerating (fraction of the speed)
+	float roundness; //0.0 = full grip for steering and braking together; 1.0 = they share it
+	float slideGrip; //grip of a sliding tire, compared with the maximum
+	float peakAngle; //slip angle (rad) at which a tire has its maximum grip
+	float peakSlip; //the same for braking and accelerating (fraction of the speed)
 
 	//Steering
-	float steerLock;    //factor for the maximum steering angle of the car
-	float steerSpeed;   //fraction/s
+	float steerLock; //factor for the maximum steering angle of the car
+	float steerSpeed; //fraction/s
 	float counterSteer; //how much the car steers into a slide by itself: 0.0 .. 1.0
 
 	//Driving aids
-	float maxDrift;    //angle (rad) that a drift doesn't exceed; 0.0 = no limit
-	float yawDamping;  //1/s, during a drift
+	float maxDrift; //angle (rad) that a drift doesn't exceed; 0.0 = no limit
+	float yawDamping; //1/s, during a drift
 	bool abs, tractionControl;
 
 	float engineBrake; //fraction of the maximum torque, without gas
@@ -63,7 +63,7 @@ struct SHandling
 	float getSurfaceDrag(CMaterial::eSurface surface) const;
 
 	//File names of times that can't be compared with those of other models
-	CString getFileSuffix() const {return classic ? CString("") : CString("-") + name;}
+	CString getFileSuffix() const { return classic ? CString("") : CString("-") + name; }
 
 protected:
 	float m_Dirt, m_Ice, m_Grass;

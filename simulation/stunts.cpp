@@ -20,30 +20,30 @@
 #include "stunts.h"
 #include "world.h"
 
-#define MIN_JUMP_TIME 0.7      //s
-#define LANDING_TIME 0.4       //s; without damage in this time, a landing is good
-#define BAD_LANDING_ANGLE 0.9  //rad between the car and the ground
-#define COMBO_TIME 4.0         //s between the stunts of a combination
+#define MIN_JUMP_TIME 0.7 //s
+#define LANDING_TIME 0.4 //s; without damage in this time, a landing is good
+#define BAD_LANDING_ANGLE 0.9 //rad between the car and the ground
+#define COMBO_TIME 4.0 //s between the stunts of a combination
 #define MAX_COMBO 5
-#define MIN_DRIFT_ANGLE 0.26   //rad
-#define MIN_DRIFT_SPEED 9.0    //m/s
-#define DRIFT_PAUSE 0.35       //s; shorter pauses don't end a drift, e.g. when changing direction
-#define MIN_DRIFT_TIME 0.8     //s
+#define MIN_DRIFT_ANGLE 0.26 //rad
+#define MIN_DRIFT_SPEED 9.0 //m/s
+#define DRIFT_PAUSE 0.35 //s; shorter pauses don't end a drift, e.g. when changing direction
+#define MIN_DRIFT_TIME 0.8 //s
 #define TURN 6.2832
 
 CString CStunts::getName(eType type)
 {
 	switch(type)
 	{
-	case CCar::SStunts::eJump:      return _("Jump");
-	case CCar::SStunts::eAirRoll:   return _("Barrel roll");
-	case CCar::SStunts::eFlip:      return _("Flip");
-	case CCar::SStunts::eSpin:      return _("Air spin");
-	case CCar::SStunts::eLoop:      return _("Looping");
-	case CCar::SStunts::eCorkscrew: return _("Corkscrew");
-	case CCar::SStunts::eWallRide:  return _("Wall ride");
-	case CCar::SStunts::eDrift:     return _("Drift");
-	default:                        return "";
+		case CCar::SStunts::eJump: return _("Jump");
+		case CCar::SStunts::eAirRoll: return _("Barrel roll");
+		case CCar::SStunts::eFlip: return _("Flip");
+		case CCar::SStunts::eSpin: return _("Air spin");
+		case CCar::SStunts::eLoop: return _("Looping");
+		case CCar::SStunts::eCorkscrew: return _("Corkscrew");
+		case CCar::SStunts::eWallRide: return _("Wall ride");
+		case CCar::SStunts::eDrift: return _("Drift");
+		default: return "";
 	}
 }
 
@@ -57,18 +57,22 @@ void CStunts::update()
 	float now = theWorld->m_LastTime, dt = theWorld->m_Lastdt;
 	if(theWorld->m_Paused || now <= 0.0 || m_Trackers.size() != theWorld->getNumObjects(CDataObject::eMovingObject)) return;
 
-	for(unsigned int i=0; i < m_Trackers.size(); i++)
+	for(unsigned int i = 0; i < m_Trackers.size(); i++)
 	{
 		CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->getType() != CMessageBuffer::car || mo->m_Ghost) continue;
 		CCar *car = (CCar *)mo;
 		STracker &t = m_Trackers[i];
-		if(car->m_RuleStatus.state != CCarRuleStatus::eRacing) {t.pending.clear(); continue;}
+		if(car->m_RuleStatus.state != CCarRuleStatus::eRacing)
+		{
+			t.pending.clear();
+			continue;
+		}
 
 		//Start again after a reset to the road
 		CVector moved = car->m_Position - t.lastPosition;
 		t.lastPosition = car->m_Position;
-		if(moved.abs() > 5.0 + 2.0*dt*car->m_Velocity.abs())
+		if(moved.abs() > 5.0 + 2.0 * dt * car->m_Velocity.abs())
 		{
 			t = STracker();
 			t.lastPosition = car->m_Position;
@@ -111,7 +115,7 @@ void CStunts::updateAir(CCar *car, STracker &t, float now, const CVector &rotati
 	if(flying && !t.flying)
 	{
 		t.flyStart = now;
-		t.flyRotation = CVector(0,0,0);
+		t.flyRotation = CVector(0, 0, 0);
 	}
 	if(flying) t.flyRotation += rotation;
 	car->m_Stunts.airTime = flying ? now - t.flyStart : 0.0;
@@ -145,14 +149,14 @@ void CStunts::updateAir(CCar *car, STracker &t, float now, const CVector &rotati
 //Driving on walls and upside down
 void CStunts::updateTilt(CCar *car, STracker &t, float now, const CVector &rotation)
 {
-	float up = (car->m_OrientationMatrix * CVector(0,1,0)).y;
+	float up = (car->m_OrientationMatrix * CVector(0, 1, 0)).y;
 	bool tilted = t.tilted ? up < 0.9 : up < 0.75;
 	if(t.flying && !t.tilted) tilted = false; //that is a jump
 
 	if(tilted && !t.tilted)
 	{
 		t.tiltStart = now;
-		t.tiltRotation = CVector(0,0,0);
+		t.tiltRotation = CVector(0, 0, 0);
 		t.tiltUp = 1.0;
 	}
 	if(tilted) t.tiltRotation += rotation;
@@ -163,14 +167,18 @@ void CStunts::updateTilt(CCar *car, STracker &t, float now, const CVector &rotat
 		float time = now - t.tiltStart;
 		SStunt s = {CCar::SStunts::eNone, 1.0, 0.0, t.tiltStart};
 		//The parts at the beginning and the end are missing
-		if(t.tiltUp < -0.7 && t.tiltRotation.abs() > 0.65*TURN)
+		if(t.tiltUp < -0.7 && t.tiltRotation.abs() > 0.65 * TURN)
 		{
 			bool loop = fabsf(t.tiltRotation.x) > fabsf(t.tiltRotation.z);
 			s.type = loop ? CCar::SStunts::eLoop : CCar::SStunts::eCorkscrew;
 			s.points = 400.0;
 		}
 		else if(time > 0.8 && t.tiltUp < 0.35 && car->m_Velocity.abs() > 8.0)
-			{s.type = CCar::SStunts::eWallRide; s.value = time; s.points = 100.0 * time;}
+		{
+			s.type = CCar::SStunts::eWallRide;
+			s.value = time;
+			s.points = 100.0 * time;
+		}
 		if(s.type != CCar::SStunts::eNone)
 		{
 			t.pending.push_back(s);

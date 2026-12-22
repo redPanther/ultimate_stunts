@@ -21,40 +21,40 @@ class CMatrix;
 
 class CVector
 {
-	public:
-		CVector();
-		CVector( float xa, float ya, float za);
+public:
+	CVector();
+	CVector(float xa, float ya, float za);
 
-		//Multiplication with matrix
-		CVector const &operator*=(CMatrix const &val);
-		//multiplication with semi-inverse matrix
-		CVector const &operator/=(CMatrix const &val);
+	//Multiplication with matrix
+	CVector const &operator*=(CMatrix const &val);
+	//multiplication with semi-inverse matrix
+	CVector const &operator/=(CMatrix const &val);
 
-		//scalar multiplication/division
-		CVector const operator*(float const &val) const;
-		CVector const &operator*=(float const &val);
-		CVector const operator/(float const &val) const;
-		CVector const &operator/=(float const &val);
+	//scalar multiplication/division
+	CVector const operator*(float const &val) const;
+	CVector const &operator*=(float const &val);
+	CVector const operator/(float const &val) const;
+	CVector const &operator/=(float const &val);
 
-		//vector addition/substraction
-		CVector const operator+(CVector const &val) const;
-		CVector const operator-(CVector const &val) const;
-		CVector const &operator+=(CVector const &val);
-		CVector const &operator-=(CVector const &val);
-		CVector const operator-() const;
+	//vector addition/substraction
+	CVector const operator+(CVector const &val) const;
+	CVector const operator-(CVector const &val) const;
+	CVector const &operator+=(CVector const &val);
+	CVector const &operator-=(CVector const &val);
+	CVector const operator-() const;
 
-		//vector multiplication
-		float operator*(CVector const &val) const; //dot product
-		float dotProduct(CVector const &val) const;
-		CVector crossProduct(CVector const &val) const;
+	//vector multiplication
+	float operator*(CVector const &val) const; //dot product
+	float dotProduct(CVector const &val) const;
+	CVector crossProduct(CVector const &val) const;
 
-		float abs() const;
-		float abs2() const; //square of abs(); less calculation needed
-		void normalise();
-		CVector normal() const;
-		CVector component(CVector const &val) const; //assumes val is normalised
+	float abs() const;
+	float abs2() const; //square of abs(); less calculation needed
+	void normalise();
+	CVector normal() const;
+	CVector component(CVector const &val) const; //assumes val is normalised
 
-		float x, y, z; //Don't want to follow the naming conventions!
+	float x, y, z; //Don't want to follow the naming conventions!
 };
 
 CVector const operator*(float const &val1, CVector const &val2);

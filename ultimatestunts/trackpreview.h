@@ -41,7 +41,8 @@ private:
 	CString m_Filename, m_BestTime, m_BestDriver;
 	bool m_HasGhost = false;
 
-	struct SPoint {float x, y, z;};
+	struct SPoint
+	{ float x, y, z; };
 	std::vector<std::vector<SPoint>> m_Routes;
 
 	void load();

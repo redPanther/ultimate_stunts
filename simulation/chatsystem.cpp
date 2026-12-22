@@ -18,13 +18,15 @@
 #include <cstdio>
 
 #include "world.h"
- 
+
 #include "chatsystem.h"
 
-CChatSystem::CChatSystem(){
+CChatSystem::CChatSystem()
+{
 }
 
-CChatSystem::~CChatSystem(){
+CChatSystem::~CChatSystem()
+{
 }
 
 void CChatSystem::sendMessage(CChatMessage &msg)
@@ -73,11 +75,11 @@ void CChatSystem::loopBack()
 
 void CChatSystem::deliverMessages()
 {
-	for(unsigned int i=0; i < m_InQueue.size(); i++)
+	for(unsigned int i = 0; i < m_InQueue.size(); i++)
 	{
 		CChatMessage &msg = m_InQueue[i];
 
-		for(unsigned int j=0; j < theWorld->getNumObjects(CDataObject::eMovingObject); j++)
+		for(unsigned int j = 0; j < theWorld->getNumObjects(CDataObject::eMovingObject); j++)
 		{
 			CMovingObject *mo = theWorld->getMovingObject(j);
 			if(msg.m_ToMovingObject < 0 || (unsigned int)(msg.m_ToMovingObject) == mo->getMovObjID())

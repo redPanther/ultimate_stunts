@@ -19,7 +19,9 @@
 #define TRKFILE_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -28,8 +30,9 @@ using namespace std;
   *@author CJP
   */
 
-class CTRKFile {
-public: 
+class CTRKFile
+{
+public:
 	CTRKFile();
 	~CTRKFile();
 
@@ -41,7 +44,7 @@ public:
 		unsigned char item;
 	};
 
-	vector<vector<STile> > m_Track;
+	vector<vector<STile>> m_Track;
 
 	unsigned char m_Skybox;
 };

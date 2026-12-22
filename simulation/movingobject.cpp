@@ -31,7 +31,7 @@ CMovingObject::CMovingObject(CDataManager *manager) : CDataObject(manager, CData
 
 	m_LastNetworkUpdateTime = -1000.0; //first update will always come through this
 
-	m_Ground.nor = CVector(0,0,0);
+	m_Ground.nor = CVector(0, 0, 0);
 }
 
 CMovingObject::~CMovingObject()
@@ -85,17 +85,17 @@ void CMovingObject::addForceAt(CVector F, CVector pos)
 	*/
 }
 
-void CMovingObject::update(CPhysics */*simulator*/, float dt)
+void CMovingObject::update(CPhysics * /*simulator*/, float dt)
 {
 	//Integration step of the simulation:
 
 	//printf("Ftot = (%s) kN\n", CString(m_Ftot/1000.0).c_str());
-	
+
 	//linear things:
 	CVector accel = m_Ftot * m_InvMass;
 
-	m_Position += (m_Velocity + 0.5*dt*accel)*dt;
-	m_Velocity += dt*accel;
+	m_Position += (m_Velocity + 0.5 * dt * accel) * dt;
+	m_Velocity += dt * accel;
 
 	//angular things:
 
@@ -105,27 +105,27 @@ void CMovingObject::update(CPhysics */*simulator*/, float dt)
 	CVector angaccel = invInertia * m_Mtot;
 
 	CMatrix dM;
-	dM.setRotation((m_AngularVelocity + 0.5*dt*angaccel)*dt);
+	dM.setRotation((m_AngularVelocity + 0.5 * dt * angaccel) * dt);
 	m_OrientationMatrix *= dM;
-	m_AngularVelocity += dt*angaccel;
+	m_AngularVelocity += dt * angaccel;
 
 
 	//Place the bodies:
 	placeBodies();
 
 	//Reset the forces:
-	m_Ftot = CVector (0,0,0);
-	m_Mtot = CVector (0,0,0);
+	m_Ftot = CVector(0, 0, 0);
+	m_Mtot = CVector(0, 0, 0);
 }
 
-void CMovingObject::determineGroundPlane(CPhysics */*simulator*/)
+void CMovingObject::determineGroundPlane(CPhysics * /*simulator*/)
 {
 	//TODO: some good default for non-car moving objects
 }
 
 void CMovingObject::correctCollisions()
 {
-	for(unsigned int c=0; c < m_SimCollisions.size(); c++)
+	for(unsigned int c = 0; c < m_SimCollisions.size(); c++)
 	{
 		CCollisionData col = m_SimCollisions[c];
 
@@ -155,7 +155,7 @@ CBinBuffer &CMovingObject::getData(CBinBuffer &b) const
 		o = m_OrientationMatrix.getRotation(),
 		v = m_Velocity,
 		w = m_AngularVelocity;
-	
+
 	b.addVector32(p, 0.001);
 	b.addVector16(o, 0.0002);
 	b.addVector16(v, 0.01);
@@ -211,7 +211,7 @@ bool CMovingObject::setData(const CBinBuffer &b, unsigned int &pos)
 	if(!(dampFactor >= 0.0 && dampFactor <= 1.0)) dampFactor = 0.0; //you never know
 	//printf("dampFactor = %s\n", CString(dampFactor).c_str());
 
-	 //some damping to correct for "synchronisation noise"
+	//some damping to correct for "synchronisation noise"
 	//We only do damping in the direction of v
 	CVector vdir = v.normal();
 	CVector p_vdir = p.component(vdir);

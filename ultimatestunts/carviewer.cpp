@@ -29,7 +29,7 @@ CCarViewer::CCarViewer(CDataManager *world) : CObjectViewer(world)
 {
 	CObjectViewer::m_Camera = &m_Camera;
 
-	CVector pos(5.0,5.0,-10.0);
+	CVector pos(5.0, 5.0, -10.0);
 	CMatrix ori;
 	ori.targetZ(pos, true);
 
@@ -51,7 +51,7 @@ void CCarViewer::update()
 	//Further away if the view is narrow
 	float distance = 1.35 * m_H / m_W;
 	if(distance < 1.0) distance = 1.0;
-	CVector pos(10.0*sin(0.5*time),5.0,10.0*cos(0.5*time));
+	CVector pos(10.0 * sin(0.5 * time), 5.0, 10.0 * cos(0.5 * time));
 	pos *= distance;
 	CMatrix ori;
 	ori.targetZ(pos, true);
@@ -91,7 +91,7 @@ void CCarViewer::loadCar(const CString &carfile, CVector color)
 		rearRadius = wheel.m_CylinderRadius;
 	}
 
-	CVector hOffset(0.0, 0.5 * (frontRadius-frontPos.y + rearRadius-rearPos.y), 0.0);
+	CVector hOffset(0.0, 0.5 * (frontRadius - frontPos.y + rearRadius - rearPos.y), 0.0);
 
 	CParamList params;
 	SParameter p;
@@ -136,11 +136,11 @@ void CCarViewer::loadCar(const CString &carfile, CVector color)
 void CCarViewer::reloadData()
 {
 	int texID = m_World->loadObject(
-			m_Textures[0].filename, CParamList(), CDataObject::eMaterial);
+		m_Textures[0].filename, CParamList(), CDataObject::eMaterial);
 
-	for(unsigned int i=0; i < m_Objects.size(); i++)
+	for(unsigned int i = 0; i < m_Objects.size(); i++)
 	{
-		for(unsigned int j=0; j < m_Objects[i].parameters.size(); j++)
+		for(unsigned int j = 0; j < m_Objects[i].parameters.size(); j++)
 			if(m_Objects[i].parameters[j].name == "subset")
 				m_Objects[i].parameters[j].value = texID;
 	}

@@ -25,24 +25,28 @@
   *@author CJP
   */
 
-class CCamera {
-public: 
+class CCamera
+{
+public:
 	CCamera()
-		{m_Position = CVector(0,0,0); m_Orientation.reset();}
+	{
+		m_Position = CVector(0, 0, 0);
+		m_Orientation.reset();
+	}
 
-	virtual ~CCamera(){;}
+	virtual ~CCamera() { ; }
 
 	const CVector &getPosition() const
-		{return m_Position;}
+	{ return m_Position; }
 	const CMatrix &getOrientation() const
-		{return m_Orientation;}
+	{ return m_Orientation; }
 
 	virtual void setPosition(const CVector &pos)
-		{m_Position = pos;}
+	{ m_Position = pos; }
 	virtual void setOrientation(const CMatrix &ori)
-		{m_Orientation = ori;}
+	{ m_Orientation = ori; }
 
-	virtual void update(){;}
+	virtual void update() { ; }
 
 protected:
 	CVector m_Position;

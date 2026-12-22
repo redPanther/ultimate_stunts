@@ -24,8 +24,9 @@
   *@author CJP
   */
 
-class CEditCamera : public CCamera  {
-public: 
+class CEditCamera : public CCamera
+{
+public:
 	CEditCamera();
 	~CEditCamera() override;
 
@@ -38,6 +39,7 @@ public:
 	void incrYAngle(float yangle);
 
 	void flipCameraCenter();
+
 protected:
 	void updatePosition();
 

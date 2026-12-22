@@ -72,7 +72,7 @@ void CNetworkThread::sendToClient(const CMessageBuffer &b, unsigned int ID)
 	m_OutputBuffer.leave();
 }
 
-void CNetworkThread::sendToPlayer(const CMessageBuffer &/*b*/, unsigned int /*ID*/)
+void CNetworkThread::sendToPlayer(const CMessageBuffer & /*b*/, unsigned int /*ID*/)
 {
 	//TODO
 }
@@ -81,7 +81,7 @@ void CNetworkThread::sendToAll(const CMessageBuffer &b)
 {
 	Clients.enter();
 	m_OutputBuffer.enter();
-	for(unsigned int ID=0; ID < Clients.size(); ID++)
+	for(unsigned int ID = 0; ID < Clients.size(); ID++)
 	{
 		CIPNumber ip = Clients[ID].ip;
 		unsigned int port = Clients[ID].port;
@@ -135,16 +135,20 @@ void CNetworkThread::threadFunc()
 
 		//File transfer:
 		if(m_Net->getReliableQueueSize() < 128)
-			for(unsigned int i=0; i < 8; i++)
+			for(unsigned int i = 0; i < 8; i++)
 				m_UploadManager.sendNextChunk();
 
 		//send data
 		m_OutputBuffer.enter();
-		for(unsigned int i=0; i < m_OutputBuffer.size(); i++)
+		for(unsigned int i = 0; i < m_OutputBuffer.size(); i++)
 			if(m_OutputBuffer[i].getAC() != 0)
-				{m_Net->sendDataReliable(m_OutputBuffer[i], false);} //reliable, but don't wait
+			{
+				m_Net->sendDataReliable(m_OutputBuffer[i], false);
+			} //reliable, but don't wait
 			else
-				{m_Net->sendData(m_OutputBuffer[i]);} //unreliable
+			{
+				m_Net->sendData(m_OutputBuffer[i]);
+			} //unreliable
 		m_OutputBuffer.clear();
 		m_OutputBuffer.leave();
 
@@ -154,7 +158,7 @@ void CNetworkThread::threadFunc()
 		//receive data
 		if(m_Net->receiveData())
 		{
-			for(unsigned int i=0; i < m_Net->m_ReceiveBuffer.size(); i++)
+			for(unsigned int i = 0; i < m_Net->m_ReceiveBuffer.size(); i++)
 			{
 				CMessageBuffer &b = m_Net->m_ReceiveBuffer[i];
 				Uint8 ret = processMessage(b);
@@ -176,9 +180,8 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 	if(ID < 0) //unknown
 	{
 		//Some commands can be sent by unknown clients
-		if(buffer.getType() == CMessageBuffer::textMessage
-			|| buffer.getType() == CMessageBuffer::chat //debugging
-			)
+		if(buffer.getType() == CMessageBuffer::textMessage || buffer.getType() == CMessageBuffer::chat //debugging
+		)
 		{
 			CTextMessage t;
 			t.setBuffer(buffer);
@@ -205,7 +208,7 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 				return 0;
 			}
 		}
-	
+
 		return 1;
 	}
 
@@ -234,18 +237,18 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 
 			if(Clients.reachedMinimum_safe())
 				gamecorethread.GO_minPlayers(); //giving permission to start the game
-			
+
 			if(ret < 0) return OBJECTCHOICE_REFUSED;
 			return ret;
 		}
-			break;
+		break;
 		case CMessageBuffer::textMessage:
 		{
 			CTextMessage t;
 			t.setBuffer(buffer);
 			return processMessage(ID, t.m_Message);
 		}
-			break;
+		break;
 		case CMessageBuffer::chat:
 		{
 			CChatMessage c;
@@ -256,10 +259,10 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 		default:
 			consolethread.write(CString() +
 				"Unknown Message type received:\n" +
-				"  IP number = " + buffer.getIP().toString() + "\n"
-				"  Port number = " + buffer.getPort() + "\n"
-				"  Raw data:\n" + buffer.dump() + "\n"
-				"  type nr = " + buffer.getType() + "\n");
+				"  IP number = " + buffer.getIP().toString() + "\n  Port number = " +
+				buffer.getPort() + "\n  Raw data:\n" +
+				buffer.dump() + "\n  type nr = " +
+				buffer.getType() + "\n");
 	}
 
 	return 255;
@@ -268,7 +271,7 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 int CNetworkThread::identify(const CIPNumber &ip, unsigned int port)
 {
 	Clients.enter();
-	for(unsigned int i=0; i < Clients.size(); i++)
+	for(unsigned int i = 0; i < Clients.size(); i++)
 	{
 		CClient &c = Clients[i];
 		if(c.ip == ip && c.port == port)
@@ -318,7 +321,7 @@ Uint8 CNetworkThread::processMessage(int ID, const CString &message)
 	else if(message == USNET_OBJECTS)
 	{
 		ObjectChoices.enter();
-		for(unsigned int i=0; i < ObjectChoices.size(); i++)
+		for(unsigned int i = 0; i < ObjectChoices.size(); i++)
 		{
 			CMessageBuffer b = ObjectChoices[i].getBuffer();
 			sendToClient(b, ID); //puts on the queue

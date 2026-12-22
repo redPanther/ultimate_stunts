@@ -24,9 +24,11 @@
 #include "glbfile.h"
 
 CCollisionModel::CCollisionModel(CDataManager *manager) : CDataObject(manager, CDataObject::eCollisionModel)
-{}
+{
+}
 
-CCollisionModel::~CCollisionModel(){
+CCollisionModel::~CCollisionModel()
+{
 }
 
 CString CCollisionModel::getSubset() const
@@ -48,7 +50,7 @@ bool CCollisionModel::load(const CString &filename, const CParamList &list)
 {
 	CDataObject::load(filename, list);
 
-	if(filename.mid(filename.length()-4) == ".glb")
+	if(filename.mid(filename.length() - 4) == ".glb")
 	{
 		m_Subset = m_ParamList.getValue("subset", "");
 		m_GLBFilename = filename;
@@ -84,7 +86,7 @@ bool CCollisionModel::loadConf(const CString &filename, const CParamList &list)
 	return loadGLB(m_GLBFilename, list);
 }
 
-bool CCollisionModel::loadGLB(const CString &filename, const CParamList &/*list*/)
+bool CCollisionModel::loadGLB(const CString &filename, const CParamList & /*list*/)
 {
 	CGLBFile f;
 	if(!f.load(filename)) return false;
@@ -95,17 +97,17 @@ bool CCollisionModel::loadGLB(const CString &filename, const CParamList &/*list*
 
 	//Initial bounding volume state
 	m_BSphere_r = 0.0;
-	m_OBB_min = CVector(0,0,0);
-	m_OBB_max = CVector(0,0,0);
+	m_OBB_min = CVector(0, 0, 0);
+	m_OBB_max = CVector(0, 0, 0);
 
 	//initial state
 	CMaterial *mat = nullptr;
 
-	for(unsigned int p=0; p < f.m_Primitives.size(); p++)
+	for(unsigned int p = 0; p < f.m_Primitives.size(); p++)
 	{
 		CGLBFile::SPrimitive &pr = f.m_Primitives[p];
 
-		if((pr.material.LODs & (16+32)) == 0) continue; //only collision+surface primitives
+		if((pr.material.LODs & (16 + 32)) == 0) continue; //only collision+surface primitives
 
 		//printf("    Processing primitive %s\n", pr.Name.c_str());
 
@@ -116,16 +118,20 @@ bool CCollisionModel::loadGLB(const CString &filename, const CParamList &/*list*
 		else
 		{
 			if(pr.material.Texture < int(matarray.size()))
-				{mat = (CMaterial *)(matarray[pr.material.Texture]);}
+			{
+				mat = (CMaterial *)(matarray[pr.material.Texture]);
+			}
 			else
-				{mat = nullptr;}
+			{
+				mat = nullptr;
+			}
 		}
 
-		for(unsigned int t=0; t < pr.index.size()/3; t++)
+		for(unsigned int t = 0; t < pr.index.size() / 3; t++)
 		{
-			CVector v1 = pr.vertex[pr.index[3*t]].pos;
-			CVector v2 = pr.vertex[pr.index[3*t+1]].pos;
-			CVector v3 = pr.vertex[pr.index[3*t+2]].pos;
+			CVector v1 = pr.vertex[pr.index[3 * t]].pos;
+			CVector v2 = pr.vertex[pr.index[3 * t + 1]].pos;
+			CVector v3 = pr.vertex[pr.index[3 * t + 2]].pos;
 
 			m_Faces.push_back(CCollisionFace());
 			CCollisionFace &theFace = m_Faces.back();
@@ -145,7 +151,7 @@ bool CCollisionModel::loadGLB(const CString &filename, const CParamList &/*list*
 			//printf("      Face %d: %d points\n", t, theFace.size());
 		}
 	}
-	
+
 	determineOBVs();
 	determinePlaneEquations();
 
@@ -155,11 +161,11 @@ bool CCollisionModel::loadGLB(const CString &filename, const CParamList &/*list*
 void CCollisionModel::determineOBVs()
 {
 	//Generating oriented bounding volumes
-	for(unsigned int i=0; i<m_Faces.size(); i++)
+	for(unsigned int i = 0; i < m_Faces.size(); i++)
 	{
 		CCollisionFace &theFace = m_Faces[i];
 
-		for(unsigned int j=0; j<theFace.size(); j++)
+		for(unsigned int j = 0; j < theFace.size(); j++)
 		{
 			CVector &v = theFace[j];
 
@@ -179,7 +185,7 @@ void CCollisionModel::determineOBVs()
 void CCollisionModel::determinePlaneEquations()
 {
 	//Determine a plane equation for each face
-	for(unsigned int i=0; i<m_Faces.size(); i++)
+	for(unsigned int i = 0; i < m_Faces.size(); i++)
 	{
 		CCollisionFace &theFace = m_Faces[i];
 
@@ -187,18 +193,18 @@ void CCollisionModel::determinePlaneEquations()
 		if(theFace.reverse)
 		{
 			unsigned int n = theFace.size();
-			for(unsigned int j=0; j < n/2; j++)
+			for(unsigned int j = 0; j < n / 2; j++)
 			{
 				CVector t = theFace[j];
-				theFace[j] = theFace[n-j-1];
-				theFace[n-j-1] = t;
+				theFace[j] = theFace[n - j - 1];
+				theFace[n - j - 1] = t;
 			}
 			theFace.reverse = false;
 		}
 
 		//initial:
 		theFace.d = 0.0;
-		theFace.nor = CVector(0,0,0);
+		theFace.nor = CVector(0, 0, 0);
 
 		if(theFace.size() < 3) continue; //not a plane
 
@@ -208,12 +214,16 @@ void CCollisionModel::determinePlaneEquations()
 		//the second point: as far away from 1 as possible
 		unsigned int index_2nd = 1;
 		CVector p2 = theFace[index_2nd];
-		float dist2 = (p2-p1).abs2();
-		for(unsigned int j=2; j<theFace.size(); j++)
+		float dist2 = (p2 - p1).abs2();
+		for(unsigned int j = 2; j < theFace.size(); j++)
 		{
 			float d2 = (theFace[j] - p1).abs2();
 			if(d2 > dist2)
-				{p2 = theFace[j]; dist2 = d2; index_2nd = j;}
+			{
+				p2 = theFace[j];
+				dist2 = d2;
+				index_2nd = j;
+			}
 		}
 
 		//the third point: try to maximise cross product
@@ -221,17 +231,17 @@ void CCollisionModel::determinePlaneEquations()
 		float crosspr_abs2 = 0.0;
 		bool reverse = false; //2 and 3 in reverse order
 		CVector p1p2 = p2 - p1;
-		for(unsigned int j=1; j<theFace.size(); j++)
+		for(unsigned int j = 1; j < theFace.size(); j++)
 		{
 			const CVector &p3 = theFace[j];
-			CVector cp = (p3-p1).crossProduct(p1p2);
+			CVector cp = (p3 - p1).crossProduct(p1p2);
 			float abs2 = cp.abs2();
 
 			if(abs2 > crosspr_abs2)
 			{
 				crosspr = cp;
 				crosspr_abs2 = abs2;
-				reverse = (j<index_2nd);
+				reverse = (j < index_2nd);
 			}
 		}
 

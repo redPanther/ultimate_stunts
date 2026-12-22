@@ -37,7 +37,7 @@ bool loadLWO(const CString &filename, CEditGraphObj &obj)
 	printf("Loaded all data from LWO file\n");
 
 	//first, create a primitive for every material
-	for(int i=0; i < lwo->material_cnt; i++)
+	for(int i = 0; i < lwo->material_cnt; i++)
 	{
 		obj.m_Primitives.push_back(CPrimitive());
 		CPrimitive &pr = obj.m_Primitives.back();
@@ -51,21 +51,19 @@ bool loadLWO(const CString &filename, CEditGraphObj &obj)
 		pr.m_Material.modulationColor = CVector(
 			lwo->material[i].r,
 			lwo->material[i].g,
-			lwo->material[i].b
-			);
+			lwo->material[i].b);
 		pr.m_Material.texture = -1;
 		pr.m_Material.replacementColor = pr.m_Material.modulationColor;
 
 		//copy the entire vertex array to every primitive
-		for(int j=0; j < lwo->vertex_cnt; j++)
+		for(int j = 0; j < lwo->vertex_cnt; j++)
 		{
 			CVertex v;
-			v.nor = CVector(1,0,0);
+			v.nor = CVector(1, 0, 0);
 			v.pos = CVector(
-				lwo->vertex[3*j+0],
-				lwo->vertex[3*j+1],
-				lwo->vertex[3*j+2]
-				);
+				lwo->vertex[3 * j + 0],
+				lwo->vertex[3 * j + 1],
+				lwo->vertex[3 * j + 2]);
 			pr.m_Vertex.push_back(v);
 		}
 	}
@@ -73,17 +71,17 @@ bool loadLWO(const CString &filename, CEditGraphObj &obj)
 	printf("Created all primitives\n");
 
 	//copy faces to the primitives
-	for(int i=0; i < lwo->face_cnt; i++)
+	for(int i = 0; i < lwo->face_cnt; i++)
 	{
-		const lwFace *face = lwo->face+i;
+		const lwFace *face = lwo->face + i;
 
 		/* ignore faces with less than 3 points */
-		if (face->index_cnt < 3)
+		if(face->index_cnt < 3)
 			continue;
 
 		CPrimitive &thePrimitive = obj.m_Primitives[face->material];
 
-		for(int j=0; j < face->index_cnt; j++)
+		for(int j = 0; j < face->index_cnt; j++)
 		{
 			thePrimitive.m_Index.push_back(face->index[j]);
 

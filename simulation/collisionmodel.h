@@ -28,8 +28,9 @@
   *@author CJP
   */
 
-class CCollisionModel : public CDataObject {
-public: 
+class CCollisionModel : public CDataObject
+{
+public:
 	CCollisionModel(CDataManager *manager);
 	~CCollisionModel() override;
 

@@ -26,19 +26,20 @@
   *@author CJP
   */
 
-class CTEManager : public CDataManager  {
-public: 
+class CTEManager : public CDataManager
+{
+public:
 	CTEManager();
 	~CTEManager() override;
 
 	const CEditTrack *getTrack() const
-		{return (const CEditTrack *)getObject(CDataObject::eTrack, 0);}
+	{ return (const CEditTrack *)getObject(CDataObject::eTrack, 0); }
 	CEditTrack *getTrack()
-		{return (CEditTrack *)getObject(CDataObject::eTrack, 0);}
+	{ return (CEditTrack *)getObject(CDataObject::eTrack, 0); }
 	CTETile *getTile(unsigned int ID)
-		{return (CTETile *)getObject(CDataObject::eTileModel, ID);}
+	{ return (CTETile *)getObject(CDataObject::eTileModel, ID); }
 	const CTETile *getTile(unsigned int ID) const
-		{return (CTETile *)getObject(CDataObject::eTileModel, ID);}
+	{ return (CTETile *)getObject(CDataObject::eTileModel, ID); }
 
 	void removeUnusedTextures();
 

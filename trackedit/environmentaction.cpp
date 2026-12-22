@@ -16,8 +16,7 @@
  ***************************************************************************/
 #include "environmentaction.h"
 
-CEnvironmentAction::CEnvironmentAction(const CTrack::SEnv &e)
- : CAction()
+CEnvironmentAction::CEnvironmentAction(const CTrack::SEnv &e) : CAction()
 {
 	m_Environment = e;
 }
@@ -28,9 +27,8 @@ CEnvironmentAction::~CEnvironmentAction()
 }
 
 
-bool CEnvironmentAction::doAction(CEditTrack* track) const
+bool CEnvironmentAction::doAction(CEditTrack *track) const
 {
 	track->m_Environment = m_Environment;
 	return true;
 }
-

@@ -36,14 +36,14 @@ CBThread::~CBThread()
 bool CBThread::start()
 {
 #ifdef _bthread_use_SDL
-	if (m_tid != nullptr) return (false);
+	if(m_tid != nullptr) return (false);
 	m_terminate = false;
-	m_tid = SDL_CreateThread(CBThread::run, "CBThread", (void *) this);
-	if (m_tid == nullptr) return (false);
+	m_tid = SDL_CreateThread(CBThread::run, "CBThread", (void *)this);
+	if(m_tid == nullptr) return (false);
 #else
-	if (m_tid != 0) return (false);      // already running...
+	if(m_tid != 0) return (false); // already running...
 	m_terminate = false;
-	if (pthread_create(&m_tid, nullptr, &CBThread::run, (void *) this) != 0) return (false);
+	if(pthread_create(&m_tid, nullptr, &CBThread::run, (void *)this) != 0) return (false);
 #endif
 
 	return (true);
@@ -52,12 +52,12 @@ bool CBThread::start()
 bool CBThread::stop()
 {
 #ifdef _bthread_use_SDL
-	if (m_tid == nullptr) return (false);
+	if(m_tid == nullptr) return (false);
 	m_terminate = true;
 	SDL_WaitThread(m_tid, nullptr);
 	m_tid = nullptr;
 #else
-	if (m_tid == 0) return (false);      // no thread running
+	if(m_tid == 0) return (false); // no thread running
 	m_terminate = true;
 	pthread_join(m_tid, nullptr);
 	m_tid = 0;
@@ -78,7 +78,7 @@ bool CBThread::isRunning()
 #ifdef _bthread_use_SDL
 int CBThread::run(void *arg)
 {
-	CBThread *parent = (CBThread *) arg;
+	CBThread *parent = (CBThread *)arg;
 	parent->threadFunc();
 	parent->m_tid = nullptr;
 	return (0);
@@ -86,7 +86,7 @@ int CBThread::run(void *arg)
 #else
 void *CBThread::run(void *arg)
 {
-	CBThread *parent = (CBThread *) arg;
+	CBThread *parent = (CBThread *)arg;
 	parent->threadFunc();
 	parent->m_tid = 0;
 	return nullptr;

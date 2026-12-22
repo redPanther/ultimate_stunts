@@ -18,7 +18,9 @@
 #define GRAPHOBJ_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "cstring.h"
@@ -30,69 +32,71 @@ using namespace std;
 
 class CGraphObj : public CDataObject
 {
-	public:
-		CGraphObj(CDataManager *manager, eDataType type);
-		~CGraphObj() override;
+public:
+	CGraphObj(CDataManager *manager, eDataType type);
+	~CGraphObj() override;
 
-		bool load(const CString &filename, const CParamList &list) override;
-		void unload() override;
+	bool load(const CString &filename, const CParamList &list) override;
+	void unload() override;
 
-		void draw(const SGraphicSettings *settings, CReflection *reflection,
-			unsigned int lod, float t, bool useMaterials=true);
+	void draw(const SGraphicSettings *settings, CReflection *reflection,
+		unsigned int lod, float t, bool useMaterials = true);
 
-	protected:
-		//Rendering settings
-		const SGraphicSettings *m_CurrentSettings;
-		CReflection *m_CurrentReflection;
-		unsigned int m_CurrentLOD;
-		float m_CurrentTime;
-		bool m_UseMaterials;
+protected:
+	//Rendering settings
+	const SGraphicSettings *m_CurrentSettings;
+	CReflection *m_CurrentReflection;
+	unsigned int m_CurrentLOD;
+	float m_CurrentTime;
+	bool m_UseMaterials;
 
-		//Primitive data
-		struct SPrimitive
+	//Primitive data
+	struct SPrimitive
+	{
+		unsigned int LODs;
+
+		unsigned int texture[4];
+		CVector color[4];
+		float opacity, reflectance, emissivity;
+
+		//Original position+normal, for animation purposes
+		vector<CVector> originalPos, originalNor;
+
+		void *vertex;
+		unsigned int vertexBuffer, indexBuffer; //0 = not used
+		unsigned int numVertices;
+
+		void *index;
+		unsigned int numIndices;
+
+		//Animation
+		struct
 		{
-			unsigned int LODs;
-			
-			unsigned int texture[4];
-			CVector color[4];
-			float opacity, reflectance, emissivity;
-			
-			//Original position+normal, for animation purposes
-			vector<CVector> originalPos, originalNor;
-			
-			void *vertex;
-			unsigned int vertexBuffer, indexBuffer; //0 = not used
-			unsigned int numVertices;
+			bool rotationEnabled;
+			CVector rotationOrigin, rotationVelocity;
+			bool textureEnabled;
+			float texturePeriod;
+			vector<CLODTexture *> textures;
+		} animation;
+	};
+	vector<SPrimitive> m_Primitives;
 
-			void *index;
-			unsigned int numIndices;
+	void unloadPrimitive(SPrimitive &pr);
 
-			//Animation
-			struct
-			{
-				bool rotationEnabled; CVector rotationOrigin, rotationVelocity;
-				bool textureEnabled; float texturePeriod; vector<CLODTexture *> textures;
-			} animation;
-		};
-		vector<SPrimitive> m_Primitives;
+	//Draw one primitive:
+	void drawPrimitive(const SPrimitive &pr);
 
-		void unloadPrimitive(SPrimitive &pr);
+	//returns false for fully transparent materials
+	bool setMaterial(const SPrimitive &pr, bool forReflection = false);
 
-		//Draw one primitive:
-		void drawPrimitive(const SPrimitive &pr);
+	//Animates the primitives
+	virtual void animate(float t);
 
-		//returns false for fully transparent materials
-		bool setMaterial(const SPrimitive &pr, bool forReflection=false);
+	void animateWater(SPrimitive &pr, float t);
+	float m_WaterLevel;
 
-		//Animates the primitives
-		virtual void animate(float t);
-
-		void animateWater(SPrimitive &pr, float t);
-		float m_WaterLevel;
-
-		void animateRotation(SPrimitive &pr, float t);
-		void animateTexture(SPrimitive &pr, float t);
+	void animateRotation(SPrimitive &pr, float t);
+	void animateTexture(SPrimitive &pr, float t);
 };
 
 #endif
-

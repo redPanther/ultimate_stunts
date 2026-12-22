@@ -19,7 +19,9 @@
 #define RULECONTROL_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "simulation.h"
@@ -32,8 +34,9 @@ using namespace std;
   *@author CJP
   */
 
-class CRuleControl : public CSimulation  {
-public: 
+class CRuleControl : public CSimulation
+{
+public:
 	CRuleControl();
 	~CRuleControl() override;
 
@@ -42,6 +45,7 @@ public:
 
 	//Duration (s) of a game about stunt points
 	static float getStuntTime();
+
 protected:
 	bool m_FirstUpdate; //only true on the first iteration
 	bool m_BeforeStart; //true as long as t < 0
@@ -68,7 +72,7 @@ protected:
 	void finish(CCar *car);
 	bool checkFinished();
 
-	int  m_StartX,  m_StartY,  m_StartH,  m_StartRot,  m_StartIndex,
+	int m_StartX, m_StartY, m_StartH, m_StartRot, m_StartIndex,
 		m_FinishX, m_FinishY, m_FinishH, m_FinishRot, m_FinishIndex;
 
 	//Putting cars back on the road

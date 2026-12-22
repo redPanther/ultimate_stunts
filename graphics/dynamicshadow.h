@@ -28,8 +28,9 @@
 
 class CGraphicWorld;
 
-class CDynamicShadow {
-public: 
+class CDynamicShadow
+{
+public:
 	CDynamicShadow(unsigned int size, CGraphicWorld *graphworld, unsigned int objID);
 	~CDynamicShadow();
 
@@ -42,12 +43,13 @@ public:
 		m_ShadowColor = color;
 	}
 	const CMatrix &getLightOrientation()
-		{return m_LightOrientation;}
+	{ return m_LightOrientation; }
 
 	float getPhysicalSize()
-		{return m_PhysicalSize;}
+	{ return m_PhysicalSize; }
 
 	void update(const SGraphicSettings *settings, float t);
+
 protected:
 	void initialiseShadow();
 

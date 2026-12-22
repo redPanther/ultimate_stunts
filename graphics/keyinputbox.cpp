@@ -22,8 +22,7 @@
 #include "keyinputbox.h"
 #include "uidraw.h"
 
-CKeyInputBox::CKeyInputBox()
-	: CMessageBox()
+CKeyInputBox::CKeyInputBox() : CMessageBox()
 {
 	m_Cancelled = false;
 }
@@ -50,8 +49,7 @@ int CKeyInputBox::onRedraw()
 	enterArea();
 	uiBegin();
 	uiDialog(m_W, m_H, m_Title);
-	uiText(0.5*m_W, 0.25*m_H, 16.0*uiUnit(), _("<press a key>"), uiHighlightColor, eUICenter);
+	uiText(0.5 * m_W, 0.25 * m_H, 16.0 * uiUnit(), _("<press a key>"), uiHighlightColor, eUICenter);
 	uiEnd();
 	return 0;
 }
-

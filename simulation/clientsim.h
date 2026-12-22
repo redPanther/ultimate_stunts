@@ -27,8 +27,9 @@
   *@author CJP
   */
 
-class CClientSim : public CSimulation  {
-public: 
+class CClientSim : public CSimulation
+{
+public:
 	CClientSim(CGameCore *gc, CClientNet *net);
 	~CClientSim() override;
 
@@ -37,7 +38,7 @@ public:
 	bool update() override;
 
 	CHiscore getHiscore()
-		{return m_Hiscore;}
+	{ return m_Hiscore; }
 
 protected:
 	CClientNet *m_Net;

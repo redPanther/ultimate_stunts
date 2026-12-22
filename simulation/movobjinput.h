@@ -24,7 +24,8 @@
   *@author CJP
   */
 
-class CMovObjInput : public CMessage  {
+class CMovObjInput : public CMessage
+{
 public:
 	//Which CMessage-methods should be re-implemented?
 	CMovObjInput(); //Give reasonable start values
@@ -36,7 +37,7 @@ public:
 
 	Uint8 m_MovObjID;
 
-	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::movObjInput;}
+	CMessageBuffer::eMessageType getType() const override { return CMessageBuffer::movObjInput; }
 };
 
 #endif

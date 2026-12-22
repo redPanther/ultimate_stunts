@@ -24,7 +24,8 @@
   *@author CJP
   */
 
-class CCollisionData {
+class CCollisionData
+{
 public:
 	CCollisionData();
 

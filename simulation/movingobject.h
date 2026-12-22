@@ -24,7 +24,9 @@
   */
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "message.h"
@@ -49,29 +51,29 @@ public:
 
 	bool load(const CString &filename, const CParamList &list) override;
 	void unload() override;
-	
+
 	//physics simulation
 	virtual void update(CPhysics *simulator, float dt);
 	//collision response
 	virtual void correctCollisions();
 
 	//For network transfer & other stuff
-	CBinBuffer &getData(CBinBuffer &b) const override;             //puts body positions etc. into buffer
+	CBinBuffer &getData(CBinBuffer &b) const override; //puts body positions etc. into buffer
 	bool setData(const CBinBuffer &b, unsigned int &pos) override; //rebuild class data from binbuffer
-	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::movingObject;}
+	CMessageBuffer::eMessageType getType() const override { return CMessageBuffer::movingObject; }
 
 	//CMessage wrappers:
-	CMessageBuffer getBuffer(){return CMessage::getBuffer();}
-	bool setBuffer(const CMessageBuffer &b){return CMessage::setBuffer(b);}
+	CMessageBuffer getBuffer() { return CMessage::getBuffer(); }
+	bool setBuffer(const CMessageBuffer &b) { return CMessage::setBuffer(b); }
 
 	unsigned int getMovObjID() const
-		{return m_MovObjID;}
+	{ return m_MovObjID; }
 
 	//should be called after setting object position, orientation
-	virtual void resetBodyPositions()=0;
+	virtual void resetBodyPositions() = 0;
 
 	const CVector &getCameraPos() const
-		{return m_CameraPos;}
+	{ return m_CameraPos; }
 
 	//static data:
 	vector<unsigned int> m_Sounds; //The object sounds
@@ -97,7 +99,7 @@ public:
 
 	//static data:
 	float getInvMass() const
-		{return m_InvMass;}
+	{ return m_InvMass; }
 
 	bool m_Ghost; //only visible: doesn't take part in the race (see ghost.h)
 

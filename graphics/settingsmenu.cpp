@@ -23,9 +23,9 @@
 #include "uidraw.h"
 #include "winsystem.h"
 
-static const SUIColor colPanel    (0.02, 0.05, 0.10, 0.80);
-static const SUIColor colSideBar  (0.04, 0.10, 0.20, 0.85);
-static const SUIColor colKnob     (0.95, 0.97, 1.0 , 1.0);
+static const SUIColor colPanel(0.02, 0.05, 0.10, 0.80);
+static const SUIColor colSideBar(0.04, 0.10, 0.20, 0.85);
+static const SUIColor colKnob(0.95, 0.97, 1.0, 1.0);
 
 #define FONT_SIZE 13.0
 #define SMALL_FONT_SIZE 11.0
@@ -68,14 +68,14 @@ int CSettingsMenu::onResize(int x, int y, int w, int h)
 	float ux = w / 800.0, uy = h / 600.0;
 	m_Unit = ux < uy ? ux : uy;
 
-	float left = 0.133*w, right = 0.867*w, bottom = 0.140*h, top = 0.815*h;
-	float gap = 8.0*m_Unit, footer = 40.0*m_Unit;
-	float sideWidth = 128.0*m_Unit;
+	float left = 0.133 * w, right = 0.867 * w, bottom = 0.140 * h, top = 0.815 * h;
+	float gap = 8.0 * m_Unit, footer = 40.0 * m_Unit;
+	float sideWidth = 128.0 * m_Unit;
 	m_SideBar = SRect(left, bottom, sideWidth, top - bottom);
 	m_List = SRect(left + sideWidth + gap, bottom + footer + gap,
 		right - left - sideWidth - gap, top - bottom - footer - gap);
 
-	float bw = 100.0*m_Unit, bh = 26.0*m_Unit, by = bottom + 7.0*m_Unit;
+	float bw = 100.0 * m_Unit, bh = 26.0 * m_Unit, by = bottom + 7.0 * m_Unit;
 	m_BackButton = SRect(right - bw - gap, by, bw, bh);
 	m_DefaultsButton = SRect(m_BackButton.x - bw - gap, by, bw, bh);
 
@@ -89,14 +89,14 @@ int CSettingsMenu::onResize(int x, int y, int w, int h)
 
 CSettingsMenu::SRect CSettingsMenu::tabRect(unsigned int tab) const
 {
-	float h = TAB_HEIGHT*m_Unit, margin = 6.0*m_Unit;
-	return SRect(m_SideBar.x + margin, m_SideBar.y + m_SideBar.h - margin - (tab+1)*h,
-		m_SideBar.w - 2.0*margin, h - 3.0*m_Unit);
+	float h = TAB_HEIGHT * m_Unit, margin = 6.0 * m_Unit;
+	return SRect(m_SideBar.x + margin, m_SideBar.y + m_SideBar.h - margin - (tab + 1) * h,
+		m_SideBar.w - 2.0 * margin, h - 3.0 * m_Unit);
 }
 
 unsigned int CSettingsMenu::numVisibleRows() const
 {
-	int ret = int((m_List.h - 8.0*m_Unit) / (ROW_HEIGHT*m_Unit));
+	int ret = int((m_List.h - 8.0 * m_Unit) / (ROW_HEIGHT * m_Unit));
 	return ret < 1 ? 1 : ret;
 }
 
@@ -113,27 +113,27 @@ bool CSettingsMenu::isRowVisible(unsigned int row) const
 
 CSettingsMenu::SRect CSettingsMenu::rowRect(unsigned int row) const
 {
-	float h = ROW_HEIGHT*m_Unit, margin = 5.0*m_Unit;
-	float scrollbar = maxScroll() > 0 ? 9.0*m_Unit : 0.0;
+	float h = ROW_HEIGHT * m_Unit, margin = 5.0 * m_Unit;
+	float scrollbar = maxScroll() > 0 ? 9.0 * m_Unit : 0.0;
 	return SRect(m_List.x + margin,
-		m_List.y + m_List.h - margin - (int(row) - int(m_Scroll) + 1)*h,
-		m_List.w - 2.0*margin - scrollbar, h - 2.0*m_Unit);
+		m_List.y + m_List.h - margin - (int(row) - int(m_Scroll) + 1) * h,
+		m_List.w - 2.0 * margin - scrollbar, h - 2.0 * m_Unit);
 }
 
 CSettingsMenu::SRect CSettingsMenu::controlRect(unsigned int row) const
 {
 	SRect r = rowRect(row);
-	float w = CONTROL_WIDTH*m_Unit, h = CONTROL_HEIGHT*m_Unit;
+	float w = CONTROL_WIDTH * m_Unit, h = CONTROL_HEIGHT * m_Unit;
 	const SSetting &s = settings()[row];
-	if(s.type == SSetting::eSwitch) w = 40.0*m_Unit;
-	if(s.type == SSetting::eKey) w = 120.0*m_Unit;
-	return SRect(r.x + r.w - w - 8.0*m_Unit, r.y + 0.5*(r.h - h), w, h);
+	if(s.type == SSetting::eSwitch) w = 40.0 * m_Unit;
+	if(s.type == SSetting::eKey) w = 120.0 * m_Unit;
+	return SRect(r.x + r.w - w - 8.0 * m_Unit, r.y + 0.5 * (r.h - h), w, h);
 }
 
 CSettingsMenu::SRect CSettingsMenu::sliderTrack(unsigned int row) const
 {
 	SRect r = controlRect(row);
-	r.w -= SLIDER_TEXT_WIDTH*m_Unit;
+	r.w -= SLIDER_TEXT_WIDTH * m_Unit;
 	return r;
 }
 
@@ -144,7 +144,7 @@ bool CSettingsMenu::useSegments(const SSetting &setting) const
 	if(optionIndex(setting) < 0) return false;
 
 	float cell = CONTROL_WIDTH / setting.options.size();
-	for(unsigned int i=0; i < setting.options.size(); i++)
+	for(unsigned int i = 0; i < setting.options.size(); i++)
 		if(uiTextWidth(setting.options[i].label, SMALL_FONT_SIZE) > cell - 6.0)
 			return false;
 	return true;
@@ -158,7 +158,7 @@ bool CSettingsMenu::useSegments(const SSetting &setting) const
 
 int CSettingsMenu::optionIndex(const SSetting &setting)
 {
-	for(unsigned int i=0; i < setting.options.size(); i++)
+	for(unsigned int i = 0; i < setting.options.size(); i++)
 		if(setting.options[i].value == setting.value) return i;
 	return -1;
 }
@@ -194,8 +194,8 @@ float CSettingsMenu::sliderValueAt(unsigned int row, float x) const
 {
 	const SSetting &s = settings()[row];
 	SRect track = sliderTrack(row);
-	float knob = 0.5*track.h;
-	float pos = (x - track.x - knob) / (track.w - 2.0*knob);
+	float knob = 0.5 * track.h;
+	float pos = (x - track.x - knob) / (track.w - 2.0 * knob);
 	return roundToStep(s, s.min + pos * (s.max - s.min));
 }
 
@@ -293,7 +293,7 @@ int CSettingsMenu::adjust(unsigned int row, int steps)
 		{
 			float value = CString(s.value).toFloat();
 			float next = roundToStep(s, value + steps * s.step);
-			if(fabsf(next - value) < 0.01*s.step) return 0;
+			if(fabsf(next - value) < 0.01 * s.step) return 0;
 			return change(row, numberText(s, next));
 		}
 		case SSetting::eKey:
@@ -337,7 +337,8 @@ int CSettingsMenu::onKeyPress(int key)
 		case SDLK_TAB:
 			m_Notice = "";
 			selectTab(SDL_GetModState() & KMOD_SHIFT ?
-				(m_Tab + m_Tabs.size() - 1) % m_Tabs.size() : (m_Tab + 1) % m_Tabs.size());
+					(m_Tab + m_Tabs.size() - 1) % m_Tabs.size() :
+					(m_Tab + 1) % m_Tabs.size());
 			break;
 		case SDLK_PAGEUP:
 			m_Notice = "";
@@ -364,14 +365,14 @@ int CSettingsMenu::onMouseMove(int mx, int my, unsigned int buttons)
 
 	if(pressed)
 	{
-		for(unsigned int i=0; i < settings().size(); i++)
+		for(unsigned int i = 0; i < settings().size(); i++)
 			if(isRowVisible(i) && settings()[i].type == SSetting::eSlider &&
 				sliderTrack(i).contains(x, y))
 			{
 				selectRow(i);
 				m_Drag = eDragSlider;
 			}
-		if(maxScroll() > 0 && m_List.contains(x, y) && x > m_List.x + m_List.w - 14.0*m_Unit)
+		if(maxScroll() > 0 && m_List.contains(x, y) && x > m_List.x + m_List.w - 14.0 * m_Unit)
 			m_Drag = eDragScrollbar;
 	}
 
@@ -383,7 +384,7 @@ int CSettingsMenu::onMouseMove(int mx, int my, unsigned int buttons)
 	if(m_Drag == eDragScrollbar)
 	{
 		float pos = (m_List.y + m_List.h - y) / m_List.h; //0 = top, 1 = bottom
-		int scroll = int(pos * settings().size() - 0.5*numVisibleRows() + 0.5);
+		int scroll = int(pos * settings().size() - 0.5 * numVisibleRows() + 0.5);
 		if(scroll < 0) scroll = 0;
 		if(scroll > int(maxScroll())) scroll = maxScroll();
 		m_Scroll = scroll;
@@ -394,9 +395,9 @@ int CSettingsMenu::onMouseMove(int mx, int my, unsigned int buttons)
 	int oldTab = m_HoverTab;
 	unsigned int oldRow = m_Row;
 	m_HoverTab = -1;
-	for(unsigned int i=0; i < m_Tabs.size(); i++)
+	for(unsigned int i = 0; i < m_Tabs.size(); i++)
 		if(tabRect(i).contains(x, y)) m_HoverTab = i;
-	for(unsigned int i=0; i < settings().size(); i++)
+	for(unsigned int i = 0; i < settings().size(); i++)
 		if(isRowVisible(i) && rowRect(i).contains(x, y)) m_Row = i;
 	if(m_DefaultsButton.contains(x, y)) m_Row = settings().size();
 	if(m_BackButton.contains(x, y)) m_Row = settings().size() + 1;
@@ -428,7 +429,7 @@ int CSettingsMenu::onMouseClick(int mx, int my, unsigned int button)
 		return WIDGET_REDRAW;
 	}
 
-	for(unsigned int i=0; i < m_Tabs.size() && m_Tabs.size() > 1; i++)
+	for(unsigned int i = 0; i < m_Tabs.size() && m_Tabs.size() > 1; i++)
 		if(tabRect(i).contains(x, y))
 		{
 			m_Notice = "";
@@ -439,7 +440,7 @@ int CSettingsMenu::onMouseClick(int mx, int my, unsigned int button)
 	if(m_DefaultsButton.contains(x, y)) return activate(settings().size());
 	if(m_BackButton.contains(x, y)) return activate(settings().size() + 1);
 
-	for(unsigned int i=0; i < settings().size(); i++)
+	for(unsigned int i = 0; i < settings().size(); i++)
 	{
 		if(!isRowVisible(i) || !rowRect(i).contains(x, y)) continue;
 		m_Row = i;
@@ -455,7 +456,7 @@ int CSettingsMenu::onMouseClick(int mx, int my, unsigned int button)
 		{
 			if(useSegments(s))
 				return change(i, s.options[int((x - r.x) / r.w * s.options.size())].value);
-			return adjust(i, x < r.x + 0.5*r.w ? -1 : 1);
+			return adjust(i, x < r.x + 0.5 * r.w ? -1 : 1);
 		}
 		return activate(i);
 	}
@@ -484,8 +485,8 @@ int CSettingsMenu::onMouseWheel(int dy)
 
 void CSettingsMenu::drawButton(const SRect &r, const CString &label, bool selected)
 {
-	uiRoundRect(r.x, r.y, r.w, r.h, 6.0*m_Unit, selected ? uiAccentColor : uiControlColor);
-	uiText(r.x + 0.5*r.w, r.y + 0.5*r.h, FONT_SIZE*m_Unit, label, uiTextColor, eUICenter);
+	uiRoundRect(r.x, r.y, r.w, r.h, 6.0 * m_Unit, selected ? uiAccentColor : uiControlColor);
+	uiText(r.x + 0.5 * r.w, r.y + 0.5 * r.h, FONT_SIZE * m_Unit, label, uiTextColor, eUICenter);
 }
 
 void CSettingsMenu::drawRow(unsigned int row)
@@ -493,12 +494,12 @@ void CSettingsMenu::drawRow(unsigned int row)
 	const SSetting &s = settings()[row];
 	bool selected = row == m_Row;
 	SRect r = rowRect(row), c = controlRect(row);
-	float u = m_Unit, middle = r.y + 0.5*r.h;
-	float font = FONT_SIZE*u, smallFont = SMALL_FONT_SIZE*u;
+	float u = m_Unit, middle = r.y + 0.5 * r.h;
+	float font = FONT_SIZE * u, smallFont = SMALL_FONT_SIZE * u;
 
 	if(selected)
-		uiRoundRect(r.x, r.y, r.w, r.h, 6.0*u, uiSelectedColor);
-	uiText(r.x + 10.0*u, middle, font, s.label, uiTextColor);
+		uiRoundRect(r.x, r.y, r.w, r.h, 6.0 * u, uiSelectedColor);
+	uiText(r.x + 10.0 * u, middle, font, s.label, uiTextColor);
 
 	switch(s.type)
 	{
@@ -506,60 +507,60 @@ void CSettingsMenu::drawRow(unsigned int row)
 		{
 			bool on = s.value == "true";
 			uiRoundRect(c.x, c.y, c.w, c.h, c.h, on ? uiAccentColor : uiControlColor);
-			float knob = c.h - 5.0*u;
-			uiRoundRect(on ? c.x + c.w - knob - 2.5*u : c.x + 2.5*u, c.y + 2.5*u,
+			float knob = c.h - 5.0 * u;
+			uiRoundRect(on ? c.x + c.w - knob - 2.5 * u : c.x + 2.5 * u, c.y + 2.5 * u,
 				knob, knob, knob, colKnob);
-			uiText(c.x - 8.0*u, middle, smallFont, on ? m_OnLabel : m_OffLabel,
+			uiText(c.x - 8.0 * u, middle, smallFont, on ? m_OnLabel : m_OffLabel,
 				on ? uiTextColor : uiDimTextColor, eUIRight);
 			break;
 		}
 		case SSetting::eSlider:
 		{
 			float value = (m_Drag == eDragSlider && selected) ?
-				m_DragValue : CString(s.value).toFloat();
+				m_DragValue :
+				CString(s.value).toFloat();
 			float pos = (value - s.min) / (s.max - s.min);
 			if(pos < 0.0) pos = 0.0;
 			if(pos > 1.0) pos = 1.0;
 
 			SRect t = sliderTrack(row);
-			float radius = 0.5*t.h, thickness = 6.0*u;
-			float x = t.x + radius + pos * (t.w - 2.0*radius);
-			uiRoundRect(t.x, middle - 0.5*thickness, t.w, thickness, thickness, uiControlColor);
-			uiRoundRect(t.x, middle - 0.5*thickness, x - t.x, thickness, thickness, uiAccentColor);
+			float radius = 0.5 * t.h, thickness = 6.0 * u;
+			float x = t.x + radius + pos * (t.w - 2.0 * radius);
+			uiRoundRect(t.x, middle - 0.5 * thickness, t.w, thickness, thickness, uiControlColor);
+			uiRoundRect(t.x, middle - 0.5 * thickness, x - t.x, thickness, thickness, uiAccentColor);
 			float knob = (selected ? 18.0 : 15.0) * u;
-			uiRoundRect(x - 0.5*knob, middle - 0.5*knob, knob, knob, knob, colKnob);
+			uiRoundRect(x - 0.5 * knob, middle - 0.5 * knob, knob, knob, knob, colKnob);
 			uiText(c.x + c.w, middle, smallFont, sliderText(s, value), uiTextColor, eUIRight);
 			break;
 		}
 		case SSetting::eChoice:
 		{
-			uiRoundRect(c.x, c.y, c.w, c.h, 6.0*u, uiControlColor);
+			uiRoundRect(c.x, c.y, c.w, c.h, 6.0 * u, uiControlColor);
 			int index = optionIndex(s);
 			if(useSegments(s))
 			{
 				float cell = c.w / s.options.size();
-				uiRoundRect(c.x + index*cell, c.y, cell, c.h, 6.0*u, uiAccentColor);
-				for(unsigned int i=0; i < s.options.size(); i++)
-					uiText(c.x + (i+0.5)*cell, middle, smallFont, s.options[i].label,
+				uiRoundRect(c.x + index * cell, c.y, cell, c.h, 6.0 * u, uiAccentColor);
+				for(unsigned int i = 0; i < s.options.size(); i++)
+					uiText(c.x + (i + 0.5) * cell, middle, smallFont, s.options[i].label,
 						int(i) == index ? colKnob : uiDimTextColor, eUICenter);
 				break;
 			}
 
 			SUIColor dim = uiDimTextColor;
 			dim.a = 0.25;
-			uiArrow(c.x + 12.0*u, middle, -10.0*u, index > 0 ? uiTextColor : dim);
-			uiArrow(c.x + c.w - 12.0*u, middle, 10.0*u,
+			uiArrow(c.x + 12.0 * u, middle, -10.0 * u, index > 0 ? uiTextColor : dim);
+			uiArrow(c.x + c.w - 12.0 * u, middle, 10.0 * u,
 				index + 1 < int(s.options.size()) ? uiTextColor : dim);
-			uiText(c.x + 0.5*c.w, middle, smallFont,
+			uiText(c.x + 0.5 * c.w, middle, smallFont,
 				index >= 0 ? s.options[index].label : s.value, uiTextColor, eUICenter);
 			break;
 		}
 		case SSetting::eKey:
 		{
 			bool capturing = selected && m_Capturing;
-			uiRoundRect(c.x, c.y, c.w, c.h, 5.0*u, capturing ? uiHighlightColor : uiControlColor);
-			uiText(c.x + 0.5*c.w, middle, smallFont, capturing ? m_PressKeyLabel :
-				s.valueLabel != "" ? s.valueLabel : s.value,
+			uiRoundRect(c.x, c.y, c.w, c.h, 5.0 * u, capturing ? uiHighlightColor : uiControlColor);
+			uiText(c.x + 0.5 * c.w, middle, smallFont, capturing ? m_PressKeyLabel : (s.valueLabel != "" ? s.valueLabel : s.value),
 				capturing ? SUIColor(0.1, 0.1, 0.1) : uiTextColor, eUICenter);
 			break;
 		}
@@ -575,39 +576,39 @@ int CSettingsMenu::onRedraw()
 	glScissor(m_X, m_Y, m_W, m_H);
 	uiBegin();
 
-	float u = m_Unit, gap = 8.0*u;
+	float u = m_Unit, gap = 8.0 * u;
 
 	//The tabs
-	uiRoundRect(m_SideBar.x, m_SideBar.y, m_SideBar.w, m_SideBar.h, 8.0*u, colSideBar);
+	uiRoundRect(m_SideBar.x, m_SideBar.y, m_SideBar.w, m_SideBar.h, 8.0 * u, colSideBar);
 	if(m_Tabs.size() == 1)
 		drawSideBar(m_SideBar.x, m_SideBar.y, m_SideBar.w, m_SideBar.h);
-	for(unsigned int i=0; i < m_Tabs.size() && m_Tabs.size() > 1; i++)
+	for(unsigned int i = 0; i < m_Tabs.size() && m_Tabs.size() > 1; i++)
 	{
 		SRect r = tabRect(i);
 		if(i == m_Tab)
-			uiRoundRect(r.x, r.y, r.w, r.h, 6.0*u, uiAccentColor);
+			uiRoundRect(r.x, r.y, r.w, r.h, 6.0 * u, uiAccentColor);
 		else if(int(i) == m_HoverTab)
-			uiRoundRect(r.x, r.y, r.w, r.h, 6.0*u, uiSelectedColor);
-		uiText(r.x + 10.0*u, r.y + 0.5*r.h, FONT_SIZE*u, m_Tabs[i].label,
+			uiRoundRect(r.x, r.y, r.w, r.h, 6.0 * u, uiSelectedColor);
+		uiText(r.x + 10.0 * u, r.y + 0.5 * r.h, FONT_SIZE * u, m_Tabs[i].label,
 			i == m_Tab ? colKnob : uiTextColor);
 	}
 
 	//The settings
-	uiRoundRect(m_List.x, m_List.y, m_List.w, m_List.h, 8.0*u, colPanel);
-	for(unsigned int i=0; i < settings().size(); i++)
+	uiRoundRect(m_List.x, m_List.y, m_List.w, m_List.h, 8.0 * u, colPanel);
+	for(unsigned int i = 0; i < settings().size(); i++)
 		if(isRowVisible(i)) drawRow(i);
 
 	if(maxScroll() > 0)
 	{
-		float x = m_List.x + m_List.w - 10.0*u, h = m_List.h - 2.0*gap;
+		float x = m_List.x + m_List.w - 10.0 * u, h = m_List.h - 2.0 * gap;
 		float n = settings().size();
 		float size = h * numVisibleRows() / n;
-		uiRoundRect(x, m_List.y + gap, 5.0*u, h, 5.0*u, uiControlColor);
-		uiRoundRect(x, m_List.y + gap + h - size - h*m_Scroll/n, 5.0*u, size, 5.0*u, uiDimTextColor);
+		uiRoundRect(x, m_List.y + gap, 5.0 * u, h, 5.0 * u, uiControlColor);
+		uiRoundRect(x, m_List.y + gap + h - size - h * m_Scroll / n, 5.0 * u, size, 5.0 * u, uiDimTextColor);
 	}
 
 	//The hint and the buttons
-	uiRoundRect(m_List.x, m_SideBar.y, m_List.w, 40.0*u, 8.0*u, colPanel);
+	uiRoundRect(m_List.x, m_SideBar.y, m_List.w, 40.0 * u, 8.0 * u, colPanel);
 	drawButton(m_DefaultsButton, m_DefaultsLabel, m_Row == settings().size());
 	drawButton(m_BackButton, m_BackLabel, m_Row == settings().size() + 1);
 
@@ -621,30 +622,30 @@ int CSettingsMenu::onRedraw()
 	}
 
 	//At most two lines
-	float width = m_DefaultsButton.x - m_List.x - 2.0*gap;
+	float width = m_DefaultsButton.x - m_List.x - 2.0 * gap;
 	CString line[2];
 	unsigned int current = 0;
 	while(hint != "")
 	{
 		int pos = hint.inStr(' ');
 		CString word = pos < 0 ? hint : hint.mid(0, pos);
-		hint = pos < 0 ? CString("") : hint.mid(pos+1);
+		hint = pos < 0 ? CString("") : hint.mid(pos + 1);
 		CString longer = line[current] == "" ? word : line[current] + " " + word;
-		if(current == 0 && line[0] != "" && uiTextWidth(longer, SMALL_FONT_SIZE*u) > width)
+		if(current == 0 && line[0] != "" && uiTextWidth(longer, SMALL_FONT_SIZE * u) > width)
 		{
 			current = 1;
 			longer = word;
 		}
 		line[current] = longer;
 	}
-	float middle = m_SideBar.y + 20.0*u, x = m_List.x + gap;
+	float middle = m_SideBar.y + 20.0 * u, x = m_List.x + gap;
 	SUIColor color = m_Notice == "" ? uiDimTextColor : uiHighlightColor;
 	if(line[1] == "")
-		uiText(x, middle, SMALL_FONT_SIZE*u, line[0], color);
+		uiText(x, middle, SMALL_FONT_SIZE * u, line[0], color);
 	else
 	{
-		uiText(x, middle + 7.5*u, SMALL_FONT_SIZE*u, line[0], color);
-		uiText(x, middle - 7.5*u, SMALL_FONT_SIZE*u, line[1], color);
+		uiText(x, middle + 7.5 * u, SMALL_FONT_SIZE * u, line[0], color);
+		uiText(x, middle - 7.5 * u, SMALL_FONT_SIZE * u, line[1], color);
 	}
 
 	uiEnd();

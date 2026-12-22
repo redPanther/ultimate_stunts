@@ -66,7 +66,6 @@ int CStuntsNet::sendDataReliable(CMessageBuffer &data, bool wait)
 				//printf("Received the right confirmation\n");
 				return m_ReturnValue;
 			}
-			
 		}
 		if(waitcounter >= 5000)
 		{
@@ -138,7 +137,7 @@ bool CStuntsNet::receiveData(unsigned int millisec)
 void CStuntsNet::processConfirmations()
 {
 	//Search in the receive buffer for confirmations
-	for(int i=0; i < int(m_ReceiveBuffer.size()); i++)
+	for(int i = 0; i < int(m_ReceiveBuffer.size()); i++)
 	{
 		if(m_ReceiveBuffer[i].getType() == CMessageBuffer::confirmation)
 		{
@@ -156,10 +155,10 @@ void CStuntsNet::processConfirmations()
 				m_ReturnFound = true;
 				m_ReturnValue = c.m_ReturnValue;
 			}
-	
+
 			//Then, remove element from the unconfirmed list that is confirmed
 			bool recognised = false;
-			for(unsigned int j=0; j < m_UnconfirmedMessages.size(); j++)
+			for(unsigned int j = 0; j < m_UnconfirmedMessages.size(); j++)
 			{
 				CMessageBuffer b = m_UnconfirmedMessages[j];
 				if(c.m_Counter == b.getCounter() && c.m_MessageType == b.getType()) //the right confirmation
@@ -176,12 +175,11 @@ void CStuntsNet::processConfirmations()
 				printf("Warning: unrecognised confirmation of type %d, counter = %d\n", c.m_MessageType, c.m_Counter);
 		}
 	}
-
 }
 
 void CStuntsNet::sendConfirmations()
 {
-	for(int i=0; i < int(m_ReceiveBuffer.size()); i++)
+	for(int i = 0; i < int(m_ReceiveBuffer.size()); i++)
 		if(m_ReceiveBuffer[i].getAC() != 0)
 		{
 			sendConfirmation(m_ReceiveBuffer[i], 0); //default return value
@@ -195,10 +193,10 @@ CMessageBuffer *CStuntsNet::receiveExpectedData(CMessageBuffer::eMessageType typ
 	CTimer timer;
 	float t = timer.getTime();
 
-	while(1000*(timer.getTime() - t) < millisec)
+	while(1000 * (timer.getTime() - t) < millisec)
 	{
 		//printf("Is it in the buffer?...\n");
-		for(unsigned int i=0; i < m_ReceiveBuffer.size(); i++)
+		for(unsigned int i = 0; i < m_ReceiveBuffer.size(); i++)
 		{
 			if(m_ReceiveBuffer[i].getType() == type)
 			{

@@ -16,7 +16,7 @@
  ***************************************************************************/
 
 #include <cstdio>
- 
+
 #include <cmath>
 #include "pi.h"
 
@@ -26,7 +26,7 @@
 
 CGameCamera::CGameCamera()
 {
-	m_Velocity = CVector(0,0,0);
+	m_Velocity = CVector(0, 0, 0);
 
 	m_Mode = In;
 	m_Id = -1;
@@ -37,7 +37,8 @@ CGameCamera::CGameCamera()
 	m_First = true;
 }
 
-CGameCamera::~CGameCamera(){
+CGameCamera::~CGameCamera()
+{
 }
 
 void CGameCamera::setCameraMode(eCameraMode mode)
@@ -53,13 +54,17 @@ void CGameCamera::swithCameraMode()
 	switch(m_Mode)
 	{
 		case In:
-			setCameraMode(Tracking); break;
+			setCameraMode(Tracking);
+			break;
 		case Tracking:
-			setCameraMode(Top); break;
+			setCameraMode(Top);
+			break;
 		case Top:
-			setCameraMode(Television); break;
+			setCameraMode(Television);
+			break;
 		case Television:
-			setCameraMode(In); break;
+			setCameraMode(In);
+			break;
 		default:
 			setCameraMode(In);
 	}
@@ -109,58 +114,58 @@ void CGameCamera::update()
 			tv = to->m_Velocity;
 			break;
 		case Tracking:
-			{
-				tv = to->m_Velocity;
-				float vabs = tv.abs();
-				const CMatrix &rmat = to->m_OrientationMatrix;
-				tp = CVector(rmat.Element(2,0), 0.0, rmat.Element(2,2));
-				tp.normalise();
-				tp *= (0.1 * vabs + 8.0); //further away when going faster
-				tp.y += (0.01 * vabs + 1.5);
-				tp += to->m_Position;
-				autotargetOffset = CVector(0,1.5,0);
-				autotarget = true; //point the camera to the object
-				m_Reached = false; //always have "smooth" camera movement
-			}
-			break;
+		{
+			tv = to->m_Velocity;
+			float vabs = tv.abs();
+			const CMatrix &rmat = to->m_OrientationMatrix;
+			tp = CVector(rmat.Element(2, 0), 0.0, rmat.Element(2, 2));
+			tp.normalise();
+			tp *= (0.1 * vabs + 8.0); //further away when going faster
+			tp.y += (0.01 * vabs + 1.5);
+			tp += to->m_Position;
+			autotargetOffset = CVector(0, 1.5, 0);
+			autotarget = true; //point the camera to the object
+			m_Reached = false; //always have "smooth" camera movement
+		}
+		break;
 		case Top:
+		{
+			reach_thr = 5.0;
+			tv = to->m_Velocity;
+			float vabs = tv.abs();
+			tp = CVector(tv.x, 0.0, tv.z);
+			tp.normalise();
+			tp *= 0.25 * vabs; //further away when going faster
+			tp += CVector(0.0, 20.0 + 1.0 * vabs, 0.0); //higher when going faster
+			tp += to->m_Position;
+			if(m_Reached)
 			{
-				reach_thr = 5.0;
-				tv = to->m_Velocity;
-				float vabs = tv.abs();
-				tp = CVector(tv.x, 0.0, tv.z);
-				tp.normalise();
-				tp *= 0.25 * vabs; //further away when going faster
-				tp += CVector(0.0, 20.0 + 1.0*vabs, 0.0); //higher when going faster
-				tp += to->m_Position;
-				if(m_Reached)
-				{
-					CMatrix m;
-					m.setElement(1,1,0.0);
-					m.setElement(2,2,0.0);
-					m.setElement(1,2,-1.0);
-					m.setElement(2,1,1.0);
-					tm = m;
-				}
-				//else: autotarget
+				CMatrix m;
+				m.setElement(1, 1, 0.0);
+				m.setElement(2, 2, 0.0);
+				m.setElement(1, 2, -1.0);
+				m.setElement(2, 1, 1.0);
+				tm = m;
 			}
-			break;
+			//else: autotarget
+		}
+		break;
 		case Television:
-			{
-				tp = to->m_Position;
-				int x = (int)tp.x;
-				int y = (int)tp.y;
-				int z = (int)tp.z;
-				x = x - x % (2*TILESIZE) + (int)(1.25*TILESIZE);
-				y = y - y % (VERTSIZE) + VERTSIZE;
-				z = z - z % (2*TILESIZE) + (int)(1.25*TILESIZE);
-				tp.x = (float)x;
-				tp.y = (float)y;
-				tp.z = (float)z;
-				m_Reached = true; //immediately
-				autotarget = true;
-			}
-			break;
+		{
+			tp = to->m_Position;
+			int x = (int)tp.x;
+			int y = (int)tp.y;
+			int z = (int)tp.z;
+			x = x - x % (2 * TILESIZE) + (int)(1.25 * TILESIZE);
+			y = y - y % (VERTSIZE) + VERTSIZE;
+			z = z - z % (2 * TILESIZE) + (int)(1.25 * TILESIZE);
+			tp.x = (float)x;
+			tp.y = (float)y;
+			tp.z = (float)z;
+			m_Reached = true; //immediately
+			autotarget = true;
+		}
+		break;
 		case UserDefined:
 			break;
 			//TODO: all other viewpoints
@@ -171,7 +176,10 @@ void CGameCamera::update()
 		m_Reached = true;
 
 	if(m_Reached)
-		{m_Position = tp; m_Velocity = tv;}
+	{
+		m_Position = tp;
+		m_Velocity = tv;
+	}
 	else
 	{
 		autotarget = true; //always autotarget when not reached
@@ -197,27 +205,25 @@ void CGameCamera::update()
 		//damper is needed to prevent real oscillations
 		//spring oscillation frequency is sqrt(SPRC) / (2*M_PI)
 		//critical damping occurs at DAMPC = sqrt(4*SPRC)
-#define SPRC  15.7 //frequency is 2.5 Hz
-#define DAMPC (sqrt(4*SPRC)) //critical damping
+#define SPRC 15.7 //frequency is 2.5 Hz
+#define DAMPC (sqrt(4 * SPRC)) //critical damping
 
 		//we use the analytical solution to compensate for low framerates
 		//find the 3D solution x(t) = A * exp(-lambda*t) * cos(omega*t + phi)
 		//where A and phi can be different per coordinate
 		float omega = sqrt(SPRC);
-		float lambda = DAMPC/2;
+		float lambda = DAMPC / 2;
 
 		CVector Acosphi = prel;
 		CVector Asinphi = -(lambda * prel + vrel) / omega;
 		CVector A(
-			sqrt(Acosphi.x*Acosphi.x + Asinphi.x*Asinphi.x),
-			sqrt(Acosphi.y*Acosphi.y + Asinphi.y*Asinphi.y),
-			sqrt(Acosphi.z*Acosphi.z + Asinphi.z*Asinphi.z)
-			);
+			sqrt(Acosphi.x * Acosphi.x + Asinphi.x * Asinphi.x),
+			sqrt(Acosphi.y * Acosphi.y + Asinphi.y * Asinphi.y),
+			sqrt(Acosphi.z * Acosphi.z + Asinphi.z * Asinphi.z));
 		CVector phi(
-			atan2f(Asinphi.x / A.x,Acosphi.x / A.x),
-			atan2f(Asinphi.y / A.y,Acosphi.y / A.y),
-			atan2f(Asinphi.z / A.z,Acosphi.z / A.z)
-			);
+			atan2f(Asinphi.x / A.x, Acosphi.x / A.x),
+			atan2f(Asinphi.y / A.y, Acosphi.y / A.y),
+			atan2f(Asinphi.z / A.z, Acosphi.z / A.z));
 
 		//correct for division by zero
 		if(fabsf(A.x) < 0.001) phi.x = 0.0;
@@ -225,16 +231,14 @@ void CGameCamera::update()
 		if(fabsf(A.z) < 0.001) phi.z = 0.0;
 
 		CVector prelnew(
-			A.x * exp(-lambda*dt) * cos(omega*dt+phi.x),
-			A.y * exp(-lambda*dt) * cos(omega*dt+phi.y),
-			A.z * exp(-lambda*dt) * cos(omega*dt+phi.z)
-			);
+			A.x * exp(-lambda * dt) * cos(omega * dt + phi.x),
+			A.y * exp(-lambda * dt) * cos(omega * dt + phi.y),
+			A.z * exp(-lambda * dt) * cos(omega * dt + phi.z));
 
 		CVector vrelnew(
-			A.x * exp(-lambda*dt) * (-lambda*cos(omega*dt+phi.x) - omega*sin(omega*dt+phi.x)),
-			A.y * exp(-lambda*dt) * (-lambda*cos(omega*dt+phi.y) - omega*sin(omega*dt+phi.y)),
-			A.z * exp(-lambda*dt) * (-lambda*cos(omega*dt+phi.z) - omega*sin(omega*dt+phi.z))
-			);
+			A.x * exp(-lambda * dt) * (-lambda * cos(omega * dt + phi.x) - omega * sin(omega * dt + phi.x)),
+			A.y * exp(-lambda * dt) * (-lambda * cos(omega * dt + phi.y) - omega * sin(omega * dt + phi.y)),
+			A.z * exp(-lambda * dt) * (-lambda * cos(omega * dt + phi.z) - omega * sin(omega * dt + phi.z)));
 
 		//fprintf(stderr, "prel = %s phi = %s\n", CString(prel).c_str(), CString(phi).c_str());
 		//CVector a = -DAMPC*vrel - SPRC*prel;
@@ -253,7 +257,11 @@ void CGameCamera::update()
 	}
 
 	if(autotarget)
-		{m_Orientation.targetZ(m_Position - to->m_Position - autotargetOffset, true);}
+	{
+		m_Orientation.targetZ(m_Position - to->m_Position - autotargetOffset, true);
+	}
 	else
-		{m_Orientation = tm;}
+	{
+		m_Orientation = tm;
+	}
 }

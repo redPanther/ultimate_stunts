@@ -23,7 +23,9 @@
   *@author CJP
   */
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "track.h"
@@ -39,30 +41,31 @@ using namespace std;
 #include "datamanager.h"
 
 
-class CWorld : public CDataManager {
-public: 
+class CWorld : public CDataManager
+{
+public:
 	CWorld();
 	~CWorld() override;
 
 	//object helpers
 	CMovingObject *getMovingObject(unsigned int ID)
-		{return (CMovingObject *)getObject(CDataObject::eMovingObject, ID);}
+	{ return (CMovingObject *)getObject(CDataObject::eMovingObject, ID); }
 	const CMovingObject *getMovingObject(unsigned int ID) const
-		{return (const CMovingObject *)getObject(CDataObject::eMovingObject, ID);}
+	{ return (const CMovingObject *)getObject(CDataObject::eMovingObject, ID); }
 	CTileModel *getTileModel(unsigned int ID)
-		{return (CTileModel *)getObject(CDataObject::eTileModel, ID);}
+	{ return (CTileModel *)getObject(CDataObject::eTileModel, ID); }
 	const CTileModel *getTileModel(unsigned int ID) const
-		{return (const CTileModel *)getObject(CDataObject::eTileModel, ID);}
+	{ return (const CTileModel *)getObject(CDataObject::eTileModel, ID); }
 	CMaterial *getMaterial(unsigned int ID)
-		{return (CMaterial *)getObject(CDataObject::eMaterial, ID);}
+	{ return (CMaterial *)getObject(CDataObject::eMaterial, ID); }
 	const CMaterial *getMaterial(unsigned int ID) const
-		{return (const CMaterial *)getObject(CDataObject::eMaterial, ID);}
+	{ return (const CMaterial *)getObject(CDataObject::eMaterial, ID); }
 	CTrack *getTrack()
-		{return (CTrack *)getObject(CDataObject::eTrack, 0);}
+	{ return (CTrack *)getObject(CDataObject::eTrack, 0); }
 	const CTrack *getTrack() const
-		{return (const CTrack *)getObject(CDataObject::eTrack, 0);}
+	{ return (const CTrack *)getObject(CDataObject::eTrack, 0); }
 
-	void unloadAll(CDataObject::eDataType type=CDataObject::eNone) override;
+	void unloadAll(CDataObject::eDataType type = CDataObject::eNone) override;
 
 
 	//Collision data

@@ -28,7 +28,7 @@ CClientSim::CClientSim(CGameCore *gc, CClientNet *net)
 {
 	m_GameCore = gc;
 	m_Net = net;
-	
+
 	m_PreviousTime = theWorld->m_LastTime;
 }
 
@@ -63,12 +63,12 @@ CString CClientSim::getTrackname(CGameCore::LoadStatusCallback callBackFun)
 
 			//We received the track file data:
 			CString trk = USNET_TRACK;
-			if(tm.m_Message.mid(0,trk.length()) == trk)
+			if(tm.m_Message.mid(0, trk.length()) == trk)
 				return tm.m_Message.mid(trk.length());
 
 			//We received a status update:
 			CString sts = USNET_STATUS;
-			if(callBackFun != nullptr && tm.m_Message.mid(0,sts.length()) == sts)
+			if(callBackFun != nullptr && tm.m_Message.mid(0, sts.length()) == sts)
 				if(!callBackFun(tm.m_Message.mid(sts.length()), -1.0))
 					return ""; //user wants to quit
 		}
@@ -91,13 +91,13 @@ bool CClientSim::update()
 	if(now > m_PreviousTime + 0.04) //25 times per second
 	{
 		m_PreviousTime = now;
-		
+
 		//send input info
-		for(unsigned int j=0; j < objs.size(); j++)
+		for(unsigned int j = 0; j < objs.size(); j++)
 		{
 			CMovingObject *mo = (CMovingObject *)objs[j];
 
-			if( !m_GameCore->isLocalPlayer(mo->getMovObjID()) ) continue; //only local players
+			if(!m_GameCore->isLocalPlayer(mo->getMovObjID())) continue; //only local players
 
 			CMessageBuffer b = mo->m_InputData->getBuffer();
 			m_Net->sendData(b);
@@ -105,12 +105,12 @@ bool CClientSim::update()
 	}
 
 	//clear the collision arrays:
-	for(unsigned int i=0; i < objs.size(); i++)
+	for(unsigned int i = 0; i < objs.size(); i++)
 		((CMovingObject *)objs[i])->m_AllCollisions.clear();
 
 	//receive object info
 	//the receiveData function was already called by the gamecore
-	for(unsigned int i=0; i < m_Net->m_ReceiveBuffer.size(); i++)
+	for(unsigned int i = 0; i < m_Net->m_ReceiveBuffer.size(); i++)
 	{
 		CMessageBuffer &buf = m_Net->m_ReceiveBuffer[i];
 
@@ -120,53 +120,53 @@ bool CClientSim::update()
 
 		switch(buf.getType())
 		{
-		case CMessageBuffer::car:
-		case CMessageBuffer::movingObject:
-		{
-			CBinBuffer data = buf.getData();
-			unsigned int pos = 0;
-			Uint8 ID = data.getUint8(pos);
-
-			//find the corresponding moving object
-			CMovingObject *mo = nullptr;
-			//first candidate
-			if(ID < objs.size())
+			case CMessageBuffer::car:
+			case CMessageBuffer::movingObject:
 			{
-				CMovingObject *tmp = (CMovingObject *)objs[ID];
-				if(tmp->getMovObjID() == ID)
-					mo = tmp;
-			}
-			//all other objects
-			if(mo == nullptr)
-				for(unsigned int j=0; j < objs.size(); j++)
+				CBinBuffer data = buf.getData();
+				unsigned int pos = 0;
+				Uint8 ID = data.getUint8(pos);
+
+				//find the corresponding moving object
+				CMovingObject *mo = nullptr;
+				//first candidate
+				if(ID < objs.size())
 				{
-					CMovingObject *tmp = (CMovingObject *)objs[j];
+					CMovingObject *tmp = (CMovingObject *)objs[ID];
 					if(tmp->getMovObjID() == ID)
 						mo = tmp;
 				}
+				//all other objects
+				if(mo == nullptr)
+					for(unsigned int j = 0; j < objs.size(); j++)
+					{
+						CMovingObject *tmp = (CMovingObject *)objs[j];
+						if(tmp->getMovObjID() == ID)
+							mo = tmp;
+					}
 
-			if(mo == nullptr) break; //not found
+				if(mo == nullptr) break; //not found
 
-			mo->setBuffer(buf);
-		}
+				mo->setBuffer(buf);
+			}
 			break;
 
-		case CMessageBuffer::hiscore:
-			m_Hiscore.setBuffer(buf);
-			return false; //ending the game: we received a hiscore
+			case CMessageBuffer::hiscore:
+				m_Hiscore.setBuffer(buf);
+				return false; //ending the game: we received a hiscore
+				break;
+
+			case CMessageBuffer::chat:
+			{
+				CChatMessage msg;
+				msg.setBuffer(buf);
+				theWorld->m_ChatSystem.m_InQueue.push_back(msg); //chat message received from server
+				//printf("Chat message received: %s\n", msg.m_Message.c_str());
+			}
 			break;
 
-		case CMessageBuffer::chat:
-		{
-			CChatMessage msg;
-			msg.setBuffer(buf);
-			theWorld->m_ChatSystem.m_InQueue.push_back(msg); //chat message received from server
-			//printf("Chat message received: %s\n", msg.m_Message.c_str());
-		}
-			break;
-
-		default:
-			break;
+			default:
+				break;
 		}
 
 		//TODO: maybe delete the used messages (maybe not necessary)

@@ -24,8 +24,9 @@
   *@author CJP
   */
 
-class CBound : public CCollisionModel {
-public: 
+class CBound : public CCollisionModel
+{
+public:
 	CBound(CDataManager *manager);
 	~CBound() override;
 

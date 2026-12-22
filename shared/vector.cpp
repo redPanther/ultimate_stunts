@@ -20,22 +20,26 @@
 #include "matrix.h"
 
 CVector::CVector()
-{x=0; y=0; z=0;}
-
-CVector::CVector( float xa, float ya, float za)
 {
-    x = xa;
-    y = ya;
-    z = za;
+	x = 0;
+	y = 0;
+	z = 0;
+}
+
+CVector::CVector(float xa, float ya, float za)
+{
+	x = xa;
+	y = ya;
+	z = za;
 }
 
 CVector const &CVector::operator*=(CMatrix const &val)
 {
 	float xt = x, yt = y, zt = z;
 
-	x = val.Element(0,0)*xt + val.Element(1,0)*yt + val.Element(2,0)*zt;
-	y = val.Element(0,1)*xt + val.Element(1,1)*yt + val.Element(2,1)*zt;
-	z = val.Element(0,2)*xt + val.Element(1,2)*yt + val.Element(2,2)*zt;
+	x = val.Element(0, 0) * xt + val.Element(1, 0) * yt + val.Element(2, 0) * zt;
+	y = val.Element(0, 1) * xt + val.Element(1, 1) * yt + val.Element(2, 1) * zt;
+	z = val.Element(0, 2) * xt + val.Element(1, 2) * yt + val.Element(2, 2) * zt;
 
 	return (*this);
 }
@@ -53,9 +57,9 @@ CVector const &CVector::operator/=(CMatrix const &val)
 {
 	float xt = x, yt = y, zt = z;
 
-	x = val.Element(0,0)*xt + val.Element(0,1)*yt + val.Element(0,2)*zt;
-	y = val.Element(1,0)*xt + val.Element(1,1)*yt + val.Element(1,2)*zt;
-	z = val.Element(2,0)*xt + val.Element(2,1)*yt + val.Element(2,2)*zt;
+	x = val.Element(0, 0) * xt + val.Element(0, 1) * yt + val.Element(0, 2) * zt;
+	y = val.Element(1, 0) * xt + val.Element(1, 1) * yt + val.Element(1, 2) * zt;
+	z = val.Element(2, 0) * xt + val.Element(2, 1) * yt + val.Element(2, 2) * zt;
 
 	return (*this);
 }
@@ -70,7 +74,7 @@ CVector const CVector::operator/(CMatrix const &val) const
 */
 
 CVector const CVector::operator*(float const &val) const
-	{return CVector(x*val,y*val,z*val);}
+{ return CVector(x * val, y * val, z * val); }
 
 CVector const &CVector::operator*=(float const &val)
 {
@@ -81,10 +85,10 @@ CVector const &CVector::operator*=(float const &val)
 }
 
 CVector const operator*(float const &val1, CVector const &val2)
-	{return CVector(val2.x*val1,val2.y*val1,val2.z*val1);}
+{ return CVector(val2.x * val1, val2.y * val1, val2.z * val1); }
 
 CVector const CVector::operator/(float const &val) const
-	{return CVector(x/val, y/val, z/val);}
+{ return CVector(x / val, y / val, z / val); }
 
 CVector const &CVector::operator/=(float const &val)
 {
@@ -96,24 +100,24 @@ CVector const &CVector::operator/=(float const &val)
 
 CVector const CVector::operator+(CVector const &val) const
 {
-	float xt = x+val.x, yt = y+val.y, zt = z+val.z;
+	float xt = x + val.x, yt = y + val.y, zt = z + val.z;
 
-	CVector ret(xt,yt,zt);
+	CVector ret(xt, yt, zt);
 
 	return ret;
 }
 
 CVector const CVector::operator-(CVector const &val) const
 {
-	float xt = x-val.x, yt = y-val.y, zt = z-val.z;
+	float xt = x - val.x, yt = y - val.y, zt = z - val.z;
 
-	CVector ret(xt,yt,zt);
+	CVector ret(xt, yt, zt);
 
 	return ret;
 }
 
 CVector const CVector::operator-() const
-{return CVector(-x,-y,-z);}
+{ return CVector(-x, -y, -z); }
 
 CVector const &CVector::operator+=(CVector const &val)
 {
@@ -140,23 +144,23 @@ float CVector::operator*(CVector const &val) const
 
 float CVector::dotProduct(CVector const &val) const
 {
-	return x*val.x + y*val.y + z*val.z;
+	return x * val.x + y * val.y + z * val.z;
 }
 
 CVector CVector::crossProduct(CVector const &val) const
 {
 	CVector ret;
-	ret.x = y*val.z - z*val.y;
-	ret.y = z*val.x - x*val.z;
-	ret.z = x*val.y - y*val.x;
+	ret.x = y * val.z - z * val.y;
+	ret.y = z * val.x - x * val.z;
+	ret.z = x * val.y - y * val.x;
 	return ret;
 }
 
 float CVector::abs() const
-{return sqrt(abs2());}
+{ return sqrt(abs2()); }
 
 float CVector::abs2() const
-{return x*x+y*y+z*z;}
+{ return x * x + y * y + z * z; }
 
 void CVector::normalise()
 {
@@ -193,7 +197,7 @@ CVector CVector::normal() const
 CVector CVector::component(CVector const &val) const
 {
 	CVector ret;
-	float comp = x*val.x + y*val.y + z*val.z;
+	float comp = x * val.x + y * val.y + z * val.z;
 	ret.x = val.x * comp;
 	ret.y = val.y * comp;
 	ret.z = val.z * comp;

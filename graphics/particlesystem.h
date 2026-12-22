@@ -18,7 +18,9 @@
 #define PARTICLESYSTEM_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "vector.h"
@@ -35,7 +37,7 @@ public:
 	CParticleSystem(unsigned int numParticles);
 	virtual ~CParticleSystem();
 
-	void update(float dt, bool newParticle=true);
+	void update(float dt, bool newParticle = true);
 	virtual void draw(const CMatrix &cammat) const;
 
 	struct SParticle

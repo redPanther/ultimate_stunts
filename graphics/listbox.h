@@ -18,7 +18,9 @@
 #define LISTBOX_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "widget.h"
@@ -47,11 +49,11 @@ public:
 	unsigned int getSelected() const;
 
 	bool m_Cancelled;
+
 protected:
 	CString m_Title; //the total text
 
 	CLongMenu m_Menu;
-
 };
 
 #endif

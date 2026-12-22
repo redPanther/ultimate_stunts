@@ -23,8 +23,9 @@
   *@author CJP
   */
 
-class CTimer {
-public: 
+class CTimer
+{
+public:
 	CTimer();
 	~CTimer();
 
@@ -34,6 +35,7 @@ public:
 	float getF();
 
 	static float getTime();
+
 protected:
 	float m_PreviousTime;
 };

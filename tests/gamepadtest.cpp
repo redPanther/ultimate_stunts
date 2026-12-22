@@ -32,7 +32,7 @@ int main()
 	//Names
 	bool same = true;
 	int names = 0;
-	for(unsigned int code = JOYSTICK; code < JOYSTICK + 2*JOY_NUMCODES; code++)
+	for(unsigned int code = JOYSTICK; code < JOYSTICK + 2 * JOY_NUMCODES; code++)
 	{
 		CString name = CGamepads::code2name(code);
 		if(name == "" || (name.inStr("axis0") >= 0) || (name.inStr("axis1+") >= 0) || (name.inStr("axis1-") >= 0))
@@ -43,8 +43,9 @@ int main()
 	check(same && names > 300, "all codes have a name that can be read back");
 	check(CGamepads::name2code("joy0button0") == JOYSTICK + JOY_BTN, "names of old configuration files still work");
 	check(CGamepads::name2code("j") == 0 && CGamepads::name2code("joy") == 0 &&
-		CGamepads::name2code("joy9up") == 0 && CGamepads::name2code("joy0button999") == 0 &&
-		CGamepads::name2code("joy0axis3") == 0, "invalid names are refused");
+			CGamepads::name2code("joy9up") == 0 && CGamepads::name2code("joy0button999") == 0 &&
+			CGamepads::name2code("joy0axis3") == 0,
+		"invalid names are refused");
 
 	SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
 	SDL_SetHint(SDL_HINT_VIDEODRIVER, "dummy");
@@ -74,7 +75,7 @@ int main()
 		check(pads.isConnected(n), "a new gamepad is opened");
 		SDL_JoystickID id = SDL_JoystickGetDeviceInstanceID(device);
 		SDL_Joystick *js = SDL_JoystickFromInstanceID(id);
-		unsigned int base = JOYSTICK + n*JOY_NUMCODES;
+		unsigned int base = JOYSTICK + n * JOY_NUMCODES;
 
 		SDL_JoystickSetVirtualAxis(js, SDL_CONTROLLER_AXIS_TRIGGERRIGHT, -32768);
 		SDL_JoystickSetVirtualAxis(js, SDL_CONTROLLER_AXIS_TRIGGERLEFT, -32768);

@@ -25,17 +25,18 @@
   *@author CJP
   */
 
-class CTextMessage : public CMessage  {
-public: 
+class CTextMessage : public CMessage
+{
+public:
 	CTextMessage();
 	~CTextMessage() override;
 
 	//For network transfer & other stuff
-	CBinBuffer &getData(CBinBuffer &b) const override;            // returns class data as binbuffer
-	bool setData(const CBinBuffer &b, unsigned int &pos) override;// rebuild class data from binbuffer
+	CBinBuffer &getData(CBinBuffer &b) const override; // returns class data as binbuffer
+	bool setData(const CBinBuffer &b, unsigned int &pos) override; // rebuild class data from binbuffer
 
 	CMessageBuffer::eMessageType getType() const override
-		{return CMessageBuffer::textMessage;}
+	{ return CMessageBuffer::textMessage; }
 
 	CString m_Message;
 };

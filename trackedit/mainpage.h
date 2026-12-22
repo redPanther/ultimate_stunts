@@ -38,8 +38,9 @@
   *@author CJP
   */
 
-class CMainPage : public CGUIPage  {
-public: 
+class CMainPage : public CGUIPage
+{
+public:
 	CMainPage();
 	~CMainPage() override;
 

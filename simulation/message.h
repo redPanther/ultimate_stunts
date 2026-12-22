@@ -25,7 +25,8 @@
 
 #include "messagebuffer.h"
 
-class CMessage {
+class CMessage
+{
 public:
 	CMessage();
 	CMessage(const CMessageBuffer &);
@@ -48,7 +49,6 @@ public:
 	//Uint8 getAC() const { return (m_Data.getAC()); }
 
 	virtual CMessageBuffer::eMessageType getType() const
-		{return CMessageBuffer::badMessage; } //you should reimplement this in derived classes
-
+	{ return CMessageBuffer::badMessage; } //you should reimplement this in derived classes
 };
 #endif

@@ -22,11 +22,11 @@
 #define NUM_SPLITS 4
 
 #define WRONG_WAY_SPEED 5.0 //m/s
-#define WRONG_WAY_TIME 1.5  //s; longer than the top of a looping takes
+#define WRONG_WAY_TIME 1.5 //s; longer than the top of a looping takes
 
 CVector CRaceStatus::tilePosition(const CTrack::CCheckpoint &c)
 {
-	return CVector(c.x*TILESIZE, c.y*VERTSIZE, c.z*TILESIZE);
+	return CVector(c.x * TILESIZE, c.y * VERTSIZE, c.z * TILESIZE);
 }
 
 void CRaceStatus::reset()
@@ -44,7 +44,7 @@ void CRaceStatus::update()
 	if(m_Trackers.size() != theWorld->getNumObjects(CDataObject::eMovingObject)) return;
 	if(theWorld->getTrack()->m_Routes.empty() || theWorld->getTrack()->m_Routes[0].size() < 2) return;
 
-	for(unsigned int i=0; i < m_Trackers.size(); i++)
+	for(unsigned int i = 0; i < m_Trackers.size(); i++)
 	{
 		CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->getType() != CMessageBuffer::car || mo->m_Ghost) continue;
@@ -60,24 +60,25 @@ void CRaceStatus::updateProgress(CCar *car, STracker &t)
 	const CVector &pos = car->m_Position;
 
 	CTrack::CCheckpoint here;
-	here.x = (int)(0.5 + pos.x/TILESIZE);
-	here.y = (int)(pos.y/VERTSIZE); if(pos.y < 0) here.y--;
-	here.z = (int)(0.5 + pos.z/TILESIZE);
+	here.x = (int)(0.5 + pos.x / TILESIZE);
+	here.y = (int)(pos.y / VERTSIZE);
+	if(pos.y < 0) here.y--;
+	here.z = (int)(0.5 + pos.z / TILESIZE);
 
 	//First look close to the last position, because the track can cross itself
 	bool found = false;
-	for(int distance=0; distance <= 10 && !found; distance++)
-		for(int sign=1; sign >= -1 && !found; sign -= 2)
+	for(int distance = 0; distance <= 10 && !found; distance++)
+		for(int sign = 1; sign >= -1 && !found; sign -= 2)
 		{
-			int tile = t.tile + sign*distance;
+			int tile = t.tile + sign * distance;
 			if(tile >= 0 && tile < (int)routes[t.route].size() && routes[t.route][tile] == here)
 			{
 				t.tile = tile;
 				found = true;
 			}
 		}
-	for(unsigned int r=0; r < routes.size() && !found; r++)
-		for(unsigned int i=0; i < routes[r].size() && !found; i++)
+	for(unsigned int r = 0; r < routes.size() && !found; r++)
+		for(unsigned int i = 0; i < routes[r].size() && !found; i++)
 			if(routes[r][i] == here)
 			{
 				t.route = r;
@@ -92,15 +93,15 @@ void CRaceStatus::updateProgress(CCar *car, STracker &t)
 	}
 
 	const CTrack::CRoute &route = routes[t.route];
-	int next = t.tile+1 < (int)route.size() ? t.tile+1 : t.tile;
-	int previous = t.tile > 0 ? t.tile-1 : 0;
+	int next = t.tile + 1 < (int)route.size() ? t.tile + 1 : t.tile;
+	int previous = t.tile > 0 ? t.tile - 1 : 0;
 	CVector direction = tilePosition(route[next]) - tilePosition(route[previous]);
 	if(direction.abs2() < 1.0) return;
 	direction = direction.normal();
 
 	//Position on the main route, in tiles
 	float along = (pos - tilePosition(route[t.tile])).dotProduct(direction) / TILESIZE;
-	if(along >  0.5) along =  0.5;
+	if(along > 0.5) along = 0.5;
 	if(along < -0.5) along = -0.5;
 	float progress = t.tile + along;
 	if(t.route > 0)
@@ -110,10 +111,10 @@ void CRaceStatus::updateProgress(CCar *car, STracker &t)
 		progress = from + (to - from) * progress / (route.size() - 1);
 	}
 	progress /= routes[0].size() - 1;
-	car->m_Race.progress = progress < 0.0f ? 0.0f : progress > 1.0f ? 1.0f : progress;
+	car->m_Race.progress = progress < 0.0f ? 0.0f : (progress > 1.0f ? 1.0f : progress);
 
 	//Reversing in the right direction is allowed
-	CVector nose = car->m_OrientationMatrix * CVector(0,0,-1);
+	CVector nose = car->m_OrientationMatrix * CVector(0, 0, -1);
 	bool wrong = !theWorld->m_StuntMode && car->m_Velocity.dotProduct(direction) < -WRONG_WAY_SPEED && nose.dotProduct(direction) < -0.3;
 	t.wrongTime = wrong ? t.wrongTime + theWorld->m_Lastdt : 0.0;
 	car->m_Race.wrongWay = t.wrongTime > WRONG_WAY_TIME;
@@ -154,7 +155,7 @@ bool CRaceStatus::isAhead(const CCar *a, const CCar *b)
 void CRaceStatus::updatePlaces()
 {
 	std::vector<CCar *> cars;
-	for(unsigned int i=0; i < m_Trackers.size(); i++)
+	for(unsigned int i = 0; i < m_Trackers.size(); i++)
 	{
 		CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->getType() == CMessageBuffer::car && !mo->m_Ghost) cars.push_back((CCar *)mo);

@@ -19,7 +19,9 @@
 #define BODY_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "vector.h"

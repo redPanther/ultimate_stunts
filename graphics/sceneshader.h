@@ -41,32 +41,39 @@ public:
 
 	//False if the OpenGL driver can't do it. Requires an OpenGL context.
 	bool init(unsigned int shadowMapSize);
-	bool hasShadows() const {return m_ShadowSize > 0;}
+	bool hasShadows() const { return m_ShadowSize > 0; }
 
 	//The first shadow map is sharp and covers the surroundings of the camera,
 	//the next one is coarser and covers more.
-	enum {NUM_CASCADES = 2};
+	enum
+	{
+		NUM_CASCADES = 2
+	};
 	void beginShadowMap(unsigned int cascade, const CCamera &camera, const CVector &lightDir);
 	void endShadowMap();
 
 	//The world-space area where objects can throw a shadow on the current map
-	const CVector &getShadowCenter() const {return m_ShadowCenter;}
-	float getShadowRadius() const {return m_ShadowRadius;}
+	const CVector &getShadowCenter() const { return m_ShadowCenter; }
+	float getShadowRadius() const { return m_ShadowRadius; }
 
 	//Headlights of cars; at most MAX_LAMPS are used
-	enum {MAX_LAMPS = 4};
-	struct SLamp {CVector position, direction;};
-	void setLamps(const std::vector<SLamp> &lamps) {m_Lamps = lamps;}
+	enum
+	{
+		MAX_LAMPS = 4
+	};
+	struct SLamp
+	{ CVector position, direction; };
+	void setLamps(const std::vector<SLamp> &lamps) { m_Lamps = lamps; }
 
 	//Surfaces shine when it rains
-	void setWetness(float wetness) {m_Wetness = wetness;}
+	void setWetness(float wetness) { m_Wetness = wetness; }
 
 	//The settings above are used by the next begin()
 	void begin(const CCamera &camera);
 	void end();
 
 	//The shader that is in use now; NULL for the fixed pipeline
-	static CSceneShader *getActive() {return m_Active;}
+	static CSceneShader *getActive() { return m_Active; }
 
 	//To be called by the drawing code when a shader is active:
 	void setTextured(bool textured);
@@ -74,7 +81,10 @@ public:
 	void setGhost(bool ghost); //pale colors
 
 	//Deformation of the next objects, in their own coordinates
-	enum {MAX_DENTS = 8};
+	enum
+	{
+		MAX_DENTS = 8
+	};
 	struct SDent
 	{
 		CVector position, direction; //direction: inwards

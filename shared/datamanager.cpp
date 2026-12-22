@@ -23,7 +23,7 @@
 CDataManager::CDataManager()
 {
 	//initialise array
-	for(unsigned int i=0; i < CDataObject::eEnumTop; i++)
+	for(unsigned int i = 0; i < CDataObject::eEnumTop; i++)
 		m_Objects.push_back(vector<CDataObject *>());
 }
 
@@ -37,19 +37,19 @@ CDataObject *CDataManager::getObject(CDataObject::eDataType type, unsigned int I
 	if(ID >= (m_Objects[type]).size())
 	{
 		CString name;
-		if(type == CDataObject::eNone)           name = "None";
-		if(type == CDataObject::eTrack)          name = "Track";
+		if(type == CDataObject::eNone) name = "None";
+		if(type == CDataObject::eTrack) name = "Track";
 		if(type == CDataObject::eCollisionModel) name = "CollisionModel";
-		if(type == CDataObject::eBound)          name = "Bound";
-		if(type == CDataObject::eTileModel)      name = "TileModel";
-		if(type == CDataObject::eMaterial)       name = "Material";
-		if(type == CDataObject::eMovingObject)   name = "MovingObject";
-		if(type == CDataObject::eGraphObj)       name = "GraphObj";
-		if(type == CDataObject::eTexture)        name = "Texture";
-		if(type == CDataObject::eSample)         name = "Sample";
+		if(type == CDataObject::eBound) name = "Bound";
+		if(type == CDataObject::eTileModel) name = "TileModel";
+		if(type == CDataObject::eMaterial) name = "Material";
+		if(type == CDataObject::eMovingObject) name = "MovingObject";
+		if(type == CDataObject::eGraphObj) name = "GraphObj";
+		if(type == CDataObject::eTexture) name = "Texture";
+		if(type == CDataObject::eSample) name = "Sample";
 		printf("Errror in CDataManager::getObject (shared/datamanager.cpp):\n"
-			"  Object requested with ID %d, but there are only %lu"
- 			"  objects of type %d (%s)\n",
+			   "  Object requested with ID %d, but there are only %lu"
+			   "  objects of type %d (%s)\n",
 			ID, static_cast<unsigned long>(m_Objects[type].size()),
 			type, name.c_str());
 		return nullptr;
@@ -62,19 +62,19 @@ const CDataObject *CDataManager::getObject(CDataObject::eDataType type, unsigned
 	if(ID >= (m_Objects[type]).size())
 	{
 		CString name;
-		if(type == CDataObject::eNone)           name = "None";
-		if(type == CDataObject::eTrack)          name = "Track";
+		if(type == CDataObject::eNone) name = "None";
+		if(type == CDataObject::eTrack) name = "Track";
 		if(type == CDataObject::eCollisionModel) name = "CollisionModel";
-		if(type == CDataObject::eBound)          name = "Bound";
-		if(type == CDataObject::eTileModel)      name = "TileModel";
-		if(type == CDataObject::eMaterial)       name = "Material";
-		if(type == CDataObject::eMovingObject)   name = "MovingObject";
-		if(type == CDataObject::eGraphObj)       name = "GraphObj";
-		if(type == CDataObject::eTexture)        name = "Texture";
-		if(type == CDataObject::eSample)         name = "Sample";
+		if(type == CDataObject::eBound) name = "Bound";
+		if(type == CDataObject::eTileModel) name = "TileModel";
+		if(type == CDataObject::eMaterial) name = "Material";
+		if(type == CDataObject::eMovingObject) name = "MovingObject";
+		if(type == CDataObject::eGraphObj) name = "GraphObj";
+		if(type == CDataObject::eTexture) name = "Texture";
+		if(type == CDataObject::eSample) name = "Sample";
 		printf("Errror in CDataManager::getObject (shared/datamanager.cpp):\n"
-			"  Object requested with ID %d, but there are only %lu"
- 			"  objects of type %d (%s)\n",
+			   "  Object requested with ID %d, but there are only %lu"
+			   "  objects of type %d (%s)\n",
 			ID, static_cast<unsigned long>(m_Objects[type].size()),
 			type, name.c_str());
 		return nullptr;
@@ -109,7 +109,7 @@ void CDataManager::unloadAll(CDataObject::eDataType type)
 {
 	if(type == CDataObject::eNone)
 	{
-		for(unsigned int t=0; t < CDataObject::eEnumTop; t++)
+		for(unsigned int t = 0; t < CDataObject::eEnumTop; t++)
 			while(m_Objects[t].size() > 0)
 			{
 				unloadObject(t, 0);
@@ -131,7 +131,7 @@ vector<CDataObject *> CDataManager::getObjectArray(CDataObject::eDataType type)
 vector<const CDataObject *> CDataManager::getObjectArray(CDataObject::eDataType type) const
 {
 	vector<const CDataObject *> ret;
-	for(unsigned int i=0; i < m_Objects[type].size(); i++)
+	for(unsigned int i = 0; i < m_Objects[type].size(); i++)
 		ret.push_back(m_Objects[type][i]);
 
 	return ret;
@@ -148,8 +148,8 @@ vector<CDataObject *> CDataManager::getSubset(CDataObject::eDataType type, const
 		int sp = indices.inStr(' ');
 		if(sp > 0)
 		{
-			int n = indices.mid(0,sp).toInt();
-			indices= indices.mid(sp+1, indices.length()-sp-1);
+			int n = indices.mid(0, sp).toInt();
+			indices = indices.mid(sp + 1, indices.length() - sp - 1);
 			//printf("    Adding %d\n", n);
 			CDataObject *obj = getObject(type, n);
 			ret.push_back(obj);
@@ -187,7 +187,7 @@ CString CDataManager::loadFilesFromString(CDataObject::eDataType type, const CSt
 		else
 		{
 			thisFile = theString.mid(0, semicol);
-			theString   = theString.mid(semicol+1);
+			theString = theString.mid(semicol + 1);
 		}
 
 		thisFile.Trim();
@@ -204,7 +204,7 @@ CString CDataManager::loadFilesFromString(CDataObject::eDataType type, const CSt
 		else
 		{
 			filename = thisFile.mid(0, space);
-			thisFile = thisFile.mid(space+1);
+			thisFile = thisFile.mid(space + 1);
 
 			//Texture parameters
 			plist = CParamList(thisFile);
@@ -215,15 +215,19 @@ CString CDataManager::loadFilesFromString(CDataObject::eDataType type, const CSt
 		int ID = loadObject(filename, plist, type);
 
 		if(ret == "")
-			{ret = CString(ID);}
+		{
+			ret = CString(ID);
+		}
 		else
-			{ret += CString(" ") + ID;}
+		{
+			ret += CString(" ") + ID;
+		}
 	}
 
 	return ret;
 }
 
-CDataObject *CDataManager::createObject(const CString &/*filename*/, const CParamList &/*plist*/, CDataObject::eDataType type)
+CDataObject *CDataManager::createObject(const CString & /*filename*/, const CParamList & /*plist*/, CDataObject::eDataType type)
 {
 	if(type == CDataObject::eNone)
 		return new CDataObject(this, CDataObject::eNone);
@@ -233,7 +237,7 @@ CDataObject *CDataManager::createObject(const CString &/*filename*/, const CPara
 
 int CDataManager::findObject(const CString &filename, const CParamList plist, CDataObject::eDataType type)
 {
-	for(unsigned int i=0; i < m_Objects[type].size(); i++)
+	for(unsigned int i = 0; i < m_Objects[type].size(); i++)
 	{
 		CDataObject *obj = m_Objects[type][i];
 		if(obj->getFilename() == filename && obj->getParamList() == plist)

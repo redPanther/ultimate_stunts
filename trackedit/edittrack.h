@@ -25,8 +25,9 @@
   *@author CJP
   */
 
-class CEditTrack : public CTrack  {
-public: 
+class CEditTrack : public CTrack
+{
+public:
 	CEditTrack(CDataManager *manager);
 	~CEditTrack() override;
 

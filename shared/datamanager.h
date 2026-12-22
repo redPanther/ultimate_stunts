@@ -24,8 +24,9 @@
   *@author CJP
   */
 
-class CDataManager {
-public: 
+class CDataManager
+{
+public:
 	CDataManager();
 	virtual ~CDataManager();
 
@@ -36,13 +37,13 @@ public:
 
 	ID's count up from 0 (every type counts separately)
 	*/
-	int loadObject(const CString &filename, const CParamList plist, CDataObject::eDataType type=CDataObject::eNone);
+	int loadObject(const CString &filename, const CParamList plist, CDataObject::eDataType type = CDataObject::eNone);
 
 	//returns the object with the ID
 	CDataObject *getObject(CDataObject::eDataType type, unsigned int ID);
 	const CDataObject *getObject(CDataObject::eDataType type, unsigned int ID) const;
 	unsigned int getNumObjects(CDataObject::eDataType type) const
-		{return m_Objects[type].size();}
+	{ return m_Objects[type].size(); }
 
 	vector<CDataObject *> getObjectArray(CDataObject::eDataType type);
 	vector<const CDataObject *> getObjectArray(CDataObject::eDataType type) const;
@@ -57,14 +58,14 @@ public:
 	//This invalidates all IDs >= i:
 	virtual void unloadObject(unsigned int type, unsigned int i);
 
-	virtual void unloadAll(CDataObject::eDataType type=CDataObject::eNone);
+	virtual void unloadAll(CDataObject::eDataType type = CDataObject::eNone);
 
 protected:
 	virtual CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type);
 
 	int findObject(const CString &filename, const CParamList plist, CDataObject::eDataType type);
-	
-	vector<vector<CDataObject *> > m_Objects; //two dimensional array
+
+	vector<vector<CDataObject *>> m_Objects; //two dimensional array
 };
 
 #endif

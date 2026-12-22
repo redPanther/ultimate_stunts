@@ -39,8 +39,9 @@
   *@author CJP
   */
 
-class CGameGUI : public CGUI  {
-public: 
+class CGameGUI : public CGUI
+{
+public:
 	CGameGUI(CGameWinSystem *winsys);
 	~CGameGUI() override;
 
@@ -64,12 +65,12 @@ protected:
 	//all data of the last times the menus were passed
 	enum eGameType
 	{
-		LocalGame=1,
+		LocalGame = 1,
 		NewNetwork,
 		JoinNetwork,
 		ViewReplay
 	} m_GameType;
-	void initGameType(bool keepServerAlive=false, bool keepReplayFile=false);
+	void initGameType(bool keepServerAlive = false, bool keepReplayFile = false);
 
 	CString m_HostName;
 	int m_HostPort;
@@ -114,36 +115,36 @@ protected:
 
 	//The menu starters:
 	CString viewMainMenu();
-		CString viewRaceSetup();
-		CString viewCupMenu();
-		CString viewCareer();
-			CString viewCareerRaces();
-			CString viewGarage();
-			void viewWorkshop(unsigned int car);
-			CString viewCarDealer();
-			void driveCareerRace(unsigned int league, unsigned int event);
-		CString viewChampionship();
-		CString playGame();
-			bool load();
-			void unload();
-		CString viewGameTypeMenu();
-		CString viewSelectServerMenu();
-		CString viewTrackMenu();
-			CString editTrack();
-			CString viewLoadTrackMenu();
-			CString viewRandomTrackMenu();
-			CString createRandomTrack();
-			void keepRandomTrack();
-			void testDrive(const CString &trackFile);
-			void deleteTrackFiles(const CString &trackFile);
-		CString viewReplayMenu();
-		CString viewReplay();
-		CString viewPlayersMenu();
-		CString viewPlayerMenu();
-		CString viewCarMenu();
-		CString viewOptionsMenu();
-		CString viewCreditsMenu();
-		CString viewHiscore();
+	CString viewRaceSetup();
+	CString viewCupMenu();
+	CString viewCareer();
+	CString viewCareerRaces();
+	CString viewGarage();
+	void viewWorkshop(unsigned int car);
+	CString viewCarDealer();
+	void driveCareerRace(unsigned int league, unsigned int event);
+	CString viewChampionship();
+	CString playGame();
+	bool load();
+	void unload();
+	CString viewGameTypeMenu();
+	CString viewSelectServerMenu();
+	CString viewTrackMenu();
+	CString editTrack();
+	CString viewLoadTrackMenu();
+	CString viewRandomTrackMenu();
+	CString createRandomTrack();
+	void keepRandomTrack();
+	void testDrive(const CString &trackFile);
+	void deleteTrackFiles(const CString &trackFile);
+	CString viewReplayMenu();
+	CString viewReplay();
+	CString viewPlayersMenu();
+	CString viewPlayerMenu();
+	CString viewCarMenu();
+	CString viewOptionsMenu();
+	CString viewCreditsMenu();
+	CString viewHiscore();
 
 	//The menu pages:
 	CGUIPage m_LanguagePage;
@@ -180,7 +181,7 @@ protected:
 	void saveCareer();
 	int findCar(const CString &name) const; //"cars/name.conf"; -1 = not found
 	//Returns the selected line, or -1. Shows a car beside the menu.
-	int runCareerMenu(const CString &title, const vector<CString> &lines, const vector<int> &cars, unsigned int selected=0);
+	int runCareerMenu(const CString &title, const vector<CString> &lines, const vector<int> &cars, unsigned int selected = 0);
 	CString getMoneyText(int money) const;
 	bool playSingleRace(const vector<SPlayerDescr> &players, const CString &track, bool stunts);
 

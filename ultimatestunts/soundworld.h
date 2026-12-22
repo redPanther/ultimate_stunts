@@ -19,7 +19,9 @@
 #define SOUNDWORLD_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "sndsample.h"
@@ -33,7 +35,7 @@ using namespace std;
 
 class CSoundWorld : public CDataManager
 {
-public: 
+public:
 	CSoundWorld();
 	~CSoundWorld() override;
 
@@ -44,7 +46,6 @@ public:
 
 protected:
 	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;
-
 };
 
 #endif

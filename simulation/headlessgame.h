@@ -13,11 +13,11 @@ public:
 		theWorld->m_Lastdt = dt;
 		theWorld->m_LastTime += dt;
 
-		for(unsigned int i=0; i < m_Players.size(); i++)
+		for(unsigned int i = 0; i < m_Players.size(); i++)
 			m_Players[i]->update();
 
 		bool ret = true;
-		for(unsigned int i=0; i < m_Simulations.size(); i++)
+		for(unsigned int i = 0; i < m_Simulations.size(); i++)
 			ret = ret && m_Simulations[i]->update();
 
 		m_RaceStatus.update();

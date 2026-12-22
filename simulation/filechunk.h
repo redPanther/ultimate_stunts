@@ -26,7 +26,7 @@
   */
 
 #define FILECHUNK_SIZE 1024
-  
+
 class CFileChunk : public CMessage
 {
 public:
@@ -42,7 +42,7 @@ public:
 
 		//All other bytes:
 		m_Data.clear();
-		for(unsigned int i=pos; i < b.size(); i++)
+		for(unsigned int i = pos; i < b.size(); i++)
 			m_Data.push_back(b.getUint8(pos));
 
 		return true;
@@ -54,14 +54,13 @@ public:
 		b += m_ChunkID;
 		b += m_FileSize;
 
-		for(unsigned int i=0; i < m_Data.size(); i++)
+		for(unsigned int i = 0; i < m_Data.size(); i++)
 			b += m_Data[i];
 
 		return b;
 	}
 
-	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::fileChunk;}
+	CMessageBuffer::eMessageType getType() const override { return CMessageBuffer::fileChunk; }
 };
 
 #endif
-

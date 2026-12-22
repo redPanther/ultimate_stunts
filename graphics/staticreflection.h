@@ -25,8 +25,9 @@
   *@author CJP
   */
 
-class CStaticReflection : public CReflection , public CTexture {
-public: 
+class CStaticReflection : public CReflection, public CTexture
+{
+public:
 	CStaticReflection();
 	~CStaticReflection() override;
 

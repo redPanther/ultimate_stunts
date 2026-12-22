@@ -19,7 +19,9 @@
 #define CARRULESTATUS_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 
@@ -27,8 +29,9 @@ using namespace std;
   *@author CJP
   */
 
-class CCarRuleStatus {
-public: 
+class CCarRuleStatus
+{
+public:
 	CCarRuleStatus();
 	~CCarRuleStatus();
 
@@ -47,9 +50,9 @@ public:
 	bool giveUp();
 	bool addPenalty(float time);
 
-	float startTime;	//time when it started racing
-	float penaltyTime;	//penalty time accumulated while playing
-	float finishTime;	//time when it finished racing
+	float startTime; //time when it started racing
+	float penaltyTime; //penalty time accumulated while playing
+	float finishTime; //time when it finished racing
 
 	enum
 	{
@@ -72,10 +75,10 @@ public:
 	//How well cars survive collisions
 	struct SDamageModel
 	{
-		const char *name;   //value of the difficulty setting
-		float minSpeed;     //slower collisions do no damage (m/s)
-		float wreckSpeed;   //a single collision at this speed wrecks a new car (m/s)
-		float powerLoss;    //lost part of the engine power just before being wrecked
+		const char *name; //value of the difficulty setting
+		float minSpeed; //slower collisions do no damage (m/s)
+		float wreckSpeed; //a single collision at this speed wrecks a new car (m/s)
+		float powerLoss; //lost part of the engine power just before being wrecked
 	};
 	const SDamageModel *m_DamageModel; //NULL: cars are indestructible
 

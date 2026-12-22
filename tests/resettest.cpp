@@ -45,7 +45,7 @@ static float distance(const CCar *car, const CVector &pos)
 
 static void run(CHeadlessGame &game, float seconds)
 {
-	for(int i=0; i < int(seconds / 0.02); i++) game.step(0.02);
+	for(int i = 0; i < int(seconds / 0.02); i++) game.step(0.02);
 }
 
 static void reset(CHeadlessGame &game, CTestPlayer &player)
@@ -69,7 +69,10 @@ static void test(bool allowed)
 	choice.m_Filename = "cars/ferrarispider.conf";
 	choice.m_PlayerName = "resettest";
 	if(!game.addPlayer(&player, choice) || !game.readyAndLoad())
-		{check(false, "loads the game"); return;}
+	{
+		check(false, "loads the game");
+		return;
+	}
 	game.setStartTime();
 
 	CCar *car = (CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
@@ -112,7 +115,7 @@ static void test(bool allowed)
 	check(distance(car, first) > 20.0 && (third - second).abs() > 20.0, "goes back further the next times");
 	check(car->isOnRoad(), "is on the road there, too");
 
-	for(int i=0; i < 6; i++) reset(game, player);
+	for(int i = 0; i < 6; i++) reset(game, player);
 	//Drive in the wrong direction from here
 	check(!car->m_Race.wrongWay, "isn't warned when standing still");
 	CMatrix turn;
@@ -122,7 +125,7 @@ static void test(bool allowed)
 	car->m_OrientationMatrix = turn * right;
 	car->m_Velocity = car->m_OrientationMatrix * CVector(0, 0, -15);
 	bool warned = false;
-	for(int i=0; i < 100; i++)
+	for(int i = 0; i < 100; i++)
 	{
 		car->m_Velocity = car->m_OrientationMatrix * CVector(0, 0, -15);
 		game.step(0.02);
@@ -137,7 +140,7 @@ static void test(bool allowed)
 	check(distance(car, last) < 1.0, "doesn't go back without limit");
 
 	player.m_Drive = true;
-	for(int i=0; i < 200*50 && status.state == CCarRuleStatus::eRacing; i++) game.step(0.02);
+	for(int i = 0; i < 200 * 50 && status.state == CCarRuleStatus::eRacing; i++) game.step(0.02);
 	check(status.state == CCarRuleStatus::eFinished, "can still finish");
 }
 

@@ -31,319 +31,327 @@ Modified by CJP
 
 #include "usmacros.h"
 
-#define MK_ID(a,b,c,d) ((((Uint32)(a))<<24)| \
-			(((Uint32)(b))<<16)| \
-			(((Uint32)(c))<< 8)| \
-			(((Uint32)(d))    ))
+#define MK_ID(a, b, c, d) ((((Uint32)(a)) << 24) | \
+	(((Uint32)(b)) << 16) | \
+	(((Uint32)(c)) << 8) | \
+	(((Uint32)(d))))
 
-#define ID_FORM MK_ID('F','O','R','M')
-#define ID_LWOB MK_ID('L','W','O','B')
-#define ID_PNTS MK_ID('P','N','T','S')
-#define ID_SRFS MK_ID('S','R','F','S')
-#define ID_SURF MK_ID('S','U','R','F')
-#define ID_POLS MK_ID('P','O','L','S')
-#define ID_COLR MK_ID('C','O','L','R')
+#define ID_FORM MK_ID('F', 'O', 'R', 'M')
+#define ID_LWOB MK_ID('L', 'W', 'O', 'B')
+#define ID_PNTS MK_ID('P', 'N', 'T', 'S')
+#define ID_SRFS MK_ID('S', 'R', 'F', 'S')
+#define ID_SURF MK_ID('S', 'U', 'R', 'F')
+#define ID_POLS MK_ID('P', 'O', 'L', 'S')
+#define ID_COLR MK_ID('C', 'O', 'L', 'R')
 
 static int read_char(FILE *f)
 {
-  int c = fgetc(f);
-  if(c == EOF) return 0;
-  /*g_return_val_if_fail(c != EOF, 0);*/
-  return c;
+	int c = fgetc(f);
+	if(c == EOF) return 0;
+	/*g_return_val_if_fail(c != EOF, 0);*/
+	return c;
 }
 
 static int read_short(FILE *f)
 {
-  return (read_char(f)<<8) | read_char(f);
+	return (read_char(f) << 8) | read_char(f);
 }
 
 static Uint32 read_long(FILE *f)
 {
-  return (read_char(f)<<24) | (read_char(f)<<16) | (read_char(f)<<8) | read_char(f);
+	return (read_char(f) << 24) | (read_char(f) << 16) | (read_char(f) << 8) | read_char(f);
 }
 
 static float read_float(FILE *f)
 {
-  float r;
-  Uint32 x = read_long(f);
-  assert(sizeof(float) == sizeof(Uint32));
-  memcpy(&r, &x, sizeof(r));
-  return r;
+	float r;
+	Uint32 x = read_long(f);
+	assert(sizeof(float) == sizeof(Uint32));
+	memcpy(&r, &x, sizeof(r));
+	return r;
 }
 
 static int read_string(FILE *f, char *s)
 {
-  int c;
-  int cnt = 0;
-  do {
-    c = read_char(f);
-    if (cnt < LW_MAX_NAME_LEN)
-      s[cnt] = c;
-    else
-      s[LW_MAX_NAME_LEN-1] = 0;
-    cnt++;
-  } while (c != 0);
-  /* if length of string (including \0) is odd skip another byte */
-  if (cnt%2) {
-    read_char(f);
-    cnt++;
-  }
-  return cnt;
+	int c;
+	int cnt = 0;
+	do
+	{
+		c = read_char(f);
+		if(cnt < LW_MAX_NAME_LEN)
+			s[cnt] = c;
+		else
+			s[LW_MAX_NAME_LEN - 1] = 0;
+		cnt++;
+	} while(c != 0);
+	/* if length of string (including \0) is odd skip another byte */
+	if(cnt % 2)
+	{
+		read_char(f);
+		cnt++;
+	}
+	return cnt;
 }
 
 static void read_srfs(FILE *f, int nbytes, lwObject *lwo)
 {
-  int guess_cnt = lwo->material_cnt;
-  printf("initial guess_cnt = %d\n", guess_cnt);
+	int guess_cnt = lwo->material_cnt;
+	printf("initial guess_cnt = %d\n", guess_cnt);
 
-  while (nbytes > 0) {
-    lwMaterial *material;
+	while(nbytes > 0)
+	{
+		lwMaterial *material;
 
-    /* allocate more memory for materials if needed */
-    if (guess_cnt <= lwo->material_cnt) {
-      guess_cnt += guess_cnt/2 + 4;
-      printf("guess_cnt = %d\n", guess_cnt);
-      lwo->material = realloc(lwo->material, sizeof(lwMaterial)*guess_cnt);
-    }
-    printf("we have enough materials\n");
+		/* allocate more memory for materials if needed */
+		if(guess_cnt <= lwo->material_cnt)
+		{
+			guess_cnt += guess_cnt / 2 + 4;
+			printf("guess_cnt = %d\n", guess_cnt);
+			lwo->material = realloc(lwo->material, sizeof(lwMaterial) * guess_cnt);
+		}
+		printf("we have enough materials\n");
 
-    material = lwo->material + lwo->material_cnt++;
-    printf("material_cnt = %d\n", lwo->material_cnt);
+		material = lwo->material + lwo->material_cnt++;
+		printf("material_cnt = %d\n", lwo->material_cnt);
 
-    /* read name */
-    nbytes -= read_string(f,material->name);
+		/* read name */
+		nbytes -= read_string(f, material->name);
 
-    /* defaults */
-    material->r = 0.7;
-    material->g = 0.7;
-    material->b = 0.7;
-  }
-  printf("changing back to %d materials\n", lwo->material_cnt);
-  lwo->material = realloc(lwo->material, sizeof(lwMaterial)*lwo->material_cnt);
+		/* defaults */
+		material->r = 0.7;
+		material->g = 0.7;
+		material->b = 0.7;
+	}
+	printf("changing back to %d materials\n", lwo->material_cnt);
+	lwo->material = realloc(lwo->material, sizeof(lwMaterial) * lwo->material_cnt);
 }
 
 
 static void read_surf(FILE *f, int nbytes, lwObject *lwo)
 {
-  int i;
-  char name[LW_MAX_NAME_LEN];
-  lwMaterial *material = NULL;
+	int i;
+	char name[LW_MAX_NAME_LEN];
+	lwMaterial *material = NULL;
 
-  /* read surface name */
-  nbytes -= read_string(f,name);
+	/* read surface name */
+	nbytes -= read_string(f, name);
 
-  /* find material */
-  for (i=0; i< lwo->material_cnt; i++) {
-    if (strcmp(lwo->material[i].name,name) == 0) {
-      material = &lwo->material[i];
-      break;
-    }
-  }
-  if(material == NULL) return;
-  /*g_return_if_fail(material != NULL);*/
+	/* find material */
+	for(i = 0; i < lwo->material_cnt; i++)
+	{
+		if(strcmp(lwo->material[i].name, name) == 0)
+		{
+			material = &lwo->material[i];
+			break;
+		}
+	}
+	if(material == NULL) return;
+	/*g_return_if_fail(material != NULL);*/
 
-  /* read values */
-  while (nbytes > 0) {
-    int id = read_long(f);
-    int len = read_short(f);
-    nbytes -= 6 + len + (len%2);
+	/* read values */
+	while(nbytes > 0)
+	{
+		int id = read_long(f);
+		int len = read_short(f);
+		nbytes -= 6 + len + (len % 2);
 
-    switch (id) {
-    case ID_COLR:
-      material->r = read_char(f) / 255.0;
-      material->g = read_char(f) / 255.0;
-      material->b = read_char(f) / 255.0;
-      read_char(f); /* dummy */
-      break;
-    default:
-      fseek(f, len+(len%2), SEEK_CUR);
-    }
-  }
+		switch(id)
+		{
+			case ID_COLR:
+				material->r = read_char(f) / 255.0;
+				material->g = read_char(f) / 255.0;
+				material->b = read_char(f) / 255.0;
+				read_char(f); /* dummy */
+				break;
+			default:
+				fseek(f, len + (len % 2), SEEK_CUR);
+		}
+	}
 }
 
 
 static void read_pols(FILE *f, int nbytes, lwObject *lwo)
 {
-  int guess_cnt = lwo->face_cnt;
+	int guess_cnt = lwo->face_cnt;
 
-  while (nbytes > 0) {
-    lwFace *face;
-    int i;
+	while(nbytes > 0)
+	{
+		lwFace *face;
+		int i;
 
-    /* allocate more memory for polygons if necessary */
-    if (guess_cnt <= lwo->face_cnt) {
-      guess_cnt += guess_cnt + 4;
-      lwo->face = realloc(lwo->face, sizeof(lwFace)*guess_cnt);
-    }
-    face = lwo->face + lwo->face_cnt++;
+		/* allocate more memory for polygons if necessary */
+		if(guess_cnt <= lwo->face_cnt)
+		{
+			guess_cnt += guess_cnt + 4;
+			lwo->face = realloc(lwo->face, sizeof(lwFace) * guess_cnt);
+		}
+		face = lwo->face + lwo->face_cnt++;
 
-    /* number of points in this face */
-    face->index_cnt = read_short(f);
-    nbytes -= 2;
+		/* number of points in this face */
+		face->index_cnt = read_short(f);
+		nbytes -= 2;
 
-    /* allocate space for points */
-    face->index = malloc(sizeof(int)*face->index_cnt);
+		/* allocate space for points */
+		face->index = malloc(sizeof(int) * face->index_cnt);
 
-    /* read points in */
-    for (i=0; i<face->index_cnt; i++) {
-      face->index[i] = read_short(f);
-      nbytes -= 2;
-    }
+		/* read points in */
+		for(i = 0; i < face->index_cnt; i++)
+		{
+			face->index[i] = read_short(f);
+			nbytes -= 2;
+		}
 
-    /* read surface material */
-    face->material = read_short(f);
-    nbytes -= 2;
+		/* read surface material */
+		face->material = read_short(f);
+		nbytes -= 2;
 
-    /* skip over detail  polygons */
-    if (face->material < 0) {
-      int det_cnt;
-      face->material = -face->material;
-      det_cnt = read_short(f);
-      nbytes -= 2;
-      while (det_cnt-- > 0) {
-	int cnt = read_short(f);
-	fseek(f, cnt*2+2, SEEK_CUR);
-	nbytes -= cnt*2+2;
-      }
-    }
-    face->material -= 1;
-  }
-  /* readjust to true size */
-  lwo->face = realloc(lwo->face, sizeof(lwFace)*lwo->face_cnt);
+		/* skip over detail  polygons */
+		if(face->material < 0)
+		{
+			int det_cnt;
+			face->material = -face->material;
+			det_cnt = read_short(f);
+			nbytes -= 2;
+			while(det_cnt-- > 0)
+			{
+				int cnt = read_short(f);
+				fseek(f, cnt * 2 + 2, SEEK_CUR);
+				nbytes -= cnt * 2 + 2;
+			}
+		}
+		face->material -= 1;
+	}
+	/* readjust to true size */
+	lwo->face = realloc(lwo->face, sizeof(lwFace) * lwo->face_cnt);
 }
-
 
 
 static void read_pnts(FILE *f, int nbytes, lwObject *lwo)
 {
-  int i;
-  lwo->vertex_cnt = nbytes / 12;
-  lwo->vertex = malloc(sizeof(float)*lwo->vertex_cnt*3);
-  for (i=0; i<lwo->vertex_cnt; i++) {
-    lwo->vertex[i*3+0] = read_float(f);
-    lwo->vertex[i*3+1] = read_float(f);
-    lwo->vertex[i*3+2] = read_float(f);
-  }
+	int i;
+	lwo->vertex_cnt = nbytes / 12;
+	lwo->vertex = malloc(sizeof(float) * lwo->vertex_cnt * 3);
+	for(i = 0; i < lwo->vertex_cnt; i++)
+	{
+		lwo->vertex[i * 3 + 0] = read_float(f);
+		lwo->vertex[i * 3 + 1] = read_float(f);
+		lwo->vertex[i * 3 + 2] = read_float(f);
+	}
 }
-
-
-
-
 
 
 int lw_is_lwobject(const char *lw_file)
 {
-  FILE *f = fopen(lw_file, "rb");
-  if (f) {
-    Uint32 form = read_long(f);
-    Uint32 nlen = read_long(f);
-    Uint32 lwob = read_long(f);
-    fclose(f);
-    if (form == ID_FORM && nlen != 0 && lwob == ID_LWOB)
-      return 1;
-  }
-  return 0;
+	FILE *f = fopen(lw_file, "rb");
+	if(f)
+	{
+		Uint32 form = read_long(f);
+		Uint32 nlen = read_long(f);
+		Uint32 lwob = read_long(f);
+		fclose(f);
+		if(form == ID_FORM && nlen != 0 && lwob == ID_LWOB)
+			return 1;
+	}
+	return 0;
 }
 
 
 lwObject *lw_object_read(const char *lw_file)
 {
-  FILE *f = NULL;
-  lwObject *lw_object = NULL;
+	FILE *f = NULL;
+	lwObject *lw_object = NULL;
 
-  Uint32 form_bytes = 0;
-  Uint32 read_bytes = 0;
+	Uint32 form_bytes = 0;
+	Uint32 read_bytes = 0;
 
-  /* open file */
-  f = fopen(lw_file, "rb");
-  if (f == NULL) {
-    fprintf(stderr, "can't open file %s\n", lw_file);
-    return NULL;
-  }
+	/* open file */
+	f = fopen(lw_file, "rb");
+	if(f == NULL)
+	{
+		fprintf(stderr, "can't open file %s\n", lw_file);
+		return NULL;
+	}
 
-  /* check for headers */
-  if (read_long(f) != ID_FORM) {
-    fprintf(stderr, "file %s is not an IFF file\n", lw_file);
-    fclose(f);
-    return NULL;
-  }
-  form_bytes = read_long(f);
-  read_bytes += 4;
+	/* check for headers */
+	if(read_long(f) != ID_FORM)
+	{
+		fprintf(stderr, "file %s is not an IFF file\n", lw_file);
+		fclose(f);
+		return NULL;
+	}
+	form_bytes = read_long(f);
+	read_bytes += 4;
 
-  if (read_long(f) != ID_LWOB) {
-    fprintf(stderr, "file %s is not a LWOB file\n", lw_file);
-    fclose(f);
-    return NULL;
-  }
+	if(read_long(f) != ID_LWOB)
+	{
+		fprintf(stderr, "file %s is not a LWOB file\n", lw_file);
+		fclose(f);
+		return NULL;
+	}
 
-  /* create new lwObject */
-  lw_object = malloc(sizeof(lwObject));
+	/* create new lwObject */
+	lw_object = malloc(sizeof(lwObject));
 
-  /* fill with zeroes */
-  lw_object->face = NULL;
-  lw_object->face_cnt = 0;
-  lw_object->material = NULL;
-  lw_object->material_cnt = 0;
-  lw_object->vertex = 0;
-  lw_object->vertex_cnt = 0;
+	/* fill with zeroes */
+	lw_object->face = NULL;
+	lw_object->face_cnt = 0;
+	lw_object->material = NULL;
+	lw_object->material_cnt = 0;
+	lw_object->vertex = 0;
+	lw_object->vertex_cnt = 0;
 
-  /* read chunks */
-  while (read_bytes < form_bytes) {
-    Uint32  id     = read_long(f);
-    Uint32  nbytes = read_long(f);
-    read_bytes += 8 + nbytes + (nbytes%2);
+	/* read chunks */
+	while(read_bytes < form_bytes)
+	{
+		Uint32 id = read_long(f);
+		Uint32 nbytes = read_long(f);
+		read_bytes += 8 + nbytes + (nbytes % 2);
 
-    switch (id) {
-    case ID_PNTS:
-      read_pnts(f, nbytes, lw_object);
-      break;
-    case ID_POLS:
-      read_pols(f, nbytes, lw_object);
-      break;
-    case ID_SRFS:
-      read_srfs(f, nbytes, lw_object);
-      break;
-    case ID_SURF:
-      read_surf(f, nbytes, lw_object);
-      break;
-    default:
-      fseek(f, nbytes + (nbytes%2), SEEK_CUR);
-    }
-  }
+		switch(id)
+		{
+			case ID_PNTS:
+				read_pnts(f, nbytes, lw_object);
+				break;
+			case ID_POLS:
+				read_pols(f, nbytes, lw_object);
+				break;
+			case ID_SRFS:
+				read_srfs(f, nbytes, lw_object);
+				break;
+			case ID_SURF:
+				read_surf(f, nbytes, lw_object);
+				break;
+			default:
+				fseek(f, nbytes + (nbytes % 2), SEEK_CUR);
+		}
+	}
 
-  fclose(f);
-  return lw_object;
+	fclose(f);
+	return lw_object;
 }
-
-
-
-
-
 
 
 void lw_object_free(lwObject *lw_object)
 {
-  if(lw_object == NULL) return;
-  /*g_return_if_fail(lw_object != NULL);*/
- 
-  if (lw_object->face) {
-    int i;
-    for (i=0; i<lw_object->face_cnt; i++)
-      free(lw_object->face[i].index);
-    free(lw_object->face);
-  }
-  free(lw_object->material);
-  free(lw_object->vertex);
-  free(lw_object);
+	if(lw_object == NULL) return;
+	/*g_return_if_fail(lw_object != NULL);*/
+
+	if(lw_object->face)
+	{
+		int i;
+		for(i = 0; i < lw_object->face_cnt; i++)
+			free(lw_object->face[i].index);
+		free(lw_object->face);
+	}
+	free(lw_object->material);
+	free(lw_object->vertex);
+	free(lw_object);
 }
 
 
-
-
-
-#define PX(i) (lw_object->vertex[face->index[i]*3+0])
-#define PY(i) (lw_object->vertex[face->index[i]*3+1])
-#define PZ(i) (lw_object->vertex[face->index[i]*3+2])
+#define PX(i) (lw_object->vertex[face->index[i] * 3 + 0])
+#define PY(i) (lw_object->vertex[face->index[i] * 3 + 1])
+#define PZ(i) (lw_object->vertex[face->index[i] * 3 + 2])
 /*
 void lw_object_show(const lwObject *lw_object)
 {
@@ -431,33 +439,33 @@ void lw_object_show(const lwObject *lw_object)
 
 float lw_object_radius(const lwObject *lwo)
 {
-  int i;
-  double max_radius = 0.0;
+	int i;
+	double max_radius = 0.0;
 
-  if(lwo == NULL) return 0.0;
-  /*g_return_val_if_fail(lwo != NULL, 0.0);*/
+	if(lwo == NULL) return 0.0;
+	/*g_return_val_if_fail(lwo != NULL, 0.0);*/
 
-  for (i=0; i<lwo->vertex_cnt; i++) {
-    float *v = &lwo->vertex[i*3];
-    double r = v[0]*v[0] + v[1]*v[1] + v[2]*v[2];
-    if (r > max_radius)
-      max_radius = r;
-  }
-  return sqrt(max_radius);
+	for(i = 0; i < lwo->vertex_cnt; i++)
+	{
+		float *v = &lwo->vertex[i * 3];
+		double r = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+		if(r > max_radius)
+			max_radius = r;
+	}
+	return sqrt(max_radius);
 }
 
 void lw_object_scale(lwObject *lwo, float scale)
 {
-  int i;
+	int i;
 
-  if(lwo == NULL) return;
-  /*g_return_if_fail(lwo != NULL);*/
+	if(lwo == NULL) return;
+	/*g_return_if_fail(lwo != NULL);*/
 
-  for (i=0; i<lwo->vertex_cnt; i++) {
-    lwo->vertex[i*3+0] *= scale;
-    lwo->vertex[i*3+1] *= scale;
-    lwo->vertex[i*3+2] *= scale;
-  }
+	for(i = 0; i < lwo->vertex_cnt; i++)
+	{
+		lwo->vertex[i * 3 + 0] *= scale;
+		lwo->vertex[i * 3 + 1] *= scale;
+		lwo->vertex[i * 3 + 2] *= scale;
+	}
 }
-
-

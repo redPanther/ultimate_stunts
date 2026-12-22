@@ -24,11 +24,12 @@
 
 CTexture *_SmokeTexture = nullptr;
 
-CVector CSmoke::m_VertexU, CSmoke::m_VertexV;;
+CVector CSmoke::m_VertexU, CSmoke::m_VertexV;
+;
 
-CSmoke::CSmoke(unsigned int numParticles): CParticleSystem(numParticles)
+CSmoke::CSmoke(unsigned int numParticles) : CParticleSystem(numParticles)
 {
-	for(unsigned int i=0; i < numParticles; i++)
+	for(unsigned int i = 0; i < numParticles; i++)
 	{
 		m_Particles[i] = createParticle();
 		m_Particles[i]->size = -1.0; //not initialized
@@ -59,7 +60,7 @@ CSmoke::CSmoke(unsigned int numParticles): CParticleSystem(numParticles)
 
 	//Fill random number source
 	m_RandomNumbersIndex = 0;
-	for(unsigned int i=0; i < 256; i++)
+	for(unsigned int i = 0; i < 256; i++)
 		m_RandomNumbers[i] = double(rand()) / double(RAND_MAX);
 }
 
@@ -79,9 +80,9 @@ void CSmoke::draw(const CMatrix &cammat) const
 
 	m_Texture->draw();
 
-	m_VertexU = cammat * CVector(1,0,0);
-	m_VertexV = cammat * CVector(0,1,0);
-	CVector normal = cammat * CVector(0,0,1);
+	m_VertexU = cammat * CVector(1, 0, 0);
+	m_VertexV = cammat * CVector(0, 1, 0);
+	CVector normal = cammat * CVector(0, 0, 1);
 
 	glNormal3f(normal.x, normal.y, normal.z);
 
@@ -98,13 +99,13 @@ void CSmoke::drawParticle(const SParticle *p) const
 
 	SSmokePart *s = (SSmokePart *)p;
 
-	CVector u = 0.5*p->size * m_VertexU;
-	CVector v = 0.5*p->size * m_VertexV;
+	CVector u = 0.5 * p->size * m_VertexU;
+	CVector v = 0.5 * p->size * m_VertexV;
 
-	CVector v1 = p->pos -u -v;
-	CVector v2 = p->pos +u -v;
-	CVector v3 = p->pos +u +v;
-	CVector v4 = p->pos -u +v;
+	CVector v1 = p->pos - u - v;
+	CVector v2 = p->pos + u - v;
+	CVector v3 = p->pos + u + v;
+	CVector v4 = p->pos - u + v;
 
 	static float color[] = {1.0, 1.0, 1.0, 1.0};
 	color[3] = s->opacity;
@@ -125,13 +126,12 @@ void CSmoke::initNewParticle(SParticle *p)
 	SSmokePart *s = (SSmokePart *)p;
 
 	s->pos = m_SourcePosition;
-	s->size = 0.5 + 1.0*getRandom();
+	s->size = 0.5 + 1.0 * getRandom();
 	s->rotation = 0.0;
 	s->vel = CVector(
-		0.5*getRandom()-0.25,
-		0.5 + 1.0*getRandom(),
-		0.5*getRandom()-0.25
-		);
+		0.5 * getRandom() - 0.25,
+		0.5 + 1.0 * getRandom(),
+		0.5 * getRandom() - 0.25);
 	s->age = 0.0;
 	s->density = m_Density;
 	s->opacity = s->density;
@@ -151,7 +151,6 @@ void CSmoke::updateParticle(SParticle *p, float dt)
 
 float CSmoke::getRandom()
 {
-	m_RandomNumbersIndex = (m_RandomNumbersIndex+1) & 0xff; //modulo 256
+	m_RandomNumbersIndex = (m_RandomNumbersIndex + 1) & 0xff; //modulo 256
 	return m_RandomNumbers[m_RandomNumbersIndex];
 }
-

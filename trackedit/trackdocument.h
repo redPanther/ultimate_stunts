@@ -19,7 +19,9 @@
 #define TRACKDOCUMENT_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "edittrack.h"
@@ -31,8 +33,9 @@ using namespace std;
   *@author CJP
   */
 
-class CTrackDocument  {
-public: 
+class CTrackDocument
+{
+public:
 	CTrackDocument(CString trackname = "tracks/default.track");
 	~CTrackDocument();
 
@@ -45,9 +48,9 @@ public:
 
 	void moveCursor(int x, int y, int z);
 
-	int getCursorX(){return m_CursorX;}
-	int getCursorY(){return m_CursorY;}
-	int getCursorZ(){return m_CursorZ;}
+	int getCursorX() { return m_CursorX; }
+	int getCursorY() { return m_CursorY; }
+	int getCursorZ() { return m_CursorZ; }
 	CVector getCursorPos();
 
 	void applyAction(); //applies the active action to m_FutureTrack

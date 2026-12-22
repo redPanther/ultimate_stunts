@@ -33,7 +33,7 @@
 CWinSystem *theWinSystem = nullptr;
 
 bool dummy_loopfunc()
-{return false;} //exit immediately
+{ return false; } //exit immediately
 
 /*
 Key codes follow the user's keyboard layout. Some keys of the default
@@ -50,18 +50,18 @@ static SDL_Scancode keyToScancode(int key)
 
 	switch(key)
 	{
-		case '0':  return SDL_SCANCODE_0;
-		case '-':  return SDL_SCANCODE_MINUS;
-		case '=':  return SDL_SCANCODE_EQUALS;
-		case '[':  return SDL_SCANCODE_LEFTBRACKET;
-		case ']':  return SDL_SCANCODE_RIGHTBRACKET;
+		case '0': return SDL_SCANCODE_0;
+		case '-': return SDL_SCANCODE_MINUS;
+		case '=': return SDL_SCANCODE_EQUALS;
+		case '[': return SDL_SCANCODE_LEFTBRACKET;
+		case ']': return SDL_SCANCODE_RIGHTBRACKET;
 		case '\\': return SDL_SCANCODE_BACKSLASH;
-		case ';':  return SDL_SCANCODE_SEMICOLON;
+		case ';': return SDL_SCANCODE_SEMICOLON;
 		case '\'': return SDL_SCANCODE_APOSTROPHE;
-		case '`':  return SDL_SCANCODE_GRAVE;
-		case ',':  return SDL_SCANCODE_COMMA;
-		case '.':  return SDL_SCANCODE_PERIOD;
-		case '/':  return SDL_SCANCODE_SLASH;
+		case '`': return SDL_SCANCODE_GRAVE;
+		case ',': return SDL_SCANCODE_COMMA;
+		case '.': return SDL_SCANCODE_PERIOD;
+		case '/': return SDL_SCANCODE_SLASH;
 	}
 	return SDL_SCANCODE_UNKNOWN;
 }
@@ -88,7 +88,9 @@ static vector<int> textToKeys(const char *text)
 	while(*p != 0)
 	{
 		if(*p < 0x80)
-			{ret.push_back(*p);}
+		{
+			ret.push_back(*p);
+		}
 		else if((*p == 0xC2 || *p == 0xC3) && (p[1] & 0xC0) == 0x80)
 		{
 			ret.push_back(((*p & 0x03) << 6) | (p[1] & 0x3F));
@@ -104,7 +106,8 @@ CWinSystem::CWinSystem(const CString &caption)
 	theWinSystem = this;
 
 	//Default values:
-	m_W = 0; m_H = 0;
+	m_W = 0;
+	m_H = 0;
 	m_VisibleTiles = 20;
 	m_OpenGLCursor = true;
 	m_Window = nullptr;
@@ -168,7 +171,7 @@ bool CWinSystem::reloadConfiguration()
 {
 	CLConfig &conf = *theMainConfig;
 
-	CString cnf = conf.getValue("graphics","display");
+	CString cnf = conf.getValue("graphics", "display");
 	printf("   Display variable: \"%s\"\n", cnf.c_str());
 
 	if(m_W == 0 || cnf != m_Display)
@@ -200,7 +203,7 @@ bool CWinSystem::reloadConfiguration()
 	//OpenGL cursor
 	cnf = conf.getValue("user_interface", "opengl_mousecursor");
 	if(cnf != "")
-		m_OpenGLCursor = (cnf== "true");
+		m_OpenGLCursor = (cnf == "true");
 
 	SDL_ShowCursor(m_OpenGLCursor ? SDL_DISABLE : SDL_ENABLE);
 
@@ -210,7 +213,7 @@ bool CWinSystem::reloadConfiguration()
 void CWinSystem::applyVSync()
 {
 	CString cnf = theMainConfig->getValue("graphics", "vsync"); //default: on
-	int interval = cnf == "off" ? 0 : cnf == "adaptive" ? -1 : 1;
+	int interval = cnf == "off" ? 0 : (cnf == "adaptive" ? -1 : 1);
 
 	//Not every driver supports the adaptive mode
 	if(SDL_GL_SetSwapInterval(interval) != 0 && interval < 0)
@@ -232,7 +235,7 @@ bool CWinSystem::applyDisplaySetting(const CString &setting)
 	int pos = mode.inStr(':');
 	if(pos > 0)
 	{
-		sscanf(mode.mid(pos+1).c_str(), "%dx%d", &w, &h);
+		sscanf(mode.mid(pos + 1).c_str(), "%dx%d", &w, &h);
 		mode = mode.mid(0, pos);
 	}
 
@@ -248,8 +251,8 @@ bool CWinSystem::applyDisplaySetting(const CString &setting)
 
 		SDL_DisplayMode wanted = {0, w, h, 0, nullptr}, closest;
 		if(SDL_GetClosestDisplayMode(
-			SDL_GetWindowDisplayIndex(m_Window), &wanted, &closest) == nullptr)
-				return false;
+			   SDL_GetWindowDisplayIndex(m_Window), &wanted, &closest) == nullptr)
+			return false;
 
 		//SDL ignores a changed mode while already in full screen
 		return SDL_SetWindowFullscreen(m_Window, 0) == 0 &&
@@ -257,7 +260,11 @@ bool CWinSystem::applyDisplaySetting(const CString &setting)
 			SDL_SetWindowFullscreen(m_Window, SDL_WINDOW_FULLSCREEN) == 0;
 	}
 
-	if(w <= 0 || h <= 0) {w = 1024; h = 768;}
+	if(w <= 0 || h <= 0)
+	{
+		w = 1024;
+		h = 768;
+	}
 	if(SDL_SetWindowFullscreen(m_Window, 0) != 0) return false;
 	SDL_SetWindowSize(m_Window, w, h);
 	SDL_SetWindowPosition(m_Window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
@@ -276,7 +283,7 @@ vector<CString> CWinSystem::getFullscreenModes() const
 {
 	vector<CString> ret;
 	int display = SDL_GetWindowDisplayIndex(m_Window);
-	for(int i=0; i < SDL_GetNumDisplayModes(display); i++)
+	for(int i = 0; i < SDL_GetNumDisplayModes(display); i++)
 	{
 		SDL_DisplayMode mode;
 		if(SDL_GetDisplayMode(display, i, &mode) != 0) continue;
@@ -315,7 +322,7 @@ unsigned int CWinSystem::handleSystemEvent(const SDL_Event &event)
 	return m_Gamepads.handleEvent(event);
 }
 
-int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
+int CWinSystem::runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp)
 {
 	bool quit = false;
 	m_Gamepads.clearPresses(); //buttons that were used in the menus
@@ -325,7 +332,7 @@ int CWinSystem::runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp)
 	{
 		SDL_Event event;
 
-		while ( SDL_PollEvent(&event) )
+		while(SDL_PollEvent(&event))
 		{
 			handleSystemEvent(event);
 
@@ -371,7 +378,7 @@ bool CWinSystem::runLoop(CWidget *widget)
 
 		SDL_Event event;
 
-		while ( SDL_PollEvent(&event) )
+		while(SDL_PollEvent(&event))
 		{
 			unsigned int code = handleSystemEvent(event);
 			if(code != 0)
@@ -417,7 +424,7 @@ bool CWinSystem::runLoop(CWidget *widget)
 				case SDL_TEXTINPUT:
 				{
 					vector<int> keys = textToKeys(event.text.text);
-					for(unsigned int i=0; i < keys.size(); i++)
+					for(unsigned int i = 0; i < keys.size(); i++)
 						widgetmessages |= widget->onKeyPress(keys[i]);
 					break;
 				}
@@ -455,7 +462,9 @@ bool CWinSystem::runLoop(CWidget *widget)
 			swapBuffers();
 		}
 		else
-			{SDL_Delay(5);} //nothing to do: don't keep the CPU busy
+		{
+			SDL_Delay(5);
+		} //nothing to do: don't keep the CPU busy
 	}
 
 	if(widgetmessages & WIDGET_CANCELLED)
@@ -472,9 +481,13 @@ void CWinSystem::swapBuffers()
 void CWinSystem::showMouseCursor(bool show)
 {
 	if(show && !m_OpenGLCursor)
-		{SDL_ShowCursor(SDL_ENABLE);}
+	{
+		SDL_ShowCursor(SDL_ENABLE);
+	}
 	else
-		{SDL_ShowCursor(SDL_DISABLE);}
+	{
+		SDL_ShowCursor(SDL_DISABLE);
+	}
 }
 
 void CWinSystem::drawCursor()
@@ -487,18 +500,22 @@ void CWinSystem::drawCursor()
 	SDL_GetMouseState(&x, &y);
 
 	glLoadIdentity();
-	glTranslatef(x, m_H-y, 0);
+	glTranslatef(x, m_H - y, 0);
 
 	glScissor(0, 0, m_W, m_H);
 
 	//the rectangle
-	glColor3f(1,1,1);
+	glColor3f(1, 1, 1);
 	cursor.draw();
 	glBegin(GL_QUADS);
-	glTexCoord2f(0,1); glVertex2f( 0,-31);
-	glTexCoord2f(1,1); glVertex2f(31,-31);
-	glTexCoord2f(1,0); glVertex2f(31, 0 );
-	glTexCoord2f(0,0); glVertex2f( 0, 0 );
+	glTexCoord2f(0, 1);
+	glVertex2f(0, -31);
+	glTexCoord2f(1, 1);
+	glVertex2f(31, -31);
+	glTexCoord2f(1, 0);
+	glVertex2f(31, 0);
+	glTexCoord2f(0, 0);
+	glVertex2f(0, 0);
 	glEnd();
 }
 
@@ -519,7 +536,7 @@ void CWinSystem::registerKeyPress(const SDL_KeyboardEvent &event)
 
 void CWinSystem::clearKeyPresses()
 {
-	for(int i=0; i < SDL_NUM_SCANCODES; i++)
+	for(int i = 0; i < SDL_NUM_SCANCODES; i++)
 		m_WasPressed[i] = m_WasPressedShifted[i] = false;
 	m_Gamepads.clearPresses();
 }

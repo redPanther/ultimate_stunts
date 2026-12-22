@@ -33,18 +33,19 @@
   *@author CJP
   */
 
-class CNetworkThread : public CBThread  {
-public: 
+class CNetworkThread : public CBThread
+{
+public:
 	CNetworkThread();
 	~CNetworkThread() override;
 
 	void setPort(unsigned int port);
 	unsigned int getPort()
-		{return m_Port;}
+	{ return m_Port; }
 
 	void setServerName(const CString &servername);
 	CString getServerName()
-		{return m_ServerName;}
+	{ return m_ServerName; }
 
 	void threadFunc() override;
 
@@ -56,7 +57,8 @@ public:
 	void sendToPlayer(const CString &s, unsigned int ID);
 	void sendToAll(const CString &s);
 
-	float getFPS(){return m_FPS;}
+	float getFPS() { return m_FPS; }
+
 protected:
 	unsigned int m_Port;
 	CString m_ServerName;

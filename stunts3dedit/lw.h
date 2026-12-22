@@ -25,48 +25,51 @@ Modified by CJP
 #define LW_H
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-#define LW_MAX_POINTS   200
+#define LW_MAX_POINTS 200
 #define LW_MAX_NAME_LEN 500
 
-typedef struct {
-  char name[LW_MAX_NAME_LEN];
-  float r,g,b;
-} lwMaterial;
+	typedef struct
+	{
+		char name[LW_MAX_NAME_LEN];
+		float r, g, b;
+	} lwMaterial;
 
-typedef struct {
-  int material;         /* material of this face */
-  int index_cnt;        /* number of vertices */
-  int *index;           /* index to vertex */
-  float *texcoord;      /* u,v texture coordinates */
-} lwFace;
+	typedef struct
+	{
+		int material; /* material of this face */
+		int index_cnt; /* number of vertices */
+		int *index; /* index to vertex */
+		float *texcoord; /* u,v texture coordinates */
+	} lwFace;
 
-typedef struct {
-  int face_cnt;
-  lwFace *face;
+	typedef struct
+	{
+		int face_cnt;
+		lwFace *face;
 
-  int material_cnt;
-  lwMaterial *material;
+		int material_cnt;
+		lwMaterial *material;
 
-  int vertex_cnt;
-  float *vertex;
+		int vertex_cnt;
+		float *vertex;
 
-} lwObject;
+	} lwObject;
 
 
-int      lw_is_lwobject(const char     *lw_file);
-lwObject *lw_object_read(const char     *lw_file);
-void      lw_object_free(      lwObject *lw_object);
-/* void      lw_object_show(const lwObject *lw_object); */
+	int lw_is_lwobject(const char *lw_file);
+	lwObject *lw_object_read(const char *lw_file);
+	void lw_object_free(lwObject *lw_object);
+	/* void      lw_object_show(const lwObject *lw_object); */
 
-float   lw_object_radius(const lwObject *lw_object);
-void      lw_object_scale (lwObject *lw_object, float scale);
+	float lw_object_radius(const lwObject *lw_object);
+	void lw_object_scale(lwObject *lw_object, float scale);
 
 #ifdef __cplusplus
 }
 #endif
 
 #endif /* LW_H */
-

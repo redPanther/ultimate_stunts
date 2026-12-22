@@ -26,8 +26,9 @@
   *@author CJP
   */
 
-class CDynamicReflection : public CReflection  {
-public: 
+class CDynamicReflection : public CReflection
+{
+public:
 	CDynamicReflection(unsigned int size);
 	~CDynamicReflection();
 

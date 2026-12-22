@@ -29,7 +29,8 @@ CReplayer::CReplayer(const CPlayerControl *pctrl)
 	m_PreviousTime = theWorld->m_LastTime - 1000.0;
 }
 
-CReplayer::~CReplayer(){
+CReplayer::~CReplayer()
+{
 }
 
 bool CReplayer::open(CString filename, bool write)
@@ -46,7 +47,7 @@ bool CReplayer::open(CString filename, bool write)
 		}
 		else
 		{
-			 ret = false;
+			ret = false;
 		}
 	}
 	else
@@ -118,7 +119,7 @@ void CReplayer::writeHeader()
 
 	//object choices
 	writel((unsigned int)(m_ObjectList.size()));
-	for(unsigned int i=0; i < m_ObjectList.size(); i++)
+	for(unsigned int i = 0; i < m_ObjectList.size(); i++)
 	{
 		CBinBuffer b;
 		m_ObjectList[i].getData(b);
@@ -155,7 +156,7 @@ bool CReplayer::readHeader()
 
 	//object choices
 	unsigned int numObjects = readl().toInt();
-	for(unsigned int i=0; i < numObjects; i++)
+	for(unsigned int i = 0; i < numObjects; i++)
 	{
 		CObjectChoice oc;
 		unsigned int size = readl().toInt();
@@ -186,7 +187,7 @@ void CReplayer::writeData()
 	//the moving objects:
 	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
-	for(unsigned int i=0; i < objs.size(); i++)
+	for(unsigned int i = 0; i < objs.size(); i++)
 	{
 		CBinBuffer header, data;
 
@@ -194,7 +195,7 @@ void CReplayer::writeData()
 		if(mo->m_Ghost) continue;
 		mo->getData(data);
 
-		header += (Uint16) data.size();
+		header += (Uint16)data.size();
 
 		writeBytes(header);
 		writeBytes(data);
@@ -206,7 +207,7 @@ bool CReplayer::readData()
 	//the moving objects:
 	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
-	for(unsigned int i=0; i < objs.size(); i++)
+	for(unsigned int i = 0; i < objs.size(); i++)
 	{
 		unsigned int pos = 0;
 

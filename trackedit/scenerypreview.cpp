@@ -45,11 +45,11 @@ int CSceneryPreview::onRedraw()
 	glBegin(GL_QUADS);
 
 	setColor(m_Environment.m_SkyColor);
-	glVertex2f(m_W-1,m_H-1);
-	glVertex2f(1,m_H-1);
+	glVertex2f(m_W - 1, m_H - 1);
+	glVertex2f(1, m_H - 1);
 	setColor(m_Environment.m_HorizonSkyColor);
-	glVertex2f(1,m_H/4);
-	glVertex2f(m_W-1,m_H/4);
+	glVertex2f(1, m_H / 4);
+	glVertex2f(m_W - 1, m_H / 4);
 
 	glEnd();
 
@@ -57,20 +57,20 @@ int CSceneryPreview::onRedraw()
 	m_SunTexture.draw();
 	setColor(m_Environment.m_LightColor);
 	float lightY = -m_Environment.m_LightDirection.normal().y;
-	lightY = (0.25 + 0.75*lightY)*m_H;
+	lightY = (0.25 + 0.75 * lightY) * m_H;
 	float lightX = atan2f(
 		-m_Environment.m_LightDirection.x,
-		 m_Environment.m_LightDirection.z);
-	lightX = 0.5*(1.0 + lightX/M_PI)*m_W;
+		m_Environment.m_LightDirection.z);
+	lightX = 0.5 * (1.0 + lightX / M_PI) * m_W;
 	glBegin(GL_QUADS);
-	glTexCoord2f(0,0);
-	glVertex2f(lightX-31,lightY-31);
-	glTexCoord2f(1,0);
-	glVertex2f(lightX+32,lightY-31);
-	glTexCoord2f(1,1);
-	glVertex2f(lightX+32,lightY+32);
-	glTexCoord2f(0,1);
-	glVertex2f(lightX-31,lightY+32);
+	glTexCoord2f(0, 0);
+	glVertex2f(lightX - 31, lightY - 31);
+	glTexCoord2f(1, 0);
+	glVertex2f(lightX + 32, lightY - 31);
+	glTexCoord2f(1, 1);
+	glVertex2f(lightX + 32, lightY + 32);
+	glTexCoord2f(0, 1);
+	glVertex2f(lightX - 31, lightY + 32);
 	glEnd();
 
 	setColor(m_Environment.m_EnvironmentColor);
@@ -84,14 +84,14 @@ int CSceneryPreview::onRedraw()
 	}
 	m_SkyTexture.draw();
 	glBegin(GL_QUADS);
-	glTexCoord2f(0,0);
-	glVertex2f(1,m_H/4);
-	glTexCoord2f(xrepeat,0);
-	glVertex2f(m_W-1,m_H/4);
-	glTexCoord2f(xrepeat,yrepeat);
-	glVertex2f(m_W-1,m_H-1);
-	glTexCoord2f(0,yrepeat);
-	glVertex2f(1,m_H-1);
+	glTexCoord2f(0, 0);
+	glVertex2f(1, m_H / 4);
+	glTexCoord2f(xrepeat, 0);
+	glVertex2f(m_W - 1, m_H / 4);
+	glTexCoord2f(xrepeat, yrepeat);
+	glVertex2f(m_W - 1, m_H - 1);
+	glTexCoord2f(0, yrepeat);
+	glVertex2f(1, m_H - 1);
 	glEnd();
 
 	//The background image:
@@ -102,14 +102,14 @@ int CSceneryPreview::onRedraw()
 	}
 	m_BackgroundTexture.draw();
 	glBegin(GL_QUADS);
-	glTexCoord2f(0,0.5);
-	glVertex2f(1,m_H/4);
-	glTexCoord2f(1,0.5);
-	glVertex2f(m_W-1,m_H/4);
-	glTexCoord2f(1,1);
-	glVertex2f(m_W-1,m_H/2);
-	glTexCoord2f(0,1);
-	glVertex2f(1,m_H/2);
+	glTexCoord2f(0, 0.5);
+	glVertex2f(1, m_H / 4);
+	glTexCoord2f(1, 0.5);
+	glVertex2f(m_W - 1, m_H / 4);
+	glTexCoord2f(1, 1);
+	glVertex2f(m_W - 1, m_H / 2);
+	glTexCoord2f(0, 1);
+	glVertex2f(1, m_H / 2);
 	glEnd();
 
 	//The ground
@@ -117,17 +117,17 @@ int CSceneryPreview::onRedraw()
 	glBegin(GL_QUADS);
 	CVector groundColor =
 		m_Environment.m_LightColor *
-		-m_Environment.m_LightDirection.normal().y
-		+ m_Environment.m_AmbientColor;
+			-m_Environment.m_LightDirection.normal().y +
+		m_Environment.m_AmbientColor;
 	groundColor.x *= 0.4;
 	groundColor.y *= 0.5;
 	groundColor.z *= 0.3;
 	setColor(groundColor);
-	glVertex2f(1,1);
-	glVertex2f(m_W-1,1);
+	glVertex2f(1, 1);
+	glVertex2f(m_W - 1, 1);
 	setColor(m_Environment.m_FogColor);
-	glVertex2f(m_W-1,m_H/4);
-	glVertex2f(1,m_H/4);
+	glVertex2f(m_W - 1, m_H / 4);
+	glVertex2f(1, m_H / 4);
 	glEnd();
 
 	return 0;
@@ -137,4 +137,3 @@ void CSceneryPreview::setColor(const CVector &color) const
 {
 	glColor3f(color.x, color.y, color.z);
 }
-

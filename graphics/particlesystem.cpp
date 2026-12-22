@@ -40,7 +40,7 @@ CParticleSystem::CParticleSystem(unsigned int numParticles)
 
 CParticleSystem::~CParticleSystem()
 {
-	for(unsigned int i=0; i < m_Particles.size(); i++)
+	for(unsigned int i = 0; i < m_Particles.size(); i++)
 		delete m_Particles[i];
 }
 
@@ -57,15 +57,15 @@ void CParticleSystem::update(float dt, bool newParticle)
 			m_OldestParticle = 0;
 	}
 
-	for(unsigned int i=0; i < m_Particles.size(); i++)
+	for(unsigned int i = 0; i < m_Particles.size(); i++)
 		updateParticle(m_Particles[i], dt);
 }
 
-void CParticleSystem::draw(const CMatrix &/*cammat*/) const
+void CParticleSystem::draw(const CMatrix & /*cammat*/) const
 {
 	if(!m_Enabled) return;
 
-	for(unsigned int i=0; i < m_Particles.size(); i++)
+	for(unsigned int i = 0; i < m_Particles.size(); i++)
 		drawParticle(m_Particles[i]);
 }
 
@@ -74,16 +74,14 @@ CParticleSystem::SParticle *CParticleSystem::createParticle()
 	return new SParticle;
 }
 
-void CParticleSystem::initNewParticle(SParticle */*p*/)
+void CParticleSystem::initNewParticle(SParticle * /*p*/)
 {
 }
 
-void CParticleSystem::updateParticle(SParticle */*p*/, float /*dt*/)
+void CParticleSystem::updateParticle(SParticle * /*p*/, float /*dt*/)
 {
 }
 
-void CParticleSystem::drawParticle(const SParticle */*p*/) const
+void CParticleSystem::drawParticle(const SParticle * /*p*/) const
 {
 }
-
-

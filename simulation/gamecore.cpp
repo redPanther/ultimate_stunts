@@ -53,7 +53,7 @@ CGameCore::~CGameCore()
 {
 	unloadGame();
 
-	if(m_ClientNet!=nullptr)
+	if(m_ClientNet != nullptr)
 		delete m_ClientNet;
 
 	delete m_World;
@@ -64,7 +64,7 @@ bool CGameCore::initLocalGame(const CString &trackfile)
 	unloadGame();
 
 	//delete client network of previous game sessions
-	if(m_ClientNet!=nullptr)
+	if(m_ClientNet != nullptr)
 		delete m_ClientNet;
 	m_ClientNet = nullptr;
 
@@ -89,9 +89,11 @@ bool CGameCore::initClientGame(const CString &host, unsigned int port, bool keep
 
 	//new clientnet if we don't have one
 	if(m_ClientNet == nullptr)
-		{m_ClientNet = new CClientNet(host, port);}
+	{
+		m_ClientNet = new CClientNet(host, port);
+	}
 
-	if(!(m_ClientNet->isConnected()) )
+	if(!(m_ClientNet->isConnected()))
 	{
 		initLocalGame(m_TrackFile);
 		return false;
@@ -115,10 +117,10 @@ bool CGameCore::initReplayGame(const CString &replayfile)
 	unloadGame();
 
 	//delete client network of previous game sessions
-	if(m_ClientNet!=nullptr)
+	if(m_ClientNet != nullptr)
 		delete m_ClientNet;
 	m_ClientNet = nullptr;
-	
+
 	m_ReplayFile = replayfile;
 	m_GameType = eReplayGame;
 
@@ -156,67 +158,64 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 	//pre-load:
 	switch(m_GameType)
 	{
-	case eLocalGame:
-		break;
-	case eNetworkGame:
+		case eLocalGame:
+			break;
+		case eNetworkGame:
 		{
-		CClientSim *csim = (CClientSim *)(m_Simulations[0]); //TODO: less dirty
-		m_TrackFile = csim->getTrackname(callBackFun);
+			CClientSim *csim = (CClientSim *)(m_Simulations[0]); //TODO: less dirty
+			m_TrackFile = csim->getTrackname(callBackFun);
 
-		if(m_TrackFile == "") //didn't get track name
-		{
-			resetGame();
-			return false;
-		}
-
-		//The server can add the weather
-		int pos = m_TrackFile.inStr('\t');
-		if(pos > 0)
-		{
-			m_NextConditions.setText(m_TrackFile.mid(pos+1));
-			m_TrackFile = m_TrackFile.mid(0, pos);
-		}
-
-		}
-		break;
-	case eReplayGame:
-		{
-		CReplayer *replayer = (CReplayer *)(m_Simulations[0]); //TODO: less dirty
-		replayer->open(m_ReplayFile, false); //start playing the replay file
-		m_TrackFile = replayer->m_TrackFile;
-		if(!replayer->m_ObjectList.empty()) m_NextConditions.readFrom(replayer->m_ObjectList[0].m_Parameters);
-
-		m_Players.clear();
-		m_PCtrl->clearPlayerList();
-		for(unsigned int i=0; i < replayer->m_ObjectList.size(); i++)
-		{
-			CObjectChoice &oc = replayer->m_ObjectList[i];
-			printf("Loading player %d: %s, %s\n", i, oc.m_Filename.c_str(), oc.m_PlayerName.c_str());
-			if(m_PCtrl->addPlayer(oc) < 0)
+			if(m_TrackFile == "") //didn't get track name
 			{
-				printf("Error: player was refused!\n");
 				resetGame();
 				return false;
 			}
-		}
 
+			//The server can add the weather
+			int pos = m_TrackFile.inStr('\t');
+			if(pos > 0)
+			{
+				m_NextConditions.setText(m_TrackFile.mid(pos + 1));
+				m_TrackFile = m_TrackFile.mid(0, pos);
+			}
 		}
 		break;
-	default:
+		case eReplayGame:
+		{
+			CReplayer *replayer = (CReplayer *)(m_Simulations[0]); //TODO: less dirty
+			replayer->open(m_ReplayFile, false); //start playing the replay file
+			m_TrackFile = replayer->m_TrackFile;
+			if(!replayer->m_ObjectList.empty()) m_NextConditions.readFrom(replayer->m_ObjectList[0].m_Parameters);
+
+			m_Players.clear();
+			m_PCtrl->clearPlayerList();
+			for(unsigned int i = 0; i < replayer->m_ObjectList.size(); i++)
+			{
+				CObjectChoice &oc = replayer->m_ObjectList[i];
+				printf("Loading player %d: %s, %s\n", i, oc.m_Filename.c_str(), oc.m_PlayerName.c_str());
+				if(m_PCtrl->addPlayer(oc) < 0)
+				{
+					printf("Error: player was refused!\n");
+					resetGame();
+					return false;
+				}
+			}
+		}
 		break;
+		default:
+			break;
 	}
 
 	printf(
-	"\n"
-	"--------------------\n"
-	"Some important data:\n"
-	"--------------------\n"
-	" Track file: \"%s\"\n"
-	"Replay file: \"%s\"\n"
-	"--------------------\n",
-	m_TrackFile.c_str(),
-	m_ReplayFile.c_str()
-	);
+		"\n"
+		"--------------------\n"
+		"Some important data:\n"
+		"--------------------\n"
+		" Track file: \"%s\"\n"
+		"Replay file: \"%s\"\n"
+		"--------------------\n",
+		m_TrackFile.c_str(),
+		m_ReplayFile.c_str());
 
 	if(callBackFun != nullptr)
 		if(!callBackFun(_("Loading files"), -1.0))
@@ -238,24 +237,24 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 	//post-load:
 	switch(m_GameType)
 	{
-	case eLocalGame:
+		case eLocalGame:
 		{
-		CReplayer *replayer = (CReplayer *)(m_Simulations[2]); //TODO: less dirty
-		replayer->open(m_ReplayFile, true); //start recording the replay file
+			CReplayer *replayer = (CReplayer *)(m_Simulations[2]); //TODO: less dirty
+			replayer->open(m_ReplayFile, true); //start recording the replay file
 		}
 		break;
-	case eNetworkGame:
+		case eNetworkGame:
 		{
-		printf("Telling the server that we're ready\n");
-		m_ClientNet->sendReady();
+			printf("Telling the server that we're ready\n");
+			m_ClientNet->sendReady();
 
-		printf("Wait until everybody is ready\n");
-		m_ClientNet->wait4Ready();
+			printf("Wait until everybody is ready\n");
+			m_ClientNet->wait4Ready();
 		}
 		break;
-	case eReplayGame:
-	default:
-		break;
+		case eReplayGame:
+		default:
+			break;
 	}
 
 	return true;
@@ -300,10 +299,10 @@ bool CGameCore::update()
 			if(timeNow != time)
 			{
 				time = timeNow;
-	
+
 				CChatMessage msg;
 				msg.m_Message = _("Game paused");
-	
+
 				msg.m_ToMovingObject = -1;
 				theWorld->m_ChatSystem.sendMessage(msg);
 			}
@@ -312,9 +311,9 @@ bool CGameCore::update()
 	else
 	{
 		float currTime = m_GlobalTimeAccel * m_Timer.getTime() - m_TimerOffset;
-	
+
 		float dt = currTime - theWorld->m_LastTime + 0.00001; //to avoid division by zero
-	
+
 		theWorld->m_Lastdt = dt;
 		theWorld->m_LastTime = currTime;
 	}
@@ -338,11 +337,11 @@ bool CGameCore::update()
 		m_ClientNet->receiveData(1); //1 millisecond
 	}
 
-	for(unsigned int i=0; i<m_Players.size(); i++)
+	for(unsigned int i = 0; i < m_Players.size(); i++)
 		m_Players[i]->update(); //Makes moving decisions
 
 	bool retval = true;
-	for(unsigned int i=0; i<m_Simulations.size(); i++)
+	for(unsigned int i = 0; i < m_Simulations.size(); i++)
 	{
 		retval = retval && m_Simulations[i]->update(); //Modifies world object
 	}
@@ -353,24 +352,24 @@ bool CGameCore::update()
 	//Do the chatsystem message delivery
 	switch(m_GameType)
 	{
-	case eNetworkGame:
+		case eNetworkGame:
 		{
-		//send the entire outgoing queue. Receiving is done by CClientSim
-		//false = don't wait for the confirmation
-		for(unsigned int i=0; i < theWorld->m_ChatSystem.m_OutQueue.size(); i++)
-		{
-			CMessageBuffer b = theWorld->m_ChatSystem.m_OutQueue[i].getBuffer();
-			m_ClientNet->sendDataReliable(b, false);
-		}
+			//send the entire outgoing queue. Receiving is done by CClientSim
+			//false = don't wait for the confirmation
+			for(unsigned int i = 0; i < theWorld->m_ChatSystem.m_OutQueue.size(); i++)
+			{
+				CMessageBuffer b = theWorld->m_ChatSystem.m_OutQueue[i].getBuffer();
+				m_ClientNet->sendDataReliable(b, false);
+			}
 
-		theWorld->m_ChatSystem.m_OutQueue.clear();
+			theWorld->m_ChatSystem.m_OutQueue.clear();
 		}
 		break;
-	case eLocalGame:
-	case eReplayGame:
-	default:
-		theWorld->m_ChatSystem.loopBack(); //local delivery
-		break;
+		case eLocalGame:
+		case eReplayGame:
+		default:
+			theWorld->m_ChatSystem.loopBack(); //local delivery
+			break;
 	}
 
 	theWorld->m_ChatSystem.deliverMessages();
@@ -390,7 +389,7 @@ bool CGameCore::update()
 bool CGameCore::allHumansReady() const
 {
 	bool humans = false;
-	for(unsigned int i=0; i < m_Players.size(); i++)
+	for(unsigned int i = 0; i < m_Players.size(); i++)
 	{
 		if(!m_Players[i]->isHuman()) continue;
 		humans = true;
@@ -436,46 +435,46 @@ void CGameCore::resetGame()
 
 	switch(m_GameType)
 	{
-	case eLocalGame:
+		case eLocalGame:
 		{
-		m_PCtrl = new CPlayerControl;
-		m_Simulations.push_back(new CRuleControl);
-		m_Simulations.push_back(new CPhysics(theMainConfig));
-		m_Simulations.push_back(new CReplayer(m_PCtrl));
-		m_Ghost = new CGhost(m_TrackFile);
-		m_Simulations.push_back(m_Ghost);
+			m_PCtrl = new CPlayerControl;
+			m_Simulations.push_back(new CRuleControl);
+			m_Simulations.push_back(new CPhysics(theMainConfig));
+			m_Simulations.push_back(new CReplayer(m_PCtrl));
+			m_Ghost = new CGhost(m_TrackFile);
+			m_Simulations.push_back(m_Ghost);
 		}
 		break;
-	case eNetworkGame:
+		case eNetworkGame:
 		{
-		m_PCtrl = new CClientPlayerControl(m_ClientNet);
-		m_Simulations.push_back(new CClientSim(this, m_ClientNet));
-		m_Simulations.push_back(new CApproximation);
-		//TODO: CPhysics for slow connections
+			m_PCtrl = new CClientPlayerControl(m_ClientNet);
+			m_Simulations.push_back(new CClientSim(this, m_ClientNet));
+			m_Simulations.push_back(new CApproximation);
+			//TODO: CPhysics for slow connections
 		}
 		break;
-	case eReplayGame:
+		case eReplayGame:
 		{
-		m_PCtrl = new CPlayerControl;
-		m_Simulations.push_back(new CReplayer(m_PCtrl));
-		m_Simulations.push_back(new CApproximation);
+			m_PCtrl = new CPlayerControl;
+			m_Simulations.push_back(new CReplayer(m_PCtrl));
+			m_Simulations.push_back(new CApproximation);
 		}
 		break;
-	default:
-		break;
+		default:
+			break;
 	}
 }
 
 void CGameCore::unloadGame()
 {
-	for(unsigned int i=0; i<m_Simulations.size(); i++)
+	for(unsigned int i = 0; i < m_Simulations.size(); i++)
 		delete m_Simulations[i];
 	m_Simulations.clear();
 	m_Ghost = nullptr;
 
 	m_Players.clear();
 
-	if(m_PCtrl!=nullptr)
+	if(m_PCtrl != nullptr)
 		delete m_PCtrl;
 	m_PCtrl = nullptr;
 
@@ -503,7 +502,9 @@ void CGameCore::loadMovObjData()
 {
 	printf("---World object data\n");
 	if(!m_PCtrl->loadObjects()) //loads them into the world
-		{printf("Error while loading moving objects\n");}
+	{
+		printf("Error while loading moving objects\n");
+	}
 	if(m_Ghost != nullptr && !theWorld->m_StuntMode) m_Ghost->loadObject();
 	for(const CPlayer *p : m_Players)
 	{
@@ -524,7 +525,7 @@ void CGameCore::unloadData()
 
 bool CGameCore::isLocalPlayer(unsigned int ID)
 {
-	for(unsigned int i=0; i<m_Players.size(); i++)
+	for(unsigned int i = 0; i < m_Players.size(); i++)
 		if(m_Players[i]->m_MovingObjectId == (int)ID) return true;
 
 	return false;
@@ -538,47 +539,46 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 
 	switch(m_GameType)
 	{
-	case eLocalGame:
+		case eLocalGame:
 		{
-		for(unsigned int i=0; i < m_Players.size(); i++)
-		{
-			unsigned int carID = m_Players[i]->m_MovingObjectId;
-			CCar *theCar = (CCar *)theWorld->getMovingObject(carID);
-			CCarRuleStatus status = theCar->m_RuleStatus;
+			for(unsigned int i = 0; i < m_Players.size(); i++)
+			{
+				unsigned int carID = m_Players[i]->m_MovingObjectId;
+				CCar *theCar = (CCar *)theWorld->getMovingObject(carID);
+				CCarRuleStatus status = theCar->m_RuleStatus;
 
-			float time = status.finishTime - status.startTime + status.penaltyTime;
-			if(status.state != CCarRuleStatus::eFinished) time = -1.0;
-			if(theWorld->m_StuntMode)
-				time = theWorld->m_LastTime > 0.0 ? theCar->m_Stunts.points : -1.0; //also counts after a crash
+				float time = status.finishTime - status.startTime + status.penaltyTime;
+				if(status.state != CCarRuleStatus::eFinished) time = -1.0;
+				if(theWorld->m_StuntMode)
+					time = theWorld->m_LastTime > 0.0 ? theCar->m_Stunts.points : -1.0; //also counts after a crash
 
-			SHiscoreEntry e;
-			e.name = m_Players[i]->m_Name;
-			e.carname = theCar->m_CarName;
-			e.time = time;
-			e.isNew = true;
-			m_LastHiscoresThisGame.push_back(e);
-			if(theWorld->m_LastTime <= 0.0) continue;
-			m_LastPlaces.push_back(theCar->m_Race.place);
-			m_LastResults.push_back({status.state == CCarRuleStatus::eFinished, status.m_Damage, theCar->m_Stunts.points});
-		}
+				SHiscoreEntry e;
+				e.name = m_Players[i]->m_Name;
+				e.carname = theCar->m_CarName;
+				e.time = time;
+				e.isNew = true;
+				m_LastHiscoresThisGame.push_back(e);
+				if(theWorld->m_LastTime <= 0.0) continue;
+				m_LastPlaces.push_back(theCar->m_Race.place);
+				m_LastResults.push_back({status.state == CCarRuleStatus::eFinished, status.m_Damage, theCar->m_Stunts.points});
+			}
 
-		//Close the replay recorder
-		CReplayer *replayer = (CReplayer *)(m_Simulations[2]); //TODO: less dirty
-		replayer->close();
-
-		}
-		break;
-	case eNetworkGame:
-		{
-		//TODO: special cases for other ways of exiting (e.g. Esc key)
-
-		m_LastHiscoresThisGame = ((CClientSim *)(m_Simulations[0]))->getHiscore();
+			//Close the replay recorder
+			CReplayer *replayer = (CReplayer *)(m_Simulations[2]); //TODO: less dirty
+			replayer->close();
 		}
 		break;
-	case eReplayGame:
-	default:
-		//No hiscores to add
+		case eNetworkGame:
+		{
+			//TODO: special cases for other ways of exiting (e.g. Esc key)
+
+			m_LastHiscoresThisGame = ((CClientSim *)(m_Simulations[0]))->getHiscore();
+		}
 		break;
+		case eReplayGame:
+		default:
+			//No hiscores to add
+			break;
 	}
 
 	if(m_GameType != eReplayGame) //in a replay game: don't touch any hiscore data
@@ -594,7 +594,7 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 	{
 		CDataFile f(m_ReplayFile);
 	} //~CDataFile destructor called -> closes the file again
-	
+
 	if(m_LastHiscores.size() > 0 && m_LastHiscores[0].isNew && m_GameType != eReplayGame && !theWorld->m_StuntMode)
 	{
 		//copy it to the track's replay file

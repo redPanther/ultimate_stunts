@@ -27,14 +27,13 @@
 const std::vector<CCareer::SCarType> &CCareer::getCarTypes()
 {
 	static const std::vector<SCarType> types = {
-		{"tford",          2500, 0}, {"chrysler_tc_46",  6000, 0}, {"alfa6c_2500",    7500, 0},
-		{"allardk",        8000, 0}, {"jeep",            9000, 0}, {"frazernash",    14000, 0},
-		{"dunefox",       22000, 1}, {"subaruimpreza", 26000, 1}, {"porsche911",     30000, 1}, {"porsche928",    34000, 1},
-		{"maserati5000gt",38000, 1}, {"maseratibora",   40000, 1},
-		{"db4gt",         55000, 2}, {"ferrari512bb",   62000, 2}, {"ferrarispider", 70000, 2},
-		{"monster",       78000, 2}, {"countach",      85000, 2},
-		{"ferrarif40",   130000, 3}, {"diablo",        160000, 3}, {"blitzgt",       190000, 3}, {"f1",           400000, 3}
-	};
+		{"tford", 2500, 0}, {"chrysler_tc_46", 6000, 0}, {"alfa6c_2500", 7500, 0},
+		{"allardk", 8000, 0}, {"jeep", 9000, 0}, {"frazernash", 14000, 0},
+		{"dunefox", 22000, 1}, {"subaruimpreza", 26000, 1}, {"porsche911", 30000, 1}, {"porsche928", 34000, 1},
+		{"maserati5000gt", 38000, 1}, {"maseratibora", 40000, 1},
+		{"db4gt", 55000, 2}, {"ferrari512bb", 62000, 2}, {"ferrarispider", 70000, 2},
+		{"monster", 78000, 2}, {"countach", 85000, 2},
+		{"ferrarif40", 130000, 3}, {"diablo", 160000, 3}, {"blitzgt", 190000, 3}, {"f1", 400000, 3}};
 	return types;
 }
 
@@ -47,6 +46,7 @@ const CCareer::SCarType *CCareer::findCarType(const CString &file)
 
 const std::vector<CCareer::SLeague> &CCareer::getLeagues()
 {
+	// clang-format off
 	static const std::vector<SLeague> leagues = {
 		{N_("Amateur league"), {4000, 2500, 1500}, 0.62, {
 			{"pinewood", "track", "clear", false}, {"downhill", "morning", "clear", false},
@@ -65,6 +65,7 @@ const std::vector<CCareer::SLeague> &CCareer::getLeagues()
 			{"icerun", "night", "clear", false}, {"andr2", "track", "clear", true},
 			{"sunset", "track", "rain", false}, {"andr4", "track", "clear", false}}}
 	};
+	// clang-format on
 	return leagues;
 }
 
@@ -108,17 +109,21 @@ void CCareer::load(const CString &filename)
 		float d = 0.0;
 		char name[100];
 		if(sscanf(line.c_str(), "money %d", &a) == 1)
-			{m_Money = a > 0 ? a : 0;}
+		{
+			m_Money = a > 0 ? a : 0;
+		}
 		else if(sscanf(line.c_str(), "current %d", &a) == 1)
-			{m_CurrentCar = a > 0 ? a : 0;}
+		{
+			m_CurrentCar = a > 0 ? a : 0;
+		}
 		else if(sscanf(line.c_str(), "car %99s %f %d %d", name, &d, &a, &b) == 4)
 		{
 			SCar car;
 			car.file = name;
 			if(findCarType(car.file) == nullptr) continue;
-			car.damage = d < 0.0 ? 0.0 : d > 1.0 ? 1.0 : d;
-			car.engine = a < 0 ? 0 : a > maxLevel ? maxLevel : a;
-			car.tires  = b < 0 ? 0 : b > maxLevel ? maxLevel : b;
+			car.damage = d < 0.0 ? 0.0 : (d > 1.0 ? 1.0 : d);
+			car.engine = a < 0 ? 0 : (a > maxLevel ? maxLevel : a);
+			car.tires = b < 0 ? 0 : (b > maxLevel ? maxLevel : b);
 			m_Cars.push_back(car);
 		}
 		else if(sscanf(line.c_str(), "place %d %d %d", &a, &b, &c) == 3)
@@ -140,8 +145,8 @@ bool CCareer::save(const CString &filename) const
 	f.writel(CString().format("current %d", 40, m_CurrentCar));
 	for(const SCar &c : m_Cars)
 		f.writel(CString().format("car %s %.3f %d %d", 200, c.file.c_str(), c.damage, c.engine, c.tires));
-	for(unsigned int l=0; l < m_Places.size(); l++)
-		for(unsigned int e=0; e < m_Places[l].size(); e++)
+	for(unsigned int l = 0; l < m_Places.size(); l++)
+		for(unsigned int e = 0; e < m_Places[l].size(); e++)
 			if(m_Places[l][e] > 0) f.writel(CString().format("place %d %d %d", 60, l, e, m_Places[l][e]));
 	f.writel("END");
 	f.close();
@@ -168,7 +173,8 @@ void CCareer::selectCar(unsigned int car)
 
 bool CCareer::ownsCar(const CString &file) const
 {
-	for(const SCar &c : m_Cars) if(c.file == file) return true;
+	for(const SCar &c : m_Cars)
+		if(c.file == file) return true;
 	return false;
 }
 
@@ -187,7 +193,7 @@ bool CCareer::buyCar(const CString &file)
 int CCareer::getSellPrice(unsigned int car) const
 {
 	const SCar &c = m_Cars[car];
-	float value = findCarType(c.file)->price * (0.7 + 0.05*c.engine + 0.05*c.tires);
+	float value = findCarType(c.file)->price * (0.7 + 0.05 * c.engine + 0.05 * c.tires);
 	return 100 * int(0.01 * (value - 1.2 * getRepairPrice(car)));
 }
 
@@ -262,8 +268,9 @@ bool CCareer::isOpen(unsigned int league) const
 {
 	if(league == 0) return true;
 	int good = 0;
-	for(int place : m_Places[league-1]) if(place >= 1 && place <= 3) good++;
-	return good >= PLACES_NEEDED && isOpen(league-1);
+	for(int place : m_Places[league - 1])
+		if(place >= 1 && place <= 3) good++;
+	return good >= PLACES_NEEDED && isOpen(league - 1);
 }
 
 bool CCareer::canDrive(unsigned int league) const
@@ -275,7 +282,8 @@ bool CCareer::canDrive(unsigned int league) const
 
 bool CCareer::isChampion() const
 {
-	for(int place : m_Places.back()) if(place != 1) return false;
+	for(int place : m_Places.back())
+		if(place != 1) return false;
 	return true;
 }
 
@@ -285,14 +293,14 @@ CCareer::SResult CCareer::addResult(unsigned int league, unsigned int event, uns
 	SResult ret = {0, 0, false};
 	if(m_CurrentCar >= m_Cars.size()) return ret;
 
-	m_Cars[m_CurrentCar].damage = damage < 0.0 ? 0.0 : damage > 1.0 ? 1.0 : damage;
+	m_Cars[m_CurrentCar].damage = damage < 0.0 ? 0.0 : (damage > 1.0 ? 1.0 : damage);
 
-	bool nextWasOpen = league+1 >= m_Places.size() || isOpen(league+1);
+	bool nextWasOpen = league + 1 >= m_Places.size() || isOpen(league + 1);
 	const SLeague &l = getLeagues()[league];
 	int &best = m_Places[league][event];
 	if(place >= 1 && place <= 3)
 	{
-		ret.prize = l.prizes[place-1];
+		ret.prize = l.prizes[place - 1];
 		if(best >= 1 && int(place) >= best) ret.prize /= 2; //the public wants to see something new
 	}
 	else if(place > 3)
@@ -307,6 +315,6 @@ CCareer::SResult CCareer::addResult(unsigned int league, unsigned int event, uns
 
 	if(place > 0 && (best == 0 || int(place) < best)) best = place;
 	m_Money += ret.prize + ret.stuntMoney;
-	ret.newLeague = !nextWasOpen && isOpen(league+1);
+	ret.newLeague = !nextWasOpen && isOpen(league + 1);
 	return ret;
 }

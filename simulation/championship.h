@@ -39,22 +39,22 @@ public:
 	};
 
 	void start(unsigned int cup, const std::vector<SDriver> &drivers);
-	void stop() {m_Active = false;}
+	void stop() { m_Active = false; }
 
 	void load(const CString &filename);
 	bool save(const CString &filename) const;
 
-	bool isActive() const {return m_Active;}
-	bool isFinished() const {return m_Race >= getNumRaces();}
-	unsigned int getRace() const {return m_Race;} //starting with 0
-	unsigned int getNumRaces() const {return getCup().tracks.size();}
-	const SCup &getCup() const {return getCups()[m_Cup];}
+	bool isActive() const { return m_Active; }
+	bool isFinished() const { return m_Race >= getNumRaces(); }
+	unsigned int getRace() const { return m_Race; } //starting with 0
+	unsigned int getNumRaces() const { return getCup().tracks.size(); }
+	const SCup &getCup() const { return getCups()[m_Cup]; }
 	CString getTrackFile() const; //of the next race
 
 	//places[i] is the place of driver i, starting with 1
 	void addResults(const std::vector<unsigned int> &places);
 
-	const std::vector<SDriver> &getDrivers() const {return m_Drivers;}
+	const std::vector<SDriver> &getDrivers() const { return m_Drivers; }
 	std::vector<unsigned int> getRanking() const; //indices of drivers, the best one first
 
 private:

@@ -35,19 +35,19 @@ The names in the configuration file are joyNleft, joyNright, joyNup, joyNdown (a
 0 and 1), joyNbuttonM, joyNaxisM+, joyNaxisM- and joyNhatMup etc.
 */
 
-#define JOYSTICK  (1 << 29)
+#define JOYSTICK (1 << 29)
 #define JOY_NUMCODES (256) //per device
 #define MAX_NUM_JOYSTICKS (8)
 
-#define JOY_LEFT  (0)
+#define JOY_LEFT (0)
 #define JOY_RIGHT (1)
-#define JOY_UP    (2)
-#define JOY_DOWN  (3)
-#define JOY_BTN   (4)
+#define JOY_UP (2)
+#define JOY_DOWN (3)
+#define JOY_BTN (4)
 #define MAX_NUM_JOYBUTTONS (128)
-#define JOY_AXIS  (JOY_BTN + MAX_NUM_JOYBUTTONS) //2 per axis: positive, negative
+#define JOY_AXIS (JOY_BTN + MAX_NUM_JOYBUTTONS) //2 per axis: positive, negative
 #define MAX_NUM_JOYAXES (16)
-#define JOY_HAT   (JOY_AXIS + 2*MAX_NUM_JOYAXES) //4 per hat: up, right, down, left
+#define JOY_HAT (JOY_AXIS + 2 * MAX_NUM_JOYAXES) //4 per hat: up, right, down, left
 #define MAX_NUM_JOYHATS (4)
 
 class CGamepads
@@ -65,29 +65,29 @@ public:
 
 	float getValue(unsigned int code) const; //0.0 .. 1.0
 	bool isPressed(unsigned int code) const
-		{return getValue(code) > 0.5;}
+	{ return getValue(code) > 0.5; }
 	bool wasPressed(unsigned int code); //since the last call
 	void clearPresses();
 
 	bool isConnected(unsigned int joystick) const
-		{return joystick < m_Devices.size() && m_Devices[joystick].joystick != nullptr;}
+	{ return joystick < m_Devices.size() && m_Devices[joystick].joystick != nullptr; }
 	CString getDeviceName(unsigned int joystick) const; //"" if not connected
 
 	void rumble(unsigned int joystick, float strength, float seconds);
 
 	void setDeadZone(float deadZone)
-		{m_DeadZone = deadZone;}
+	{ m_DeadZone = deadZone; }
 
 	//What a code means in menus: SDLK_UP, SDLK_RETURN etc., or 0
 	unsigned int getMenuKey(unsigned int code) const;
 
 	static bool isCode(unsigned int code)
-		{return code >= JOYSTICK && code < JOYSTICK + JOY_NUMCODES*MAX_NUM_JOYSTICKS;}
+	{ return code >= JOYSTICK && code < JOYSTICK + JOY_NUMCODES * MAX_NUM_JOYSTICKS; }
 	static unsigned int getJoystick(unsigned int code)
-		{return (code - JOYSTICK) / JOY_NUMCODES;}
+	{ return (code - JOYSTICK) / JOY_NUMCODES; }
 	//The same button on another device
 	static unsigned int onJoystick(unsigned int code, unsigned int joystick)
-		{return JOYSTICK + joystick*JOY_NUMCODES + (code - JOYSTICK) % JOY_NUMCODES;}
+	{ return JOYSTICK + joystick * JOY_NUMCODES + (code - JOYSTICK) % JOY_NUMCODES; }
 
 	//For the configuration file
 	static CString code2name(unsigned int code);

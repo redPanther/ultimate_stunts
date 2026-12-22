@@ -33,7 +33,8 @@ CMessageBox::CMessageBox()
 	m_Cancelled = false;
 }
 
-CMessageBox::~CMessageBox(){
+CMessageBox::~CMessageBox()
+{
 }
 
 void CMessageBox::setTitle(const CString &title)
@@ -76,17 +77,20 @@ int CMessageBox::onMouseMove(int x, int y, unsigned int /*buttons*/)
 		case eOK:
 			return 0;
 		case eYesNo:
-		
-			if(y - m_Y < m_H/2)
+
+			if(y - m_Y < m_H / 2)
 			{
-				if(x - m_X < m_W/2)
-					{m_Selected = 0;}
+				if(x - m_X < m_W / 2)
+				{
+					m_Selected = 0;
+				}
 				else
-					{m_Selected = 1;}
+				{
+					m_Selected = 1;
+				}
 
 				return WIDGET_REDRAW;
 			}
-
 	}
 
 	return 0;
@@ -103,13 +107,13 @@ int CMessageBox::onRedraw()
 	enterArea();
 	uiBegin();
 	uiDialog(m_W, m_H, m_Title);
-	float h = 30.0*uiUnit(), y = 0.14*m_H;
+	float h = 30.0 * uiUnit(), y = 0.14 * m_H;
 	if(m_Type == eOK)
-		uiButton(0.32*m_W, y, 0.36*m_W, h, _("OK"), true);
+		uiButton(0.32 * m_W, y, 0.36 * m_W, h, _("OK"), true);
 	else
 	{
-		uiButton(0.08*m_W, y, 0.38*m_W, h, _("Yes"), m_Selected == 0);
-		uiButton(0.54*m_W, y, 0.38*m_W, h, _("No"), m_Selected == 1);
+		uiButton(0.08 * m_W, y, 0.38 * m_W, h, _("Yes"), m_Selected == 0);
+		uiButton(0.54 * m_W, y, 0.38 * m_W, h, _("No"), m_Selected == 1);
 	}
 	uiEnd();
 	return 0;

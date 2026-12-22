@@ -25,7 +25,7 @@
 
 CTexture::CTexture(CDataManager *manager) : CDataObject(manager, CDataObject::eMaterial)
 {
-	m_Color = CVector(0,0,0);
+	m_Color = CVector(0, 0, 0);
 	m_TextureSmooth = true; //default
 
 	m_Texture = 0;
@@ -81,7 +81,7 @@ RGBImageRec *CTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 	RGBImageRec *image;
 
 	image = scaleImage(in_image, xs, ys);
-	if(image==nullptr)
+	if(image == nullptr)
 	{
 		image = in_image; //in_image is not freed because we use it
 	}
@@ -94,40 +94,44 @@ RGBImageRec *CTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 	glBindTexture(GL_TEXTURE_2D, m_Texture);
 
 	if(image->format == 1) //RGBA
-		{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);}
+	{
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image->sizeX, image->sizeY, 0, GL_RGBA, GL_UNSIGNED_BYTE, image->data);
+	}
 	else //Assume RGB
-		{glTexImage2D( GL_TEXTURE_2D, 0, GL_RGB8,  image->sizeX, image->sizeY, 0, GL_RGB,  GL_UNSIGNED_BYTE, image->data);}
+	{
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, image->sizeX, image->sizeY, 0, GL_RGB, GL_UNSIGNED_BYTE, image->data);
+	}
 
-	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
-	glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 	if(m_TextureSmooth)
 	{
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	}
 	else
 	{
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST );
-		glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST );
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	}
 
 	m_Sizex = image->sizeX;
 	m_Sizey = image->sizeY;
 
 	//determine color
-	RGBImageRec *image2 = scaleImage(image, 1,1);
-	if(image2==nullptr)
+	RGBImageRec *image2 = scaleImage(image, 1, 1);
+	if(image2 == nullptr)
 	{
-		m_Color.x = (float)*(image->data  ) / 255;
-		m_Color.y = (float)*(image->data+1) / 255;
-		m_Color.z = (float)*(image->data+2) / 255;
+		m_Color.x = (float)*(image->data) / 255;
+		m_Color.y = (float)*(image->data + 1) / 255;
+		m_Color.z = (float)*(image->data + 2) / 255;
 	}
 	else
 	{
-		m_Color.x = (float)*(image2->data  ) / 255;
-		m_Color.y = (float)*(image2->data+1) / 255;
-		m_Color.z = (float)*(image2->data+2) / 255;
+		m_Color.x = (float)*(image2->data) / 255;
+		m_Color.y = (float)*(image2->data + 1) / 255;
+		m_Color.z = (float)*(image2->data + 2) / 255;
 
 		freeImage(image2);
 	}
@@ -146,9 +150,13 @@ void CTexture::freeImage(RGBImageRec *image)
 
 void CTexture::draw() const
 {
-  if (getSizeX() <= 4 || getSizeY() <= 4)
-    {printf("   Error: trying to draw a too small texture:\n"
-		"   x=%d, y=%d\n", getSizeX(), getSizeY()); return;}
+	if(getSizeX() <= 4 || getSizeY() <= 4)
+	{
+		printf("   Error: trying to draw a too small texture:\n"
+			   "   x=%d, y=%d\n",
+			getSizeX(), getSizeY());
+		return;
+	}
 
 	glBindTexture(GL_TEXTURE_2D, m_Texture);
 }
@@ -186,20 +194,20 @@ returns NULL when in already has the right size
 */
 RGBImageRec *CTexture::scaleImage(RGBImageRec *in, int xs, int ys)
 {
-	int sizex,sizey;
+	int sizex, sizey;
 	unsigned char *bitmapdata;
 	RGBImageRec *out;
 
 	if(xs < 1) xs = 1;
 	if(ys < 1) ys = 1;
 
-	sizex = (in->sizeX>xs)? xs : in->sizeX;
-	sizey = (in->sizeY>ys)? ys : in->sizeY;
+	sizex = (in->sizeX > xs) ? xs : in->sizeX;
+	sizey = (in->sizeY > ys) ? ys : in->sizeY;
 
-	if(sizex==in->sizeX && sizey==in->sizeY)
+	if(sizex == in->sizeX && sizey == in->sizeY)
 		return nullptr; //don't scale; use the same texture
 
-	bitmapdata = (unsigned char *)malloc(4*sizex*sizey*sizeof(unsigned char));
+	bitmapdata = (unsigned char *)malloc(4 * sizex * sizey * sizeof(unsigned char));
 	out = (RGBImageRec *)malloc(sizeof(RGBImageRec));
 
 	out->data = bitmapdata;
@@ -207,45 +215,45 @@ RGBImageRec *CTexture::scaleImage(RGBImageRec *in, int xs, int ys)
 	out->sizeY = sizey;
 	out->format = in->format;
 
-		int bsx;
-		int bsy;
-		int opp=1;
-		int i, j, x, y;
-		int r, g, b, a;
+	int bsx;
+	int bsy;
+	int opp = 1;
+	int i, j, x, y;
+	int r, g, b, a;
 
-		int pixsize = 3; //RGB
-		if(in->format == 1) pixsize = 4; //RGBA
+	int pixsize = 3; //RGB
+	if(in->format == 1) pixsize = 4; //RGBA
 
-		bsx = in->sizeX / xs;
-		bsy = in->sizeY / ys;
+	bsx = in->sizeX / xs;
+	bsy = in->sizeY / ys;
 
-		if(bsx<1) {bsx=1;}
-		if(bsy<1) {bsy=1;}
-		opp = bsx*bsy;
+	if(bsx < 1) { bsx = 1; }
+	if(bsy < 1) { bsy = 1; }
+	opp = bsx * bsy;
 
-		//printf("Original resolution: %dx%d\n",in->sizeX, in->sizeY);
-		//printf("Resizing with blocksize %dx%d...\n",bsx,bsy);
+	//printf("Original resolution: %dx%d\n",in->sizeX, in->sizeY);
+	//printf("Resizing with blocksize %dx%d...\n",bsx,bsy);
 
-		for(x=0; x<sizex; x++)
-			for(y=0; y<sizey; y++)
-			{
-				r = g = b = a = 0;
-				for(i=0; i<bsx; i++)
-					for(j=0; j<bsy; j++)
-					{
-						r += *(in->data + pixsize*(bsx*x+i+in->sizeX*(bsy*y+j)) );
-						g += *(in->data + pixsize*(bsx*x+i+in->sizeX*(bsy*y+j)) +1);
-						b += *(in->data + pixsize*(bsx*x+i+in->sizeX*(bsy*y+j)) +2);
-						if(in->format == 1)
-							a += *(in->data + pixsize*(bsx*x+i+in->sizeX*(bsy*y+j)) +3);
-					}
+	for(x = 0; x < sizex; x++)
+		for(y = 0; y < sizey; y++)
+		{
+			r = g = b = a = 0;
+			for(i = 0; i < bsx; i++)
+				for(j = 0; j < bsy; j++)
+				{
+					r += *(in->data + pixsize * (bsx * x + i + in->sizeX * (bsy * y + j)));
+					g += *(in->data + pixsize * (bsx * x + i + in->sizeX * (bsy * y + j)) + 1);
+					b += *(in->data + pixsize * (bsx * x + i + in->sizeX * (bsy * y + j)) + 2);
+					if(in->format == 1)
+						a += *(in->data + pixsize * (bsx * x + i + in->sizeX * (bsy * y + j)) + 3);
+				}
 
-				*(bitmapdata + pixsize*(x+sizex*y) ) = r/opp;
-				*(bitmapdata + pixsize*(x+sizex*y) +1) = g/opp;
-				*(bitmapdata + pixsize*(x+sizex*y) +2) = b/opp;
-				if(in->format == 1)
-						*(bitmapdata + pixsize*(x+sizex*y) +3) = a/opp;
-			}
+			*(bitmapdata + pixsize * (x + sizex * y)) = r / opp;
+			*(bitmapdata + pixsize * (x + sizex * y) + 1) = g / opp;
+			*(bitmapdata + pixsize * (x + sizex * y) + 2) = b / opp;
+			if(in->format == 1)
+				*(bitmapdata + pixsize * (x + sizex * y) + 3) = a / opp;
+		}
 
 	return out;
 }

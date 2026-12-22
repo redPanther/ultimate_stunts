@@ -18,11 +18,12 @@
 #ifndef WIDGET_H
 #define WIDGET_H
 
-#define WIDGET_QUIT  		1
-#define WIDGET_REDRAW		2
-#define WIDGET_CANCELLED	4
+#define WIDGET_QUIT 1
+#define WIDGET_REDRAW 2
+#define WIDGET_CANCELLED 4
 
-class CWidget {
+class CWidget
+{
 public:
 	CWidget();
 	virtual ~CWidget();
@@ -33,17 +34,17 @@ public:
 	virtual int onKeyPress(int key);
 	//Every button of a gamepad comes here first. If it returns 0, onKeyPress is called
 	//with the key that has the same meaning in menus.
-	virtual int onGamepadButton(unsigned int /*code*/) {return 0;}
+	virtual int onGamepadButton(unsigned int /*code*/) { return 0; }
 	virtual int onResize(int x, int y, int w, int h);
 	virtual int onRedraw();
 	virtual int onIdle();
 
 	bool isInWidget(int x, int y);
 
-	int getX(){return m_X;}
-	int getY(){return m_Y;}
-	int getW(){return m_W;}
-	int getH(){return m_H;}
+	int getX() { return m_X; }
+	int getY() { return m_Y; }
+	int getW() { return m_W; }
+	int getH() { return m_H; }
 
 	float m_Xrel, m_Yrel, m_Wrel, m_Hrel; //only for use by parent widget
 protected:

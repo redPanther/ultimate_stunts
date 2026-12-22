@@ -19,7 +19,9 @@
 #define MENU_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "widget.h"
@@ -29,8 +31,9 @@ using namespace std;
   *@author CJP
   */
 
-class CMenu : public CWidget  {
-public: 
+class CMenu : public CWidget
+{
+public:
 	CMenu();
 	~CMenu() override;
 
@@ -54,7 +57,6 @@ public:
 protected:
 	virtual int getdy();
 	void drawLine(const CString &line, float middle, float height, float width, bool selected);
-	
 };
 
 #endif

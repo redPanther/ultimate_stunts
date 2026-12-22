@@ -28,10 +28,10 @@ bool load3DS(const CString &filename, CEditGraphObj &obj)
 
 	obj.clear();
 
-	CLoad3DS g_Load3ds;                                     // This is 3DS class.  This should go in a good model class.
-	t3DModel g_3DModel;                                     // This holds the 3D Model info that we load in
+	CLoad3DS g_Load3ds; // This is 3DS class.  This should go in a good model class.
+	t3DModel g_3DModel; // This holds the 3D Model info that we load in
 
-	g_Load3ds.Import3DS(&g_3DModel, fn2.c_str());         // Load our .3DS file into our model structure
+	g_Load3ds.Import3DS(&g_3DModel, fn2.c_str()); // Load our .3DS file into our model structure
 
 	/*
 	We won't load the textures, as we're only interested in the
@@ -70,8 +70,8 @@ bool load3DS(const CString &filename, CEditGraphObj &obj)
 		pr.m_Material.emissivity = 0.0;
 		pr.m_Material.opacity = 1.0;
 		pr.m_Material.reflectance = 0.0;
-		pr.m_Material.modulationColor = CVector(1,1,1);
-		pr.m_Material.replacementColor = CVector(1,1,1);
+		pr.m_Material.modulationColor = CVector(1, 1, 1);
+		pr.m_Material.replacementColor = CVector(1, 1, 1);
 
 		// Check to see if this object has a texture map, if so bind the texture to it.
 		if(pObject->bHasTexture)
@@ -99,7 +99,7 @@ bool load3DS(const CString &filename, CEditGraphObj &obj)
 		ObjOri.setElement(2, 2, pObject->Zaxis.z);
 
 		//add the vertex array
-		for(int j=0; j < pObject->numOfVerts; j++)
+		for(int j = 0; j < pObject->numOfVerts; j++)
 		{
 			CVertex vt;
 
@@ -148,7 +148,6 @@ bool load3DS(const CString &filename, CEditGraphObj &obj)
 
 				pr.m_Index.push_back(index);
 			}
-
 		}
 
 		obj.m_Primitives.push_back(pr);

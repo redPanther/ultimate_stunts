@@ -104,7 +104,7 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 
 			theChunk.setBuffer(*buf);
 			delete buf;
-			
+
 			if(theChunk.m_Filename != shortName) continue; //not a chunk for this file
 
 			if(receivedBuffers[theChunk.m_ChunkID].size() == 0) //we receive this chunk for the first time
@@ -119,7 +119,7 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 
 		//Saving the file
 		CDataFile theFile(shortName, true);
-		for(unsigned int i=0; i < receivedBuffers.size(); i++)
+		for(unsigned int i = 0; i < receivedBuffers.size(); i++)
 			theFile.writeBytes(receivedBuffers[i]);
 
 		return theFile.useExtern();

@@ -251,7 +251,7 @@ CSceneShader::CSceneShader()
 	m_Current = nullptr;
 	m_ShadowSize = 0;
 	m_ShadowRadius = 0.0;
-	for(unsigned int i=0; i < NUM_CASCADES; i++)
+	for(unsigned int i = 0; i < NUM_CASCADES; i++)
 	{
 		m_ShadowTexture[i] = m_FrameBuffer[i] = 0;
 		m_ShadowValid[i] = false;
@@ -281,25 +281,25 @@ bool CSceneShader::init(unsigned int shadowMapSize)
 	if(!createProgram(m_Depth, depthVertexShader, depthFragmentShader)) return false;
 
 	m_LocEyeToShadow = ext.glGetUniformLocation(m_Scene.id, "eyeToShadow");
-	m_LocTexelSize   = ext.glGetUniformLocation(m_Scene.id, "texelSize");
-	m_LocWorldUp     = ext.glGetUniformLocation(m_Scene.id, "worldUp");
-	m_LocFogMode     = ext.glGetUniformLocation(m_Scene.id, "fogMode");
-	m_LocNumLamps    = ext.glGetUniformLocation(m_Scene.id, "numLamps");
-	m_LocWet         = ext.glGetUniformLocation(m_Scene.id, "wet");
-	for(int i=0; i < MAX_LAMPS; i++)
+	m_LocTexelSize = ext.glGetUniformLocation(m_Scene.id, "texelSize");
+	m_LocWorldUp = ext.glGetUniformLocation(m_Scene.id, "worldUp");
+	m_LocFogMode = ext.glGetUniformLocation(m_Scene.id, "fogMode");
+	m_LocNumLamps = ext.glGetUniformLocation(m_Scene.id, "numLamps");
+	m_LocWet = ext.glGetUniformLocation(m_Scene.id, "wet");
+	for(int i = 0; i < MAX_LAMPS; i++)
 	{
 		m_LocLampPos[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("lampPos[%d]", 40, i).c_str());
 		m_LocLampDir[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("lampDir[%d]", 40, i).c_str());
 	}
-	m_LocNumDents    = ext.glGetUniformLocation(m_Scene.id, "numDents");
-	for(int i=0; i < MAX_DENTS; i++)
+	m_LocNumDents = ext.glGetUniformLocation(m_Scene.id, "numDents");
+	for(int i = 0; i < MAX_DENTS; i++)
 	{
-		m_LocDentPos[i]  = ext.glGetUniformLocation(m_Scene.id, CString().format("dentPos[%d]", 40, i).c_str());
-		m_LocDentDir[i]  = ext.glGetUniformLocation(m_Scene.id, CString().format("dentDir[%d]", 40, i).c_str());
+		m_LocDentPos[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("dentPos[%d]", 40, i).c_str());
+		m_LocDentDir[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("dentDir[%d]", 40, i).c_str());
 		m_LocDentSize[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("dentSize[%d]", 40, i).c_str());
 	}
-	m_LocGhost       = ext.glGetUniformLocation(m_Scene.id, "ghost");
-	m_LocShadows     = ext.glGetUniformLocation(m_Scene.id, "shadows");
+	m_LocGhost = ext.glGetUniformLocation(m_Scene.id, "ghost");
+	m_LocShadows = ext.glGetUniformLocation(m_Scene.id, "shadows");
 
 	//The texture units are always the same
 	ext.glUseProgram(m_Scene.id);
@@ -319,7 +319,7 @@ bool CSceneShader::createProgram(SProgram &program, const char *vertex, const ch
 	program.id = compileProgram(vertex, fragment);
 	if(program.id == 0) return false;
 
-	program.textured   = ext.glGetUniformLocation(program.id, "textured");
+	program.textured = ext.glGetUniformLocation(program.id, "textured");
 	program.reflection = ext.glGetUniformLocation(program.id, "reflection");
 	return true;
 }
@@ -335,7 +335,7 @@ GLuint CSceneShader::compileProgram(const char *vertex, const char *fragment)
 	char log[1024] = "";
 	GLint ok = 0;
 
-	for(unsigned int i=0; i < 2; i++)
+	for(unsigned int i = 0; i < 2; i++)
 	{
 		GLuint shader = ext.glCreateShader(type[i]);
 		ext.glShaderSource(shader, 1, &(source[i]), nullptr);
@@ -375,7 +375,7 @@ bool CSceneShader::createShadowMaps(unsigned int size)
 	ext.glGenFramebuffers(NUM_CASCADES, m_FrameBuffer);
 
 	bool ok = true;
-	for(unsigned int i=0; i < NUM_CASCADES; i++)
+	for(unsigned int i = 0; i < NUM_CASCADES; i++)
 	{
 		glBindTexture(GL_TEXTURE_2D, m_ShadowTexture[i]);
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, size, size, 0,
@@ -415,14 +415,14 @@ void CSceneShader::beginShadowMap(unsigned int cascade, const CCamera &camera, c
 	float radius = cascadeRadius[cascade];
 
 	//Most of the area should be in front of the camera
-	CVector forward = camera.getOrientation() * CVector(0,0,-1);
+	CVector forward = camera.getOrientation() * CVector(0, 0, -1);
 	forward.y = 0.0;
 	m_ShadowCenter = camera.getPosition() + 0.8 * radius * forward;
 	m_ShadowRadius = radius;
 
 	//The orientation of the map
 	CVector dir = lightDir.normal();
-	CVector side = dir.crossProduct(fabsf(dir.y) < 0.9 ? CVector(0,1,0) : CVector(1,0,0)).normal();
+	CVector side = dir.crossProduct(fabsf(dir.y) < 0.9 ? CVector(0, 1, 0) : CVector(1, 0, 0)).normal();
 	CVector up = side.crossProduct(dir);
 
 	//Move in steps of one texel, because otherwise the edges of shadows would flicker
@@ -433,19 +433,19 @@ void CSceneShader::beginShadowMap(unsigned int cascade, const CCamera &camera, c
 
 	CVector *axis = m_ShadowAxis[cascade];
 	float *offset = m_ShadowOffset[cascade];
-	axis[0] = side / (2.0*radius);
-	axis[1] = up / (2.0*radius);
-	axis[2] = dir / (2.0*SHADOW_DEPTH);
-	offset[0] = 0.5 - x / (2.0*radius);
-	offset[1] = 0.5 - y / (2.0*radius);
-	offset[2] = 0.5 - z / (2.0*SHADOW_DEPTH);
+	axis[0] = side / (2.0 * radius);
+	axis[1] = up / (2.0 * radius);
+	axis[2] = dir / (2.0 * SHADOW_DEPTH);
+	offset[0] = 0.5 - x / (2.0 * radius);
+	offset[1] = 0.5 - y / (2.0 * radius);
+	offset[2] = 0.5 - z / (2.0 * SHADOW_DEPTH);
 
 	GLfloat projection[16];
-	for(unsigned int row=0; row < 3; row++)
+	for(unsigned int row = 0; row < 3; row++)
 	{
-		projection[row     ] = 2.0 * axis[row].x;
-		projection[row +  4] = 2.0 * axis[row].y;
-		projection[row +  8] = 2.0 * axis[row].z;
+		projection[row] = 2.0 * axis[row].x;
+		projection[row + 4] = 2.0 * axis[row].y;
+		projection[row + 8] = 2.0 * axis[row].z;
 		projection[row + 12] = 2.0 * offset[row] - 1.0;
 	}
 	projection[3] = projection[7] = projection[11] = 0.0;
@@ -509,14 +509,14 @@ void CSceneShader::begin(const CCamera &camera)
 	setDents(std::vector<SDent>());
 
 	//The camera axes in world coordinates
-	CVector ex = orientation * CVector(1,0,0);
-	CVector ey = orientation * CVector(0,1,0);
-	CVector ez = orientation * CVector(0,0,1);
+	CVector ex = orientation * CVector(1, 0, 0);
+	CVector ey = orientation * CVector(0, 1, 0);
+	CVector ez = orientation * CVector(0, 0, 1);
 	ext.glUniform3f(m_LocWorldUp, ex.y, ey.y, ez.y);
 
 	int numLamps = m_Lamps.size();
 	if(numLamps > MAX_LAMPS) numLamps = MAX_LAMPS;
-	for(int i=0; i < numLamps; i++)
+	for(int i = 0; i < numLamps; i++)
 	{
 		CVector pos = m_Lamps[i].position - position, dir = m_Lamps[i].direction;
 		ext.glUniform3f(m_LocLampPos[i], pos.dotProduct(ex), pos.dotProduct(ey), pos.dotProduct(ez));
@@ -530,25 +530,25 @@ void CSceneShader::begin(const CCamera &camera)
 	{
 		GLint mode;
 		glGetIntegerv(GL_FOG_MODE, &mode);
-		fogMode = (mode == GL_LINEAR) ? 1 : (mode == GL_EXP) ? 2 : 3;
+		fogMode = (mode == GL_LINEAR) ? 1 : ((mode == GL_EXP) ? 2 : 3);
 	}
 	ext.glUniform1i(m_LocFogMode, fogMode);
 
 	bool shadows = m_ShadowSize > 0;
-	for(unsigned int i=0; i < NUM_CASCADES; i++)
+	for(unsigned int i = 0; i < NUM_CASCADES; i++)
 		if(!m_ShadowValid[i]) shadows = false;
 	ext.glUniform1i(m_LocShadows, shadows);
 	if(!shadows) return;
 
 	GLfloat matrix[NUM_CASCADES][16], texelSize[NUM_CASCADES][2];
-	for(unsigned int i=0; i < NUM_CASCADES; i++)
+	for(unsigned int i = 0; i < NUM_CASCADES; i++)
 	{
-		for(unsigned int row=0; row < 3; row++)
+		for(unsigned int row = 0; row < 3; row++)
 		{
 			const CVector &axis = m_ShadowAxis[i][row];
-			matrix[i][row     ] = axis.dotProduct(ex);
-			matrix[i][row +  4] = axis.dotProduct(ey);
-			matrix[i][row +  8] = axis.dotProduct(ez);
+			matrix[i][row] = axis.dotProduct(ex);
+			matrix[i][row + 4] = axis.dotProduct(ey);
+			matrix[i][row + 8] = axis.dotProduct(ez);
 			matrix[i][row + 12] = axis.dotProduct(position) + m_ShadowOffset[i][row];
 		}
 		matrix[i][3] = matrix[i][7] = matrix[i][11] = 0.0;
@@ -588,7 +588,7 @@ void CSceneShader::setDents(const std::vector<SDent> &dents)
 	CGLExtensions ext;
 	int number = dents.size();
 	if(number > MAX_DENTS) number = MAX_DENTS;
-	for(int i=0; i < number; i++)
+	for(int i = 0; i < number; i++)
 	{
 		const SDent &d = dents[i];
 		ext.glUniform3f(m_LocDentPos[i], d.position.x, d.position.y, d.position.z);

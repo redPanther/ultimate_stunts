@@ -26,8 +26,9 @@
   *@author CJP
   */
 
-class CCarInput : public CMovObjInput  {
-public: 
+class CCarInput : public CMovObjInput
+{
+public:
 	//Which methods should be re-implemented?
 	CCarInput(); //Give reasonable start values
 

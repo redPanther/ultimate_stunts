@@ -29,7 +29,7 @@ void changePrimitiveFunc()
 	if(p.m_Animation.rotationEnabled)
 	{
 		printf("Rotation animation enabled:\n");
-		printf("  origin  : %s\n", CString(p.m_Animation.rotationOrigin  ).c_str());
+		printf("  origin  : %s\n", CString(p.m_Animation.rotationOrigin).c_str());
 		printf("  velocity: %s\n", CString(p.m_Animation.rotationVelocity).c_str());
 	}
 	else
@@ -41,7 +41,7 @@ void changePrimitiveFunc()
 		printf("Texture animation enabled:\n");
 		printf("  Period  : %.3f s\n", p.m_Animation.texturePeriod);
 		printf("  textures: ");
-		for(unsigned int i=0; i < p.m_Animation.textures.size(); i++)
+		for(unsigned int i = 0; i < p.m_Animation.textures.size(); i++)
 			printf("%d, ", p.m_Animation.textures[i]);
 		printf("\n");
 	}
@@ -121,7 +121,7 @@ void changePrimitiveFunc()
 			int pos = -1;
 			while(1)
 			{
-				rest = rest.mid(pos+1);
+				rest = rest.mid(pos + 1);
 				pos = rest.inStr(',');
 				if(pos < 0)
 				{
@@ -132,7 +132,7 @@ void changePrimitiveFunc()
 				else
 				{
 					int texture = rest.mid(0, pos).toInt();
-					p.m_Animation.textures.push_back(texture);								
+					p.m_Animation.textures.push_back(texture);
 				}
 			}
 		}
@@ -148,16 +148,16 @@ void scaleFunc()
 	float maxs = getInput("Enter new size: ").toFloat();
 
 	//determine center
-	CVector center = CVector(0,0,0);
+	CVector center = CVector(0, 0, 0);
 	if(cg)
 	{
 		if(scene)
 		{
 			int num = 0;
-			for(unsigned int i=0; i<graphobj->m_Primitives.size(); i++)
+			for(unsigned int i = 0; i < graphobj->m_Primitives.size(); i++)
 			{
 				CPrimitive &pr = graphobj->m_Primitives[i];
-				for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
+				for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 				{
 					center += pr.m_Vertex[j].pos;
 					num++;
@@ -169,7 +169,7 @@ void scaleFunc()
 		{
 			int num = 0;
 			CPrimitive &pr = graphobj->m_Primitives[curr_primitive];
-			for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
+			for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 			{
 				center += pr.m_Vertex[j].pos;
 				num++;
@@ -183,10 +183,10 @@ void scaleFunc()
 	float max = -min;
 	if(scene)
 	{
-		for(unsigned int i=0; i<graphobj->m_Primitives.size(); i++)
+		for(unsigned int i = 0; i < graphobj->m_Primitives.size(); i++)
 		{
 			CPrimitive &pr = graphobj->m_Primitives[i];
-			for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
+			for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 			{
 				CVector p = pr.m_Vertex[j].pos - center;
 				if(p.x > max) max = p.x;
@@ -201,7 +201,7 @@ void scaleFunc()
 	else
 	{
 		CPrimitive &pr = graphobj->m_Primitives[curr_primitive];
-		for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
+		for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 		{
 			CVector p = pr.m_Vertex[j].pos - center;
 			if(p.x > max) max = p.x;
@@ -213,24 +213,24 @@ void scaleFunc()
 		}
 	}
 
-	float sf = maxs / (max-min);
+	float sf = maxs / (max - min);
 	printf("Scaling with scalefactor %f / (%f-%f) = %f\n", maxs, max, min, sf);
 
 	//Apply scaling
 	if(scene)
 	{
-		for(unsigned int i=0; i<graphobj->m_Primitives.size(); i++)
+		for(unsigned int i = 0; i < graphobj->m_Primitives.size(); i++)
 		{
 			CPrimitive &pr = graphobj->m_Primitives[i];
-			for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
-				pr.m_Vertex[j].pos = center + (pr.m_Vertex[j].pos-center)*sf;
+			for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
+				pr.m_Vertex[j].pos = center + (pr.m_Vertex[j].pos - center) * sf;
 		}
 	}
 	else
 	{
-			CPrimitive &pr = graphobj->m_Primitives[curr_primitive];
-			for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
-				pr.m_Vertex[j].pos = center + (pr.m_Vertex[j].pos-center)*sf;
+		CPrimitive &pr = graphobj->m_Primitives[curr_primitive];
+		for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
+			pr.m_Vertex[j].pos = center + (pr.m_Vertex[j].pos - center) * sf;
 	}
 
 	graphobj->render(VisibleLODs);
@@ -244,7 +244,7 @@ void mirrorFunc()
 
 	if(normals)
 	{
-		for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
+		for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 		{
 			CVertex &vt = pr.m_Vertex[j];
 			if(normals)
@@ -254,12 +254,12 @@ void mirrorFunc()
 
 	if(vertices)
 	{
-		unsigned int size =pr.m_Index.size();
-		for(unsigned int j=0; j<size; j+=3)
+		unsigned int size = pr.m_Index.size();
+		for(unsigned int j = 0; j < size; j += 3)
 		{
-			unsigned int t = pr.m_Index[j];  //swapping the vertices; putting in reverse order
-			pr.m_Index[j] = pr.m_Index[j+2];
-			pr.m_Index[j+2] = t;
+			unsigned int t = pr.m_Index[j]; //swapping the vertices; putting in reverse order
+			pr.m_Index[j] = pr.m_Index[j + 2];
+			pr.m_Index[j + 2] = t;
 		}
 	}
 
@@ -280,17 +280,17 @@ void setCollisionFunc()
 	}
 
 	unsigned int numPlanes = pr.m_Index.size() / 3; //rounded to lower value if necessary
-	for(unsigned int plane=0; plane < numPlanes; plane++)
+	for(unsigned int plane = 0; plane < numPlanes; plane++)
 	{
 		//determine the plane normal and d
 
 		//the first point
-		CVector &p1 = pr.m_Vertex[pr.m_Index[3*plane]].pos;
-		CVector &p2 = pr.m_Vertex[pr.m_Index[3*plane+1]].pos;
-		CVector &p3 = pr.m_Vertex[pr.m_Index[3*plane+2]].pos;
+		CVector &p1 = pr.m_Vertex[pr.m_Index[3 * plane]].pos;
+		CVector &p2 = pr.m_Vertex[pr.m_Index[3 * plane + 1]].pos;
+		CVector &p3 = pr.m_Vertex[pr.m_Index[3 * plane + 2]].pos;
 
 		//the cross product
-		CVector crosspr = (p3-p1).crossProduct(p1 - p2);
+		CVector crosspr = (p3 - p1).crossProduct(p1 - p2);
 
 		if(crosspr.abs2() < 0.00001) //too small
 		{
@@ -303,11 +303,11 @@ void setCollisionFunc()
 
 		//determine the max object d
 		float dobj = -1000.0;
-		for(unsigned int prim=0; prim < graphobj->m_Primitives.size(); prim++)
+		for(unsigned int prim = 0; prim < graphobj->m_Primitives.size(); prim++)
 		{
 			if((int)prim == curr_primitive) continue;
 
-			for(unsigned int pt=0; pt < graphobj->m_Primitives[prim].m_Vertex.size(); pt++)
+			for(unsigned int pt = 0; pt < graphobj->m_Primitives[prim].m_Vertex.size(); pt++)
 			{
 				float d = graphobj->m_Primitives[prim].m_Vertex[pt].pos.dotProduct(nor);
 				if(d > dobj) dobj = d;
@@ -329,10 +329,10 @@ void clampFunc()
 	float in = getInput("Clamp in value:").toFloat();
 	float out = getInput("Clamp out value:").toFloat();
 
-	for(unsigned int i=0; i<graphobj->m_Primitives.size(); i++)
+	for(unsigned int i = 0; i < graphobj->m_Primitives.size(); i++)
 	{
 		CPrimitive &pr = graphobj->m_Primitives[i];
-		for(unsigned int j=0; j<pr.m_Vertex.size(); j++)
+		for(unsigned int j = 0; j < pr.m_Vertex.size(); j++)
 		{
 			CVector p = pr.m_Vertex[j].pos;
 
@@ -346,7 +346,7 @@ void clampFunc()
 			pr.m_Vertex[j].pos = p;
 		}
 	}
-	
+
 	graphobj->render(VisibleLODs);
 }
 
@@ -356,24 +356,24 @@ void generateFunc()
 	if(getInput("Generate normal vectors for this primitive (y/n)? ") == "y")
 	{
 		//for every vertex
-		for(unsigned int v=0; v<pr.m_Vertex.size(); v++)
+		for(unsigned int v = 0; v < pr.m_Vertex.size(); v++)
 		{
 			vector<CVector> foundNormals;
 
 			//for every triangle
-			for(unsigned int i=0; i<pr.m_Index.size(); i+= 3)
+			for(unsigned int i = 0; i < pr.m_Index.size(); i += 3)
 			{
 				unsigned int i1 = pr.m_Index[i], //the vertex indices
-					i2 = pr.m_Index[i+1],
-					i3 = pr.m_Index[i+2];
+					i2 = pr.m_Index[i + 1],
+							 i3 = pr.m_Index[i + 2];
 
 				if(i1 == v || i2 == v || i3 == v) //the vertex is in this triangle
 				{
 					CVector p1 = pr.m_Vertex[i1].pos, //the vertex positions
 						p2 = pr.m_Vertex[i2].pos,
-						p3 = pr.m_Vertex[i3].pos;
+							p3 = pr.m_Vertex[i3].pos;
 
-					CVector normal = (p2-p1).crossProduct(p3-p1).normal();
+					CVector normal = (p2 - p1).crossProduct(p3 - p1).normal();
 					foundNormals.push_back(normal);
 				}
 			}
@@ -381,7 +381,7 @@ void generateFunc()
 			if(foundNormals.size() > 0) //else: keep it unchanged
 			{
 				CVector normal;
-				for(unsigned int i=0; i < foundNormals.size(); i++)
+				for(unsigned int i = 0; i < foundNormals.size(); i++)
 					normal += foundNormals[i];
 
 				normal.normalise();
@@ -394,8 +394,9 @@ void generateFunc()
 		if(getInput("Use plane projection (y/n)? ") == "y")
 		{
 			CVector normal = getInput("Enter plane normal vector: ").toVector();
-			CMatrix Rmat; Rmat.targetZ(normal, true);
-			for(unsigned int v=0; v<pr.m_Vertex.size(); v++)
+			CMatrix Rmat;
+			Rmat.targetZ(normal, true);
+			for(unsigned int v = 0; v < pr.m_Vertex.size(); v++)
 			{
 				CVector p = Rmat * pr.m_Vertex[v].pos;
 				p.z = 0.0;
@@ -406,18 +407,19 @@ void generateFunc()
 		{
 			CVector axispos = getInput("Enter cylinder axis position: ").toVector();
 			CVector normal = getInput("Enter cylinder axis direction: ").toVector();
-			CMatrix Rmat; Rmat.targetZ(normal, true);
-			for(unsigned int v=0; v<pr.m_Vertex.size(); v++)
+			CMatrix Rmat;
+			Rmat.targetZ(normal, true);
+			for(unsigned int v = 0; v < pr.m_Vertex.size(); v++)
 			{
 				CVector p = Rmat * (pr.m_Vertex[v].pos - axispos);
-				pr.m_Vertex[v].tex = CVector(atan2f(p.y,p.x)/(2*M_PI), p.z, 0.0);
+				pr.m_Vertex[v].tex = CVector(atan2f(p.y, p.x) / (2 * M_PI), p.z, 0.0);
 			}
 		}
 	}
 	else if(getInput("Generate texture replacement colors for all primitives (y/n)? ") == "y")
 	{
 		//for every primitive
-		for(unsigned int p=0; p<graphobj->m_Primitives.size(); p++)
+		for(unsigned int p = 0; p < graphobj->m_Primitives.size(); p++)
 		{
 			CPrimitive &thePrimitive = graphobj->m_Primitives[p];
 			if(thePrimitive.m_Material.texture >= 0)
@@ -427,7 +429,7 @@ void generateFunc()
 			}
 			else
 			{
-				thePrimitive.m_Material.replacementColor = CVector(1,1,1);
+				thePrimitive.m_Material.replacementColor = CVector(1, 1, 1);
 			}
 		}
 	}
@@ -438,41 +440,49 @@ void generateFunc()
 void splitFunc()
 {
 	CString axis = getInput("Give axis (x, y or z):");
-	float limit  = getInput("Give limit value:").toFloat();
-	bool above   = getInput("Do you want to keep everything above this value? (y/n):") == "y";
+	float limit = getInput("Give limit value:").toFloat();
+	bool above = getInput("Do you want to keep everything above this value? (y/n):") == "y";
 
 	CVector normal;
 	if(axis == "x")
-		{normal = CVector(1,0,0);}
+	{
+		normal = CVector(1, 0, 0);
+	}
 	else if(axis == "y")
-		{normal = CVector(0,1,0);}
+	{
+		normal = CVector(0, 1, 0);
+	}
 	else if(axis == "z")
-		{normal = CVector(0,0,1);}
+	{
+		normal = CVector(0, 0, 1);
+	}
 	else
-		{return;}
+	{
+		return;
+	}
 
 	if(!above) normal = -normal;
 
-	for(unsigned int p=0; p<graphobj->m_Primitives.size(); p++)
+	for(unsigned int p = 0; p < graphobj->m_Primitives.size(); p++)
 	{
 		CPrimitive &pr = graphobj->m_Primitives[p];
 
 		//First delete triangles
 		int numPlanes = pr.m_Index.size() / 3; //rounded to lower value if necessary
-		for(int plane=0; plane < numPlanes; plane++)
+		for(int plane = 0; plane < numPlanes; plane++)
 		{
-			CVector p1 = pr.m_Vertex[pr.m_Index[3*plane]].pos;
-			CVector p2 = pr.m_Vertex[pr.m_Index[3*plane+1]].pos;
-			CVector p3 = pr.m_Vertex[pr.m_Index[3*plane+2]].pos;
+			CVector p1 = pr.m_Vertex[pr.m_Index[3 * plane]].pos;
+			CVector p2 = pr.m_Vertex[pr.m_Index[3 * plane + 1]].pos;
+			CVector p3 = pr.m_Vertex[pr.m_Index[3 * plane + 2]].pos;
 
 			if(p1.dotProduct(normal) < limit ||
 				p2.dotProduct(normal) < limit ||
 				p3.dotProduct(normal) < limit)
 			{
 				//delete the triangle
-				pr.m_Index.erase(pr.m_Index.begin()+3*plane);
-				pr.m_Index.erase(pr.m_Index.begin()+3*plane);
-				pr.m_Index.erase(pr.m_Index.begin()+3*plane);
+				pr.m_Index.erase(pr.m_Index.begin() + 3 * plane);
+				pr.m_Index.erase(pr.m_Index.begin() + 3 * plane);
+				pr.m_Index.erase(pr.m_Index.begin() + 3 * plane);
 
 				numPlanes--;
 				plane--; //do the same index again
@@ -480,13 +490,13 @@ void splitFunc()
 		}
 
 		//Then delete vertices
-		for(int i=0; i < int(pr.m_Vertex.size()); i++)
+		for(int i = 0; i < int(pr.m_Vertex.size()); i++)
 			if(pr.m_Vertex[i].pos.dotProduct(normal) < limit)
 			{
-				pr.m_Vertex.erase(pr.m_Vertex.begin()+i);
+				pr.m_Vertex.erase(pr.m_Vertex.begin() + i);
 
 				//update indices
-				for(unsigned int j=0; j < pr.m_Index.size(); j++)
+				for(unsigned int j = 0; j < pr.m_Index.size(); j++)
 					if(pr.m_Index[j] > (unsigned int)i)
 						pr.m_Index[j]--;
 
@@ -500,10 +510,10 @@ void splitFunc()
 void orderFunc()
 {
 	printf("Swap the order of two primitives.\n");
-	for(unsigned int i=0; i<graphobj->m_Primitives.size(); i++)
+	for(unsigned int i = 0; i < graphobj->m_Primitives.size(); i++)
 		printf("%d: %s\n", i, graphobj->m_Primitives[i].m_Name.c_str());
 	int p1 = getInput("Select the first primitive (negative=cancel): ").toInt();
-	if(p1<0) return;
+	if(p1 < 0) return;
 	if(p1 >= (int)(graphobj->m_Primitives.size()))
 	{
 		printf("Selected primitive exceeds number of primitives\n");
@@ -511,24 +521,27 @@ void orderFunc()
 	}
 
 	int p2 = getInput("Select the second primitive (negative=cancel): ").toInt();
-	if(p2<0) return;
+	if(p2 < 0) return;
 	if(p2 >= (int)(graphobj->m_Primitives.size()))
 	{
 		printf("Selected primitive exceeds number of primitives\n");
 		return;
 	}
 
-	if(p1==p2) return;
+	if(p1 == p2) return;
 
 	CPrimitive tmp = graphobj->m_Primitives[p1];
 	graphobj->m_Primitives[p1] = graphobj->m_Primitives[p2];
 	graphobj->m_Primitives[p2] = tmp;
 
 	if(curr_primitive == p1)
-		{curr_primitive = p2;}
+	{
+		curr_primitive = p2;
+	}
 	else if(curr_primitive == p2)
-		{curr_primitive = p1;}
+	{
+		curr_primitive = p1;
+	}
 
 	graphobj->render(VisibleLODs);
 }
-

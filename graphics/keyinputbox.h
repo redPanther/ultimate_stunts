@@ -27,7 +27,7 @@ class CKeyInputBox : public CMessageBox
 public:
 	CKeyInputBox();
 	~CKeyInputBox() override;
-	
+
 	int onKeyPress(int key) override;
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onRedraw() override;

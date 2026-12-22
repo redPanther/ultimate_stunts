@@ -27,7 +27,7 @@ CTRKFile::CTRKFile()
 	vector<STile> tmp;
 	tmp.resize(30);
 	m_Track.resize(30);
-	for(unsigned int i=0; i<30; i++)
+	for(unsigned int i = 0; i < 30; i++)
 		m_Track[i] = tmp;
 }
 
@@ -58,24 +58,24 @@ bool CTRKFile::load(const CString &filename)
 
 	//Items
 	//for(unsigned int y=0; y<30; y++)
-	for(int y=29; y>=0; y--)
-	for(unsigned int x=0; x<30; x++)
-	{
-		m_Track[y][x].item = bytes[i];
-		i++;
-	}
+	for(int y = 29; y >= 0; y--)
+		for(unsigned int x = 0; x < 30; x++)
+		{
+			m_Track[y][x].item = bytes[i];
+			i++;
+		}
 
 	//Skybox
 	m_Skybox = bytes[i];
 	i++;
 
 	//for(int y=29; y>=0; y--)
-	for(unsigned int y=0; y<30; y++)
-	for(unsigned int x=0; x<30; x++)
-	{
-		m_Track[y][x].terrain = bytes[i];
-		i++;
-	}
+	for(unsigned int y = 0; y < 30; y++)
+		for(unsigned int x = 0; x < 30; x++)
+		{
+			m_Track[y][x].terrain = bytes[i];
+			i++;
+		}
 
 	/*
 	printf("Skybox = %d\n", m_Skybox);

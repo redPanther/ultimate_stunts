@@ -117,6 +117,9 @@ ctest --test-dir build -j
 The code is C++20, and compiles without warnings with GCC and Clang. On GitHub, warnings
 are errors; use `-DWARNINGS_AS_ERRORS=ON` for the same behaviour on your computer.
 
+`tools/format.sh` formats the code with clang-format, in the style of `.clang-format`:
+tabs, and braces on their own lines.
+
 The tests let the computer player drive without a window and faster than real time: on
 every track and with every car. GitHub runs them for every push, once normally and once
 with memory checks (ASan/UBSan).

@@ -26,7 +26,8 @@ CLongMenu::CLongMenu()
 {
 }
 
-CLongMenu::~CLongMenu(){
+CLongMenu::~CLongMenu()
+{
 }
 
 int CLongMenu::onKeyPress(int key)
@@ -34,7 +35,7 @@ int CLongMenu::onKeyPress(int key)
 	//No top <=> movements
 	if(key == SDLK_UP && m_Selected == 0)
 		return 0;
-	if(key == SDLK_DOWN && m_Selected == m_Lines.size()-1)
+	if(key == SDLK_DOWN && m_Selected == m_Lines.size() - 1)
 		return 0;
 
 	return CMenu::onKeyPress(key);
@@ -44,7 +45,7 @@ int CLongMenu::onMouseWheel(int dy)
 {
 	if(m_Lines.empty()) return 0;
 
-	int selected = int(m_Selected) - 3*dy;
+	int selected = int(m_Selected) - 3 * dy;
 	if(selected < 0) selected = 0;
 	if(selected >= int(m_Lines.size())) selected = m_Lines.size() - 1;
 	m_Selected = selected;
@@ -63,8 +64,8 @@ int CLongMenu::onMouseMove(int x, int y, unsigned int buttons)
 
 			if(m_Selected < screentop)
 				m_Selected = screentop;
-			if(m_Selected > screentop+numLines-1)
-				m_Selected = screentop+numLines-1;
+			if(m_Selected > screentop + numLines - 1)
+				m_Selected = screentop + numLines - 1;
 
 			return WIDGET_REDRAW;
 		}
@@ -78,28 +79,34 @@ int CLongMenu::onMouseMove(int x, int y, unsigned int buttons)
 	unsigned int numLines = getNumVisibleLines();
 
 	if(m_Selected == 0 && screentop > 0)
-		{m_Selected += screentop - 1;} //scroll up
-	else if(m_Selected == numLines-1 && screentop + numLines <= m_Lines.size())
-		{m_Selected += screentop + 1;} //scroll down
+	{
+		m_Selected += screentop - 1;
+	} //scroll up
+	else if(m_Selected == numLines - 1 && screentop + numLines <= m_Lines.size())
+	{
+		m_Selected += screentop + 1;
+	} //scroll down
 	else
-		{m_Selected += screentop;}
+	{
+		m_Selected += screentop;
+	}
 
 	if(m_Selected >= m_Lines.size())
-		m_Selected = m_Lines.size() -1;
+		m_Selected = m_Lines.size() - 1;
 
 	return ret;
 }
 
 int CLongMenu::onMouseClick(int x, int y, unsigned int buttons)
 {
-	if(isInScrollbar(x,y))
+	if(isInScrollbar(x, y))
 		return 0;
 
 	int ret = CMenu::onMouseClick(x, y, buttons);
 
 	m_Selected += getScreenTop();
 	if(m_Selected >= m_Lines.size())
-		m_Selected = m_Lines.size() -1;
+		m_Selected = m_Lines.size() - 1;
 
 	return ret;
 }
@@ -129,7 +136,7 @@ int CLongMenu::onRedraw()
 
 	//Modify
 	m_Lines.clear();
-	for(unsigned int i= screentop; i < screentop+numLines; i++)
+	for(unsigned int i = screentop; i < screentop + numLines; i++)
 	{
 		if(i >= lines_bak.size()) break;
 		m_Lines.push_back(lines_bak[i]);
@@ -152,12 +159,12 @@ int CLongMenu::onRedraw()
 
 unsigned int CLongMenu::getNumVisibleLines()
 {
-	return (unsigned int) m_H / getRowHeight();
+	return (unsigned int)m_H / getRowHeight();
 }
 
 unsigned int CLongMenu::getScreenTop()
 {
-	return (unsigned int) m_ScrollPosition / getRowHeight();
+	return (unsigned int)m_ScrollPosition / getRowHeight();
 }
 
 int CLongMenu::getdy()

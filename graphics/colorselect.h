@@ -19,7 +19,9 @@
 #define COLORSELECT_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "widget.h"
@@ -29,8 +31,9 @@ using namespace std;
   *@author CJP
   */
 
-class CColorSelect : public CWidget  {
-public: 
+class CColorSelect : public CWidget
+{
+public:
 	CColorSelect();
 	~CColorSelect() override;
 
@@ -48,7 +51,12 @@ public:
 protected:
 	CString m_Title; //the total text
 
-	enum {eOK, eCancel, eNone} m_Selected;
+	enum
+	{
+		eOK,
+		eCancel,
+		eNone
+	} m_Selected;
 };
 
 #endif

@@ -23,25 +23,28 @@
   */
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "udpnet.h"
-  
-class CStuntsNet : public CUDPNet {
-public: 
+
+class CStuntsNet : public CUDPNet
+{
+public:
 	CStuntsNet(unsigned int port); //0 = take a free port (like for clients)
 	~CStuntsNet() override;
 
 	//Reliability functions:
-	virtual int sendDataReliable(CMessageBuffer &data, bool wait=true);
+	virtual int sendDataReliable(CMessageBuffer &data, bool wait = true);
 	virtual bool sendConfirmation(const CMessageBuffer &buf, Uint8 returnValue);
 	void resendUnconfirmed();
 
 	unsigned int getReliableQueueSize()
-		{return m_UnconfirmedMessages.size();}
+	{ return m_UnconfirmedMessages.size(); }
 
-	bool receiveData(unsigned int millisec=1) override; //overload that catches confirmations
+	bool receiveData(unsigned int millisec = 1) override; //overload that catches confirmations
 
 	//useful tools:
 	CMessageBuffer *receiveExpectedData(CMessageBuffer::eMessageType type, unsigned int millisec);

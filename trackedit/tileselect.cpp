@@ -42,12 +42,12 @@ void CTileSelect::setSelection(unsigned int sel)
 {
 	m_Selection = sel;
 	if(m_Selection == 0) //0 = delete
-		m_Selection = 
+		m_Selection =
 			theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel) - 1;
 
-	if(m_Selection >= 
+	if(m_Selection >=
 		theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel))
-			m_Selection = 1; //0 = delete
+		m_Selection = 1; //0 = delete
 	showSelection();
 }
 
@@ -62,14 +62,14 @@ int CTileSelect::onMouseClick(int x, int y, unsigned int /*buttons*/)
 	y += m_ScrollPosition;
 
 	int size = getCellSize(), cols = getColumns();
-	if(x >= cols*size) return 0;
-	int index = 1 + cols * (y/size) + (x/size);
+	if(x >= cols * size) return 0;
+	int index = 1 + cols * (y / size) + (x / size);
 
 	const CTEManager *manager = theTrackDocument->m_DataManager;
 	int numTiles = manager->getNumObjects(CDataObject::eTileModel);
 
 	if(index < 0) index = 0;
-	if(index >= numTiles) index = numTiles-1;
+	if(index >= numTiles) index = numTiles - 1;
 
 	m_Selection = index;
 
@@ -115,9 +115,13 @@ int CTileSelect::onRedraw()
 	m_RequestH = size * (1 + ((int(tiles.size()) - 2) / cols));
 
 	if(m_RequestH < m_H)
-		{m_ScrollPosition = 0;}
+	{
+		m_ScrollPosition = 0;
+	}
 	else if(m_ScrollPosition > m_RequestH - m_H)
-		{m_ScrollPosition = m_RequestH - m_H;}
+	{
+		m_ScrollPosition = m_RequestH - m_H;
+	}
 
 	int ret = 0;
 
@@ -126,13 +130,13 @@ int CTileSelect::onRedraw()
 		m_Selection = tiles.size() - 1;
 	}
 
-	for(unsigned int i=1; i < tiles.size(); i++)
+	for(unsigned int i = 1; i < tiles.size(); i++)
 	{
-		int x = (i-1) % cols;
-		int y = (i-1) / cols;
+		int x = (i - 1) % cols;
+		int y = (i - 1) / cols;
 
-		x = size*x;
-		y = size*y;
+		x = size * x;
+		y = size * y;
 		y -= m_ScrollPosition;
 
 		if(y < -size) continue;
@@ -146,14 +150,14 @@ int CTileSelect::onRedraw()
 			y = 0;
 		}
 
-		if(y+h > m_H) h = m_H - y;
+		if(y + h > m_H) h = m_H - y;
 
-		m_RenderWidget->onResize(m_X + x, m_Y+m_H - y - h, size, h);
+		m_RenderWidget->onResize(m_X + x, m_Y + m_H - y - h, size, h);
 
 		const CDataObject *tile = (const CDataObject *)(tiles[i]);
 		m_RenderWidget->m_ObjectViewer.m_Objects.clear();
 		m_RenderWidget->m_ObjectViewer.addObject(tile->getFilename(), tile->getParamList(),
-			CVector(0,0,0), CMatrix(), false, CDataObject::eTileModel);
+			CVector(0, 0, 0), CMatrix(), false, CDataObject::eTileModel);
 
 		glPushMatrix();
 		ret |= m_RenderWidget->onRedraw();
@@ -166,13 +170,13 @@ int CTileSelect::onRedraw()
 			glBindTexture(GL_TEXTURE_2D, 0); //no texture
 			glLineWidth(3.0);
 			glBegin(GL_LINE_LOOP);
-			glVertex2f(x + 2       ,m_H - y - h + 2);
-			glVertex2f(x + 2       ,m_H - y - 2);
-			glVertex2f(x + size - 2,m_H - y - 2);
-			glVertex2f(x + size - 2,m_H - y - h + 2);
+			glVertex2f(x + 2, m_H - y - h + 2);
+			glVertex2f(x + 2, m_H - y - 2);
+			glVertex2f(x + size - 2, m_H - y - 2);
+			glVertex2f(x + size - 2, m_H - y - h + 2);
 			glEnd();
 			glLineWidth(1.0);
-			glColor3f(1,1,1);
+			glColor3f(1, 1, 1);
 		}
 	}
 

@@ -33,7 +33,7 @@ public:
 	bool doAction(CEditTrack *track) const override;
 
 	CAction *copy() const override
-		{return new CReplaceAction(*this);}
+	{ return new CReplaceAction(*this); }
 
 	bool m_ClearTile;
 	STile m_Tile;

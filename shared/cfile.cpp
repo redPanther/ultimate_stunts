@@ -45,17 +45,23 @@ bool CFile::open(CString filename, bool write)
 
 	if(write)
 	{
-		fp = fopen(fn,"wb");
+		fp = fopen(fn, "wb");
 
-		if(fp==nullptr)
-		{printf("Error: could not write to %s\n", fn); return false;}
+		if(fp == nullptr)
+		{
+			printf("Error: could not write to %s\n", fn);
+			return false;
+		}
 	}
 	else
 	{
-		fp = fopen(fn,"rb");
+		fp = fopen(fn, "rb");
 
-		if(fp==nullptr)
-			{printf("Error: could not read from %s\n", fn); return false;}
+		if(fp == nullptr)
+		{
+			printf("Error: could not read from %s\n", fn);
+			return false;
+		}
 	}
 
 	return true;
@@ -63,7 +69,7 @@ bool CFile::open(CString filename, bool write)
 
 void CFile::close()
 {
-	if(fp==nullptr) return;
+	if(fp == nullptr) return;
 	fclose(fp);
 	fp = nullptr;
 }
@@ -76,22 +82,22 @@ void CFile::reopen()
 
 CString CFile::readl()
 {
-	if(fp==nullptr)
+	if(fp == nullptr)
 		return "\n";
 
 	CString ret;
 	ret = "";
 
 	int c = 0; //!='\n' en !=EOF
-	while((c!='\n' && c!=EOF))
+	while((c != '\n' && c != EOF))
 	{
 		c = fgetc(fp);
-		if (c=='\r') c = fgetc(fp); //MS-DOS format
-		if(c!='\n' && c!=EOF)
+		if(c == '\r') c = fgetc(fp); //MS-DOS format
+		if(c != '\n' && c != EOF)
 			ret += c;
 	}
 
-	if(c==EOF && ret.length()==0)
+	if(c == EOF && ret.length() == 0)
 		ret += '\n';
 
 	return ret;
@@ -99,14 +105,14 @@ CString CFile::readl()
 
 void CFile::writel(CString l)
 {
-  const char *c = l.c_str();
-  fputs(c, fp);
-  fputc('\n', fp);
+	const char *c = l.c_str();
+	fputs(c, fp);
+	fputc('\n', fp);
 }
 
 CBinBuffer CFile::readBytes(unsigned int maxlen)
 {
-	if(fp==nullptr)
+	if(fp == nullptr)
 		return CBinBuffer();
 
 	std::vector<Uint8> buffer(maxlen);
@@ -114,7 +120,7 @@ CBinBuffer CFile::readBytes(unsigned int maxlen)
 	unsigned int size = fread(buffer.data(), 1, maxlen, fp);
 
 	CBinBuffer ret;
-	for(unsigned int i=0; i < size; i++)
+	for(unsigned int i = 0; i < size; i++)
 		ret += buffer[i];
 
 	return ret;
@@ -122,7 +128,7 @@ CBinBuffer CFile::readBytes(unsigned int maxlen)
 
 void CFile::writeBytes(const CBinBuffer &b)
 {
-	if(fp==nullptr)
+	if(fp == nullptr)
 		return;
 
 	fwrite(b.data(), 1, b.size(), fp);
@@ -177,12 +183,12 @@ vector<CString> getDirContents(const CString &dir, const CString &ext, bool sort
 
 	//Now sort
 	if(sort && ret.size() > 1)
-		for(unsigned int i=0; i < ret.size()-1; i++)
+		for(unsigned int i = 0; i < ret.size() - 1; i++)
 		{
 			CString &item = ret[i];
-	
+
 			//Find earlier item
-			for(unsigned int j=i+1; j < ret.size(); j++)
+			for(unsigned int j = i + 1; j < ret.size(); j++)
 			{
 				CString &newitem = ret[j];
 				if(newitem.compare(item) < 0)
@@ -216,17 +222,17 @@ bool makeDir(const CString &dirname)
 
 		while(true)
 		{
-			int nextSlash = dirname.mid(i+1).inStr('/');
+			int nextSlash = dirname.mid(i + 1).inStr('/');
 
 			CString subdir;
 			if(nextSlash < 0)
 			{
-				nextSlash = dirname.length()-1;
+				nextSlash = dirname.length() - 1;
 				subdir = dirname;
 			}
 			else
 			{
-				nextSlash += i+1;
+				nextSlash += i + 1;
 				subdir = dirname.mid(0, nextSlash);
 			}
 
@@ -237,7 +243,7 @@ bool makeDir(const CString &dirname)
 			}
 
 			i = nextSlash;
-			if(i == int(dirname.length())-1) break;
+			if(i == int(dirname.length()) - 1) break;
 		}
 	}
 
@@ -252,15 +258,15 @@ bool makeFile(const CString &filename)
 	int pos = 0;
 	while(true)
 	{
-		int nextSlash = filename.mid(pos+1).inStr('/');
+		int nextSlash = filename.mid(pos + 1).inStr('/');
 		if(nextSlash < 0) break;
 
-		nextSlash += pos+1;
+		nextSlash += pos + 1;
 
 		pos = nextSlash;
 	}
 
-	if(!makeDir(filename.mid(0, pos)) ) return false;
+	if(!makeDir(filename.mid(0, pos))) return false;
 
 	FILE *fp = fopen(filename.c_str(), "w");
 	if(fp == nullptr) return false;

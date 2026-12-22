@@ -54,11 +54,11 @@ protected:
 	void addGamepadSettings(const CString &section);
 	void selectDevice(); //the one that the selected player probably uses
 	SSetting &add(SSetting::eType type, const char *section, const char *field,
-		const char *deflt, const char *label, const char *hint="");
-	void addOption(const CString &value, const CString &label, const CString &hint="");
+		const char *deflt, const char *label, const char *hint = "");
+	void addOption(const CString &value, const CString &label, const CString &hint = "");
 	void addSizes(int from, int to); //powers of two; 0 = off
 	void addSlider(const char *section, const char *field, const char *deflt,
-		float min, float max, float step, const char *label, const char *hint="");
+		float min, float max, float step, const char *label, const char *hint = "");
 	void addKey(const CString &section, const char *field, const char *deflt, const char *label);
 	void addTab(const char *label);
 };

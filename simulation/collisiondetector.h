@@ -19,7 +19,9 @@
 #define COLLISIONDETECTOR_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "material.h"
@@ -33,8 +35,9 @@ using namespace std;
   *@author CJP
   */
 
-class CCollisionDetector {
-public: 
+class CCollisionDetector
+{
+public:
 	CCollisionDetector();
 	~CCollisionDetector();
 	void reset();

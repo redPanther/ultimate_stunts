@@ -30,13 +30,13 @@
 
 class CReplayer : public CSimulation, protected CDataFile
 {
-public: 
+public:
 	CReplayer(const CPlayerControl *pctrl);
 	~CReplayer() override;
 
-	bool open(CString filename, bool write=false) override;
+	bool open(CString filename, bool write = false) override;
 
-	void close() override {CDataFile::close();}
+	void close() override { CDataFile::close(); }
 
 	bool update() override;
 

@@ -21,7 +21,7 @@ static void check(bool ok, const char *difficulty, const char *what)
 static int survived(float speed)
 {
 	CCarRuleStatus status;
-	for(int i=0; i < 100; i++)
+	for(int i = 0; i < 100; i++)
 		if(status.addImpact(speed, i)) return i;
 	return 100;
 }
@@ -47,7 +47,7 @@ int main()
 
 	const char *names[] = {"easy", "normal", "hard"};
 	int previous = 100;
-	for(int i=0; i < 3; i++)
+	for(int i = 0; i < 3; i++)
 	{
 		setDifficulty(names[i]);
 		int n = survived(20.0);
@@ -63,7 +63,7 @@ int main()
 		status.addImpact(12.0, 1.1);
 		check(damage > 0.0 && damage == status.m_Damage, names[i], "counts one collision only once");
 		status.addImpact(15.0, 2.0);
-		check(fabsf(status.m_Damage - 2.0f*damage) < 0.001f, names[i], "adds up damage");
+		check(fabsf(status.m_Damage - 2.0f * damage) < 0.001f, names[i], "adds up damage");
 
 		status.m_Damage = 0.0;
 		check(status.getPowerFactor() == 1.0, names[i], "has full power without damage");

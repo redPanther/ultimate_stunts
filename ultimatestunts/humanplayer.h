@@ -26,15 +26,17 @@
   *@author CJP
   */
 
-class CHumanPlayer : public CPlayer  {
-public: 
+class CHumanPlayer : public CPlayer
+{
+public:
 	CHumanPlayer(CGameWinSystem *ws, unsigned int ID);
 	~CHumanPlayer() override;
 
 	bool m_AutomaticGear;
 
 	bool update() override;
-	bool isHuman() const override {return true;}
+	bool isHuman() const override { return true; }
+
 protected:
 	CGameWinSystem *m_WinSys;
 	unsigned int m_LocalHumanPlayerID;

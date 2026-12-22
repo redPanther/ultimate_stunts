@@ -21,13 +21,14 @@
 #include "widget.h"
 #include "renderer.h"
 
-class CRenderWidget : public CWidget {
+class CRenderWidget : public CWidget
+{
 public:
-	CRenderWidget(bool enableDepth=true, bool enableFog=true, bool idleRedraw=false);
+	CRenderWidget(bool enableDepth = true, bool enableFog = true, bool idleRedraw = false);
 	~CRenderWidget() override;
 
 	void setIdleRedraw(bool b)
-		{m_IdleRedraw = b;}
+	{ m_IdleRedraw = b; }
 
 	int onRedraw() override;
 	int onIdle() override;
@@ -38,7 +39,6 @@ protected:
 	bool m_EnableDepth, m_EnableFog, m_IdleRedraw;
 
 private:
-
 	void enter2DMode();
 	void leave2DMode();
 };

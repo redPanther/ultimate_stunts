@@ -19,7 +19,9 @@
 #define GUIPAGE_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "widget.h"
@@ -29,8 +31,9 @@ using namespace std;
   *@author CJP
   */
 
-class CGUIPage : public CWidget  {
-public: 
+class CGUIPage : public CWidget
+{
+public:
 	CGUIPage();
 	~CGUIPage() override;
 

@@ -19,7 +19,9 @@
 #define WINSYSTEM_H
 
 #include <vector> //STL vector template
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "SDL.h"
@@ -33,12 +35,13 @@ using namespace std;
   *@author CJP
   */
 
-class CWinSystem {
-public: 
+class CWinSystem
+{
+public:
 	CWinSystem(const CString &caption);
 	virtual ~CWinSystem();
 
-	int runLoop( bool (CALLBACKFUN *loopfunc)(), bool swp = false);
+	int runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp = false);
 	bool runLoop(CWidget *widget);
 
 	virtual bool reloadConfiguration();
@@ -50,7 +53,7 @@ public:
 
 	CGamepads m_Gamepads;
 
-	void showMouseCursor(bool show=true);
+	void showMouseCursor(bool show = true);
 
 	/*
 	Text input on (default): printable keys arrive in CWidget::onKeyPress as the
@@ -70,9 +73,9 @@ public:
 	unsigned int handleSystemEvent(const SDL_Event &event);
 
 	unsigned int getWidth() const
-		{return m_W;}
+	{ return m_W; }
 	unsigned int getHeight() const
-		{return m_H;}
+	{ return m_H; }
 
 protected:
 	void drawCursor();

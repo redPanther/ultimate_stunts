@@ -19,7 +19,9 @@
 #define HISCORE_H
 
 #include <vector>
-namespace std {}
+namespace std
+{
+}
 using namespace std;
 
 #include "message.h"
@@ -36,14 +38,15 @@ struct SHiscoreEntry
 	bool isNew; //is it from this race or not? (not saved in file of course)
 };
 
-class CHiscore : public CMessage, public vector<SHiscoreEntry> {
-public: 
+class CHiscore : public CMessage, public vector<SHiscoreEntry>
+{
+public:
 	CHiscore();
 	~CHiscore() override;
 
 	CBinBuffer &getData(CBinBuffer &b) const override;
 	bool setData(const CBinBuffer &b, unsigned int &pos) override;
-	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::hiscore;}
+	CMessageBuffer::eMessageType getType() const override { return CMessageBuffer::hiscore; }
 };
 
 #endif

@@ -112,39 +112,35 @@ int CReplaceActionWidget::onKeyPress(int key)
 
 	switch(key)
 	{
-	case SDLK_RETURN:
-		apply();
-		return WIDGET_REDRAW;
-	case 'r':
-		rotate();
-		return WIDGET_REDRAW;
-	case SDLK_TAB:
-		//Change tile model
-		if(modState & KMOD_SHIFT)
-		{
-			ra->m_Tile.m_Model--;
-			if(ra->m_Tile.m_Model == 0) //0 = delete
-				ra->m_Tile.m_Model = int(
-				theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel)
-				) - 1;
-		}
-		else
-		{
-			ra->m_Tile.m_Model++;
-			if(ra->m_Tile.m_Model >= int(
-				theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel)
-				))
+		case SDLK_RETURN:
+			apply();
+			return WIDGET_REDRAW;
+		case 'r':
+			rotate();
+			return WIDGET_REDRAW;
+		case SDLK_TAB:
+			//Change tile model
+			if(modState & KMOD_SHIFT)
+			{
+				ra->m_Tile.m_Model--;
+				if(ra->m_Tile.m_Model == 0) //0 = delete
+					ra->m_Tile.m_Model = int(theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel)) - 1;
+			}
+			else
+			{
+				ra->m_Tile.m_Model++;
+				if(ra->m_Tile.m_Model >= int(theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel)))
 					ra->m_Tile.m_Model = 1; //0 = delete
-		}
-		m_TileSelect.setSelection(ra->m_Tile.m_Model);
-		theTrackDocument->setNewAction(ra);
-		return WIDGET_REDRAW;
-	case SDLK_DELETE:
-		del();
-		return WIDGET_REDRAW;
-	case SDLK_INSERT:
-		insert();
-		return WIDGET_REDRAW;
+			}
+			m_TileSelect.setSelection(ra->m_Tile.m_Model);
+			theTrackDocument->setNewAction(ra);
+			return WIDGET_REDRAW;
+		case SDLK_DELETE:
+			del();
+			return WIDGET_REDRAW;
+		case SDLK_INSERT:
+			insert();
+			return WIDGET_REDRAW;
 	}
 
 	return 0;
@@ -170,16 +166,20 @@ int CReplaceActionWidget::onMouseClick(int x, int y, unsigned int buttons)
 		{
 			switch(m_IconBar.m_Selected)
 			{
-			case CIconList::eRotateTile:
-				rotate(); break;
-			case CIconList::eCombineTiles:
-				insert(); break;
-			case CIconList::eOK:
-				apply(); break;
-			case CIconList::eDelete:
-				del(); break;
-			default:
-				break;
+				case CIconList::eRotateTile:
+					rotate();
+					break;
+				case CIconList::eCombineTiles:
+					insert();
+					break;
+				case CIconList::eOK:
+					apply();
+					break;
+				case CIconList::eDelete:
+					del();
+					break;
+				default:
+					break;
 			}
 		}
 
@@ -193,9 +193,13 @@ int CReplaceActionWidget::onMouseMove(int x, int y, unsigned int buttons)
 {
 	int ret = 0;
 	if(m_TileSelect.isInWidget(x, y))
-		{ret = m_TileSelect.onMouseMove(x, y, buttons);}
+	{
+		ret = m_TileSelect.onMouseMove(x, y, buttons);
+	}
 	else if(m_IconBar.isInWidget(x, y))
-		{ret = m_IconBar.onMouseMove(x, y, buttons);}
+	{
+		ret = m_IconBar.onMouseMove(x, y, buttons);
+	}
 
 	return ret;
 }
@@ -204,17 +208,15 @@ int CReplaceActionWidget::onResize(int x, int y, int w, int h)
 {
 	CWidget::onResize(x, y, w, h);
 	return m_TileSelect.onResize(
-			int(x+m_TileSelect.m_Xrel*w),
-			int(y+m_TileSelect.m_Yrel*h),
-			int(m_TileSelect.m_Wrel*w),
-			int(m_TileSelect.m_Hrel*h)
-			)
-		| m_IconBar.onResize(
-			int(x+m_IconBar.m_Xrel*w),
-			int(y+m_IconBar.m_Yrel*h),
-			int(m_IconBar.m_Wrel*w),
-			int(m_IconBar.m_Hrel*h)
-			);
+			   int(x + m_TileSelect.m_Xrel * w),
+			   int(y + m_TileSelect.m_Yrel * h),
+			   int(m_TileSelect.m_Wrel * w),
+			   int(m_TileSelect.m_Hrel * h)) |
+		m_IconBar.onResize(
+			int(x + m_IconBar.m_Xrel * w),
+			int(y + m_IconBar.m_Yrel * h),
+			int(m_IconBar.m_Wrel * w),
+			int(m_IconBar.m_Hrel * h));
 }
 
 int CReplaceActionWidget::onIdle()

@@ -108,11 +108,10 @@ bool CMetaServer::setServer(const CString &name, unsigned int port)
 
 	if(!tcpConnect()) return false;
 	if(!httpPost("",
-		CString("setServer=1")+
-		"&version="+version+
-		"&name="+servername+
-		"&port="+port
-		)) return false;
+		   CString("setServer=1") +
+			   "&version=" + version +
+			   "&name=" + servername +
+			   "&port=" + port)) return false;
 	CString response = httpReceiveResponse();
 	tcpDisconnect();
 
@@ -127,9 +126,8 @@ void CMetaServer::removeServer(unsigned int port)
 
 	if(!tcpConnect()) return;
 	if(!httpPost("",
-		CString("removeServer=1")+
-		"&port="+port
-		)) return;
+		   CString("removeServer=1") +
+			   "&port=" + port)) return;
 	CString response = httpReceiveResponse();
 	tcpDisconnect();
 
@@ -148,11 +146,11 @@ CString CMetaServer::getLineFromStr(CString &buffer)
 	}
 
 	ret = buffer.mid(0, pos);
-	buffer = buffer.mid(pos+1);
+	buffer = buffer.mid(pos + 1);
 
 	//Remove \r
-	if(ret[ret.length()-1] == '\r')
-		ret = ret.mid(0, ret.length()-1);
+	if(ret[ret.length() - 1] == '\r')
+		ret = ret.mid(0, ret.length() - 1);
 
 	//printf("Found line: \"%s\"\n", ret.c_str());
 
@@ -161,7 +159,7 @@ CString CMetaServer::getLineFromStr(CString &buffer)
 
 void CMetaServer::urlEncode(CString &str)
 {
-	for(unsigned int i=0; i < str.length(); i++)
+	for(unsigned int i = 0; i < str.length(); i++)
 	{
 		//Alphanumeric
 		if(
@@ -172,12 +170,15 @@ void CMetaServer::urlEncode(CString &str)
 
 		//Space
 		if(str[i] == ' ')
-			{str[i] = '+'; continue;}
+		{
+			str[i] = '+';
+			continue;
+		}
 
 		//Default: encode with %xx notation
 		CString prev = str.mid(0, i) + CString().format("%%%x", 8, str[i]);
-		str = prev + str.mid(i+1);
-		i = prev.length()-1;
+		str = prev + str.mid(i + 1);
+		i = prev.length() - 1;
 	}
 }
 
@@ -185,25 +186,19 @@ void CMetaServer::urlEncode(CString &str)
 bool CMetaServer::httpGet(const CString &args)
 {
 	return writeStr(
-		CString("GET ") + m_URI+args + " HTTP/1.1\r\n"
-		"Host: " + m_Hostname + "\r\n"
-		"Connection: close\r\n"
-		"User-Agent: " + PACKAGE + "/" + VERSION + "\r\n"
-		"\r\n"
-		);
+		CString("GET ") + m_URI + args + " HTTP/1.1\r\nHost: " +
+		m_Hostname + "\r\nConnection: close\r\nUser-Agent: " +
+		PACKAGE + "/" + VERSION + "\r\n\r\n");
 }
 
 bool CMetaServer::httpPost(const CString &args, const CString &data)
 {
 	CString postdata =
-		CString("POST ") + m_URI+args + " HTTP/1.1\r\n"
-		"Host: " + m_Hostname + "\r\n"
-		"Connection: close\r\n"
-		"User-Agent: " + PACKAGE + "/" + VERSION + "\r\n"
-		"Content-Type: application/x-www-form-urlencoded\r\n"
-		"Content-Length: " + (unsigned int)data.length() + "\r\n"
-		"\r\n"
-		+ data + "\r\n";
+		CString("POST ") + m_URI + args + " HTTP/1.1\r\nHost: " +
+		m_Hostname + "\r\nConnection: close\r\nUser-Agent: " +
+		PACKAGE + "/" + VERSION + "\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: " +
+		(unsigned int)data.length() + "\r\n\r\n" +
+		data + "\r\n";
 
 	return writeStr(postdata);
 }
@@ -258,7 +253,7 @@ CString CMetaServer::httpReadBodyNormal()
 	int readLen, remainLen;
 	char *data, *writePtr;
 
-	data = (char *)malloc(m_DataLength*sizeof(char));
+	data = (char *)malloc(m_DataLength * sizeof(char));
 	writePtr = data;
 	remainLen = m_DataLength;
 
@@ -278,7 +273,7 @@ CString CMetaServer::httpReadBodyNormal()
 	}
 
 	CString ret;
-	for(unsigned i=0; i < m_DataLength; i++)
+	for(unsigned i = 0; i < m_DataLength; i++)
 		ret += data[i];
 
 	free(data);
@@ -298,24 +293,24 @@ bool CMetaServer::httpReadHeaders()
 	while(true)
 	{
 		line = readLine();
-		if(line.mid(0,7) != "HTTP/1.")
-			return  false;
+		if(line.mid(0, 7) != "HTTP/1.")
+			return false;
 
 		switch(line[9])
 		{
-		case '1':
-			printf("Got 1xx line: %s\n", line.c_str());
+			case '1':
+				printf("Got 1xx line: %s\n", line.c_str());
 
-			//Ignore rest of this header until empty line
-			while(line != "")
-				line = readLine();
+				//Ignore rest of this header until empty line
+				while(line != "")
+					line = readLine();
 
-			continue;
-		case '2':
-			break;
-		default:
-			printf("Server returned error: %s\n", line.mid(9).c_str());
-			return false;
+				continue;
+			case '2':
+				break;
+			default:
+				printf("Server returned error: %s\n", line.mid(9).c_str());
+				return false;
 		}
 
 		break;
@@ -348,7 +343,8 @@ bool CMetaServer::httpReadHeaders()
 			if(line != "close")
 			{
 				printf("ERROR: Connection = \"%s\", should be \"close\" "
-					"(Persistent connections are not supported)\n", line.c_str());
+					   "(Persistent connections are not supported)\n",
+					line.c_str());
 				return false;
 			}
 		}
@@ -388,7 +384,7 @@ CString CMetaServer::httpReadHeaderLine(CString &name)
 
 	if(line == "")
 	{
-		name = "";  //empty line
+		name = ""; //empty line
 		return "";
 	}
 
@@ -423,7 +419,6 @@ CString CMetaServer::httpReadHeaderLine(CString &name)
 }
 
 
-
 //Read-and-write-utilities
 CString CMetaServer::readLine()
 {
@@ -454,7 +449,7 @@ int CMetaServer::readChar()
 		printf("Connection closed\n");
 		return -1;
 	}
-	else if (n < 0)
+	else if(n < 0)
 	{
 		printf("ERROR reading from socket\n");
 		return -1;
@@ -469,13 +464,13 @@ CString CMetaServer::readStr(unsigned int maxlen)
 {
 	int n;
 	std::vector<char> buffer(maxlen); //filled with zeros, so it's always terminated
-	n = read(m_SockFD, buffer.data(), maxlen-1);
+	n = read(m_SockFD, buffer.data(), maxlen - 1);
 
 	if(n == 0)
 	{
 		printf("Connection closed\n");
 	}
-	else if (n < 0)
+	else if(n < 0)
 	{
 		printf("ERROR reading from socket\n");
 		return "";
@@ -489,7 +484,7 @@ bool CMetaServer::writeStr(const CString &data)
 	//printf("%s\n", data.c_str());
 
 	int n = write(m_SockFD, data.c_str(), data.length());
-	if (n < 0)
+	if(n < 0)
 	{
 		printf("ERROR writing to socket\n");
 		return false;
@@ -509,27 +504,27 @@ bool CMetaServer::tcpConnect()
 	struct hostent *server;
 
 	m_SockFD = socket(AF_INET, SOCK_STREAM, 0);
-	if (m_SockFD < 0)
+	if(m_SockFD < 0)
 	{
 		printf("ERROR opening socket\n");
 		return false;
 	}
 
 	server = gethostbyname(m_Hostname.c_str());
-	if (server == nullptr)
+	if(server == nullptr)
 	{
 		printf("ERROR, no such host\n");
 		return false;
 	}
 
-	bzero((char *) &serv_addr, sizeof(serv_addr));
+	bzero((char *)&serv_addr, sizeof(serv_addr));
 	serv_addr.sin_family = AF_INET;
 	bcopy((char *)server->h_addr,
 		(char *)&serv_addr.sin_addr.s_addr,
 		server->h_length);
 	serv_addr.sin_port = htons(m_Port);
 
-	if (connect(m_SockFD,(struct sockaddr *)(&serv_addr),sizeof(serv_addr)) < 0)
+	if(connect(m_SockFD, (struct sockaddr *)(&serv_addr), sizeof(serv_addr)) < 0)
 	{
 		printf("ERROR connecting\n");
 		return false;
@@ -545,4 +540,3 @@ void CMetaServer::tcpDisconnect()
 
 	m_Connected = false;
 }
-

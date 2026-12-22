@@ -50,10 +50,18 @@ public:
 	float getPlayTime() const;
 
 	int getMovingObjectID()
-		{return m_MovingObjectID;}
+	{ return m_MovingObjectID; }
 
 	//a hint to CSound about its identity:
-	enum {eEngine, eSkid, eWallSkid, eCrash, eFatalCrash, eRain} m_SoundType;
+	enum
+	{
+		eEngine,
+		eSkid,
+		eWallSkid,
+		eCrash,
+		eFatalCrash,
+		eRain
+	} m_SoundType;
 
 protected:
 	CVector m_Pos;
@@ -77,7 +85,6 @@ protected:
 
 	unsigned int m_Source;
 #endif
-
 };
 
 #endif

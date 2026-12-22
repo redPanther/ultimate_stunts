@@ -53,7 +53,7 @@ CEditTrack *CTrackDocument::getCurrentTrack()
 
 CEditTrack *CTrackDocument::getDisplayedTrack()
 {
-	unsigned int time = (unsigned int)(4.0*CTimer().getTime());
+	unsigned int time = (unsigned int)(4.0 * CTimer().getTime());
 
 	if(time & 1)
 		return m_FutureTrack;
@@ -67,8 +67,8 @@ void CTrackDocument::moveCursor(int x, int y, int z)
 	if(z < 0) z = 0;
 
 	CEditTrack *track = getCurrentTrack();
-	if(x > track->m_L-1) x = track->m_L-1;
-	if(z > track->m_W-1) z = track->m_W-1;
+	if(x > track->m_L - 1) x = track->m_L - 1;
+	if(z > track->m_W - 1) z = track->m_W - 1;
 
 	m_CursorX = x;
 	m_CursorY = y;
@@ -77,7 +77,7 @@ void CTrackDocument::moveCursor(int x, int y, int z)
 
 CVector CTrackDocument::getCursorPos()
 {
-	return CVector(TILESIZE*m_CursorX, VERTSIZE*m_CursorY, TILESIZE*m_CursorZ);
+	return CVector(TILESIZE * m_CursorX, VERTSIZE * m_CursorY, TILESIZE * m_CursorZ);
 }
 
 void CTrackDocument::applyAction()
@@ -95,7 +95,7 @@ void CTrackDocument::applyAction()
 void CTrackDocument::commitAction()
 {
 	//Delete future undo history
-	while(m_UndoHistory.size() > m_UndoIndex+1)
+	while(m_UndoHistory.size() > m_UndoIndex + 1)
 		m_UndoHistory.pop_back();
 
 	m_UndoHistory.push_back(*m_FutureTrack);
@@ -116,7 +116,7 @@ void CTrackDocument::undo()
 
 void CTrackDocument::redo()
 {
-	if(m_UndoIndex < m_UndoHistory.size()-1)
+	if(m_UndoIndex < m_UndoHistory.size() - 1)
 	{
 		m_UndoIndex++;
 		applyAction();
@@ -219,7 +219,7 @@ bool CTrackDocument::deleteTile(int ID)
 	CEditTrack track(*getCurrentTrack());
 
 	//Update track array
-	for(int i=0; i < track.m_L*track.m_W*track.m_H; i++)
+	for(int i = 0; i < track.m_L * track.m_W * track.m_H; i++)
 	{
 		STile &t = track.m_Track[i];
 
@@ -256,7 +256,7 @@ bool CTrackDocument::deleteUnusedTiles()
 
 	//Find out which tiles are used
 	vector<bool> isUsed(numTiles, false);
-	for(int i=0; i < track.m_L*track.m_W*track.m_H; i++)
+	for(int i = 0; i < track.m_L * track.m_W * track.m_H; i++)
 	{
 		STile &t = track.m_Track[i];
 		isUsed[t.m_Model] = true;
@@ -266,7 +266,7 @@ bool CTrackDocument::deleteUnusedTiles()
 	isUsed[0] = true;
 
 	//Delete all these tiles, from high to low to preserve later IDs in this loop
-	for(int i=numTiles-1; i >= 1; i--)
+	for(int i = numTiles - 1; i >= 1; i--)
 	{
 		if(!isUsed[i])
 			m_DataManager->unloadObject(CDataObject::eTileModel, i);
@@ -275,14 +275,14 @@ bool CTrackDocument::deleteUnusedTiles()
 	//Now make the ID translation table
 	int decrease = 0;
 	vector<int> newID(numTiles, 0);
-	for(unsigned int i=0; i < numTiles; i++)
+	for(unsigned int i = 0; i < numTiles; i++)
 	{
 		if(!isUsed[i]) decrease++;
 		newID[i] = i - decrease;
 	}
 
 	//And translate tile IDs
-	for(int i=0; i < track.m_L*track.m_W*track.m_H; i++)
+	for(int i = 0; i < track.m_L * track.m_W * track.m_H; i++)
 	{
 		STile &t = track.m_Track[i];
 		t.m_Model = newID[t.m_Model];
@@ -299,4 +299,3 @@ bool CTrackDocument::deleteUnusedTiles()
 
 	return true;
 }
-

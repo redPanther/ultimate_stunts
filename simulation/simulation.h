@@ -25,13 +25,14 @@
 
 #include "world.h"
 
-class CSimulation {
-public: 
+class CSimulation
+{
+public:
 	CSimulation();
 	virtual ~CSimulation();
 
 	//while playing:
-	virtual bool update() =0;
+	virtual bool update() = 0;
 };
 
 #endif
