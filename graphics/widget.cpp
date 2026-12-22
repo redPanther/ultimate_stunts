@@ -35,22 +35,22 @@ CWidget::CWidget()
 CWidget::~CWidget()
 {;}
 
-int CWidget::onMouseMove(int x, int y, unsigned int buttons)
+int CWidget::onMouseMove(int /*x*/, int /*y*/, unsigned int /*buttons*/)
 {
 	return 0;
 }
 
-int CWidget::onMouseClick(int x, int y, unsigned int buttons)
+int CWidget::onMouseClick(int /*x*/, int /*y*/, unsigned int /*buttons*/)
 {
 	return 0;
 }
 
-int CWidget::onMouseWheel(int dy)
+int CWidget::onMouseWheel(int /*dy*/)
 {
 	return 0;
 }
 
-int CWidget::onKeyPress(int key)
+int CWidget::onKeyPress(int /*key*/)
 {
 	return 0;
 }
@@ -137,7 +137,7 @@ void CWidget::drawScrollbar()
 	glColor3f(1,1,1);
 }
 
-bool CWidget::isInScrollbar(int x, int y)
+bool CWidget::isInScrollbar(int x, int /*y*/)
 {
 	if(m_RequestH < m_H) return false; //no scrollbar
 

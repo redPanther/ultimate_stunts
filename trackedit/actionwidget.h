@@ -27,7 +27,7 @@ class CActionWidget : public CWidget
 {
 public:
 	CActionWidget();
-	~CActionWidget();
+	~CActionWidget() override;
 
 	CAction *m_Action;
 };

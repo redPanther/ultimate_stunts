@@ -31,7 +31,7 @@ CTEManager::~CTEManager(){
 CDataObject *CTEManager::createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type)
 {
 	CDataObject *obj = CDataManager::createObject(filename, plist, type);
-	if(obj != NULL) return obj;
+	if(obj != nullptr) return obj;
 
 	if(type == CDataObject::eMaterial)
 		return new CLODTexture(this);
@@ -45,7 +45,7 @@ CDataObject *CTEManager::createObject(const CString &filename, const CParamList 
 	if(type == CDataObject::eTrack)
 		return new CEditTrack(this);
 
-	return NULL;
+	return nullptr;
 }
 
 CString CTEManager::getTextureSubset(const CString &textureString)

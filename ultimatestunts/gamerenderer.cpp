@@ -35,7 +35,7 @@ CGameRenderer::CGameRenderer()
 {
 	m_GraphicWorld = new CGraphicWorld();
 	m_NumCameras = 1;
-	m_Shader = NULL;
+	m_Shader = nullptr;
 	m_ShaderShadowSize = 0;
 	updateShader();
 
@@ -63,11 +63,11 @@ CGameRenderer::~CGameRenderer()
 //Create or delete the shader, depending on the settings
 void CGameRenderer::updateShader()
 {
-	if(m_Shader != NULL && m_Settings.m_Shaders && m_ShaderShadowSize == m_Settings.m_ShadowMapSize)
+	if(m_Shader != nullptr && m_Settings.m_Shaders && m_ShaderShadowSize == m_Settings.m_ShadowMapSize)
 		return;
 
 	delete m_Shader;
-	m_Shader = NULL;
+	m_Shader = nullptr;
 	if(!m_Settings.m_Shaders) return;
 
 	m_Shader = new CSceneShader;
@@ -76,7 +76,7 @@ void CGameRenderer::updateShader()
 	{
 		printf("   Shaders are not supported: using simple lighting\n");
 		delete m_Shader;
-		m_Shader = NULL;
+		m_Shader = nullptr;
 		m_Settings.m_Shaders = false;
 	}
 }
@@ -105,7 +105,7 @@ bool CGameRenderer::loadTrackData()
 	CVector ambCol = theTrack->m_Environment.m_AmbientColor;
 
 	GLfloat light_color[] = {lightCol.x, lightCol.y, lightCol.z, 1.0};
-	GLfloat specular_color[] = {3.0*lightCol.x, 3.0*lightCol.y, 3.0*lightCol.z, 1.0};
+	GLfloat specular_color[] = {3.0f*lightCol.x, 3.0f*lightCol.y, 3.0f*lightCol.z, 1.0f};
 	GLfloat ambient_color[] = {ambCol.x, ambCol.y, ambCol.z, 1.0};
 
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, light_color);
@@ -183,7 +183,7 @@ void CGameRenderer::clearScreen()
 
 void CGameRenderer::updateShadows()
 {
-	if(m_Settings.m_ShadowSize <= 4 || m_Shader != NULL) return;
+	if(m_Settings.m_ShadowSize <= 4 || m_Shader != nullptr) return;
 
 	CVector lightDir     = theWorld->getTrack()->m_Environment.m_LightDirection;
 	CVector lightColor   = theWorld->getTrack()->m_Environment.m_LightColor;
@@ -207,7 +207,7 @@ void CGameRenderer::updateShadows()
 //The shadows of the track and the moving objects, for the current camera
 void CGameRenderer::updateShadowMaps()
 {
-	if(m_Shader == NULL || !m_Shader->hasShadows()) return;
+	if(m_Shader == nullptr || !m_Shader->hasShadows()) return;
 
 	const CTrack *track = theWorld->getTrack();
 
@@ -243,7 +243,7 @@ void CGameRenderer::updateShadowMaps()
 					glTranslatef(pos.x, pos.y, pos.z);
 					glRotatef(90*tile.m_R, 0,1,0);
 					m_GraphicWorld->getTile(tile.m_Model)->draw(
-						&m_Settings, NULL, cascade == 0 ? 1 : 3, theWorld->m_LastTime);
+						&m_Settings, nullptr, cascade == 0 ? 1 : 3, theWorld->m_LastTime);
 					glPopMatrix();
 				}
 
@@ -259,7 +259,7 @@ void CGameRenderer::updateShadowMaps()
 				glTranslatef(b.m_Position.x, b.m_Position.y, b.m_Position.z);
 				glMultMatrixf(b.m_OrientationMatrix.gl_mtr());
 				m_GraphicWorld->getMovObjBound(b.m_Body)->draw(
-					&m_Settings, NULL, 1, theWorld->m_LastTime);
+					&m_Settings, nullptr, 1, theWorld->m_LastTime);
 				glPopMatrix();
 			}
 		}
@@ -497,7 +497,7 @@ void CGameRenderer::renderScene()
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
-	if(m_Shader != NULL) m_Shader->begin(*m_Camera);
+	if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 
 	//Draw the track
 	if(m_Settings.m_TrackDisplayList)
@@ -507,7 +507,7 @@ void CGameRenderer::renderScene()
 
 	if(!m_Settings.m_ReflectionDrawMovingObjects && m_UpdateBodyReflection >= 0)
 	{
-		if(m_Shader != NULL) m_Shader->end();
+		if(m_Shader != nullptr) m_Shader->end();
 		return; //don't draw moving objects
 	}
 
@@ -523,7 +523,7 @@ void CGameRenderer::renderScene()
 			continue; //don't draw the object in "In object" camera view
 		viewMovObj(i);
 	}
-	if(m_Shader != NULL) m_Shader->end();
+	if(m_Shader != nullptr) m_Shader->end();
 	//fprintf(stderr, "Drawing moving objects: %.5f\n", _DebugTimer.getTime() - tobj);
 
 	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
@@ -662,7 +662,7 @@ void CGameRenderer::viewTrackPart(
 	glPopMatrix();
 }
 
-void CGameRenderer::viewPilaar(int x, int y, int cur_zpos)
+void CGameRenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 {
 	int  breedte = theWorld->getTrack()->m_W;
 	int hoogte = theWorld->getTrack()->m_H;
@@ -689,7 +689,7 @@ void CGameRenderer::viewPilaar(int x, int y, int cur_zpos)
 			lod = 1;
 
 		float dist = TILESIZE*sqrt((double)(dx*dx+dy*dy));
-		CReflection *refl = NULL;
+		CReflection *refl = nullptr;
 		if(dist < m_Settings.m_ReflectionDist)
 			refl = m_GraphicWorld->m_EnvMap;
 
@@ -771,7 +771,7 @@ void CGameRenderer::viewMovObj(unsigned int n)
 	//Determine lighting
 	//TODO: cache the results of this for split screen
 	bool inShadow = false;
-	const bool shadowMaps = m_Shader != NULL && m_Shader->hasShadows();
+	const bool shadowMaps = m_Shader != nullptr && m_Shader->hasShadows();
 	if(!shadowMaps)
 	{
 		CVector lightdir = -(theWorld->getTrack()->m_Environment.m_LightDirection);
@@ -821,7 +821,7 @@ void CGameRenderer::viewMovObj(unsigned int n)
 		else
 		{
 			m_GraphicWorld->getMovObjBound(b.m_Body)->draw(
-				&m_Settings, NULL, lod, theWorld->m_LastTime);
+				&m_Settings, nullptr, lod, theWorld->m_LastTime);
 		}
 
 		glPopMatrix();
@@ -831,11 +831,11 @@ void CGameRenderer::viewMovObj(unsigned int n)
 
 
 	//The shadow
-	if(m_Shader == NULL && !inShadow && m_Settings.m_ShadowSize > 4)
+	if(m_Shader == nullptr && !inShadow && m_Settings.m_ShadowSize > 4)
 	{
 		CVector r = mo->m_Bodies[0].m_Position;
 		const CCollisionFace *plane = theWorld->m_Detector.getGroundFace(r);
-		if(plane != NULL)
+		if(plane != nullptr)
 		{
 			CVector lightDir = theWorld->getTrack()->m_Environment.m_LightDirection.normal();
 			float ldotn = lightDir.dotProduct(plane->nor);
@@ -879,9 +879,9 @@ void CGameRenderer::viewMovObj(unsigned int n)
 	//Crash smoke
 	if(m_Settings.m_CrashSmoke)
 	{
-		if(m_Shader != NULL) m_Shader->end();
+		if(m_Shader != nullptr) m_Shader->end();
 		gmo->m_CrashSmoke.draw(m_Camera->getOrientation());
-		if(m_Shader != NULL) m_Shader->begin(*m_Camera);
+		if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 	}
 }
 

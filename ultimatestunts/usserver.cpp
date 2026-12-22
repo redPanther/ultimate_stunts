@@ -142,7 +142,7 @@ bool CUSServer::startServer(int port, const CString &serverName)
 		//fflush(stdout);
 
 		//Jump to the server binary
-		execlp(cmd1, cmd1, cmd2, cmd3, NULL);
+		execlp(cmd1, cmd1, cmd2, cmd3, nullptr);
 
 		printf("Error: server could not be started!\n");
 		fflush(stdout);

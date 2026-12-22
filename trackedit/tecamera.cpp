@@ -26,7 +26,7 @@ CTECamera::CTECamera()
 	m_XAngle = -3.5;
 	m_YAngle = 0.3;
 	m_Distance = 10.0*TILESIZE;
-	CVector m_TargetPos = CVector(m_Distance, 0, m_Distance);
+	m_TargetPos = CVector(m_Distance, 0, m_Distance);
 
 	updatePosition();
 }

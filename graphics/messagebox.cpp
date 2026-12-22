@@ -121,7 +121,7 @@ int CMessageBox::onKeyPress(int key)
 	return WIDGET_REDRAW;
 }
 
-int CMessageBox::onMouseMove(int x, int y, unsigned int buttons)
+int CMessageBox::onMouseMove(int x, int y, unsigned int /*buttons*/)
 {
 	switch(m_Type)
 	{

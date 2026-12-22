@@ -51,7 +51,7 @@ bool CGraphObj::load(const CString &filename, const CParamList &list)
 
 	CString subset = m_ParamList.getValue("subset", "");
 	vector<CDataObject *> matarray;
-	if(m_DataManager != NULL)
+	if(m_DataManager != nullptr)
 		matarray = m_DataManager->getSubset(CDataObject::eMaterial, subset);
 
 	unsigned int waterTesselation = theMainConfig->getValue("animation", "watertesselation").toInt();
@@ -120,7 +120,7 @@ bool CGraphObj::load(const CString &filename, const CParamList &list)
 			}
 			else
 			{
-				pr2.animation.textures.push_back(NULL);
+				pr2.animation.textures.push_back(nullptr);
 			}
 		}
 
@@ -252,7 +252,7 @@ void CGraphObj::draw(
 	if(!tex_enabled)
 	{
 		glEnable(GL_TEXTURE_2D);
-		if(CSceneShader::getActive() != NULL) CSceneShader::getActive()->setTextured(true);
+		if(CSceneShader::getActive() != nullptr) CSceneShader::getActive()->setTextured(true);
 	}
 
 	if(!use_blending && m_CurrentSettings->m_Transparency == SGraphicSettings::blend)
@@ -270,10 +270,10 @@ void CGraphObj::drawPrimitive(const SPrimitive &pr)
 	{
 		ext.glBindBuffer(GL_ARRAY_BUFFER, pr.vertexBuffer);
 		ext.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, pr.indexBuffer);
-		index = NULL; //offset in the buffer
+		index = nullptr; //offset in the buffer
 	}
 
-	glInterleavedArrays(GL_T2F_N3F_V3F, 0, buffered ? NULL : pr.vertex);
+	glInterleavedArrays(GL_T2F_N3F_V3F, 0, buffered ? nullptr : pr.vertex);
 
 	const bool lock = ext.hasCompiledVertexArray && !buffered;
 	if(lock) //TODO: check if locking is a good idea
@@ -284,13 +284,13 @@ void CGraphObj::drawPrimitive(const SPrimitive &pr)
 		glDrawElements(GL_TRIANGLES, pr.numIndices, GL_UNSIGNED_INT, index);
 
 	//reflection
-	if(m_CurrentReflection != NULL && setMaterial(pr, true))
+	if(m_CurrentReflection != nullptr && setMaterial(pr, true))
 	{
 		CSceneShader *shader = CSceneShader::getActive();
 		m_CurrentReflection->enable(m_CurrentSettings);
-		if(shader != NULL) shader->setReflection(true);
+		if(shader != nullptr) shader->setReflection(true);
 		glDrawElements(GL_TRIANGLES, pr.numIndices, GL_UNSIGNED_INT, index);
-		if(shader != NULL)
+		if(shader != nullptr)
 		{
 			shader->setReflection(false);
 			shader->setTextured(true);
@@ -340,7 +340,7 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 			if(tex_enabled)
 			{
 				glDisable(GL_TEXTURE_2D);
-				if(shader != NULL) shader->setTextured(false);
+				if(shader != nullptr) shader->setTextured(false);
 				tex_enabled = false;
 			}
 		}
@@ -349,12 +349,12 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 			if(!tex_enabled)
 			{
 				glEnable(GL_TEXTURE_2D);
-				if(shader != NULL) shader->setTextured(true);
+				if(shader != nullptr) shader->setTextured(true);
 				tex_enabled = true;
 			}
 			//With mipmaps, the largest texture looks best at all distances
 			unsigned int texture = pr.texture[m_CurrentLOD-1];
-			if(shader != NULL && m_CurrentSettings->m_TexSmooth && pr.texture[0] != 0)
+			if(shader != nullptr && m_CurrentSettings->m_TexSmooth && pr.texture[0] != 0)
 				texture = pr.texture[0];
 			glBindTexture(GL_TEXTURE_2D, texture);
 		}
@@ -499,7 +499,7 @@ void CGraphObj::animateTexture(SPrimitive &pr, float t)
 
 	CLODTexture *tex = pr.animation.textures[index];
 
-	if(tex == NULL)
+	if(tex == nullptr)
 	{
 		//TODO
 		return;

@@ -32,9 +32,9 @@
 class CGameRenderer : public CRenderer  {
 public: 
 	CGameRenderer();
-	virtual ~CGameRenderer();
+	~CGameRenderer() override;
 
-	virtual bool reloadConfiguration();
+	bool reloadConfiguration() override;
 
 	bool loadTrackData();
 	void unloadTrackData();
@@ -44,7 +44,7 @@ public:
 	//DON't use setCamera with CGameRenderer, use this instead!
 	void setCameras(CGameCamera **cams, unsigned int num);
 
-	virtual void update();
+	void update() override;
 
 	CGraphicWorld *m_GraphicWorld; //TODO: place in CUSCore
 

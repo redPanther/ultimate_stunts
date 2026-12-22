@@ -124,7 +124,6 @@ Uint16 CMessageBuffer::getCounter() const
 bool CMessageBuffer::setHeader(s_msg_header & h)
 {
 	CBinBuffer tmp;
-	tmp.empty();
 	tmp+=h.tid;
 	tmp+=h.ac;
 	tmp+=h.counter;

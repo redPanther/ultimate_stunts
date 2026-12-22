@@ -78,7 +78,7 @@ void CCarViewer::loadCar(const CString &carfile, CVector color)
 	//Determine wheel heights
 	float frontRadius = 0.35, rearRadius = 0.35;
 	{
-		CBound wheel(NULL);
+		CBound wheel(nullptr);
 
 		wheel.load(frontGeometry, CParamList());
 		frontRadius = wheel.m_CylinderRadius;

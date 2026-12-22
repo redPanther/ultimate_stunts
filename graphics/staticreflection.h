@@ -28,9 +28,9 @@
 class CStaticReflection : public CReflection , public CTexture {
 public: 
 	CStaticReflection();
-	~CStaticReflection();
+	~CStaticReflection() override;
 
-	bool load(const CString &filename, const CParamList &list);
+	bool load(const CString &filename, const CParamList &list) override;
 };
 
 #endif

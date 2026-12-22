@@ -37,15 +37,15 @@
 class CUSCore : public CGameCore  {
 public: 
 	CUSCore(CGameWinSystem *winsys, CSound *soundsys);
-	virtual ~CUSCore();
+	~CUSCore() override;
 
 	virtual bool reloadConfiguration();
 
 	bool addCamera(unsigned int objid);
 
-	virtual bool update(); //true = continue false = leave
+	bool update() override; //true = continue false = leave
 
-	virtual bool readyAndLoad(LoadStatusCallback callBackFun = NULL);
+	bool readyAndLoad(LoadStatusCallback callBackFun = nullptr) override;
 
 	CGraphicWorld *getGraphicWorld();
 
@@ -58,9 +58,9 @@ protected:
 	CGameCamera *m_Cameras[4]; //max. 4 cameras should be enough
 	unsigned int m_NumCameras;
 
-	virtual void loadTrackData();
-	virtual void loadMovObjData();
-	virtual void unloadData();
+	void loadTrackData() override;
+	void loadMovObjData() override;
+	void unloadData() override;
 };
 
 #endif

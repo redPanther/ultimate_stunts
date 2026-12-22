@@ -53,7 +53,7 @@ CSoundObj::CSoundObj(int movingobjectID, bool looping)
 
 	m_PlayStartTime = CTimer::getTime();
 
-	m_CurrentSample = NULL;
+	m_CurrentSample = nullptr;
 
 #ifdef HAVE_LIBOPENAL
 	alGenSources(1, &m_Source);
@@ -161,7 +161,7 @@ void CSoundObj::setPosVel(CVector p, CVector v)
 #endif
 }
 
-void CSoundObj::setFrequency(float f)
+void CSoundObj::setFrequency([[maybe_unused]] float f)
 {
 #ifdef HAVE_LIBFMOD
 	int freq = (int)(f * m_OriginalFrequency);
@@ -207,7 +207,7 @@ int CSoundObj::getVolume() const
 void CSoundObj::playOnce()
 {
 #ifdef HAVE_LIBFMOD
-	if(m_CurrentSample == NULL) return;
+	if(m_CurrentSample == nullptr) return;
 
 	FSOUND_SetPaused(m_Channel, 1);
 	m_CurrentSample->attachToChannel(m_Channel);

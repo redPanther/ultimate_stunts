@@ -39,9 +39,9 @@ class CAIPlayerCar : public CPlayer
 {
 	public:
 		CAIPlayerCar();
-		~CAIPlayerCar();
+		~CAIPlayerCar() override;
 
-		virtual bool update();
+		bool update() override;
 
 	protected:
 		bool m_FirstTime;

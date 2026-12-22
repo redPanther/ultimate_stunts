@@ -43,7 +43,7 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	m_FogColor = m_ParamList.getValue("fogcol", "0,0,0").toVector();
 	m_EnvironmentColor = m_ParamList.getValue("envcol", "0,0,0").toVector();
 
-	RGBImageRec *image = NULL;
+	RGBImageRec *image = nullptr;
 	{
 		CDataFile f(m_ParamList.getValue("horizon", "[NO HORIZON FILENAME PROVIDED]"));
 		RGBImageRec *in_image = loadImage(f.useExtern());
@@ -54,7 +54,7 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 		m_ShowTextures = sx > 4 && sy > 4;
 
 		image = scaleImage(in_image, sx, sy);
-		if(image==NULL)
+		if(image==nullptr)
 		{
 			image = in_image; //in_image is not freed because we use it
 		}

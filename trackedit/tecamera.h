@@ -27,7 +27,7 @@
 class CTECamera : public CCamera  {
 public: 
 	CTECamera();
-	~CTECamera();
+	~CTECamera() override;
 
 	void turnRight(float angle);
 	void turnUp(float angle);

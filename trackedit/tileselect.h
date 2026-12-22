@@ -28,13 +28,13 @@ class CTileSelect : public CWidget
 {
 public:
 	CTileSelect();
-	virtual ~CTileSelect();
+	~CTileSelect() override;
 
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
 
-	virtual int onIdle();
-	virtual int onRedraw();
+	int onIdle() override;
+	int onRedraw() override;
 
 	void setSelection(unsigned int sel);
 	unsigned int getSelection() const

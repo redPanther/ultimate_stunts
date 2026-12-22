@@ -31,7 +31,7 @@ using namespace std;
 class CStuntsNet : public CUDPNet {
 public: 
 	CStuntsNet(unsigned int port); //0 = take a free port (like for clients)
-	virtual ~CStuntsNet();
+	~CStuntsNet() override;
 
 	//Reliability functions:
 	virtual int sendDataReliable(CMessageBuffer &data, bool wait=true);
@@ -41,7 +41,7 @@ public:
 	unsigned int getReliableQueueSize()
 		{return m_UnconfirmedMessages.size();}
 
-	virtual bool receiveData(unsigned int millisec=1); //overload that catches confirmations
+	bool receiveData(unsigned int millisec=1) override; //overload that catches confirmations
 
 	//useful tools:
 	CMessageBuffer *receiveExpectedData(CMessageBuffer::eMessageType type, unsigned int millisec);

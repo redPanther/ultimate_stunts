@@ -61,7 +61,7 @@ void CParticleSystem::update(float dt, bool newParticle)
 		updateParticle(m_Particles[i], dt);
 }
 
-void CParticleSystem::draw(const CMatrix &cammat) const
+void CParticleSystem::draw(const CMatrix &/*cammat*/) const
 {
 	if(!m_Enabled) return;
 
@@ -74,15 +74,15 @@ CParticleSystem::SParticle *CParticleSystem::createParticle()
 	return new SParticle;
 }
 
-void CParticleSystem::initNewParticle(SParticle *p)
+void CParticleSystem::initNewParticle(SParticle */*p*/)
 {
 }
 
-void CParticleSystem::updateParticle(SParticle *p, float dt)
+void CParticleSystem::updateParticle(SParticle */*p*/, float /*dt*/)
 {
 }
 
-void CParticleSystem::drawParticle(const SParticle *p) const
+void CParticleSystem::drawParticle(const SParticle */*p*/) const
 {
 }
 

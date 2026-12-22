@@ -37,18 +37,18 @@
 class CGameGUI : public CGUI  {
 public: 
 	CGameGUI(CGameWinSystem *winsys);
-	virtual ~CGameGUI();
+	~CGameGUI() override;
 
-	virtual void start(); //returns when an exit command is given
+	void start() override; //returns when an exit command is given
 
 	virtual bool reloadConfiguration();
 
-	virtual int onKeyPress(int key);
-	virtual int onIdle();
+	int onKeyPress(int key) override;
+	int onIdle() override;
 
 protected:
-	virtual CString key2name(int key) const;
-	virtual int name2key(const CString &name) const;
+	CString key2name(int key) const override;
+	int name2key(const CString &name) const override;
 
 	//Core things that are to be managed
 	CUSCore *m_GameCore;

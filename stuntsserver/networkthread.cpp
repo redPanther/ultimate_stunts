@@ -72,7 +72,7 @@ void CNetworkThread::sendToClient(const CMessageBuffer &b, unsigned int ID)
 	m_OutputBuffer.leave();
 }
 
-void CNetworkThread::sendToPlayer(const CMessageBuffer &b, unsigned int ID)
+void CNetworkThread::sendToPlayer(const CMessageBuffer &/*b*/, unsigned int /*ID*/)
 {
 	//TODO
 }
@@ -167,7 +167,7 @@ void CNetworkThread::threadFunc()
 	}
 
 	delete m_Net;
-	m_Net = NULL;
+	m_Net = nullptr;
 }
 
 Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)

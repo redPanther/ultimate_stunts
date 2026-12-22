@@ -14,6 +14,7 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include <vector>
 #include <cstdio>
 #include <cstdlib>
 #include <sys/types.h>
@@ -235,7 +236,7 @@ CString CMetaServer::httpReadBodyChunked()
 
 		//printf("lenStr = \"%s\"\n", lenStr);
 
-		dataLength = strtol(lenStr.c_str(), NULL, 16);
+		dataLength = strtol(lenStr.c_str(), nullptr, 16);
 
 		if(dataLength <= 0) break;
 
@@ -467,8 +468,8 @@ int CMetaServer::readChar()
 CString CMetaServer::readStr(unsigned int maxlen)
 {
 	int n;
-	unsigned char buffer[maxlen];
-	n = read(m_SockFD, buffer, maxlen-1);
+	std::vector<char> buffer(maxlen); //filled with zeros, so it's always terminated
+	n = read(m_SockFD, buffer.data(), maxlen-1);
 
 	if(n == 0)
 	{
@@ -480,9 +481,7 @@ CString CMetaServer::readStr(unsigned int maxlen)
 		return "";
 	}
 
-	/* Make zero-terminated */
-	buffer[n] = '\0';
-	return CString((char *)buffer);
+	return CString(buffer.data());
 }
 
 bool CMetaServer::writeStr(const CString &data)
@@ -517,7 +516,7 @@ bool CMetaServer::tcpConnect()
 	}
 
 	server = gethostbyname(m_Hostname.c_str());
-	if (server == NULL)
+	if (server == nullptr)
 	{
 		printf("ERROR, no such host\n");
 		return false;

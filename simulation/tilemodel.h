@@ -27,9 +27,9 @@
 class CTileModel : public CCollisionModel  {
 public: 
 	CTileModel(CDataManager *manager);
-	virtual ~CTileModel();
+	~CTileModel() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
+	bool load(const CString &filename, const CParamList &list) override;
 
 	bool m_isStart, m_isFinish;
 	float m_Time;

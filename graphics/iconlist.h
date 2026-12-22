@@ -26,7 +26,7 @@ class CIconList : public CTexture
 {
 public:
 	CIconList();
-	~CIconList();
+	~CIconList() override;
 
 	enum eIconID {
 		eLoad=0, eSave=1, eUndo=2, eRedo=3, eQuit=4, eHelp=5, eImport=6, eTiles=7,

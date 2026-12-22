@@ -27,13 +27,13 @@
 class CCarViewer : public CObjectViewer {
 public: 
 	CCarViewer(CDataManager *world);
-	virtual ~CCarViewer();
+	~CCarViewer() override;
 
-	virtual void update();
+	void update() override;
 
 	void loadCar(const CString &carfile, CVector color);
 
-	virtual void reloadData(); //re-connects texture IDs to cars
+	void reloadData() override; //re-connects texture IDs to cars
 
 protected:
 	CCamera m_Camera;

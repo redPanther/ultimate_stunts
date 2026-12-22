@@ -22,7 +22,7 @@
 
 #include "console.h"
 
-CFont *theConsoleFont = NULL;
+CFont *theConsoleFont = nullptr;
 
 CFont *loadConsoleFont()
 {
@@ -30,10 +30,10 @@ CFont *loadConsoleFont()
 	float fontW = 10.0;
 	float fontH = 20.0;
 
-	if(theConsoleFont == NULL)
+	if(theConsoleFont == nullptr)
 	{
 		CString fontfile = "misc/iso8859-1.rgba";
-		theConsoleFont = new CFont(NULL);
+		theConsoleFont = new CFont(nullptr);
 		printf("Loading font from %s\n", fontfile.c_str());
 
 		CParamList plist;

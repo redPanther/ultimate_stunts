@@ -28,7 +28,7 @@
 class CEditTrack : public CTrack  {
 public: 
 	CEditTrack(CDataManager *manager);
-	~CEditTrack();
+	~CEditTrack() override;
 
 	bool save(const CString &filename) const;
 	bool import(const CString &filename);

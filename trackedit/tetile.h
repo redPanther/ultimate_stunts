@@ -30,9 +30,9 @@ class CTETile : public CGraphObj
 {
 public:
 	CTETile(CDataManager *manager);
-	~CTETile();
+	~CTETile() override;
 
-	virtual bool load(const CString& filename, const CParamList& list);
+	bool load(const CString& filename, const CParamList& list) override;
 
 	CString m_ConfFilename;
 	CString m_GLBFilename;

@@ -133,7 +133,7 @@ CVector const &CVector::operator-=(CVector const &val)
 	return (*this);
 }
 
-float const CVector::operator*(CVector const &val) const
+float CVector::operator*(CVector const &val) const
 {
 	return dotProduct(val);
 }

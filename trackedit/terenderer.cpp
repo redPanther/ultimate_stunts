@@ -30,11 +30,11 @@ CTERenderer::CTERenderer()
 	tgtx = tgty = tgtz = 0;
 
 	m_X = m_Y = m_W = m_H = 0;
-	m_TrackCache = NULL;
+	m_TrackCache = nullptr;
 
 	m_Settings.m_VisibleTiles = 100; //make sure that a lot of tiles are visible
 
-	m_RouteErrorMarker = new CGraphObj(NULL, CDataObject::eGraphObj);
+	m_RouteErrorMarker = new CGraphObj(nullptr, CDataObject::eGraphObj);
 	m_RouteErrorMarker->load("misc/routeerror.glb", CParamList());
 }
 
@@ -68,7 +68,7 @@ void CTERenderer::update()
 	//printf ("x,y,z = %d,%d,%d\n",camx,camy,camz);
 
 	m_TrackCache = theTrackDocument->getDisplayedTrack();
-	if(m_TrackCache == NULL) return; //error: don't continue
+	if(m_TrackCache == nullptr) return; //error: don't continue
 
 	glColor3f(1,1,1);
 
@@ -86,7 +86,7 @@ void CTERenderer::update()
 			VERTSIZE*markers[i].pos.y,
 			TILESIZE*markers[i].pos.z);
 
-		m_RouteErrorMarker->draw(&m_Settings, NULL, 1, 0.0);
+		m_RouteErrorMarker->draw(&m_Settings, nullptr, 1, 0.0);
 
 		glPopMatrix();
 	}
@@ -272,7 +272,7 @@ void CTERenderer::viewTrackPart(
 	glPopMatrix();
 }
 
-void CTERenderer::viewPilaar(int x, int y, int cur_zpos)
+void CTERenderer::viewPilaar(int x, int y, int /*cur_zpos*/)
 {
 	int  breedte = m_TrackCache->m_W;
 	int hoogte = m_TrackCache->m_H;
@@ -332,7 +332,7 @@ void CTERenderer::viewPilaar(int x, int y, int cur_zpos)
 						}
 
 						//draw the model
-						theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, NULL, lod, 0.0);
+						theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, nullptr, lod, 0.0);
 					}
 				}
 				break;
@@ -350,7 +350,7 @@ void CTERenderer::viewPilaar(int x, int y, int cur_zpos)
 			}
 
 			//tekenen
-			theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, NULL, lod, 0.0);
+			theTrackDocument->m_DataManager->getTile(temp.m_Model)->draw(&m_Settings, nullptr, lod, 0.0);
 		}
 
 	glPopMatrix();

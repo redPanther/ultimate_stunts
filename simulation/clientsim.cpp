@@ -49,7 +49,7 @@ CString CClientSim::getTrackname(CGameCore::LoadStatusCallback callBackFun)
 		m_Net->sendTextMessage(USNET_STATUS); //request for status
 
 		CMessageBuffer *buf = m_Net->receiveExpectedData(CMessageBuffer::textMessage, 500); //0.5 second
-		if(buf != NULL)
+		if(buf != nullptr)
 		{
 			t_lastcontact = t;
 
@@ -68,7 +68,7 @@ CString CClientSim::getTrackname(CGameCore::LoadStatusCallback callBackFun)
 
 			//We received a status update:
 			CString sts = USNET_STATUS;
-			if(callBackFun != NULL && tm.m_Message.mid(0,sts.length()) == sts)
+			if(callBackFun != nullptr && tm.m_Message.mid(0,sts.length()) == sts)
 				if(!callBackFun(tm.m_Message.mid(sts.length()), -1.0))
 					return ""; //user wants to quit
 		}
@@ -128,7 +128,7 @@ bool CClientSim::update()
 			Uint8 ID = data.getUint8(pos);
 
 			//find the corresponding moving object
-			CMovingObject *mo = NULL;
+			CMovingObject *mo = nullptr;
 			//first candidate
 			if(ID < objs.size())
 			{
@@ -137,7 +137,7 @@ bool CClientSim::update()
 					mo = tmp;
 			}
 			//all other objects
-			if(mo == NULL)
+			if(mo == nullptr)
 				for(unsigned int j=0; j < objs.size(); j++)
 				{
 					CMovingObject *tmp = (CMovingObject *)objs[j];
@@ -145,7 +145,7 @@ bool CClientSim::update()
 						mo = tmp;
 				}
 
-			if(mo == NULL) break; //not found
+			if(mo == nullptr) break; //not found
 
 			mo->setBuffer(buf);
 		}

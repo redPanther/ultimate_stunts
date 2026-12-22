@@ -44,12 +44,12 @@
 
    CString & toUpper();
    CString & toLower();
-   CString & subStr(const int unsigned pos = 0, const int n = -1) const;
+   CString subStr(const int unsigned pos = 0, const int n = -1) const;
    CString & operator= (const char *str);
    CString getFirstLine();
    int countChar(const char c) const;
    int toInt();
-   CString & dump() const;
+   CString dump() const;
 
 	//CJP functions:
 	CString(bool val);

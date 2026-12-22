@@ -22,7 +22,7 @@
 
 CEditRenderer::CEditRenderer()
 {
-	m_EnvMap = new CTexture(NULL);
+	m_EnvMap = new CTexture(nullptr);
 
 	CParamList plist;
 	SParameter p;

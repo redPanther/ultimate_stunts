@@ -167,7 +167,7 @@ void CGamecoreThread::processInputQueue()
 
 			
 			//find the corresponding moving object
-			CMovingObject *mo = NULL;
+			CMovingObject *mo = nullptr;
 			//first candidate
 			if(ID < objs.size())
 			{
@@ -176,7 +176,7 @@ void CGamecoreThread::processInputQueue()
 					mo = tmp;
 			}
 			//all other objects
-			if(mo == NULL)
+			if(mo == nullptr)
 				for(unsigned int j=0; j < objs.size(); j++)
 				{
 					CMovingObject *tmp = (CMovingObject *)objs[j];
@@ -184,7 +184,7 @@ void CGamecoreThread::processInputQueue()
 						mo = tmp;
 				}
 
-			if(mo == NULL)
+			if(mo == nullptr)
 			{
 				consolethread.write("Unidentified Input Message (UIM)");
 				continue; //not found

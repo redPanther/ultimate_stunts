@@ -35,7 +35,7 @@ class CSoundWorld : public CDataManager
 {
 public: 
 	CSoundWorld();
-	~CSoundWorld();
+	~CSoundWorld() override;
 
 	bool loadObjects();
 	void unloadObjects();
@@ -43,7 +43,7 @@ public:
 	vector<CSoundObj *> m_Channels;
 
 protected:
-	virtual CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type);
+	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;
 
 };
 

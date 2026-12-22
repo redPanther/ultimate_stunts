@@ -14,6 +14,7 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include <vector>
 #include "cfile.h"
 #include <cstdio>
 #include <cstdlib>
@@ -27,7 +28,7 @@ CFile::CFile(CString filename, bool write)
 
 CFile::CFile()
 {
-	fp = NULL; //closed
+	fp = nullptr; //closed
 }
 
 CFile::~CFile()
@@ -46,14 +47,14 @@ bool CFile::open(CString filename, bool write)
 	{
 		fp = fopen(fn,"wb");
 
-		if(fp==NULL)
+		if(fp==nullptr)
 		{printf("Error: could not write to %s\n", fn); return false;}
 	}
 	else
 	{
 		fp = fopen(fn,"rb");
 
-		if(fp==NULL)
+		if(fp==nullptr)
 			{printf("Error: could not read from %s\n", fn); return false;}
 	}
 
@@ -62,9 +63,9 @@ bool CFile::open(CString filename, bool write)
 
 void CFile::close()
 {
-	if(fp==NULL) return;
+	if(fp==nullptr) return;
 	fclose(fp);
-	fp = NULL;
+	fp = nullptr;
 }
 
 void CFile::reopen()
@@ -75,7 +76,7 @@ void CFile::reopen()
 
 CString CFile::readl()
 {
-	if(fp==NULL)
+	if(fp==nullptr)
 		return "\n";
 
 	CString ret;
@@ -105,13 +106,13 @@ void CFile::writel(CString l)
 
 CBinBuffer CFile::readBytes(unsigned int maxlen)
 {
-	if(fp==NULL)
+	if(fp==nullptr)
 		return CBinBuffer();
 
-	Uint8 buffer[maxlen];
+	std::vector<Uint8> buffer(maxlen);
 
-	unsigned int size = fread(buffer, 1, maxlen, fp);
-	
+	unsigned int size = fread(buffer.data(), 1, maxlen, fp);
+
 	CBinBuffer ret;
 	for(unsigned int i=0; i < size; i++)
 		ret += buffer[i];
@@ -121,14 +122,10 @@ CBinBuffer CFile::readBytes(unsigned int maxlen)
 
 void CFile::writeBytes(const CBinBuffer &b)
 {
-	if(fp==NULL)
+	if(fp==nullptr)
 		return;
 
-	Uint8 buffer[b.size()];
-	for(unsigned int i=0; i < b.size(); i++)
-		buffer[i] = b[i];
-
-	fwrite(buffer, 1, b.size(), fp);
+	fwrite(b.data(), 1, b.size(), fp);
 }
 
 bool fileExists(const CString &filename)
@@ -136,7 +133,7 @@ bool fileExists(const CString &filename)
 	//try to open it with fopen
 	FILE *fp = fopen(filename.c_str(), "r");
 
-	if(fp == NULL) return false;
+	if(fp == nullptr) return false;
 
 	fclose(fp);
 	return true;
@@ -146,7 +143,7 @@ bool dirExists(const CString &dirname)
 {
 	DIR *theDir = opendir(dirname.c_str());
 
-	if(theDir == NULL) return false;
+	if(theDir == nullptr) return false;
 
 	closedir(theDir);
 	return true;
@@ -158,12 +155,12 @@ vector<CString> getDirContents(const CString &dir, const CString &ext, bool sort
 
 	DIR *dir1 = opendir(dir.c_str());
 
-	if(dir1 == NULL) return ret;
+	if(dir1 == nullptr) return ret;
 
 	while(true)
 	{
 		struct dirent *entry = readdir(dir1);
-		if(entry == NULL) break;
+		if(entry == nullptr) break;
 
 		CString entname = entry->d_name;
 		CString ent_lcase = entname;
@@ -203,7 +200,7 @@ CString getAbsDir(const CString &dir)
 {
 	CString absdir;
 	char absdirbuffer[4096];
-	if(realpath(dir.c_str(), absdirbuffer) != NULL)
+	if(realpath(dir.c_str(), absdirbuffer) != nullptr)
 	{
 		absdir = CString(absdirbuffer) + "/";
 	}
@@ -266,7 +263,7 @@ bool makeFile(const CString &filename)
 	if(!makeDir(filename.mid(0, pos)) ) return false;
 
 	FILE *fp = fopen(filename.c_str(), "w");
-	if(fp == NULL) return false;
+	if(fp == nullptr) return false;
 	fclose(fp);
 
 	return true;
@@ -275,10 +272,10 @@ bool makeFile(const CString &filename)
 bool copyFile(const CString &src, const CString &dest)
 {
 	FILE *fp1 = fopen(src.c_str(), "r");
-	if(fp1 == NULL) return false;
+	if(fp1 == nullptr) return false;
 
 	FILE *fp2 = fopen(dest.c_str(), "w");
-	if(fp2 == NULL)
+	if(fp2 == nullptr)
 	{
 		fclose(fp1);
 		return false;

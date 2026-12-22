@@ -346,7 +346,7 @@ CDynamicReflection::~CDynamicReflection()
 
 void CDynamicReflection::initialiseReflections()
 {
-	char *data = new char[3*m_Size*m_Size];
+	unsigned char *data = new unsigned char[3*m_Size*m_Size];
 
 	for(unsigned int i=0; i < m_Size*m_Size; i++)
 	{

@@ -26,7 +26,7 @@ class CMouseCursor : protected CTexture
 {
 public:
 	CMouseCursor();
-	~CMouseCursor();
+	~CMouseCursor() override;
 
 	void draw() const
 		{CTexture::draw();}

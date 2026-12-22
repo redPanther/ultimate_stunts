@@ -33,9 +33,9 @@ using namespace std;
 class CObjectViewer : public CRenderer {
 public: 
 	CObjectViewer(CDataManager *world);
-	virtual ~CObjectViewer();
+	~CObjectViewer() override;
 
-	virtual void update();
+	void update() override;
 
 	virtual void reloadData(); //updates pointers to objects in world
 
@@ -64,7 +64,7 @@ public:
 
 	void setReflection(const CString &filename);
 protected:
-	virtual void updateScreenSize();
+	void updateScreenSize() override;
 
 	CStaticReflection *m_Reflection;
 

@@ -31,12 +31,12 @@ public:
 
 	float m_Up, m_Forward, m_Backward, m_Right;
 
-	virtual bool setData(const CBinBuffer &, unsigned int &pos);
-	virtual CBinBuffer &getData(CBinBuffer &) const;
+	bool setData(const CBinBuffer &, unsigned int &pos) override;
+	CBinBuffer &getData(CBinBuffer &) const override;
 
 	Uint8 m_MovObjID;
 
-	virtual CMessageBuffer::eMessageType getType() const {return CMessageBuffer::movObjInput;}
+	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::movObjInput;}
 };
 
 #endif

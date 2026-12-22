@@ -81,7 +81,7 @@ RGBImageRec *CTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 	RGBImageRec *image;
 
 	image = scaleImage(in_image, xs, ys);
-	if(image==NULL)
+	if(image==nullptr)
 	{
 		image = in_image; //in_image is not freed because we use it
 	}
@@ -117,7 +117,7 @@ RGBImageRec *CTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 
 	//determine color
 	RGBImageRec *image2 = scaleImage(image, 1,1);
-	if(image2==NULL)
+	if(image2==nullptr)
 	{
 		m_Color.x = (float)*(image->data  ) / 255;
 		m_Color.y = (float)*(image->data+1) / 255;
@@ -137,9 +137,9 @@ RGBImageRec *CTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 
 void CTexture::freeImage(RGBImageRec *image)
 {
-	if(image != NULL)
+	if(image != nullptr)
 	{
-		if(image->data != NULL) free(image->data);
+		if(image->data != nullptr) free(image->data);
 		free(image);
 	}
 }
@@ -197,7 +197,7 @@ RGBImageRec *CTexture::scaleImage(RGBImageRec *in, int xs, int ys)
 	sizey = (in->sizeY>ys)? ys : in->sizeY;
 
 	if(sizex==in->sizeX && sizey==in->sizeY)
-		return NULL; //don't scale; use the same texture
+		return nullptr; //don't scale; use the same texture
 
 	bitmapdata = (unsigned char *)malloc(4*sizex*sizey*sizeof(unsigned char));
 	out = (RGBImageRec *)malloc(sizeof(RGBImageRec));
@@ -240,10 +240,10 @@ RGBImageRec *CTexture::scaleImage(RGBImageRec *in, int xs, int ys)
 							a += *(in->data + pixsize*(bsx*x+i+in->sizeX*(bsy*y+j)) +3);
 					}
 
-					*(bitmapdata + pixsize*(x+sizex*y) ) = r/opp;
-					*(bitmapdata + pixsize*(x+sizex*y) +1) = g/opp;
-					*(bitmapdata + pixsize*(x+sizex*y) +2) = b/opp;
-					if(in->format == 1)
+				*(bitmapdata + pixsize*(x+sizex*y) ) = r/opp;
+				*(bitmapdata + pixsize*(x+sizex*y) +1) = g/opp;
+				*(bitmapdata + pixsize*(x+sizex*y) +2) = b/opp;
+				if(in->format == 1)
 						*(bitmapdata + pixsize*(x+sizex*y) +3) = a/opp;
 			}
 

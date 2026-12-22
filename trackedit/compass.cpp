@@ -23,7 +23,7 @@
 
 CCompass::CCompass()
 {
-	m_Camera = NULL;
+	m_Camera = nullptr;
 	m_Selection = eNone;
 }
 
@@ -32,7 +32,7 @@ CCompass::~CCompass()
 {
 }
 
-int CCompass::onMouseMove(int x, int y, unsigned int buttons)
+int CCompass::onMouseMove(int x, int y, unsigned int /*buttons*/)
 {
 	CVector curpos(x - CWidget::m_W/2, y - CWidget::m_H/2, 0.0);
 

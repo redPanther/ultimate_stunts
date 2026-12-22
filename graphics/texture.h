@@ -29,10 +29,10 @@ class CTexture : public CDataObject
 {
 public:
 	CTexture(CDataManager *manager);
-	virtual ~CTexture();
+	~CTexture() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
-	virtual void unload();
+	bool load(const CString &filename, const CParamList &list) override;
+	void unload() override;
 
 	int getSizeX() const;
 	int getSizeY() const;

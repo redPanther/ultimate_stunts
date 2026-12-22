@@ -55,7 +55,7 @@ public:
 	CAction *m_Action; //memory-managed from the outside
 	void setNewAction(const CAction *a)
 	{
-		if(m_Action != NULL) delete m_Action;
+		if(m_Action != nullptr) delete m_Action;
 		m_Action = a->copy();
 		applyAction();
 	}

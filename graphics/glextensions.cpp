@@ -69,7 +69,7 @@ float CGLExtensions::maxAnisotropy = 1.0;
 template<class T> static bool load(T &function, const char *name)
 {
 	function = (T)SDL_GL_GetProcAddress(name);
-	return function != NULL;
+	return function != nullptr;
 }
 
 void CGLExtensions::scan()
@@ -78,7 +78,7 @@ void CGLExtensions::scan()
 	//so the version has to be checked too.
 	int major = 0, minor = 0;
 	const char *version = (const char *)glGetString(GL_VERSION);
-	if(version != NULL) sscanf(version, "%d.%d", &major, &minor);
+	if(version != nullptr) sscanf(version, "%d.%d", &major, &minor);
 
 	hasShaders = major >= 2;
 	hasShaders = load(glCreateShader, "glCreateShader") && hasShaders;
@@ -119,7 +119,7 @@ void CGLExtensions::scan()
 		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxAnisotropy);
 
 	printf("OpenGL %s: shaders %s, framebuffers %s, vertex buffers %s\n",
-		version == NULL ? "?" : version, hasShaders ? "yes" : "no",
+		version == nullptr ? "?" : version, hasShaders ? "yes" : "no",
 		hasFramebuffers ? "yes" : "no", hasVertexBuffers ? "yes" : "no");
 }
 
@@ -132,13 +132,13 @@ CGLExtensions::CGLExtensions()
 
 
 	//GL_EXT_compiled_vertex_array:
-	if(strstr(extensions, "GL_EXT_compiled_vertex_array") != NULL)
+	if(strstr(extensions, "GL_EXT_compiled_vertex_array") != nullptr)
 		printf("Compiled vertex array extension found in extension string\n");
 	*/
 
 	glLockArrays = (PFNGLLOCKARRAYSEXTPROC)SDL_GL_GetProcAddress("glLockArraysEXT");
 	glUnlockArrays = (PFNGLUNLOCKARRAYSEXTPROC)SDL_GL_GetProcAddress("glUnlockArraysEXT");
-	if(glLockArrays == NULL || glUnlockArrays == NULL)
+	if(glLockArrays == nullptr || glUnlockArrays == nullptr)
 	{
 		hasCompiledVertexArray = false;
 		printf("Compiled vertex array functions NOT found in openGL driver\n");

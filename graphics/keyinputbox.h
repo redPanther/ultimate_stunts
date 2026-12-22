@@ -26,11 +26,11 @@ class CKeyInputBox : public CMessageBox
 {
 public:
 	CKeyInputBox();
-	virtual ~CKeyInputBox();
+	~CKeyInputBox() override;
 	
-	virtual int onKeyPress(int key);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onRedraw();
+	int onKeyPress(int key) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onRedraw() override;
 
 	int m_Key;
 	bool m_Cancelled;

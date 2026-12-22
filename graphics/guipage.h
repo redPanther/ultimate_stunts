@@ -32,15 +32,15 @@ using namespace std;
 class CGUIPage : public CWidget  {
 public: 
 	CGUIPage();
-	~CGUIPage();
+	~CGUIPage() override;
 
-	virtual int onKeyPress(int key);
-	virtual int onMouseWheel(int dy);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onResize(int x, int y, int w, int h);
-	virtual int onRedraw();
-	virtual int onIdle();
+	int onKeyPress(int key) override;
+	int onMouseWheel(int dy) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onResize(int x, int y, int w, int h) override;
+	int onRedraw() override;
+	int onIdle() override;
 
 	vector<CWidget *> m_Widgets;
 	CString m_Title;

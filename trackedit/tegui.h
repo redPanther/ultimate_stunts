@@ -30,9 +30,9 @@
 class CTEGUI : public CGUI  {
 public: 
 	CTEGUI(CWinSystem *winsys);
-	virtual ~CTEGUI();
+	~CTEGUI() override;
 
-	virtual void start(); //returns when an exit command is given
+	void start() override; //returns when an exit command is given
 
 protected:
 	void updateMenuTexts();

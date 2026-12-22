@@ -28,10 +28,10 @@
 class CClientPlayerControl : public CPlayerControl  {
 public: 
 	CClientPlayerControl(CClientNet *net);
-	virtual ~CClientPlayerControl();
+	~CClientPlayerControl() override;
 
-	virtual int addPlayer(CObjectChoice choice);
-	virtual bool loadObjects();
+	int addPlayer(CObjectChoice choice) override;
+	bool loadObjects() override;
 protected:
 	CClientNet *m_Net;
 };

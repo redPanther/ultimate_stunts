@@ -27,9 +27,9 @@
 class CApproximation : public CSimulation  {
 public: 
 	CApproximation();
-	virtual ~CApproximation();
+	~CApproximation() override;
 
-	virtual bool update();
+	bool update() override;
 };
 
 #endif

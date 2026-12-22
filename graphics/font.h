@@ -30,10 +30,10 @@ class CFont : protected CTexture
 {
 public: 
 	CFont(CDataManager *manager);
-	virtual ~CFont();
+	~CFont() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
-	virtual void unload();
+	bool load(const CString &filename, const CParamList &list) override;
+	void unload() override;
 
 	//ALWAYS enable before drawing, and disable after (read the source)
 	void enable();

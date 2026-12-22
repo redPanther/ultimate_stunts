@@ -28,15 +28,15 @@
 class CReplaceActionWidget : public CActionWidget {
 public:
 	CReplaceActionWidget();
-	virtual ~CReplaceActionWidget();
+	~CReplaceActionWidget() override;
 
-	virtual int onKeyPress(int key);
+	int onKeyPress(int key) override;
 
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onResize(int x, int y, int w, int h);
-	virtual int onIdle();
-	virtual int onRedraw();
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onResize(int x, int y, int w, int h) override;
+	int onIdle() override;
+	int onRedraw() override;
 
 protected:
 	CTileSelect m_TileSelect;

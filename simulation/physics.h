@@ -30,9 +30,9 @@
 class CPhysics : public CSimulation {
 public: 
 	CPhysics(const CLConfig *conf);
-	virtual ~CPhysics();
+	~CPhysics() override;
 
-	virtual bool update();
+	bool update() override;
 protected:
 	bool m_FastCPUMode;
 

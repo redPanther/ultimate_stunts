@@ -32,7 +32,7 @@ bool loadLWO(const CString &filename, CEditGraphObj &obj)
 	obj.clear();
 
 	lwObject *lwo = lw_object_read(fn2.c_str());
-	if(lwo == NULL) return false;
+	if(lwo == nullptr) return false;
 
 	printf("Loaded all data from LWO file\n");
 

@@ -21,38 +21,7 @@
 
 CCollisionFace::CCollisionFace()
 {
-	material = NULL;
-}
-
-CCollisionFace::CCollisionFace(const CCollisionFace &f)
-{
-	for(unsigned int i=0; i < f.size(); i++)
-		push_back(f[i]);
-
-	d = f.d;
-	nor = f.nor;
-	reverse = f.reverse;
-	material = f.material;
-
-	isWater = f.isWater;
-	isSurface = f.isSurface;
-}
-
-const CCollisionFace &CCollisionFace::operator=(const CCollisionFace &f)
-{
-	clear();
-	for(unsigned int i=0; i < f.size(); i++)
-		push_back(f[i]);
-
-	d = f.d;
-	nor = f.nor;
-	reverse = f.reverse;
-	material = f.material;
-
-	isWater = f.isWater;
-	isSurface = f.isSurface;
-
-	return *this;
+	material = nullptr;
 }
 
 void CCollisionFace::cull(const CCollisionFace &plane, const CVector &dr)

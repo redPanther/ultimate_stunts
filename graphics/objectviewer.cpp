@@ -27,17 +27,17 @@
 CObjectViewer::CObjectViewer(CDataManager *world)
 {
 	m_World = world;
-	m_Reflection = NULL;
+	m_Reflection = nullptr;
 }
 
 CObjectViewer::~CObjectViewer()
 {
-	if(m_Reflection != NULL) delete m_Reflection;
+	if(m_Reflection != nullptr) delete m_Reflection;
 }
 
 void CObjectViewer::setReflection(const CString &filename)
 {
-	if(m_Reflection != NULL) delete m_Reflection;
+	if(m_Reflection != nullptr) delete m_Reflection;
 
 	CStaticReflection *ref = new CStaticReflection;
 	ref->load(filename, CParamList());
@@ -56,7 +56,7 @@ void CObjectViewer::addObject(
 		CGraphObj *obj = (CGraphObj *)
 			(m_World->getObject(m_Objects[replace].type, m_Objects[replace].objectID));
 
-		if(obj != NULL) obj->load(filename, list); //re-use CGraphObj object, if existing
+		if(obj != nullptr) obj->load(filename, list); //re-use CGraphObj object, if existing
 
 		m_Objects[replace].filename = filename;
 		m_Objects[replace].parameters = list;
@@ -167,7 +167,7 @@ void CObjectViewer::viewObjects(bool isReflection)
 		CGraphObj *obj = (CGraphObj *)
 			(m_World->getObject(m_Objects[i].type, m_Objects[i].objectID));
 
-		if(obj == NULL) continue; //error
+		if(obj == nullptr) continue; //error
 
 		if(isReflection && !(m_Objects[i].reflectInGround))
 			continue; //not in reflection
@@ -178,7 +178,7 @@ void CObjectViewer::viewObjects(bool isReflection)
 
 		if(m_Settings.m_Transparency == SGraphicSettings::off)
 		{
-			obj->draw(&m_Settings, NULL, 1, 0.0, true);
+			obj->draw(&m_Settings, nullptr, 1, 0.0, true);
 		}
 		else
 		{

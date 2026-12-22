@@ -35,10 +35,10 @@ using namespace std;
 class CRuleControl : public CSimulation  {
 public: 
 	CRuleControl();
-	~CRuleControl();
+	~CRuleControl() override;
 
 	//while playing:
-	virtual bool update();
+	bool update() override;
 protected:
 	bool m_FirstUpdate; //only true on the first iteration
 	bool m_BeforeStart; //true as long as t < 0

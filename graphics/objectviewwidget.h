@@ -29,9 +29,9 @@ class CObjectViewWidget : public CRenderWidget
 {
 public:
 	CObjectViewWidget(CDataManager *world);
-	~CObjectViewWidget();
+	~CObjectViewWidget() override;
 
-	virtual int onIdle();
+	int onIdle() override;
 
 	CObjectViewer m_ObjectViewer;
 	CCamera m_Camera;

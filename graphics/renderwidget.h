@@ -24,13 +24,13 @@
 class CRenderWidget : public CWidget {
 public:
 	CRenderWidget(bool enableDepth=true, bool enableFog=true, bool idleRedraw=false);
-	virtual ~CRenderWidget();
+	~CRenderWidget() override;
 
 	void setIdleRedraw(bool b)
 		{m_IdleRedraw = b;}
 
-	virtual int onRedraw();
-	virtual int onIdle();
+	int onRedraw() override;
+	int onIdle() override;
 
 	CRenderer *m_Renderer;
 

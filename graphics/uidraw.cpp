@@ -23,8 +23,8 @@
 
 static CTexture *loadUIFont()
 {
-	static CTexture *font = NULL;
-	if(font != NULL) return font;
+	static CTexture *font = nullptr;
+	if(font != nullptr) return font;
 
 	CParamList plist;
 	SParameter p;
@@ -35,7 +35,7 @@ static CTexture *loadUIFont()
 	p.value = 1024;
 	plist.push_back(p);
 
-	font = new CTexture(NULL);
+	font = new CTexture(nullptr);
 	font->load("misc/menufont.png", plist);
 	font->draw(); //binds the texture
 	CTexture::setMipmapFilter();

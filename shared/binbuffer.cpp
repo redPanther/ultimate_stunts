@@ -34,7 +34,7 @@ CBinBuffer & CBinBuffer::operator += (const char unsigned * c) {                
 }
 
 CBinBuffer & CBinBuffer::operator = (const char unsigned * c) {
-	this->empty();
+	this->clear();
 	(*this)+=c;
 	return (*this);
 }
@@ -266,14 +266,14 @@ CString CBinBuffer::dump() const {
 	CString res;
 	for (int unsigned i=0;i<this->size();i++) {
 		char c=(*this)[i];
-		char s[10];
+		char s[32];
 		if ( ((int (c) >= 97) && (int (c) <= 122)) ||
 		((int (c) >= 65) && (int (c) <= 90))
 		)
 		{
-			sprintf(s, "('%c' 0x%x)", c, (Uint8) c);
+			snprintf(s, sizeof(s), "('%c' 0x%x)", c, (Uint8) c);
 		} else {
-			sprintf(s, "('?' 0x%x)", (Uint8) c);
+			snprintf(s, sizeof(s), "('?' 0x%x)", (Uint8) c);
 		}
 		res+=s;
 	}

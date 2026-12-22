@@ -32,12 +32,12 @@ using namespace std;
 class CMenu : public CWidget  {
 public: 
 	CMenu();
-	virtual ~CMenu();
+	~CMenu() override;
 
-	virtual int onKeyPress(int key);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onRedraw();
+	int onKeyPress(int key) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onRedraw() override;
 
 	unsigned int m_Selected;
 	vector<CString> m_Lines;

@@ -31,15 +31,15 @@ class CListBox : public CWidget
 {
 public:
 	CListBox();
-	~CListBox();
+	~CListBox() override;
 
 	void setTitle(const CString &title);
 
-	virtual int onKeyPress(int key);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onRedraw();
-	virtual int onResize(int x, int y, int w, int h);
+	int onKeyPress(int key) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onRedraw() override;
+	int onResize(int x, int y, int w, int h) override;
 
 	void setOptions(const vector<CString> &options);
 

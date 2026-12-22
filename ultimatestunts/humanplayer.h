@@ -29,11 +29,11 @@
 class CHumanPlayer : public CPlayer  {
 public: 
 	CHumanPlayer(CGameWinSystem *ws, unsigned int ID);
-	~CHumanPlayer();
+	~CHumanPlayer() override;
 
 	bool m_AutomaticGear;
 
-	virtual bool update();
+	bool update() override;
 protected:
 	CGameWinSystem *m_WinSys;
 	unsigned int m_LocalHumanPlayerID;

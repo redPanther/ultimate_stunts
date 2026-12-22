@@ -277,7 +277,7 @@ void CCar::placeBodies()
 	}
 }
 
-void CCar::determineGroundPlane(CPhysics *simulator)
+void CCar::determineGroundPlane(CPhysics */*simulator*/)
 {
 	vector<CCollisionFace> wheelGround;
 	vector<CVector> contactPoint;
@@ -296,7 +296,7 @@ void CCar::determineGroundPlane(CPhysics *simulator)
 		//fprintf(stderr, "Wheel %d height: %.3f\n", i, (pos + m_Position).y);
 
 		const CCollisionFace * theFace = theWorld->m_Detector.getGroundFace(pos + m_Position);
-		if(theFace != NULL)
+		if(theFace != nullptr)
 		{
 			//In absolute coordinates:
 			m_Wheel[i].m_Ground = *theFace;
@@ -608,7 +608,7 @@ void CCar::fixFlyingOrientation()
 
 	if(rAxisSize < 0.001) return; //rotation is not needed; prevent division by zero
 
-	float angle = fabsf(asin(rAxisSize < 1.0 ? rAxisSize : 1.0));
+	float angle = asinf(rAxisSize < 1.0f ? rAxisSize : 1.0f);
 
 	//Don't rotate too much:
 	angle *= 0.5; //some kind of under-compensation
@@ -740,7 +740,7 @@ void CCar::correctCollisions()
 	}
 }
 
-void CCar::simulateGeneral(CPhysics *simulator, float dt)
+void CCar::simulateGeneral(CPhysics */*simulator*/, float dt)
 {
 	/*
 	I know that this defies the law of gravity, but,
@@ -779,7 +779,7 @@ void CCar::simulateGeneral(CPhysics *simulator, float dt)
 	updateWheelTorques();
 }
 
-void CCar::simulateAir(CPhysics *simulator, float dt)
+void CCar::simulateAir(CPhysics */*simulator*/, float /*dt*/)
 {
 	//printf("Flying\n");
 	m_SimState = eFlying;
@@ -793,7 +793,7 @@ void CCar::simulateAir(CPhysics *simulator, float dt)
 	fixFlyingOrientation();
 }
 
-void CCar::simulateGround(CPhysics *simulator, float dt)
+void CCar::simulateGround(CPhysics */*simulator*/, float /*dt*/)
 {
 	if(m_SimState == eFlying)
 		landOnGround();
@@ -967,7 +967,7 @@ void CCar::applyWheelForces()
 
 	for(unsigned int i=0; i < 4; i++)
 	{
-		if(m_Wheel[i].m_Ground.nor.abs2() < 0.25 || m_Wheel[i].m_Ground.material == NULL)
+		if(m_Wheel[i].m_Ground.nor.abs2() < 0.25 || m_Wheel[i].m_Ground.material == nullptr)
 			continue;
 
 		float muGround = m_Wheel[i].m_Ground.material->m_Mu;

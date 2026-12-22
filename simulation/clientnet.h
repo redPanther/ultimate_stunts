@@ -32,13 +32,13 @@
 class CClientNet : public CStuntsNet {
 public: 
 	CClientNet(CString host="localhost", int port=DEFAULTPORT);
-	virtual ~CClientNet();
+	~CClientNet() override;
 
-	virtual bool isConnected();
+	bool isConnected() override;
 
 	//Replacements that only send to host:port
-	virtual bool receiveData(unsigned int millisec=1);
-	virtual bool sendData(CMessageBuffer &data); //NOT const: it sets IP number and port
+	bool receiveData(unsigned int millisec=1) override;
+	bool sendData(CMessageBuffer &data) override; //NOT const: it sets IP number and port
 
 	//get server info
 	CString getHost(){return m_Hostname;}

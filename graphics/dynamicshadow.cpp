@@ -44,7 +44,7 @@ CDynamicShadow::~CDynamicShadow()
 
 void CDynamicShadow::initialiseShadow()
 {
-	char *data = new char[3*m_Size*m_Size];
+	unsigned char *data = new unsigned char[3*m_Size*m_Size];
 
 	for(unsigned int x=0; x < m_Size; x++)
 		for(unsigned int y=0; y < m_Size; y++)
@@ -54,7 +54,7 @@ void CDynamicShadow::initialiseShadow()
 			int dy = int(y) - m_Size/2;
 			unsigned int r2 = dx*dx + dy*dy;
 
-			char val = 0;
+			unsigned char val = 0;
 			if(r2 < m_Size*m_Size/5)
 				val = 128;
 
@@ -170,7 +170,7 @@ void CDynamicShadow::update(const SGraphicSettings *settings, float t)
 		glMultMatrixf(b.m_OrientationMatrix.gl_mtr());
 
 		//The model
-		m_GraphicWorld->getMovObjBound(b.m_Body)->draw(settings, NULL, lod, t, false);
+		m_GraphicWorld->getMovObjBound(b.m_Body)->draw(settings, nullptr, lod, t, false);
 
 		glPopMatrix();
 	}

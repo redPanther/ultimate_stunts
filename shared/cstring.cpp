@@ -14,6 +14,7 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include <vector>
 #include <cstdio>
 #include <cstdlib>
 #include <cstdarg>
@@ -174,23 +175,23 @@ int CString::toInt()
   return (atol(this->c_str()));
 }
 
-CString & CString::dump() const
+CString CString::dump() const
 {
-  CString *res = new CString();
+  CString res;
   for (int unsigned i=0;i<this->length();i++) {
     char c=(*this)[i];
-    char s[10];
+    char s[32];
     if ( ((int (c) >= 97) && (int (c) <= 122)) ||
          ((int (c) >= 65) && (int (c) <= 90))
        )
     {
-       sprintf(s, "('%c' 0x%x)", c, (int) c);
+       snprintf(s, sizeof(s), "('%c' 0x%x)", c, (unsigned char) c);
     } else {
-       sprintf(s, "('?' 0x%x)", (int) c);
+       snprintf(s, sizeof(s), "('?' 0x%x)", (unsigned char) c);
     }
-    *res+=s;
+    res+=s;
   }
-  return (*res);
+  return res;
 }
 
 //CJP functions:
@@ -300,15 +301,15 @@ CString CString::right(unsigned int len) const
 }
 
 //actually the same as mid:
-CString & CString::subStr(const int unsigned pos, const int n) const
+CString CString::subStr(const int unsigned pos, const int n) const
 {
- CString *res = new CString("");
+ CString res;
  if (pos <= this->length()) {
     int len = n;
     if (len == -1) { len = this->size() -pos; }
-    res->assign(*this, pos, len);
+    res.assign(*this, pos, len);
  }
- return (*res);
+ return res;
 }
 
 int CString::inStr(char c) const
@@ -331,14 +332,14 @@ int CString::inStr(const CString &s) const
 
 CString &CString::format(const char *format, int maxsize, ...)
 {
-	char buffer[maxsize];
+	std::vector<char> buffer(maxsize);
 
 	va_list ap;
 	va_start(ap, maxsize);
-	vsnprintf(buffer, maxsize, format, ap);
+	vsnprintf(buffer.data(), maxsize, format, ap);
 	va_end(ap);
 
-	assign(buffer);
+	assign(buffer.data());
 	return *this;
 }
 

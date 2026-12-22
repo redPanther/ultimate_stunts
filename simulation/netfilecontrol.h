@@ -29,11 +29,11 @@ class CClientNet;
 class CNetFileControl : protected CFileControl  {
 public: 
 	CNetFileControl();
-	~CNetFileControl();
+	~CNetFileControl() override;
 
 	void setNetwork(CClientNet *net);
 
-	CString getLongFilename(const CString &shortName); //for reading only!
+	CString getLongFilename(const CString &shortName) override; //for reading only!
 
 private:
 	CFileControl *m_OriginalFileControl;

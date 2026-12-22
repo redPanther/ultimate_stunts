@@ -96,7 +96,7 @@ bool CClientNet::wait4Ready()
 	while(true)
 	{
 		CMessageBuffer *b = CStuntsNet::receiveExpectedData(CMessageBuffer::textMessage, 60000);
-		if(b == NULL) return false;
+		if(b == nullptr) return false;
 
 		CTextMessage tm;
 		tm.setBuffer(*b);

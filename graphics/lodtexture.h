@@ -29,9 +29,9 @@
 class CLODTexture : public CTexture  {
 public: 
 	CLODTexture(CDataManager *manager);
-	virtual ~CLODTexture();
+	~CLODTexture() override;
 
-	virtual void unload();
+	void unload() override;
 
 	int getSizeX(int i) const;
 	int getSizeY(int i) const;
@@ -47,7 +47,7 @@ protected:
 			sizex3,sizey3,
 			sizex4,sizey4;
 
-	virtual RGBImageRec *loadFromImage(RGBImageRec *in_image, int xs, int ys);
+	RGBImageRec *loadFromImage(RGBImageRec *in_image, int xs, int ys) override;
 };
 
 #endif

@@ -41,12 +41,12 @@ CDashboard::CDashboard(CGraphicWorld *manager, unsigned int movObjID)
 	m_GraphicWorld = manager;
 
 	//Default: all NULL
-	m_BackgroundTexture = NULL;
-	m_CrashBackgroundTexture = NULL;
-	m_CrashTexture = NULL;
-	m_RPMGaugeTex = NULL;
-	m_SteerTexture = NULL;
-	m_VelGaugeTex = NULL;
+	m_BackgroundTexture = nullptr;
+	m_CrashBackgroundTexture = nullptr;
+	m_CrashTexture = nullptr;
+	m_RPMGaugeTex = nullptr;
+	m_SteerTexture = nullptr;
+	m_VelGaugeTex = nullptr;
 
 	CMovingObject *mo = theWorld->getMovingObject(movObjID);
 	if(mo->getType() == CMessageBuffer::car)
@@ -135,7 +135,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	CCar *theCar = (CCar *)theObj;
 	bool crashed = theCar->m_RuleStatus.state == CCarRuleStatus::eCrashed;
 
-	if(mode == eFull && crashed && m_CrashTexture != NULL)
+	if(mode == eFull && crashed && m_CrashTexture != nullptr)
 	{
 		m_CrashTexture->draw();
 
@@ -161,7 +161,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	//The background
 	CTexture *background = m_BackgroundTexture;
 	if(crashed) background = m_CrashBackgroundTexture;
-	if(mode == eFull && background != NULL)
+	if(mode == eFull && background != nullptr)
 	{
 		background->draw();
 
@@ -191,7 +191,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 			r = 0.07;
 		}
 
-		if(m_VelGaugeTex != NULL)
+		if(m_VelGaugeTex != nullptr)
 		{
 
 			m_VelGaugeTex->draw();
@@ -244,7 +244,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 			r = 0.07;
 		}
 
-		if(m_RPMGaugeTex != NULL)
+		if(m_RPMGaugeTex != nullptr)
 		{
 			m_RPMGaugeTex->draw();
 
@@ -282,7 +282,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	}
 
 	//The steer
-	if(mode == eFull && m_SteerTexture != NULL)
+	if(mode == eFull && m_SteerTexture != nullptr)
 	{
 		float r = m_Info.steer_rad;
 
@@ -434,7 +434,7 @@ void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus
 	bool crashed = status.state == CCarRuleStatus::eCrashed;
 
 	//Without damage, only show it if it can appear bit by bit
-	bool gradual = status.m_DamageModel != NULL &&
+	bool gradual = status.m_DamageModel != nullptr &&
 		status.m_DamageModel->wreckSpeed > status.m_DamageModel->minSpeed;
 	if(!gradual && !crashed && status.m_Damage <= 0.0) return;
 

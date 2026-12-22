@@ -32,10 +32,10 @@ class CGraphObj : public CDataObject
 {
 	public:
 		CGraphObj(CDataManager *manager, eDataType type);
-		virtual ~CGraphObj();
+		~CGraphObj() override;
 
-		virtual bool load(const CString &filename, const CParamList &list);
-		virtual void unload();
+		bool load(const CString &filename, const CParamList &list) override;
+		void unload() override;
 
 		void draw(const SGraphicSettings *settings, CReflection *reflection,
 			unsigned int lod, float t, bool useMaterials=true);

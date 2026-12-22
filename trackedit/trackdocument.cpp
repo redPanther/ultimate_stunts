@@ -22,12 +22,12 @@
 
 #include "trackdocument.h"
 
-CTrackDocument *theTrackDocument = NULL;
+CTrackDocument *theTrackDocument = nullptr;
 
 CTrackDocument::CTrackDocument(CString trackname)
 {
 	m_CursorX = m_CursorY = m_CursorZ = 0;
-	m_Action = NULL;
+	m_Action = nullptr;
 
 	m_DataManager = new CTEManager;
 	m_FutureTrack = new CEditTrack(m_DataManager);
@@ -82,12 +82,12 @@ CVector CTrackDocument::getCursorPos()
 
 void CTrackDocument::applyAction()
 {
-	if(m_FutureTrack == NULL) return;
+	if(m_FutureTrack == nullptr) return;
 
 	//Take current track as starting point
 	*m_FutureTrack = *getCurrentTrack();
 
-	if(m_Action == NULL) return;
+	if(m_Action == nullptr) return;
 	m_Action->doAction(m_FutureTrack);
 	CRouteTracker(m_FutureTrack).trackRoutes();
 }
@@ -168,7 +168,7 @@ bool CTrackDocument::import(const CString &filename)
 	}
 
 	CEditTrack *track = getCurrentTrack();
-	if(track == NULL) return false;
+	if(track == nullptr) return false;
 
 	bool ret = track->import(filename);
 
@@ -184,7 +184,7 @@ bool CTrackDocument::import(const CString &filename)
 bool CTrackDocument::save()
 {
 	CEditTrack *track = getCurrentTrack();
-	if(track == NULL) return false;
+	if(track == nullptr) return false;
 
 	track->minimizeHeight();
 

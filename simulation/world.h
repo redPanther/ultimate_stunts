@@ -40,7 +40,7 @@ using namespace std;
 class CWorld : public CDataManager {
 public: 
 	CWorld();
-	virtual ~CWorld();
+	~CWorld() override;
 
 	//object helpers
 	CMovingObject *getMovingObject(unsigned int ID)
@@ -60,7 +60,7 @@ public:
 	const CTrack *getTrack() const
 		{return (const CTrack *)getObject(CDataObject::eTrack, 0);}
 
-	virtual void unloadAll(CDataObject::eDataType type=CDataObject::eNone);
+	void unloadAll(CDataObject::eDataType type=CDataObject::eNone) override;
 
 
 	//Collision data
@@ -78,7 +78,7 @@ public:
 	bool m_Paused;
 
 protected:
-	virtual CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type);
+	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;
 };
 
 extern CWorld *theWorld;

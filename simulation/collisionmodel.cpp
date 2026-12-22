@@ -84,7 +84,7 @@ bool CCollisionModel::loadConf(const CString &filename, const CParamList &list)
 	return loadGLB(m_GLBFilename, list);
 }
 
-bool CCollisionModel::loadGLB(const CString &filename, const CParamList &list)
+bool CCollisionModel::loadGLB(const CString &filename, const CParamList &/*list*/)
 {
 	CGLBFile f;
 	if(!f.load(filename)) return false;
@@ -99,7 +99,7 @@ bool CCollisionModel::loadGLB(const CString &filename, const CParamList &list)
 	m_OBB_max = CVector(0,0,0);
 
 	//initial state
-	CMaterial *mat = NULL;
+	CMaterial *mat = nullptr;
 
 	for(unsigned int p=0; p < f.m_Primitives.size(); p++)
 	{
@@ -111,14 +111,14 @@ bool CCollisionModel::loadGLB(const CString &filename, const CParamList &list)
 
 		if(pr.material.Texture < 0)
 		{
-			mat = NULL;
+			mat = nullptr;
 		} //TODO: assign a number for non-texturised materials
 		else
 		{
 			if(pr.material.Texture < int(matarray.size()))
 				{mat = (CMaterial *)(matarray[pr.material.Texture]);}
 			else
-				{mat = NULL;}
+				{mat = nullptr;}
 		}
 
 		for(unsigned int t=0; t < pr.index.size()/3; t++)

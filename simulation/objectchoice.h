@@ -31,10 +31,10 @@
 class CObjectChoice : public CMessage  {
 public: 
 	CObjectChoice();
-	~CObjectChoice();
+	~CObjectChoice() override;
 
-	bool setData(const CBinBuffer &, unsigned int &pos);
-	CBinBuffer &getData(CBinBuffer &) const;
+	bool setData(const CBinBuffer &, unsigned int &pos) override;
+	CBinBuffer &getData(CBinBuffer &) const override;
 
 	CMessageBuffer::eMessageType m_ObjType;
 	CString m_Filename;
@@ -42,7 +42,7 @@ public:
 
 	CString m_PlayerName;
 
-	virtual CMessageBuffer::eMessageType getType() const {return CMessageBuffer::objectChoice;}
+	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::objectChoice;}
 };
 
 #endif

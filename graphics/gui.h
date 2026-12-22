@@ -35,15 +35,15 @@ class CGUI : public CWidget
 {
 public:
 	CGUI(CWinSystem *winsys);
-	virtual ~CGUI();
+	~CGUI() override;
 
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onMouseWheel(int dy);
-	virtual int onKeyPress(int key);
-	virtual int onResize(int x, int y, int w, int h);
-	virtual int onRedraw();
-	virtual int onIdle();
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onMouseWheel(int dy) override;
+	int onKeyPress(int key) override;
+	int onResize(int x, int y, int w, int h) override;
+	int onRedraw() override;
+	int onIdle() override;
 
 	virtual void start(); //returns when an exit command is given
 
@@ -54,13 +54,13 @@ protected:
 	void enter2DMode();
 	void leave2DMode();
 
-	CString showInputBox(const CString &title, const CString &deflt="", bool *cancelled=NULL);
-	CString showKeyInputBox(const CString &title, const CString &deflt="", bool *cancelled=NULL);
-	CString showChoiceBox(const CString &title, const vector<CString> &options, const CString &deflt="", bool *cancelled=NULL);
-	bool showYNMessageBox(const CString &title, bool *cancelled=NULL);
+	CString showInputBox(const CString &title, const CString &deflt="", bool *cancelled=nullptr);
+	CString showKeyInputBox(const CString &title, const CString &deflt="", bool *cancelled=nullptr);
+	CString showChoiceBox(const CString &title, const vector<CString> &options, const CString &deflt="", bool *cancelled=nullptr);
+	bool showYNMessageBox(const CString &title, bool *cancelled=nullptr);
 	void showMessageBox(const CString &title);
-	CVector showColorSelect(const CString &title, CVector deflt, bool *cancelled=NULL);
-	CString showFileSelect(const CString &title, CString extension, bool *cancelled=NULL);
+	CVector showColorSelect(const CString &title, CVector deflt, bool *cancelled=nullptr);
+	CString showFileSelect(const CString &title, CString extension, bool *cancelled=nullptr);
 
 	//To be implemented in a derived class.
 	//Implementation is only required for correct

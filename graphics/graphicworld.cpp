@@ -28,8 +28,8 @@ CGraphicMovObj::CGraphicMovObj(CGraphicWorld *world) :
 	CDataObject(world, CDataObject::eMovingObject),
 	m_CrashSmoke(20)
 {
-	m_Shadow = NULL;
-	m_Dashboard = NULL;
+	m_Shadow = nullptr;
+	m_Dashboard = nullptr;
 }
 
 bool CGraphicMovObj::load(const CString &filename, const CParamList &list)
@@ -63,8 +63,8 @@ void CGraphicMovObj::unload()
 
 	m_Reflections.clear();
 
-	if(m_Shadow != NULL) delete m_Shadow;
-	if(m_Dashboard != NULL) delete m_Dashboard;
+	if(m_Shadow != nullptr) delete m_Shadow;
+	if(m_Dashboard != nullptr) delete m_Dashboard;
 }
 
 
@@ -186,7 +186,7 @@ CGraphicWorld::~CGraphicWorld()
 CDataObject *CGraphicWorld::createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type)
 {
 	CDataObject *obj = CDataManager::createObject(filename, plist, type);
-	if(obj != NULL) return obj;
+	if(obj != nullptr) return obj;
 
 	if(type == CDataObject::eMaterial)
 		return new CLODTexture(this);
@@ -203,7 +203,7 @@ CDataObject *CGraphicWorld::createObject(const CString &filename, const CParamLi
 	if(type == CDataObject::eMovingObject)
 		return new CGraphicMovObj(this);
 
-	return NULL;
+	return nullptr;
 }
 
 bool CGraphicWorld::loadWorld()
@@ -409,7 +409,7 @@ void CGraphicWorld::loadTrackMap()
 	glNewList(m_TrackMapDisplayList, GL_COMPILE);
 
 	const CTrack *track = theWorld->getTrack();
-	if(track != NULL)
+	if(track != nullptr)
 	{
 		float size = (track->m_L > track->m_W) ? track->m_L : track->m_W;
 		glScalef(1.0 / size, 1.0 / size, 1.0);

@@ -32,12 +32,12 @@ using namespace std;
 class CColorSelect : public CWidget  {
 public: 
 	CColorSelect();
-	virtual ~CColorSelect();
+	~CColorSelect() override;
 
-	virtual int onKeyPress(int key);
-	virtual int onRedraw();
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
+	int onKeyPress(int key) override;
+	int onRedraw() override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
 
 	void setTitle(const CString &title);
 

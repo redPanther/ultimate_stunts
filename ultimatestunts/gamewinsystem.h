@@ -55,9 +55,9 @@ enum eGlobalKey
 class CGameWinSystem : public CWinSystem  {
 public: 
 	CGameWinSystem(const CString &caption);
-	virtual ~CGameWinSystem();
+	~CGameWinSystem() override;
 
-	virtual bool reloadConfiguration();
+	bool reloadConfiguration() override;
 
 	float getPlayerControlState(ePlayerControl ctl, unsigned int player);
 	bool getPlayerKeyState(ePlayerKey key, unsigned int player);
@@ -87,8 +87,8 @@ protected:
 	float getControlCodeState(unsigned int code);
 
 	//Overloaded: this one really implements it
-	virtual unsigned int getJoystickKeyCode(unsigned int joystick, unsigned int button);
-	unsigned int getJoystickAxisCode(unsigned int joystick, unsigned int axis, bool positive);
+	unsigned int getJoystickKeyCode(unsigned int joystick, unsigned int button) override;
+	unsigned int getJoystickAxisCode(unsigned int joystick, unsigned int axis, bool positive) override;
 private:
 
 	static void initKeyNameTranslationTable();

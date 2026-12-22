@@ -38,10 +38,10 @@ struct STile {
 class CTrack : public CDataObject  {
 public: 
 	CTrack(CDataManager *manager);
-	virtual ~CTrack();
+	~CTrack() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
-	virtual void unload();
+	bool load(const CString &filename, const CParamList &list) override;
+	void unload() override;
 
 	vector<STile> m_Track; //refer to tile model elements in the manager object
 	int m_L, m_W, m_H;

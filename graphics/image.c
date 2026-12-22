@@ -143,12 +143,12 @@ static rawImageRec *RawImageOpen(const char *fileName)
 		raw->rleEnd = 512 + (2 * x);
 		fseek(raw->file, 512, SEEK_SET);
 
-		if(fread(raw->rowStart, 1, x, raw->file) != x)
+		if(fread(raw->rowStart, 1, x, raw->file) != (size_t) x)
 		{
 			fprintf(stderr, "Failed to read from file!\n");
 			exit(1);
 		}
-		if(fread(raw->rowSize, 1, x, raw->file) != x)
+		if(fread(raw->rowSize, 1, x, raw->file) != (size_t) x)
 		{
 			fprintf(stderr, "Failed to read from file!\n");
 			exit(1);
@@ -351,9 +351,9 @@ RGBImageRec *SDL2RGB(SDL_Surface *srcimage)
 	ret->data = (unsigned char *)malloc(ret->sizeY * rowSize);
 
 	//OpenGL starts with the bottom row
-	for(y=0; y < ret->sizeY; y++)
+	for(y=0; y < (unsigned int) ret->sizeY; y++)
 		memcpy(ret->data + (ret->sizeY-y-1) * rowSize,
-			(Uint8 *)image->pixels + y * image->pitch, rowSize);
+			(Uint8 *)image->pixels + (size_t) y * image->pitch, rowSize);
 
 	SDL_FreeSurface(image);
 

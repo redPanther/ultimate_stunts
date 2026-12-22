@@ -45,6 +45,9 @@ Aus dem Projektverzeichnis:
 ctest --test-dir build -j
 ```
 
+Der Code ist C++20 und lässt sich mit GCC und Clang ohne Warnungen übersetzen. Auf
+GitHub gelten Warnungen als Fehler; lokal geht das mit `-DWARNINGS_AS_ERRORS=ON`.
+
 Die Tests lassen den Computergegner ohne Fenster und im Zeitraffer fahren: über
 jede Strecke und mit jedem Auto. GitHub führt sie bei jedem Push aus, einmal
 normal und einmal mit Speicherprüfung (ASan/UBSan).

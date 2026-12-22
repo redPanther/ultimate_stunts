@@ -99,7 +99,7 @@ CMainPage::CMainPage() : CGUIPage()
 	enableActionWidgetAction();
 
 	m_PrevMouseX = m_PrevMouseY = -1;
-	m_TrackCache = NULL;
+	m_TrackCache = nullptr;
 }
 
 CMainPage::~CMainPage()

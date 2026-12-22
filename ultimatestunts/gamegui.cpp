@@ -51,15 +51,15 @@
 #include "humanplayer.h"
 #include "hiscorefile.h"
 
-CUSCore *_USGameCore = NULL;
-CGUIPage *_LoadingPage = NULL;
+CUSCore *_USGameCore = nullptr;
+CGUIPage *_LoadingPage = nullptr;
 
 bool game_mainloop()
 {
 	return _USGameCore->update();
 }
 
-bool loadingCallback(const CString &status, float progress)
+bool loadingCallback(const CString &status, float /*progress*/)
 {
 	CMenu *menu = (CMenu *)(_LoadingPage->m_Widgets[0]);
 
@@ -102,7 +102,7 @@ public:
 		m_SoundSystem = soundsys;
 	}
 
-	virtual int onKeyPress(int key)
+	int onKeyPress(int key) override
 	{
 		CGameWinSystem *winsys = (CGameWinSystem *)m_WinSys;
 		if((unsigned int)key == winsys->getKeyFromGlobalKey(eNextSong))
@@ -111,7 +111,7 @@ public:
 		return CTEGUI::onKeyPress(key);
 	}
 
-	virtual int onIdle()
+	int onIdle() override
 	{
 		m_SoundSystem->update();
 		return CTEGUI::onIdle();
@@ -129,7 +129,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 
 	m_GameCore = new CUSCore(winsys, m_SoundSystem);
 
-	m_Server = NULL;
+	m_Server = nullptr;
 
 	m_ChildWidget = &m_MainPage;
 
@@ -392,7 +392,7 @@ bool CGameGUI::reloadConfiguration()
 	else
 	{
 		render->setIdleRedraw(false);
-		render->m_Renderer = NULL;
+		render->m_Renderer = nullptr;
 	}
 
 	//First check the validity of the datadir, before changing it
@@ -432,11 +432,11 @@ CGameGUI::~CGameGUI()
 	delete m_SoundSystem;
 	delete m_CarViewer;
 
-	if(m_Server != NULL)
+	if(m_Server != nullptr)
 	{
 		sleep(1);
 		delete m_Server;
-		m_Server = NULL;
+		m_Server = nullptr;
 	}
 }
 
@@ -723,6 +723,7 @@ CString CGameGUI::viewGameTypeMenu()
 		case 1:
 			m_HostPort = showInputBox(_("Enter the port number:"), m_HostPort, &cancelled).toInt();
 			if(cancelled) break;
+			[[fallthrough]];
 
 		case 3:
 			//to kill our own server if we had one
@@ -830,7 +831,7 @@ CString CGameGUI::viewTrackMenu()
 	m_ChildWidget = &m_TrackPage;
 	if(!m_WinSys->runLoop(this))
 	{
-		if(m_GameType == NewNetwork && m_Server != NULL)
+		if(m_GameType == NewNetwork && m_Server != nullptr)
 			m_Server->set("track", m_TrackFile);
 	
 		initGameType(); //sets the track in local game mode
@@ -861,7 +862,7 @@ CString CGameGUI::viewTrackMenu()
 	case 3: //Return to main menu
 	default:
 	{
-		if(m_GameType == NewNetwork && m_Server != NULL)
+		if(m_GameType == NewNetwork && m_Server != nullptr)
 			m_Server->set("track", m_TrackFile);
 	
 		initGameType(); //sets the track in local game mode
@@ -891,7 +892,7 @@ CString CGameGUI::editTrack()
 
 	delete gui;
 	delete theTrackDocument;
-	theTrackDocument = NULL;
+	theTrackDocument = nullptr;
 
 	return "trackmenu";
 }
@@ -1171,7 +1172,7 @@ void CGameGUI::initGameType(bool keepServerAlive, bool keepReplayFile)
 	//Start or stop the server
 	if(m_GameType == NewNetwork)
 	{
-		if(m_Server == NULL)
+		if(m_Server == nullptr)
 		{
 			//start server if needed
 			m_Server = new CUSServer(m_HostPort, m_ServerName);
@@ -1194,8 +1195,8 @@ void CGameGUI::initGameType(bool keepServerAlive, bool keepReplayFile)
 	else
 	{
 		//stop server process if needed
-		if(!keepServerAlive && m_Server != NULL)
-			{delete m_Server; m_Server = NULL;}
+		if(!keepServerAlive && m_Server != nullptr)
+			{delete m_Server; m_Server = nullptr;}
 	}
 
 
@@ -1354,14 +1355,14 @@ void CGameGUI::unload()
 {
 	m_GameCore->stopGame();
 
-	if(m_Server != NULL)
+	if(m_Server != nullptr)
 		m_Server->stop();
 
 	for(unsigned int i=0; i<m_Players.size(); i++)
 		delete m_Players[i];
 	m_Players.clear();
 
-	if(m_Server != NULL)
+	if(m_Server != nullptr)
 	{
 		//clear the AI list
 		m_Server->clearai();

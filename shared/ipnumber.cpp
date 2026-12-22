@@ -32,25 +32,12 @@ declarations in system headers on some systems.
 
 
 
-CIPNumber::CIPNumber()
-{};
-
-CIPNumber::CIPNumber(const CIPNumber & c)
-{
-	for (int i=0;i<4;i++)
-		m_IP[i] = c[i];
-}
-
-CIPNumber::~CIPNumber()
-{};
-
-
 CIPNumber & CIPNumber::operator = (const CString & s)
 {
 	//converts string with hostname or IP address to struct
 	struct hostent *h = gethostbyname(s.c_str());
 
-	if(h==NULL)
+	if(h==nullptr)
 	{
     	printf("unknown host '%s' \n", s.c_str());
 		exit(1);
@@ -92,12 +79,9 @@ bool CIPNumber::operator==(const CIPNumber & two) const
 	return (true);
 }
 
-CString & CIPNumber::toString () const
+CString CIPNumber::toString () const
 {
-	char *tmp = new char[3*4+3];
-	sprintf(tmp, "%d.%d.%d.%d", m_IP[0], m_IP[1], m_IP[2], m_IP[3]);
-	CString *res = new CString();
-	*res = tmp;
-	return (*res);
+	CString res;
+	res.format("%d.%d.%d.%d", 20, m_IP[0], m_IP[1], m_IP[2], m_IP[3]);
+	return res;
 }
-

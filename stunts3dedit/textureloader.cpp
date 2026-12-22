@@ -61,7 +61,7 @@ CTextureLoader::CTextureLoader(CString texdatfile)
 	for(int i=0; i<m_N; i++) //textures
 	{
 		line = f.readl();
-		m_TexArray[i] = new CLODTexture(NULL);
+		m_TexArray[i] = new CLODTexture(nullptr);
 
 		printf("%s\n", line.c_str());
 		CParamList plist;

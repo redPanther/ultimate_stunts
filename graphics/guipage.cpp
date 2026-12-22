@@ -23,7 +23,7 @@
 #include "console.h"
 #include "texture.h"
 
-CTexture *_thePageBackground = NULL;
+CTexture *_thePageBackground = nullptr;
 
 CGUIPage::CGUIPage()
 {
@@ -35,7 +35,7 @@ CGUIPage::CGUIPage()
 
 	m_EventWidget = 0;
 
-	if(_thePageBackground == NULL)
+	if(_thePageBackground == nullptr)
 	{
 		CParamList plist;
 		SParameter p;
@@ -45,7 +45,7 @@ CGUIPage::CGUIPage()
 		p.name = "sizey";
 		p.value = 4096;
 		plist.push_back(p);
-		_thePageBackground = new CTexture(NULL);
+		_thePageBackground = new CTexture(nullptr);
 		_thePageBackground->load("misc/menubackground.rgb", plist);
 	}
 }

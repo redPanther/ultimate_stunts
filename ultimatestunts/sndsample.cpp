@@ -50,7 +50,7 @@
 CSndSample::CSndSample(CDataManager *manager) : CDataObject(manager, CDataObject::eSample)
 {
 #ifdef HAVE_LIBFMOD
-	  m_Sample = NULL;
+	  m_Sample = nullptr;
 #endif
 
 #ifdef HAVE_LIBOPENAL
@@ -116,7 +116,7 @@ void CSndSample::loadOgg(const CString &filename)
 	m_isLoaded = true;
 
 	//data (and default values)
-	void *wave = NULL;
+	void *wave = nullptr;
 	ALsizei size = 0;
 
 	//the loading extention from ALUT
@@ -124,7 +124,7 @@ void CSndSample::loadOgg(const CString &filename)
 		(ALboolean (*)(ALuint, ALvoid *, ALint))
 			alGetProcAddress((const ALchar *)VORBISFUNC);
 
-	if(alutLoadVorbis != NULL)
+	if(alutLoadVorbis != nullptr)
 	{
 		//The data
 		struct stat sbuf;
@@ -158,7 +158,7 @@ void CSndSample::loadOgg(const CString &filename)
 
 		FILE *fp = fopen(filename.c_str(), "r");
 		OggVorbis_File vf;
-		if(ov_open(fp, &vf, NULL, 0) < 0)
+		if(ov_open(fp, &vf, nullptr, 0) < 0)
 		{
 			printf("Input does not appear to be an Ogg bitstream.\n");
 			m_isLoaded = false;
@@ -199,7 +199,7 @@ void CSndSample::loadMP3(const CString &filename)
 	m_isLoaded = true;
 
 	//data (and default values)
-	void *wave = NULL;
+	void *wave = nullptr;
 	ALsizei size = 0;
 
 	//the loading extention from ALUT
@@ -207,7 +207,7 @@ void CSndSample::loadMP3(const CString &filename)
 		(ALboolean (*)(ALuint, ALvoid *, ALint))
 			alGetProcAddress((const ALchar *)MP3FUNC);
 
-	if(alutLoadMP3 != NULL)
+	if(alutLoadMP3 != nullptr)
 	{
 		//The data
 		struct stat sbuf;
@@ -309,10 +309,10 @@ bool CSndSample::load(const CString &filename, const CParamList &list)
 	return m_isLoaded;
 }
 
-int CSndSample::attachToChannel(int c)
+int CSndSample::attachToChannel([[maybe_unused]] int c)
 {
 #ifdef HAVE_LIBFMOD
-	return FSOUND_PlaySoundEx(c, m_Sample, NULL, 1);
+	return FSOUND_PlaySoundEx(c, m_Sample, nullptr, 1);
 #endif
 
 #ifdef HAVE_LIBOPENAL

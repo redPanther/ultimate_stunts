@@ -18,10 +18,10 @@
 
 #include "iconlist.h"
 
-CIconList *theIconList = NULL;
+CIconList *theIconList = nullptr;
 
 CIconList::CIconList()
- : CTexture(NULL)
+ : CTexture(nullptr)
 {
 	theIconList = this;
 
@@ -31,7 +31,7 @@ CIconList::CIconList()
 
 CIconList::~CIconList()
 {
-	theIconList = NULL;
+	theIconList = nullptr;
 }
 
 void CIconList::enable()

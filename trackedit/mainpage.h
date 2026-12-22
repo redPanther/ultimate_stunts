@@ -41,12 +41,12 @@
 class CMainPage : public CGUIPage  {
 public: 
 	CMainPage();
-	~CMainPage();
+	~CMainPage() override;
 
-	virtual int onKeyPress(int key);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onIdle();
+	int onKeyPress(int key) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onIdle() override;
 
 	void resetCameraPosition();
 	void updateDocInfo(); //e.g. filename

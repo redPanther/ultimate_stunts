@@ -118,7 +118,7 @@ int CGeneralMatrix::solveGauss()
 	{
 		fprintf(stderr, "Backward\n");
 		//Backward
-		for(unsigned int i=m_numRows-2; i >= 0; i--)
+		for(unsigned int i=m_numRows-1; i-- > 0; ) //from m_numRows-2 to 0
 		{
 			float sum = 0.0;
 			for(unsigned int j=i+1; j < m_numCols; j++)
@@ -349,7 +349,7 @@ int CGeneralMatrix::solveModified()
 	if(m_numRows > 1)
 	{
 		//Backward
-		for(unsigned int i=m_numRows-2; i >= 0; i--)
+		for(unsigned int i=m_numRows-1; i-- > 0; ) //from m_numRows-2 to 0
 		{
 			float sum = 0.0;
 			for(unsigned int j=i+1; j < m_numCols; j++)

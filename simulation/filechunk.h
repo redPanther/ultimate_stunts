@@ -34,7 +34,7 @@ public:
 	Uint32 m_ChunkID, m_FileSize;
 	CBinBuffer m_Data;
 
-	virtual bool setData(const CBinBuffer &b, unsigned int &pos)
+	bool setData(const CBinBuffer &b, unsigned int &pos) override
 	{
 		m_Filename = b.getCString(pos);
 		m_ChunkID = b.getUint32(pos);
@@ -48,7 +48,7 @@ public:
 		return true;
 	}
 
-	virtual CBinBuffer &getData(CBinBuffer &b) const
+	CBinBuffer &getData(CBinBuffer &b) const override
 	{
 		b += m_Filename;
 		b += m_ChunkID;
@@ -60,7 +60,7 @@ public:
 		return b;
 	}
 
-	virtual CMessageBuffer::eMessageType getType() const {return CMessageBuffer::fileChunk;}
+	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::fileChunk;}
 };
 
 #endif

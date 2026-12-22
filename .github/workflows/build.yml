@@ -39,7 +39,7 @@ jobs:
             xvfb xauth libgl1-mesa-dri
 
       - name: Configure
-        run: cmake -S . -B build ${{ matrix.flags }}
+        run: cmake -S . -B build -DWARNINGS_AS_ERRORS=ON ${{ matrix.flags }}
 
       - name: Build
         run: cmake --build build -j "$(nproc)"

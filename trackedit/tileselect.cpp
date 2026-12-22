@@ -49,7 +49,7 @@ void CTileSelect::setSelection(unsigned int sel)
 			m_Selection = 1; //0 = delete
 }
 
-int CTileSelect::onMouseClick(int x, int y, unsigned int buttons)
+int CTileSelect::onMouseClick(int x, int y, unsigned int /*buttons*/)
 {
 	if(isInScrollbar(x, y))
 		return 0;

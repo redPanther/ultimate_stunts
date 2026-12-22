@@ -36,7 +36,7 @@
 class CNetworkThread : public CBThread  {
 public: 
 	CNetworkThread();
-	virtual ~CNetworkThread();
+	~CNetworkThread() override;
 
 	void setPort(unsigned int port);
 	unsigned int getPort()
@@ -46,7 +46,7 @@ public:
 	CString getServerName()
 		{return m_ServerName;}
 
-	virtual void threadFunc();
+	void threadFunc() override;
 
 	//thrrad-safe sending of messages:
 	void sendToClient(const CMessageBuffer &b, unsigned int ID);

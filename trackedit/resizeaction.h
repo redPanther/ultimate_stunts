@@ -26,11 +26,11 @@ class CResizeAction : public CAction
 {
 public:
 	CResizeAction(int dxmin, int dxmax, int dzmin, int dzmax);
-	~CResizeAction();
+	~CResizeAction() override;
 	
-	virtual bool doAction(CEditTrack* track) const;
+	bool doAction(CEditTrack* track) const override;
 
-	virtual CAction* copy() const
+	CAction* copy() const override
 		{return new CResizeAction(*this);}
 
 	int m_dxmin;

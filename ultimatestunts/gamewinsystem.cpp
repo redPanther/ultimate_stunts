@@ -316,7 +316,7 @@ bool CGameWinSystem::getKeyCodeState(unsigned int code)
 		joyID >= 0 &&
 		joyID < MAX_NUM_JOYSTICKS &&
 		(unsigned int)joyID < m_Joysticks.size() &&
-		m_Joysticks[joyID].joystick != NULL
+		m_Joysticks[joyID].joystick != nullptr
 		)
 	{
 		int button = code - JOYSTICK - JOY_NUMCODES*joyID - JOY_BTN;
@@ -363,7 +363,7 @@ float CGameWinSystem::getControlCodeState(unsigned int code)
 		joyID >= 0 &&
 		joyID < MAX_NUM_JOYSTICKS &&
 		(unsigned int)joyID < m_Joysticks.size() &&
-		m_Joysticks[joyID].joystick != NULL
+		m_Joysticks[joyID].joystick != nullptr
 		)
 	{
 		SDL_Joystick *js = m_Joysticks[joyID].joystick;

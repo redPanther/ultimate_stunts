@@ -40,8 +40,8 @@
 CGameCore::CGameCore()
 {
 	m_World = new CWorld();
-	m_PCtrl = NULL;
-	m_ClientNet = NULL;
+	m_PCtrl = nullptr;
+	m_ClientNet = nullptr;
 	m_GameType = eLocalGame;
 	m_FPS = 0.0;
 
@@ -52,7 +52,7 @@ CGameCore::~CGameCore()
 {
 	unloadGame();
 
-	if(m_ClientNet!=NULL)
+	if(m_ClientNet!=nullptr)
 		delete m_ClientNet;
 
 	delete m_World;
@@ -63,9 +63,9 @@ bool CGameCore::initLocalGame(const CString &trackfile)
 	unloadGame();
 
 	//delete client network of previous game sessions
-	if(m_ClientNet!=NULL)
+	if(m_ClientNet!=nullptr)
 		delete m_ClientNet;
-	m_ClientNet = NULL;
+	m_ClientNet = nullptr;
 
 	m_TrackFile = trackfile;
 	m_ReplayFile = TEMPREPLAYFILE;
@@ -80,14 +80,14 @@ bool CGameCore::initClientGame(const CString &host, unsigned int port, bool keep
 	unloadGame();
 
 	//delete old clientnet only if it's different
-	if(m_ClientNet != NULL && !(m_ClientNet->getHost() == host && m_ClientNet->getPort() == port))
+	if(m_ClientNet != nullptr && !(m_ClientNet->getHost() == host && m_ClientNet->getPort() == port))
 	{
 		delete m_ClientNet;
-		m_ClientNet = NULL;
+		m_ClientNet = nullptr;
 	}
 
 	//new clientnet if we don't have one
-	if(m_ClientNet == NULL)
+	if(m_ClientNet == nullptr)
 		{m_ClientNet = new CClientNet(host, port);}
 
 	if(!(m_ClientNet->isConnected()) )
@@ -114,9 +114,9 @@ bool CGameCore::initReplayGame(const CString &replayfile)
 	unloadGame();
 
 	//delete client network of previous game sessions
-	if(m_ClientNet!=NULL)
+	if(m_ClientNet!=nullptr)
 		delete m_ClientNet;
-	m_ClientNet = NULL;
+	m_ClientNet = nullptr;
 	
 	m_ReplayFile = replayfile;
 	m_GameType = eReplayGame;
@@ -127,7 +127,7 @@ bool CGameCore::initReplayGame(const CString &replayfile)
 
 bool CGameCore::addPlayer(CPlayer *p, CObjectChoice choice)
 {
-	if(m_PCtrl == NULL) return false;
+	if(m_PCtrl == nullptr) return false;
 
 	int id = m_PCtrl->addPlayer(choice);
 	p->m_MovingObjectId = id;
@@ -145,7 +145,7 @@ bool CGameCore::addPlayer(CPlayer *p, CObjectChoice choice)
 
 bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 {
-	if(callBackFun != NULL)
+	if(callBackFun != nullptr)
 		if(!callBackFun(_("Game is being started"), 0.0))
 		{
 			return false;
@@ -207,7 +207,7 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 	m_ReplayFile.c_str()
 	);
 
-	if(callBackFun != NULL)
+	if(callBackFun != nullptr)
 		if(!callBackFun(_("Loading files"), -1.0))
 		{
 			resetGame();
@@ -217,7 +217,7 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 	loadTrackData();
 	loadMovObjData();
 
-	if(callBackFun != NULL)
+	if(callBackFun != nullptr)
 		if(!callBackFun(_("Ready"), -1.0))
 		{
 			resetGame();
@@ -441,9 +441,9 @@ void CGameCore::unloadGame()
 
 	m_Players.clear();
 
-	if(m_PCtrl!=NULL)
+	if(m_PCtrl!=nullptr)
 		delete m_PCtrl;
-	m_PCtrl = NULL;
+	m_PCtrl = nullptr;
 
 	unloadData();
 }

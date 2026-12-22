@@ -52,7 +52,7 @@ CDataObject *CDataManager::getObject(CDataObject::eDataType type, unsigned int I
  			"  objects of type %d (%s)\n",
 			ID, static_cast<unsigned long>(m_Objects[type].size()),
 			type, name.c_str());
-		return NULL;
+		return nullptr;
 	}
 
 	return m_Objects[type][ID];
@@ -77,7 +77,7 @@ const CDataObject *CDataManager::getObject(CDataObject::eDataType type, unsigned
  			"  objects of type %d (%s)\n",
 			ID, static_cast<unsigned long>(m_Objects[type].size()),
 			type, name.c_str());
-		return NULL;
+		return nullptr;
 	}
 
 	return m_Objects[type][ID];
@@ -92,7 +92,7 @@ int CDataManager::loadObject(const CString &filename, const CParamList plist, CD
 	//else
 
 	CDataObject *obj = createObject(filename, plist, type);
-	if(obj == NULL) return -1;
+	if(obj == nullptr) return -1;
 	if(!obj->load(filename, plist))
 	{
 		obj->unload();
@@ -223,12 +223,12 @@ CString CDataManager::loadFilesFromString(CDataObject::eDataType type, const CSt
 	return ret;
 }
 
-CDataObject *CDataManager::createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type)
+CDataObject *CDataManager::createObject(const CString &/*filename*/, const CParamList &/*plist*/, CDataObject::eDataType type)
 {
 	if(type == CDataObject::eNone)
 		return new CDataObject(this, CDataObject::eNone);
 
-	return NULL; //to be overloaded
+	return nullptr; //to be overloaded
 }
 
 int CDataManager::findObject(const CString &filename, const CParamList plist, CDataObject::eDataType type)

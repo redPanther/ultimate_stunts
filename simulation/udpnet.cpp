@@ -111,7 +111,7 @@ bool CUDPNet::receiveData(unsigned int millisec)
 	struct sockaddr_in caddr;
 	socklen_t clen = sizeof(caddr);
 
-	int len = 4096; //just for testing purposes. TODO: scan for MTU size (man ip(7))
+	const int len = 4096; //just for testing purposes. TODO: scan for MTU size (man ip(7))
 	Uint8 buffer[len];
 
 	//Receive:
@@ -169,11 +169,7 @@ bool CUDPNet::sendData(CMessageBuffer &data)
 	remoteCliAddr.sin_port = htons(data.getPort());
 
 	unsigned int len = data.size();
-	Uint8 buffer[len];
-	for(unsigned int i=0; i < len; i++)
-		buffer[i] = data[i];
-
-	int rc = sendto(m_Socket, (NETTYPE *)buffer, len,0 ,
+	int rc = sendto(m_Socket, (NETTYPE *)data.data(), len, 0,
 		(struct sockaddr *) &remoteCliAddr,
 		sizeof(remoteCliAddr));
 

@@ -49,11 +49,11 @@ class CMusic : public CSndSample
 {
   public:
 	CMusic(CDataManager *manager);
-	virtual ~CMusic();
+	~CMusic() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
+	bool load(const CString &filename, const CParamList &list) override;
 
-	virtual int attachToChannel(int c);
+	int attachToChannel(int c) override;
 
 	void update();
 

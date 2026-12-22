@@ -47,9 +47,9 @@ class CSndSample : public CDataObject
 {
 public:
 	CSndSample(CDataManager *manager);
-	virtual ~CSndSample();
+	~CSndSample() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
+	bool load(const CString &filename, const CParamList &list) override;
 
 	virtual int attachToChannel(int c);
 

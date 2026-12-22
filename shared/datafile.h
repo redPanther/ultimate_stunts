@@ -29,9 +29,9 @@ class CDataFile : public CFile
 public:
 	CDataFile(CString filename, bool write=false);
 	CDataFile();
-	virtual ~CDataFile();
+	~CDataFile() override;
 
-	virtual bool open(CString filename, bool write=false);
+	bool open(CString filename, bool write=false) override;
 
 	CString useExtern();
 };

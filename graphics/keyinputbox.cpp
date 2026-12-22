@@ -41,7 +41,7 @@ int CKeyInputBox::onKeyPress(int key)
 	return WIDGET_QUIT;
 }
 
-int CKeyInputBox::onMouseClick(int x, int y, unsigned int buttons)
+int CKeyInputBox::onMouseClick(int /*x*/, int /*y*/, unsigned int /*buttons*/)
 {
 	return 0;
 }

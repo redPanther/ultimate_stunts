@@ -83,7 +83,7 @@ void CMovingObject::addForceAt(CVector F, CVector pos)
 	*/
 }
 
-void CMovingObject::update(CPhysics *simulator, float dt)
+void CMovingObject::update(CPhysics */*simulator*/, float dt)
 {
 	//Integration step of the simulation:
 
@@ -116,7 +116,7 @@ void CMovingObject::update(CPhysics *simulator, float dt)
 	m_Mtot = CVector (0,0,0);
 }
 
-void CMovingObject::determineGroundPlane(CPhysics *simulator)
+void CMovingObject::determineGroundPlane(CPhysics */*simulator*/)
 {
 	//TODO: some good default for non-car moving objects
 }

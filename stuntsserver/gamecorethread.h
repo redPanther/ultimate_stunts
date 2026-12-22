@@ -30,7 +30,7 @@
 class CGamecoreThread : public CBThread  {
 public: 
 	CGamecoreThread();
-	virtual ~CGamecoreThread();
+	~CGamecoreThread() override;
 
 	//These functions all need to be called once, then the game starts
 	//Please don't call start() directly
@@ -42,7 +42,7 @@ public:
 
 	void processInput(const CMessageBuffer &b); //put b on the input queue
 
-	virtual void threadFunc();
+	void threadFunc() override;
 
 	//gamecore data:
 	CGameCore *m_GameCore;

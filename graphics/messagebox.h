@@ -32,13 +32,13 @@ using namespace std;
 class CMessageBox : public CWidget  {
 public: 
 	CMessageBox();
-	virtual ~CMessageBox();
+	~CMessageBox() override;
 
-	virtual int onKeyPress(int key);
-	virtual int onRedraw();
-	virtual int onResize(int x, int y, int w, int h);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
+	int onKeyPress(int key) override;
+	int onRedraw() override;
+	int onResize(int x, int y, int w, int h) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
 
 	void setTitle(const CString &title);
 

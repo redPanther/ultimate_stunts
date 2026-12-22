@@ -28,7 +28,7 @@ CNetFileControl::CNetFileControl() : CFileControl(false)
 {
 	m_OriginalFileControl = theFileControl;
 	theFileControl = this;
-	m_Network = NULL;
+	m_Network = nullptr;
 }
 
 CNetFileControl::~CNetFileControl()
@@ -49,7 +49,7 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 	if(localfile != "") return localfile;
 
 	//Just in cases when there is no network available (should not happen here)
-	if(m_Network == NULL)
+	if(m_Network == nullptr)
 		return "";
 
 	//File transfer over network
@@ -66,7 +66,7 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 			//the first chunk, timeout of 5 seconds
 			CMessageBuffer *buf = m_Network->receiveExpectedData(CMessageBuffer::fileChunk, 5000);
 
-			if(buf == NULL)
+			if(buf == nullptr)
 			{
 				printf("  Warning: server didn't send file %s\n", shortName.c_str());
 				return ""; //server didn't send any chunk
@@ -94,7 +94,7 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 		{
 			CMessageBuffer *buf = m_Network->receiveExpectedData(CMessageBuffer::fileChunk, 5000);
 
-			if(buf == NULL)
+			if(buf == nullptr)
 			{
 				printf("  Warning: downloading of file %s has stopped\n", shortName.c_str());
 				return ""; //didn't receive any chunks anymore

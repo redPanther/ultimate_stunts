@@ -45,8 +45,8 @@ class CGraphicMovObj : public CDataObject
 public:
 	CGraphicMovObj(CGraphicWorld *world);
 
-	virtual bool load(const CString &filename, const CParamList &list);
-	virtual void unload();
+	bool load(const CString &filename, const CParamList &list) override;
+	void unload() override;
 
 	vector<CDynamicReflection> m_Reflections;
 	CDynamicShadow *m_Shadow;
@@ -59,7 +59,7 @@ class CGraphicWorld : public CDataManager
 {
 public: 
 	CGraphicWorld();
-	virtual ~CGraphicWorld();
+	~CGraphicWorld() override;
 
 	virtual bool reloadConfiguration();
 
@@ -107,7 +107,7 @@ public:
 	bool m_DrawMap;
 
 protected:
-	virtual CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type);
+	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;
 
 	const CWorld *m_World;
 

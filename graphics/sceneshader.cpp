@@ -179,12 +179,12 @@ void main()
 }
 )";
 
-CSceneShader *CSceneShader::m_Active = NULL;
+CSceneShader *CSceneShader::m_Active = nullptr;
 
 CSceneShader::CSceneShader()
 {
 	m_Scene.id = m_Depth.id = 0;
-	m_Current = NULL;
+	m_Current = nullptr;
 	m_ShadowSize = 0;
 	m_ShadowRadius = 0.0;
 	for(unsigned int i=0; i < NUM_CASCADES; i++)
@@ -247,12 +247,12 @@ bool CSceneShader::createProgram(SProgram &program, const char *vertex, const ch
 	for(unsigned int i=0; i < 2; i++)
 	{
 		GLuint shader = ext.glCreateShader(type[i]);
-		ext.glShaderSource(shader, 1, &(source[i]), NULL);
+		ext.glShaderSource(shader, 1, &(source[i]), nullptr);
 		ext.glCompileShader(shader);
 		ext.glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
 		if(!ok)
 		{
-			ext.glGetShaderInfoLog(shader, sizeof(log), NULL, log);
+			ext.glGetShaderInfoLog(shader, sizeof(log), nullptr, log);
 			printf("   Error in shader: %s\n", log);
 		}
 		ext.glAttachShader(program.id, shader);
@@ -263,7 +263,7 @@ bool CSceneShader::createProgram(SProgram &program, const char *vertex, const ch
 	ext.glGetProgramiv(program.id, GL_LINK_STATUS, &ok);
 	if(!ok)
 	{
-		ext.glGetProgramInfoLog(program.id, sizeof(log), NULL, log);
+		ext.glGetProgramInfoLog(program.id, sizeof(log), nullptr, log);
 		printf("   Could not link shader: %s\n", log);
 		return false;
 	}
@@ -290,7 +290,7 @@ bool CSceneShader::createShadowMaps(unsigned int size)
 	{
 		glBindTexture(GL_TEXTURE_2D, m_ShadowTexture[i]);
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, size, size, 0,
-			GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, NULL);
+			GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -392,7 +392,7 @@ void CSceneShader::endShadowMap()
 {
 	CGLExtensions ext;
 
-	m_Active = NULL;
+	m_Active = nullptr;
 	ext.glUseProgram(0);
 
 	glPopAttrib();
@@ -465,7 +465,7 @@ void CSceneShader::begin(const CCamera &camera)
 void CSceneShader::end()
 {
 	CGLExtensions ext;
-	m_Active = NULL;
+	m_Active = nullptr;
 	ext.glUseProgram(0);
 }
 

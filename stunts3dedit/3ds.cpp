@@ -113,8 +113,8 @@ void CLoad3DS::CleanUp()
 
 void CLoad3DS::ProcessNextChunk(t3DModel *pModel, tChunk *pPreviousChunk)
 {
-    t3DObject newObject = {0};                  // This is used to add to our object list
-    tMaterialInfo newTexture = {{0}};             // This is used to add to our material list
+    t3DObject newObject = {};                   // This is used to add to our object list
+    tMaterialInfo newTexture = {};                // This is used to add to our material list
     unsigned int version = 0;                   // This will hold the file version
     int buffer[50000] = {0};                    // This is used to read past unwanted data
 
@@ -400,20 +400,18 @@ void CLoad3DS::ReadChunk(tChunk *pChunk)
 
 int CLoad3DS::GetString(char *pBuffer)
 {
-    int index = 0;
+    int length = 0, c;
 
-    // Read 1 byte of data which is the first letter of the string
-    fread(pBuffer, 1, 1, m_FilePointer);
-
-    // Loop until we get NULL
-    while (*(pBuffer + index++) != 0) {
-
-        // Read in a character at a time until we hit NULL.
-        fread(pBuffer + index, 1, 1, m_FilePointer);
+    // Read until we get the terminating 0 or the end of the file.
+    // All buffers have a size of 255; the rest of longer strings is skipped.
+    while ((c = fgetc(m_FilePointer)) != EOF && c != 0) {
+        if (length < 254) pBuffer[length] = c;
+        length++;
     }
+    pBuffer[length < 254 ? length : 254] = 0;
 
-    // Return the string length, which is how many bytes we read in (including the NULL)
-    return strlen(pBuffer) + 1;
+    // Return how many bytes we read in (including the 0)
+    return length + 1;
 }
 
 

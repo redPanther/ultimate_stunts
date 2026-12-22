@@ -141,12 +141,12 @@ CSound::CSound()
 	//The sound world:
 	m_SoundWorld = new CSoundWorld();
 
-	m_Music = NULL;
-	m_MusicObject = NULL;
+	m_Music = nullptr;
+	m_MusicObject = nullptr;
 
 	reloadConfiguration();
 
-	m_Camera = NULL;
+	m_Camera = nullptr;
 
 	//Loading music data:
 	playNextSong();
@@ -166,7 +166,7 @@ bool CSound::reloadConfiguration()
 	m_MusicVolume = conf.getValue("sound", "musicvolume").toInt();
 	m_SoundVolume = conf.getValue("sound", "soundvolume").toInt();
 
-	if(m_MusicObject != NULL) m_MusicObject->setVolume(m_MusicVolume);
+	if(m_MusicObject != nullptr) m_MusicObject->setVolume(m_MusicVolume);
 
 	//Re-checking music playlist
 	//Defining the playlist
@@ -188,9 +188,9 @@ CSound::~CSound()
 {
 	unload();
 
-	if(m_MusicObject != NULL && m_Music != NULL)
+	if(m_MusicObject != nullptr && m_Music != nullptr)
 	{
-		m_Music->setEndCallback(NULL);
+		m_Music->setEndCallback(nullptr);
 		delete m_MusicObject;
 		delete m_Music;
 	}
@@ -212,21 +212,21 @@ bool CSound::load()
 void CSound::unload()
 {
 	m_SoundWorld->unloadObjects();
-	m_Camera = NULL;
+	m_Camera = nullptr;
 }
 
 void CSound::playNextSong()
 {
-	if(m_MusicObject != NULL && m_Music != NULL)
+	if(m_MusicObject != nullptr && m_Music != nullptr)
 	{
-		m_Music->setEndCallback(NULL);
+		m_Music->setEndCallback(nullptr);
 		delete m_MusicObject;
 		delete m_Music;
 	}
 
 	if(m_Playlist.size() == 0) return; //just don't play music
 
-	m_Music = new CMusic(NULL);
+	m_Music = new CMusic(nullptr);
 	m_MusicObject = new CSoundObj(-1, false); //false = not looping
 
 	m_PlaylistItem++;
@@ -252,13 +252,13 @@ void CSound::update()
 	//Abuse the camera pointer to see whether we
 	//are in-game or in-GUI.
 	//If in-GUI, only the music needs attention.
-	if(m_Camera == NULL)
+	if(m_Camera == nullptr)
 		return;
 
 	//Microphone:
-	CVector p = m_Camera->getPosition();
-	CVector v = m_Camera->getVelocity();
-	const CMatrix &ori = m_Camera->getOrientation();
+	[[maybe_unused]] CVector p = m_Camera->getPosition();
+	[[maybe_unused]] CVector v = m_Camera->getVelocity();
+	[[maybe_unused]] const CMatrix &ori = m_Camera->getOrientation();
 
 #ifdef HAVE_LIBOPENAL
 	float ori_arr[] =
@@ -268,7 +268,7 @@ void CSound::update()
 	alListener3f(AL_VELOCITY, v.x, v.y, v.z);
 	alListenerfv(AL_ORIENTATION, ori_arr);
 
-	if(theWorld != NULL)
+	if(theWorld != nullptr)
 	{
 		if(theWorld->m_Paused && theWorld->m_LastTime > 0.0)
 			{alListenerf(AL_GAIN, 0.0);} //mute all when paused

@@ -53,7 +53,7 @@ int CInputBox::onKeyPress(int key)
 	return WIDGET_REDRAW;
 }
 
-int CInputBox::onMouseClick(int x, int y, unsigned int buttons)
+int CInputBox::onMouseClick(int /*x*/, int /*y*/, unsigned int /*buttons*/)
 {
 	return WIDGET_QUIT;
 }

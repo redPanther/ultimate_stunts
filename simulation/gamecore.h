@@ -62,7 +62,7 @@ public:
 
 	//step 3: wait for the start signal and load everything
 	typedef bool (* LoadStatusCallback) (const CString &t, float);
-	virtual bool readyAndLoad(LoadStatusCallback callBackFun = NULL);
+	virtual bool readyAndLoad(LoadStatusCallback callBackFun = nullptr);
 
 	//step 4: start the game time counter
 	void setStartTime(float offset = 0.0);

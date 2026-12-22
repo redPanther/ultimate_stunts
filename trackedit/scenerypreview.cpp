@@ -23,9 +23,9 @@
 #include "scenerypreview.h"
 
 CSceneryPreview::CSceneryPreview() :
-	m_SkyTexture(NULL),
-	m_BackgroundTexture(NULL),
-	m_SunTexture(NULL)
+	m_SkyTexture(nullptr),
+	m_BackgroundTexture(nullptr),
+	m_SunTexture(nullptr)
 {
 	m_SunTexture.load("misc/sun.rgba", CParamList());
 }

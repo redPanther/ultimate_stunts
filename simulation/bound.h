@@ -27,9 +27,9 @@
 class CBound : public CCollisionModel {
 public: 
 	CBound(CDataManager *manager);
-	~CBound();
+	~CBound() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
+	bool load(const CString &filename, const CParamList &list) override;
 
 	vector<CVector> m_Points;
 

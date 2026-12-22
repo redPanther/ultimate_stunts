@@ -8,7 +8,7 @@
 
 #include "lconfig.h"
 
-CLConfig *theMainConfig = NULL;
+CLConfig *theMainConfig = nullptr;
 
 
 ///////////////////
@@ -199,7 +199,7 @@ bool CLConfig::setFilename(CString fn)
 	return readFile();
 }
 
-bool CLConfig::setArgs(int argc, char *argv[])
+bool CLConfig::setArgs(int /*argc*/, char */*argv*/[])
 {
 	//TODO: do something
 	return true;
@@ -216,9 +216,9 @@ bool CLConfig::readFile(void)
 
 	FILE *f=fopen(m_szFilename.c_str(), "r");
 	
-	if (f == NULL) return (false);
+	if (f == nullptr) return (false);
 	
-	while (fgets(&buffer[0], 512, f) != NULL)
+	while (fgets(&buffer[0], 512, f) != nullptr)
 	{
 		CString tbuf;
         CString s;
@@ -284,9 +284,9 @@ bool CLConfig::writeFile()
 
 		FILE *f=fopen(m_szFilename.c_str(), "r");
 
-		if(f != NULL)
+		if(f != nullptr)
 		{
-			while (fgets(&buffer[0], 512, f) != NULL)
+			while (fgets(&buffer[0], 512, f) != nullptr)
 			{
 				CString line = buffer;
 				line.trimR();
@@ -383,7 +383,7 @@ bool CLConfig::writeFile()
 
 	//Save file contents
 	FILE *f=fopen(m_szFilename.c_str(), "w");
-	if(f==NULL) return false;
+	if(f==nullptr) return false;
 
 	for(unsigned int i=0; i < fileContent.size(); i++)
 		fprintf(f, "%s\n", fileContent[i].c_str());

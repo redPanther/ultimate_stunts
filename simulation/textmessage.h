@@ -28,13 +28,13 @@
 class CTextMessage : public CMessage  {
 public: 
 	CTextMessage();
-	virtual ~CTextMessage();
+	~CTextMessage() override;
 
 	//For network transfer & other stuff
-	virtual CBinBuffer &getData(CBinBuffer &b) const;            // returns class data as binbuffer
-	virtual bool setData(const CBinBuffer &b, unsigned int &pos);// rebuild class data from binbuffer
+	CBinBuffer &getData(CBinBuffer &b) const override;            // returns class data as binbuffer
+	bool setData(const CBinBuffer &b, unsigned int &pos) override;// rebuild class data from binbuffer
 
-	virtual CMessageBuffer::eMessageType getType() const
+	CMessageBuffer::eMessageType getType() const override
 		{return CMessageBuffer::textMessage;}
 
 	CString m_Message;

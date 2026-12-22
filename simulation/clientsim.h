@@ -30,11 +30,11 @@
 class CClientSim : public CSimulation  {
 public: 
 	CClientSim(CGameCore *gc, CClientNet *net);
-	~CClientSim();
+	~CClientSim() override;
 
 	CString getTrackname(CGameCore::LoadStatusCallback callBackFun);
 
-	virtual bool update();
+	bool update() override;
 
 	CHiscore getHiscore()
 		{return m_Hiscore;}

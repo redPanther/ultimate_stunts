@@ -71,19 +71,19 @@ struct SCarDashboardInfo
 class CCar : public CMovingObject  {
 public: 
 	CCar(CDataManager *manager);
-	virtual ~CCar();
+	~CCar() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
-	virtual void unload();
+	bool load(const CString &filename, const CParamList &list) override;
+	void unload() override;
 
-	virtual void resetBodyPositions();
+	void resetBodyPositions() override;
 
-	virtual CBinBuffer &getData(CBinBuffer &b) const;            //override for car-specific data
-	virtual bool setData(const CBinBuffer &b, unsigned int &pos);//override for car-specific data
-	virtual CMessageBuffer::eMessageType getType() const {return CMessageBuffer::car;}
+	CBinBuffer &getData(CBinBuffer &b) const override;            //override for car-specific data
+	bool setData(const CBinBuffer &b, unsigned int &pos) override;//override for car-specific data
+	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::car;}
 
-	virtual void update(CPhysics *simulator, float dt);
-	virtual void correctCollisions();
+	void update(CPhysics *simulator, float dt) override;
+	void correctCollisions() override;
 
 	CString m_CarName; //is loaded from car file
 	float m_EngineSoundBaseRPS; //base engine rad/s of the engine sound
@@ -117,12 +117,12 @@ protected:
 	void addDownforce();         //aerodynamic downforce
 	void doSteering(float dt);
 
-	virtual void determineGroundPlane(CPhysics *simulator);
+	void determineGroundPlane(CPhysics *simulator) override;
 	void placeOnGround();
 	void landOnGround();
 	void fixFlyingOrientation();
 
-	virtual void placeBodies();
+	void placeBodies() override;
 
 	//car specific settings:
 	float m_SteerSpeedOut, m_SteerSpeedIn;

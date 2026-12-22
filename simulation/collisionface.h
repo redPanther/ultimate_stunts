@@ -42,8 +42,6 @@ public:
 	CMaterial *material; //points to material array
 
 	CCollisionFace();
-	CCollisionFace(const CCollisionFace &f);
-	const CCollisionFace &operator=(const CCollisionFace &f);
 
 	void cull(const CCollisionFace &plane, const CVector &dr);
 	const CCollisionFace &operator+=(const CVector &r);

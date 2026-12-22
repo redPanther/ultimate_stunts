@@ -28,9 +28,9 @@
 class CMaterial : public CDataObject {
 public:
 	CMaterial(CDataManager *manager);
-	virtual ~CMaterial();
+	~CMaterial() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
+	bool load(const CString &filename, const CParamList &list) override;
 
 	int m_Mul; //texture size multiplier
 	float m_Mu; //static friction coefficient

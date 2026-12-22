@@ -21,7 +21,7 @@
 #include "soundtools.h"
 #include "datafile.h"
 
-void (CALLBACKFUN *_endCallbackFunc)() = NULL;
+void (CALLBACKFUN *_endCallbackFunc)() = nullptr;
 
 #ifdef HAVE_LIBFMOD
 
@@ -37,7 +37,7 @@ F_CALLBACKAPI signed char endCallback(FSOUND_STREAM *stream, void *buff, int len
 {
 	//printf("endCallback:\n");
 
-	if( *((bool *)param) && _endCallbackFunc != NULL)
+	if( *((bool *)param) && _endCallbackFunc != nullptr)
 		_endCallbackFunc();
 
 	//printf("...endCallback done\n");
@@ -46,12 +46,12 @@ F_CALLBACKAPI signed char endCallback(FSOUND_STREAM *stream, void *buff, int len
 
 CMusic::CMusic(CDataManager *manager) : CSndSample(manager)
 {
-	  m_Stream = NULL;
+	  m_Stream = nullptr;
 }
 
 CMusic::~CMusic()
 {
-	if(m_Stream != NULL) FSOUND_Stream_Close(m_Stream);
+	if(m_Stream != nullptr) FSOUND_Stream_Close(m_Stream);
 }
 
 bool CMusic::load(const CString &filename, const CParamList &list)
@@ -72,7 +72,7 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 
 int CMusic::attachToChannel(int c)
 {
-  return FSOUND_Stream_PlayEx(c, m_Stream, NULL, true);
+  return FSOUND_Stream_PlayEx(c, m_Stream, nullptr, true);
 }
 
 void CMusic::update()
@@ -80,10 +80,10 @@ void CMusic::update()
 
 void CMusic::setEndCallback(void (CALLBACKFUN *endfunc)())
 {
-	if(endfunc == NULL) //disable callback
+	if(endfunc == nullptr) //disable callback
 	{
 		FSOUND_Stream_SetEndCallback(m_Stream, endCallback, &_false);
-		_endCallbackFunc = NULL;
+		_endCallbackFunc = nullptr;
 	}
 	else
 	{
@@ -147,7 +147,7 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 		CString realfile = f.useExtern();
 
 		FILE *fp = fopen(realfile.c_str(), "r");
-		if(ov_open(fp, &m_VorbisFile, NULL, 0) < 0)
+		if(ov_open(fp, &m_VorbisFile, nullptr, 0) < 0)
 		{
 			printf("Input does not appear to be an Ogg bitstream.\n");
 			m_isLoaded = false;
@@ -184,7 +184,7 @@ void CMusic::update()
 {
 	if(m_isStreaming)
 	{
-		if(_endCallbackFunc != NULL)
+		if(_endCallbackFunc != nullptr)
 		{
 			checkForALError("before retrieving the music state");
 			ALenum sourceState;
@@ -243,12 +243,12 @@ CMusic::CMusic(CDataManager *manager) : CSndSample(manager)
 CMusic::~CMusic()
 {;}
 
-bool CMusic::load(const CString &filename, const CParamList &list)
+bool CMusic::load(const CString &/*filename*/, const CParamList &/*list*/)
 {
   return true;
 }
 
-int CMusic::attachToChannel(int c)
+int CMusic::attachToChannel(int /*c*/)
 {
   return -1; //no sound implementation
 }
@@ -256,7 +256,7 @@ int CMusic::attachToChannel(int c)
 void CMusic::update()
 {;}
 
-void CMusic::setEndCallback(void (CALLBACKFUN *endfunc)())
+void CMusic::setEndCallback(void (CALLBACKFUN */*endfunc*/)())
 {;}
 
 #endif //libfmod and libopenal

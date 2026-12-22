@@ -28,11 +28,11 @@
 class CInputBox : public CMessageBox  {
 public: 
 	CInputBox();
-	virtual ~CInputBox();
+	~CInputBox() override;
 
-	virtual int onKeyPress(int key);
-	virtual int onRedraw();
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
+	int onKeyPress(int key) override;
+	int onRedraw() override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
 
 	CString m_Text;
 	bool m_Cancelled;

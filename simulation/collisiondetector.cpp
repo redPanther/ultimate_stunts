@@ -142,7 +142,7 @@ vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *ob
 
 const CCollisionFace *CCollisionDetector::getGroundFace(const CVector &pos)
 {
-	const CCollisionFace *ret = NULL;
+	const CCollisionFace *ret = nullptr;
 	float dmax = 12.0; //if you're higher than this then you must be flying
 
 	//Moving object to tile test
@@ -163,7 +163,7 @@ const CCollisionFace *CCollisionDetector::getGroundFace(const CVector &pos)
 			for(int h=0; h<hoogte; h++)
 			{
 				const CCollisionFace *grnd = getTileGround(x, z, h, pos, dmax);
-				if(grnd != NULL)
+				if(grnd != nullptr)
 					ret = grnd;
 			}
 
@@ -222,7 +222,7 @@ float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, i
 
 const CCollisionFace *CCollisionDetector::getTileGround(int xtile, int ztile, int htile, const CVector &pos, float &dmax)
 {
-	const CCollisionFace *ret = NULL;
+	const CCollisionFace *ret = nullptr;
 	
 	//Tile data
 	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H*(ztile + theWorld->getTrack()->m_W*xtile)];
@@ -235,7 +235,7 @@ const CCollisionFace *CCollisionDetector::getTileGround(int xtile, int ztile, in
 	CVector r = pos - tilepos;
 
 	//Test bounding sphere
-	if(r.abs() > tilemodel->m_BSphere_r) return NULL;
+	if(r.abs() > tilemodel->m_BSphere_r) return nullptr;
 
 	//fprintf(stderr, "Test 2: succesful sphere test\n");
 

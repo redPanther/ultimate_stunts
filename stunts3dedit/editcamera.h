@@ -27,7 +27,7 @@
 class CEditCamera : public CCamera  {
 public: 
 	CEditCamera();
-	~CEditCamera();
+	~CEditCamera() override;
 
 	void setDist(float dist);
 	void setXAngle(float xangle);

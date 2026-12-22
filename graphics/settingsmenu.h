@@ -86,12 +86,12 @@ public:
 
 	void reset(); //go to the first setting of the first tab
 
-	virtual int onKeyPress(int key);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onMouseWheel(int dy);
-	virtual int onResize(int x, int y, int w, int h);
-	virtual int onRedraw();
+	int onKeyPress(int key) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onMouseWheel(int dy) override;
+	int onResize(int x, int y, int w, int h) override;
+	int onRedraw() override;
 
 protected:
 	struct SRect

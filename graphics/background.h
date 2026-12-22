@@ -31,10 +31,10 @@ class CBackground : public CTexture
 {
 public: 
 	CBackground(CDataManager *manager);
-	virtual ~CBackground();
+	~CBackground() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
-	virtual void unload();
+	bool load(const CString &filename, const CParamList &list) override;
+	void unload() override;
 
 	CVector getFogColor() const
 		{return m_FogColor;}

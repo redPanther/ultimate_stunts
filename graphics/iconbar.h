@@ -31,11 +31,11 @@ class CIconBar : public CWidget
 {
 public:
 	CIconBar();
-	virtual ~CIconBar();
+	~CIconBar() override;
 
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onRedraw();
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onRedraw() override;
 
 	struct SIcon
 	{

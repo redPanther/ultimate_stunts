@@ -27,9 +27,9 @@ class CLabel : public CWidget
 {
 public:
 	CLabel();
-	virtual ~CLabel();
+	~CLabel() override;
 
-	virtual int onRedraw();
+	int onRedraw() override;
 
 	CString m_Text;
 };

@@ -36,7 +36,7 @@ public:
 	};
 
 	CGameCamera();
-	virtual ~CGameCamera();
+	~CGameCamera() override;
 
 	void setCameraMode(eCameraMode mode);
 	void swithCameraMode();
@@ -53,7 +53,7 @@ public:
 
 	const CVector &getVelocity() const {return m_Velocity;}
 
-	virtual void update();
+	void update() override;
 protected:
 	CVector m_Velocity;
 	CTimer m_Timer;

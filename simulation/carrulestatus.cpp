@@ -44,7 +44,7 @@ static const CCarRuleStatus::SDamageModel *getDamageModel()
 	if(cnf == "" && theMainConfig->getValue("simulation", "cars_can_crash") == "false")
 		cnf = "off";
 
-	if(cnf == "off") return NULL;
+	if(cnf == "off") return nullptr;
 
 	for(unsigned int i=0; i < sizeof(damageModels) / sizeof(damageModels[0]); i++)
 		if(cnf == damageModels[i].name)
@@ -146,7 +146,7 @@ bool CCarRuleStatus::crash()
 
 bool CCarRuleStatus::addImpact(float speed, float time)
 {
-	if(m_DamageModel == NULL || speed <= m_DamageModel->minSpeed) return false;
+	if(m_DamageModel == nullptr || speed <= m_DamageModel->minSpeed) return false;
 	if(state != eRacing && state != eNotStarted) return false;
 
 	//The damage depends on the kinetic energy
@@ -172,7 +172,7 @@ bool CCarRuleStatus::addImpact(float speed, float time)
 
 float CCarRuleStatus::getPowerFactor() const
 {
-	if(m_DamageModel == NULL || m_Damage <= POWER_LOSS_DAMAGE) return 1.0;
+	if(m_DamageModel == nullptr || m_Damage <= POWER_LOSS_DAMAGE) return 1.0;
 
 	return 1.0 - m_DamageModel->powerLoss *
 		(m_Damage - POWER_LOSS_DAMAGE) / (1.0 - POWER_LOSS_DAMAGE);

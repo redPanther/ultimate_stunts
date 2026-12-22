@@ -21,7 +21,7 @@
 #include "datafile.h"
 #include "bound.h"
 
-CWorld *theWorld = NULL;
+CWorld *theWorld = nullptr;
 
 CWorld::CWorld()
 {
@@ -36,13 +36,13 @@ CWorld::CWorld()
 CWorld::~CWorld(){
 	unloadAll();
 
-	theWorld = NULL;
+	theWorld = nullptr;
 }
 
 CDataObject *CWorld::createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type)
 {
 	CDataObject *obj = CDataManager::createObject(filename, plist, type);
-	if(obj != NULL) return obj;
+	if(obj != nullptr) return obj;
 
 	if(type == CDataObject::eSample)
 		return new CDataObject(this, CDataObject::eSample);
@@ -63,7 +63,7 @@ CDataObject *CWorld::createObject(const CString &filename, const CParamList &pli
 	if(type == CDataObject::eTrack)
 		return new CTrack(this);
 
-	return NULL;
+	return nullptr;
 }
 
 void CWorld::unloadAll(CDataObject::eDataType type)

@@ -32,7 +32,7 @@ CReplayer::CReplayer(const CPlayerControl *pctrl)
 CReplayer::~CReplayer(){
 }
 
-bool CReplayer::open(const CString &filename, bool write)
+bool CReplayer::open(CString filename, bool write)
 {
 	if(!CDataFile::open(filename, write)) return false;
 
@@ -97,7 +97,7 @@ bool CReplayer::fillHeaderInfo()
 {
 	CTrack *track = theWorld->getTrack();
 
-	if(track == NULL || m_PlayerControl == NULL) return false;
+	if(track == nullptr || m_PlayerControl == nullptr) return false;
 
 	m_TrackFile = track->getFilename();
 	m_ObjectList = m_PlayerControl->getChoiceList();

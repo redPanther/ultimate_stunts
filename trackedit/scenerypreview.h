@@ -28,9 +28,9 @@ class CSceneryPreview : public CWidget
 {
 public:
 	CSceneryPreview();
-	virtual ~CSceneryPreview();
+	~CSceneryPreview() override;
 	
-	virtual int onRedraw();
+	int onRedraw() override;
 
 	CTrack::SEnv m_Environment;
 

@@ -7,7 +7,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
 endif()
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
@@ -52,9 +52,10 @@ target_compile_definitions(us_common INTERFACE
   HAVE_CONFIG_H
   SYSCONFDIR="${CMAKE_INSTALL_FULL_SYSCONFDIR}")
 target_include_directories(us_common INTERFACE ${CMAKE_BINARY_DIR}/generated)
-# Sources and the font texture are ISO 8859-1, not UTF-8.
+# The fonts are ISO 8859-1: write national characters in strings as escape codes.
+option(WARNINGS_AS_ERRORS "Stop when the compiler gives a warning" OFF)
 target_compile_options(us_common INTERFACE
-  -Wall -finput-charset=ISO-8859-1 -fexec-charset=ISO-8859-1)
+  -Wall -Wextra $<$<BOOL:${WARNINGS_AS_ERRORS}>:-Werror>)
 
 # ------------------------------------------------------------------- libraries
 add_library(us_shared STATIC

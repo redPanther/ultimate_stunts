@@ -60,7 +60,7 @@ bool CTETile::load(const CString& filename, const CParamList& list)
 	return ret;
 }
 
-CLConfig *_TETile_conffile = NULL;
+CLConfig *_TETile_conffile = nullptr;
 
 bool CTETile::loadConf(const CString &filename, const CParamList &list)
 {

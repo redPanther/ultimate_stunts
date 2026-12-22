@@ -26,7 +26,7 @@ CRenderWidget::CRenderWidget(bool enableDepth, bool enableFog, bool idleRedraw)
 	m_EnableFog = enableFog;
 	m_IdleRedraw = idleRedraw;
 
-	m_Renderer = NULL;
+	m_Renderer = nullptr;
 }
 
 CRenderWidget::~CRenderWidget()
@@ -38,7 +38,7 @@ int CRenderWidget::onRedraw()
 
 	_clear3DArea(m_W, m_H);
 
-	if(m_Renderer != NULL)
+	if(m_Renderer != nullptr)
 	{
 		leave2DMode();
 

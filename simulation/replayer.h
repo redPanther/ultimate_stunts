@@ -32,13 +32,13 @@ class CReplayer : public CSimulation, protected CDataFile
 {
 public: 
 	CReplayer(const CPlayerControl *pctrl);
-	virtual ~CReplayer();
+	~CReplayer() override;
 
-	bool open(const CString &filename, bool write=false);
+	bool open(CString filename, bool write=false) override;
 
-	void close() {CDataFile::close();}
+	void close() override {CDataFile::close();}
 
-	virtual bool update();
+	bool update() override;
 
 	//Header information:
 	CString m_TrackFile;

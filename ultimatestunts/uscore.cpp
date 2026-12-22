@@ -35,10 +35,10 @@ CUSCore::CUSCore(CGameWinSystem *winsys, CSound *soundsys)
 	m_Console = new CConsole(winsys);
 
 	m_NumCameras = 0;
-	m_Cameras[0] = NULL;
-	m_Cameras[1] = NULL;
-	m_Cameras[2] = NULL;
-	m_Cameras[3] = NULL;
+	m_Cameras[0] = nullptr;
+	m_Cameras[1] = nullptr;
+	m_Cameras[2] = nullptr;
+	m_Cameras[3] = nullptr;
 }
 
 bool CUSCore::reloadConfiguration()

@@ -29,7 +29,7 @@
 class CTEManager : public CDataManager  {
 public: 
 	CTEManager();
-	~CTEManager();
+	~CTEManager() override;
 
 	const CEditTrack *getTrack() const
 		{return (const CEditTrack *)getObject(CDataObject::eTrack, 0);}
@@ -46,7 +46,7 @@ public:
 	CString getTextureSubset(const CString &textureString);
 
 protected:
-	virtual CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type);
+	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;
 };
 
 #endif

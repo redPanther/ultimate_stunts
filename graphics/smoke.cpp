@@ -22,7 +22,7 @@
 
 #include "smoke.h"
 
-CTexture *_SmokeTexture = NULL;
+CTexture *_SmokeTexture = nullptr;
 
 CVector CSmoke::m_VertexU, CSmoke::m_VertexV;;
 
@@ -34,9 +34,9 @@ CSmoke::CSmoke(unsigned int numParticles): CParticleSystem(numParticles)
 		m_Particles[i]->size = -1.0; //not initialized
 	}
 
-	if(_SmokeTexture == NULL)
+	if(_SmokeTexture == nullptr)
 	{
-		_SmokeTexture = new CTexture(NULL);
+		_SmokeTexture = new CTexture(nullptr);
 
 		CParamList plist;
 		SParameter p;

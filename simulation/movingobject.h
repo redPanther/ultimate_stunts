@@ -45,10 +45,10 @@ class CMovingObject : public CDataObject, CMessage
 {
 public:
 	CMovingObject(CDataManager *manager);
-	~CMovingObject();
+	~CMovingObject() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
-	virtual void unload();
+	bool load(const CString &filename, const CParamList &list) override;
+	void unload() override;
 	
 	//physics simulation
 	virtual void update(CPhysics *simulator, float dt);
@@ -56,9 +56,9 @@ public:
 	virtual void correctCollisions();
 
 	//For network transfer & other stuff
-	virtual CBinBuffer &getData(CBinBuffer &b) const;             //puts body positions etc. into buffer
-	virtual bool setData(const CBinBuffer &b, unsigned int &pos); //rebuild class data from binbuffer
-	virtual CMessageBuffer::eMessageType getType() const {return CMessageBuffer::movingObject;}
+	CBinBuffer &getData(CBinBuffer &b) const override;             //puts body positions etc. into buffer
+	bool setData(const CBinBuffer &b, unsigned int &pos) override; //rebuild class data from binbuffer
+	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::movingObject;}
 
 	//CMessage wrappers:
 	CMessageBuffer getBuffer(){return CMessage::getBuffer();}

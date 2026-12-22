@@ -67,7 +67,7 @@ int CMenu::getdy()
 	return dy_resizable;
 }
 
-int CMenu::onMouseMove(int x, int y, unsigned int buttons)
+int CMenu::onMouseMove(int /*x*/, int y, unsigned int /*buttons*/)
 {
 	int numl = m_Lines.size();
 	int yrel = int(float(m_Y + m_H - y) / getdy());

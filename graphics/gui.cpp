@@ -36,7 +36,7 @@ CGUI::CGUI(CWinSystem *winsys)
 {
 	//TODO: get conffile options
 	m_WinSys = winsys;
-	m_ChildWidget = NULL;
+	m_ChildWidget = nullptr;
 	m_in2DMode = false;
 }
 
@@ -81,7 +81,7 @@ void CGUI::start()
 {
 	enter2DMode();
 
-	if(m_ChildWidget != NULL)
+	if(m_ChildWidget != nullptr)
 		m_WinSys->runLoop(this);
 
 	leave2DMode();
@@ -120,7 +120,7 @@ int CGUI::onResize(int x, int y, int w, int h)
 	glViewport(0, 0, w, h);
 	glScissor(0, 0, w, h);
 
-	if(m_ChildWidget == NULL) return 0;
+	if(m_ChildWidget == nullptr) return 0;
 
 	return m_ChildWidget->onResize(1, 1, w-2, h-2);
 }
@@ -161,7 +161,7 @@ CString CGUI::showChoiceBox(const CString &title, const vector<CString> &options
 	m_ChildWidget->m_Widgets.push_back(listbox);
 	m_WinSys->runLoop(this);
 	CString ret = options[listbox->getSelected()];
-	if(cancelled != NULL)
+	if(cancelled != nullptr)
 		*cancelled = listbox->m_Cancelled;
 
 	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes messagebox
@@ -184,7 +184,7 @@ CString CGUI::showInputBox(const CString &title, const CString &deflt, bool *can
 	m_WinSys->runLoop(this);
 
 	CString ret = inputbox->m_Text;
-	if(cancelled != NULL)
+	if(cancelled != nullptr)
 		*cancelled = inputbox->m_Cancelled;
 
 	if(inputbox->m_Cancelled)
@@ -212,7 +212,7 @@ CString CGUI::showKeyInputBox(const CString &title, const CString &deflt, bool *
 	m_WinSys->setTextInput(true);
 
 	CString ret = key2name(inputbox->m_Key);
-	if(cancelled != NULL)
+	if(cancelled != nullptr)
 		*cancelled = inputbox->m_Cancelled;
 
 	if(inputbox->m_Cancelled)
@@ -237,7 +237,7 @@ bool CGUI::showYNMessageBox(const CString &title, bool *cancelled)
 	m_ChildWidget->m_Widgets.push_back(messagebox);
 	m_WinSys->runLoop(this);
 	bool ret = (messagebox->m_Selected == 0);
-	if(cancelled != NULL)
+	if(cancelled != nullptr)
 		*cancelled = messagebox->m_Cancelled;
 
 	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size()-1); //removes messagebox
@@ -276,7 +276,7 @@ CVector CGUI::showColorSelect(const CString &title, CVector deflt, bool *cancell
 	m_WinSys->runLoop(this);
 
 	CVector ret = selector->m_Color;
-	if(cancelled != NULL)
+	if(cancelled != nullptr)
 		*cancelled = selector->m_Cancelled;
 
 	if(selector->m_Cancelled)
@@ -303,7 +303,7 @@ CString CGUI::showFileSelect(const CString &title, CString extension, bool *canc
 	m_WinSys->runLoop(this);
 
 	CString ret = selector->getFullName();
-	if(cancelled != NULL)
+	if(cancelled != nullptr)
 		*cancelled = selector->m_Cancelled;
 
 	if(selector->m_Cancelled)
@@ -315,12 +315,12 @@ CString CGUI::showFileSelect(const CString &title, CString extension, bool *canc
 	return ret;
 }
 
-CString CGUI::key2name(int key) const
+CString CGUI::key2name(int /*key*/) const
 {
 	return "";
 }
 
-int CGUI::name2key(const CString &name) const
+int CGUI::name2key(const CString &/*name*/) const
 {
 	return -1;
 }

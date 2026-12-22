@@ -107,10 +107,10 @@ void CSoundWorld::unloadObjects()
 CDataObject *CSoundWorld::createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type)
 {
 	CDataObject *obj = CDataManager::createObject(filename, plist, type);
-	if(obj != NULL) return obj;
+	if(obj != nullptr) return obj;
 
 	if(type == CDataObject::eSample)
 		return new CSndSample(this);
 
-	return NULL; //to be overloaded
+	return nullptr; //to be overloaded
 }

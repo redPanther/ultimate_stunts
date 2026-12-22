@@ -26,9 +26,9 @@ class CSmoke : public CParticleSystem
 {
 public:
 	CSmoke(unsigned int numParticles);
-	virtual ~CSmoke();
+	~CSmoke() override;
 
-	virtual void draw(const CMatrix &cammat) const;
+	void draw(const CMatrix &cammat) const override;
 
 	CVector m_SourcePosition;
 	float m_Density; //0.0 = invisible, 1.0 = thick smoke
@@ -41,10 +41,10 @@ public:
 	};
 
 protected:
-	virtual SParticle *createParticle();
-	virtual void drawParticle(const SParticle *p) const;
-	virtual void initNewParticle(SParticle *p);
-	virtual void updateParticle(SParticle *p, float dt);
+	SParticle *createParticle() override;
+	void drawParticle(const SParticle *p) const override;
+	void initNewParticle(SParticle *p) override;
+	void updateParticle(SParticle *p, float dt) override;
 
 	static CVector m_VertexU, m_VertexV;
 

@@ -25,7 +25,7 @@ CIconBar::CIconBar()
 	m_Selected = CIconList::eNone;
 
 	//Load the icon list if necessary
-	if(theIconList == NULL)
+	if(theIconList == nullptr)
 		theIconList = new CIconList;
 
 }
@@ -70,7 +70,7 @@ int CIconBar::onRedraw()
 	return 0;
 }
 
-int CIconBar::onMouseMove(int x, int y, unsigned int buttons)
+int CIconBar::onMouseMove(int x, int /*y*/, unsigned int /*buttons*/)
 {
 	float midPos = m_X+16;
 	CIconList::eIconID sel = CIconList::eNone;

@@ -27,16 +27,16 @@
 class CLongMenu : public CMenu  {
 public: 
 	CLongMenu();
-	virtual ~CLongMenu();
+	~CLongMenu() override;
 
-	virtual int onKeyPress(int key);
-	virtual int onMouseWheel(int dy);
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onRedraw();
+	int onKeyPress(int key) override;
+	int onMouseWheel(int dy) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onRedraw() override;
 
 protected:
-	virtual int getdy();
+	int getdy() override;
 	unsigned int getNumVisibleLines();
 	unsigned int getScreenTop();
 };

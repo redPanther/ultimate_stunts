@@ -31,7 +31,7 @@ public:
 	Uint16 m_Counter;
 	Uint8 m_ReturnValue;
 
-	virtual bool setData(const CBinBuffer &b, unsigned int &pos)
+	bool setData(const CBinBuffer &b, unsigned int &pos) override
 	{
 		m_MessageType = (CMessageBuffer::eMessageType)b.getUint8(pos);
 		m_Counter = b.getUint16(pos);
@@ -39,7 +39,7 @@ public:
 		return true;
 	}
 	
-	virtual CBinBuffer &getData(CBinBuffer &b) const
+	CBinBuffer &getData(CBinBuffer &b) const override
 	{
 		b += (Uint8)m_MessageType;
 		b += m_Counter;
@@ -47,7 +47,7 @@ public:
 		return b;
 	}
 
-	virtual CMessageBuffer::eMessageType getType() const {return CMessageBuffer::confirmation;}
+	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::confirmation;}
 };
 
 #endif

@@ -29,12 +29,12 @@
 class CEditRenderer : public CRenderer  {
 public: 
 	CEditRenderer();
-	virtual ~CEditRenderer();
+	~CEditRenderer() override;
 
 	void setGraphobj(const CEditGraphObj *obj)
 		{m_GraphObj = obj;}
 
-	virtual void update();
+	void update() override;
 
 protected:
 	const CEditGraphObj *m_GraphObj;

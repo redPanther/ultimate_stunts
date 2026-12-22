@@ -43,7 +43,7 @@ protected:
 	CString m_Hostname, m_URI;
 	unsigned int m_Port;
 
-	unsigned int m_SockFD;
+	int m_SockFD;
 	bool m_Connected;
 
 	bool m_IsChunked;

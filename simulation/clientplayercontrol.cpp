@@ -49,7 +49,7 @@ bool CClientPlayerControl::loadObjects()
 	while(true)
 	{
 		CMessageBuffer *b = m_Net->receiveExpectedData(CMessageBuffer::objectChoice, 1000);
-		if(b == NULL) break;
+		if(b == nullptr) break;
 
 		if(b->getAC() != 0) //server wants confirmation
 			m_Net->sendConfirmation(*b, 0);

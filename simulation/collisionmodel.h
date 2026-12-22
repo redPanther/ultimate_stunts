@@ -31,9 +31,9 @@
 class CCollisionModel : public CDataObject {
 public: 
 	CCollisionModel(CDataManager *manager);
-	virtual ~CCollisionModel();
+	~CCollisionModel() override;
 
-	virtual bool load(const CString &filename, const CParamList &list);
+	bool load(const CString &filename, const CParamList &list) override;
 
 	CString getSubset() const;
 	CString getGLBFilename() const;

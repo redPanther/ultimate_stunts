@@ -68,20 +68,20 @@ static CVector gridToWorld(const CTrack::CCheckpoint &c)
 //The tile that makes a route pass through a grid position
 static const STile *findTile(const CTrack &track, const CTrack::CCheckpoint &c)
 {
-	if(c.x < 0 || c.z < 0 || c.x >= track.m_L || c.z >= track.m_W) return NULL;
+	if(c.x < 0 || c.z < 0 || c.x >= track.m_L || c.z >= track.m_W) return nullptr;
 
-	const STile *ret = NULL;
+	const STile *ret = nullptr;
 	for(int h=0; h < track.m_H; h++)
 	{
 		const STile &tile = track.m_Track[h + track.m_H*(c.z + track.m_W*c.x)];
-		if(tile.m_Model != 0 && (ret == NULL || tile.m_Z == c.y)) ret = &tile;
+		if(tile.m_Model != 0 && (ret == nullptr || tile.m_Z == c.y)) ret = &tile;
 	}
 	return ret;
 }
 
 static bool isTile(const STile *tile, const char *name)
 {
-	return tile != NULL &&
+	return tile != nullptr &&
 		theWorld->getTileModel(tile->m_Model)->getFilename().inStr(name) >= 0;
 }
 

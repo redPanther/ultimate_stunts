@@ -28,20 +28,20 @@ class CCompass : public CWidget, CRenderer
 {
 public:
 	CCompass();
-	~CCompass();
+	~CCompass() override;
 
 	//CRenderer wrappers:
 	void setCamera(const CCamera *cam)
 		{CRenderer::setCamera(cam);}
 
-	virtual int onMouseMove(int x, int y, unsigned int buttons);
-	virtual int onMouseClick(int x, int y, unsigned int buttons);
-	virtual int onRedraw();
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+	int onRedraw() override;
 
 	enum eSelection {eNone, eXup, eXdn, eYup, eYdn, eZup, eZdn} m_Selection;
 
 protected:
-	virtual void updateScreenSize();
+	void updateScreenSize() override;
 
 	void setColor(bool selected, bool north=false);
 	void drawCompass();

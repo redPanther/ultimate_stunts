@@ -108,7 +108,7 @@ CString getSystemLocale()
 		}
 
 		//Jump to the server binary
-		execlp(cmd1, cmd1, cmd2, NULL);
+		execlp(cmd1, cmd1, cmd2, nullptr);
 
 		printf("Error: locale program could not be started\n");
 		fflush(stdout);
@@ -207,7 +207,7 @@ bool inDevelopmentTree()
 	return fileExists("./execselect.sh");
 }
 
-CFileControl *fctl = NULL;
+CFileControl *fctl = nullptr;
 CString originalLANGUAGEenv;
 CString originalSystemLocale;
 
@@ -248,7 +248,7 @@ void shared_main(int argc, char *argv[])
 
 	{
 		char *env = getenv("LANGUAGE");
-		if(env != NULL)
+		if(env != nullptr)
 			originalLANGUAGEenv = env;
 	}
 #ifdef __CYGWIN__
@@ -349,7 +349,7 @@ void update_shared_configuration()
 
 	printf("DataDir is \"%s\"\n", DataDir.c_str());
 	printf("SaveDir is \"%s\"\n", SaveDir.c_str());
-	if(fctl == NULL) fctl = new CFileControl; //TODO: find a way to delete this object
+	if(fctl == nullptr) fctl = new CFileControl; //TODO: find a way to delete this object
 	fctl->setDataDir(DataDir);
 	fctl->setSaveDir(SaveDir);
 
@@ -367,7 +367,7 @@ void update_shared_configuration()
 		char *retval = setlocale(LC_MESSAGES, "");
 #endif
 
-		if(retval == NULL)
+		if(retval == nullptr)
 		{
 			printf("Setting the system LC_MESSAGES locale failed\n");
 		}
@@ -386,7 +386,7 @@ void update_shared_configuration()
 	else
 	{
 		char *retval = setlocale(LC_MESSAGES, conf_lang.c_str());
-		if(retval == NULL)
+		if(retval == nullptr)
 		{
 			printf("Setting the LC_MESSAGES locale to \"%s\" failed\n", conf_lang.c_str());
 		}

@@ -28,11 +28,11 @@ class CReplaceAction : public CAction
 {
 public:
 	CReplaceAction();
-	virtual ~CReplaceAction();
+	~CReplaceAction() override;
 
-	virtual bool doAction(CEditTrack *track) const;
+	bool doAction(CEditTrack *track) const override;
 
-	virtual CAction *copy() const
+	CAction *copy() const override
 		{return new CReplaceAction(*this);}
 
 	bool m_ClearTile;

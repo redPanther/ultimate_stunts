@@ -24,7 +24,7 @@
 
 
 //CFileControl part
-CFileControl *theFileControl = NULL;
+CFileControl *theFileControl = nullptr;
 
 CFileControl::CFileControl(bool takeover)
 {
@@ -36,7 +36,7 @@ CFileControl::CFileControl(bool takeover)
 
 CFileControl::~CFileControl()
 {
-	if(theFileControl == this) theFileControl = NULL;
+	if(theFileControl == this) theFileControl = nullptr;
 }
 
 void CFileControl::setDataDir(const CString &dir)

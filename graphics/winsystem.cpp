@@ -30,7 +30,7 @@
 
 #include "winsystem.h"
 
-CWinSystem *theWinSystem = NULL;
+CWinSystem *theWinSystem = nullptr;
 
 bool dummy_loopfunc()
 {return false;} //exit immediately
@@ -107,8 +107,8 @@ CWinSystem::CWinSystem(const CString &caption)
 	m_W = 0; m_H = 0;
 	m_VisibleTiles = 20;
 	m_OpenGLCursor = true;
-	m_Window = NULL;
-	m_GLContext = NULL;
+	m_Window = nullptr;
+	m_GLContext = nullptr;
 
 	//Otherwise, SDL turns ctrl+C and "kill" into an event that menus can ignore
 	SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
@@ -130,26 +130,26 @@ CWinSystem::CWinSystem(const CString &caption)
 	int numSamples = (samples == "") ? 4 : samples.toInt();
 
 	//Not every driver supports anti-aliasing: if it fails, try again without it
-	for(; m_GLContext == NULL && numSamples >= 0; numSamples = (numSamples > 1) ? 0 : -1)
+	for(; m_GLContext == nullptr && numSamples >= 0; numSamples = (numSamples > 1) ? 0 : -1)
 	{
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, numSamples > 1);
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, numSamples > 1 ? numSamples : 0);
 
-		if(m_Window != NULL) SDL_DestroyWindow(m_Window);
+		if(m_Window != nullptr) SDL_DestroyWindow(m_Window);
 		m_Window = SDL_CreateWindow(caption.c_str(),
 			SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600,
 			SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
-		if(m_Window != NULL)
+		if(m_Window != nullptr)
 			m_GLContext = SDL_GL_CreateContext(m_Window);
 	}
-	if(m_GLContext == NULL)
+	if(m_GLContext == nullptr)
 	{
 		printf("   Couldn't create an OpenGL window: %s\n", SDL_GetError());
 		SDL_Quit();
 		exit(2);
 	}
 
-	m_KeyState = SDL_GetKeyboardState(NULL);
+	m_KeyState = SDL_GetKeyboardState(nullptr);
 	clearKeyPresses();
 
 	//virtual, but the derived version isn't available yet in the constructor
@@ -226,9 +226,9 @@ bool CWinSystem::applyDisplaySetting(const CString &setting)
 		if(w <= 0 || h <= 0 || (w == desktop.w && h == desktop.h))
 			return SDL_SetWindowFullscreen(m_Window, SDL_WINDOW_FULLSCREEN_DESKTOP) == 0;
 
-		SDL_DisplayMode wanted = {0, w, h, 0, NULL}, closest;
+		SDL_DisplayMode wanted = {0, w, h, 0, nullptr}, closest;
 		if(SDL_GetClosestDisplayMode(
-			SDL_GetWindowDisplayIndex(m_Window), &wanted, &closest) == NULL)
+			SDL_GetWindowDisplayIndex(m_Window), &wanted, &closest) == nullptr)
 				return false;
 
 		//SDL ignores a changed mode while already in full screen
@@ -274,7 +274,7 @@ vector<CString> CWinSystem::getFullscreenModes() const
 CWinSystem::~CWinSystem()
 {
 	for(unsigned int i=0; i < m_Joysticks.size(); i++)
-		if(m_Joysticks[i].joystick != NULL)
+		if(m_Joysticks[i].joystick != nullptr)
 			SDL_JoystickClose(m_Joysticks[i].joystick);
 
 	SDL_GL_DeleteContext(m_GLContext);
@@ -543,7 +543,7 @@ void CWinSystem::openJoystick(int deviceIndex)
 	if(findJoystick(SDL_JoystickGetDeviceInstanceID(deviceIndex)) >= 0) return;
 
 	SDL_Joystick *js = SDL_JoystickOpen(deviceIndex);
-	if(js == NULL)
+	if(js == nullptr)
 	{
 		printf("   Couldn't open joystick: %s\n", SDL_GetError());
 		return;
@@ -551,7 +551,7 @@ void CWinSystem::openJoystick(int deviceIndex)
 
 	//Use the place of a disconnected joystick, so that a reconnected one keeps working
 	unsigned int i = 0;
-	while(i < m_Joysticks.size() && m_Joysticks[i].joystick != NULL) i++;
+	while(i < m_Joysticks.size() && m_Joysticks[i].joystick != nullptr) i++;
 	if(i == m_Joysticks.size()) m_Joysticks.push_back(SJoystick());
 
 	m_Joysticks[i].joystick = js;
@@ -568,14 +568,14 @@ void CWinSystem::closeJoystick(SDL_JoystickID id)
 
 	printf("   Joystick %d was disconnected\n", i);
 	SDL_JoystickClose(m_Joysticks[i].joystick);
-	m_Joysticks[i].joystick = NULL;
+	m_Joysticks[i].joystick = nullptr;
 	m_Joysticks[i].buttonWasPressed.clear();
 }
 
 int CWinSystem::findJoystick(SDL_JoystickID id) const
 {
 	for(unsigned int i=0; i < m_Joysticks.size(); i++)
-		if(m_Joysticks[i].joystick != NULL &&
+		if(m_Joysticks[i].joystick != nullptr &&
 			SDL_JoystickInstanceID(m_Joysticks[i].joystick) == id)
 				return i;
 	return -1;
@@ -592,12 +592,12 @@ bool CWinSystem::joyBtnWasPressed(int js, int c)
 	return ret;
 }
 
-unsigned int CWinSystem::getJoystickKeyCode(unsigned int joystick, unsigned int button)
+unsigned int CWinSystem::getJoystickKeyCode(unsigned int /*joystick*/, unsigned int /*button*/)
 {
 	return 0; //to be overloaded in a derived class
 }
 
-unsigned int CWinSystem::getJoystickAxisCode(unsigned int joystick, unsigned int axis, bool positive)
+unsigned int CWinSystem::getJoystickAxisCode(unsigned int /*joystick*/, unsigned int /*axis*/, bool /*positive*/)
 {
 	return 0; //to be overloaded in a derived class
 }

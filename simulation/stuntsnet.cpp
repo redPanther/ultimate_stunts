@@ -212,10 +212,10 @@ CMessageBuffer *CStuntsNet::receiveExpectedData(CMessageBuffer::eMessageType typ
 		//printf("no\n");
 
 		//printf("Waiting for new data\n");
-		if(!receiveData(millisec)) return NULL; //no data for a long time
+		if(!receiveData(millisec)) return nullptr; //no data for a long time
 	}
 
-	return NULL; //we'll never reach this anyway
+	return nullptr; //we'll never reach this anyway
 }
 
 int CStuntsNet::sendTextMessage(const CString &msg)

@@ -19,7 +19,7 @@
 
 #include "mousecursor.h"
 
-CMouseCursor::CMouseCursor() : CTexture(NULL)
+CMouseCursor::CMouseCursor() : CTexture(nullptr)
 {
 	printf("Creating OpenGL mouse cursor\n");
 

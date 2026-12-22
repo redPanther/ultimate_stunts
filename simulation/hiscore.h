@@ -39,11 +39,11 @@ struct SHiscoreEntry
 class CHiscore : public CMessage, public vector<SHiscoreEntry> {
 public: 
 	CHiscore();
-	virtual ~CHiscore();
+	~CHiscore() override;
 
-	virtual CBinBuffer &getData(CBinBuffer &b) const;
-	virtual bool setData(const CBinBuffer &b, unsigned int &pos);
-	virtual CMessageBuffer::eMessageType getType() const {return CMessageBuffer::hiscore;}
+	CBinBuffer &getData(CBinBuffer &b) const override;
+	bool setData(const CBinBuffer &b, unsigned int &pos) override;
+	CMessageBuffer::eMessageType getType() const override {return CMessageBuffer::hiscore;}
 };
 
 #endif

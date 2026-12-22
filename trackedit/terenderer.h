@@ -31,12 +31,12 @@
 class CTERenderer : public CRenderer  {
 public: 
 	CTERenderer();
-	~CTERenderer();
+	~CTERenderer() override;
 
-	void update();
+	void update() override;
 
 protected:
-	virtual void updateScreenSize();
+	void updateScreenSize() override;
 
 	int camx, camy, camz; //tile position of the camera
 	int tgtx, tgty, tgtz; //tile position of the target

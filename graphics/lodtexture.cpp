@@ -47,7 +47,7 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 	if(m_TextureSmooth) setMipmapFilter();
 
 	RGBImageRec *image = scaleImage(in_image, xs/2, ys/2);
-	if(image==NULL)
+	if(image==nullptr)
 	{
 		m_Texture2 = m_Texture;
 		sizex2 = m_Sizex;
@@ -85,7 +85,7 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 	}
 
 	image = scaleImage(in_image, xs/4,ys/4);
-	if(image==NULL)
+	if(image==nullptr)
 	{
 		m_Texture3 = m_Texture2;
 		sizex3 = sizex2;
@@ -123,7 +123,7 @@ RGBImageRec *CLODTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 	}
 
 	image = scaleImage(in_image, xs/8,ys/8);
-	if(image==NULL)
+	if(image==nullptr)
 	{
 		m_Texture4 = m_Texture3;
 		sizex4 = sizex3;
