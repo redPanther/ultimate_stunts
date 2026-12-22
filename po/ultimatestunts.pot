@@ -1103,3 +1103,48 @@ msgstr ""
 
 msgid "Wrong way!"
 msgstr ""
+
+msgid "Time of day"
+msgstr ""
+
+msgid "Like the track"
+msgstr ""
+
+msgid "Morning"
+msgstr ""
+
+msgid "Day"
+msgstr ""
+
+msgid "Evening"
+msgstr ""
+
+msgid "Night"
+msgstr ""
+
+msgid "With headlights."
+msgstr ""
+
+msgid "Random"
+msgstr ""
+
+msgid "Weather"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Cloudy"
+msgstr ""
+
+msgid "Rain"
+msgstr ""
+
+msgid "The road is slippery."
+msgstr ""
+
+msgid "Sparks, dents, skid marks"
+msgstr ""
+
+msgid "Dents need modern lighting."
+msgstr ""

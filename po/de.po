@@ -1142,3 +1142,48 @@ msgstr "Zwischenzeit %d: %s"
 
 msgid "Wrong way!"
 msgstr "Falsche Richtung!"
+
+msgid "Time of day"
+msgstr "Tageszeit"
+
+msgid "Like the track"
+msgstr "Wie die Strecke"
+
+msgid "Morning"
+msgstr "Morgen"
+
+msgid "Day"
+msgstr "Tag"
+
+msgid "Evening"
+msgstr "Abend"
+
+msgid "Night"
+msgstr "Nacht"
+
+msgid "With headlights."
+msgstr "Mit Scheinwerfern."
+
+msgid "Random"
+msgstr "Zufällig"
+
+msgid "Weather"
+msgstr "Wetter"
+
+msgid "Clear"
+msgstr "Klar"
+
+msgid "Cloudy"
+msgstr "Bewölkt"
+
+msgid "Rain"
+msgstr "Regen"
+
+msgid "The road is slippery."
+msgstr "Die Straße ist rutschig."
+
+msgid "Sparks, dents, skid marks"
+msgstr "Funken, Dellen, Spuren"
+
+msgid "Dents need modern lighting."
+msgstr "Dellen brauchen modernes Licht."

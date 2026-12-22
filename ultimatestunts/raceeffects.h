@@ -1,0 +1,84 @@
+/***************************************************************************
+                          raceeffects.h  -  Skid marks, sparks and dents
+                             -------------------
+    copyright            : (C) 2026 by the Ultimate Stunts developers
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+
+#ifndef RACEEFFECTS_H
+#define RACEEFFECTS_H
+
+#include <vector>
+
+#include "car.h"
+#include "sceneshader.h"
+#include "vector.h"
+
+/*
+Effects that show what has happened in a race. All information comes from the
+moving objects, so they also work for replays and network games.
+*/
+class CRaceEffects
+{
+public:
+	CRaceEffects();
+
+	//To be called when the objects of a new race are loaded
+	void reset();
+
+	//To be called once per frame
+	void update();
+
+	void drawSkidMarks(const CVector &camera, float maxDistance) const;
+	void drawSparks() const;
+
+	//The dents in the body of a moving object
+	const std::vector<CSceneShader::SDent> &getDents(unsigned int movObj) const;
+
+private:
+	struct SWheelTrack
+	{
+		bool active;
+		CVector left, right; //end of the last mark
+		float strength;
+	};
+	struct SCarState
+	{
+		SWheelTrack wheels[4];
+		float damage;
+		std::vector<CSceneShader::SDent> dents;
+	};
+	std::vector<SCarState> m_Cars;
+
+	struct SMark
+	{
+		CVector corners[4];
+		float strength[2]; //begin, end
+		bool soft; //on grass etc.
+	};
+	std::vector<SMark> m_Marks; //when it's full, the oldest ones are replaced
+	unsigned int m_NextMark;
+
+	struct SSpark
+	{
+		CVector position, velocity;
+		float age, life;
+	};
+	std::vector<SSpark> m_Sparks;
+
+	void updateSkidMarks(const CCar *car, SCarState &state);
+	void updateSparks(const CCar *car);
+	void updateDents(const CCar *car, SCarState &state);
+	static float random(); //-1.0 .. 1.0
+};
+
+#endif

@@ -17,6 +17,7 @@
 #include <GL/gl.h>
 #include <cstdio>
 #include <cmath>
+#include "lconfig.h"
 #include "pi.h"
 
 #include "gamerenderer.h"
@@ -36,6 +37,7 @@ CGameRenderer::CGameRenderer()
 	m_GraphicWorld = new CGraphicWorld();
 	m_NumCameras = 1;
 	m_Shader = nullptr;
+	m_ShowEffects = true;
 	m_ShaderShadowSize = 0;
 	updateShader();
 
@@ -47,6 +49,7 @@ bool CGameRenderer::reloadConfiguration()
 	if(!CRenderer::reloadConfiguration()) return false;
 
 	if(!m_GraphicWorld->reloadConfiguration()) return false;
+	m_ShowEffects = theMainConfig->getValue("animation", "effects") != "false";
 
 	updateShader();
 
@@ -99,6 +102,14 @@ bool CGameRenderer::loadTrackData()
 			glFogfv(GL_FOG_COLOR, m_FogColor);
 	}
 
+	//Fog and rain make it impossible to see far
+	{
+		const CTrack::SEnv &env = theWorld->getTrack()->m_Environment;
+		float distance = TILESIZE * m_Settings.m_VisibleTiles * env.m_FogDistance;
+		glFogf(GL_FOG_END, distance);
+		glFogf(GL_FOG_DENSITY, 2.0/distance);
+	}
+
 	//Lighting:
 	CTrack *theTrack = theWorld->getTrack();
 	CVector lightCol = theTrack->m_Environment.m_LightColor;
@@ -122,6 +133,7 @@ void CGameRenderer::unloadTrackData()
 
 bool CGameRenderer::loadObjData()
 {
+	m_Effects.reset();
 	return m_GraphicWorld->loadObjects();
 }
 
@@ -149,6 +161,7 @@ void CGameRenderer::update()
 
 		updateShadows();
 		updateParticleSystems();
+		if(m_ShowEffects) m_Effects.update();
 		updateReflections();
 		//fprintf(stderr, "Update reflections: %.5f\n\n\n", _DebugTimer.getTime() - tstart);
 
@@ -500,6 +513,7 @@ void CGameRenderer::renderScene()
 	glEnableClientState(GL_NORMAL_ARRAY);
 	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
+	updateLamps();
 	if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 
 	//Draw the track
@@ -512,6 +526,13 @@ void CGameRenderer::renderScene()
 	{
 		if(m_Shader != nullptr) m_Shader->end();
 		return; //don't draw moving objects
+	}
+
+	if(m_ShowEffects && m_UpdateBodyReflection < 0)
+	{
+		if(m_Shader != nullptr) m_Shader->end();
+		m_Effects.drawSkidMarks(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
+		if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 	}
 
 	//Draw the moving objects
@@ -538,6 +559,78 @@ void CGameRenderer::renderScene()
 	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 	glDisableClientState(GL_NORMAL_ARRAY);
 	glDisableClientState(GL_VERTEX_ARRAY);
+
+	if(m_ShowEffects) m_Effects.drawSparks();
+	if(theWorld->m_Conditions.rain > 0.0) viewRain();
+}
+
+//The headlights of the closest cars
+void CGameRenderer::updateLamps()
+{
+	if(m_Shader == nullptr) return;
+	m_Shader->setWetness(theWorld->m_Conditions.rain);
+
+	std::vector<CSceneShader::SLamp> lamps;
+	std::vector<float> distances;
+	if(theWorld->getTrack()->m_Environment.m_Night)
+		for(unsigned int i=0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+		{
+			const CMovingObject *mo = theWorld->getMovingObject(i);
+			if(mo->m_Ghost || mo->getType() != CMessageBuffer::car) continue;
+			if(((const CCar *)mo)->m_RuleStatus.state == CCarRuleStatus::eCrashed) continue;
+
+			CSceneShader::SLamp lamp;
+			lamp.position = mo->m_Position + mo->m_OrientationMatrix * CVector(0.0, 0.2, -1.9);
+			lamp.direction = mo->m_OrientationMatrix * CVector(0.0, -0.04, -1.0);
+			float distance = (mo->m_Position - m_Camera->getPosition()).abs();
+			unsigned int pos = 0;
+			while(pos < distances.size() && distances[pos] < distance) pos++;
+			distances.insert(distances.begin() + pos, distance);
+			lamps.insert(lamps.begin() + pos, lamp);
+		}
+	m_Shader->setLamps(lamps);
+}
+
+void CGameRenderer::viewRain()
+{
+	const int numDrops = 2200;
+	const float size = 24.0, height = 14.0; //of the box around the camera
+	static std::vector<float> random;
+	if(random.empty())
+		for(int i=0; i < 3*numDrops; i++) random.push_back(float(rand() / (1.0 + RAND_MAX)));
+
+	//The streaks point in the direction in which the drops move for the viewer
+	const CVector fall(1.0, -11.0, 0.5);
+	const CVector &camera = m_Camera->getPosition();
+	const CMovingObject *mo = theWorld->getMovingObject(((CGameCamera *)m_Camera)->getTrackedObject());
+	CVector streak = 0.022 * (fall - mo->m_Velocity);
+	float t = theWorld->m_LastTime;
+
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_FOG);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE);
+	glBindTexture(GL_TEXTURE_2D, 0); //no texture
+
+	float light = theWorld->getTrack()->m_Environment.m_Night ? 0.35 : 0.85;
+	glBegin(GL_LINES);
+	for(int i=0; i < numDrops; i++)
+	{
+		CVector p(size*random[3*i], height*random[3*i+1], size*random[3*i+2]);
+		p += t * fall - camera;
+		p.x -= size   * (floorf(p.x / size)   + 0.5);
+		p.y -= height * (floorf(p.y / height) + 0.5);
+		p.z -= size   * (floorf(p.z / size)   + 0.5);
+		p += camera;
+		glColor4f(light, light, 1.05*light, 0.05);
+		glVertex3f(p.x, p.y, p.z);
+		glColor4f(light, light, 1.05*light, 0.50);
+		glVertex3f(p.x + streak.x, p.y + streak.y, p.z + streak.z);
+	}
+	glEnd();
+	glPopAttrib();
 }
 
 void CGameRenderer::viewBackground()
@@ -863,6 +956,8 @@ void CGameRenderer::viewMovObj(unsigned int n)
 		glTranslatef (r.x, r.y, r.z);
 		glMultMatrixf(b.m_OrientationMatrix.gl_mtr());
 
+		if(m_Shader != nullptr && m_ShowEffects && i == 1) m_Shader->setDents(m_Effects.getDents(n));
+
 		//The model and the reflection
 		if(dist < m_Settings.m_ReflectionDist)
 		{
@@ -876,6 +971,8 @@ void CGameRenderer::viewMovObj(unsigned int n)
 			m_GraphicWorld->getMovObjBound(b.m_Body)->draw(
 				&m_Settings, nullptr, lod, theWorld->m_LastTime);
 		}
+
+		if(m_Shader != nullptr && i == 1) m_Shader->setDents(std::vector<CSceneShader::SDent>());
 
 		glPopMatrix();
 	}
@@ -995,6 +1092,9 @@ void CGameRenderer::viewLensFlare()
 {
 	//No lens flare if no images are specified
 	if(m_GraphicWorld->m_LensFlare.size() == 0) return;
+
+	const CTrack::SEnv &env = theWorld->getTrack()->m_Environment;
+	if(env.m_CloudCover > 0.3 || env.m_Night) return;
 
 	CVector lightdir = -(theWorld->getTrack()->m_Environment.m_LightDirection);
 

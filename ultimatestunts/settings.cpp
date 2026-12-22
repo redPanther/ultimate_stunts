@@ -112,6 +112,20 @@ void CGameSettings::update()
 	addOption("classic", _("Classic"), _("Every real collision wrecks the car, like in the original game."));
 	addSlider("simulation", "global_t_accel", "1.2", 0.5, 2.0, 0.1,
 		_("Game speed"), _("1.0 is real time."));
+	add(SSetting::eChoice, "simulation", "time_of_day", "track", _("Time of day"));
+	addOption("track", _("Like the track"));
+	addOption("morning", _("Morning"));
+	addOption("day", _("Day"));
+	addOption("evening", _("Evening"));
+	addOption("night", _("Night"), _("With headlights."));
+	addOption("random", _("Random"));
+	add(SSetting::eChoice, "simulation", "weather", "track", _("Weather"));
+	addOption("track", _("Like the track"));
+	addOption("clear", _("Clear"));
+	addOption("cloudy", _("Cloudy"));
+	addOption("fog", _("Fog"));
+	addOption("rain", _("Rain"), _("The road is slippery."));
+	addOption("random", _("Random"));
 	add(SSetting::eSwitch, "simulation", "allow_reset", "true", _("Back to the road"),
 		_("A key puts your car back on the road. See Controls."));
 	add(SSetting::eSwitch, "simulation", "ghost", "true", _("Ghost car"),
@@ -197,6 +211,8 @@ void CGameSettings::update()
 		_("Up to which distance cars reflect their environment."));
 	add(SSetting::eSwitch, "graphics", "updatereflection", "true", _("Moving reflections"));
 	add(SSetting::eSwitch, "graphics", "lensflare_enable", "true", _("Lens flare"));
+	add(SSetting::eSwitch, "animation", "effects", "true", _("Sparks, dents, skid marks"),
+		_("Dents need modern lighting."));
 	add(SSetting::eSwitch, "animation", "crashsmoke", "true", _("Smoke from damaged cars"));
 	add(SSetting::eSwitch, "animation", "enable", "true", _("Moving scenery"));
 	addSlider("animation", "watertesselation", "10", 1, 20, 1, _("Water detail"),

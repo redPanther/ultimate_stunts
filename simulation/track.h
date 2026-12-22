@@ -84,6 +84,11 @@ public:
 		CVector m_HorizonSkyColor;
 		CVector m_FogColor;
 		CVector m_EnvironmentColor;
+
+		//Not in the track file, see conditions.h
+		bool m_Night = false;
+		float m_CloudCover = 0.0;  //0.0 = some clouds, 1.0 = overcast
+		float m_FogDistance = 1.0; //factor for the viewing distance
 	} m_Environment;
 
 	//Translates indices according to a lookup table

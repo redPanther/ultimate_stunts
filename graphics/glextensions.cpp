@@ -45,6 +45,7 @@ PFNGLDELETEPROGRAMPROC CGLExtensions::glDeleteProgram;
 PFNGLUSEPROGRAMPROC CGLExtensions::glUseProgram;
 PFNGLGETUNIFORMLOCATIONPROC CGLExtensions::glGetUniformLocation;
 PFNGLUNIFORM1IPROC CGLExtensions::glUniform1i;
+PFNGLUNIFORM1FPROC CGLExtensions::glUniform1f;
 PFNGLUNIFORM3FPROC CGLExtensions::glUniform3f;
 PFNGLUNIFORM2FVPROC CGLExtensions::glUniform2fv;
 PFNGLUNIFORMMATRIX4FVPROC CGLExtensions::glUniformMatrix4fv;
@@ -96,6 +97,7 @@ void CGLExtensions::scan()
 	hasShaders = load(glUseProgram, "glUseProgram") && hasShaders;
 	hasShaders = load(glGetUniformLocation, "glGetUniformLocation") && hasShaders;
 	hasShaders = load(glUniform1i, "glUniform1i") && hasShaders;
+	hasShaders = load(glUniform1f, "glUniform1f") && hasShaders;
 	hasShaders = load(glUniform3f, "glUniform3f") && hasShaders;
 	hasShaders = load(glUniform2fv, "glUniform2fv") && hasShaders;
 	hasShaders = load(glUniformMatrix4fv, "glUniformMatrix4fv") && hasShaders;

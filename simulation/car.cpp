@@ -1034,7 +1034,7 @@ void CCar::applyWheelForces()
 
 		CVector Mwheel;
 		CVector Fwheel = m_Wheel[i].getGroundForce(
-			Mwheel, vlong, vlat, m_Wheel[i].m_Mu * muGround, m_Wheel[i].m_Roll * rollGround);
+			Mwheel, vlong, vlat, m_Wheel[i].m_Mu * muGround * theWorld->m_Conditions.grip, m_Wheel[i].m_Roll * rollGround);
 
 		//Transform from wheel coordinates to car coordinates:
 		Fwheel = CVector(0,Fwheel.y,0) + Fwheel.x * wx + Fwheel.z * wz;

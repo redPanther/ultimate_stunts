@@ -76,7 +76,7 @@ add_library(us_simulation STATIC
   simulation/clientnet.cpp simulation/clientplayercontrol.cpp
   simulation/clientsim.cpp simulation/collisiondata.cpp
   simulation/collisiondetector.cpp simulation/collisionface.cpp
-  simulation/collisionmodel.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/hiscore.cpp
+  simulation/collisionmodel.cpp simulation/conditions.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/hiscore.cpp
   simulation/hiscorefile.cpp simulation/material.cpp simulation/message.cpp
   simulation/messagebuffer.cpp simulation/metaserver.cpp
   simulation/movingobject.cpp simulation/movobjinput.cpp
@@ -124,7 +124,7 @@ add_executable(ustunts
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
-  ultimatestunts/settings.cpp
+  ultimatestunts/raceeffects.cpp ultimatestunts/settings.cpp
   ultimatestunts/sndsample.cpp ultimatestunts/sound.cpp
   ultimatestunts/soundobj.cpp ultimatestunts/soundtools.cpp
   ultimatestunts/soundworld.cpp ultimatestunts/uscore.cpp

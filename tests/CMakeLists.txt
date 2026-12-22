@@ -10,6 +10,9 @@ function(add_test_conf name)
   file(MAKE_DIRECTORY ${dir})
   string(REPLACE "@usdatadir@" "${CMAKE_SOURCE_DIR}/data/" conf "${conf_template}")
   string(REPLACE "~/.ultimatestunts/saveddata/" "${dir}/" conf "${conf}")
+  if(name MATCHES "^rain_")
+    string(REPLACE "weather = track" "weather = rain" conf "${conf}")
+  endif()
   file(WRITE ${dir}/test.conf "${conf}")
 endfunction()
 
@@ -66,5 +69,11 @@ endforeach()
 # cliffs and a looping.
 foreach(name corners downhill clifftest hill serge)
   add_sim_test(finish_${name} --require-finish --time=400
+    cars/ferrarispider.conf tracks/${name}.track)
+endforeach()
+
+# The same on a wet road.
+foreach(name corners hill serge)
+  add_sim_test(rain_${name} --require-finish --time=400
     cars/ferrarispider.conf tracks/${name}.track)
 endforeach()

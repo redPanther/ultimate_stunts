@@ -41,7 +41,7 @@ uniform vec3 horizon;
 uniform vec3 sunGlow;     //color of the horizon below a low sun
 uniform vec3 cloudLight;
 uniform vec3 cloudShadow;
-uniform vec3 params;      //x: time, y: night
+uniform vec3 params;      //x: time, y: night, z: cloud cover
 
 float fbm(vec2 p)
 {
@@ -59,7 +59,7 @@ float fbm(vec2 p)
 float cumulus(vec2 p, float t)
 {
 	//Large areas with more and with less clouds
-	float cover = 0.60 - 0.20 * texture2D(noise, p * 0.31 + 0.1).g;
+	float cover = 0.60 - 0.42 * params.z - 0.20 * texture2D(noise, p * 0.31 + 0.1).g;
 	float n = fbm(p + 0.006 * texture2D(noise, p * 2.7 - t * 0.6).ba);
 
 	//Round tops: the same noise, folded
@@ -87,7 +87,7 @@ void main()
 	color += sunColor * (0.05 * pow(near, 8.0) + 0.25 * pow(near, 90.0)) * (1.0 - 0.8 * night);
 
 	//Stars
-	if(night > 0.0)
+	if(night > 0.0 && params.z < 0.9)
 	{
 		vec3 cell = floor(d * 170.0);
 		vec3 offset = fract(d * 170.0) - 0.5;
@@ -99,7 +99,7 @@ void main()
 
 	//The sun or the moon
 	float disk = night > 0.5 ? smoothstep(0.99955, 0.99970, cosSun) : smoothstep(0.99985, 0.99996, cosSun);
-	color += disk * (night > 0.5 ? vec3(0.85, 0.88, 0.95) : 3.0 * sunColor);
+	color += (1.0 - params.z) * disk * (night > 0.5 ? vec3(0.85, 0.88, 0.95) : 3.0 * sunColor);
 
 	if(d.y > 0.01)
 	{
@@ -141,7 +141,7 @@ void main()
 CSky::CSky()
 {
 	m_Program = m_NoiseTexture = 0;
-	m_Night = 0.0;
+	m_Night = m_CloudCover = 0.0;
 }
 
 CSky::~CSky()
@@ -213,16 +213,26 @@ static CVector mix(const CVector &a, const CVector &b, float f)
 	return (1.0-f) * a + f * b;
 }
 
-static float brightness(const CVector &c)
-{
-	return 0.3*c.x + 0.6*c.y + 0.1*c.z;
-}
-
-void CSky::setEnvironment(const CVector &lightDir, const CVector &lightColor,
-	const CVector &skyColor, const CVector &horizonColor)
+void CSky::setEnvironment(const CVector &lightDir,
+	const CVector &horizonColor, const CVector &fogColor, bool night, float cloudCover)
 {
 	m_ToSun = -lightDir.normal();
-	m_Night = brightness(lightColor) < 0.45 && brightness(skyColor) < 0.15 ? 1.0 : 0.0;
+	m_Night = night ? 1.0 : 0.0;
+	m_CloudCover = cloudCover;
+	setColors(horizonColor);
+
+	//Gray, and the same everywhere, below thick clouds
+	float c = m_CloudCover;
+	m_Horizon     = mix(m_Horizon, fogColor, 0.9*c);
+	m_Zenith      = mix(m_Zenith, 0.8 * fogColor, 0.8*c);
+	m_SunGlow     = mix(m_SunGlow, m_Horizon, c);
+	m_SunColor    = (1.0 - 0.9*c) * m_SunColor;
+	m_CloudLight  = mix(m_CloudLight, 1.25 * fogColor, 0.85*c);
+	m_CloudShadow = mix(m_CloudShadow, 0.62 * fogColor, 0.85*c);
+}
+
+void CSky::setColors(const CVector &horizonColor)
+{
 
 	if(m_Night > 0.5)
 	{
@@ -278,7 +288,7 @@ void CSky::draw(float time) const
 	setUniform("sunGlow", m_SunGlow);
 	setUniform("cloudLight", m_CloudLight);
 	setUniform("cloudShadow", m_CloudShadow);
-	setUniform("params", CVector(0.0012 * time, m_Night, 0.0));
+	setUniform("params", CVector(0.0012 * time, m_Night, m_CloudCover));
 
 	glBindTexture(GL_TEXTURE_2D, m_NoiseTexture);
 

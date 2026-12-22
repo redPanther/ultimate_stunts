@@ -33,8 +33,8 @@ public:
 	//False if the OpenGL driver can't do it. Requires an OpenGL context.
 	bool init();
 
-	void setEnvironment(const CVector &lightDir, const CVector &lightColor,
-		const CVector &skyColor, const CVector &horizonColor);
+	void setEnvironment(const CVector &lightDir, const CVector &horizonColor,
+		const CVector &fogColor,		bool night, float cloudCover);
 
 	//The average color just above the horizon, for the fog
 	const CVector &getHorizonColor() const {return m_Horizon;}
@@ -46,9 +46,10 @@ private:
 	GLuint m_Program, m_NoiseTexture;
 
 	CVector m_ToSun, m_SunColor, m_Zenith, m_Horizon, m_SunGlow, m_CloudLight, m_CloudShadow;
-	float m_Night;
+	float m_Night, m_CloudCover;
 
 	void createNoise();
+	void setColors(const CVector &horizonColor);
 	void setUniform(const char *name, const CVector &v) const;
 };
 

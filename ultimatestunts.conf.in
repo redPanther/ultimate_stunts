@@ -154,6 +154,9 @@ enable = true
 #disabled globally).
 watertesselation = 10
 
+#meta Show sparks, dents and skid marks?|YESNO
+effects = true
+
 #meta Enable crash smoke animation?|YESNO
 crashsmoke = true
 
@@ -255,6 +258,12 @@ global_t_accel = 1.2
 #hard    -> a few collisions wreck a car
 #classic -> every real collision wrecks the car, like in the original game
 difficulty = normal
+
+#meta Time of day:|SWITCH:track;morning;day;evening;night;random
+time_of_day = track
+
+#meta Weather:|SWITCH:track;clear;cloudy;fog;rain;random
+weather = track
 
 #meta Show your best race on every track as a ghost car?|YESNO
 ghost = true

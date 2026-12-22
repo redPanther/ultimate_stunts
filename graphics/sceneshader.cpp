@@ -16,6 +16,7 @@
 
 #include "glextensions.h"
 #include "sceneshader.h"
+#include "cstring.h"
 
 //Half the size of the area that is covered by a shadow map, in m
 static const float cascadeRadius[CSceneShader::NUM_CASCADES] = {30.0, 160.0};
@@ -30,14 +31,41 @@ static const char *sceneVertexShader = R"(#version 120
 varying vec3 eyePos;
 varying vec3 normal;
 varying vec2 texCoord;
+varying float damage;
+
+uniform int numDents;
+uniform vec3 dentPos[8];
+uniform vec3 dentDir[8];
+uniform vec3 dentSize[8]; //radius, depth
 
 void main()
 {
-	vec4 pos = gl_ModelViewMatrix * gl_Vertex;
+	vec4 vertex = gl_Vertex;
+	vec3 n = gl_Normal;
+	damage = 0.0;
+
+	for(int i=0; i < 8; i++)
+		if(i < numDents)
+		{
+			vec3 d = gl_Vertex.xyz - dentPos[i];
+			float r = dentSize[i].x;
+			float inside = max(1.0 - dot(d, d) / (r*r), 0.0);
+			vec3 c = gl_Vertex.xyz;
+			float crumple = 1.0 + 0.45 * sin(17.0*c.x + 9.0*c.y) * sin(13.0*c.z + 11.0*c.y);
+			float depth = dentSize[i].y * crumple;
+
+			vertex.xyz += depth * inside * inside * dentDir[i];
+			//The change of the depth turns the normal
+			n += 4.0 * depth * inside / (r*r) * dot(n, dentDir[i]) * d;
+			n += 0.5 * inside * vec3(sin(31.0*c.y + 12.0*c.z), sin(29.0*c.z), sin(27.0*c.x + 14.0*c.y));
+			damage = max(damage, inside * min(6.0 * dentSize[i].y, 1.0));
+		}
+
+	vec4 pos = gl_ModelViewMatrix * vertex;
 	eyePos = pos.xyz;
-	normal = gl_NormalMatrix * gl_Normal;
+	normal = gl_NormalMatrix * n;
 	texCoord = gl_MultiTexCoord0.xy;
-	gl_Position = ftransform();
+	gl_Position = gl_ModelViewProjectionMatrix * vertex;
 }
 )";
 
@@ -45,6 +73,7 @@ static const char *sceneFragmentShader = R"(#version 120
 varying vec3 eyePos;
 varying vec3 normal;
 varying vec2 texCoord;
+varying float damage;
 
 uniform sampler2D tex;
 uniform bool textured;
@@ -53,6 +82,11 @@ uniform bool ghost;
 
 uniform vec3 worldUp; //in eye coordinates
 uniform int fogMode;  //0: off, 1: linear, 2: exp, 3: exp2
+
+uniform int numLamps;
+uniform vec3 lampPos[4]; //in eye coordinates
+uniform vec3 lampDir[4];
+uniform float wet;
 
 uniform bool shadows;
 uniform sampler2DShadow shadowMap0;
@@ -93,6 +127,24 @@ float sunlight(vec3 n, float ndotl)
 	return light;
 }
 
+vec3 lampLight(vec3 n)
+{
+	float sum = 0.0;
+	for(int i=0; i < 4; i++)
+		if(i < numLamps)
+		{
+			vec3 d = eyePos - lampPos[i];
+			float dist = length(d);
+			d /= max(dist, 0.01);
+			float beam = smoothstep(0.86, 0.985, dot(d, lampDir[i]));
+
+			//The road is seen at a small angle, and would be too dark otherwise
+			float angle = 0.35 + 0.65 * max(-dot(n, d), 0.0);
+			sum += beam * angle / (1.0 + dist*dist / 1300.0);
+		}
+	return 2.2 * sum * vec3(1.0, 0.94, 0.80);
+}
+
 void main()
 {
 	vec3 n = normalize(normal);
@@ -108,13 +160,14 @@ void main()
 
 		//Surfaces reflect more when you look along them
 		float fresnel = pow(1.0 - clamp(dot(n, toEye), 0.0, 1.0), 3.0);
-		color.a = clamp(gl_FrontMaterial.diffuse.a * (0.7 + 1.3 * fresnel), 0.0, 1.0);
+		color.a = clamp(gl_FrontMaterial.diffuse.a * (0.7 + 1.3 * fresnel) * (1.0 - 0.8 * damage), 0.0, 1.0);
 	}
 	else
 	{
 		vec4 base = gl_FrontMaterial.diffuse;
 		if(textured) base *= texture2D(tex, texCoord);
 		if(base.a < 0.02) discard;
+		base.rgb *= 1.0 - 0.55 * damage; //scratched paint
 
 		vec3 toLight = normalize(gl_LightSource[0].position.xyz);
 		float ndotl = max(dot(n, toLight), 0.0);
@@ -126,9 +179,18 @@ void main()
 
 		float highlight = pow(max(dot(n, normalize(toLight + toEye)), 0.0), 60.0);
 
-		color.rgb = base.rgb * (ambient + sun * ndotl * gl_LightSource[0].diffuse.rgb);
+		color.rgb = base.rgb * (ambient + sun * ndotl * gl_LightSource[0].diffuse.rgb + lampLight(n));
 		color.rgb += 0.5 * sun * highlight * gl_FrontMaterial.specular.rgb * gl_LightSource[0].diffuse.rgb;
 		color.a = base.a;
+
+		if(wet > 0.0)
+		{
+			//A thin layer of water: darker, but it reflects the sky at small angles
+			float level = wet * smoothstep(0.6, 0.95, dot(n, worldUp));
+			float fresnel = pow(1.0 - clamp(dot(n, toEye), 0.0, 1.0), 4.0);
+			color.rgb *= 1.0 - 0.3 * level;
+			color.rgb = mix(color.rgb, 1.1 * gl_Fog.color.rgb, 0.6 * level * fresnel);
+		}
 		if(ghost) color.rgb = 0.35 * color.rgb + vec3(0.30, 0.45, 0.60) * (0.6 + 0.8 * dot(color.rgb, vec3(0.33)));
 	}
 
@@ -222,6 +284,20 @@ bool CSceneShader::init(unsigned int shadowMapSize)
 	m_LocTexelSize   = ext.glGetUniformLocation(m_Scene.id, "texelSize");
 	m_LocWorldUp     = ext.glGetUniformLocation(m_Scene.id, "worldUp");
 	m_LocFogMode     = ext.glGetUniformLocation(m_Scene.id, "fogMode");
+	m_LocNumLamps    = ext.glGetUniformLocation(m_Scene.id, "numLamps");
+	m_LocWet         = ext.glGetUniformLocation(m_Scene.id, "wet");
+	for(int i=0; i < MAX_LAMPS; i++)
+	{
+		m_LocLampPos[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("lampPos[%d]", 40, i).c_str());
+		m_LocLampDir[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("lampDir[%d]", 40, i).c_str());
+	}
+	m_LocNumDents    = ext.glGetUniformLocation(m_Scene.id, "numDents");
+	for(int i=0; i < MAX_DENTS; i++)
+	{
+		m_LocDentPos[i]  = ext.glGetUniformLocation(m_Scene.id, CString().format("dentPos[%d]", 40, i).c_str());
+		m_LocDentDir[i]  = ext.glGetUniformLocation(m_Scene.id, CString().format("dentDir[%d]", 40, i).c_str());
+		m_LocDentSize[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("dentSize[%d]", 40, i).c_str());
+	}
 	m_LocGhost       = ext.glGetUniformLocation(m_Scene.id, "ghost");
 	m_LocShadows     = ext.glGetUniformLocation(m_Scene.id, "shadows");
 
@@ -430,12 +506,24 @@ void CSceneShader::begin(const CCamera &camera)
 	setTextured(true);
 	setReflection(false);
 	setGhost(false);
+	setDents(std::vector<SDent>());
 
 	//The camera axes in world coordinates
 	CVector ex = orientation * CVector(1,0,0);
 	CVector ey = orientation * CVector(0,1,0);
 	CVector ez = orientation * CVector(0,0,1);
 	ext.glUniform3f(m_LocWorldUp, ex.y, ey.y, ez.y);
+
+	int numLamps = m_Lamps.size();
+	if(numLamps > MAX_LAMPS) numLamps = MAX_LAMPS;
+	for(int i=0; i < numLamps; i++)
+	{
+		CVector pos = m_Lamps[i].position - position, dir = m_Lamps[i].direction;
+		ext.glUniform3f(m_LocLampPos[i], pos.dotProduct(ex), pos.dotProduct(ey), pos.dotProduct(ez));
+		ext.glUniform3f(m_LocLampDir[i], dir.dotProduct(ex), dir.dotProduct(ey), dir.dotProduct(ez));
+	}
+	ext.glUniform1i(m_LocNumLamps, numLamps);
+	ext.glUniform1f(m_LocWet, m_Wetness);
 
 	int fogMode = 0;
 	if(glIsEnabled(GL_FOG))
@@ -493,6 +581,21 @@ void CSceneShader::setGhost(bool ghost)
 {
 	CGLExtensions ext;
 	ext.glUniform1i(m_LocGhost, ghost);
+}
+
+void CSceneShader::setDents(const std::vector<SDent> &dents)
+{
+	CGLExtensions ext;
+	int number = dents.size();
+	if(number > MAX_DENTS) number = MAX_DENTS;
+	for(int i=0; i < number; i++)
+	{
+		const SDent &d = dents[i];
+		ext.glUniform3f(m_LocDentPos[i], d.position.x, d.position.y, d.position.z);
+		ext.glUniform3f(m_LocDentDir[i], d.direction.x, d.direction.y, d.direction.z);
+		ext.glUniform3f(m_LocDentSize[i], d.radius, d.depth, 0.0);
+	}
+	ext.glUniform1i(m_LocNumDents, number);
 }
 
 void CSceneShader::setReflection(bool reflection)

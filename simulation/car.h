@@ -121,6 +121,7 @@ public:
 	float m_GhostDelta = 0.0;
 	bool m_HasGhostDelta = false;
 
+	const CVector &getBodySize() const {return m_BodySize;}
 	float getMaxSteeringAngle() const {return m_FrontSteerMax;}
 	float getMaxBrakeDeceleration() const; //the grip of the wheels is not included
 

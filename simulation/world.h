@@ -33,6 +33,7 @@ using namespace std;
 #include "collision.h"
 #include "collisiondetector.h"
 #include "chatsystem.h"
+#include "conditions.h"
 
 #include "datamanager.h"
 
@@ -66,6 +67,8 @@ public:
 	//Collision data
 	CCollisionDetector m_Detector;
 	vector<CCollision> m_Collisions; //is re-filled by the simulation on every frame
+
+	SConditions m_Conditions; //weather
 
 	//Rule data
 	float m_LastTime, m_Lastdt; //to be set by the game core

@@ -491,6 +491,8 @@ void CAIPlayerCar::planSpeed()
 	float carMu = m_Car->m_Wheel[0].m_Mu;
 	if(m_Car->m_Wheel[2].m_Mu < carMu) carMu = m_Car->m_Wheel[2].m_Mu;
 
+	carMu *= theWorld->m_Conditions.grip;
+
 	//High and narrow cars roll over before they lose their grip
 	const CCarWheel &wheel = m_Car->m_Wheel[0];
 	float height = wheel.m_Radius - wheel.m_NeutralPos.y; //of the center of mass

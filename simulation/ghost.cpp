@@ -149,6 +149,10 @@ void CGhost::addHumanPlayer(unsigned int movObjID, const CObjectChoice &choice)
 
 void CGhost::loadObject()
 {
+	//Races in the rain are slower, so they have their own ghost
+	if(theWorld->m_Conditions.rain > 0.0)
+		m_Filename = m_Filename.mid(0, m_Filename.length() - 6) + "-rain.ghost";
+
 	if(m_Recorders.empty() || !load() || !m_Show) return;
 
 	CParamList plist = m_Choice.m_Parameters;

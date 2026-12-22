@@ -465,6 +465,10 @@ void CGameCore::loadTrackData()
 		printf("Loading the track failed\n");
 		exit(EXIT_FAILURE); //TODO: return to menu
 	}
+
+	//Replays and network games don't know the weather
+	m_World->m_Conditions = SConditions();
+	m_World->m_Conditions.apply(m_World->getTrack()->m_Environment, m_GameType == eLocalGame);
 }
 
 void CGameCore::loadMovObjData()

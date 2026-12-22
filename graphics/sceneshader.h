@@ -16,6 +16,8 @@
 
 #include <GL/gl.h>
 
+#include <vector>
+
 #include "vector.h"
 #include "matrix.h"
 #include "camera.h"
@@ -51,6 +53,15 @@ public:
 	const CVector &getShadowCenter() const {return m_ShadowCenter;}
 	float getShadowRadius() const {return m_ShadowRadius;}
 
+	//Headlights of cars; at most MAX_LAMPS are used
+	enum {MAX_LAMPS = 4};
+	struct SLamp {CVector position, direction;};
+	void setLamps(const std::vector<SLamp> &lamps) {m_Lamps = lamps;}
+
+	//Surfaces shine when it rains
+	void setWetness(float wetness) {m_Wetness = wetness;}
+
+	//The settings above are used by the next begin()
 	void begin(const CCamera &camera);
 	void end();
 
@@ -61,6 +72,15 @@ public:
 	void setTextured(bool textured);
 	void setReflection(bool reflection); //draw with a sphere map
 	void setGhost(bool ghost); //pale colors
+
+	//Deformation of the next objects, in their own coordinates
+	enum {MAX_DENTS = 8};
+	struct SDent
+	{
+		CVector position, direction; //direction: inwards
+		float radius, depth;
+	};
+	void setDents(const std::vector<SDent> &dents);
 
 	//Returns 0 if it fails
 	static GLuint compileProgram(const char *vertex, const char *fragment);
@@ -76,7 +96,11 @@ private:
 	SProgram m_Scene, m_Depth;
 	SProgram *m_Current;
 
-	GLint m_LocEyeToShadow, m_LocTexelSize, m_LocWorldUp, m_LocFogMode, m_LocShadows, m_LocGhost;
+	GLint m_LocEyeToShadow, m_LocTexelSize, m_LocWorldUp, m_LocFogMode, m_LocShadows, m_LocGhost, m_LocNumLamps, m_LocWet;
+	GLint m_LocLampPos[MAX_LAMPS], m_LocLampDir[MAX_LAMPS];
+	std::vector<SLamp> m_Lamps;
+	GLint m_LocNumDents, m_LocDentPos[MAX_DENTS], m_LocDentDir[MAX_DENTS], m_LocDentSize[MAX_DENTS];
+	float m_Wetness = 0.0;
 
 	unsigned int m_ShadowSize;
 	GLuint m_ShadowTexture[NUM_CASCADES], m_FrameBuffer[NUM_CASCADES];

@@ -54,6 +54,8 @@ protected:
 
 	std::unique_ptr<CSky> m_Sky; //empty if the old sky is used
 
+	float m_HorizonAlpha;
+
 	CVector m_SkyColor;
 	CVector m_HorizonSkyColor;
 	CVector m_FogColor;

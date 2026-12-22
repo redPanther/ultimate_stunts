@@ -18,6 +18,7 @@
 #ifndef GAMERENDERER_H
 #define GAMERENDERER_H
 
+#include "raceeffects.h"
 #include "renderer.h"
 #include "gamecamera.h"
 #include "sceneshader.h"
@@ -74,6 +75,10 @@ protected:
 	void viewBackground();
 	void viewMovObj(unsigned int n);
 	void viewGhost(unsigned int n);
+	void viewRain();
+	CRaceEffects m_Effects;
+	bool m_ShowEffects;
+	void updateLamps();
 
 	void viewDashboard(unsigned int n);
 	void viewLensFlare();

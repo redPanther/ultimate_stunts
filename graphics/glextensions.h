@@ -80,6 +80,7 @@ public:
 	static PFNGLUSEPROGRAMPROC glUseProgram;
 	static PFNGLGETUNIFORMLOCATIONPROC glGetUniformLocation;
 	static PFNGLUNIFORM1IPROC glUniform1i;
+	static PFNGLUNIFORM1FPROC glUniform1f;
 	static PFNGLUNIFORM3FPROC glUniform3f;
 	static PFNGLUNIFORM2FVPROC glUniform2fv;
 	static PFNGLUNIFORMMATRIX4FVPROC glUniformMatrix4fv;

@@ -50,13 +50,18 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 		if(m_Sky->init())
 			m_Sky->setEnvironment(
 				m_ParamList.getValue("lightdir", "0,-1,0").toVector(),
-				m_ParamList.getValue("lightcol", "1,1,1").toVector(),
-				m_SkyColor, m_HorizonSkyColor);
+				m_HorizonSkyColor, m_FogColor,
+				m_ParamList.getValue("night", "false") == "true",
+				m_ParamList.getValue("cloudcover", "0.0").toFloat());
 		else
 			m_Sky.reset();
 	}
 	else
 		m_Sky.reset();
+
+	//Far away things disappear in the fog
+	float distance = m_ParamList.getValue("fogdistance", "1.0").toFloat();
+	m_HorizonAlpha = distance < 1.0 ? 1.4 * (distance - 0.3) : 1.0;
 
 	RGBImageRec *image = nullptr;
 	{
@@ -150,6 +155,7 @@ void CBackground::draw() const
 		glColor3f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z);
 
 		if(!m_Sky) drawClouds();
+		glColor4f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z, m_HorizonAlpha);
 		drawHorizon();
 
 		glColor3f(1,1,1);

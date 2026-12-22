@@ -294,8 +294,14 @@ bool CGraphicWorld::loadWorld()
 	p.name = "lightdir";
 	p.value = m_World->getTrack()->m_Environment.m_LightDirection;
 	plist.push_back(p);
-	p.name = "lightcol";
-	p.value = m_World->getTrack()->m_Environment.m_LightColor;
+	p.name = "night";
+	p.value = CString(m_World->getTrack()->m_Environment.m_Night);
+	plist.push_back(p);
+	p.name = "cloudcover";
+	p.value = CString(m_World->getTrack()->m_Environment.m_CloudCover);
+	plist.push_back(p);
+	p.name = "fogdistance";
+	p.value = CString(m_World->getTrack()->m_Environment.m_FogDistance);
 	plist.push_back(p);
 	p.name = "horizonskycol";
 	p.value = m_World->getTrack()->m_Environment.m_HorizonSkyColor;
