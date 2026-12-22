@@ -1,1 +1,59 @@
-# ultimate_stunts
+# Ultimate Stunts
+
+Ein 3D-Rennspiel mit Loopings, Sprungschanzen und Streckeneditor, ein Remake
+des DOS-Klassikers *Stunts* (1990).
+
+Dieses Repository setzt das Originalprojekt von CJP und anderen fort
+([SourceForge](https://sourceforge.net/projects/ultimatestunts/), letzter Stand
+0.7.8, SVN r300 vom Januar 2017). Ziel ist, das Spiel auf heutigen Systemen
+lauffähig zu halten, zu modernisieren und weiterzuentwickeln.
+
+## Bauen (Ubuntu/Debian)
+
+```bash
+sudo apt install build-essential cmake pkg-config gettext \
+  libsdl1.2-dev libsdl-image1.2-dev libgl-dev \
+  libopenal-dev libalut-dev libvorbis-dev
+```
+
+```bash
+cmake -S . -B build
+cmake --build build -j
+```
+
+Ohne `libvorbis-dev` baut das Spiel ebenfalls, dann aber ohne Musik.
+
+## Starten
+
+Aus dem Projektverzeichnis:
+
+```bash
+./build/bin/ustunts
+```
+
+| Programm | Zweck |
+|---|---|
+| `ustunts` | das Spiel |
+| `ustuntstrackedit` | Streckeneditor |
+| `ustunts3dedit` | Editor für 3D-Modelle (Kommandozeile) |
+| `ustuntsserver` | Server für Netzwerkspiele |
+| `ustuntsai` | Computergegner als eigener Client |
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `shared/` | Grundlagen: Dateien, Mathematik, Konfiguration |
+| `simulation/` | Fahrphysik, Kollision, Spielregeln, Netzwerk |
+| `graphics/` | OpenGL-Renderer und Menüoberfläche |
+| `ultimatestunts/`, `trackedit/`, `stunts3dedit/`, `stuntsserver/`, `stuntsai/` | die Programme |
+| `data/` | Autos, Strecken, Texturen, Klänge, Übersetzungen |
+| `doc/` | Originaldokumentation |
+
+Das alte Autotools-System (`configure.ac`, `Makefile.am`) liegt noch bei, gebaut
+wird aber mit CMake.
+
+## Lizenz
+
+GPL Version 2, siehe [LICENSE](LICENSE). Herkunft der Spieldaten, soweit
+bekannt: [data/licenses.txt](data/licenses.txt).

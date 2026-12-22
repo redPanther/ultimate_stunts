@@ -1,0 +1,181 @@
+cmake_minimum_required(VERSION 3.16)
+project(ultimatestunts VERSION 0.7.8 LANGUAGES C CXX)
+
+include(GNUInstallDirs)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
+endif()
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+# ---------------------------------------------------------------- dependencies
+set(OpenGL_GL_PREFERENCE GLVND)
+find_package(PkgConfig REQUIRED)
+find_package(OpenGL REQUIRED)
+find_package(Threads REQUIRED)
+find_package(Intl REQUIRED)
+pkg_check_modules(SDL REQUIRED IMPORTED_TARGET sdl)
+pkg_check_modules(SDL_IMAGE REQUIRED IMPORTED_TARGET SDL_image)
+
+# Sound is optional; without vorbisfile there are sound effects but no music.
+pkg_check_modules(OPENAL IMPORTED_TARGET openal)
+pkg_check_modules(ALUT IMPORTED_TARGET freealut)
+pkg_check_modules(VORBISFILE IMPORTED_TARGET vorbisfile)
+
+set(HAVE_SDL 1)
+set(HAVE_SDL_IMAGE 1)
+set(SDL_IMAGE_HEADER 1)
+set(HAVE_GLEXT_H 1)
+if(OPENAL_FOUND AND ALUT_FOUND)
+  set(HAVE_LIBOPENAL 1)
+  set(OPENAL_HEADER 1)
+  set(ALUT_HEADER 1)
+  set(HAVE_LIBALUT 1)
+  if(VORBISFILE_FOUND)
+    set(HAVE_VORBISFILE 1)
+  else()
+    message(WARNING "vorbisfile not found (Debian/Ubuntu: libvorbis-dev): building without music")
+  endif()
+else()
+  message(WARNING "OpenAL/ALUT not found: building without sound")
+endif()
+
+configure_file(cmake/config.h.in ${CMAKE_BINARY_DIR}/generated/config.h @ONLY)
+
+# ------------------------------------------------------- settings for all code
+add_library(us_common INTERFACE)
+target_compile_definitions(us_common INTERFACE
+  HAVE_CONFIG_H
+  SYSCONFDIR="${CMAKE_INSTALL_FULL_SYSCONFDIR}")
+target_include_directories(us_common INTERFACE ${CMAKE_BINARY_DIR}/generated)
+# Sources and the font texture are ISO 8859-1, not UTF-8.
+target_compile_options(us_common INTERFACE
+  -Wall -finput-charset=ISO-8859-1 -fexec-charset=ISO-8859-1)
+
+# ------------------------------------------------------------------- libraries
+add_library(us_shared STATIC
+  shared/binbuffer.cpp shared/bthread.cpp shared/cfile.cpp shared/cstring.cpp
+  shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp
+  shared/generalmatrix.cpp shared/generalvector.cpp shared/glbfile.cpp
+  shared/hello.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp
+  shared/timer.cpp shared/usmisc.cpp shared/vector.cpp)
+target_include_directories(us_shared PUBLIC shared)
+target_link_libraries(us_shared PUBLIC
+  us_common PkgConfig::SDL Threads::Threads Intl::Intl)
+
+add_library(us_simulation STATIC
+  simulation/aiplayercar.cpp simulation/approximation.cpp simulation/bound.cpp
+  simulation/car.cpp simulation/carengine.cpp simulation/carinput.cpp
+  simulation/carrulestatus.cpp simulation/carwheel.cpp
+  simulation/chatmessage.cpp simulation/chatsystem.cpp
+  simulation/clientnet.cpp simulation/clientplayercontrol.cpp
+  simulation/clientsim.cpp simulation/collisiondata.cpp
+  simulation/collisiondetector.cpp simulation/collisionface.cpp
+  simulation/collisionmodel.cpp simulation/gamecore.cpp simulation/hiscore.cpp
+  simulation/hiscorefile.cpp simulation/material.cpp simulation/message.cpp
+  simulation/messagebuffer.cpp simulation/metaserver.cpp
+  simulation/movingobject.cpp simulation/movobjinput.cpp
+  simulation/netfilecontrol.cpp simulation/objectchoice.cpp
+  simulation/physics.cpp simulation/player.cpp simulation/playercontrol.cpp
+  simulation/replayer.cpp simulation/rulecontrol.cpp simulation/simulation.cpp
+  simulation/stuntsnet.cpp simulation/textmessage.cpp simulation/tilemodel.cpp
+  simulation/track.cpp simulation/udpnet.cpp simulation/world.cpp)
+target_include_directories(us_simulation PUBLIC simulation)
+target_link_libraries(us_simulation PUBLIC us_shared)
+
+add_library(us_graphics STATIC
+  graphics/background.cpp graphics/colorselect.cpp graphics/console.cpp
+  graphics/dashboard.cpp graphics/dynamicreflection.cpp
+  graphics/dynamicshadow.cpp graphics/fileselect.cpp graphics/font.cpp
+  graphics/glextensions.cpp graphics/graphicworld.cpp graphics/graphobj.cpp
+  graphics/gui.cpp graphics/guipage.cpp graphics/iconbar.cpp
+  graphics/iconlist.cpp graphics/image.c graphics/inputbox.cpp
+  graphics/keyinputbox.cpp graphics/label.cpp graphics/listbox.cpp
+  graphics/lodtexture.cpp graphics/longmenu.cpp graphics/menu.cpp
+  graphics/messagebox.cpp graphics/mousecursor.cpp graphics/objectviewer.cpp
+  graphics/objectviewwidget.cpp graphics/particlesystem.cpp
+  graphics/reflection.cpp graphics/renderer.cpp graphics/renderwidget.cpp
+  graphics/smoke.cpp graphics/staticreflection.cpp graphics/texture.cpp
+  graphics/widget.cpp graphics/winsystem.cpp)
+target_include_directories(us_graphics PUBLIC graphics)
+target_link_libraries(us_graphics PUBLIC
+  us_simulation PkgConfig::SDL_IMAGE OpenGL::GL)
+
+add_library(us_trackedit STATIC
+  trackedit/actionwidget.cpp trackedit/compass.cpp trackedit/edittrack.cpp
+  trackedit/environmentaction.cpp trackedit/mainpage.cpp
+  trackedit/replaceaction.cpp trackedit/replaceactionwidget.cpp
+  trackedit/resizeaction.cpp trackedit/routetracker.cpp
+  trackedit/scenerypreview.cpp trackedit/tecamera.cpp trackedit/tegui.cpp
+  trackedit/temanager.cpp trackedit/terenderer.cpp trackedit/tetile.cpp
+  trackedit/tileselect.cpp trackedit/trackdocument.cpp trackedit/trkfile.cpp)
+target_include_directories(us_trackedit PUBLIC trackedit)
+target_link_libraries(us_trackedit PUBLIC us_graphics)
+
+# ---------------------------------------------------------------- executables
+add_executable(ustunts
+  ultimatestunts/carviewer.cpp ultimatestunts/gamecamera.cpp
+  ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
+  ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
+  ultimatestunts/main.cpp ultimatestunts/music.cpp
+  ultimatestunts/sndsample.cpp ultimatestunts/sound.cpp
+  ultimatestunts/soundobj.cpp ultimatestunts/soundtools.cpp
+  ultimatestunts/soundworld.cpp ultimatestunts/uscore.cpp
+  ultimatestunts/usserver.cpp)
+target_link_libraries(ustunts PRIVATE us_trackedit)
+if(HAVE_LIBOPENAL)
+  target_link_libraries(ustunts PRIVATE PkgConfig::ALUT PkgConfig::OPENAL)
+endif()
+if(HAVE_VORBISFILE)
+  target_link_libraries(ustunts PRIVATE PkgConfig::VORBISFILE)
+endif()
+
+add_executable(ustuntstrackedit trackedit/main.cpp)
+target_link_libraries(ustuntstrackedit PRIVATE us_trackedit)
+
+add_executable(ustuntsserver
+  stuntsserver/consolethread.cpp stuntsserver/gamecorethread.cpp
+  stuntsserver/main.cpp stuntsserver/networkthread.cpp
+  stuntsserver/uploadmanager.cpp)
+target_link_libraries(ustuntsserver PRIVATE us_simulation)
+
+add_executable(ustuntsai stuntsai/main.cpp)
+target_link_libraries(ustuntsai PRIVATE us_simulation)
+
+# The *funcs.cpp files here are #included by main.cpp, not compiled separately.
+add_executable(ustunts3dedit
+  stunts3dedit/3ds.cpp stunts3dedit/editcamera.cpp
+  stunts3dedit/editgraphobj.cpp stunts3dedit/editrenderer.cpp
+  stunts3dedit/load3ds.cpp stunts3dedit/loadglt.cpp stunts3dedit/loadlwo.cpp
+  stunts3dedit/loadobj.cpp stunts3dedit/loadraw.cpp stunts3dedit/lw.c
+  stunts3dedit/main.cpp stunts3dedit/textureloader.cpp)
+target_link_libraries(ustunts3dedit PRIVATE us_graphics)
+
+# --------------------------------------------------------- configuration, data
+set(usdatadir ${CMAKE_INSTALL_FULL_DATADIR}/ultimatestunts/)
+configure_file(ultimatestunts.conf.in ${CMAKE_BINARY_DIR}/ultimatestunts.conf @ONLY)
+
+# When started from the source tree, the programs read ./ultimatestunts.conf
+# and rewrite it when settings change, so never overwrite an existing one.
+if(NOT EXISTS ${CMAKE_SOURCE_DIR}/ultimatestunts.conf)
+  configure_file(${CMAKE_BINARY_DIR}/ultimatestunts.conf
+                 ${CMAKE_SOURCE_DIR}/ultimatestunts.conf COPYONLY)
+endif()
+
+add_custom_target(run
+  COMMAND $<TARGET_FILE:ustunts>
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  DEPENDS ustunts
+  USES_TERMINAL)
+
+install(TARGETS ustunts ustuntstrackedit ustuntsserver ustuntsai ustunts3dedit)
+install(FILES ${CMAKE_BINARY_DIR}/ultimatestunts.conf
+        DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR})
+install(DIRECTORY data/cars data/environment data/lang data/misc data/music
+                  data/textures data/tiles data/tracks
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
+install(FILES data/textures.dat DESTINATION ${CMAKE_INSTALL_DATADIR}/ultimatestunts)
