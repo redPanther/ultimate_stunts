@@ -24,6 +24,8 @@ namespace std
 }
 using namespace std;
 
+class CLConfig;
+
 /**
   *@author CJP
   */
@@ -45,6 +47,14 @@ public:
 	float m_Pmax, m_w_Pmax; //Max power point
 	float m_w_Zero; //zero-torque point
 
+	//Instead of the points above: values with a fixed distance, starting with 0 rad/s
+	vector<float> m_TorqueCurve;
+	float m_TorqueStep = 0.0;
+	float m_LaunchTorque = 0.0, m_w_Launch = 0.0; //only in the first gear, up to this speed
+
+	//The torque curve of a car, multiplied with a factor
+	void loadTorque(CLConfig &conf, float factor = 1.0);
+
 
 	//input:
 	float m_Gas;
@@ -61,7 +71,7 @@ public:
 	float getWheelM(unsigned int wheelnr);
 
 	float getGearRatio(int gear = -1) const;
-	float getEngineM(float wengine);
+	float getEngineM(float wengine, int gear = -1) const;
 };
 
 #endif

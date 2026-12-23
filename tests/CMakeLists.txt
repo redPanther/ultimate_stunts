@@ -172,6 +172,14 @@ add_test(NAME import
   COMMAND importtest --conf=${CMAKE_CURRENT_BINARY_DIR}/import/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/import)
 
+# Cars of the original Stunts, also compressed ones.
+add_executable(carimporttest carimporttest.cpp)
+target_link_libraries(carimporttest PRIVATE us_simulation)
+add_test_conf(carimport)
+add_test(NAME carimport
+  COMMAND carimporttest --conf=${CMAKE_CURRENT_BINARY_DIR}/carimport/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/carimport)
+
 # German and English, with every setting of the system.
 add_executable(languagetest languagetest.cpp)
 target_link_libraries(languagetest PRIVATE us_shared)

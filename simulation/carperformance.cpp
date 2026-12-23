@@ -40,12 +40,7 @@ CCarPerformance CCarPerformance::calculate(const CString &carfile)
 		if(ratio > 0.00001 || CString(gear) == "gear0") engine.m_GearRatios.push_back(ratio);
 	}
 	engine.m_DifferentialRatio = conf.getValue("engine", "differentialratio").toFloat();
-	engine.m_M0 = conf.getValue("engine", "zerotorque").toFloat();
-	engine.m_Mmax = conf.getValue("engine", "maxtorque").toFloat();
-	engine.m_w_Mmax = conf.getValue("engine", "w_maxtorque").toFloat();
-	engine.m_Pmax = conf.getValue("engine", "maxpower").toFloat();
-	engine.m_w_Pmax = conf.getValue("engine", "w_maxpower").toFloat();
-	engine.m_w_Zero = conf.getValue("engine", "w_zero").toFloat();
+	engine.loadTorque(conf);
 
 	const char *axles[] = {"frontwheels", "rearwheels"};
 	float traction[2], radius[2], mu[2], roll[2], wheelMass[2], downforce[2];
@@ -88,7 +83,7 @@ CCarPerformance CCarPerformance::calculate(const CString &carfile)
 		//The gears are used like the automatic gearbox does it
 		const float wAxis = traction[0] * v / radius[0] + traction[1] * v / radius[1];
 		auto getTorque = [&](unsigned int g)
-		{ return engine.getEngineM(wAxis * engine.getGearRatio(g)) * engine.getGearRatio(g); };
+		{ return engine.getEngineM(wAxis * engine.getGearRatio(g), g) * engine.getGearRatio(g); };
 		if(gear + 1 < engine.m_GearRatios.size() && getTorque(gear + 1) > getTorque(gear)) gear++;
 		const float torque = getTorque(gear);
 		float inertia = 0.0;

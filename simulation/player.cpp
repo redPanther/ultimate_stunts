@@ -47,7 +47,7 @@ int CPlayer::setAutomaticGear(float &gas, float &brake)
 	int maxgear = theCar->m_Engine.m_GearRatios.size() - 1;
 	float r = theCar->m_Engine.getGearRatio();
 	float w = theCar->m_Engine.m_MainAxisW * r;
-	float M = theCar->m_Engine.getEngineM(w) * r;
+	float M = theCar->m_Engine.getEngineM(w, gear) * r;
 
 	float speed = theCar->m_Velocity.abs();
 
@@ -55,7 +55,7 @@ int CPlayer::setAutomaticGear(float &gas, float &brake)
 	{
 		float rhigher = theCar->m_Engine.getGearRatio(gear + 1);
 		float whigher = theCar->m_Engine.m_MainAxisW * rhigher;
-		float Mhigher = theCar->m_Engine.getEngineM(whigher) * rhigher;
+		float Mhigher = theCar->m_Engine.getEngineM(whigher, gear + 1) * rhigher;
 
 		if(Mhigher > M)
 		{
@@ -68,7 +68,7 @@ int CPlayer::setAutomaticGear(float &gas, float &brake)
 	{
 		float rlower = theCar->m_Engine.getGearRatio(gear - 1);
 		float wlower = theCar->m_Engine.m_MainAxisW * rlower;
-		float Mlower = theCar->m_Engine.getEngineM(wlower) * rlower;
+		float Mlower = theCar->m_Engine.getEngineM(wlower, gear - 1) * rlower;
 
 		if(Mlower > M)
 		{

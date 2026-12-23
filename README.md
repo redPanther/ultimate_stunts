@@ -159,6 +159,10 @@ in the menu, switch them off in the settings.
   or a `.zip` file with one or more of them, for example from
   [ZakStunts](https://zak.stunts.hu/tracks). You can also drop the file onto the window there.
   Some special track pieces are replaced by similar ones.
+- **Cars of the original Stunts:** in the same way in the car selection, for example from
+  [ZakStunts](https://zak.stunts.hu/cars). A car consists of `CAR....RES` and `ST....3SH` (or
+  `.P3S`); the `.zip` file contains both. The model, colors, engine, gears, weight and grip are
+  converted, but the cars don't drive exactly like in the original. The dashboards are not used.
 - **Ghost car:** your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain).
 

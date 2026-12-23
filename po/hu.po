@@ -59,6 +59,10 @@ msgid "%.1f s in the air"
 msgstr "%.1f mp a levegőben"
 
 #, c-format
+msgid "%d cars have been imported"
+msgstr "%d autó importálva"
+
+#, c-format
 msgid "%d points"
 msgstr "%d pont"
 
@@ -874,6 +878,9 @@ msgstr "Importálás"
 msgid "Import Stunts track"
 msgstr "Stunts pálya importálása"
 
+msgid "Import cars of the original Stunts (.zip, .res)"
+msgstr "Az eredeti Stunts autóinak importálása (.zip, .res)"
+
 msgid "Import tracks of the original Stunts (.trk, .zip)"
 msgstr "Az eredeti Stunts pályáinak importálása (.trk, .zip)"
 
@@ -1615,6 +1622,9 @@ msgstr "Az út csúszós."
 msgid "The track must be selected on the server"
 msgstr "A pályát a szerveren kell kiválasztani"
 
+msgid "There is no car of the original Stunts in this file"
+msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó autó"
+
 msgid "There is no track of the original Stunts in this file"
 msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó pálya"
 
@@ -1630,6 +1640,10 @@ msgstr "Kanyarokra és mutatványokra figyelmeztetnek. A kékek a szükséges se
 
 msgid "Thick"
 msgstr "Sűrű"
+
+#, c-format
+msgid "This car can't be read: %s"
+msgstr "Ez az autó nem olvasható: %s"
 
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
 msgstr "Ez a liga még zárva van. Az előző liga három versenyén az első három között kell végeznie."

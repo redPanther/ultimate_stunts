@@ -212,7 +212,7 @@ bool CLConfig::setArgs(int /*argc*/, char * /*argv*/[])
 
 bool CLConfig::readFile(void)
 {
-	char buffer[512];
+	char buffer[4096];
 
 	CString cSection;
 	CString cMetaString;
@@ -223,7 +223,7 @@ bool CLConfig::readFile(void)
 
 	if(f == nullptr) return (false);
 
-	while(fgets(&buffer[0], 512, f) != nullptr)
+	while(fgets(&buffer[0], sizeof(buffer), f) != nullptr)
 	{
 		CString tbuf;
 		CString s;
@@ -283,7 +283,7 @@ bool CLConfig::writeFile()
 	//First read the entire file
 	vector<CString> fileContent;
 	{
-		char buffer[512];
+		char buffer[4096];
 
 		strcpy(buffer, m_szFilename.c_str());
 
@@ -291,7 +291,7 @@ bool CLConfig::writeFile()
 
 		if(f != nullptr)
 		{
-			while(fgets(&buffer[0], 512, f) != nullptr)
+			while(fgets(&buffer[0], sizeof(buffer), f) != nullptr)
 			{
 				CString line = buffer;
 				line.trimR();

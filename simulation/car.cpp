@@ -87,19 +87,8 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_FrontDownforce = cfile.getValue("frontwheels", "downforce").toFloat();
 	m_RearDownforce = cfile.getValue("rearwheels", "downforce").toFloat();
 
-	//Engine torque curve:
-	m_Engine.m_M0 = cfile.getValue("engine", "zerotorque").toFloat();
-	m_Engine.m_Mmax = cfile.getValue("engine", "maxtorque").toFloat();
-	m_Engine.m_w_Mmax = cfile.getValue("engine", "w_maxtorque").toFloat();
-	m_Engine.m_Pmax = cfile.getValue("engine", "maxpower").toFloat();
-	m_Engine.m_w_Pmax = cfile.getValue("engine", "w_maxpower").toFloat();
-	m_Engine.m_w_Zero = cfile.getValue("engine", "w_zero").toFloat();
-
-	//Changes of this car, see career.h
-	float power = list.getValue("power", "1.0").toFloat();
-	m_Engine.m_M0 *= power;
-	m_Engine.m_Mmax *= power;
-	m_Engine.m_Pmax *= power;
+	//Engine torque curve, and changes of this car, see career.h
+	m_Engine.loadTorque(cfile, list.getValue("power", "1.0").toFloat());
 	m_StartDamage = list.getValue("damage", "0.0").toFloat();
 
 	//driving pipeline

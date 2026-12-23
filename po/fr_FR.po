@@ -60,6 +60,10 @@ msgid "%.1f s in the air"
 msgstr "%.1f s en l'air"
 
 #, c-format
+msgid "%d cars have been imported"
+msgstr "%d voitures ont été importées"
+
+#, c-format
 msgid "%d points"
 msgstr "%d points"
 
@@ -875,6 +879,9 @@ msgstr "Importer"
 msgid "Import Stunts track"
 msgstr "Importer un circuit Stunts"
 
+msgid "Import cars of the original Stunts (.zip, .res)"
+msgstr "Importer des voitures du Stunts original (.zip, .res)"
+
 msgid "Import tracks of the original Stunts (.trk, .zip)"
 msgstr "Importer des circuits du Stunts original (.trk, .zip)"
 
@@ -1616,6 +1623,9 @@ msgstr "La route est glissante."
 msgid "The track must be selected on the server"
 msgstr "Le circuit doit être sélectionné sur le serveur"
 
+msgid "There is no car of the original Stunts in this file"
+msgstr "Ce fichier ne contient aucune voiture du Stunts original"
+
 msgid "There is no track of the original Stunts in this file"
 msgstr "Ce fichier ne contient aucun circuit du Stunts original"
 
@@ -1631,6 +1641,10 @@ msgstr "Ils annoncent virages et cascades. Les bleus indiquent la vitesse néces
 
 msgid "Thick"
 msgstr "Épais"
+
+#, c-format
+msgid "This car can't be read: %s"
+msgstr "Cette voiture est illisible : %s"
 
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
 msgstr "Cette ligue est encore fermée. Il faut finir parmi les trois premiers dans trois épreuves de la ligue précédente."

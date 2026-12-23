@@ -18,6 +18,7 @@
 #include <cmath>
 
 #include "carengine.h"
+#include "lconfig.h"
 
 CCarEngine::CCarEngine()
 {
@@ -30,6 +31,28 @@ CCarEngine::CCarEngine()
 
 CCarEngine::~CCarEngine()
 {
+}
+
+void CCarEngine::loadTorque(CLConfig &conf, float factor)
+{
+	m_M0 = factor * conf.getValue("engine", "zerotorque").toFloat();
+	m_Mmax = factor * conf.getValue("engine", "maxtorque").toFloat();
+	m_w_Mmax = conf.getValue("engine", "w_maxtorque").toFloat();
+	m_Pmax = factor * conf.getValue("engine", "maxpower").toFloat();
+	m_w_Pmax = conf.getValue("engine", "w_maxpower").toFloat();
+	m_w_Zero = conf.getValue("engine", "w_zero").toFloat();
+
+	m_TorqueStep = conf.getValue("engine", "torquestep").toFloat();
+	m_LaunchTorque = factor * conf.getValue("engine", "launchtorque").toFloat();
+	m_w_Launch = conf.getValue("engine", "w_launch").toFloat();
+	m_TorqueCurve.clear();
+	CString rest = conf.getValue("engine", "torquecurve");
+	while(m_TorqueStep > 0.0 && rest != "")
+	{
+		int comma = rest.inStr(',');
+		m_TorqueCurve.push_back(factor * (comma < 0 ? rest : rest.mid(0, comma)).toFloat());
+		rest = comma < 0 ? CString("") : rest.mid(comma + 1);
+	}
 }
 
 void CCarEngine::update(float dt, float w1, float w2, float w3, float w4)
@@ -69,8 +92,19 @@ float CCarEngine::getGearRatio(int gear) const
 	return m_DifferentialRatio * m_GearRatios[gear];
 }
 
-float CCarEngine::getEngineM(float wengine)
+float CCarEngine::getEngineM(float wengine, int gear) const
 {
+	if(gear < 0) gear = m_Gear;
+	if(gear <= 1 && wengine < m_w_Launch) return m_LaunchTorque;
+
+	if(!m_TorqueCurve.empty())
+	{
+		const float pos = fmaxf(0.0, wengine) / m_TorqueStep;
+		const unsigned int i = (unsigned int)fminf(pos, 1e6), last = m_TorqueCurve.size() - 1;
+		if(i >= last) return m_TorqueCurve[last] - fminf(0.1 * m_Mmax, 0.1 * m_Mmax * (pos - last));
+		return m_TorqueCurve[i] + (pos - i) * (m_TorqueCurve[i + 1] - m_TorqueCurve[i]);
+	}
+
 	//Piecewise fit through several points
 
 	float Mengine = 0.0;

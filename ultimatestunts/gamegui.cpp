@@ -48,6 +48,7 @@
 
 //Simulation data
 #include "car.h"
+#include "carimport.h"
 #include "objectchoice.h"
 #include "aiplayercar.h"
 #include "humanplayer.h"
@@ -246,16 +247,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	//Car file cache:
 	vector<CString> theCarFiles = getDataDirContents("cars", ".conf");
 	for(unsigned int i = 0; i < theCarFiles.size(); i++)
-	{
-		SCarFile cf;
-		cf.filename = "cars/" + theCarFiles[i];
-		CDataFile dfile(cf.filename);
-		CLConfig carconf(dfile.useExtern());
-		cf.fullname = carconf.getValue("description", "fullname");
-		cf.defaultColor = carconf.getValue("skin", "defaultcolor").toVector();
-		//printf("file %s name %s\n", cf.filename.c_str(), cf.fullname.c_str());
-		m_CarFiles.push_back(cf);
-	}
+		addCarFile("cars/" + theCarFiles[i]);
 
 	//default values:
 	m_GameType = LocalGame;
@@ -334,6 +326,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 
 	m_CarSelect = new CCarSelect;
 	addFullPage(m_CarPage, m_CarSelect);
+	m_CarSelect->m_AcceptsFiles = true;
 	m_CarSelect->m_DrawPicture = [this]()
 	{
 		if(theMainConfig->getValue("graphics", "car_preview") != "true") return;
@@ -594,7 +587,7 @@ void CGameGUI::updateMenuTexts()
 	m_CarSelect->m_Lines.clear();
 	for(const SCarFile &car : m_CarFiles) m_CarSelect->m_Lines.push_back(car.fullname);
 	m_CarSelect->m_Buttons = {_("Select"), _("Choose a car color"),
-		CString(_("Gearbox")) + ": " + (m_PlayerDescr[m_SelectedPlayer].automaticGearbox ? _("Automatic") : _("Manual")), _("Back")};
+		CString(_("Gearbox")) + ": " + (m_PlayerDescr[m_SelectedPlayer].automaticGearbox ? _("Automatic") : _("Manual")), _("Import"), _("Back")};
 
 	//OPTIONS MENU
 	m_OptionsPage.m_Title = "";
@@ -971,6 +964,58 @@ bool CGameGUI::saveSettings()
 	if(theMainConfig->saveFile()) return true;
 	showMessageBox(_("Saving failed"));
 	return false;
+}
+
+unsigned int CGameGUI::addCarFile(const CString &filename)
+{
+	SCarFile cf;
+	cf.filename = filename;
+	CDataFile dfile(filename);
+	CLConfig carconf(dfile.useExtern());
+	cf.fullname = carconf.getValue("description", "fullname");
+	cf.defaultColor = carconf.getValue("skin", "defaultcolor").toVector();
+
+	//At the end, because the players have the numbers of their cars
+	unsigned int i = 0;
+	while(i < m_CarFiles.size() && m_CarFiles[i].filename != filename) i++;
+	if(i == m_CarFiles.size()) m_CarFiles.push_back(cf);
+	else m_CarFiles[i] = cf;
+	return i;
+}
+
+void CGameGUI::importCars(const CString &file)
+{
+	const std::vector<SStuntsCar> cars = readStuntsCars(file);
+	if(cars.empty())
+	{
+		showMessageBox(_("There is no car of the original Stunts in this file"));
+		return;
+	}
+
+	int imported = 0;
+	CString failed;
+	for(const SStuntsCar &car : cars)
+	{
+		const CString name = importStuntsCar(car);
+		if(name == "")
+		{
+			failed += (failed == "" ? "" : ", ") + car.id;
+			continue;
+		}
+		const unsigned int index = addCarFile(name);
+		SPlayerDescr &player = m_PlayerDescr[m_SelectedPlayer];
+		if(imported == 0)
+		{
+			player.carIndex = index;
+			player.carColor = m_CarFiles[index].defaultColor;
+		}
+		imported++;
+	}
+	m_SceneName = ""; //the car could have been changed
+	m_RaceSetup->m_CarNames.clear();
+	for(const SCarFile &car : m_CarFiles) m_RaceSetup->m_CarNames.push_back(car.fullname);
+	if(failed != "") showMessageBox(CString().format(_("This car can't be read: %s"), 200, failed.c_str()));
+	if(imported > 1) showMessageBox(CString().format(_("%d cars have been imported"), 100, imported));
 }
 
 void CGameGUI::showCar(unsigned int car, const CVector &color)
@@ -2013,7 +2058,8 @@ CString CGameGUI::viewCarMenu()
 		updateMenuTexts(); //the gearbox
 		showCar(player.carIndex, player.carColor);
 		m_ChildWidget = &m_CarPage;
-		if(!m_WinSys->runLoop(this) || m_CarSelect->m_Button == 3)
+		const bool chosen = m_WinSys->runLoop(this);
+		if(m_CarSelect->m_DroppedFile == "" && (!chosen || m_CarSelect->m_Button == 4))
 		{
 			player.carIndex = old.carIndex;
 			player.carColor = old.carColor;
@@ -2026,6 +2072,15 @@ CString CGameGUI::viewCarMenu()
 		}
 
 		const unsigned int button = m_CarSelect->m_Button;
+		CString file = m_CarSelect->m_DroppedFile;
+		if(file != "" || button == 3)
+		{
+			bool cancelled = false;
+			if(file == "") file = showFileSelect(_("Import cars of the original Stunts (.zip, .res)"), ".zip,.res,.pre", &cancelled);
+			if(!cancelled) importCars(file);
+			m_CarSelect->open(player.carIndex);
+			continue;
+		}
 		if(button == 0) break;
 		if(button == 1) player.carColor = showColorSelect(_("Car color:"), player.carColor);
 		else if(m_SelectedPlayer == 0) changeGearbox();

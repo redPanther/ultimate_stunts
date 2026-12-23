@@ -55,7 +55,8 @@ static CBinBuffer makeTrack(bool withFinish)
 {
 	CBinBuffer ret;
 	ret.resize(1802, 0);
-	auto put = [&ret](int x, int row, int item) { ret[30 * row + x] = item; };
+	auto put = [&ret](int x, int row, int item)
+	{ ret[30 * row + x] = item; };
 	for(int x = 11; x < 20; x++)
 	{
 		put(x, 10, 0x05);
@@ -109,7 +110,8 @@ static CBinBuffer makeZip(const CString &name, const CBinBuffer &data, bool comp
 	append(common, 0, 2);
 
 	CBinBuffer ret;
-	auto add = [&ret](const CBinBuffer &b) { ret.insert(ret.end(), b.begin(), b.end()); };
+	auto add = [&ret](const CBinBuffer &b)
+	{ ret.insert(ret.end(), b.begin(), b.end()); };
 	append(ret, 0x04034b50, 4);
 	append(ret, 20, 2);
 	add(common);
