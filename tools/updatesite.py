@@ -1,65 +1,78 @@
 #!/usr/bin/env python3
-"""Puts the links to the packages of a release on the website. Used by .github/workflows/release.yml.
+"""Puts the links to the packages on the website. Used by tools/publishsite.sh.
 
 usage: tools/updatesite.py WEBSITE PACKAGES VERSION
+       tools/updatesite.py WEBSITE PACKAGES --preview COMMIT
 
 WEBSITE is a checkout of the branch gh-pages: the part between <!-- downloads --> and
-<!-- /downloads --> of its pages is written again. PACKAGES is a folder with all files; only
-their sizes are used.
+<!-- /downloads --> of its pages is written again, or the one between <!-- preview --> and
+<!-- /preview -->. PACKAGES is a folder with all files; only their sizes are used.
 """
+import datetime
 import os
 import sys
 
-URL = "https://github.com/redPanther/ultimate_stunts/releases/download/v%s/"
+URL = "https://github.com/redPanther/ultimate_stunts/releases/download/%s/"
 
+# after UltimateStunts- or UltimateStunts-dev-
 FILES = [
-    ("UltimateStunts-linux-x86_64.AppImage", "Linux"),
-    ("UltimateStunts-windows-x64.zip", "Windows"),
-    ("UltimateStunts-macos-apple.dmg", "macOS (Apple M)"),
-    ("UltimateStunts-macos-intel.dmg", "macOS (Intel)"),
+    ("linux-x86_64.AppImage", "Linux"),
+    ("windows-x64.zip", "Windows"),
+    ("macos-apple.dmg", "macOS (Apple M)"),
+    ("macos-intel.dmg", "macOS (Intel)"),
 ]
 
-# page: decimal point, title, and a hint for every file
+# page: decimal point, titles, format of dates, text for the preview, and a hint for every file
 PAGES = {
-    "index.html": (".", "Version %s", [
+    "index.html": (".", "Stable version %s", "Dev preview", "%Y-%m-%d",
+        "The newest state of the development, from {date} (<a href=\"{url}\">{commit}</a>). It is replaced after every change that passes all tests, but nobody has played it for a long time. It uses the same settings and results as the stable version.", [
         "Make the file executable and start it. For Ubuntu 22.04, Debian 12 and newer systems.",
         "Unpack it and start <code>ustunts.exe</code>. Windows warns you, because the program has no paid certificate: choose “More info”, “Run anyway”.",
         "For macOS 15 or newer. Move the game to Applications. At the first start macOS refuses: allow it in System Settings, “Privacy &amp; Security”.",
         "For Macs with an Intel processor and macOS 15 or newer. The first start works like described above.",
     ]),
-    "de/index.html": (",", "Version %s", [
+    "de/index.html": (",", "Stabile Version %s", "Dev-Preview", "%d.%m.%Y",
+        "Der neueste Stand der Entwicklung, vom {date} (<a href=\"{url}\">{commit}</a>). Er wird nach jeder Änderung ersetzt, die alle Tests besteht, aber noch hat ihn niemand lange gespielt. Einstellungen und Ergebnisse sind dieselben wie bei der stabilen Version.", [
         "Datei ausführbar machen und starten. Für Ubuntu 22.04, Debian 12 und neuere Systeme.",
         "Entpacken und <code>ustunts.exe</code> starten. Windows warnt, weil das Programm kein bezahltes Zertifikat hat: „Weitere Informationen“, „Trotzdem ausführen“.",
         "Ab macOS 15. Das Spiel in den Ordner Programme ziehen. Beim ersten Start weigert sich macOS: In den Systemeinstellungen unter „Datenschutz &amp; Sicherheit“ erlauben.",
         "Für Macs mit Intel-Prozessor ab macOS 15. Der erste Start geht wie oben beschrieben.",
     ]),
 }
-BEGIN, END = "<!-- downloads -->", "<!-- /downloads -->"
 
 
 def main():
-    website, packages, version = sys.argv[1:]
-    sizes = {}
-    for name, _ in FILES:
-        sizes[name] = os.path.getsize(os.path.join(packages, name))
+    website, packages, version = sys.argv[1:4]
+    preview = version == "--preview"
+    commit = sys.argv[4] if preview else ""
+    mark = "preview" if preview else "downloads"
+    begin, end = f"<!-- {mark} -->", f"<!-- /{mark} -->"
+    prefix = "UltimateStunts-dev-" if preview else "UltimateStunts-"
+    url = URL % ("dev-preview" if preview else "v" + version)
+    sizes = {name: os.path.getsize(os.path.join(packages, prefix + name)) for name, _ in FILES}
 
     # First check all pages, so that nothing is changed if one doesn't fit
     texts = {}
     for page in PAGES:
         with open(os.path.join(website, page), encoding="utf-8") as f:
             texts[page] = f.read()
-        if texts[page].count(BEGIN) != 1 or texts[page].count(END) != 1:
-            sys.exit(f"{page} has no place for the downloads")
+        if texts[page].count(begin) != 1 or texts[page].count(end) != 1:
+            sys.exit(f"{page} has no place for the {mark}")
 
-    path = URL % version
-    for page, (point, title, hints) in PAGES.items():
-        lines = [BEGIN, f"  <h3>{title % version}</h3>", '  <ul class="downloads">']
+    for page, (point, title, preview_title, date, preview_text, hints) in PAGES.items():
+        lines = [begin, f"  <h3>{preview_title if preview else title % version}</h3>"]
+        if preview:
+            text = preview_text.format(date=datetime.date.today().strftime(date), commit=commit[:7],
+                                       url="https://github.com/redPanther/ultimate_stunts/commit/" + commit)
+            lines.append(f"  <p>{text}</p>")
+        lines.append('  <ul class="downloads">')
         for (name, label), hint in zip(FILES, hints):
             size = f"{sizes[name] / 1e6:.1f}".replace(".", point)
-            lines.append(f'    <li><a class="button" href="{path}{name}">{label}</a> <span>{size} MB. {hint}</span></li>')
-        lines += ["  </ul>", f'  <p><a href="{path}SHA256SUMS">SHA256SUMS</a></p>', "  "]
+            button = "button plain" if preview else "button"
+            lines.append(f'    <li><a class="{button}" href="{url}{prefix}{name}">{label}</a> <span>{size} MB. {hint}</span></li>')
+        lines += ["  </ul>", f'  <p><a href="{url}SHA256SUMS">SHA256SUMS</a></p>', "  "]
         text = texts[page]
-        text = text[:text.index(BEGIN)] + "\n".join(lines) + text[text.index(END):]
+        text = text[:text.index(begin)] + "\n".join(lines) + text[text.index(end):]
         with open(os.path.join(website, page), "w", encoding="utf-8") as f:
             f.write(text)
 

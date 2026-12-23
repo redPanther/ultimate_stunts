@@ -53,7 +53,6 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    concurrency: website
     env:
       GH_TOKEN: ${{ github.token }}
       VERSION: ${{ needs.version.outputs.version }}
@@ -72,14 +71,7 @@ jobs:
           path: packages
 
       - name: Collect the packages
-        run: |
-          mkdir files
-          mv packages/linux-x86_64/*.AppImage packages/macos-*/*.dmg files/
-          mv packages/ultimatestunts-*-windows-x64 UltimateStunts
-          zip -qr9 files/UltimateStunts-windows-x64.zip UltimateStunts
-          (cd files && sha256sum UltimateStunts-* > SHA256SUMS)
-          ls -la files
-          python3 source/tools/updatesite.py website files "$VERSION"
+        run: source/tools/collectpackages.sh packages files UltimateStunts-
 
       - name: Make the release
         working-directory: source
@@ -92,10 +84,4 @@ jobs:
           fi
 
       - name: Put the links on the website
-        working-directory: website
-        run: |
-          if git diff --quiet; then exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qam "Links to version $VERSION"
-          git push origin HEAD:gh-pages
+        run: source/tools/publishsite.sh "Links to version $VERSION" website files "$VERSION"
