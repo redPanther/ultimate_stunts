@@ -12,6 +12,4 @@
 #cmakedefine HAVE_GLEXT_H
 #cmakedefine HAVE_LIBOPENAL
 #cmakedefine OPENAL_HEADER
-#cmakedefine ALUT_HEADER
-#cmakedefine HAVE_LIBALUT
 #cmakedefine HAVE_VORBISFILE

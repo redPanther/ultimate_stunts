@@ -36,8 +36,7 @@
 #ifdef HAVE_LIBOPENAL
 
 #ifdef OPENAL_HEADER
-#include <AL/al.h>
-#include <AL/alut.h>
+#include "aldevice.h"
 #endif
 
 //Loki Ogg Vorbis function extension
@@ -242,18 +241,8 @@ void CSndSample::loadMP3(const CString &filename)
 
 void CSndSample::loadOther(const CString &filename)
 {
-	m_isLoaded = true;
-
-	m_Buffer = alutCreateBufferFromFile(filename.c_str());
-
-	if(m_Buffer == AL_NONE)
-	{
-		printf("    Failed to load %s\n", filename.c_str());
-		printf("    ALUT error was: %s\n", alutGetErrorString(alutGetError()));
-
-		m_Buffer = 0;
-		m_isLoaded = false;
-	}
+	m_Buffer = loadWaveFile(filename);
+	m_isLoaded = m_Buffer != 0;
 }
 
 #endif

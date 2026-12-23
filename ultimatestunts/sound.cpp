@@ -31,9 +31,11 @@
 
 #ifdef OPENAL_HEADER
 #include <AL/al.h>
-#include <AL/alut.h>
 #endif
 
+#ifdef HAVE_LIBOPENAL
+#include "aldevice.h"
+#endif
 #include "sound.h"
 #include "soundtools.h"
 
@@ -57,15 +59,7 @@ void musicEndCallback()
 CSound::CSound()
 {
 #ifdef HAVE_LIBOPENAL
-	int argc = 1;
-	char *argv[1];
-	argv[0] = (char *)"ultimatestunts";
-	ALboolean ret = alutInit(&argc, argv);
-
-	if(ret == AL_FALSE)
-	{
-		printf("    Error: ALUT OpenAL initialization failed\n");
-	}
+	if(!openSoundDevice()) printf("    Error: OpenAL initialization failed\n");
 
 	alListenerf(AL_GAIN, 1.0);
 	alSpeedOfSound(343.3);
@@ -201,7 +195,7 @@ CSound::~CSound()
 #endif
 
 #ifdef HAVE_LIBOPENAL
-	alutExit();
+	closeSoundDevice();
 #endif
 }
 

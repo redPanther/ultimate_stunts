@@ -15,7 +15,7 @@ There is also a [website with pictures](https://redpanther.github.io/ultimate_st
 ```bash
 sudo apt install build-essential cmake pkg-config gettext \
   libsdl2-dev libsdl2-image-dev libgl-dev \
-  libopenal-dev libalut-dev libvorbis-dev
+  libopenal-dev libvorbis-dev
 ```
 
 ```bash
@@ -30,7 +30,7 @@ Without `libvorbis-dev` the game builds as well, but it has no music.
 Install [MSYS2](https://www.msys2.org/), and open its "UCRT64" shell:
 
 ```bash
-pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,SDL2,SDL2_image,openal,freealut,libvorbis}
+pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,SDL2,SDL2_image,openal,libvorbis}
 ```
 
 ```bash
@@ -45,10 +45,40 @@ cmake --install build --prefix ultimatestunts-windows --strip
 tools/copydlls.sh ultimatestunts-windows
 ```
 
-GitHub builds the same folder for every push: open the latest run in
+## Building (macOS)
+
+With [Homebrew](https://brew.sh/):
+
+```bash
+brew install cmake pkgconf sdl2 sdl2_image openal-soft libvorbis dylibbundler
+```
+
+```bash
+export PKG_CONFIG_PATH="$(brew --prefix openal-soft)/lib/pkgconfig"
+cmake -S . -B build && cmake --build build
+```
+
+```bash
+tools/makemacapp.sh build UltimateStunts.dmg
+```
+
+makes a disk image for other Macs with the same or a newer macOS.
+
+## Packages
+
+GitHub builds the folder for Windows for every push: open the latest run in
 [Actions](https://github.com/redPanther/ultimate_stunts/actions) and download the
-artifact `ultimatestunts-...-windows-x64` (you have to be logged in). Settings, results
-and the messages of the programs are in `%APPDATA%\.ultimatestunts`.
+artifact `ultimatestunts-...-windows-x64` (you have to be logged in). There are also an AppImage for
+Linux (`linux-x86_64`) and disk images for macOS (`macos-Apple`, `macos-Intel`). Settings and
+results are in `~/.ultimatestunts`; on Windows in `%APPDATA%\.ultimatestunts`, together with
+the messages of the programs.
+
+The AppImage is one file that you can start without an installation. `--trackedit` starts the
+track editor instead of the game, and `--server` the server. `tools/makeappimage.sh` makes it.
+
+To release a version, set it in `CMakeLists.txt`, commit it, and push a tag with the same
+number, like `v0.8.0`. The workflow "Release" then builds all packages and puts them on the
+website, where they replace the previous ones.
 
 ## Installing (Linux)
 

@@ -14,7 +14,11 @@
 
 #include "uswindows.h"
 
+#ifdef __APPLE__
+#include "SDL_opengl.h" //the header of macOS lacks the types of the newer functions
+#else
 #include <GL/gl.h>
+#endif
 
 #ifdef _WIN32
 #include <GL/glext.h>

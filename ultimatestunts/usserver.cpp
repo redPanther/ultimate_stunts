@@ -34,6 +34,8 @@
 
 #include "usmisc.h"
 #include "usserver.h"
+#include "cfile.h"
+#include "usmisc.h"
 
 CUSServer::CUSServer(int port, const CString &serverName)
 {
@@ -161,7 +163,9 @@ bool CUSServer::startServer(int port, const CString &serverName)
 {
 	printf("Starting a server process\n");
 
-	CString c1 = "ustuntsserver";
+	//The folder of the programs is not always in the search path
+	CString c1 = expandDir("@programdir/") + "ustuntsserver";
+	if(!fileExists(c1)) c1 = "ustuntsserver";
 	CString c2 = CString("port=") + port;
 	CString c3 = CString("serverName=") + serverName;
 

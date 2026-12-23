@@ -6,6 +6,8 @@ file(RELATIVE_PATH data_from_program ${CMAKE_INSTALL_FULL_BINDIR}
      ${CMAKE_INSTALL_FULL_DATADIR}/ultimatestunts)
 if(WIN32)
   set(data_from_program data)
+elseif(APPLE)
+  set(data_from_program ../Resources/ultimatestunts)
 endif()
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
@@ -41,25 +43,22 @@ endif()
 
 # Sound is optional; without vorbisfile there are sound effects but no music.
 pkg_check_modules(OPENAL IMPORTED_TARGET openal)
-pkg_check_modules(ALUT IMPORTED_TARGET freealut)
 pkg_check_modules(VORBISFILE IMPORTED_TARGET vorbisfile)
 
 set(HAVE_SDL 1)
 set(HAVE_SDL_IMAGE 1)
 set(SDL_IMAGE_HEADER 1)
 set(HAVE_GLEXT_H 1)
-if(OPENAL_FOUND AND ALUT_FOUND)
+if(OPENAL_FOUND)
   set(HAVE_LIBOPENAL 1)
   set(OPENAL_HEADER 1)
-  set(ALUT_HEADER 1)
-  set(HAVE_LIBALUT 1)
   if(VORBISFILE_FOUND)
     set(HAVE_VORBISFILE 1)
   else()
     message(WARNING "vorbisfile not found (Debian/Ubuntu: libvorbis-dev): building without music")
   endif()
 else()
-  message(WARNING "OpenAL/ALUT not found: building without sound")
+  message(WARNING "OpenAL not found: building without sound")
 endif()
 
 configure_file(cmake/config.h.in ${CMAKE_BINARY_DIR}/generated/config.h @ONLY)
@@ -150,6 +149,7 @@ target_link_libraries(us_trackedit PUBLIC us_graphics)
 
 # ---------------------------------------------------------------- executables
 add_executable(ustunts
+  ultimatestunts/aldevice.cpp
   ultimatestunts/carviewer.cpp ultimatestunts/gamecamera.cpp
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
@@ -164,7 +164,7 @@ add_executable(ustunts
   ultimatestunts/usserver.cpp)
 target_link_libraries(ustunts PRIVATE us_trackedit)
 if(HAVE_LIBOPENAL)
-  target_link_libraries(ustunts PRIVATE PkgConfig::ALUT PkgConfig::OPENAL)
+  target_link_libraries(ustunts PRIVATE PkgConfig::OPENAL)
 endif()
 if(HAVE_VORBISFILE)
   target_link_libraries(ustunts PRIVATE PkgConfig::VORBISFILE)
@@ -230,7 +230,16 @@ add_custom_target(run
 
 set(data_folders data/cars data/environment data/lang data/misc data/music
                  data/replays data/textures data/tiles data/tracks)
-if(WIN32)
+if(APPLE)
+  # An application; tools/makemacapp.sh adds the libraries
+  set(contents "Ultimate Stunts.app/Contents")
+  install(TARGETS ustunts ustuntstrackedit ustuntsserver RUNTIME DESTINATION "${contents}/MacOS")
+  install(FILES ${CMAKE_BINARY_DIR}/ultimatestunts.conf data/textures.dat data/licenses.txt LICENSE
+          DESTINATION "${contents}/Resources/ultimatestunts")
+  install(DIRECTORY ${data_folders} DESTINATION "${contents}/Resources/ultimatestunts")
+  configure_file(desktop/Info.plist.in ${CMAKE_BINARY_DIR}/Info.plist @ONLY)
+  install(FILES ${CMAKE_BINARY_DIR}/Info.plist DESTINATION "${contents}")
+elseif(WIN32)
   # A folder that runs without an installation: programs, libraries and data
   install(TARGETS ustunts ustuntstrackedit ustuntsserver ustunts3dedit
           RUNTIME DESTINATION .)

@@ -1,0 +1,86 @@
+# Builds all packages and puts them on the website (branch gh-pages, folder download).
+#
+# To release a version: set it in CMakeLists.txt, commit, and push a tag with the same
+# number, for example v0.8.0. Started by hand, it only builds everything, unless "publish"
+# is selected.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Put the packages on the website
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Check the version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: version
+        run: |
+          version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but the version in CMakeLists.txt is $version"
+            exit 1
+          fi
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    name: Put the packages on the website
+    needs: [version, build]
+    if: github.ref_type == 'tag' || inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: website
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: source
+
+      - uses: actions/checkout@v5
+        with:
+          ref: gh-pages
+          path: website
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v5
+        with:
+          path: packages
+
+      - name: Add the packages
+        run: |
+          mkdir files
+          mv packages/linux-x86_64/*.AppImage packages/macos-*/*.dmg files/
+          (cd packages/ultimatestunts-*-windows-x64 && cd .. &&
+            name=$(ls -d ultimatestunts-*-windows-x64) && mv "$name" UltimateStunts &&
+            zip -qr9 ../files/UltimateStunts-windows-x64.zip UltimateStunts)
+          ls -la files
+          python3 source/tools/updatesite.py website files "${{ needs.version.outputs.version }}"
+
+      # Packages are large, and git keeps everything: so the previous packages are replaced
+      # together with their commit, as long as nothing else has been committed since then
+      - name: Push the website
+        working-directory: website
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          old=$(git rev-parse HEAD)
+          if git log -1 --format=%s | grep -q '^Downloads of version '; then git reset -q --soft HEAD~1; fi
+          git add -A
+          git commit -qm "Downloads of version ${{ needs.version.outputs.version }}"
+          git push --force-with-lease=gh-pages:"$old" origin HEAD:gh-pages

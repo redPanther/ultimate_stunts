@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore: [gh-pages]
   pull_request:
+  workflow_call: # by release.yml
 
 permissions:
   contents: read
@@ -35,7 +36,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
-            libopenal-dev libalut-dev libvorbis-dev \
+            libopenal-dev libvorbis-dev \
             xvfb xauth libgl1-mesa-dri gettext
 
       - name: Configure
@@ -64,6 +65,129 @@ jobs:
             fi
           done
 
+  appimage:
+    name: Linux (AppImage)
+    # An old system, because the program doesn't run on older ones than this
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      FILE: UltimateStunts-linux-x86_64.AppImage
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
+            libopenal-dev libvorbis-dev squashfs-tools \
+            xvfb xauth libgl1-mesa-dri
+
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build -j "$(nproc)"
+
+      - name: Make the AppImage
+        run: |
+          curl -fsSL -o runtime https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+          echo "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  runtime" | sha256sum -c
+          RUNTIME=runtime tools/makeappimage.sh build "$FILE"
+          ls -la "$FILE"
+
+      # In another folder, like on the computer of a player
+      - name: Start the game, the track editor and the server
+        env:
+          ALSOFT_DRIVERS: "null"
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          mkdir /tmp/player && cd /tmp/player
+          for argument in "" --trackedit; do
+            status=0
+            xvfb-run -a -s "-screen 0 1024x768x24" \
+              timeout -k 10 20 "$GITHUB_WORKSPACE/$FILE" $argument > log.txt 2>&1 || status=$?
+            tail -n 5 log.txt
+            if [ "$status" -ne 124 ]; then
+              echo "::error::The AppImage ended with status $status"
+              cat log.txt
+              exit 1
+            fi
+          done
+          echo exit | timeout 20 "$GITHUB_WORKSPACE/$FILE" --server
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: ${{ env.FILE }}
+          compression-level: 0
+
+  macos:
+    name: macOS (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Apple
+            runner: macos-15
+            file: UltimateStunts-macos-apple.dmg
+          - name: Intel
+            runner: macos-15-intel
+            file: UltimateStunts-macos-intel.dmg
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies
+        run: brew install --quiet cmake pkgconf sdl2 sdl2_image openal-soft libvorbis dylibbundler
+
+      - name: Build
+        run: |
+          export PKG_CONFIG_PATH="$(brew --prefix openal-soft)/lib/pkgconfig"
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j "$(sysctl -n hw.ncpu)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure -j "$(sysctl -n hw.ncpu)"
+
+      - name: Make the disk image
+        run: |
+          tools/makemacapp.sh build "${{ matrix.file }}"
+          ls -la "${{ matrix.file }}"
+
+      - name: Start the game and the track editor
+        env:
+          ALSOFT_DRIVERS: "null"
+        run: |
+          mkdir -p screenshots
+          mnt=$(hdiutil attach -nobrowse "${{ matrix.file }}" | sed -n 's|.*\(/Volumes/.*\)|\1|p')
+          cd /tmp
+          failed=false
+          for program in ustunts ustuntstrackedit; do
+            "$mnt/Ultimate Stunts.app/Contents/MacOS/$program" > "$program.log" 2>&1 &
+            pid=$!
+            sleep 20
+            screencapture -x "$GITHUB_WORKSPACE/screenshots/$program.png" || true
+            if kill -0 $pid 2>/dev/null; then kill $pid
+            else echo "::error::$program has ended"; failed=true; fi
+            wait $pid || true
+            tail -n 40 "$program.log"
+          done
+          if $failed; then exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-macos-${{ matrix.name }}
+          path: screenshots
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.name }}
+          path: ${{ matrix.file }}
+          compression-level: 0
+
   windows:
     name: Windows
     runs-on: windows-latest
@@ -84,7 +208,7 @@ jobs:
           update: true
           pacboy: >-
             gcc:p cmake:p ninja:p pkgconf:p SDL2:p SDL2_image:p
-            openal:p freealut:p libvorbis:p mesa:p
+            openal:p libvorbis:p mesa:p
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release

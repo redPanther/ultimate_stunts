@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>Ultimate Stunts</string>
+	<key>CFBundleDisplayName</key><string>Ultimate Stunts</string>
+	<key>CFBundleIdentifier</key><string>io.github.redpanther.ultimatestunts</string>
+	<key>CFBundleExecutable</key><string>ustunts</string>
+	<key>CFBundleIconFile</key><string>ultimatestunts</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleVersion</key><string>@PROJECT_VERSION@</string>
+	<key>CFBundleShortVersionString</key><string>@PROJECT_VERSION@</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.racing-games</string>
+	<key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>

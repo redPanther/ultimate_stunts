@@ -25,7 +25,6 @@
 
 #ifdef OPENAL_HEADER
 #include <AL/al.h>
-#include <AL/alut.h>
 #endif
 
 #endif

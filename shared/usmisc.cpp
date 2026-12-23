@@ -40,42 +40,8 @@
 #include "cfile.h"
 
 #ifdef __APPLE__
-// dynamic data path location on OS X
-
-#include <CoreFoundation/CoreFoundation.h>
-
-bool setPathIfInBundle(CString &returnpath)
-{
-	char path[1024];
-
-	CFBundleRef mainBundle = CFBundleGetMainBundle();
-	assert(mainBundle);
-
-	CFURLRef mainBundleURL = CFBundleCopyBundleURL(mainBundle);
-	assert(mainBundleURL);
-
-	CFStringRef cfStringRef =
-		CFURLCopyFileSystemPath(mainBundleURL, kCFURLPOSIXPathStyle);
-	assert(cfStringRef);
-
-	CFStringGetCString(cfStringRef, path, 1024, kCFStringEncodingASCII);
-
-	CFRelease(mainBundleURL);
-	CFRelease(cfStringRef);
-
-	CString contents = CString(path) + "/Contents/Resources";
-	if(contents.find(".app") != std::string::npos)
-	{
-		// executable is inside an app bundle, use app bundle-relative paths
-		returnpath = contents;
-		return true;
-	}
-	else
-	{
-		// executable is installed Unix-style, use default paths
-		return false;
-	}
-}
+#include <climits>
+#include <mach-o/dyld.h>
 #endif
 
 
@@ -110,7 +76,15 @@ static CString getProgramDir()
 	return ret.mid(0, end);
 #else
 	char path[4096];
+#ifdef __APPLE__
+	char link[4096];
+	uint32_t size = sizeof(link);
+	static_assert(sizeof(path) >= PATH_MAX);
+	if(_NSGetExecutablePath(link, &size) != 0 || realpath(link, path) == nullptr) return "./";
+	ssize_t length = strlen(path);
+#else
 	ssize_t length = readlink("/proc/self/exe", path, sizeof(path) - 1);
+#endif
 	if(length <= 0) return "./";
 	while(length > 0 && path[length - 1] != '/') length--;
 	path[length] = '\0';
@@ -143,13 +117,6 @@ bool copyConfiguration(CString &conffile)
 	locations.push_back("./ultimatestunts.conf");
 	locations.push_back(getProgramDir() + "ultimatestunts.conf");
 	locations.push_back(getProgramDir() + DATA_FROM_PROGRAM "/ultimatestunts.conf");
-
-#if defined(__APPLE__)
-	// find config path dynamically
-	CString osx_path;
-	if(setPathIfInBundle(osx_path))
-		locations.push_back(osx_path + "/etc/ultimatestunts.conf");
-#endif
 
 	CString sourceConffile;
 	for(unsigned int i = 0; i < locations.size(); i++)
@@ -306,20 +273,6 @@ void update_shared_configuration()
 		DataDir = "./data/";
 		SaveDir = "./saveddata/";
 	}
-
-#ifdef __APPLE__
-
-	if(DataDir == "@appbundle/")
-	{
-		// find data path dynamically
-		CString osx_path;
-		if(setPathIfInBundle(osx_path))
-		{
-			DataDir = osx_path + "/data/";
-		}
-	}
-
-#endif
 
 	printf("DataDir is \"%s\"\n", DataDir.c_str());
 	printf("SaveDir is \"%s\"\n", SaveDir.c_str());
