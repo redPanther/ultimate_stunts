@@ -29,7 +29,7 @@ public:
 	void lookAt(const CVector &from, const CVector &to);
 
 	//Standing behind a car, like in the main menu
-	void viewFromBehind(const CCar &car, float time);
+	void viewFromBehind(const CCar &car);
 
 	//Circling over the whole track. shiftX, shiftY: position of its middle on the screen (0.0 = the middle, 1.0 = the edge)
 	void viewTrack(float time, float ratio, float shiftX, float shiftY);

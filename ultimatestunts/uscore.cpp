@@ -334,6 +334,16 @@ bool CUSCore::loadScene(const CString &trackfile, const CObjectChoice &car)
 	}
 	theWorld->m_ChatSystem.loopBack();
 	theWorld->m_Paused = true;
+
+	//In the middle of the road instead of on its lane, so that the picture is symmetric.
+	//A bit further, so that the gate of the start is behind the camera
+	CCar *own = (CCar *)theWorld->getMovingObject(0);
+	const CVector right = own->m_OrientationMatrix * CVector(1, 0, 0);
+	const CVector tile(TILESIZE * roundf(own->m_Position.x / TILESIZE), 0, TILESIZE * roundf(own->m_Position.z / TILESIZE));
+	own->m_Position += (tile - own->m_Position).dotProduct(CVector(right.x, 0, right.z)) * CVector(right.x, 0, right.z);
+	own->m_Position += own->m_OrientationMatrix * CVector(0, 0, -9.0);
+	own->resetBodyPositions();
+
 	m_DemoTime = m_Timer.getTime();
 	m_HasScene = true;
 	return true;
@@ -346,7 +356,7 @@ void CUSCore::drawScene(eSceneView view, float shiftX, float shiftY)
 	theWorld->m_LastTime = now; //water, clouds etc.
 
 	const CCar *car = (const CCar *)theWorld->getMovingObject(0);
-	if(view == eBehindCar) m_SceneCamera.viewFromBehind(*car, now);
+	if(view == eBehindCar) m_SceneCamera.viewFromBehind(*car);
 	else m_SceneCamera.viewTrack(now, float(m_WinSys->getWidth()) / m_WinSys->getHeight(), shiftX, shiftY);
 
 	m_Renderer->m_ShowNames = false;

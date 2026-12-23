@@ -33,23 +33,35 @@ void CSceneMenu::open()
 	if(m_Selected >= eNumItems) m_Selected = eDrive;
 }
 
+//Where the road is in the picture, see CSceneCamera::viewFromBehind. Relative to the height of the window
+#define HORIZON 0.74
+#define ROAD_SLOPE 1.35 //half of its width / distance below the horizon
+
+float CSceneMenu::getGround(float offset) const
+{
+	return std::max(0.16f * m_H, float(HORIZON) * m_H - 0.90f * fabsf(offset) / float(ROAD_SLOPE));
+}
+
 void CSceneMenu::updateAreas(float plateX, float plateY)
 {
 	const float u = uiUnit(), w = m_W, h = m_H;
 
-	m_Areas[eDrive] = {plateX, plateY, 172.0f * u, 48.0f * u};
+	m_Areas[eDrive] = {plateX, std::max(plateY - 16.0f * u, 82.0f * u), 172.0f * u, 48.0f * u};
 
 	//Not wider than necessary on very wide screens
 	const float half = std::min(0.5f * w, 660.0f * u), middle = 0.5 * w;
 	const float board = std::min(190.0f * u, 0.52f * half);
 	for(int i = 0; i < 3; i++)
-		m_Areas[eQuickRace + i] = {middle + (i - 1) * (board + 7.0f * u), 0.685f * h, board, 66.0f * u};
+		m_Areas[eQuickRace + i] = {middle + (i - 1) * (board + 7.0f * u), 0.755f * h, board, 62.0f * u};
 
-	const float outer = half - 86.0 * u, inner = half - 190.0 * u, size = 96.0 * u;
-	m_Areas[ePlayers] = {middle - outer, 0.40f * h, size, size};
-	m_Areas[eTrack] = {middle - inner, 0.50f * h, 0.8f * size, 0.8f * size};
-	m_Areas[eCar] = {middle + inner, 0.50f * h, 0.8f * size, 0.8f * size};
-	m_Areas[eSettings] = {middle + outer, 0.40f * h, size, size};
+	//The post, the plate with the text, and the sign on top of each other; but not higher than the large sign
+	const float outer = half - 64.0 * u, inner = half - 176.0 * u, size = 88.0 * u, top = m_Areas[eQuickRace].y - 42.0 * u;
+	auto roadside = [&](int item, float offset, float s)
+	{ m_Areas[item] = {middle + offset, std::min(getGround(offset) + 66.0f * u + 0.53f * s, top - 0.5f * s), s, s}; };
+	roadside(ePlayers, -outer, size);
+	roadside(eTrack, -inner, 0.84f * size);
+	roadside(eCar, inner, 0.84f * size);
+	roadside(eSettings, outer, size);
 
 	const float small = std::min(170.0f * u, 0.235f * w), row = small + 10.0 * u;
 	for(int i = 0; i < 4; i++)
@@ -206,11 +218,12 @@ void CSceneMenu::drawGantry() const
 	const SArea &first = m_Areas[eQuickRace], &last = m_Areas[eChampionship];
 	const float x0 = first.x - 0.5 * first.w - 26.0 * u, x1 = last.x + 0.5 * last.w + 26.0 * u, y = first.y;
 
-	//Two posts and a framework between them
+	//Two posts beside the road, and a framework between them
+	const float ground = getGround(x1 - 0.5 * m_W);
 	for(float x : {x0, x1})
 	{
-		uiRoundRect(x - 5.0 * u, 0.315 * m_H, 10.0 * u, y + 40.0 * u - 0.315 * m_H, 2.0 * u, steelDark);
-		uiRoundRect(x - 5.0 * u, 0.315 * m_H, 4.0 * u, y + 40.0 * u - 0.315 * m_H, 2.0 * u, steel);
+		uiRoundRect(x - 5.0 * u, ground, 10.0 * u, y + 40.0 * u - ground, 2.0 * u, steelDark);
+		uiRoundRect(x - 5.0 * u, ground, 4.0 * u, y + 40.0 * u - ground, 2.0 * u, steel);
 	}
 	const float low = y + 8.0 * u, high = y + 32.0 * u;
 	const int parts = 14;
@@ -250,11 +263,11 @@ void CSceneMenu::drawRoadSign(int item) const
 	const float u = uiUnit();
 	const SArea &a = m_Areas[item];
 	const bool selected = item == m_Selected;
-	const float s = selected ? 1.10 : 1.0, r = 0.5 * s * a.h, x = a.x, y = a.y, k = a.h / (96.0 * u);
+	const float s = selected ? 1.10 : 1.0, r = 0.5 * s * a.h, x = a.x, y = a.y, k = a.h / (88.0 * u);
 	const SText &t = m_Texts[item];
 
 	//The post stands beside the road; the near ones are longer
-	const float post = 7.0 * k * u, ground = a.y - (k > 0.9 ? 150.0 : 112.0) * u;
+	const float post = 7.0 * k * u, ground = std::min(getGround(a.x - 0.5 * m_W), a.y - 0.53f * a.h - 50.0f * u);
 	uiRoundRect(x - post, ground - 3.0 * u, 2.0 * post, 6.0 * u, 3.0 * u, SUIColor(0, 0, 0, 0.35));
 	uiRoundRect(x - 0.5 * post, ground, post, y - ground, 0.0, steelDark);
 	uiRoundRect(x - 0.5 * post, ground, 0.4 * post, y - ground, 0.0, steel);
@@ -319,7 +332,7 @@ void CSceneMenu::drawRoadSign(int item) const
 	}
 
 	//The white plate below, with the text
-	const float size = (k > 0.9 ? 15.0 : 14.0) * u, room = (k > 0.9 ? 138.0 : 108.0) * u, h = (t.info == "" ? 24.0 : 39.0) * u;
+	const float size = (k > 0.9 ? 15.0 : 14.0) * u, room = (k > 0.9 ? 116.0 : 106.0) * u, h = (t.info == "" ? 24.0 : 39.0) * u;
 	float w = std::max(uiTextWidth(t.label, size), uiTextWidth(t.info, 0.74 * size)) + 16.0 * u;
 	w = std::clamp(w, 80.0f * u, room);
 	const float top = y - (item == eTrack ? 0.86 : 1.06) * 0.5 * a.h - 4.0 * u;
@@ -359,8 +372,8 @@ int CSceneMenu::onRedraw()
 	uiShade(0, 0, m_W, 0.20 * m_H, 0.65);
 	uiShade(0, m_H, m_W, -0.22 * m_H, 0.55);
 
-	float logo = std::min(430.0f * u, 0.8f * m_W);
-	uiLogo(0.5 * (m_W - logo), m_H - 12.0 * u - UI_LOGO_RATIO * logo, logo);
+	float logo = std::min(350.0f * u, 0.8f * m_W);
+	uiLogo(0.5 * (m_W - logo), m_H - 8.0 * u - UI_LOGO_RATIO * logo, logo);
 
 	drawGantry();
 	//The far ones first

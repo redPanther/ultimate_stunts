@@ -81,6 +81,9 @@ private:
 	};
 	SArea m_Areas[eNumItems];
 	void updateAreas(float plateX, float plateY);
+
+	//How low something can stand on the ground beside the road; offset: from the middle of the window
+	float getGround(float offset) const;
 	int find(int x, int y) const; //-1 = nothing
 
 	unsigned int m_LastInput = 0, m_OpenTime = 0;

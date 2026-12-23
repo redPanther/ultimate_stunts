@@ -27,13 +27,12 @@ void CSceneCamera::lookAt(const CVector &from, const CVector &to)
 	m_Orientation.targetZ(from - to, true);
 }
 
-void CSceneCamera::viewFromBehind(const CCar &car, float time)
+void CSceneCamera::viewFromBehind(const CCar &car)
 {
-	//A bit of movement, as if somebody holds the camera
-	CVector forward = car.m_OrientationMatrix * CVector(0, 0, -1), right = car.m_OrientationMatrix * CVector(1, 0, 0);
-	CVector from = car.m_Position - 9.6 * forward + (0.55 * sinf(0.31 * time)) * right + CVector(0, 2.2 + 0.12 * sinf(0.43 * time), 0);
-	lookAt(from, car.m_Position + 14.0 * forward + CVector(0, 0.15, 0));
-	setFieldOfView(0.36);
+	//High enough that there is room for the signs beside the road
+	const CVector forward = car.m_OrientationMatrix * CVector(0, 0, -1), from = car.m_Position - 13.0 * forward + CVector(0, 4.3, 0);
+	lookAt(from, from + 10.0 * forward - CVector(0, 1.92, 0));
+	setFieldOfView(0.40);
 }
 
 void CSceneCamera::viewTrack(float time, float ratio, float shiftX, float shiftY)
