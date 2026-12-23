@@ -147,6 +147,11 @@ bool CGameCore::addPlayer(CPlayer *p, CObjectChoice choice)
 	return true;
 }
 
+bool CGameCore::addCar(const CObjectChoice &choice)
+{
+	return m_PCtrl != nullptr && m_PCtrl->addPlayer(choice) >= 0;
+}
+
 bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 {
 	if(callBackFun != nullptr)
@@ -182,7 +187,7 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 		break;
 		case eReplayGame:
 		{
-			CReplayer *replayer = (CReplayer *)(m_Simulations[0]); //TODO: less dirty
+			CReplayer *replayer = m_Recorder;
 			replayer->open(m_ReplayFile, false); //start playing the replay file
 			m_TrackFile = replayer->m_TrackFile;
 			if(!replayer->m_ObjectList.empty()) m_NextConditions.readFrom(replayer->m_ObjectList[0].m_Parameters);
@@ -239,8 +244,7 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 	{
 		case eLocalGame:
 		{
-			CReplayer *replayer = (CReplayer *)(m_Simulations[2]); //TODO: less dirty
-			replayer->open(m_ReplayFile, true); //start recording the replay file
+			if(m_Recorder != nullptr) m_Recorder->open(m_ReplayFile, true); //start recording the replay file
 		}
 		break;
 		case eNetworkGame:
@@ -378,8 +382,7 @@ bool CGameCore::update()
 	{
 		//Close the recording of the replay file
 		//to make it available as soon as possible for download
-		CReplayer *replayer = (CReplayer *)(m_Simulations[2]); //TODO: less dirty
-		replayer->close(); //stop recording the replay file
+		if(m_Recorder != nullptr) m_Recorder->close(); //stop recording the replay file
 	}
 
 	return retval;
@@ -416,6 +419,14 @@ void CGameCore::setPause(bool pause)
 	}
 }
 
+void CGameCore::setReplayTime(float t)
+{
+	if(m_GameType != eReplayGame) return;
+	if(t < theWorld->m_LastTime) m_Recorder->rewind();
+	theWorld->m_LastTime = t;
+	m_TimerOffset = m_GlobalTimeAccel * m_Timer.getTime() - t;
+}
+
 void CGameCore::stopGame(bool saveHiscore)
 {
 	//first make a backup of the hiscore data
@@ -440,7 +451,9 @@ void CGameCore::resetGame()
 			m_PCtrl = new CPlayerControl;
 			m_Simulations.push_back(new CRuleControl);
 			m_Simulations.push_back(new CPhysics(theMainConfig));
-			m_Simulations.push_back(new CReplayer(m_PCtrl));
+			if(m_Demo) break;
+			m_Recorder = new CReplayer(m_PCtrl);
+			m_Simulations.push_back(m_Recorder);
 			m_Ghost = new CGhost(m_TrackFile);
 			m_Simulations.push_back(m_Ghost);
 		}
@@ -456,7 +469,8 @@ void CGameCore::resetGame()
 		case eReplayGame:
 		{
 			m_PCtrl = new CPlayerControl;
-			m_Simulations.push_back(new CReplayer(m_PCtrl));
+			m_Recorder = new CReplayer(m_PCtrl);
+			m_Simulations.push_back(m_Recorder);
 			m_Simulations.push_back(new CApproximation);
 		}
 		break;
@@ -471,6 +485,7 @@ void CGameCore::unloadGame()
 		delete m_Simulations[i];
 	m_Simulations.clear();
 	m_Ghost = nullptr;
+	m_Recorder = nullptr;
 
 	m_Players.clear();
 
@@ -564,8 +579,7 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 			}
 
 			//Close the replay recorder
-			CReplayer *replayer = (CReplayer *)(m_Simulations[2]); //TODO: less dirty
-			replayer->close();
+			if(m_Recorder != nullptr) m_Recorder->close();
 		}
 		break;
 		case eNetworkGame:

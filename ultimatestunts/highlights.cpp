@@ -17,7 +17,6 @@
 
 #include "translate.h"
 
-#include "ghost.h"
 #include "highlights.h"
 #include "stunts.h"
 #include "world.h"
@@ -45,52 +44,10 @@ void CHighlights::reset()
 	m_Speed = 1.0;
 }
 
-CHighlights::SFrame CHighlights::getFrame()
-{
-	SFrame ret;
-	ret.time = theWorld->m_LastTime;
-	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
-	{
-		const CCar *car = (const CCar *)theWorld->getMovingObject(i);
-		SCarState s;
-		s.position = car->m_Position;
-		s.velocity = car->m_Velocity;
-		s.orientation = car->m_OrientationMatrix;
-		for(int w = 0; w < 4; w++)
-		{
-			s.steering[w] = car->m_Wheel[w].m_DesiredSt;
-			s.rotation[w] = car->m_Wheel[w].m_a;
-			s.height[w] = car->m_Wheel[w].m_Height;
-		}
-		ret.cars.push_back(s);
-	}
-	return ret;
-}
-
-void CHighlights::setFrame(const SFrame &a, const SFrame &b, float f)
-{
-	for(unsigned int i = 0; i < a.cars.size() && i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
-	{
-		CCar *car = (CCar *)theWorld->getMovingObject(i);
-		const SCarState &sa = a.cars[i], &sb = b.cars[i];
-		float g = (sa.position - sb.position).abs() < 5.0 ? f : 0.0; //not after a reset
-		car->m_Position = (1.0 - g) * sa.position + g * sb.position;
-		car->m_Velocity = sa.velocity;
-		car->m_OrientationMatrix = g > 0.0 ? mixOrientation(sa.orientation, sb.orientation, g) : sa.orientation;
-		for(int w = 0; w < 4; w++)
-		{
-			car->m_Wheel[w].m_DesiredSt = sa.steering[w];
-			car->m_Wheel[w].m_a = sa.rotation[w];
-			car->m_Wheel[w].m_Height = (1.0 - g) * sa.height[w] + g * sb.height[w];
-		}
-		car->resetBodyPositions();
-	}
-}
-
 CHighlights::tFrames CHighlights::cut(const tFrames &frames, float from, float to)
 {
 	tFrames ret;
-	for(const SFrame &f : frames)
+	for(const SRaceFrame &f : frames)
 		if(f.time >= from && f.time <= to) ret.push_back(f);
 	return ret;
 }
@@ -100,7 +57,7 @@ bool CHighlights::record(const CCar *driver)
 	float now = theWorld->m_LastTime;
 	if(theWorld->m_Paused || now <= 0.0) return false;
 
-	if(m_Frames.empty() || now > m_Frames.back().time + FRAME_TIME) m_Frames.push_back(getFrame());
+	if(m_Frames.empty() || now > m_Frames.back().time + FRAME_TIME) m_Frames.push_back(SRaceFrame::get());
 	while(!m_Frames.empty() && m_Frames.front().time < now - RECORD_TIME) m_Frames.pop_front();
 	m_Driver = driver->getMovObjID();
 
@@ -138,7 +95,7 @@ bool CHighlights::record(const CCar *driver)
 
 void CHighlights::begin()
 {
-	m_Backup = getFrame();
+	m_Backup = SRaceFrame::get();
 	m_Playing = true;
 	m_Time = m_Show.front().time;
 
@@ -206,9 +163,9 @@ bool CHighlights::play(float dt)
 
 	unsigned int i = 0;
 	while(i + 2 < m_Show.size() && m_Show[i + 1].time <= m_Time) i++;
-	const SFrame &a = m_Show[i], &b = m_Show[i + 1];
+	const SRaceFrame &a = m_Show[i], &b = m_Show[i + 1];
 	float f = b.time > a.time ? (m_Time - a.time) / (b.time - a.time) : 0.0;
-	setFrame(a, b, f < 0.0 ? 0.0 : (f > 1.0 ? 1.0 : f));
+	SRaceFrame::set(a, b, f < 0.0 ? 0.0 : (f > 1.0 ? 1.0 : f));
 
 	float part = (m_Time - m_Show.front().time) / (m_Show.back().time - m_Show.front().time);
 	CVector position = (1.0 - part) * m_CameraFrom + part * m_CameraTo;
@@ -222,7 +179,7 @@ bool CHighlights::play(float dt)
 
 void CHighlights::end()
 {
-	setFrame(m_Backup, m_Backup, 0.0);
+	SRaceFrame::set(m_Backup, m_Backup, 0.0);
 	m_Show.clear();
 	m_Playing = false;
 }

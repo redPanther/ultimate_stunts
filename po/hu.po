@@ -47,6 +47,10 @@ msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
 msgstr "\"%s\" már foglalt volt: \"%s\". A gombok felcserélve."
 
 #, c-format
+msgid "%.0f hp"
+msgstr "%.0f LE"
+
+#, c-format
 msgid "%.0f hp, %.0f kg"
 msgstr "%.0f LE, %.0f kg"
 
@@ -72,6 +76,9 @@ msgstr "%s: %d. verseny, összesen %d"
 
 msgid "1.0 is real time."
 msgstr "Az 1.0 a valós idő."
+
+msgid "3D pictures in the menu"
+msgstr "3D képek a menüben"
 
 msgid "<press a key>"
 msgstr "<nyomjon meg egy gombot>"
@@ -102,6 +109,9 @@ msgstr "Reklámzászló"
 
 msgid "Air spin"
 msgstr "Pördülés a levegőben"
+
+msgid "All wheels"
+msgstr "Összkerék"
 
 msgid "Alps"
 msgstr "Alpok"
@@ -135,6 +145,9 @@ msgstr "A lehető legtöbb képkocka; a kép széteshet."
 
 msgid "At high speeds, the view gets wider, and you hear the wind."
 msgstr "Nagy sebességnél kitágul a látómező, és hallani a menetszelet."
+
+msgid "At the start, and when nobody uses the menu."
+msgstr "Indításkor, és amikor senki sem használja a menüt."
 
 msgid "Automatic"
 msgstr "Automata"
@@ -187,6 +200,9 @@ msgstr "Legjobb helyezés: %d"
 
 msgid "Best result: "
 msgstr "Legjobb eredmény: "
+
+msgid "Best time replay"
+msgstr "Legjobb idő visszajátszása"
 
 msgid "Best time: "
 msgstr "Legjobb idő: "
@@ -249,6 +265,9 @@ msgstr "Megveszi ezt: %s, ennyiért: %s? Ettől a ligától indulhat: %s."
 msgid "Buy a car"
 msgstr "Autó vásárlása"
 
+msgid "Camera"
+msgstr "Kamera"
+
 msgid "Can be faster on some computers."
 msgstr "Egyes számítógépeken gyorsabb lehet."
 
@@ -273,14 +292,14 @@ msgstr "Kanyon, kereszteződés (felső út)"
 msgid "Canyon corner"
 msgstr "Kanyon, kanyar"
 
+msgid "Car"
+msgstr "Autó"
+
 msgid "Car        : "
 msgstr "Autó          : "
 
 msgid "Car color:"
 msgstr "Autó színe:"
-
-msgid "Car preview in the menu"
-msgstr "Autó előnézete a menüben"
 
 msgid "Career"
 msgstr "Karrier"
@@ -378,6 +397,9 @@ msgstr "Sziklaút, bejárat, alsó rész 2"
 msgid "Climb bridge section"
 msgstr "Emelkedő hídszakasz"
 
+msgid "Close"
+msgstr "Bezárás"
+
 msgid "Cloud and background color:"
 msgstr "Felhő- és háttérszín:"
 
@@ -445,6 +467,9 @@ msgstr "Csatlakozva a \"%s\" nevű szerverhez"
 msgid "Connecting to the server failed"
 msgstr "A kapcsolódás sikertelen"
 
+msgid "Continue"
+msgstr "Folytatás"
+
 msgid "Controls"
 msgstr "Irányítás"
 
@@ -484,11 +509,11 @@ msgstr "Nem találtam szervert. Kívánja manuálisan megkeresni?"
 msgid "Create a new track"
 msgstr "Új pálya készítése"
 
-msgid "Create a random track"
-msgstr "Véletlen pálya készítése"
-
 msgid "Creating a track failed"
 msgstr "A pálya készítése sikertelen"
+
+msgid "Credits"
+msgstr "Készítők"
 
 msgid "Credits and License"
 msgstr "Szerzők és Licenc"
@@ -532,6 +557,9 @@ msgstr "Törli ezt a játékost?"
 msgid "Delete this tile"
 msgstr "A pályadarab törlése"
 
+msgid "Demo race"
+msgstr "Bemutató verseny"
+
 msgid "Dents need modern lighting."
 msgstr "A horpadásokhoz modern világítás kell."
 
@@ -570,6 +598,9 @@ msgstr "Doppler-hatás"
 
 msgid "Drift"
 msgstr "Drift"
+
+msgid "Drive"
+msgstr "Hajtás"
 
 msgid "Drive on this track now (key T)"
 msgstr "Vezetés ezen a pályán most (T gomb)"
@@ -687,6 +718,9 @@ msgstr "A fájl %s már létezik. Kívánja felülírni?"
 msgid "File %s already exists. Overwrite? The hiscore of the track will be reset."
 msgstr "A fájl %s már létezik. Felülírja? A pálya toplistája törlődik."
 
+msgid "Finish"
+msgstr "Cél"
+
 msgid "Finish tile (NOT a start!)"
 msgstr "Cél (NEM rajt!)"
 
@@ -705,6 +739,9 @@ msgstr "Köd színe:"
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Képkocka/másodperc: %.1f FPS"
+
+msgid "Front wheels"
+msgstr "Első kerék"
 
 msgid "Full"
 msgstr "Teljes"
@@ -980,9 +1017,6 @@ msgstr "Hurok, középső rész"
 msgid "Looping top"
 msgstr "Hurok, felső rész"
 
-msgid "Main menu"
-msgstr "Főmenü"
-
 msgid "Manual"
 msgstr "Kézi"
 
@@ -1045,6 +1079,9 @@ msgstr "Éles kanyar (föld)"
 
 msgid "Narrow corner (Ice)"
 msgstr "Éles kanyar (jég)"
+
+msgid "Network game"
+msgstr "Hálózati játék"
 
 msgid "New personal best!"
 msgstr "Új egyéni csúcs!"
@@ -1172,8 +1209,8 @@ msgstr "Játékos visszautasítva: %s"
 msgid "Player type: "
 msgstr "Játékos típusa: "
 
-msgid "Players and cars"
-msgstr "Játékosok és autók"
+msgid "Players"
+msgstr "Játékosok"
 
 msgid "Players menu:"
 msgstr "Játékos menü:"
@@ -1184,6 +1221,9 @@ msgstr "Nyomja meg itt egy gamepad gombját."
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Pontok ugrásokért, orsókért, hurkokért és driftekért."
 
+msgid "Power"
+msgstr "Teljesítmény"
+
 msgid "Press Enter or click, and then press the new key. Esc cancels."
 msgstr "Enter vagy kattintás, majd nyomja meg az új gombot. Az Esc megszakítja."
 
@@ -1192,6 +1232,9 @@ msgstr "Enter vagy kattintás, majd egy gamepadgomb. Minden játékosra érvény
 
 msgid "Press a key..."
 msgstr "Nyomjon meg egy gombot..."
+
+msgid "Press any key"
+msgstr "Nyomj meg egy gombot"
 
 msgid "Prizes"
 msgstr "Díjak"
@@ -1247,6 +1290,9 @@ msgstr "Valósághű égbolt"
 msgid "Realistic tires with some help. Pull the handbrake to drift."
 msgstr "Valósághű gumik némi segítséggel. Drifthez húzza be a kéziféket."
 
+msgid "Rear wheels"
+msgstr "Hátsó kerék"
+
 msgid "Redo"
 msgstr "Mégis"
 
@@ -1271,6 +1317,9 @@ msgstr "Használaton kívüli pályadarabok eltüntetése"
 #, c-format
 msgid "Repair (%d%% damage)"
 msgstr "Javítás (%d%% sérülés)"
+
+msgid "Replays"
+msgstr "Visszajátszások"
 
 msgid "Resize the track"
 msgstr "A pálya átméretezése"
@@ -1324,6 +1373,9 @@ msgstr "%s mentése sikertelen"
 msgid "Scenery"
 msgstr "Környezet"
 
+msgid "Select"
+msgstr "Kiválasztás"
+
 #, c-format
 msgid "Select a car for %s:"
 msgstr "Válasszon autót %s számára"
@@ -1346,18 +1398,12 @@ msgstr "Válassza ki a Stunts pályát"
 msgid "Select the game type:"
 msgstr "Válassza ki a játék típusát:"
 
-msgid "Select the track"
-msgstr "A pálya kiválasztása"
-
 #, c-format
 msgid "Sell %s for %s?"
 msgstr "Eladja ezt: %s, ennyiért: %s?"
 
 msgid "Sell this car"
 msgstr "Autó eladása"
-
-msgid "Set the game type"
-msgstr "Játék típusának beállítása"
 
 msgid "Settings"
 msgstr "Beállítások"
@@ -1464,6 +1510,9 @@ msgstr "Sport"
 
 msgid "Sports league"
 msgstr "Sportliga"
+
+msgid "Start"
+msgstr "Rajt"
 
 msgid "Start a new LAN/network game"
 msgstr "Új LAN játék kezdeményezése"
@@ -1599,6 +1648,9 @@ msgstr "Napszak"
 msgid "Tire grip"
 msgstr "Gumik tapadása"
 
+msgid "Top speed"
+msgstr "Végsebesség"
+
 msgid "Track"
 msgstr "Pálya"
 
@@ -1671,12 +1723,6 @@ msgstr "Viadukt"
 msgid "Vibration"
 msgstr "Rezgés"
 
-msgid "View a replay"
-msgstr "Visszajátszás megtekintése"
-
-msgid "View best time replay"
-msgstr "A legjobb idő visszajátszása"
-
 msgid "View replay"
 msgstr "Visszajátszás megtekintése"
 
@@ -1732,6 +1778,9 @@ msgstr "Időjárás"
 
 msgid "Website:"
 msgstr "Weboldal:"
+
+msgid "Weight"
+msgstr "Tömeg"
 
 msgid "Well driven!"
 msgstr "Szép vezetés!"
@@ -1871,6 +1920,12 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Jármű %d sebesség %.1f km/h sebességváltó állás %d fordulatszám %.1f RPM"
 
+#~ msgid "Car preview in the menu"
+#~ msgstr "Autó előnézete a menüben"
+
+#~ msgid "Create a random track"
+#~ msgstr "Véletlen pálya készítése"
+
 #~ msgid "Default resolution"
 #~ msgstr "Alapértelmezett felbontás"
 
@@ -1904,8 +1959,14 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Language:"
 #~ msgstr "Nyelv:"
 
+#~ msgid "Main menu"
+#~ msgstr "Főmenü"
+
 #~ msgid "Options"
 #~ msgstr "Beállítások"
+
+#~ msgid "Players and cars"
+#~ msgstr "Játékosok és autók"
 
 #~ msgid "Please edit ultimatestunts.conf manually"
 #~ msgstr "Kérem, szerkessze kézzel az ultimatestunts.conf fájlt"
@@ -1918,6 +1979,12 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Select the players"
 #~ msgstr "A játékosok kiválasztása"
+
+#~ msgid "Select the track"
+#~ msgstr "A pálya kiválasztása"
+
+#~ msgid "Set the game type"
+#~ msgstr "Játék típusának beállítása"
 
 #~ msgid "Settings menu:"
 #~ msgstr "Beállítások menü"
@@ -1934,6 +2001,12 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Top speed in this session: %.1f km/h"
 #~ msgstr "Csúcssebesség ebben a szakaszban: %.1f km/h"
+
+#~ msgid "View a replay"
+#~ msgstr "Visszajátszás megtekintése"
+
+#~ msgid "View best time replay"
+#~ msgstr "A legjobb idő visszajátszása"
 
 #~ msgid "automatic"
 #~ msgstr "automata"

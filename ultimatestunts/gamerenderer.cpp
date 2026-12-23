@@ -18,6 +18,7 @@
 #include "glextensions.h"
 #include <cstdio>
 #include <algorithm>
+#include <map>
 #include <cmath>
 #include "lconfig.h"
 #include "pi.h"
@@ -160,6 +161,43 @@ void CGameRenderer::setCameras(CGameCamera **cams, unsigned int num)
 
 void CGameRenderer::update()
 {
+	if(!m_Overview)
+	{
+		updateView();
+		return;
+	}
+
+	//Everything is visible, and the fog only starts far behind the track
+	const SGraphicSettings settings = m_Settings;
+	float distance = m_Cameras[0]->getPosition().abs();
+	m_Settings.m_VisibleTiles = 200;
+	m_Settings.m_TrackDisplayList = false;
+	m_Settings.m_UseBackground = true;
+	glPushAttrib(GL_FOG_BIT);
+	if(m_Settings.m_FogMode >= 0)
+	{
+		m_Settings.m_FogMode = GL_LINEAR;
+		glFogi(GL_FOG_MODE, GL_LINEAR);
+		glFogf(GL_FOG_START, distance);
+		glFogf(GL_FOG_END, 4.0 * distance + 1000.0);
+	}
+
+	//At noon, so that the shape of the track is clear
+	glPushAttrib(GL_LIGHTING_BIT);
+	if(!theWorld->getTrack()->m_Environment.m_Night)
+	{
+		const GLfloat light[] = {0.85, 0.82, 0.76, 1.0}, ambient[] = {0.45, 0.47, 0.50, 1.0};
+		glLightfv(GL_LIGHT0, GL_DIFFUSE, light);
+		glLightfv(GL_LIGHT1, GL_AMBIENT, ambient);
+	}
+	updateView();
+	glPopAttrib();
+	glPopAttrib();
+	m_Settings = settings;
+}
+
+void CGameRenderer::updateView()
+{
 	if(m_UpdateBodyReflection >= 0)
 	{
 		clearScreen();
@@ -189,9 +227,9 @@ void CGameRenderer::update()
 
 			//2D part
 			selectCamera(i, false);
-			viewDriverNames();
+			if(m_ShowNames) viewDriverNames();
 			if(m_ShowReplayTitle) viewReplayTitle();
-			else
+			else if(m_ShowDashboards)
 			{
 				viewDashboard(m_Cameras[i]->getTrackedObject());
 				if(m_ShowCoDriver) viewCoDriver(i);
@@ -471,7 +509,7 @@ void CGameRenderer::selectCamera(unsigned int n, bool threed)
 	//Set up openGL viewport + frustum stuff to window size
 
 	float ratio = (float)w / (float)h;
-	GLfloat near = 1.0;
+	GLfloat near = m_Overview ? 10.0 : 1.0; //far away, the depth buffer is less precise
 	GLfloat far = TILESIZE * m_Settings.m_VisibleTiles;
 	m_FieldOfView = ((const CGameCamera *)m_Cameras[n])->getFieldOfView();
 	float hor_mul = near * m_FieldOfView;
@@ -487,7 +525,7 @@ void CGameRenderer::selectCamera(unsigned int n, bool threed)
 
 	if(threed)
 	{
-		glFrustum(-xs, xs, -ys, ys, near, far);
+		glFrustum(-xs, xs, -ys * (1.0 + m_CoveredPart), ys * (1.0 - m_CoveredPart), near, far);
 	}
 	else
 	{
@@ -524,7 +562,7 @@ void CGameRenderer::renderScene()
 	//fprintf(stderr, "renderTrack start: %.3f\n", _DebugTimer.getTime());
 
 	//Lighting:
-	CVector lightDir = theWorld->getTrack()->m_Environment.m_LightDirection;
+	CVector lightDir = m_Overview ? CVector(-0.5, -1.0, -0.35).normal() : theWorld->getTrack()->m_Environment.m_LightDirection;
 	GLfloat light_direction[] = {-lightDir.x, -lightDir.y, -lightDir.z, 0.0};
 	glLightfv(GL_LIGHT0, GL_POSITION, light_direction);
 
@@ -549,6 +587,7 @@ void CGameRenderer::renderScene()
 	if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 
 	//Draw the track
+	if(m_Overview && m_UpdateBodyReflection < 0) viewSurroundings();
 	if(m_Settings.m_TrackDisplayList)
 	{
 		viewTrack_displaylist();
@@ -800,6 +839,26 @@ void CGameRenderer::viewTrack_displaylist()
 	//TODO: find some way to delete unused lists
 }
 
+void CGameRenderer::viewSurroundings()
+{
+	//The most common tile on the ground, very large
+	const CTrack *track = theWorld->getTrack();
+	std::map<int, int> number;
+	for(int i = 0; i < track->m_L * track->m_W; i++)
+		if(track->m_Track[i * track->m_H].m_Model > 0) number[track->m_Track[i * track->m_H].m_Model]++;
+	int model = 0;
+	for(const auto &n : number)
+		if(model == 0 || n.second > number[model]) model = n.first;
+	if(model == 0) return;
+
+	const float scale = 200.0;
+	glPushMatrix();
+	glTranslatef(0.5 * TILESIZE * track->m_L, -1.0, 0.5 * TILESIZE * track->m_W);
+	glScalef(scale, 1.0, scale);
+	m_GraphicWorld->getTile(model)->draw(&m_Settings, nullptr, 4, theWorld->m_LastTime);
+	glPopMatrix();
+}
+
 void CGameRenderer::viewTrack_normal()
 {
 	glPushMatrix();
@@ -902,6 +961,8 @@ void CGameRenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 		lod = 2;
 	else
 		lod = 1;
+
+	if(m_Overview) lod = 3;
 
 	float dist = TILESIZE * sqrt((double)(dx * dx + dy * dy));
 	CReflection *refl = nullptr;
@@ -1171,7 +1232,7 @@ void CGameRenderer::viewDriverNames()
 		float distance = -pos.z;
 		if(distance < 4.0 || distance > 70.0) continue;
 		float x = m_ViewportW * (0.5 + 0.5 * pos.x / (distance * ratio * m_FieldOfView));
-		float y = m_ViewportH * (0.5 + 0.5 * pos.y / (distance * m_FieldOfView));
+		float y = m_ViewportH * (0.5 + 0.5 * m_CoveredPart + 0.5 * pos.y / (distance * m_FieldOfView));
 		if(x < 0 || x > m_ViewportW || y < 0 || y > m_ViewportH) continue;
 
 		float alpha = distance < 50.0 ? 0.85 : 0.85 * (70.0 - distance) / 20.0;

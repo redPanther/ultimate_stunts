@@ -92,11 +92,9 @@ int CTrackPreview::onRedraw()
 	return 0;
 }
 
-void CTrackPreview::draw(float x, float y, float w, float h)
+void CTrackPreview::drawRoute(float x, float y, float w, float h) const
 {
-	float u = uiUnit(), margin = 14.0 * u, textHeight = 74.0 * u;
-
-	//The map
+	float u = uiUnit(), margin = 14.0 * u;
 	float minX = 1e6, maxX = -1e6, minZ = 1e6, maxZ = -1e6;
 	for(const auto &route : m_Routes)
 		for(const SPoint &p : route)
@@ -108,11 +106,11 @@ void CTrackPreview::draw(float x, float y, float w, float h)
 		}
 	if(maxX >= minX)
 	{
-		float mapW = w - 2.0 * margin, mapH = h - textHeight - 2.0 * margin;
+		float mapW = w - 2.0 * margin, mapH = h - 2.0 * margin;
 		float sizeX = maxX - minX + 0.5, sizeZ = maxZ - minZ + 0.5;
 		float scale = mapW / sizeX < mapH / sizeZ ? mapW / sizeX : mapH / sizeZ;
 		if(scale > 40.0 * u) scale = 40.0 * u;
-		float cx = x + 0.5 * w, cy = y + textHeight + margin + 0.5 * mapH;
+		float cx = x + 0.5 * w, cy = y + margin + 0.5 * mapH;
 
 		//First a wide dark line, and then the road
 		glBindTexture(GL_TEXTURE_2D, 0); //no texture
@@ -142,14 +140,23 @@ void CTrackPreview::draw(float x, float y, float w, float h)
 				dot, dot, dot, uiHighlightColor);
 		}
 	}
+}
+
+CString CTrackPreview::getLength() const
+{
+	if(m_Routes.empty() || m_Routes[0].size() < 2) return "";
+	return CString().format(_("Length: %.1f km"), 80, TILESIZE * (m_Routes[0].size() - 1) / 1000.0);
+}
+
+void CTrackPreview::draw(float x, float y, float w, float h)
+{
+	float u = uiUnit(), margin = 14.0 * u, textHeight = 74.0 * u;
+	drawRoute(x, y + textHeight, w, h - textHeight);
 
 	CString name = m_Filename.mid(7, m_Filename.length() - 13); //without tracks/ and .track
 	uiTextFit(x + 0.5 * w, y + 62.0 * u, 16.0 * u, name, uiTextColor, 0.94 * w, eUICenter);
 
-	CString length;
-	if(!m_Routes.empty() && m_Routes[0].size() > 1)
-		length.format(_("Length: %.1f km"), 80, TILESIZE * (m_Routes[0].size() - 1) / 1000.0);
-	uiTextFit(x + 0.5 * w, y + 44.0 * u, 11.0 * u, length, uiDimTextColor, 0.94 * w, eUICenter);
+	uiTextFit(x + 0.5 * w, y + 44.0 * u, 11.0 * u, getLength(), uiDimTextColor, 0.94 * w, eUICenter);
 
 	if(m_BestTime == "")
 		uiTextFit(x + 0.5 * w, y + 28.0 * u, 11.0 * u, m_StuntPoints ? _("No best result available") : _("No best time available"), uiDimTextColor, 0.94 * w, eUICenter);

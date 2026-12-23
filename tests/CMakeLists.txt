@@ -179,3 +179,11 @@ if(XGETTEXT AND Python3_FOUND)
   add_test(NAME translations
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/translations.py --check)
 endif()
+
+# The data sheets of the cars, compared with really driving them.
+add_executable(performancetest performancetest.cpp)
+target_link_libraries(performancetest PRIVATE us_simulation)
+add_test_conf(performance)
+add_test(NAME performance
+  COMMAND performancetest --conf=${CMAKE_CURRENT_BINARY_DIR}/performance/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/performance)

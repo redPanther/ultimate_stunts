@@ -48,6 +48,10 @@ msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
 msgstr "\"%s\" était utilisé pour \"%s\". Les boutons sont échangés."
 
 #, c-format
+msgid "%.0f hp"
+msgstr "%.0f ch"
+
+#, c-format
 msgid "%.0f hp, %.0f kg"
 msgstr "%.0f ch, %.0f kg"
 
@@ -73,6 +77,9 @@ msgstr "%s : course %d sur %d"
 
 msgid "1.0 is real time."
 msgstr "1.0 est le temps réel."
+
+msgid "3D pictures in the menu"
+msgstr "Images 3D dans le menu"
 
 msgid "<press a key>"
 msgstr "<pressez une touche>"
@@ -103,6 +110,9 @@ msgstr "Drapeau publicitaire"
 
 msgid "Air spin"
 msgstr "Vrille en l'air"
+
+msgid "All wheels"
+msgstr "Quatre roues motrices"
 
 msgid "Alps"
 msgstr "Alpes"
@@ -136,6 +146,9 @@ msgstr "Autant d'images que possible ; l'image peut se déchirer."
 
 msgid "At high speeds, the view gets wider, and you hear the wind."
 msgstr "À grande vitesse, le champ de vision s'élargit et on entend le vent."
+
+msgid "At the start, and when nobody uses the menu."
+msgstr "Au démarrage et quand personne n'utilise le menu."
 
 msgid "Automatic"
 msgstr "Automatique"
@@ -188,6 +201,9 @@ msgstr "Meilleure place : %d"
 
 msgid "Best result: "
 msgstr "Meilleur résultat : "
+
+msgid "Best time replay"
+msgstr "Voir le record"
 
 msgid "Best time: "
 msgstr "Meilleur temps : "
@@ -250,6 +266,9 @@ msgstr "Acheter %s pour %s ? Elle peut participer à partir de cette ligue : %s.
 msgid "Buy a car"
 msgstr "Acheter une voiture"
 
+msgid "Camera"
+msgstr "Caméra"
+
 msgid "Can be faster on some computers."
 msgstr "Peut être plus rapide sur certains ordinateurs."
 
@@ -274,14 +293,14 @@ msgstr "Canyon, croisement (route du haut)"
 msgid "Canyon corner"
 msgstr "Canyon, virage"
 
+msgid "Car"
+msgstr "Voiture"
+
 msgid "Car        : "
 msgstr "Voiture           : "
 
 msgid "Car color:"
 msgstr "Couleur de la voiture :"
-
-msgid "Car preview in the menu"
-msgstr "Aperçu de la voiture dans le menu"
 
 msgid "Career"
 msgstr "Carrière"
@@ -379,6 +398,9 @@ msgstr "Route de falaise, entrée, bas 2"
 msgid "Climb bridge section"
 msgstr "Section de pont montante"
 
+msgid "Close"
+msgstr "Fermer"
+
 msgid "Cloud and background color:"
 msgstr "Couleur des nuages et d'arrière-plan :"
 
@@ -446,6 +468,9 @@ msgstr "Connecté au serveur \"%s\""
 msgid "Connecting to the server failed"
 msgstr "La connexion au serveur a echoué"
 
+msgid "Continue"
+msgstr "Continuer"
+
 msgid "Controls"
 msgstr "Commandes"
 
@@ -485,11 +510,11 @@ msgstr "Impossible de trouver un serveur. Voulez vous le fixer manuellement ?"
 msgid "Create a new track"
 msgstr "Créer un nouveau circuit"
 
-msgid "Create a random track"
-msgstr "Créer un circuit aléatoire"
-
 msgid "Creating a track failed"
 msgstr "La création du circuit a échoué"
+
+msgid "Credits"
+msgstr "Crédits"
 
 msgid "Credits and License"
 msgstr "Crédits et Licence"
@@ -533,6 +558,9 @@ msgstr "Supprimer ce joueur?"
 msgid "Delete this tile"
 msgstr "Supprimer cette case"
 
+msgid "Demo race"
+msgstr "Course de démonstration"
+
 msgid "Dents need modern lighting."
 msgstr "Les bosses nécessitent l'éclairage moderne."
 
@@ -571,6 +599,9 @@ msgstr "Effet Doppler"
 
 msgid "Drift"
 msgstr "Drift"
+
+msgid "Drive"
+msgstr "Transmission"
 
 msgid "Drive on this track now (key T)"
 msgstr "Conduire sur ce circuit maintenant (touche T)"
@@ -688,6 +719,9 @@ msgstr "Le fichier %s existe déjà. L'écraser ?"
 msgid "File %s already exists. Overwrite? The hiscore of the track will be reset."
 msgstr "Le fichier %s existe déjà. L'écraser ? Les meilleurs scores du circuit seront réinitialisés."
 
+msgid "Finish"
+msgstr "Arrivée"
+
 msgid "Finish tile (NOT a start!)"
 msgstr "Arrivée (PAS un départ !)"
 
@@ -706,6 +740,9 @@ msgstr "Couleur du brouillard :"
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Rafraîchissement : %.1f FPS"
+
+msgid "Front wheels"
+msgstr "Roues avant"
 
 msgid "Full"
 msgstr "Complète"
@@ -981,9 +1018,6 @@ msgstr "Looping, milieu"
 msgid "Looping top"
 msgstr "Looping, haut"
 
-msgid "Main menu"
-msgstr "Menu principal"
-
 msgid "Manual"
 msgstr "Manuelle"
 
@@ -1046,6 +1080,9 @@ msgstr "Virage serré (terre)"
 
 msgid "Narrow corner (Ice)"
 msgstr "Virage serré (glace)"
+
+msgid "Network game"
+msgstr "Jeu en réseau"
 
 msgid "New personal best!"
 msgstr "Nouveau record personnel !"
@@ -1173,8 +1210,8 @@ msgstr "Le joueur %s a été refusé"
 msgid "Player type: "
 msgstr "Type de joueur : "
 
-msgid "Players and cars"
-msgstr "Joueurs et voitures"
+msgid "Players"
+msgstr "Joueurs"
 
 msgid "Players menu:"
 msgstr "Menu joueurs :"
@@ -1185,6 +1222,9 @@ msgstr "Appuyez ici sur un bouton d'une manette."
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Points pour les sauts, tonneaux, loopings et drifts."
 
+msgid "Power"
+msgstr "Puissance"
+
 msgid "Press Enter or click, and then press the new key. Esc cancels."
 msgstr "Entrée ou clic, puis appuyez sur la nouvelle touche. Échap annule."
 
@@ -1193,6 +1233,9 @@ msgstr "Entrée ou clic, puis un bouton de la manette. Pour tous les joueurs."
 
 msgid "Press a key..."
 msgstr "Appuyez sur une touche..."
+
+msgid "Press any key"
+msgstr "Appuyez sur une touche"
 
 msgid "Prizes"
 msgstr "Prix"
@@ -1248,6 +1291,9 @@ msgstr "Ciel réaliste"
 msgid "Realistic tires with some help. Pull the handbrake to drift."
 msgstr "Pneus réalistes avec un peu d'aide. Tirez le frein à main pour drifter."
 
+msgid "Rear wheels"
+msgstr "Roues arrière"
+
 msgid "Redo"
 msgstr "Refaire"
 
@@ -1272,6 +1318,9 @@ msgstr "Supprimer les cases inutilisées"
 #, c-format
 msgid "Repair (%d%% damage)"
 msgstr "Réparer (%d%% de dégâts)"
+
+msgid "Replays"
+msgstr "Rediffusions"
 
 msgid "Resize the track"
 msgstr "Redimensionner le circuit"
@@ -1325,6 +1374,9 @@ msgstr "L'enregistrement de %s a échoué"
 msgid "Scenery"
 msgstr "Décor"
 
+msgid "Select"
+msgstr "Sélectionner"
+
 #, c-format
 msgid "Select a car for %s:"
 msgstr "Sélectionnez une voiture pour %s :"
@@ -1347,18 +1399,12 @@ msgstr "Sélectionnez le circuit Stunts"
 msgid "Select the game type:"
 msgstr "Sélectionnez le mode de jeu :"
 
-msgid "Select the track"
-msgstr "Choix du circuit"
-
 #, c-format
 msgid "Sell %s for %s?"
 msgstr "Vendre %s pour %s ?"
 
 msgid "Sell this car"
 msgstr "Vendre cette voiture"
-
-msgid "Set the game type"
-msgstr "Choix du mode de jeu"
 
 msgid "Settings"
 msgstr "Règlages"
@@ -1465,6 +1511,9 @@ msgstr "Sport"
 
 msgid "Sports league"
 msgstr "Ligue sport"
+
+msgid "Start"
+msgstr "Départ"
 
 msgid "Start a new LAN/network game"
 msgstr "Lancer une partie LAN/réseau"
@@ -1600,6 +1649,9 @@ msgstr "Moment de la journée"
 msgid "Tire grip"
 msgstr "Adhérence des pneus"
 
+msgid "Top speed"
+msgstr "Vitesse maximale"
+
 msgid "Track"
 msgstr "Circuit"
 
@@ -1672,12 +1724,6 @@ msgstr "Viaduc"
 msgid "Vibration"
 msgstr "Vibration"
 
-msgid "View a replay"
-msgstr "Regarder un rejeu"
-
-msgid "View best time replay"
-msgstr "Regarder un rejeu du meilleur temps"
-
 msgid "View replay"
 msgstr "Regarder un rejeu"
 
@@ -1734,6 +1780,9 @@ msgstr "Météo"
 
 msgid "Website:"
 msgstr "Site Web :"
+
+msgid "Weight"
+msgstr "Poids"
 
 msgid "Well driven!"
 msgstr "Bien conduit !"
@@ -1873,6 +1922,12 @@ msgstr "le chemin n'est pas complet"
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Véhicule %d vélocité %1.f km/h; rapport %d; %.1f tr/min"
 
+#~ msgid "Car preview in the menu"
+#~ msgstr "Aperçu de la voiture dans le menu"
+
+#~ msgid "Create a random track"
+#~ msgstr "Créer un circuit aléatoire"
+
 #~ msgid "Default resolution"
 #~ msgstr "Résolution par défaut"
 
@@ -1906,11 +1961,17 @@ msgstr "le chemin n'est pas complet"
 #~ msgid "Language:"
 #~ msgstr "Langue :"
 
+#~ msgid "Main menu"
+#~ msgstr "Menu principal"
+
 #~ msgid "Maximum number of players:"
 #~ msgstr "Nombre maximum de joueurs:"
 
 #~ msgid "Options"
 #~ msgstr "Options"
+
+#~ msgid "Players and cars"
+#~ msgstr "Joueurs et voitures"
 
 #~ msgid "Please edit ultimatestunts.conf manually"
 #~ msgstr "Editez ultimatestunts.conf à la main, svp"
@@ -1923,6 +1984,12 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "Select the players"
 #~ msgstr "Choix des joueurs"
+
+#~ msgid "Select the track"
+#~ msgstr "Choix du circuit"
+
+#~ msgid "Set the game type"
+#~ msgstr "Choix du mode de jeu"
 
 #~ msgid "Settings menu:"
 #~ msgstr "Menu des règlages :"
@@ -1939,6 +2006,12 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "Top speed in this session: %.1f km/h"
 #~ msgstr "Vitesse maxi dans cette session: %.1f km/h"
+
+#~ msgid "View a replay"
+#~ msgstr "Regarder un rejeu"
+
+#~ msgid "View best time replay"
+#~ msgstr "Regarder un rejeu du meilleur temps"
 
 #~ msgid "automatic"
 #~ msgstr "automatique"

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 1000 305">
+<!-- The name of the game in the menu. The fonts are only needed by tools/makeicon.sh -->
+<defs>
+<linearGradient id="land" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0d3fd6"/><stop offset="0.36" stop-color="#4fa8ff"/><stop offset="0.52" stop-color="#e9f7ff"/>
+<stop offset="0.535" stop-color="#a9c23a"/><stop offset="0.72" stop-color="#5d7d14"/><stop offset="1" stop-color="#2f430a"/>
+</linearGradient>
+<linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#8f9aa8"/><stop offset="0.55" stop-color="#3b434e"/><stop offset="1" stop-color="#dfe6ee"/>
+</linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#fff"/><stop offset="0.25" stop-color="#fff" stop-opacity="0.7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs>
+<g font-family="Inter Display" font-weight="900" font-style="italic" font-size="205" text-anchor="middle" stroke-linejoin="round">
+<text x="522" y="243" textLength="860" lengthAdjust="spacingAndGlyphs" fill="#000" stroke="#000" stroke-width="30" opacity="0.55">STUNTS</text>
+<text x="515" y="236" textLength="860" lengthAdjust="spacingAndGlyphs" fill="#0a0f18" stroke="#0a0f18" stroke-width="26">STUNTS</text>
+<text x="515" y="236" textLength="860" lengthAdjust="spacingAndGlyphs" fill="url(#chrome)" stroke="url(#chrome)" stroke-width="15">STUNTS</text>
+<text x="515" y="236" textLength="860" lengthAdjust="spacingAndGlyphs" fill="url(#land)" stroke="#10203a" stroke-width="3">STUNTS</text>
+</g>
+<g transform="translate(22,122) rotate(-9)" font-family="Z003" font-size="138" stroke-linejoin="round">
+<text stroke="#1a1400" stroke-width="16" fill="#1a1400">Ultimate</text>
+<text fill="#ffe628" stroke="#ffe628" stroke-width="2.5">Ultimate</text>
+</g>
+<g transform="translate(742,96)"><circle r="34" fill="url(#glow)"/>
+<path d="M0,-52 L4,-4 L52,0 L4,4 L0,52 L-4,4 L-52,0 L-4,-4Z" fill="#fff"/></g>
+</svg>

@@ -57,6 +57,7 @@ public:
 
 	//Half of the picture's height at a distance of 1. It gets wider at high speeds, so that they feel fast
 	float getFieldOfView() const { return m_FieldOfView; }
+	void setFieldOfView(float f) { m_FieldOfView = f; } //for UserDefined
 
 	void update() override;
 

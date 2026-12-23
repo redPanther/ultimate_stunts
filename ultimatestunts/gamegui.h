@@ -26,6 +26,8 @@
 #include "career.h"
 #include "championship.h"
 #include "racesetup.h"
+#include "scenemenu.h"
+#include "selectpage.h"
 #include "trackgenerator.h"
 #include "trackpreview.h"
 
@@ -110,6 +112,16 @@ protected:
 
 	void updateMenuTexts();
 
+	//Race of computer players, until somebody presses a key
+	CString viewDemo();
+
+	//The track with the car of the first player, behind some menus
+	bool sceneAllowed() const;
+	bool prepareScene(); //false if it can't be shown
+	CString m_SceneName; //what is loaded in the game core, as long as it has a scene
+	void drawScene(CUSCore::eSceneView view, float shiftX, float shiftY);
+	void drawRoute(float x, float y, float w, float h); //over the view of the whole track
+
 	//Only at the first start
 	void askLanguage();
 
@@ -134,7 +146,6 @@ protected:
 	CString viewSelectServerMenu();
 	CString viewTrackMenu();
 	CString editTrack();
-	CString viewLoadTrackMenu();
 	CString viewRandomTrackMenu();
 	CString createRandomTrack();
 	void keepRandomTrack();
@@ -155,7 +166,6 @@ protected:
 	CGUIPage m_GameTypePage;
 	CGUIPage m_SelectServerPage;
 	CGUIPage m_TrackPage;
-	CGUIPage m_LoadTrackPage;
 	CGUIPage m_RandomTrackPage;
 	CGUIPage m_ReplayPage;
 	CGUIPage m_PlayersPage;
@@ -172,6 +182,13 @@ protected:
 	CGUIPage m_HiscorePage;
 
 	CCarViewer *m_CarViewer;
+
+	CSceneMenu *m_SceneMenu; //owned by m_MainPage
+	CTrackSelect *m_TrackSelect; //owned by m_TrackPage
+	CTrackPreview m_TrackInfo;
+	void updateTrackSelect();
+	CCarSelect *m_CarSelect; //owned by m_CarPage
+	CString m_AfterCarMenu; //name of the menu where the user came from
 
 	CRaceSetup *m_RaceSetup; //owned by m_RaceSetupPage
 	CChampionship m_Championship;

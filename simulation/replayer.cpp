@@ -82,16 +82,24 @@ bool CReplayer::update()
 	else
 	{
 		while(now > m_PreviousTime)
-		{
-			m_PreviousTime = readl().toFloat();
-			if(!readData())
-			{
-				return false;
-			}
-		}
+			if(!readFrame(m_PreviousTime)) return false;
 	}
 
 	return true;
+}
+
+bool CReplayer::readFrame(float &time)
+{
+	time = readl().toFloat();
+	return readData();
+}
+
+void CReplayer::rewind()
+{
+	reopen();
+	m_ObjectList.clear();
+	readHeader();
+	m_PreviousTime = -1000.0;
 }
 
 bool CReplayer::fillHeaderInfo()

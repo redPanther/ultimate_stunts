@@ -42,7 +42,8 @@ public:
 	CWinSystem(const CString &caption, const char *desktopEntry = "ultimatestunts");
 	virtual ~CWinSystem();
 
-	int runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp = false);
+	//Returns true if the window has been closed
+	bool runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp = false);
 	bool runLoop(CWidget *widget);
 
 	virtual bool reloadConfiguration();
@@ -51,6 +52,14 @@ public:
 
 	bool getKeyState(int c) const;
 	bool wasPressed(int c);
+
+	//For menus during a game. The keys are SDLK_LEFT, SDLK_RETURN etc.; also on every gamepad
+	bool menuKeyWasPressed(int key);
+	bool menuKeyIsDown(int key) const;
+	bool anythingWasPressed(); //any key or button
+	bool mouseWasClicked(); //the left button
+	void getMouse(int &x, int &y, bool &down) const; //y is upwards
+	void drawCursor();
 
 	CGamepads m_Gamepads;
 
@@ -79,8 +88,6 @@ public:
 	{ return m_H; }
 
 protected:
-	void drawCursor();
-
 	bool m_OpenGLCursor;
 
 	unsigned int m_W, m_H;
@@ -98,6 +105,8 @@ protected:
 	const Uint8 *m_KeyState;
 	bool m_WasPressed[SDL_NUM_SCANCODES];
 	bool m_WasPressedShifted[SDL_NUM_SCANCODES]; //letters pressed together with shift
+
+	bool m_AnythingPressed = false, m_MouseClicked = false;
 
 	void registerKeyPress(const SDL_KeyboardEvent &event);
 	void clearKeyPresses();

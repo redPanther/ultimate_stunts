@@ -52,6 +52,7 @@ using namespace std;
 #include "stunts.h"
 
 class CGhost;
+class CReplayer;
 
 class CGameCore
 {
@@ -67,6 +68,12 @@ public:
 
 	//The next local games are about stunt points instead of time
 	bool m_StuntMode;
+
+	//The next local games are only to look at: they leave no replay, ghost or results
+	bool m_Demo = false;
+
+	//A car without a player, instead of step 2; false if it's not possible
+	bool addCar(const CObjectChoice &choice);
 
 	//The weather of the next game, for the server
 	CString getConditionsText() const { return m_NextConditions.getText(); }
@@ -123,6 +130,7 @@ protected:
 	CGhost *m_Ghost; //one of the simulations; nullptr if this isn't a local game
 	CPlayerControl *m_PCtrl;
 	vector<CSimulation *> m_Simulations;
+	CReplayer *m_Recorder = nullptr; //one of the simulations; nullptr if nothing is recorded or played
 	CClientNet *m_ClientNet;
 	CString m_TrackFile;
 	SConditions m_NextConditions; //of the next game
@@ -149,6 +157,9 @@ protected:
 	virtual void loadMovObjData();
 
 	void collectHiscoreData(bool saveHiscore);
+
+	//Continue a replay at another time
+	void setReplayTime(float t);
 
 	void resetGame();
 	void unloadGame();

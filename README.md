@@ -96,13 +96,23 @@ of ISO 8859-1.
 
 ## Playing
 
+The game starts with a demo race, until you press a key. In the main menu, your car stands
+at the start of the selected track, and road signs lead to everything else. You choose tracks
+from the air, and cars on a turntable with their data sheet. The curve in it is calculated
+with the physics of the game.
+
+**Pause** (P, or Start on a gamepad) stops the race and opens a player: go back to every
+moment of the race, watch it from all cameras, and continue where you were. In a replay, you
+continue from the moment that you have chosen. If you don't want the demo or the 3D pictures
+in the menu, switch them off in the settings.
+
 - **Quick race:** choose the track, car, opponents, time of day and weather, and drive,
   either for the best time or for **stunt points** within a time limit.
 - **Career:** start with $10,000, buy, repair and tune cars, win prize money, and climb
   through four leagues. Damage stays until you pay for the repairs.
 - **Championship:** four cups with points, against five opponents. A championship in
   progress is saved.
-- **Random tracks:** in "Select a track". A computer player tests every new track before
+- **Random tracks:** at the sign "Track". A computer player tests every new track before
   you get it.
 - **Track editor:** in the same place, with a test drive at the press of a key (T).
 - **Ghost car:** your own best run on every track drives along, transparently (saved in

@@ -26,6 +26,9 @@
 #include "gamerenderer.h"
 #include "gamecamera.h"
 #include "highlights.h"
+#include "pausepanel.h"
+#include "raceframes.h"
+#include "scenecamera.h"
 #include "console.h"
 
 //Sound stuff
@@ -49,6 +52,30 @@ public:
 
 	bool readyAndLoad(LoadStatusCallback callBackFun = nullptr) override;
 
+	/*
+	A race between computer players, filmed by a camera team. First initialise a local game
+	with m_Demo, and add the players. updateDemo returns false when it's over.
+	*/
+	void startDemo();
+	bool updateDemo();
+
+	/*
+	Something to look at behind a menu: a track, with a car at the start that doesn't
+	move. It stays there until the next game is initialised.
+	*/
+	bool loadScene(const CString &trackfile, const CObjectChoice &car);
+	bool hasScene() const { return m_HasScene; }
+	enum eSceneView
+	{
+		eBehindCar,
+		eWholeTrack
+	};
+	//shiftX, shiftY: see CSceneCamera::viewTrack
+	void drawScene(eSceneView view, float shiftX = 0.0, float shiftY = 0.0);
+
+	//Position on the screen of something in the scene; false if it's behind the camera
+	bool getScenePosition(const CVector &pos, float &x, float &y) const;
+
 	CGraphicWorld *getGraphicWorld();
 
 protected:
@@ -59,6 +86,21 @@ protected:
 
 	CGameCamera *m_Cameras[4]; //max. 4 cameras should be enough
 	unsigned int m_NumCameras;
+
+	CDemoCamera m_DemoCamera;
+	CSceneCamera m_SceneCamera;
+	bool m_HasScene = false, m_LoadingScene = false;
+	float m_DemoTime = 0.0;
+	void renderWith(CGameCamera &camera); //instead of the first camera of the players
+
+	//Looking back during a pause
+	CRaceFrames m_Frames;
+	CPausePanel m_PausePanel;
+	SRaceFrame m_BeforePause;
+	bool m_PanelOpen = false;
+	float m_PanelTime = 0.0; //real time of the last update
+	void openPanel(float time);
+	bool updatePanel(); //false = leave the race
 
 	CHighlights m_Highlights;
 	bool canShowHighlights() const;

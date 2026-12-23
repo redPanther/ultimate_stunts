@@ -21,6 +21,7 @@
 
 #include "car.h"
 #include "gamecamera.h"
+#include "raceframes.h"
 
 /*
 Remembers the last seconds of a race. A crash is shown again immediately, and the
@@ -47,18 +48,7 @@ public:
 	bool isPlaying() const { return m_Playing; }
 
 private:
-	struct SCarState
-	{
-		CVector position, velocity;
-		CMatrix orientation;
-		float steering[4], rotation[4], height[4];
-	};
-	struct SFrame
-	{
-		float time;
-		std::vector<SCarState> cars;
-	};
-	typedef std::deque<SFrame> tFrames;
+	typedef std::deque<SRaceFrame> tFrames;
 
 	tFrames m_Frames, m_Best, m_Show;
 	CString m_BestTitle, m_Title;
@@ -67,12 +57,10 @@ private:
 	bool m_CrashShown, m_BestShown, m_Playing;
 
 	float m_Time, m_Speed;
-	SFrame m_Backup;
+	SRaceFrame m_Backup;
 	CGameCamera m_Camera;
 	CVector m_CameraFrom, m_CameraTo;
 
-	static SFrame getFrame();
-	static void setFrame(const SFrame &a, const SFrame &b, float f);
 	static tFrames cut(const tFrames &frames, float from, float to);
 	void placeCamera();
 };

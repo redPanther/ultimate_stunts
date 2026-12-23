@@ -19,6 +19,7 @@
 #define CARVIEWER_H
 
 #include "objectviewer.h"
+#include "sceneshader.h"
 
 /**
   *@author CJP
@@ -35,9 +36,17 @@ public:
 	void loadCar(const CString &carfile, CVector color);
 
 	void reloadData() override; //re-connects texture IDs to cars
+	bool reloadConfiguration() override;
+
+	//Where the middle of the car is in the picture: 0.0 = the middle, 1.0 = the edge
+	float m_ShiftX = 0.0, m_ShiftY = 0.0;
 
 protected:
 	CCamera m_Camera;
+	CSceneShader *m_Shader = nullptr; //nullptr: simple lighting
+
+	void drawStage() const; //everything around the turntable
+	void drawTurntable() const;
 };
 
 #endif

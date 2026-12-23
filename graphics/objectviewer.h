@@ -74,7 +74,6 @@ protected:
 
 	CDataManager *m_World;
 
-private:
 	void viewObjects(bool isReflection);
 };
 

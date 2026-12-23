@@ -339,10 +339,11 @@ unsigned int CWinSystem::handleSystemEvent(const SDL_Event &event)
 	return m_Gamepads.handleEvent(event);
 }
 
-int CWinSystem::runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp)
+bool CWinSystem::runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp)
 {
-	bool quit = false;
+	bool quit = false, closed = false;
 	m_Gamepads.clearPresses(); //buttons that were used in the menus
+	m_AnythingPressed = m_MouseClicked = false;
 
 	//if loopfunc want to quit for some reason, then is returns false
 	while(!quit)
@@ -351,18 +352,25 @@ int CWinSystem::runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp)
 
 		while(SDL_PollEvent(&event))
 		{
-			handleSystemEvent(event);
+			if(handleSystemEvent(event) != 0) m_AnythingPressed = true;
 
 			switch(event.type)
 			{
 				//Quitting
 				case SDL_QUIT:
-					quit = true;
+					quit = closed = true;
 					break;
 
 				//Keyboard
 				case SDL_KEYDOWN:
 					registerKeyPress(event.key);
+					if(!event.key.repeat) m_AnythingPressed = true;
+					break;
+
+				//Not when pressing: the menu would get the rest of the click
+				case SDL_MOUSEBUTTONUP:
+					m_AnythingPressed = true;
+					if(event.button.button == SDL_BUTTON_LEFT) m_MouseClicked = true;
 					break;
 			}
 		}
@@ -373,7 +381,7 @@ int CWinSystem::runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp)
 			swapBuffers();
 	}
 
-	return 0;
+	return closed;
 }
 
 //A direction of a gamepad that is held in a menu is repeated, like a key
@@ -556,6 +564,42 @@ void CWinSystem::clearKeyPresses()
 	for(int i = 0; i < SDL_NUM_SCANCODES; i++)
 		m_WasPressed[i] = m_WasPressedShifted[i] = false;
 	m_Gamepads.clearPresses();
+}
+
+bool CWinSystem::menuKeyWasPressed(int key)
+{
+	bool ret = wasPressed(key);
+	for(unsigned int code = JOYSTICK; CGamepads::isCode(code); code++)
+		if(int(m_Gamepads.getMenuKey(code)) == key && m_Gamepads.wasPressed(code)) ret = true;
+	return ret;
+}
+
+bool CWinSystem::menuKeyIsDown(int key) const
+{
+	if(getKeyState(key)) return true;
+	for(unsigned int code = JOYSTICK; CGamepads::isCode(code); code++)
+		if(int(m_Gamepads.getMenuKey(code)) == key && m_Gamepads.isPressed(code)) return true;
+	return false;
+}
+
+bool CWinSystem::anythingWasPressed()
+{
+	bool ret = m_AnythingPressed;
+	m_AnythingPressed = false;
+	return ret;
+}
+
+bool CWinSystem::mouseWasClicked()
+{
+	bool ret = m_MouseClicked;
+	m_MouseClicked = false;
+	return ret;
+}
+
+void CWinSystem::getMouse(int &x, int &y, bool &down) const
+{
+	down = SDL_GetMouseState(&x, &y) & SDL_BUTTON(SDL_BUTTON_LEFT);
+	y = m_H - y;
 }
 
 //Upper case letters are for the letter together with shift

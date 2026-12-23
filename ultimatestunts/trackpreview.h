@@ -36,6 +36,12 @@ public:
 
 	//Draws it in a part of another widget; between uiBegin() and uiEnd()
 	void draw(float x, float y, float w, float h);
+	void drawRoute(float x, float y, float w, float h) const; //only the map
+
+	const CString &getBestTime() const { return m_BestTime; } //"" if there is none
+	const CString &getBestDriver() const { return m_BestDriver; }
+	bool hasGhost() const { return m_HasGhost; }
+	CString getLength() const;
 
 private:
 	CString m_Filename, m_BestTime, m_BestDriver;

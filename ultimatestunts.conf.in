@@ -175,6 +175,9 @@ crashsmoke = true
 opengl_mousecursor = true
 
 
+#meta Show a demo race at the start, and when nobody uses the menu?|YESNO
+demo = true
+
 #Language: de_DE, en, fr_FR, hu_HU, nl_NL or pt_BR.
 #With "system", the settings of the operating system decide. If there is no
 #translation for a language, English is used.

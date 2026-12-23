@@ -173,7 +173,9 @@ void CGameSettings::update()
 	addOption("strong", _("Strong"));
 	add(SSetting::eSwitch, "graphics", "driver_names", "true", _("Names above the cars"));
 	add(SSetting::eSwitch, "graphics", "draw_map", "true", _("Show track map"));
-	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("Car preview in the menu"));
+	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("3D pictures in the menu"));
+	add(SSetting::eSwitch, "user_interface", "demo", "true", _("Demo race"),
+		_("At the start, and when nobody uses the menu."));
 	add(SSetting::eSwitch, "user_interface", "opengl_mousecursor", "true", _("Colored mouse cursor"),
 		_("Switch this off if the mouse feels slow in the menus."));
 

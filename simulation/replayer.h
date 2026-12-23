@@ -40,6 +40,10 @@ public:
 
 	bool update() override;
 
+	//Only when playing: reads one step, and puts the cars there. False at the end of the file
+	bool readFrame(float &time);
+	void rewind(); //to the beginning
+
 	//Header information:
 	CString m_TrackFile;
 	vector<CObjectChoice> m_ObjectList;

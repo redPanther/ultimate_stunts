@@ -17,6 +17,9 @@
 #include <cmath>
 #include <vector>
 
+#include <algorithm>
+#include <cmath>
+
 #include "texture.h"
 #include "uidraw.h"
 #include "uifontmetrics.h"
@@ -74,6 +77,29 @@ void uiEnd()
 	glPopAttrib();
 }
 
+void uiBeginOverlay()
+{
+	glPushAttrib(GL_ENABLE_BIT);
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_FOG);
+	glDisable(GL_LIGHTING);
+	glEnable(GL_TEXTURE_2D);
+	int w = theWinSystem->getWidth(), h = theWinSystem->getHeight();
+	glViewport(0, 0, w, h);
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	glOrtho(0, w, 0, h, -1, 1);
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
+	uiBegin();
+}
+
+void uiEndOverlay()
+{
+	uiEnd();
+	glPopAttrib();
+}
+
 //Draws a convex shape with smooth edges, also when there is no anti-aliasing.
 //The normals point outwards.
 static void drawSmoothShape(const std::vector<float> &points, const std::vector<float> &normals,
@@ -123,6 +149,88 @@ void uiRoundRect(float x, float y, float w, float h, float radius, const SUIColo
 		}
 	}
 	drawSmoothShape(points, normals, color);
+}
+
+void uiPolygon(const std::vector<float> &points, const SUIColor &color)
+{
+	//The normal of a corner is between those of its edges
+	unsigned int n = points.size() / 2;
+	std::vector<float> normals;
+	for(unsigned int i = 0; i < n; i++)
+	{
+		unsigned int a = (i + n - 1) % n, b = (i + 1) % n;
+		float x = points[2 * b + 1] - points[2 * a + 1], y = points[2 * a] - points[2 * b];
+		float length = sqrtf(x * x + y * y) + 1e-6;
+		normals.push_back(x / length);
+		normals.push_back(y / length);
+	}
+	drawSmoothShape(points, normals, color);
+}
+
+void uiHazardStripes(float x, float y, float w, float h, float shift)
+{
+	uiRoundRect(x, y, w, h, 0.0, SUIColor(0.05, 0.05, 0.05));
+	const float period = 2.6 * h;
+	glBindTexture(GL_TEXTURE_2D, 0);
+	glColor3f(0.98, 0.78, 0.08);
+	glBegin(GL_QUADS);
+	for(float p = (shift - floorf(shift) - 2.0) * period; p < w; p += period)
+	{
+		//A sloping stripe, without the parts outside
+		auto vertex = [&](float px, float py)
+		{ glVertex2f(x + std::clamp(px, 0.0f, w), y + py); };
+		vertex(p, 0);
+		vertex(p + 0.5 * period, 0);
+		vertex(p + 0.5 * period + h, h);
+		vertex(p + h, h);
+	}
+	glEnd();
+}
+
+void uiShade(float x, float y, float w, float h, float alpha)
+{
+	glBindTexture(GL_TEXTURE_2D, 0);
+	glBegin(GL_QUADS);
+	glColor4f(0.0, 0.01, 0.03, alpha);
+	glVertex2f(x, y);
+	glVertex2f(x + w, y);
+	glColor4f(0.0, 0.01, 0.03, 0.0);
+	glVertex2f(x + w, y + h);
+	glVertex2f(x, y + h);
+	glEnd();
+}
+
+void uiLogo(float x, float y, float w, float alpha)
+{
+	static CTexture *logo = nullptr;
+	if(logo == nullptr)
+	{
+		CParamList plist;
+		SParameter p;
+		p.name = "sizex";
+		p.value = 2048;
+		plist.push_back(p);
+		p.name = "sizey";
+		p.value = 512;
+		plist.push_back(p);
+		logo = new CTexture(nullptr);
+		logo->load("misc/logo.png", plist);
+		logo->draw(); //binds the texture
+		CTexture::setMipmapFilter();
+	}
+	logo->draw();
+	glColor4f(1.0, 1.0, 1.0, alpha);
+	float h = UI_LOGO_RATIO * w;
+	glBegin(GL_QUADS);
+	glTexCoord2f(0, 0);
+	glVertex2f(x, y);
+	glTexCoord2f(1, 0);
+	glVertex2f(x + w, y);
+	glTexCoord2f(1, 1);
+	glVertex2f(x + w, y + h);
+	glTexCoord2f(0, 1);
+	glVertex2f(x, y + h);
+	glEnd();
 }
 
 void uiArrow(float x, float y, float size, const SUIColor &color)

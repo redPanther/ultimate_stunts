@@ -48,6 +48,10 @@ msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
 msgstr "\"%s\" was in gebruik voor \"%s\". De knoppen zijn verwisseld."
 
 #, c-format
+msgid "%.0f hp"
+msgstr "%.0f pk"
+
+#, c-format
 msgid "%.0f hp, %.0f kg"
 msgstr "%.0f pk, %.0f kg"
 
@@ -73,6 +77,9 @@ msgstr "%s: race %d van %d"
 
 msgid "1.0 is real time."
 msgstr "1.0 is echte tijd."
+
+msgid "3D pictures in the menu"
+msgstr "3D-beelden in het menu"
 
 msgid "<press a key>"
 msgstr "<druk op een toets>"
@@ -103,6 +110,9 @@ msgstr "Reclamevlag"
 
 msgid "Air spin"
 msgstr "Draai in de lucht"
+
+msgid "All wheels"
+msgstr "Vierwielaandrijving"
 
 msgid "Alps"
 msgstr "Alpen"
@@ -136,6 +146,9 @@ msgstr "Zo veel mogelijk beelden; het beeld kan scheuren."
 
 msgid "At high speeds, the view gets wider, and you hear the wind."
 msgstr "Bij hoge snelheid wordt het blikveld wijder en hoor je de wind."
+
+msgid "At the start, and when nobody uses the menu."
+msgstr "Bij het starten en als niemand het menu gebruikt."
 
 msgid "Automatic"
 msgstr "Automaat"
@@ -188,6 +201,9 @@ msgstr "Beste plaats: %d"
 
 msgid "Best result: "
 msgstr "Beste resultaat: "
+
+msgid "Best time replay"
+msgstr "Beste tijd bekijken"
 
 msgid "Best time: "
 msgstr "Beste tijd: "
@@ -250,6 +266,9 @@ msgstr "%s kopen voor %s? Hij mag meedoen vanaf deze liga: %s."
 msgid "Buy a car"
 msgstr "Koop een auto"
 
+msgid "Camera"
+msgstr "Camera"
+
 msgid "Can be faster on some computers."
 msgstr "Kan op sommige computers sneller zijn."
 
@@ -274,14 +293,14 @@ msgstr "Kloof, kruising (bovenste weg)"
 msgid "Canyon corner"
 msgstr "Kloof, bocht"
 
+msgid "Car"
+msgstr "Auto"
+
 msgid "Car        : "
 msgstr "Auto       : "
 
 msgid "Car color:"
 msgstr "Autokleur:"
-
-msgid "Car preview in the menu"
-msgstr "Autovoorbeeld in het menu"
 
 msgid "Career"
 msgstr "Carrière"
@@ -379,6 +398,9 @@ msgstr "Klifweg, ingang, onderkant 2"
 msgid "Climb bridge section"
 msgstr "Stijgend brugdeel"
 
+msgid "Close"
+msgstr "Sluiten"
+
 msgid "Cloud and background color:"
 msgstr "Wolken- en achtergrondkleur:"
 
@@ -446,6 +468,9 @@ msgstr "Verbonden met server \"%s\""
 msgid "Connecting to the server failed"
 msgstr "Verbinden met de server is mislukt"
 
+msgid "Continue"
+msgstr "Verder"
+
 msgid "Controls"
 msgstr "Besturing"
 
@@ -485,11 +510,11 @@ msgstr "Kon geen server vinden. Wilt u het handmatig instellen?"
 msgid "Create a new track"
 msgstr "Maak een nieuwe baan"
 
-msgid "Create a random track"
-msgstr "Maak een willekeurige baan"
-
 msgid "Creating a track failed"
 msgstr "Het maken van een baan is mislukt"
+
+msgid "Credits"
+msgstr "Makers"
 
 msgid "Credits and License"
 msgstr "Credits en Licentie"
@@ -533,6 +558,9 @@ msgstr "Verwijder deze speler?"
 msgid "Delete this tile"
 msgstr "Verwijder deze tile"
 
+msgid "Demo race"
+msgstr "Demorace"
+
 msgid "Dents need modern lighting."
 msgstr "Deuken hebben moderne belichting nodig."
 
@@ -571,6 +599,9 @@ msgstr "Dopplereffect"
 
 msgid "Drift"
 msgstr "Drift"
+
+msgid "Drive"
+msgstr "Aandrijving"
 
 msgid "Drive on this track now (key T)"
 msgstr "Rijd nu op deze baan (toets T)"
@@ -688,6 +719,9 @@ msgstr "Bestand %s bestaat al. Overschrijven?"
 msgid "File %s already exists. Overwrite? The hiscore of the track will be reset."
 msgstr "Bestand %s bestaat al. Overschrijven? De hiscore van de track zal gewist worden."
 
+msgid "Finish"
+msgstr "Finish"
+
 msgid "Finish tile (NOT a start!)"
 msgstr "Finish (GEEN start!)"
 
@@ -706,6 +740,9 @@ msgstr "Mistkleur:"
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Frame rate: %.1f FPS"
+
+msgid "Front wheels"
+msgstr "Voorwielen"
 
 msgid "Full"
 msgstr "Volledig"
@@ -981,9 +1018,6 @@ msgstr "Looping, midden"
 msgid "Looping top"
 msgstr "Looping, bovenkant"
 
-msgid "Main menu"
-msgstr "Hoofdmenu"
-
 msgid "Manual"
 msgstr "Handmatig"
 
@@ -1046,6 +1080,9 @@ msgstr "Scherpe bocht (zand)"
 
 msgid "Narrow corner (Ice)"
 msgstr "Scherpe bocht (ijs)"
+
+msgid "Network game"
+msgstr "Netwerkspel"
 
 msgid "New personal best!"
 msgstr "Nieuw persoonlijk record!"
@@ -1173,8 +1210,8 @@ msgstr "Speler %s was geweigerd"
 msgid "Player type: "
 msgstr "Speler type: "
 
-msgid "Players and cars"
-msgstr "Spelers en auto's"
+msgid "Players"
+msgstr "Spelers"
 
 msgid "Players menu:"
 msgstr "Spelers menu:"
@@ -1185,6 +1222,9 @@ msgstr "Druk hier op een knop van een gamepad."
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Punten voor sprongen, rollen, loopings en drifts."
 
+msgid "Power"
+msgstr "Vermogen"
+
 msgid "Press Enter or click, and then press the new key. Esc cancels."
 msgstr "Druk op Enter of klik, en druk dan op de nieuwe toets. Esc annuleert."
 
@@ -1193,6 +1233,9 @@ msgstr "Druk op Enter of klik, en dan een knop van de gamepad. Voor alle spelers
 
 msgid "Press a key..."
 msgstr "Druk op een toets..."
+
+msgid "Press any key"
+msgstr "Druk op een toets"
 
 msgid "Prizes"
 msgstr "Prijzen"
@@ -1248,6 +1291,9 @@ msgstr "Realistische lucht"
 msgid "Realistic tires with some help. Pull the handbrake to drift."
 msgstr "Realistische banden met wat hulp. Trek aan de handrem om te driften."
 
+msgid "Rear wheels"
+msgstr "Achterwielen"
+
 msgid "Redo"
 msgstr "Opnieuw"
 
@@ -1272,6 +1318,9 @@ msgstr "Verwijder ongebruikte tiles"
 #, c-format
 msgid "Repair (%d%% damage)"
 msgstr "Repareren (%d%% schade)"
+
+msgid "Replays"
+msgstr "Herhalingen"
 
 msgid "Resize the track"
 msgstr "Verander de baan-afmetingen"
@@ -1325,6 +1374,9 @@ msgstr "Opslaan van %s is mislukt"
 msgid "Scenery"
 msgstr "Omgeving"
 
+msgid "Select"
+msgstr "Kiezen"
+
 #, c-format
 msgid "Select a car for %s:"
 msgstr "Selecteer een auto voor %s:"
@@ -1347,18 +1399,12 @@ msgstr "Selecteer de Stunts baan"
 msgid "Select the game type:"
 msgstr "Selecteer het speltype:"
 
-msgid "Select the track"
-msgstr "Selecteer de baan"
-
 #, c-format
 msgid "Sell %s for %s?"
 msgstr "%s verkopen voor %s?"
 
 msgid "Sell this car"
 msgstr "Verkoop deze auto"
-
-msgid "Set the game type"
-msgstr "Stel het speltype in"
 
 msgid "Settings"
 msgstr "Instellingen"
@@ -1465,6 +1511,9 @@ msgstr "Sport"
 
 msgid "Sports league"
 msgstr "Sportliga"
+
+msgid "Start"
+msgstr "Start"
 
 msgid "Start a new LAN/network game"
 msgstr "Start een nieuw LAN/netwerkspel"
@@ -1600,6 +1649,9 @@ msgstr "Tijd van de dag"
 msgid "Tire grip"
 msgstr "Grip van de banden"
 
+msgid "Top speed"
+msgstr "Topsnelheid"
+
 msgid "Track"
 msgstr "Baan"
 
@@ -1672,12 +1724,6 @@ msgstr "Viaduct"
 msgid "Vibration"
 msgstr "Trillen"
 
-msgid "View a replay"
-msgstr "Bekijk een replay"
-
-msgid "View best time replay"
-msgstr "Bekijk de beste-tijd replay"
-
 msgid "View replay"
 msgstr "Bekijk de replay"
 
@@ -1734,6 +1780,9 @@ msgstr "Weer"
 
 msgid "Website:"
 msgstr "Website:"
+
+msgid "Weight"
+msgstr "Gewicht"
 
 msgid "Well driven!"
 msgstr "Goed gereden!"
@@ -1870,6 +1919,12 @@ msgstr "de route is niet volledig"
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automatische versnelling"
 
+#~ msgid "Car preview in the menu"
+#~ msgstr "Autovoorbeeld in het menu"
+
+#~ msgid "Create a random track"
+#~ msgstr "Maak een willekeurige baan"
+
 #~ msgid "Default resolution"
 #~ msgstr "Standaardresolutie"
 
@@ -1894,8 +1949,20 @@ msgstr "de route is niet volledig"
 #~ msgid "Language:"
 #~ msgstr "Taal:"
 
+#~ msgid "Main menu"
+#~ msgstr "Hoofdmenu"
+
+#~ msgid "Players and cars"
+#~ msgstr "Spelers en auto's"
+
 #~ msgid "Select a screen resolution:"
 #~ msgstr "Selecteer een schermresolutie:"
+
+#~ msgid "Select the track"
+#~ msgstr "Selecteer de baan"
+
+#~ msgid "Set the game type"
+#~ msgstr "Stel het speltype in"
 
 #~ msgid "Settings menu:"
 #~ msgstr "Instellingen menu:"
@@ -1909,6 +1976,12 @@ msgstr "de route is niet volledig"
 
 #~ msgid "System's default language"
 #~ msgstr "Standaardtaal van het systeem"
+
+#~ msgid "View a replay"
+#~ msgstr "Bekijk een replay"
+
+#~ msgid "View best time replay"
+#~ msgstr "Bekijk de beste-tijd replay"
 
 #~ msgid "automatic"
 #~ msgstr "automatisch"

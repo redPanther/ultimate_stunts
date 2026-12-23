@@ -48,6 +48,10 @@ msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
 msgstr "\"%s\" war schon für \"%s\" belegt. Die Tasten sind getauscht."
 
 #, c-format
+msgid "%.0f hp"
+msgstr "%.0f PS"
+
+#, c-format
 msgid "%.0f hp, %.0f kg"
 msgstr "%.0f PS, %.0f kg"
 
@@ -73,6 +77,9 @@ msgstr "%s: Rennen %d von %d"
 
 msgid "1.0 is real time."
 msgstr "1.0 ist Echtzeit."
+
+msgid "3D pictures in the menu"
+msgstr "3D-Bilder im Menü"
 
 msgid "<press a key>"
 msgstr "<Taste drücken>"
@@ -103,6 +110,9 @@ msgstr "Werbefahne"
 
 msgid "Air spin"
 msgstr "Luftdrehung"
+
+msgid "All wheels"
+msgstr "Allrad"
 
 msgid "Alps"
 msgstr "Alpen"
@@ -136,6 +146,9 @@ msgstr "So viele Bilder wie möglich, das Bild kann aber zerreißen."
 
 msgid "At high speeds, the view gets wider, and you hear the wind."
 msgstr "Bei hohem Tempo wird das Blickfeld weiter, und du hörst den Fahrtwind."
+
+msgid "At the start, and when nobody uses the menu."
+msgstr "Beim Start und wenn niemand das Menü benutzt."
 
 msgid "Automatic"
 msgstr "Automatik"
@@ -188,6 +201,9 @@ msgstr "Bester Platz: %d"
 
 msgid "Best result: "
 msgstr "Bestes Ergebnis: "
+
+msgid "Best time replay"
+msgstr "Bestzeit ansehen"
 
 msgid "Best time: "
 msgstr "Bestzeit: "
@@ -250,6 +266,9 @@ msgstr "%s für %s kaufen? Es darf ab dieser Liga mitfahren: %s."
 msgid "Buy a car"
 msgstr "Auto kaufen"
 
+msgid "Camera"
+msgstr "Kamera"
+
 msgid "Can be faster on some computers."
 msgstr "Kann auf manchen Rechnern schneller sein."
 
@@ -274,14 +293,14 @@ msgstr "Schlucht, Kreuzung (obere Straße)"
 msgid "Canyon corner"
 msgstr "Schlucht, Kurve"
 
+msgid "Car"
+msgstr "Auto"
+
 msgid "Car        : "
 msgstr "Auto      : "
 
 msgid "Car color:"
 msgstr "Farbe des Autos:"
-
-msgid "Car preview in the menu"
-msgstr "Autovorschau im Menü"
 
 msgid "Career"
 msgstr "Karriere"
@@ -379,6 +398,9 @@ msgstr "Klippenstraße, Einfahrt, unterer Teil 2"
 msgid "Climb bridge section"
 msgstr "Ansteigendes Brückenstück"
 
+msgid "Close"
+msgstr "Schließen"
+
 msgid "Cloud and background color:"
 msgstr "Farbe von Wolken und Hintergrund:"
 
@@ -446,6 +468,9 @@ msgstr "Verbunden mit Server \"%s\""
 msgid "Connecting to the server failed"
 msgstr "Die Verbindung zum Server ist fehlgeschlagen"
 
+msgid "Continue"
+msgstr "Weiter"
+
 msgid "Controls"
 msgstr "Steuerung"
 
@@ -485,11 +510,11 @@ msgstr "Es wurde kein Server gefunden. Willst du ihn selbst eingeben?"
 msgid "Create a new track"
 msgstr "Neue Strecke erzeugen"
 
-msgid "Create a random track"
-msgstr "Zufallsstrecke erzeugen"
-
 msgid "Creating a track failed"
 msgstr "Es konnte keine Strecke erzeugt werden"
+
+msgid "Credits"
+msgstr "Mitwirkende"
 
 msgid "Credits and License"
 msgstr "Mitwirkende und Lizenz"
@@ -533,6 +558,9 @@ msgstr "Diesen Spieler löschen?"
 msgid "Delete this tile"
 msgstr "Dieses Teil löschen"
 
+msgid "Demo race"
+msgstr "Demo-Rennen"
+
 msgid "Dents need modern lighting."
 msgstr "Dellen brauchen modernes Licht."
 
@@ -571,6 +599,9 @@ msgstr "Dopplereffekt"
 
 msgid "Drift"
 msgstr "Drift"
+
+msgid "Drive"
+msgstr "Antrieb"
 
 msgid "Drive on this track now (key T)"
 msgstr "Jetzt auf dieser Strecke fahren (Taste T)"
@@ -688,6 +719,9 @@ msgstr "Die Datei %s gibt es schon. Überschreiben?"
 msgid "File %s already exists. Overwrite? The hiscore of the track will be reset."
 msgstr "Die Datei %s gibt es schon. Überschreiben? Die Bestenliste der Strecke wird gelöscht."
 
+msgid "Finish"
+msgstr "Ziel"
+
 msgid "Finish tile (NOT a start!)"
 msgstr "Ziel (KEIN Start!)"
 
@@ -706,6 +740,9 @@ msgstr "Nebelfarbe:"
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Bildrate: %.1f FPS"
+
+msgid "Front wheels"
+msgstr "Vorderräder"
 
 msgid "Full"
 msgstr "Voll"
@@ -981,9 +1018,6 @@ msgstr "Looping, Mitte"
 msgid "Looping top"
 msgstr "Looping, oben"
 
-msgid "Main menu"
-msgstr "Hauptmenü"
-
 msgid "Manual"
 msgstr "Manuell"
 
@@ -1046,6 +1080,9 @@ msgstr "Enge Kurve (Erde)"
 
 msgid "Narrow corner (Ice)"
 msgstr "Enge Kurve (Eis)"
+
+msgid "Network game"
+msgstr "Netzwerkspiel"
 
 msgid "New personal best!"
 msgstr "Neue persönliche Bestzeit!"
@@ -1173,8 +1210,8 @@ msgstr "Der Spieler %s wurde abgelehnt"
 msgid "Player type: "
 msgstr "Spielertyp: "
 
-msgid "Players and cars"
-msgstr "Spieler und Autos"
+msgid "Players"
+msgstr "Spieler"
 
 msgid "Players menu:"
 msgstr "Spieler:"
@@ -1185,6 +1222,9 @@ msgstr "Hier bitte eine Taste am Gamepad drücken."
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Punkte für Sprünge, Rollen, Loopings und Drifts."
 
+msgid "Power"
+msgstr "Leistung"
+
 msgid "Press Enter or click, and then press the new key. Esc cancels."
 msgstr "Eingabetaste oder Klick, dann die neue Taste drücken. Esc bricht ab."
 
@@ -1193,6 +1233,9 @@ msgstr "Eingabetaste oder Klick, dann Taste am Gamepad. Gilt für alle Spieler."
 
 msgid "Press a key..."
 msgstr "Taste drücken..."
+
+msgid "Press any key"
+msgstr "Beliebige Taste drücken"
 
 msgid "Prizes"
 msgstr "Preisgeld"
@@ -1248,6 +1291,9 @@ msgstr "Realistischer Himmel"
 msgid "Realistic tires with some help. Pull the handbrake to drift."
 msgstr "Realistische Reifen mit etwas Hilfe. Zum Driften die Handbremse ziehen."
 
+msgid "Rear wheels"
+msgstr "Hinterräder"
+
 msgid "Redo"
 msgstr "Wiederholen"
 
@@ -1272,6 +1318,9 @@ msgstr "Unbenutzte Teile entfernen"
 #, c-format
 msgid "Repair (%d%% damage)"
 msgstr "Reparieren (%d%% Schaden)"
+
+msgid "Replays"
+msgstr "Wiederholungen"
 
 msgid "Resize the track"
 msgstr "Größe der Strecke ändern"
@@ -1325,6 +1374,9 @@ msgstr "Speichern von %s fehlgeschlagen"
 msgid "Scenery"
 msgstr "Umgebung"
 
+msgid "Select"
+msgstr "Auswählen"
+
 #, c-format
 msgid "Select a car for %s:"
 msgstr "Auto für %s:"
@@ -1347,18 +1399,12 @@ msgstr "Stunts-Strecke auswählen"
 msgid "Select the game type:"
 msgstr "Spielart wählen:"
 
-msgid "Select the track"
-msgstr "Strecke auswählen"
-
 #, c-format
 msgid "Sell %s for %s?"
 msgstr "%s für %s verkaufen?"
 
 msgid "Sell this car"
 msgstr "Auto verkaufen"
-
-msgid "Set the game type"
-msgstr "Spielart wählen"
 
 msgid "Settings"
 msgstr "Einstellungen"
@@ -1465,6 +1511,9 @@ msgstr "Sport"
 
 msgid "Sports league"
 msgstr "Sportliga"
+
+msgid "Start"
+msgstr "Start"
 
 msgid "Start a new LAN/network game"
 msgstr "Ein Netzwerkspiel eröffnen"
@@ -1600,6 +1649,9 @@ msgstr "Tageszeit"
 msgid "Tire grip"
 msgstr "Reifenhaftung"
 
+msgid "Top speed"
+msgstr "Höchstgeschwindigkeit"
+
 msgid "Track"
 msgstr "Strecke"
 
@@ -1672,12 +1724,6 @@ msgstr "Viadukt"
 msgid "Vibration"
 msgstr "Vibration"
 
-msgid "View a replay"
-msgstr "Wiederholung ansehen"
-
-msgid "View best time replay"
-msgstr "Wiederholung der Bestzeit ansehen"
-
 msgid "View replay"
 msgstr "Wiederholung ansehen"
 
@@ -1734,6 +1780,9 @@ msgstr "Wetter"
 
 msgid "Website:"
 msgstr "Webseite:"
+
+msgid "Weight"
+msgstr "Gewicht"
 
 msgid "Well driven!"
 msgstr "Gut gefahren!"
@@ -1876,6 +1925,12 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Auto %d Geschw. %.1f km/h; Gang %d; %.1f U/min"
 
+#~ msgid "Car preview in the menu"
+#~ msgstr "Autovorschau im Menü"
+
+#~ msgid "Create a random track"
+#~ msgstr "Zufallsstrecke erzeugen"
+
 #~ msgid "Default resolution"
 #~ msgstr "Übliche Auflösung"
 
@@ -1909,11 +1964,17 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Language:"
 #~ msgstr "Sprache"
 
+#~ msgid "Main menu"
+#~ msgstr "Hauptmenü"
+
 #~ msgid "Maximum number of players:"
 #~ msgstr "Maximale Spieleranzahl:"
 
 #~ msgid "Options"
 #~ msgstr "Optionen"
+
+#~ msgid "Players and cars"
+#~ msgstr "Spieler und Autos"
 
 #~ msgid "Please edit ultimatestunts.conf manually"
 #~ msgstr "Bitte bearbeite ultimatestunts.conf von Hand"
@@ -1929,6 +1990,12 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Select the players"
 #~ msgstr "Spieler auswählen"
+
+#~ msgid "Select the track"
+#~ msgstr "Strecke auswählen"
+
+#~ msgid "Set the game type"
+#~ msgstr "Spielart wählen"
 
 #~ msgid "Settings menu:"
 #~ msgstr "Einstellungsmenü:"
@@ -1951,6 +2018,12 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Top speed in this session: %.1f km/h"
 #~ msgstr "Höchstgeschwindigkeit: %.1f km/h"
+
+#~ msgid "View a replay"
+#~ msgstr "Wiederholung ansehen"
+
+#~ msgid "View best time replay"
+#~ msgstr "Wiederholung der Bestzeit ansehen"
 
 #~ msgid "Works together with the keys below."
 #~ msgstr "Funktioniert zusätzlich zu den Tasten unten."

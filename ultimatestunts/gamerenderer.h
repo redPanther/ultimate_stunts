@@ -54,6 +54,15 @@ public:
 
 	//Instead of the dashboards, show that this is a replay
 	bool m_ShowReplayTitle;
+
+	//What is drawn over the 3D picture
+	bool m_ShowDashboards = true, m_ShowNames = true;
+
+	//The whole track is seen from far away
+	bool m_Overview = false;
+
+	//Something covers this part of the picture at the lower side, so the middle is higher
+	float m_CoveredPart = 0.0;
 	CString m_ReplayTitle;
 
 	CGraphicWorld *m_GraphicWorld; //TODO: place in CUSCore
@@ -70,6 +79,7 @@ protected:
 	CVector m_CamPlaneNor;
 	float m_CamPlaneDist;
 
+	void updateView();
 	void clearScreen();
 	void updateShadows();
 	void updateShadowMaps();
@@ -103,6 +113,7 @@ protected:
 	void viewLensFlare();
 
 	void viewTrack_normal();
+	void viewSurroundings(); //for the overview: the land outside the track
 	void viewTrack_displaylist();
 
 	void viewTrackPart(

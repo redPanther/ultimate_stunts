@@ -48,6 +48,10 @@ msgid "\"%s\" was in use for \"%s\". The buttons are exchanged."
 msgstr ""
 
 #, c-format
+msgid "%.0f hp"
+msgstr ""
+
+#, c-format
 msgid "%.0f hp, %.0f kg"
 msgstr ""
 
@@ -72,6 +76,9 @@ msgid "%s: race %d of %d"
 msgstr ""
 
 msgid "1.0 is real time."
+msgstr ""
+
+msgid "3D pictures in the menu"
 msgstr ""
 
 msgid "<press a key>"
@@ -102,6 +109,9 @@ msgid "Advertisement flag"
 msgstr ""
 
 msgid "Air spin"
+msgstr ""
+
+msgid "All wheels"
 msgstr ""
 
 msgid "Alps"
@@ -135,6 +145,9 @@ msgid "As many frames as possible; the picture can tear."
 msgstr ""
 
 msgid "At high speeds, the view gets wider, and you hear the wind."
+msgstr ""
+
+msgid "At the start, and when nobody uses the menu."
 msgstr ""
 
 msgid "Automatic"
@@ -187,6 +200,9 @@ msgid "Best place: %d"
 msgstr ""
 
 msgid "Best result: "
+msgstr ""
+
+msgid "Best time replay"
 msgstr ""
 
 msgid "Best time: "
@@ -250,6 +266,9 @@ msgstr ""
 msgid "Buy a car"
 msgstr ""
 
+msgid "Camera"
+msgstr ""
+
 msgid "Can be faster on some computers."
 msgstr ""
 
@@ -274,13 +293,13 @@ msgstr ""
 msgid "Canyon corner"
 msgstr ""
 
+msgid "Car"
+msgstr ""
+
 msgid "Car        : "
 msgstr ""
 
 msgid "Car color:"
-msgstr ""
-
-msgid "Car preview in the menu"
 msgstr ""
 
 msgid "Career"
@@ -379,6 +398,9 @@ msgstr ""
 msgid "Climb bridge section"
 msgstr ""
 
+msgid "Close"
+msgstr ""
+
 msgid "Cloud and background color:"
 msgstr ""
 
@@ -446,6 +468,9 @@ msgstr ""
 msgid "Connecting to the server failed"
 msgstr ""
 
+msgid "Continue"
+msgstr ""
+
 msgid "Controls"
 msgstr ""
 
@@ -485,10 +510,10 @@ msgstr ""
 msgid "Create a new track"
 msgstr ""
 
-msgid "Create a random track"
+msgid "Creating a track failed"
 msgstr ""
 
-msgid "Creating a track failed"
+msgid "Credits"
 msgstr ""
 
 msgid "Credits and License"
@@ -533,6 +558,9 @@ msgstr ""
 msgid "Delete this tile"
 msgstr ""
 
+msgid "Demo race"
+msgstr ""
+
 msgid "Dents need modern lighting."
 msgstr ""
 
@@ -570,6 +598,9 @@ msgid "Doppler effect"
 msgstr ""
 
 msgid "Drift"
+msgstr ""
+
+msgid "Drive"
 msgstr ""
 
 msgid "Drive on this track now (key T)"
@@ -688,6 +719,9 @@ msgstr ""
 msgid "File %s already exists. Overwrite? The hiscore of the track will be reset."
 msgstr ""
 
+msgid "Finish"
+msgstr ""
+
 msgid "Finish tile (NOT a start!)"
 msgstr ""
 
@@ -705,6 +739,9 @@ msgstr ""
 
 #, c-format
 msgid "Frame rate: %.1f FPS"
+msgstr ""
+
+msgid "Front wheels"
 msgstr ""
 
 msgid "Full"
@@ -981,9 +1018,6 @@ msgstr ""
 msgid "Looping top"
 msgstr ""
 
-msgid "Main menu"
-msgstr ""
-
 msgid "Manual"
 msgstr ""
 
@@ -1045,6 +1079,9 @@ msgid "Narrow corner (Dirt)"
 msgstr ""
 
 msgid "Narrow corner (Ice)"
+msgstr ""
+
+msgid "Network game"
 msgstr ""
 
 msgid "New personal best!"
@@ -1173,7 +1210,7 @@ msgstr ""
 msgid "Player type: "
 msgstr ""
 
-msgid "Players and cars"
+msgid "Players"
 msgstr ""
 
 msgid "Players menu:"
@@ -1185,6 +1222,9 @@ msgstr ""
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr ""
 
+msgid "Power"
+msgstr ""
+
 msgid "Press Enter or click, and then press the new key. Esc cancels."
 msgstr ""
 
@@ -1192,6 +1232,9 @@ msgid "Press Enter or click, then a button of the gamepad. For all players."
 msgstr ""
 
 msgid "Press a key..."
+msgstr ""
+
+msgid "Press any key"
 msgstr ""
 
 msgid "Prizes"
@@ -1248,6 +1291,9 @@ msgstr ""
 msgid "Realistic tires with some help. Pull the handbrake to drift."
 msgstr ""
 
+msgid "Rear wheels"
+msgstr ""
+
 msgid "Redo"
 msgstr ""
 
@@ -1271,6 +1317,9 @@ msgstr ""
 
 #, c-format
 msgid "Repair (%d%% damage)"
+msgstr ""
+
+msgid "Replays"
 msgstr ""
 
 msgid "Resize the track"
@@ -1325,6 +1374,9 @@ msgstr ""
 msgid "Scenery"
 msgstr ""
 
+msgid "Select"
+msgstr ""
+
 #, c-format
 msgid "Select a car for %s:"
 msgstr ""
@@ -1347,17 +1399,11 @@ msgstr ""
 msgid "Select the game type:"
 msgstr ""
 
-msgid "Select the track"
-msgstr ""
-
 #, c-format
 msgid "Sell %s for %s?"
 msgstr ""
 
 msgid "Sell this car"
-msgstr ""
-
-msgid "Set the game type"
 msgstr ""
 
 msgid "Settings"
@@ -1464,6 +1510,9 @@ msgid "Sport"
 msgstr ""
 
 msgid "Sports league"
+msgstr ""
+
+msgid "Start"
 msgstr ""
 
 msgid "Start a new LAN/network game"
@@ -1600,6 +1649,9 @@ msgstr ""
 msgid "Tire grip"
 msgstr ""
 
+msgid "Top speed"
+msgstr ""
+
 msgid "Track"
 msgstr ""
 
@@ -1672,12 +1724,6 @@ msgstr ""
 msgid "Vibration"
 msgstr ""
 
-msgid "View a replay"
-msgstr ""
-
-msgid "View best time replay"
-msgstr ""
-
 msgid "View replay"
 msgstr ""
 
@@ -1733,6 +1779,9 @@ msgid "Weather"
 msgstr ""
 
 msgid "Website:"
+msgstr ""
+
+msgid "Weight"
 msgstr ""
 
 msgid "Well driven!"

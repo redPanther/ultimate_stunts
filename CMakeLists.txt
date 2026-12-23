@@ -98,7 +98,7 @@ endif()
 add_library(us_simulation STATIC
   simulation/aiplayercar.cpp simulation/approximation.cpp simulation/bound.cpp
   simulation/car.cpp simulation/career.cpp simulation/carengine.cpp simulation/carinput.cpp
-  simulation/carrulestatus.cpp simulation/carwheel.cpp
+  simulation/carperformance.cpp simulation/carrulestatus.cpp simulation/carwheel.cpp
   simulation/chatmessage.cpp simulation/chatsystem.cpp
   simulation/clientnet.cpp simulation/clientplayercontrol.cpp
   simulation/clientsim.cpp simulation/collisiondata.cpp
@@ -153,7 +153,8 @@ add_executable(ustunts
   ultimatestunts/carviewer.cpp ultimatestunts/gamecamera.cpp
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
-  ultimatestunts/highlights.cpp
+  ultimatestunts/highlights.cpp ultimatestunts/pausepanel.cpp ultimatestunts/raceframes.cpp
+  ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp
   ultimatestunts/settings.cpp ultimatestunts/signs.cpp ultimatestunts/trackpreview.cpp

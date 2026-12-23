@@ -39,12 +39,14 @@
 //GUI elements
 #include "gamegui.h"
 #include "uidraw.h"
+#include "usgl.h"
 #include "menu.h"
 #include "longmenu.h"
 #include "label.h"
 #include "renderwidget.h"
 
 //Simulation data
+#include "car.h"
 #include "objectchoice.h"
 #include "aiplayercar.h"
 #include "humanplayer.h"
@@ -283,16 +285,37 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 
 	CMenu *menu = nullptr;
 	//setting up the menus:
-	addMenu(m_MainPage, new CMenu, 0.0, 0.0, 1.0, 1.0);
+	auto addFullPage = [](CGUIPage &page, CWidget *widget)
+	{
+		widget->m_Wrel = widget->m_Hrel = 1.0;
+		page.m_Widgets.push_back(widget);
+		page.m_DrawBackground = false;
+	};
+	m_SceneMenu = new CSceneMenu;
+	addFullPage(m_MainPage, m_SceneMenu);
+	m_SceneMenu->m_DrawScene = [this](float &x, float &y)
+	{
+		if(!m_GameCore->hasScene()) return false;
+		drawScene(CUSCore::eBehindCar, 0.0, 0.0);
+		const CCar *car = (const CCar *)theWorld->getMovingObject(0);
+		return m_GameCore->getScenePosition(car->m_Position + car->m_OrientationMatrix * CVector(0, -0.02, 0.5 * car->getBodySize().z + 0.6), x, y);
+	};
 	addMenu(m_LanguagePage, new CMenu, 0.3, 0.1, 0.4, 0.7, false);
 	addMenu(m_GameTypePage, new CMenu, 0.0, 0.0, 1.0, 1.0);
 	addMenu(m_SelectServerPage, new CMenu, 0.0, 0.0, 1.0, 1.0);
 
-	addWidget(m_TrackPage, new CTrackPreview, 0.0, 0.0, 0.52, 1.0);
-	addMenu(m_TrackPage, new CMenu, 0.54, 0.0, 0.46, 1.0);
-
-	CTrackPreview *trackPreview = addWidget(m_LoadTrackPage, new CTrackPreview, 0.42, 0.0, 0.58, 1.0);
-	trackPreview->m_Menu = addMenu(m_LoadTrackPage, new CLongMenu, 0.0, 0.0, 0.40, 1.0);
+	m_TrackSelect = new CTrackSelect;
+	addFullPage(m_TrackPage, m_TrackSelect);
+	m_TrackSelect->m_DrawPicture = [this]()
+	{ if(m_GameCore->hasScene()) drawScene(CUSCore::eWholeTrack, CSelectPage::getListWidth(), -0.08); };
+	m_TrackSelect->m_DrawRoute = [this](float x, float y, float w, float h)
+	{ drawRoute(x, y, w, h); };
+	m_TrackSelect->m_Load = [this](unsigned int line)
+	{
+		m_TrackFile = "tracks/" + m_TrackSelect->m_Lines[line] + ".track";
+		prepareScene();
+		updateTrackSelect();
+	};
 
 	addWidget(m_RandomTrackPage, new CTrackPreview, 0.0, 0.0, 0.52, 1.0);
 	addMenu(m_RandomTrackPage, new CMenu, 0.54, 0.0, 0.46, 1.0);
@@ -307,13 +330,30 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	carPreview->m_Renderer = showCars ? m_CarViewer : nullptr;
 	addMenu(m_PlayerPage, new CMenu, 0.0, 0.0, 0.48, 1.0);
 
-	carPreview = addWidget(m_CarPage, new CCarPreview(showCars), 0.44, 0.0, 0.56, 1.0);
-	carPreview->m_Renderer = showCars ? m_CarViewer : nullptr;
-	carPreview->m_Load = [this](unsigned int car)
-	{ showCar(car, m_CarFiles[car].defaultColor); };
-	carPreview->m_Info = [this](unsigned int car)
-	{ return getCarInfo(car); };
-	carPreview->m_Menu = addMenu(m_CarPage, new CLongMenu, 0.0, 0.0, 0.42, 1.0);
+	m_CarSelect = new CCarSelect;
+	addFullPage(m_CarPage, m_CarSelect);
+	m_CarSelect->m_DrawPicture = [this]()
+	{
+		if(theMainConfig->getValue("graphics", "car_preview") != "true") return;
+		leave2DMode();
+		glEnable(GL_SCISSOR_TEST);
+		m_CarViewer->m_X = m_CarViewer->m_Y = 0;
+		m_CarViewer->m_W = m_W;
+		m_CarViewer->m_H = m_H;
+		m_CarViewer->m_ShiftX = CSelectPage::getListWidth();
+		m_CarViewer->m_ShiftY = (CCarSelect::getSheetHeight() + 20.0 * uiUnit()) / m_H;
+		m_CarViewer->update();
+		m_CarViewer->m_ShiftX = m_CarViewer->m_ShiftY = 0.0;
+		enter2DMode();
+	};
+	m_CarSelect->m_Load = [this](unsigned int car)
+	{
+		m_PlayerDescr[m_SelectedPlayer].carIndex = car;
+		m_PlayerDescr[m_SelectedPlayer].carColor = m_CarFiles[car].defaultColor;
+		showCar(car, m_CarFiles[car].defaultColor);
+	};
+	m_CarSelect->m_GetPerformance = [this](unsigned int car)
+	{ return CCarPerformance::calculate(m_CarFiles[car].filename); };
 
 	m_Settings = new CGameSettings((CGameWinSystem *)m_WinSys);
 	m_Settings->m_Wrel = m_Settings->m_Hrel = 1.0;
@@ -371,7 +411,7 @@ bool CGameGUI::reloadConfiguration()
 
 	//Set car preview
 	bool showCars = theMainConfig->getValue("graphics", "car_preview") == "true";
-	for(CGUIPage *page : {&m_PlayerPage, &m_CarPage, &m_CareerPage})
+	for(CGUIPage *page : {&m_PlayerPage, &m_CareerPage})
 	{
 		CRenderWidget *render = (CRenderWidget *)(page->m_Widgets[0]);
 		render->setIdleRedraw(showCars);
@@ -450,46 +490,30 @@ void CGameGUI::updateMenuTexts()
 
 	//setting up the menus:
 	//MAIN MENU
-	m_MainPage.m_Title = _("Main menu");
-	CMenu *menu = (CMenu *)(m_MainPage.m_Widgets[0]);
-	menu->m_Lines.clear();
-	menu->m_Lines.push_back(_("Drive!"));
-	menu->m_Lines.push_back(_("Quick race"));
-	menu->m_Lines.push_back(_("Career"));
-	menu->m_Lines.push_back(_("Championship"));
-	menu->m_Lines.push_back(_("Set the game type"));
-	menu->m_Lines.push_back(_("Select the track"));
-	menu->m_Lines.push_back(_("Players and cars"));
-	menu->m_Lines.push_back(_("View a replay"));
-	menu->m_Lines.push_back(_("Settings"));
-	menu->m_Lines.push_back(_("Credits and License"));
-	menu->m_Lines.push_back(_("Exit"));
-	//add some information
-	CString trackName = strip(m_TrackFile.mid(7, m_TrackFile.length() - 13));
-	if(m_GameType == LocalGame)
+	m_MainPage.m_Title = "";
+	CString trackName = strip(m_TrackFile.mid(7, m_TrackFile.length() - 13)), gameType = _(" [Local Game]");
+	if(m_GameType == NewNetwork)
+		gameType.format(_(" [Running server %s]"), 120, m_ServerName.c_str());
+	else if(m_GameType == JoinNetwork)
 	{
-		menu->m_Lines[4] = withInfo(menu->m_Lines[4], _(" [Local Game]"));
-		menu->m_Lines[5] = withInfo(menu->m_Lines[5], trackName);
+		gameType.format(_(" [Joining game on server %s]"), 80, m_ServerName.c_str());
+		trackName = strip(_(" [server will choose one]"));
 	}
-	else if(m_GameType == NewNetwork)
-	{
-		menu->m_Lines[4] = withInfo(menu->m_Lines[4], CString().format(_(" [Running server %s]"), 120, m_ServerName.c_str()));
-		menu->m_Lines[5] = withInfo(menu->m_Lines[5], trackName);
-	}
-	else //JoinNetwork
-	{
-		menu->m_Lines[4] = withInfo(menu->m_Lines[4],
-			CString().format(_(" [Joining game on server %s]"), 80, m_ServerName.c_str()));
-		menu->m_Lines[5] = withInfo(menu->m_Lines[5], _(" [server will choose one]"));
-	}
-	if(m_Championship.isActive())
-		menu->m_Lines[3] = withInfo(menu->m_Lines[3], _(m_Championship.getCup().name));
-
-	if(m_Career.isActive())
-		menu->m_Lines[2] = withInfo(menu->m_Lines[2], getMoneyText(m_Career.getMoney()));
-
 	int nump = int(m_PlayerDescr.size());
-	menu->m_Lines[6] = withInfo(menu->m_Lines[6], CString().format(NN_(" [%d player selected]", " [%d players selected]", nump), 80, nump));
+	CSceneMenu::SText *texts = m_SceneMenu->m_Texts;
+	texts[CSceneMenu::eDrive] = {_("Drive!"), ""};
+	texts[CSceneMenu::eQuickRace] = {_("Quick race"), ""};
+	texts[CSceneMenu::eCareer] = {_("Career"), m_Career.isActive() ? getMoneyText(m_Career.getMoney()) : CString("")};
+	texts[CSceneMenu::eChampionship] = {_("Championship"), m_Championship.isActive() ? _(m_Championship.getCup().name) : ""};
+	texts[CSceneMenu::eTrack] = {_("Track"), trackName};
+	texts[CSceneMenu::ePlayers] = {_("Players"), strip(CString().format(NN_(" [%d player selected]", " [%d players selected]", nump), 80, nump))};
+	texts[CSceneMenu::eCar] = {_("Car"), m_CarFiles[m_PlayerDescr[0].carIndex].fullname};
+	texts[CSceneMenu::eSettings] = {_("Settings"), ""};
+	texts[CSceneMenu::eNetwork] = {m_GameType == LocalGame ? CString(_("Network game")) : strip(gameType), ""};
+	texts[CSceneMenu::eReplay] = {_("Replays"), ""};
+	texts[CSceneMenu::eCredits] = {_("Credits"), ""};
+	texts[CSceneMenu::eExit] = {_("Exit"), ""};
+	CMenu *menu = nullptr;
 
 	//GAMETYPE MENU
 	m_GameTypePage.m_Title = _("Select the game type:");
@@ -509,14 +533,9 @@ void CGameGUI::updateMenuTexts()
 		menu->m_Lines.push_back(m_ServerList[i].hostName + " : " + m_ServerList[i].serverName);
 
 	//TRACK MENU
-	m_TrackPage.m_Title = _("Track");
-	menu = (CMenu *)(m_TrackPage.m_Widgets[1]);
-	menu->m_Lines.clear();
-	menu->m_Lines.push_back(_("Select a track"));
-	menu->m_Lines.push_back(_("Edit track"));
-	menu->m_Lines.push_back(_("View best time replay"));
-	menu->m_Lines.push_back(_("Return to main menu"));
-	menu->m_Lines.push_back(_("Create a random track"));
+	m_TrackPage.m_Title = "";
+	m_TrackSelect->m_Title = _("Select a track");
+	m_TrackSelect->m_Buttons = {_("Select"), _("Random track"), _("Edit track"), _("Best time replay"), _("Back")};
 
 	//RANDOM TRACK MENU
 	{
@@ -532,11 +551,6 @@ void CGameGUI::updateMenuTexts()
 		menu->m_Lines.push_back(_("Keep this track"));
 		menu->m_Lines.push_back(_("Back"));
 	}
-
-	//LOAD TRACK MENU
-	m_LoadTrackPage.m_Title = _("Select a track");
-	menu = (CMenu *)(m_LoadTrackPage.m_Widgets[1]);
-	menu->m_Lines = getDataDirContents("tracks", ".track");
 
 	//REPLAY MENU
 	m_ReplayPage.m_Title = _("Select a replay file:");
@@ -573,11 +587,12 @@ void CGameGUI::updateMenuTexts()
 	}
 
 	//CAR MENU
-	m_CarPage.m_Title.format(_("Select a car for %s:"), 256, m_PlayerDescr[m_SelectedPlayer].name.c_str());
-	menu = (CMenu *)(m_CarPage.m_Widgets[1]);
-	menu->m_Lines.clear();
-	for(unsigned int i = 0; i < m_CarFiles.size(); i++)
-		menu->m_Lines.push_back(m_CarFiles[i].fullname);
+	m_CarPage.m_Title = "";
+	m_CarSelect->m_Title.format(_("Select a car for %s:"), 256, m_PlayerDescr[m_SelectedPlayer].name.c_str());
+	m_CarSelect->m_Lines.clear();
+	for(const SCarFile &car : m_CarFiles) m_CarSelect->m_Lines.push_back(car.fullname);
+	m_CarSelect->m_Buttons = {_("Select"), _("Choose a car color"),
+		CString(_("Gearbox")) + ": " + (m_PlayerDescr[m_SelectedPlayer].automaticGearbox ? _("Automatic") : _("Manual")), _("Back")};
 
 	//OPTIONS MENU
 	m_OptionsPage.m_Title = "";
@@ -618,13 +633,15 @@ void CGameGUI::start()
 	enter2DMode();
 	askLanguage();
 
-	CString section = "mainmenu";
+	CString section = theMainConfig->getValue("user_interface", "demo") == "false" ? "mainmenu" : "demo";
 	while(true)
 	{
 		updateMenuTexts();
 
 		if(section == "mainmenu")
 			section = viewMainMenu();
+		else if(section == "demo")
+			section = viewDemo();
 		else if(section == "racesetup")
 			section = viewRaceSetup();
 		else if(section == "cupmenu")
@@ -649,8 +666,6 @@ void CGameGUI::start()
 			section = editTrack();
 		else if(section == "randomtrackmenu")
 			section = viewRandomTrackMenu();
-		else if(section == "loadtrackmenu")
-			section = viewLoadTrackMenu();
 		else if(section == "replaymenu")
 			section = viewReplayMenu();
 		else if(section == "viewreplay")
@@ -716,46 +731,210 @@ void CGameGUI::askLanguage()
 
 CString CGameGUI::viewMainMenu()
 {
+	prepareScene();
+	m_SceneMenu->m_DemoEnabled = sceneAllowed() && theMainConfig->getValue("user_interface", "demo") != "false";
+	m_SceneMenu->open();
 	m_ChildWidget = &m_MainPage;
 	if(!m_WinSys->runLoop(this))
 		return "exit";
 
-
-	CMenu *menu = (CMenu *)(m_MainPage.m_Widgets[0]);
-
-	switch(menu->m_Selected)
+	switch(m_SceneMenu->m_Selected)
 	{
-		case 0:
+		case CSceneMenu::eDrive:
 			m_GameCore->m_StuntMode = false;
 			return "playgame";
-		case 1:
-			return "racesetup";
-		case 2:
-			return "career";
-		case 3:
-			return m_Championship.isActive() ? "championship" : "cupmenu";
-		case 4:
-			return "gametypemenu";
-		case 5:
+		case CSceneMenu::eQuickRace: return "racesetup";
+		case CSceneMenu::eCareer: return "career";
+		case CSceneMenu::eChampionship: return m_Championship.isActive() ? "championship" : "cupmenu";
+		case CSceneMenu::eNetwork: return "gametypemenu";
+		case CSceneMenu::eTrack:
 			if(m_GameType == JoinNetwork)
 			{
 				showMessageBox(_("The track must be selected on the server"));
 				return "mainmenu";
 			}
 			return "trackmenu";
-		case 6:
-			return "playersmenu";
-		case 7:
-			return "replaymenu";
-		case 8:
-			return "optionsmenu";
-		case 9:
-			return "creditsmenu";
-		case 10:
-			return "exit";
+		case CSceneMenu::ePlayers: return "playersmenu";
+		case CSceneMenu::eCar:
+			m_SelectedPlayer = 0;
+			m_AfterCarMenu = "mainmenu";
+			return "carmenu";
+		case CSceneMenu::eReplay: return "replaymenu";
+		case CSceneMenu::eSettings: return "optionsmenu";
+		case CSceneMenu::eCredits: return "creditsmenu";
+		case CSceneMenu::eDemo: return "demo";
+	}
+	return "exit";
+}
+
+/*
+----------------------------------------
+   DEMO AND SCENES
+----------------------------------------
+*/
+
+static bool demo_mainloop()
+{
+	return _USGameCore->updateDemo();
+}
+
+CString CGameGUI::viewDemo()
+{
+	if(!sceneAllowed()) return "mainmenu";
+
+	//Not always the same, but the first one is the most famous one
+	static unsigned int number = 0;
+	std::vector<CString> tracks;
+	for(const char *track : {"default", "sunset", "stuntpark", "palmbeach", "hill", "nightcity", "pinewood"})
+		if(dataFileExists(CString("tracks/") + track + ".track")) tracks.push_back(CString("tracks/") + track + ".track");
+	if(tracks.empty()) return "mainmenu";
+	CString track = tracks[number++ % tracks.size()];
+
+	//While loading
+	uiBeginOverlay();
+	uiRoundRect(0, 0, m_W, m_H, 0.0, SUIColor(0, 0, 0));
+	uiEndOverlay();
+	m_WinSys->swapBuffers();
+	m_WinSys->showMouseCursor(false);
+	leave2DMode();
+
+	CString oldTime = theMainConfig->getValue("simulation", "time_of_day"), oldWeather = theMainConfig->getValue("simulation", "weather");
+	theMainConfig->setValue("simulation", "time_of_day", "track");
+	theMainConfig->setValue("simulation", "weather", "track");
+	bool stunts = m_GameCore->m_StuntMode;
+	m_GameCore->m_StuntMode = false;
+	m_GameCore->m_Demo = true;
+	m_GameCore->initLocalGame(track);
+	theMainConfig->setValue("simulation", "time_of_day", oldTime == "" ? CString("track") : oldTime);
+	theMainConfig->setValue("simulation", "weather", oldWeather == "" ? CString("track") : oldWeather);
+
+	std::vector<CPlayer *> players;
+	const std::vector<SCharacter> &characters = getCharacters();
+	const unsigned int first = rand() % characters.size();
+	for(unsigned int i = 0; i < 4 && i < characters.size(); i++)
+	{
+		const SCharacter &c = characters[(first + i) % characters.size()];
+		int car = findCar(c.cars[rand() % 3]);
+		if(car < 0) continue;
+		CObjectChoice choice;
+		choice.m_Filename = m_CarFiles[car].filename;
+		choice.m_PlayerName = c.name;
+		SParameter p;
+		p.name = "color";
+		p.value = m_CarFiles[car].defaultColor;
+		choice.m_Parameters.push_back(p);
+
+		CAIPlayerCar *ai = new CAIPlayerCar;
+		ai->m_Skill = 0.9;
+		ai->m_Character = c;
+		if(m_GameCore->addPlayer(ai, choice)) players.push_back(ai);
+		else delete ai;
 	}
 
-	return "";
+	bool closed = false;
+	if(!players.empty() && m_GameCore->addCamera(0) && m_GameCore->readyAndLoad())
+	{
+		m_GameCore->startDemo();
+		_USGameCore = m_GameCore;
+		closed = m_WinSys->runLoop(demo_mainloop, true);
+	}
+
+	m_GameCore->m_Demo = false;
+	m_GameCore->m_StuntMode = stunts;
+	m_GameCore->initLocalGame(m_TrackFile);
+	for(CPlayer *p : players) delete p;
+	enter2DMode();
+	m_WinSys->showMouseCursor(true);
+
+	if(closed) //the menu asks whether the user really wants to quit
+	{
+		SDL_Event event;
+		SDL_zero(event);
+		event.type = SDL_QUIT;
+		SDL_PushEvent(&event);
+	}
+	return "mainmenu";
+}
+
+//The game core can't do anything else then, like being connected to a server
+bool CGameGUI::sceneAllowed() const
+{
+	return m_GameType == LocalGame && theMainConfig->getValue("graphics", "car_preview") != "false";
+}
+
+bool CGameGUI::prepareScene()
+{
+	if(!sceneAllowed() || !dataFileExists(m_TrackFile)) return false;
+
+	const SPlayerDescr &player = m_PlayerDescr[0];
+	CString name = m_TrackFile + " " + CString(player.carIndex) + " " + CString(player.carColor) + " " +
+		theMainConfig->getValue("simulation", "time_of_day") + " " + theMainConfig->getValue("simulation", "weather");
+	if(m_GameCore->hasScene() && name == m_SceneName) return true;
+
+	CObjectChoice choice;
+	choice.m_Filename = m_CarFiles[player.carIndex].filename;
+	SParameter p;
+	p.name = "color";
+	p.value = player.carColor;
+	choice.m_Parameters.push_back(p);
+
+	leave2DMode();
+	bool ok = m_GameCore->loadScene(m_TrackFile, choice);
+	enter2DMode();
+	if(!ok) m_GameCore->initLocalGame(m_TrackFile);
+	m_SceneName = name;
+	return ok;
+}
+
+void CGameGUI::drawScene(CUSCore::eSceneView view, float shiftX, float shiftY)
+{
+	leave2DMode();
+	m_GameCore->drawScene(view, shiftX, shiftY);
+	enter2DMode();
+}
+
+//Lights that run along the track
+void CGameGUI::drawRoute(float x, float y, float w, float h)
+{
+	if(!m_GameCore->hasScene())
+	{
+		m_TrackInfo.drawRoute(x, y + 30.0 * uiUnit(), w, h - 140.0 * uiUnit());
+		return;
+	}
+
+	const float u = uiUnit(), spacing = 0.25, length = 7.0; //in tiles
+	const std::vector<CTrack::CRoute> &routes = theWorld->getTrack()->m_Routes;
+	if(routes.empty() || routes[0].size() < 2) return;
+	const CTrack::CRoute &route = routes[0];
+	auto dot = [&](float pos, float size, const SUIColor &color)
+	{
+		if(pos < 0.0 || pos >= route.size() - 1) return;
+		unsigned int i = int(pos);
+		float f = pos - i, sx, sy;
+		CVector a(route[i].x * TILESIZE, route[i].y * VERTSIZE + 2.0, route[i].z * TILESIZE);
+		CVector b(route[i + 1].x * TILESIZE, route[i + 1].y * VERTSIZE + 2.0, route[i + 1].z * TILESIZE);
+		if(m_GameCore->getScenePosition((1.0f - f) * a + f * b, sx, sy))
+			uiRoundRect(sx - 0.5 * size, sy - 0.5 * size, size, size, size, color);
+	};
+	const float cycle = route.size() + length + 4.0, head = fmodf(0.001 * SDL_GetTicks() * 9.0, cycle);
+	for(float d = length; d >= 0.0; d -= spacing)
+	{
+		float part = 1.0 - d / length;
+		dot(head - d, (3.0 + 6.0 * part) * u, SUIColor(1.0, 0.85, 0.20, part * part));
+	}
+
+	//Start and finish
+	const char *names[] = {_("Start"), _("Finish")};
+	for(int i = 0; i < 2; i++)
+	{
+		const CTrack::CCheckpoint &c = i == 0 ? route.front() : route.back();
+		float sx, sy;
+		if(!m_GameCore->getScenePosition(CVector(c.x * TILESIZE, c.y * VERTSIZE + 8.0, c.z * TILESIZE), sx, sy)) continue;
+		float size = 12.0 * u, tw = uiTextWidth(names[i], size) + 12.0 * u, ty = sy + (i == 0 ? 16.0 : 34.0) * u;
+		uiRoundRect(sx - 0.8 * u, sy, 1.6 * u, ty - sy, 0.0, SUIColor(1, 1, 1, 0.8));
+		uiRoundRect(sx - 0.5 * tw, ty, tw, 17.0 * u, 4.0 * u, i == 0 ? SUIColor(0.05, 0.50, 0.25, 0.92) : SUIColor(0.80, 0.10, 0.10, 0.92));
+		uiText(sx, ty + 8.5 * u, size, names[i], SUIColor(1, 1, 1), eUICenter);
+	}
 }
 
 void CGameGUI::setOpponents(unsigned int number)
@@ -1461,65 +1640,59 @@ CString CGameGUI::viewSelectServerMenu()
 	return "mainmenu";
 }
 
+void CGameGUI::updateTrackSelect()
+{
+	m_TrackInfo.setTrack(m_TrackFile);
+	m_TrackSelect->m_Info.length = m_TrackInfo.getLength();
+	m_TrackSelect->m_Info.time = m_TrackInfo.getBestTime();
+	m_TrackSelect->m_Info.driver = m_TrackInfo.getBestDriver();
+	m_TrackSelect->m_Info.ghost = m_TrackInfo.hasGhost();
+}
+
 CString CGameGUI::viewTrackMenu()
 {
-	((CTrackPreview *)(m_TrackPage.m_Widgets[0]))->setTrack(m_TrackFile);
-
+	const CString oldTrack = m_TrackFile;
+	unsigned int selected = 0;
+	m_TrackSelect->m_Lines.clear();
+	for(const CString &file : getDataDirContents("tracks", ".track"))
+	{
+		if("tracks/" + file == m_TrackFile) selected = m_TrackSelect->m_Lines.size();
+		m_TrackSelect->m_Lines.push_back(file.mid(0, file.length() - 6));
+	}
+	if(m_TrackSelect->m_Lines.empty()) return "mainmenu";
+	prepareScene();
+	updateTrackSelect();
+	m_TrackSelect->open(selected);
 	m_ChildWidget = &m_TrackPage;
-	if(!m_WinSys->runLoop(this))
+
+	//Leaves the menu with this track
+	auto leave = [this](const CString &track)
 	{
-		if(m_GameType == NewNetwork && m_Server != nullptr)
-			m_Server->set("track", m_TrackFile);
+		m_TrackFile = track;
+		if(m_GameType == NewNetwork && m_Server != nullptr) m_Server->set("track", m_TrackFile);
+		if(!sceneAllowed()) initGameType(); //sets the track in local game mode
+		return CString("mainmenu");
+	};
+	if(!m_WinSys->runLoop(this)) return leave(oldTrack);
+	m_TrackFile = "tracks/" + m_TrackSelect->m_Lines[m_TrackSelect->m_Selected] + ".track";
 
-		initGameType(); //sets the track in local game mode
-
-		return "mainmenu";
-	}
-
-	CMenu *menu = (CMenu *)(m_TrackPage.m_Widgets[1]);
-
-	switch(menu->m_Selected)
+	switch(m_TrackSelect->m_Button)
 	{
-		case 0: //Load track
-			return "loadtrackmenu";
-		case 1: //Edit track
-			return "edittrack";
-		case 4: //Random track
-			return "randomtrackmenu";
-		case 2: //View replay
-		{
-			int pos = m_TrackFile.inStr(".track");
-			m_ReplayFile = m_TrackFile.mid(0, pos) + ".repl";
-
-			if(!dataFileExists(m_ReplayFile))
-			{
-				showMessageBox(_("The best time replay for this track does not exist"));
-			}
-			else
-			{
-				viewReplay();
-			}
-
+		case 0: return leave(m_TrackFile);
+		case 1: return "randomtrackmenu";
+		case 2: return "edittrack";
+		case 3:
+			m_ReplayFile = m_TrackFile.mid(0, m_TrackFile.inStr(".track")) + ".repl";
+			if(dataFileExists(m_ReplayFile)) viewReplay();
+			else showMessageBox(_("The best time replay for this track does not exist"));
 			return "trackmenu";
-		}
-		case 3: //Return to main menu
-		default:
-		{
-			if(m_GameType == NewNetwork && m_Server != nullptr)
-				m_Server->set("track", m_TrackFile);
-
-			initGameType(); //sets the track in local game mode
-
-			return "mainmenu";
-		}
 	}
-
-	//Never happens
-	return "trackmenu";
+	return leave(oldTrack);
 }
 
 CString CGameGUI::editTrack()
 {
+	if(m_GameCore->hasScene()) m_GameCore->initLocalGame(m_TrackFile); //its memory is not needed now
 	theTrackDocument = new CTrackDocument(m_TrackFile);
 
 	//The class that is used here, is defined in the
@@ -1585,19 +1758,6 @@ void CGameGUI::deleteTrackFiles(const CString &trackFile)
 			if(dataFileExists(base + handling + extension, true)) deleteDataFile(base + handling + extension);
 	for(const char *extension : {".repl", ".track"})
 		if(dataFileExists(base + extension, true)) deleteDataFile(base + extension);
-}
-
-CString CGameGUI::viewLoadTrackMenu()
-{
-	m_ChildWidget = &m_LoadTrackPage;
-	if(!m_WinSys->runLoop(this))
-		return "trackmenu";
-
-	CMenu *menu = (CMenu *)(m_LoadTrackPage.m_Widgets[1]);
-
-	m_TrackFile = CString("tracks/") + menu->m_Lines[menu->m_Selected];
-
-	return "trackmenu";
 }
 
 #define RANDOM_TRACK "tracks/random.track"
@@ -1768,6 +1928,7 @@ CString CGameGUI::viewPlayerMenu()
 		}
 			return "playermenu";
 		case 2: //car
+			m_AfterCarMenu = "playermenu";
 			return "carmenu";
 		case 3: //Gearbox
 			m_PlayerDescr[m_SelectedPlayer].automaticGearbox ^= true;
@@ -1801,18 +1962,35 @@ CString CGameGUI::viewPlayerMenu()
 
 CString CGameGUI::viewCarMenu()
 {
-	unsigned int car = m_PlayerDescr[m_SelectedPlayer].carIndex;
-	((CMenu *)m_CarPage.m_Widgets[1])->m_Selected = car;
-	((CCarPreview *)m_CarPage.m_Widgets[0])->reset(car);
-	m_ChildWidget = &m_CarPage;
-	if(m_WinSys->runLoop(this))
+	const SPlayerDescr old = m_PlayerDescr[m_SelectedPlayer];
+	SPlayerDescr &player = m_PlayerDescr[m_SelectedPlayer];
+	m_CarSelect->open(player.carIndex);
+	while(true)
 	{
-		CMenu *menu = (CMenu *)(m_CarPage.m_Widgets[1]);
-		m_PlayerDescr[m_SelectedPlayer].carIndex = menu->m_Selected;
-		m_PlayerDescr[m_SelectedPlayer].carColor = m_CarFiles[menu->m_Selected].defaultColor;
-	}
+		updateMenuTexts(); //the gearbox
+		showCar(player.carIndex, player.carColor);
+		m_ChildWidget = &m_CarPage;
+		if(!m_WinSys->runLoop(this) || m_CarSelect->m_Button == 3)
+		{
+			player.carIndex = old.carIndex;
+			player.carColor = old.carColor;
+			break;
+		}
+		if(player.carIndex != m_CarSelect->m_Selected) //its picture has not been loaded yet
+		{
+			player.carIndex = m_CarSelect->m_Selected;
+			player.carColor = m_CarFiles[player.carIndex].defaultColor;
+		}
 
-	return "playermenu";
+		const unsigned int button = m_CarSelect->m_Button;
+		if(button == 0) break;
+		if(button == 1) player.carColor = showColorSelect(_("Car color:"), player.carColor);
+		else if(m_SelectedPlayer == 0) changeGearbox();
+		else player.automaticGearbox ^= true;
+		m_CarSelect->open(player.carIndex);
+		m_CarSelect->m_Button = button; //stay on this button
+	}
+	return m_AfterCarMenu;
 }
 
 CString CGameGUI::viewOptionsMenu()
@@ -2012,6 +2190,7 @@ CString CGameGUI::viewReplay()
 
 CString CGameGUI::playGame()
 {
+	if(m_GameCore->hasScene()) m_GameCore->initLocalGame(m_TrackFile);
 	if(!load())
 	{
 		unload();

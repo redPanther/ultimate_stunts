@@ -42,6 +42,10 @@ float uiUnit();
 void uiBegin();
 void uiEnd();
 
+//The same on top of a 3D picture, for the whole window
+void uiBeginOverlay();
+void uiEndOverlay();
+
 //radius is limited to half of the size, so a large radius gives a pill or a circle
 void uiRoundRect(float x, float y, float w, float h, float radius, const SUIColor &color);
 
@@ -60,6 +64,19 @@ float uiTextWidth(const CString &text, float size);
 //y is the vertical middle of the text
 void uiText(float x, float y, float size, const CString &text,
 	const SUIColor &color, eUIAlign align = eUILeft);
+
+//Any convex shape: x,y pairs, counterclockwise
+void uiPolygon(const std::vector<float> &points, const SUIColor &color);
+
+//Yellow and black stripes; shift moves them (1.0 = one pair of stripes)
+void uiHazardStripes(float x, float y, float w, float h, float shift = 0.0);
+
+//A dark fringe that gets transparent upwards (h > 0) or downwards (h < 0)
+void uiShade(float x, float y, float w, float h, float alpha);
+
+//The name of the game, with a given width; y is its lower edge
+void uiLogo(float x, float y, float w, float alpha = 1.0);
+#define UI_LOGO_RATIO 0.305 //height / width
 
 //The needle of a meter: from the origin upwards, and a shorter part downwards
 void uiNeedle(float length, float tail, float halfWidth, const SUIColor &color);
