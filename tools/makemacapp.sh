@@ -30,6 +30,8 @@ dylibbundler -b -of -cd "${arguments[@]}" -d "$app/Contents/Frameworks/" -p @exe
 # Loaded by its name while running: sdl2-compat needs SDL3
 if [ -f "$(brew --prefix)/lib/libSDL3.0.dylib" ] && [ ! -f "$app/Contents/Frameworks/libSDL3.0.dylib" ]; then
   cp -L "$(brew --prefix)/lib/libSDL3.0.dylib" "$app/Contents/Frameworks/"
+  chmod u+w "$app/Contents/Frameworks/libSDL3.0.dylib"
+  install_name_tool -id @executable_path/../Frameworks/libSDL3.0.dylib "$app/Contents/Frameworks/libSDL3.0.dylib"
 fi
 
 if otool -L "$app"/Contents/MacOS/* "$app"/Contents/Frameworks/* | grep -E '^\s+(/opt/homebrew|/usr/local)'; then
