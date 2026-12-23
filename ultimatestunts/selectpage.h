@@ -33,6 +33,8 @@ public:
 	std::vector<CString> m_Lines;
 	std::vector<CString> m_Buttons;
 	CString m_Title;
+	CString m_DroppedFile; //from another program; ends the page
+	bool m_AcceptsFiles = false;
 	unsigned int m_Selected = 0, m_Button = 0; //after the end of the page: what the user wants
 
 	std::function<void()> m_DrawPicture; //fills the whole window
@@ -44,6 +46,7 @@ public:
 	int onMouseMove(int x, int y, unsigned int buttons) override;
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onMouseWheel(int dy) override;
+	int onDropFile(const CString &filename) override;
 	int onRedraw() override;
 	int onIdle() override;
 

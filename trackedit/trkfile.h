@@ -24,6 +24,7 @@ namespace std
 }
 using namespace std;
 
+#include "binbuffer.h"
 #include "cstring.h"
 
 /**
@@ -37,6 +38,7 @@ public:
 	~CTRKFile();
 
 	bool load(const CString &filename);
+	bool load(const CBinBuffer &bytes);
 
 	struct STile
 	{

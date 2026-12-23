@@ -468,6 +468,11 @@ bool CWinSystem::runLoop(CWidget *widget)
 				case SDL_MOUSEWHEEL:
 					widgetmessages |= widget->onMouseWheel(event.wheel.y);
 					break;
+
+				case SDL_DROPFILE:
+					widgetmessages |= widget->onDropFile(event.drop.file);
+					SDL_free(event.drop.file);
+					break;
 			}
 		}
 

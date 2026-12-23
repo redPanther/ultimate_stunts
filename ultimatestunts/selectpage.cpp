@@ -33,6 +33,7 @@ void CSelectPage::open(unsigned int selected)
 	m_Selected = m_Shown = selected;
 	m_Button = 0;
 	m_First = 0;
+	m_DroppedFile = "";
 }
 
 CSelectPage::SArea CSelectPage::getList() const
@@ -138,6 +139,13 @@ int CSelectPage::onMouseWheel(int dy)
 {
 	select(int(m_Selected) - dy);
 	return WIDGET_REDRAW;
+}
+
+int CSelectPage::onDropFile(const CString &filename)
+{
+	if(!m_AcceptsFiles || m_DroppedFile != "") return 0; //only the first one of several
+	m_DroppedFile = filename;
+	return WIDGET_QUIT;
 }
 
 int CSelectPage::onIdle()

@@ -85,8 +85,6 @@ public:
 	CDashboard *getMovObjDashboard(unsigned int n)
 	{ return getMovObj(n)->m_Dashboard; }
 
-	void drawTrackMap();
-
 	CBackground *m_Background;
 	CStaticReflection *m_EnvMap;
 
@@ -110,9 +108,6 @@ protected:
 	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;
 
 	const CWorld *m_World;
-
-	void loadTrackMap();
-	unsigned int m_TrackMapDisplayList;
 };
 
 #endif

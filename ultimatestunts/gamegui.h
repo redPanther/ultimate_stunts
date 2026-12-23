@@ -147,6 +147,7 @@ protected:
 	CString viewTrackMenu();
 	CString editTrack();
 	CString viewRandomTrackMenu();
+	CString importTracks(const CString &file);
 	CString createRandomTrack();
 	void keepRandomTrack();
 	void testDrive(const CString &trackFile);

@@ -112,6 +112,11 @@ int CGUI::onGamepadButton(unsigned int code)
 	return m_ChildWidget->onGamepadButton(code);
 }
 
+int CGUI::onDropFile(const CString &filename)
+{
+	return m_ChildWidget->onDropFile(filename);
+}
+
 int CGUI::onResize(int x, int y, int w, int h)
 {
 	CWidget::onResize(x, y, w, h);
@@ -293,12 +298,12 @@ CVector CGUI::showColorSelect(const CString &title, CVector deflt, bool *cancell
 	return ret;
 }
 
-CString CGUI::showFileSelect(const CString &title, CString extension, bool *cancelled)
+CString CGUI::showFileSelect(const CString &title, CString extensions, bool *cancelled)
 {
 	CFileSelect *selector = new CFileSelect;
 	selector->setTitle(title);
 
-	selector->setExtension(extension);
+	selector->setExtensions(extensions);
 
 	selector->m_Wrel = 0.5;
 	selector->m_Hrel = 0.6;

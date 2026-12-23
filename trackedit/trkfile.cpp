@@ -38,18 +38,14 @@ CTRKFile::~CTRKFile()
 bool CTRKFile::load(const CString &filename)
 {
 	CFile f(filename);
+	return load(f.readBytes(TRKLENGTH + 1));
+}
 
-	CBinBuffer bytes = f.readBytes(TRKLENGTH);
-
+bool CTRKFile::load(const CBinBuffer &bytes)
+{
 	if(bytes.size() != TRKLENGTH)
 	{
-		printf("Expected %d bytes, got %lu bytes\n", TRKLENGTH, static_cast<unsigned long>(bytes.size()));
-		return false;
-	}
-
-	if(f.readBytes(1).size() != 0)
-	{
-		printf("Didn't expect more than %d bytes\n", TRKLENGTH);
+		printf("A Stunts track has %d bytes, but this file has %lu\n", TRKLENGTH, static_cast<unsigned long>(bytes.size()));
 		return false;
 	}
 

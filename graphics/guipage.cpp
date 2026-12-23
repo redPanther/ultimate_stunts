@@ -67,6 +67,11 @@ int CGUIPage::onGamepadButton(unsigned int code)
 	return m_Widgets.empty() ? 0 : m_Widgets.back()->onGamepadButton(code);
 }
 
+int CGUIPage::onDropFile(const CString &filename)
+{
+	return m_Widgets.empty() ? 0 : m_Widgets.back()->onDropFile(filename);
+}
+
 int CGUIPage::onMouseWheel(int dy)
 {
 	if(m_Widgets.size() == 0) return 0;

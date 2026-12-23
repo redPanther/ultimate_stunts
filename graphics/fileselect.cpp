@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include <cstdio>
+#include <cstdlib>
 
 #include "SDL.h"
 #include "usgl.h"
@@ -32,10 +33,26 @@ extern "C" void cygwin_conv_to_full_win32_path(const char *path, char *win32_pat
 
 #include "cfile.h"
 
-CString CFileSelect::m_Directory = getAbsDir("./");
+//Where downloaded files are
+static CString getFirstDir()
+{
+#ifdef _WIN32
+	const char *home = getenv("USERPROFILE");
+#else
+	const char *home = getenv("HOME");
+#endif
+	CString ret = home == nullptr ? "" : home;
+	for(unsigned int i = 0; i < ret.length(); i++)
+		if(ret[i] == '\\') ret[i] = '/';
+	if(ret == "" || !dirExists(ret)) return getAbsDir("./");
+	return dirExists(ret + "/Downloads") ? ret + "/Downloads/" : ret + "/";
+}
+
+CString CFileSelect::m_Directory = "";
 
 CFileSelect::CFileSelect()
 {
+	if(m_Directory == "") m_Directory = getFirstDir();
 	m_Cancelled = false;
 	m_Title = "Title";
 	m_Selected = eNone;
@@ -65,10 +82,22 @@ void CFileSelect::updateDirListing()
 
 	vector<CString> files = getDirContents(m_Directory);
 	for(unsigned int i = 0; i < files.size(); i++)
-		if(
-			dirExists(m_Directory + files[i]) ||
-			files[i].right(m_Extension.length()).toLower() == m_Extension)
-			m_Menu.m_Lines.push_back(files[i]);
+	{
+		if(files[i][0] == '.' && files[i] != "..") continue; //hidden
+		if(isWanted(files[i]) || dirExists(m_Directory + files[i])) m_Menu.m_Lines.push_back(files[i]);
+	}
+}
+
+bool CFileSelect::isWanted(const CString &file) const
+{
+	for(CString rest = m_Extensions;;)
+	{
+		int comma = rest.inStr(',');
+		CString ext = comma < 0 ? rest : rest.mid(0, comma);
+		if(file.right(ext.length()).toLower() == ext) return true;
+		if(comma < 0) return false;
+		rest = rest.mid(comma + 1);
+	}
 }
 
 int CFileSelect::selectEntry()

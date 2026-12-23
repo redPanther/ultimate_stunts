@@ -15,7 +15,7 @@ There is also a [website with pictures](https://redpanther.github.io/ultimate_st
 ```bash
 sudo apt install build-essential cmake pkg-config gettext \
   libsdl2-dev libsdl2-image-dev libgl-dev \
-  libopenal-dev libvorbis-dev
+  libopenal-dev libvorbis-dev zlib1g-dev
 ```
 
 ```bash
@@ -30,7 +30,7 @@ Without `libvorbis-dev` the game builds as well, but it has no music.
 Install [MSYS2](https://www.msys2.org/), and open its "UCRT64" shell:
 
 ```bash
-pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,SDL2,SDL2_image,openal,libvorbis}
+pacman -S --needed git mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,SDL2,SDL2_image,openal,libvorbis,zlib}
 ```
 
 ```bash
@@ -155,6 +155,10 @@ in the menu, switch them off in the settings.
 - **Random tracks:** at the sign "Track". A computer player tests every new track before
   you get it.
 - **Track editor:** in the same place, with a test drive at the press of a key (T).
+- **Tracks of the original Stunts:** in the track selection, choose "Import" and a `.trk` file,
+  or a `.zip` file with one or more of them, for example from
+  [ZakStunts](https://zak.stunts.hu/tracks). You can also drop the file onto the window there.
+  Some special track pieces are replaced by similar ones.
 - **Ghost car:** your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain).
 

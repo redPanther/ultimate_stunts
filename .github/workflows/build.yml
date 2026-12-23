@@ -36,7 +36,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
-            libopenal-dev libvorbis-dev \
+            libopenal-dev libvorbis-dev zlib1g-dev \
             xvfb xauth libgl1-mesa-dri gettext
 
       - name: Configure
@@ -80,7 +80,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
-            libopenal-dev libvorbis-dev squashfs-tools \
+            libopenal-dev libvorbis-dev zlib1g-dev squashfs-tools \
             xvfb xauth libgl1-mesa-dri
 
       - name: Build
@@ -225,7 +225,7 @@ jobs:
           update: true
           pacboy: >-
             gcc:p cmake:p ninja:p pkgconf:p SDL2:p SDL2_image:p
-            openal:p libvorbis:p mesa:p
+            openal:p libvorbis:p zlib:p mesa:p
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release

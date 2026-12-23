@@ -44,6 +44,7 @@ public:
 	int onMouseWheel(int dy) override;
 	int onKeyPress(int key) override;
 	int onGamepadButton(unsigned int code) override;
+	int onDropFile(const CString &filename) override;
 	int onResize(int x, int y, int w, int h) override;
 	int onRedraw() override;
 	int onIdle() override;
@@ -63,7 +64,8 @@ protected:
 	bool showYNMessageBox(const CString &title, bool *cancelled = nullptr);
 	void showMessageBox(const CString &title);
 	CVector showColorSelect(const CString &title, CVector deflt, bool *cancelled = nullptr);
-	CString showFileSelect(const CString &title, CString extension, bool *cancelled = nullptr);
+	//extensions: lower case, with commas between them
+	CString showFileSelect(const CString &title, CString extensions, bool *cancelled = nullptr);
 
 	//To be implemented in a derived class.
 	//Implementation is only required for correct

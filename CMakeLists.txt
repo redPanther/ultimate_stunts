@@ -24,6 +24,7 @@ set(OpenGL_GL_PREFERENCE GLVND)
 find_package(PkgConfig REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
+find_package(ZLIB REQUIRED)
 pkg_check_modules(SDL REQUIRED IMPORTED_TARGET sdl2)
 pkg_check_modules(SDL_IMAGE REQUIRED IMPORTED_TARGET SDL2_image)
 
@@ -86,10 +87,10 @@ add_library(us_shared STATIC
   shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp
   shared/generalmatrix.cpp shared/generalvector.cpp shared/glbfile.cpp
   shared/hello.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp
-  shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/vector.cpp)
+  shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/vector.cpp shared/zipfile.cpp)
 target_include_directories(us_shared PUBLIC shared)
 target_link_libraries(us_shared PUBLIC
-  us_common PkgConfig::SDL Threads::Threads)
+  us_common PkgConfig::SDL Threads::Threads ZLIB::ZLIB)
 if(WIN32)
   target_link_libraries(us_shared PUBLIC ws2_32)
 endif()
@@ -130,7 +131,7 @@ add_library(us_graphics STATIC
   graphics/messagebox.cpp graphics/mousecursor.cpp graphics/objectviewer.cpp
   graphics/objectviewwidget.cpp graphics/particlesystem.cpp
   graphics/reflection.cpp graphics/renderer.cpp graphics/renderwidget.cpp graphics/sceneshader.cpp
-  graphics/settingsmenu.cpp graphics/sky.cpp graphics/smoke.cpp graphics/staticreflection.cpp graphics/texture.cpp
+  graphics/settingsmenu.cpp graphics/sky.cpp graphics/smoke.cpp graphics/staticreflection.cpp graphics/texture.cpp graphics/trackmap.cpp
   graphics/uidraw.cpp graphics/widget.cpp graphics/winsystem.cpp)
 target_include_directories(us_graphics PUBLIC graphics)
 target_link_libraries(us_graphics PUBLIC
@@ -143,7 +144,8 @@ add_library(us_trackedit STATIC
   trackedit/resizeaction.cpp trackedit/routetracker.cpp
   trackedit/scenerypreview.cpp trackedit/tecamera.cpp trackedit/tegui.cpp
   trackedit/temanager.cpp trackedit/terenderer.cpp trackedit/tetile.cpp
-  trackedit/tileselect.cpp trackedit/trackdocument.cpp trackedit/trkfile.cpp)
+  trackedit/tileselect.cpp trackedit/trackdocument.cpp
+  trackedit/trackimport.cpp trackedit/trkfile.cpp)
 target_include_directories(us_trackedit PUBLIC trackedit)
 target_link_libraries(us_trackedit PUBLIC us_graphics)
 

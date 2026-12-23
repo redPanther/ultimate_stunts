@@ -34,6 +34,7 @@
 
 //Track editor stuff
 #include "trackdocument.h"
+#include "trackimport.h"
 #include "tegui.h"
 
 //GUI elements
@@ -306,6 +307,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 
 	m_TrackSelect = new CTrackSelect;
 	addFullPage(m_TrackPage, m_TrackSelect);
+	m_TrackSelect->m_AcceptsFiles = true;
 	m_TrackSelect->m_DrawPicture = [this]()
 	{ if(m_GameCore->hasScene()) drawScene(CUSCore::eWholeTrack, CSelectPage::getListWidth(), -0.08); };
 	m_TrackSelect->m_DrawRoute = [this](float x, float y, float w, float h)
@@ -535,7 +537,7 @@ void CGameGUI::updateMenuTexts()
 	//TRACK MENU
 	m_TrackPage.m_Title = "";
 	m_TrackSelect->m_Title = _("Select a track");
-	m_TrackSelect->m_Buttons = {_("Select"), _("Random track"), _("Edit track"), _("Best time replay"), _("Back")};
+	m_TrackSelect->m_Buttons = {_("Select"), _("Random track"), _("Edit track"), _("Import"), _("Best time replay"), _("Back")};
 
 	//RANDOM TRACK MENU
 	{
@@ -1676,18 +1678,59 @@ CString CGameGUI::viewTrackMenu()
 	if(!m_WinSys->runLoop(this)) return leave(oldTrack);
 	m_TrackFile = "tracks/" + m_TrackSelect->m_Lines[m_TrackSelect->m_Selected] + ".track";
 
+	if(m_TrackSelect->m_DroppedFile != "") return importTracks(m_TrackSelect->m_DroppedFile);
+
 	switch(m_TrackSelect->m_Button)
 	{
 		case 0: return leave(m_TrackFile);
 		case 1: return "randomtrackmenu";
 		case 2: return "edittrack";
 		case 3:
+		{
+			bool cancelled = false;
+			CString file = showFileSelect(_("Import tracks of the original Stunts (.trk, .zip)"), ".trk,.zip", &cancelled);
+			return cancelled ? CString("trackmenu") : importTracks(file);
+		}
+		case 4:
 			m_ReplayFile = m_TrackFile.mid(0, m_TrackFile.inStr(".track")) + ".repl";
 			if(dataFileExists(m_ReplayFile)) viewReplay();
 			else showMessageBox(_("The best time replay for this track does not exist"));
 			return "trackmenu";
 	}
 	return leave(oldTrack);
+}
+
+CString CGameGUI::importTracks(const CString &file)
+{
+	const std::vector<SStuntsTrack> tracks = readStuntsTracks(file);
+	if(tracks.empty())
+	{
+		showMessageBox(_("There is no track of the original Stunts in this file"));
+		return "trackmenu";
+	}
+
+	int imported = 0;
+	CString failed;
+	for(const SStuntsTrack &t : tracks)
+	{
+		const CString name = "tracks/" + t.name + ".track";
+		if(dataFileExists(name))
+		{
+			if(!showYNMessageBox(CString().format(_("File %s already exists. Overwrite?"), 200, t.name.c_str()))) continue;
+			deleteTrackFiles(name); //including the results
+		}
+		if(importStuntsTrack(t.file, name))
+		{
+			imported++;
+			m_TrackFile = name;
+			m_SceneName = ""; //it can be another track with the same name
+		}
+		else
+			failed += (failed == "" ? "" : ", ") + t.name;
+	}
+	if(failed != "") showMessageBox(CString().format(_("There is no way from the start to the finish: %s"), 200, failed.c_str()));
+	if(imported > 1) showMessageBox(CString().format(_("%d tracks have been imported"), 100, imported));
+	return "trackmenu";
 }
 
 CString CGameGUI::editTrack()

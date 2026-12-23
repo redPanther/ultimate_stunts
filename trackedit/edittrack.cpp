@@ -18,8 +18,6 @@
 #include "edittrack.h"
 #include "datafile.h"
 
-#include "tetile.h"
-
 #include "trkfile.h"
 #include "lconfig.h"
 
@@ -40,6 +38,61 @@ bool CEditTrack::tileIsUsed(int ID) const
 	}
 
 	return false;
+}
+
+bool CEditTrack::hasFinish() const
+{
+	if(m_Routes.empty() || m_Routes[0].size() < 2) return false;
+	const CCheckpoint &end = m_Routes[0].back();
+	for(int i = 0; i < m_H; i++)
+	{
+		const STile &t = m_Track[i + m_H * (end.z + m_W * end.x)];
+		const CDataObject *model = m_DataManager->getObject(CDataObject::eTileModel, t.m_Model);
+		if(t.m_Z == end.y && model->getParamList().getValue("flags", "").inStr('f') >= 0) return true;
+	}
+	return false;
+}
+
+void CEditTrack::deleteUnusedTiles()
+{
+	printf("Removing unused tiles\n");
+
+	unsigned int numTiles = m_DataManager->getNumObjects(CDataObject::eTileModel);
+	if(numTiles <= 1) return;
+
+	//Find out which tiles are used
+	vector<bool> isUsed(numTiles, false);
+	for(int i = 0; i < m_L * m_W * m_H; i++)
+	{
+		STile &t = m_Track[i];
+		isUsed[t.m_Model] = true;
+	}
+
+	//Don't delete tile 0 (the empty tile)
+	isUsed[0] = true;
+
+	//Delete all these tiles, from high to low to preserve later IDs in this loop
+	for(int i = numTiles - 1; i >= 1; i--)
+	{
+		if(!isUsed[i])
+			m_DataManager->unloadObject(CDataObject::eTileModel, i);
+	}
+
+	//Now make the ID translation table
+	int decrease = 0;
+	vector<int> newID(numTiles, 0);
+	for(unsigned int i = 0; i < numTiles; i++)
+	{
+		if(!isUsed[i]) decrease++;
+		newID[i] = i - decrease;
+	}
+
+	//And translate tile IDs
+	for(int i = 0; i < m_L * m_W * m_H; i++)
+	{
+		STile &t = m_Track[i];
+		t.m_Model = newID[t.m_Model];
+	}
 }
 
 void CEditTrack::setHeight(unsigned int newHeight)
@@ -252,10 +305,8 @@ bool CEditTrack::needsTextureSection() const
 	vector<CDataObject *> tiles = m_DataManager->getObjectArray(CDataObject::eTileModel);
 	for(unsigned int i = 0; i < tiles.size(); i++)
 	{
-		const CTETile *tile = (const CTETile *)(tiles[i]);
-
 		//If the tile doesn't have a known conf file:
-		if(tile->m_ConfFilename == "") return true;
+		if(tiles[i]->getFilename().right(5) != ".conf") return true;
 	}
 
 	//All files have a conf file containing the texture info:
@@ -311,9 +362,11 @@ bool CEditTrack::import(const CString &filename)
 {
 	//Load all the data from the file
 	CTRKFile trk;
-	if(!trk.load(filename))
-		return false;
+	return trk.load(filename) && import(trk);
+}
 
+bool CEditTrack::import(const CTRKFile &trk)
+{
 	CLConfig conf(CDataFile("misc/trackedit.conf").useExtern());
 	CString templatefile = conf.getValue("trkimport", "templatefile");
 
@@ -474,7 +527,10 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 	vector<CTrack::CCheckpoint> splitPoints;
 	vector<int> splitDirs;
 
-	while(true)
+	auto getItem = [&file](int z, int x) -> unsigned char
+	{ return z < 0 || x < 0 ? 0 : file.m_Track[z][x].item; };
+
+	for(int steps = 0; steps < 10000; steps++) //damaged files must not take forever
 	{
 		unsigned char item = file.m_Track[start.z][start.x].item;
 		int altdir = -1; //meaning: no split or join, no skip
@@ -484,19 +540,19 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 			case 0xfd:
 				trackTRKCorners(
 					item,
-					file.m_Track[start.z - 1][start.x - 1].item,
+					getItem(start.z - 1, start.x - 1),
 					dir, start.y, altdir);
 				break;
 			case 0xfe:
 				trackTRKCorners(
 					item,
-					file.m_Track[start.z - 1][start.x].item,
+					getItem(start.z - 1, start.x),
 					dir, start.y, altdir);
 				break;
 			case 0xff:
 				trackTRKCorners(
 					item,
-					file.m_Track[start.z][start.x - 1].item,
+					getItem(start.z, start.x - 1),
 					dir, start.y, altdir);
 				break;
 			default:
@@ -631,12 +687,12 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 
 bool CEditTrack::undoRoutingFromSplit(vector<CTrack::CCheckpoint> &splitpoints)
 {
-	if(m_Routes.size() < 2) return false;
+	if(m_Routes.size() < 2 && splitpoints.empty()) return false;
 
 	if(splitpoints.size() > 0)
 	{
 		//Delete until splitpoint
-		while(true)
+		while(!m_Routes.back().empty())
 		{
 			if(m_Routes.back().back() == splitpoints.back())
 				break; //this is the split point
@@ -1217,6 +1273,10 @@ void CEditTrack::placeItem(unsigned int offset, const CString &item)
 		if(sep < 0) break;
 		int height = s.mid(0, sep).toInt();
 		s = s.mid(sep + 1);
+
+		//Large items at the edge of the area
+		int column = offset / m_H;
+		if(z < 0 || z >= m_H || column % m_W + y >= m_W || column / m_W + x >= m_L) continue;
 
 		//Place the item
 		unsigned int index = offset + z + m_H * (y + m_W * x); //I don't know why x and y are not the other way around

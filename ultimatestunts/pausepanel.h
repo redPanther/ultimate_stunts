@@ -75,7 +75,6 @@ private:
 
 	eAction press(int button);
 	void setTime(float time);
-	void drawMap(const SArea &area, const CCar *car) const;
 };
 
 #endif

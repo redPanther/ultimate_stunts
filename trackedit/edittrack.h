@@ -33,6 +33,10 @@ public:
 
 	bool save(const CString &filename) const;
 	bool import(const CString &filename);
+	bool import(const CTRKFile &trk);
+
+	bool hasFinish() const; //at the end of the first route
+	void deleteUnusedTiles();
 
 	bool tileIsUsed(int ID) const;
 

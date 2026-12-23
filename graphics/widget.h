@@ -22,6 +22,8 @@
 #define WIDGET_REDRAW 2
 #define WIDGET_CANCELLED 4
 
+#include "cstring.h"
+
 class CWidget
 {
 public:
@@ -35,6 +37,7 @@ public:
 	//Every button of a gamepad comes here first. If it returns 0, onKeyPress is called
 	//with the key that has the same meaning in menus.
 	virtual int onGamepadButton(unsigned int /*code*/) { return 0; }
+	virtual int onDropFile(const CString & /*filename*/) { return 0; } //from another program
 	virtual int onResize(int x, int y, int w, int h);
 	virtual int onRedraw();
 	virtual int onIdle();

@@ -164,6 +164,14 @@ add_test(NAME replay
   COMMAND replaytest --conf=${CMAKE_CURRENT_BINARY_DIR}/replay/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/replay)
 
+# Tracks of the original Stunts, also in zip archives.
+add_executable(importtest importtest.cpp)
+target_link_libraries(importtest PRIVATE us_trackedit)
+add_test_conf(import)
+add_test(NAME import
+  COMMAND importtest --conf=${CMAKE_CURRENT_BINARY_DIR}/import/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/import)
+
 # German and English, with every setting of the system.
 add_executable(languagetest languagetest.cpp)
 target_link_libraries(languagetest PRIVATE us_shared)

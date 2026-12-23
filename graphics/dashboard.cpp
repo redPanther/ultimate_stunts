@@ -25,6 +25,7 @@
 
 #include "font.h"
 #include "console.h"
+#include "trackmap.h"
 #include "uidraw.h"
 
 #include "world.h"
@@ -338,55 +339,11 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	drawStunts(w, h, theCar);
 	if(theCar->m_HasGhostDelta) drawGhostDelta(w, h, theCar->m_GhostDelta);
 
-	//The map
 	if(m_GraphicWorld->m_DrawMap)
 	{
-		glPushMatrix();
-		glTranslatef(0.79 * w, h - 0.01 * w, 0);
-
-		glBindTexture(GL_TEXTURE_2D, 0); //no texture
-
-		glPushMatrix();
-		glTranslatef(1, 1, 0);
-		glScalef(0.2 * w, -0.2 * w, 1.0);
-		glColor3f(0.25, 0.25, 0.25);
-		m_GraphicWorld->drawTrackMap();
-		glPopMatrix();
-
-		glScalef(0.2 * w, -0.2 * w, 1.0);
-		glColor3f(1, 1, 1);
-		m_GraphicWorld->drawTrackMap();
-
-		glPointSize(4.0);
-		glBegin(GL_POINTS);
-
-		unsigned int num_objs = theWorld->getNumObjects(CDataObject::eMovingObject);
-		for(unsigned int i = 0; i < num_objs; i++)
-		{
-			CVector pos = theWorld->getMovingObject(i)->m_Position;
-			pos *= 1.0 / TILESIZE;
-
-			if(i == m_MovObjID)
-			{
-				glColor3f(1, 0, 0);
-			}
-			else if(theWorld->getMovingObject(i)->m_Ghost)
-			{
-				glColor3f(0.7, 0.9, 1);
-			}
-			else
-			{
-				glColor3f(0, 0, 1);
-			}
-
-			glVertex2f(pos.x, pos.z);
-		}
-
-		glEnd();
-		glPointSize(1.0);
-
-		glPopMatrix();
-
+		uiBegin();
+		drawTrackMap(0.99 * w, h - 10.0 * unit, 0.2 * w, 0.36 * h, theObj);
+		uiEnd();
 		glColor3f(1, 1, 1);
 	}
 }

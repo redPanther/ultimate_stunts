@@ -63,6 +63,10 @@ msgid "%d points"
 msgstr "%d pont"
 
 #, c-format
+msgid "%d tracks have been imported"
+msgstr "%d pálya importálva"
+
+#, c-format
 msgid "%d%% damage"
 msgstr "%d%% sérülés"
 
@@ -870,6 +874,9 @@ msgstr "Importálás"
 msgid "Import Stunts track"
 msgstr "Stunts pálya importálása"
 
+msgid "Import tracks of the original Stunts (.trk, .zip)"
+msgstr "Az eredeti Stunts pályáinak importálása (.trk, .zip)"
+
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "Százalékban. Nagyobb érték segít, ha az autó magától kanyarodik."
 
@@ -1607,6 +1614,13 @@ msgstr "Az út csúszós."
 
 msgid "The track must be selected on the server"
 msgstr "A pályát a szerveren kell kiválasztani"
+
+msgid "There is no track of the original Stunts in this file"
+msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó pálya"
+
+#, c-format
+msgid "There is no way from the start to the finish: %s"
+msgstr "Nincs út a rajttól a célig: %s"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Előbb teljes útvonal kell a rajttól a célig."

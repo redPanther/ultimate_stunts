@@ -71,7 +71,6 @@ void CGraphicMovObj::unload()
 CGraphicWorld::CGraphicWorld()
 {
 	m_World = theWorld;
-	m_TrackMapDisplayList = 0;
 
 	reloadConfiguration();
 
@@ -319,7 +318,6 @@ bool CGraphicWorld::loadWorld()
 	m_Background->load(m_World->getTrack()->m_Environment.m_SkyFilename, plist);
 
 	printf("  Loading track map\n");
-	loadTrackMap();
 
 	return true;
 }
@@ -414,45 +412,4 @@ bool CGraphicWorld::loadObjects()
 	}
 
 	return true;
-}
-
-void CGraphicWorld::loadTrackMap()
-{
-	if(m_TrackMapDisplayList == 0)
-		m_TrackMapDisplayList = glGenLists(1);
-
-	glNewList(m_TrackMapDisplayList, GL_COMPILE);
-
-	const CTrack *track = theWorld->getTrack();
-	if(track != nullptr)
-	{
-		float size = (track->m_L > track->m_W) ? track->m_L : track->m_W;
-		glScalef(1.0 / size, 1.0 / size, 1.0);
-
-		for(unsigned int i = 0; i < track->m_Routes.size(); i++)
-		{
-			const CTrack::CRoute &route = track->m_Routes[i];
-			if(route.size() < 2) continue;
-
-			glBegin(GL_LINE_STRIP);
-
-			for(unsigned int j = 1; j < route.size(); j++)
-			{
-				const CTrack::CCheckpoint &c1 = route[j - 1];
-				const CTrack::CCheckpoint &c2 = route[j];
-
-				glVertex2f(c1.x, c1.z);
-				glVertex2f(c2.x, c2.z);
-			}
-
-			glEnd();
-		}
-	}
-
-	glEndList();
-}
-
-void CGraphicWorld::drawTrackMap()
-{
-	glCallList(m_TrackMapDisplayList);
 }

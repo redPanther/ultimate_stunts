@@ -64,6 +64,10 @@ msgid "%d points"
 msgstr "%d Punkte"
 
 #, c-format
+msgid "%d tracks have been imported"
+msgstr "%d Strecken wurden importiert"
+
+#, c-format
 msgid "%d%% damage"
 msgstr "%d%% Schaden"
 
@@ -871,6 +875,9 @@ msgstr "Import"
 msgid "Import Stunts track"
 msgstr "Stunts-Strecke importieren"
 
+msgid "Import tracks of the original Stunts (.trk, .zip)"
+msgstr "Strecken des originalen Stunts importieren (.trk, .zip)"
+
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "In Prozent. Höhere Werte helfen, wenn das Auto von allein lenkt."
 
@@ -1608,6 +1615,13 @@ msgstr "Die Straße ist rutschig."
 
 msgid "The track must be selected on the server"
 msgstr "Die Strecke muss auf dem Server gewählt werden"
+
+msgid "There is no track of the original Stunts in this file"
+msgstr "In dieser Datei ist keine Strecke des originalen Stunts"
+
+#, c-format
+msgid "There is no way from the start to the finish: %s"
+msgstr "Kein Weg vom Start zum Ziel: %s"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Zuerst muss es einen durchgehenden Weg vom Start zum Ziel geben."

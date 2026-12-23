@@ -246,47 +246,8 @@ bool CTrackDocument::deleteTile(int ID)
 
 bool CTrackDocument::deleteUnusedTiles()
 {
-	printf("Removing unused tiles\n");
-
-	unsigned int numTiles = m_DataManager->getNumObjects(CDataObject::eTileModel);
-	if(numTiles <= 1) return true;
-
-	//Get track object
 	CEditTrack track(*getCurrentTrack());
-
-	//Find out which tiles are used
-	vector<bool> isUsed(numTiles, false);
-	for(int i = 0; i < track.m_L * track.m_W * track.m_H; i++)
-	{
-		STile &t = track.m_Track[i];
-		isUsed[t.m_Model] = true;
-	}
-
-	//Don't delete tile 0 (the empty tile)
-	isUsed[0] = true;
-
-	//Delete all these tiles, from high to low to preserve later IDs in this loop
-	for(int i = numTiles - 1; i >= 1; i--)
-	{
-		if(!isUsed[i])
-			m_DataManager->unloadObject(CDataObject::eTileModel, i);
-	}
-
-	//Now make the ID translation table
-	int decrease = 0;
-	vector<int> newID(numTiles, 0);
-	for(unsigned int i = 0; i < numTiles; i++)
-	{
-		if(!isUsed[i]) decrease++;
-		newID[i] = i - decrease;
-	}
-
-	//And translate tile IDs
-	for(int i = 0; i < track.m_L * track.m_W * track.m_H; i++)
-	{
-		STile &t = track.m_Track[i];
-		t.m_Model = newID[t.m_Model];
-	}
+	track.deleteUnusedTiles();
 
 	//Clear undo history
 	m_UndoHistory.clear();

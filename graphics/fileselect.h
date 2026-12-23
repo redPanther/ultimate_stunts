@@ -46,9 +46,10 @@ public:
 
 	void setTitle(const CString &title);
 
-	void setExtension(const CString &ext)
+	//Lower case, with commas between them
+	void setExtensions(const CString &ext)
 	{
-		m_Extension = ext;
+		m_Extensions = ext;
 		updateDirListing();
 	}
 	CString getFullName()
@@ -62,7 +63,8 @@ protected:
 
 	static CString m_Directory; //Value stays in memory for next file selector
 	CString m_File;
-	CString m_Extension;
+	CString m_Extensions;
+	bool isWanted(const CString &file) const;
 
 	void updateDirListing();
 	int selectEntry();

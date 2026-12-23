@@ -20,6 +20,7 @@
 
 #include "car.h"
 #include "pausepanel.h"
+#include "trackmap.h"
 #include "translate.h"
 #include "uidraw.h"
 #include "usgl.h"
@@ -162,51 +163,6 @@ CPausePanel::eAction CPausePanel::update(CWinSystem &winsys, float dt)
 	return ret;
 }
 
-void CPausePanel::drawMap(const SArea &a, const CCar *car) const
-{
-	const float u = uiUnit();
-	const CTrack *track = theWorld->getTrack();
-	float minX = 1e6, maxX = -1e6, minZ = 1e6, maxZ = -1e6;
-	for(const CTrack::CRoute &route : track->m_Routes)
-		for(const CTrack::CCheckpoint &c : route)
-		{
-			minX = std::min(minX, float(c.x));
-			maxX = std::max(maxX, float(c.x));
-			minZ = std::min(minZ, float(c.z));
-			maxZ = std::max(maxZ, float(c.z));
-		}
-	if(maxX < minX) return;
-
-	uiRoundRect(a.x, a.y, a.w, a.h, 6.0 * u, SUIColor(0.10, 0.24, 0.16, 0.95));
-	float scale = std::min((a.w - 18.0f * u) / (maxX - minX + 0.1f), (a.h - 18.0f * u) / (maxZ - minZ + 0.1f));
-	auto toX = [&](float x)
-	{ return a.x + 0.5f * a.w + scale * (x - 0.5f * (minX + maxX)); };
-	auto toY = [&](float z)
-	{ return a.y + 0.5f * a.h - scale * (z - 0.5f * (minZ + maxZ)); };
-
-	glBindTexture(GL_TEXTURE_2D, 0);
-	glLineWidth(std::max(1.0f, 2.2f * u));
-	glColor4f(0.80, 0.84, 0.80, 1.0);
-	for(const CTrack::CRoute &route : track->m_Routes)
-	{
-		glBegin(GL_LINE_STRIP);
-		for(const CTrack::CCheckpoint &c : route) glVertex2f(toX(c.x), toY(c.z));
-		glEnd();
-	}
-	glLineWidth(1.0);
-
-	//The own car last, on top of the others
-	for(int pass = 0; pass < 2; pass++)
-		for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
-		{
-			const CMovingObject *mo = theWorld->getMovingObject(i);
-			if(mo->m_Ghost || (mo == car) != (pass == 1)) continue;
-			float s = (pass == 1 ? 10.0 : 7.0) * u;
-			uiRoundRect(toX(mo->m_Position.x / TILESIZE) - 0.5 * s, toY(mo->m_Position.z / TILESIZE) - 0.5 * s, s, s, s,
-				pass == 1 ? SUIColor(1.0, 0.25, 0.18) : SUIColor(0.35, 0.65, 1.0));
-		}
-}
-
 //The usual pictures of a recorder
 static void drawSymbol(int button, float x, float y, float s, bool playing, const SUIColor &color)
 {
@@ -252,7 +208,7 @@ void CPausePanel::draw(const CCar *car) const
 	uiRoundRect(p.x, p.y, p.w, p.h, 11.0 * u, SUIColor(0.03, 0.06, 0.11, 0.93));
 	uiHazardStripes(p.x + 12.0 * u, p.y + p.h - 6.0 * u, p.w - 24.0 * u, 4.0 * u);
 
-	drawMap({p.x + 12.0f * u, p.y + 12.0f * u, 150.0f * u, p.h - 26.0f * u}, car);
+	drawTrackMapInside(p.x + 12.0 * u, p.y + 12.0 * u, 150.0 * u, p.h - 26.0 * u, car);
 
 	SArea line = getArea(eTimeLine);
 	float top = line.y + line.h + 15.0 * u;

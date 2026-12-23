@@ -39,6 +39,7 @@ public:
 
 	int onKeyPress(int key) override;
 	int onGamepadButton(unsigned int code) override;
+	int onDropFile(const CString &filename) override;
 	int onMouseWheel(int dy) override;
 	int onMouseMove(int x, int y, unsigned int buttons) override;
 	int onMouseClick(int x, int y, unsigned int buttons) override;
