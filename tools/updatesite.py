@@ -28,15 +28,15 @@ PAGES = {
         "The newest state of the development, from {date} (<a href=\"{url}\">{commit}</a>). It is replaced after every change that passes all tests, but nobody has played it for a long time. It uses the same settings and results as the stable version.", [
         "Make the file executable and start it. For Ubuntu 22.04, Debian 12 and newer systems.",
         "Unpack it and start <code>ustunts.exe</code>. Windows warns you, because the program has no paid certificate: choose “More info”, “Run anyway”.",
-        "For macOS 15 or newer. Move the game to Applications. At the first start macOS refuses: allow it in System Settings, “Privacy &amp; Security”.",
-        "For Macs with an Intel processor and macOS 15 or newer. The first start works like described above.",
+        "For macOS 13.3 or newer. Move the game to Applications. At the first start macOS refuses: allow it in System Settings, “Privacy &amp; Security”.",
+        "For Macs with an Intel processor and macOS 13.3 or newer. The first start works like described above.",
     ]),
     "de/index.html": (",", "Stabile Version %s", "Dev-Preview", "%d.%m.%Y",
         "Der neueste Stand der Entwicklung, vom {date} (<a href=\"{url}\">{commit}</a>). Er wird nach jeder Änderung ersetzt, die alle Tests besteht, aber noch hat ihn niemand lange gespielt. Einstellungen und Ergebnisse sind dieselben wie bei der stabilen Version.", [
         "Datei ausführbar machen und starten. Für Ubuntu 22.04, Debian 12 und neuere Systeme.",
         "Entpacken und <code>ustunts.exe</code> starten. Windows warnt, weil das Programm kein bezahltes Zertifikat hat: „Weitere Informationen“, „Trotzdem ausführen“.",
-        "Ab macOS 15. Das Spiel in den Ordner Programme ziehen. Beim ersten Start weigert sich macOS: In den Systemeinstellungen unter „Datenschutz &amp; Sicherheit“ erlauben.",
-        "Für Macs mit Intel-Prozessor ab macOS 15. Der erste Start geht wie oben beschrieben.",
+        "Ab macOS 13.3. Das Spiel in den Ordner Programme ziehen. Beim ersten Start weigert sich macOS: In den Systemeinstellungen unter „Datenschutz &amp; Sicherheit“ erlauben.",
+        "Für Macs mit Intel-Prozessor ab macOS 13.3. Der erste Start geht wie oben beschrieben.",
     ]),
 }
 
