@@ -32,6 +32,11 @@ nav { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1.5rem; }
 .button:hover { filter: brightness(1.1); }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
+.downloads { list-style: none; padding: 0; }
+.downloads li { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; margin: 0 0 1rem; }
+.downloads .button { flex: 0 0 12rem; text-align: center; }
+.downloads span { flex: 1 1 18rem; }
+
 main > section { padding-top: 4.5rem; }
 
 .compare { position: relative; max-width: 900px; margin-top: 1.2rem; }

@@ -124,13 +124,14 @@
 
 <section class="wrap" id="installieren">
   <h2>Installieren</h2>
+  <!-- downloads --><!-- /downloads -->
   <h3>Windows</h3>
   <p>GitHub baut aus jeder Version einen startfertigen Ordner. Öffne unter <a href="https://github.com/redPanther/ultimate_stunts/actions?query=branch%3Amain+is%3Asuccess">Actions</a> den neuesten erfolgreichen Lauf, lade ganz unten <code>ultimatestunts-…-windows-x64</code> herunter, entpacke es und starte <code>ustunts.exe</code>. Zum Herunterladen musst du bei GitHub angemeldet sein.</p>
   <h3>Linux</h3>
   <p>Unter Ubuntu und Debian ist das Spiel in wenigen Minuten gebaut:</p>
 <pre><code>sudo apt install git build-essential cmake pkg-config gettext \
   libsdl2-dev libsdl2-image-dev libgl-dev \
-  libopenal-dev libalut-dev libvorbis-dev
+  libopenal-dev libvorbis-dev
 git clone https://github.com/redPanther/ultimate_stunts.git
 cd ultimate_stunts
 cmake -S . -B build &amp;&amp; cmake --build build -j
