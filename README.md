@@ -50,11 +50,15 @@ tools/copydlls.sh ultimatestunts-windows
 With [Homebrew](https://brew.sh/):
 
 ```bash
-brew install cmake pkgconf sdl2 sdl2_image openal-soft libvorbis dylibbundler
+brew install cmake pkgconf dylibbundler
 ```
 
 ```bash
-export PKG_CONFIG_PATH="$(brew --prefix openal-soft)/lib/pkgconfig"
+tools/buildmaclibraries.sh build-libraries
+```
+
+```bash
+export MACOSX_DEPLOYMENT_TARGET=13.3 PKG_CONFIG_PATH="$PWD/build-libraries/lib/pkgconfig"
 cmake -S . -B build && cmake --build build
 ```
 
@@ -62,7 +66,7 @@ cmake -S . -B build && cmake --build build
 tools/makemacapp.sh build UltimateStunts.dmg
 ```
 
-makes a disk image for other Macs with the same or a newer macOS.
+makes a disk image for other Macs with macOS 13.3 or newer and the same kind of processor.
 
 ## Packages
 

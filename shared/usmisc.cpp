@@ -183,6 +183,9 @@ void shared_main(int argc, char *argv[])
 	SDL_SetMainReady(); //we have our own main(), also on Windows
 #ifdef _WIN32
 	openLogFile();
+#else
+	//Also in a file, the messages have to be complete when the program is stopped
+	setvbuf(stdout, nullptr, _IOLBF, BUFSIZ);
 #endif
 
 	CString conffile;

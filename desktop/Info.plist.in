@@ -12,6 +12,7 @@
 	<key>CFBundleVersion</key><string>@PROJECT_VERSION@</string>
 	<key>CFBundleShortVersionString</key><string>@PROJECT_VERSION@</string>
 	<key>LSApplicationCategoryType</key><string>public.app-category.racing-games</string>
+	<key>LSMinimumSystemVersion</key><string>13.3</string>
 	<key>NSHighResolutionCapable</key><true/>
 </dict>
 </plist>

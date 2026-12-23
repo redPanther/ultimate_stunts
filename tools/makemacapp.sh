@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes a disk image with the game for macOS. Only works on a Mac.
-# Needs: brew install dylibbundler
+# Needs: brew install dylibbundler, and a game that was built with tools/buildmaclibraries.sh
 #
 # usage: tools/makemacapp.sh BUILD_FOLDER OUTPUT.dmg
 set -e
@@ -25,16 +25,12 @@ iconutil -c icns "$icons" -o "$app/Contents/Resources/ultimatestunts.icns"
 # The libraries, with their own libraries
 arguments=()
 for program in "$app"/Contents/MacOS/*; do arguments+=(-x "$program"); done
+libraries="$(pkg-config --variable=libdir sdl2)"
 dylibbundler -b -of -cd "${arguments[@]}" -d "$app/Contents/Frameworks/" -p @executable_path/../Frameworks/ \
-  -s "$(brew --prefix)/lib"
-# Loaded by its name while running: sdl2-compat needs SDL3
-if [ -f "$(brew --prefix)/lib/libSDL3.0.dylib" ] && [ ! -f "$app/Contents/Frameworks/libSDL3.0.dylib" ]; then
-  cp -L "$(brew --prefix)/lib/libSDL3.0.dylib" "$app/Contents/Frameworks/"
-  chmod u+w "$app/Contents/Frameworks/libSDL3.0.dylib"
-  install_name_tool -id @executable_path/../Frameworks/libSDL3.0.dylib "$app/Contents/Frameworks/libSDL3.0.dylib"
-fi
+  -s "$libraries" < /dev/null
 
-if otool -L "$app"/Contents/MacOS/* "$app"/Contents/Frameworks/* | grep -E '^\s+(/opt/homebrew|/usr/local)'; then
+if otool -L "$app"/Contents/MacOS/* "$app"/Contents/Frameworks/* | grep -E '^\s' |
+    grep -vE '^\s+(/usr/lib/|/System/|@executable_path/)'; then
   echo "These libraries are not in the application" >&2
   exit 1
 fi
