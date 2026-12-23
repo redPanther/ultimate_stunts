@@ -22,7 +22,7 @@
     <h1>Ultimate <span>Stunts</span></h1>
     <p>Loopings, Korkenzieher, Sprungschanzen: das freie Remake des DOS-Klassikers <i>Stunts</i> von 1990. Das Original blieb 2017 bei Version 0.7.8 stehen. Hier geht es weiter.</p>
     <nav>
-      <a class="button" href="#installieren">Installieren</a>
+      <a class="button" href="#installieren">Herunterladen</a>
       <a class="button plain" href="https://github.com/redPanther/ultimate_stunts">Quellcode auf GitHub</a>
     </nav>
   </div>
@@ -51,7 +51,9 @@
       <tr><th scope="row">Spielarten</th><td>Einzelrennen, geteilter Bildschirm, Netzwerk</td><td>zusätzlich Schnelles Rennen, Karriere, Meisterschaft, Stunt-Modus auf Zeit</td></tr>
       <tr><th scope="row">Fahrverhalten</th><td>ein Modell, fast ohne Rutschen</td><td>vier Stufen von Klassisch bis Simulation, mit Handbremse und Drifts</td></tr>
       <tr><th scope="row">Getriebe</th><td>Automatik oder manuell, nach dem Beenden vergessen</td><td>die Wahl wird gespeichert und gilt überall, der Gang steht im Drehzahlmesser</td></tr>
-      <tr><th scope="row">Kurven</th><td>kommen ohne Vorwarnung</td><td>Verkehrsschilder mit sicherem Tempo, auf Wunsch Hilfe beim Bremsen und Lenken</td></tr>
+      <tr><th scope="row">Kurven</th><td>kommen ohne Vorwarnung</td><td>Verkehrsschilder mit sicherem Tempo, ein Beifahrer, auf Wunsch Hilfe beim Bremsen und Lenken</td></tr>
+      <tr><th scope="row">Menüs</th><td>Textlisten</td><td>Verkehrsschilder neben deinem Auto, Strecken aus der Luft, Autos auf der Drehbühne mit Datenblatt</td></tr>
+      <tr><th scope="row">Pause</th><td>hält das Rennen an</td><td>Rennen zurückspulen, aus jeder Kamera ansehen und weiterfahren</td></tr>
       <tr><th scope="row">Schaden</th><td>jeder harte Aufprall beendet das Rennen</td><td>fünf Schwierigkeitsgrade, sichtbare Dellen, Motor verliert Leistung</td></tr>
       <tr><th scope="row">Computergegner</th><td>kommen auf 5 von 22 Strecken ins Ziel</td><td>kommen auf 29 von 30 Strecken ins Ziel, fünf mit eigenem Charakter</td></tr>
       <tr><th scope="row">Licht und Himmel</th><td>feste Beleuchtung, gemalter Himmel</td><td>Shader mit Schatten, ziehende Wolken, Sterne</td></tr>
@@ -59,7 +61,7 @@
       <tr><th scope="row">Gamepad</th><td>einfache Joystick-Achsen</td><td>fertige Belegung, Vibration, ganze Menüs bedienbar</td></tr>
       <tr><th scope="row">Streckeneditor</th><td>Tastatur und kleine Symbole</td><td>Setzen per Mausklick, Gamepad, Probefahrt auf Knopfdruck</td></tr>
       <tr><th scope="row">Sprachen</th><td>richtet sich nach dem System</td><td>Deutsch, Englisch, Französisch, Ungarisch, Niederländisch und brasilianisches Portugiesisch; Abfrage beim ersten Start, Wechsel im Menü</td></tr>
-      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 80 automatische Tests, unter Linux und Windows</td></tr>
+      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, über 80 automatische Tests, Pakete für Linux, Windows und macOS</td></tr>
     </tbody>
   </table>
   </div>
@@ -68,6 +70,15 @@
 
 <section class="wrap feature">
   <div>
+    <h2>Das Menü ist eine Straße</h2>
+    <p>Dein Auto steht am Start der gewählten Strecke, und Verkehrsschilder führen zu allem anderen: Schnelles Rennen, Karriere, Meisterschaft, Einstellungen.</p>
+    <p>Wer nach dem Start einfach abwartet, sieht ein Demorennen. Jede Taste beendet es.</p>
+  </div>
+  <img src="../img/de/menu.jpg" width="1280" height="720" loading="lazy" alt="Hauptmenü: ein rotes Sportauto auf der Straße, darüber große blaue Schilder: Schnelles Rennen, Karriere, Meisterschaft">
+</section>
+
+<section class="wrap feature flip">
+  <div>
     <h2>Driften und angeben</h2>
     <p>Einlenken, kurz die Handbremse ziehen, gegenlenken. Asphalt, Erde, Eis und Gras fühlen sich jeweils anders an.</p>
     <p>Sprünge, Loopings, Drifts und Fassrollen geben Punkte. Mehrere Stunts kurz hintereinander zählen bis zu fünffach, eine verpatzte Landung zählt gar nichts. Den besten Stunt siehst du nach dem Ziel in Zeitlupe.</p>
@@ -75,13 +86,22 @@
   <img src="../img/de/slowmotion.jpg" width="1024" height="768" loading="lazy" alt="Zeitlupe: Ein rotes Auto fliegt nach einer Schanze durch die Luft, 1460 Punkte">
 </section>
 
-<section class="wrap feature flip">
+<section class="wrap feature">
   <div>
     <h2>Kurven kommen mit Ansage</h2>
     <p>Verkehrsschilder warnen vor Kurven und Stunts und nennen ein Tempo, das für die meisten Autos sicher ist. Blaue Schilder zeigen, wie schnell du für Looping, Korkenzieher oder Lücke sein musst. Wer ein Schild rammt, fährt es um.</p>
     <p>Fliegst du trotzdem zu oft raus, schalte die Kurvenhilfe ein: Sie bremst rechtzeitig und lenkt auf Wunsch mit. Im Schwierigkeitsgrad „Leicht“ ist sie von Anfang an aktiv.</p>
   </div>
   <img src="../img/de/signs.jpg" width="1280" height="700" loading="lazy" alt="Buggy vor einer Rampe. Ein Schild warnt vor einer Rechtskurve, Tempo 120, dahinter stehen rote Pfeiltafeln">
+</section>
+
+<section class="wrap feature flip">
+  <div>
+    <h2>Ein Beifahrer, der mitdenkt</h2>
+    <p>Am oberen Bildrand zeigt der Beifahrer die nächste Kurve oder den nächsten Stunt, die Entfernung und das passende Tempo. Der Rahmen wird gelb, wenn du bremsen solltest, und rot, wenn du zu schnell bist.</p>
+    <p>Auch Abzweigungen kennt er und zeigt dir den anderen Weg. Und wer sich lieber überraschen lässt, schaltet ihn ab.</p>
+  </div>
+  <img src="../img/de/codriver.jpg" width="1280" height="709" loading="lazy" alt="Rotes Sportauto in einer Rechtskurve. Der Beifahrer zeigt eine Kurve, Tempo 60, und in Rot: Bremsen!">
 </section>
 
 <section class="wrap feature">
@@ -101,6 +121,15 @@
 
 <section class="wrap feature flip">
   <div>
+    <h2>Was war das denn?</h2>
+    <p>Halte das Rennen an und geh zu jedem Moment zurück. Sieh dir das Überholmanöver, den Sprung oder den Unfall aus allen Kameras an, vorwärts und rückwärts.</p>
+    <p>Danach fährst du genau dort weiter, wo du warst.</p>
+  </div>
+  <img src="../img/de/pause.jpg" width="1280" height="720" loading="lazy" alt="Angehaltenes Rennen mit Abspielleiste: Karte, Zeitleiste und Knöpfe für Zurückspulen, Kamera und Weiter">
+</section>
+
+<section class="wrap feature">
+  <div>
     <h2>Vom Jeep zum Rennstall</h2>
     <p>Die Karriere beginnt mit 10&nbsp;000&nbsp;$ und einem leeren Platz in der Garage. Du kaufst ein Auto, fährst um Preisgeld, bezahlst deine Schäden selbst und steigst durch vier Ligen auf.</p>
     <p>Neu im Autohaus: der E-Sportwagen Blitz GT, der Buggy Dune Fox und ein Monstertruck mit über 1000 PS.</p>
@@ -108,13 +137,24 @@
   <img src="../img/de/career.jpg" width="1024" height="768" loading="lazy" alt="Werkstatt der Karriere mit einem violetten Monstertruck: Reparieren, Motor tunen, bessere Reifen">
 </section>
 
-<section class="wrap feature">
+<section class="wrap feature flip">
   <div>
     <h2>Immer eine neue Strecke</h2>
     <p>Der Zufallsgenerator baut Rundkurse in fünf Landschaften. Bevor du losfährst, dreht ein Computerfahrer eine Proberunde, damit jede Strecke auch wirklich zu schaffen ist.</p>
     <p>Lieber selbst bauen? Im Editor setzt du Teile per Klick und startest mit der Taste T sofort eine Probefahrt.</p>
   </div>
   <img src="../img/de/editor.jpg" width="1024" height="768" loading="lazy" alt="Streckeneditor mit Werkzeugleiste, Teileauswahl und einer Strecke mit Brücke">
+</section>
+
+<section class="wrap pair">
+  <figure>
+    <img src="../img/de/tracks.jpg" width="1280" height="720" loading="lazy" alt="Streckenauswahl: eine Liste und die Strecke palmbeach aus der Luft">
+    <figcaption>Strecken aus der Luft, mit Länge und deiner Bestzeit.</figcaption>
+  </figure>
+  <figure>
+    <img src="../img/de/cars.jpg" width="1280" height="720" loading="lazy" alt="Autoauswahl: ein roter Sportwagen auf einer Drehbühne, mit Leistung, Gewicht und Beschleunigungskurve">
+    <figcaption>Jedes Auto auf der Drehbühne. Die Kurve ist mit der Physik des Spiels berechnet.</figcaption>
+  </figure>
 </section>
 
 <section class="wrap pair">
@@ -134,8 +174,8 @@
   <ul class="downloads">
     <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-linux-x86_64.AppImage">Linux</a> <span>31,3 MB. Datei ausführbar machen und starten. Für Ubuntu 22.04, Debian 12 und neuere Systeme.</span></li>
     <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-windows-x64.zip">Windows</a> <span>46,4 MB. Entpacken und <code>ustunts.exe</code> starten. Windows warnt, weil das Programm kein bezahltes Zertifikat hat: „Weitere Informationen“, „Trotzdem ausführen“.</span></li>
-    <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-macos-apple.dmg">macOS (Apple M)</a> <span>29,9 MB. Ab macOS 15. Das Spiel in den Ordner Programme ziehen. Beim ersten Start weigert sich macOS: In den Systemeinstellungen unter „Datenschutz &amp; Sicherheit“ erlauben.</span></li>
-    <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-macos-intel.dmg">macOS (Intel)</a> <span>30,1 MB. Für Macs mit Intel-Prozessor ab macOS 15. Der erste Start geht wie oben beschrieben.</span></li>
+    <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-macos-apple.dmg">macOS (Apple M)</a> <span>29,9 MB. Ab macOS 13.3. Das Spiel in den Ordner Programme ziehen. Beim ersten Start weigert sich macOS: In den Systemeinstellungen unter „Datenschutz &amp; Sicherheit“ erlauben.</span></li>
+    <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-macos-intel.dmg">macOS (Intel)</a> <span>30,1 MB. Für Macs mit Intel-Prozessor ab macOS 13.3. Der erste Start geht wie oben beschrieben.</span></li>
   </ul>
   <p><a href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/SHA256SUMS">SHA256SUMS</a></p>
   <!-- /preview -->

@@ -22,7 +22,7 @@
     <h1>Ultimate <span>Stunts</span></h1>
     <p>Loops, corkscrews, ramps: the free remake of the 1990 DOS classic <i>Stunts</i>. The original stopped at version 0.7.8 in 2017. This is where it goes on.</p>
     <nav>
-      <a class="button" href="#install">Install</a>
+      <a class="button" href="#install">Download</a>
       <a class="button plain" href="https://github.com/redPanther/ultimate_stunts">Source code on GitHub</a>
     </nav>
   </div>
@@ -51,7 +51,9 @@
       <tr><th scope="row">Game modes</th><td>single races, split screen, network</td><td>also quick races, a career, championships, and a timed stunt mode</td></tr>
       <tr><th scope="row">Driving</th><td>one model, the cars hardly ever slide</td><td>four models from classic to simulation, with a handbrake and drifts</td></tr>
       <tr><th scope="row">Gearbox</th><td>automatic or manual, forgotten when the game ends</td><td>your choice is saved and applies everywhere, and the rev counter shows the gear</td></tr>
-      <tr><th scope="row">Corners</th><td>no warning</td><td>road signs with a safe speed, and optional help with braking and steering</td></tr>
+      <tr><th scope="row">Corners</th><td>no warning</td><td>road signs with a safe speed, a co-driver, and optional help with braking and steering</td></tr>
+      <tr><th scope="row">Menus</th><td>text lists</td><td>road signs beside your car, tracks from the air, cars on a turntable with a data sheet</td></tr>
+      <tr><th scope="row">Pause</th><td>stops the race</td><td>rewind the race and look at it from every camera, then drive on</td></tr>
       <tr><th scope="row">Damage</th><td>every hard impact ends the race</td><td>five difficulty levels, visible dents, engines that lose power</td></tr>
       <tr><th scope="row">Computer opponents</th><td>reach the finish on 5 of 22 tracks</td><td>reach the finish on 29 of 30 tracks; five have a character of their own</td></tr>
       <tr><th scope="row">Light and sky</th><td>fixed lighting, painted sky</td><td>shaders with shadows, drifting clouds, stars</td></tr>
@@ -59,7 +61,7 @@
       <tr><th scope="row">Gamepad</th><td>plain joystick axes</td><td>ready-made layout, vibration, works in all menus</td></tr>
       <tr><th scope="row">Track editor</th><td>keyboard and small icons</td><td>place tiles with the mouse, gamepad support, test drive at the push of a button</td></tr>
       <tr><th scope="row">Languages</th><td>follows the system</td><td>English, German, French, Hungarian, Dutch and Brazilian Portuguese; asks at the first start, and can be switched in the menu</td></tr>
-      <tr><th scope="row">Technology</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, 80 automatic tests, on Linux and Windows</td></tr>
+      <tr><th scope="row">Technology</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, more than 80 automatic tests, packages for Linux, Windows and macOS</td></tr>
     </tbody>
   </table>
   </div>
@@ -68,6 +70,15 @@
 
 <section class="wrap feature">
   <div>
+    <h2>The menu is a road</h2>
+    <p>Your car stands at the start of the selected track, and road signs lead to everything else: quick race, career, championship, settings.</p>
+    <p>If you just wait at the start of the game, a demo race shows what is possible. Any key ends it.</p>
+  </div>
+  <img src="img/en/menu.jpg" width="1280" height="720" loading="lazy" alt="Main menu: a red sports car on a road, with large blue signs above it: Quick race, Career, Championship">
+</section>
+
+<section class="wrap feature flip">
+  <div>
     <h2>Drift and show off</h2>
     <p>Steer in, pull the handbrake for a moment, countersteer. Asphalt, dirt, ice and grass all feel different.</p>
     <p>Jumps, loops, drifts and barrel rolls score points. Stunts in quick succession count up to five times, a botched landing counts for nothing. After the finish, you see your best stunt in slow motion.</p>
@@ -75,13 +86,22 @@
   <img src="img/en/slowmotion.jpg" width="1024" height="768" loading="lazy" alt="Slow motion: a red car flies off a ramp, 1300 points">
 </section>
 
-<section class="wrap feature flip">
+<section class="wrap feature">
   <div>
     <h2>See the corner coming</h2>
     <p>Road signs warn of corners and stunts, with a speed that is safe for most cars. Blue signs show how fast you need to be for a loop, a corkscrew or a gap. If you hit a sign, it falls over.</p>
     <p>If you still fly off the road too often, switch on the help in corners: it brakes in time and, if you like, helps with the steering. At the easy level it is on from the start.</p>
   </div>
   <img src="img/en/signs.jpg" width="1280" height="700" loading="lazy" alt="A buggy in front of a ramp. A road sign warns of a right-hand bend, 120 km/h, with red arrow signs behind it">
+</section>
+
+<section class="wrap feature flip">
+  <div>
+    <h2>A co-driver who thinks ahead</h2>
+    <p>At the top of the screen, the co-driver shows the next corner or stunt, how far it is, and the right speed for it. The frame gets yellow when it is time to brake, and red when you are too fast.</p>
+    <p>At junctions, there is a second, smaller picture for the other way. If you prefer surprises, you can switch the co-driver off.</p>
+  </div>
+  <img src="img/en/codriver.jpg" width="1280" height="709" loading="lazy" alt="A red sports car in a right-hand bend. The co-driver shows a corner, 60 km/h, and in red: Brake!">
 </section>
 
 <section class="wrap feature">
@@ -101,6 +121,15 @@
 
 <section class="wrap feature flip">
   <div>
+    <h2>What happened there?</h2>
+    <p>Pause the race and go back to any moment of it. Look at the overtaking, the jump or the crash from all cameras, forwards and backwards.</p>
+    <p>Then you continue where you were, as if nothing had happened.</p>
+  </div>
+  <img src="img/en/pause.jpg" width="1280" height="720" loading="lazy" alt="Paused race with a player: map, timeline, and buttons to rewind, change the camera and continue">
+</section>
+
+<section class="wrap feature">
+  <div>
     <h2>From one old jeep to a full garage</h2>
     <p>The career starts with $10,000 and an empty garage. You buy a car, race for prize money, pay for your own damage and work your way up through four leagues.</p>
     <p>New at the dealer: the electric sports car Blitz GT, the buggy Dune Fox, and a monster truck with more than 1000 hp.</p>
@@ -108,13 +137,24 @@
   <img src="img/en/career.jpg" width="1024" height="768" loading="lazy" alt="Career workshop with a purple monster truck: repair, tune the engine, better tires">
 </section>
 
-<section class="wrap feature">
+<section class="wrap feature flip">
   <div>
     <h2>Always a new track</h2>
     <p>The random generator builds circuits in five landscapes. Before you start, a computer player drives a test lap to make sure that every track can really be finished.</p>
     <p>Rather build your own? In the editor, you place tiles with a click and press T to start a test drive right away.</p>
   </div>
   <img src="img/en/editor.jpg" width="1024" height="768" loading="lazy" alt="Track editor with a toolbar, a choice of tiles and a track with a bridge">
+</section>
+
+<section class="wrap pair">
+  <figure>
+    <img src="img/en/tracks.jpg" width="1280" height="720" loading="lazy" alt="Track selection: a list, and the track palmbeach from the air">
+    <figcaption>Choose a track from the air, with its length and your best time.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/en/cars.jpg" width="1280" height="720" loading="lazy" alt="Car selection: a red sports car on a turntable, with its power, weight and an acceleration curve">
+    <figcaption>Every car on a turntable. The curve is calculated with the physics of the game.</figcaption>
+  </figure>
 </section>
 
 <section class="wrap pair">
@@ -134,8 +174,8 @@
   <ul class="downloads">
     <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-linux-x86_64.AppImage">Linux</a> <span>31.3 MB. Make the file executable and start it. For Ubuntu 22.04, Debian 12 and newer systems.</span></li>
     <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-windows-x64.zip">Windows</a> <span>46.4 MB. Unpack it and start <code>ustunts.exe</code>. Windows warns you, because the program has no paid certificate: choose “More info”, “Run anyway”.</span></li>
-    <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-macos-apple.dmg">macOS (Apple M)</a> <span>29.9 MB. For macOS 15 or newer. Move the game to Applications. At the first start macOS refuses: allow it in System Settings, “Privacy &amp; Security”.</span></li>
-    <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-macos-intel.dmg">macOS (Intel)</a> <span>30.1 MB. For Macs with an Intel processor and macOS 15 or newer. The first start works like described above.</span></li>
+    <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-macos-apple.dmg">macOS (Apple M)</a> <span>29.9 MB. For macOS 13.3 or newer. Move the game to Applications. At the first start macOS refuses: allow it in System Settings, “Privacy &amp; Security”.</span></li>
+    <li><a class="button plain" href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/UltimateStunts-dev-macos-intel.dmg">macOS (Intel)</a> <span>30.1 MB. For Macs with an Intel processor and macOS 13.3 or newer. The first start works like described above.</span></li>
   </ul>
   <p><a href="https://github.com/redPanther/ultimate_stunts/releases/download/dev-preview/SHA256SUMS">SHA256SUMS</a></p>
   <!-- /preview -->
