@@ -79,7 +79,7 @@ track editor instead of the game, and `--server` the server. `tools/makeappimage
 After every successful build of `main`, the workflow "Dev preview" replaces the test version on
 the [website](https://redpanther.github.io/ultimate_stunts/#install); there is only the newest one.
 
-To release a version, set it in `CMakeLists.txt`, and push that. Then push a tag with the same
+To release a version, set it in `CMakeLists.txt`, describe it in `doc/releases/`, and push that. Then push a tag with the same
 number, like `v0.8.0`, or start the workflow "Release" in
 [Actions](https://github.com/redPanther/ultimate_stunts/actions/workflows/release.yml) with
 "publish". It builds all packages, makes a

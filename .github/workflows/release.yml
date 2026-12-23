@@ -35,6 +35,10 @@ jobs:
             echo "::error::The tag is $GITHUB_REF_NAME, but the version in CMakeLists.txt is $version"
             exit 1
           fi
+          if [ ! -f "doc/releases/$version.md" ]; then
+            echo "::error::Describe the version in doc/releases/$version.md"
+            exit 1
+          fi
           # A version is only released once, so that everybody has the same files
           released=$(git ls-remote origin "refs/tags/v$version" "refs/tags/v$version^{}" | tail -n 1 | cut -f 1)
           if [ "${{ inputs.publish }}" = true ] && [ -n "$released" ] && [ "$released" != "$GITHUB_SHA" ]; then
@@ -80,7 +84,7 @@ jobs:
             gh release upload "v$VERSION" ../files/* --clobber
           else
             gh release create "v$VERSION" ../files/* --target "$GITHUB_SHA" \
-              --title "Ultimate Stunts $VERSION" --generate-notes
+              --title "Ultimate Stunts $VERSION" --notes-file "doc/releases/$VERSION.md"
           fi
 
       - name: Put the links on the website
