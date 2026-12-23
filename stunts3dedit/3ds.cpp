@@ -52,7 +52,7 @@ bool CLoad3DS::Import3DS(t3DModel *pModel, const char *strFileName)
 	// Make sure we have a valid file pointer (we found the file)
 	if(!m_FilePointer)
 	{
-		sprintf(strMessage, "Unable to find the file: %s!", strFileName);
+		snprintf(strMessage, sizeof(strMessage), "Unable to find the file: %s!", strFileName);
 		cout << strMessage << endl;
 		return false;
 	}
@@ -67,7 +67,7 @@ bool CLoad3DS::Import3DS(t3DModel *pModel, const char *strFileName)
 	// Make sure this is a 3DS file
 	if(m_CurrentChunk->ID != PRIMARY)
 	{
-		sprintf(strMessage, "Unable to load PRIMARY chuck from file: %s!", strFileName);
+		snprintf(strMessage, sizeof(strMessage), "Unable to load PRIMARY chuck from file: %s!", strFileName);
 		cout << strMessage << endl;
 		return false;
 	}

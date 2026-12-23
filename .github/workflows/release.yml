@@ -1,8 +1,9 @@
-# Builds all packages and puts them on the website (branch gh-pages, folder download).
+# Builds all packages, makes a release on GitHub with them, and puts the links on the
+# website (branch gh-pages).
 #
-# To release a version: set it in CMakeLists.txt, commit, and push a tag with the same
-# number, for example v0.8.0. Started by hand, it only builds everything, unless "publish"
-# is selected.
+# To release a version: set it in CMakeLists.txt and commit it. Then push a tag with the same
+# number, for example v0.8.0, or start this workflow by hand and select "publish"; that makes
+# the tag. Without "publish", it only builds everything.
 name: Release
 
 on:
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Put the packages on the website
+        description: Make a release and put it on the website
         type: boolean
         default: false
 
@@ -34,19 +35,28 @@ jobs:
             echo "::error::The tag is $GITHUB_REF_NAME, but the version in CMakeLists.txt is $version"
             exit 1
           fi
+          # A version is only released once, so that everybody has the same files
+          released=$(git ls-remote origin "refs/tags/v$version" "refs/tags/v$version^{}" | tail -n 1 | cut -f 1)
+          if [ "${{ inputs.publish }}" = true ] && [ -n "$released" ] && [ "$released" != "$GITHUB_SHA" ]; then
+            echo "::error::Version $version has already been released. Set a new one in CMakeLists.txt"
+            exit 1
+          fi
 
   build:
     needs: version
     uses: ./.github/workflows/build.yml
 
   publish:
-    name: Put the packages on the website
+    name: Release
     needs: [version, build]
     if: github.ref_type == 'tag' || inputs.publish
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     concurrency: website
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -56,31 +66,36 @@ jobs:
         with:
           ref: gh-pages
           path: website
-          fetch-depth: 0
 
       - uses: actions/download-artifact@v5
         with:
           path: packages
 
-      - name: Add the packages
+      - name: Collect the packages
         run: |
           mkdir files
           mv packages/linux-x86_64/*.AppImage packages/macos-*/*.dmg files/
-          (cd packages/ultimatestunts-*-windows-x64 && cd .. &&
-            name=$(ls -d ultimatestunts-*-windows-x64) && mv "$name" UltimateStunts &&
-            zip -qr9 ../files/UltimateStunts-windows-x64.zip UltimateStunts)
+          mv packages/ultimatestunts-*-windows-x64 UltimateStunts
+          zip -qr9 files/UltimateStunts-windows-x64.zip UltimateStunts
+          (cd files && sha256sum UltimateStunts-* > SHA256SUMS)
           ls -la files
-          python3 source/tools/updatesite.py website files "${{ needs.version.outputs.version }}"
+          python3 source/tools/updatesite.py website files "$VERSION"
 
-      # Packages are large, and git keeps everything: so the previous packages are replaced
-      # together with their commit, as long as nothing else has been committed since then
-      - name: Push the website
+      - name: Make the release
+        working-directory: source
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then # this job was started again
+            gh release upload "v$VERSION" ../files/* --clobber
+          else
+            gh release create "v$VERSION" ../files/* --target "$GITHUB_SHA" \
+              --title "Ultimate Stunts $VERSION" --generate-notes
+          fi
+
+      - name: Put the links on the website
         working-directory: website
         run: |
+          if git diff --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          old=$(git rev-parse HEAD)
-          if git log -1 --format=%s | grep -q '^Downloads of version '; then git reset -q --soft HEAD~1; fi
-          git add -A
-          git commit -qm "Downloads of version ${{ needs.version.outputs.version }}"
-          git push --force-with-lease=gh-pages:"$old" origin HEAD:gh-pages
+          git commit -qam "Links to version $VERSION"
+          git push origin HEAD:gh-pages

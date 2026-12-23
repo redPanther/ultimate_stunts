@@ -216,21 +216,21 @@ CString CString::dump() const
 CString::CString(int val)
 {
 	char c[80];
-	sprintf(c, "%d", val);
+	snprintf(c, sizeof(c), "%d", val);
 	assign(c);
 }
 
 CString::CString(unsigned int val)
 {
 	char c[80];
-	sprintf(c, "%d", val);
+	snprintf(c, sizeof(c), "%d", val);
 	assign(c);
 }
 
 CString::CString(float val)
 {
 	char c[80];
-	sprintf(c, "%f", val);
+	snprintf(c, sizeof(c), "%f", val);
 	assign(c);
 }
 
