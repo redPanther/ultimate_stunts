@@ -32,6 +32,10 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 ### Fixed
 
 - The game ended on some tracks with crossing side roads, when a car took a wrong way.
+- **Computer players** know loopings, spirals, short divided roads and the height of ramps on imported tracks now. They reach the finish on about three of four tracks of the original Stunts, with fast cars on nine of ten; before, it was about half of them. Tracks don't have to be imported again.
+- Computer players land behind a hill before the road goes up again, and not on the roof of a tunnel.
+- A car that was exactly in the middle of the road could fall through it.
+- A car below the ramp of a bridge could be pressed through the ground. The ramps are closed there now.
 - Some tracks of the original Stunts could not be imported, because the finish is only on a side road of a split.
 - Only the first 2000 files of a `.zip` file were read.
 - The picture of the car was dark when configuring a player.

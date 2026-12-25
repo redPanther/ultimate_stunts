@@ -44,6 +44,7 @@ struct SLinePoint
 	float speed; //planned speed, including braking for what comes next
 	int crest; //how much the slope decreases here: the car can come loose from the road
 	ePiece piece;
+	bool roof; //a car that flies could land on top of it
 };
 
 /*
@@ -83,6 +84,7 @@ public:
 
 protected:
 	SLinePoint::ePiece m_Piece = SLinePoint::eNormal; //of the points that are added now
+	bool m_Roof = false; //the same
 
 	void addPoint(const CVector &pos, float mu, float maxSpeed = 0.0);
 	void addCurve(CVector p1, const CVector &dir1, const CVector &p2, const CVector &dir2,
