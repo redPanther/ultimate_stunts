@@ -1370,6 +1370,12 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 		flags = flags | 0x8;
 	if(m_PowerGear)
 		flags = flags | 0x10;
+	if(m_AllCollisions.size() != 0) //what the hardest collision was with; older versions ignore it
+	{
+		const CCollisionData &hardest = *std::max_element(m_AllCollisions.begin(), m_AllCollisions.end(),
+			[](const CCollisionData &a, const CCollisionData &b) { return a.getRadVel() < b.getRadVel(); });
+		flags = flags | (hardest.surface << 5);
+	}
 	b += flags;
 
 	//Add collision data
@@ -1449,6 +1455,7 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 		collision.pos = m_Position;
 		collision.vmean = CVector(0, 0, 0);
 		collision.vdiff = CVector(radMax, 0.0, tangMax);
+		collision.surface = CCollisionData::eSurface((flags >> 5) & 0x3);
 
 		m_AllCollisions.push_back(collision);
 	}

@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""
+Makes the files in data/sounds: impacts on different materials, and the sounds
+of the style of 1990. Those of 1990 are made like in the sound cards of that time
+("AdLib"): two oscillators, of which one changes the phase of the other one, few
+different volumes and a low sample rate.
+
+Needs numpy. The result is always the same: python3 tools/make_sounds.py
+"""
+
+import math
+import os
+import wave
+
+import numpy as np
+
+RATE = 22050
+FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'sounds')
+
+
+def seconds(length):
+	return np.arange(int(length * RATE)) / RATE
+
+
+def save(name, sound, peak):
+	sound = sound * peak / np.max(np.abs(sound))
+	with wave.open(os.path.join(FOLDER, name + '.wav'), 'wb') as f:
+		f.setnchannels(1)
+		f.setsampwidth(2)
+		f.setframerate(RATE)
+		f.writeframes(np.round(32767 * sound).astype('<i2').tobytes())
+
+
+def lowpass(sound, frequency):
+	"""Without any phase shift, also for loops"""
+	spectrum = np.fft.rfft(sound)
+	f = np.fft.rfftfreq(len(sound), 1.0 / RATE)
+	return np.fft.irfft(spectrum / np.sqrt(1.0 + (f / frequency) ** 4), len(sound))
+
+
+def fade_out(sound, length=0.02):
+	n = int(length * RATE)
+	sound = sound.copy()
+	sound[-n:] *= np.linspace(1.0, 0.0, n)
+	return sound
+
+
+def loop(sound, overlap):
+	"""The end is mixed into the beginning"""
+	n = int(overlap * RATE)
+	ramp = np.sqrt(np.linspace(0.0, 1.0, n))
+	ret = sound[:-n].copy()
+	ret[:n] = ret[:n] * ramp + sound[-n:] * ramp[::-1]
+	return ret
+
+
+def drive(sound, amount):
+	"""Louder, but not higher"""
+	return np.tanh(amount * sound / np.max(np.abs(sound)))
+
+
+def boom(t, start, end, decay):
+	"""A low tone that gets lower"""
+	frequency = end + (start - end) * np.exp(-t / (0.4 * decay))
+	return np.sin(2.0 * math.pi * np.cumsum(frequency) / RATE) * np.exp(-t / decay)
+
+
+"""
+Impacts of today: a few resonances, noise and small pieces
+"""
+
+
+def pieces(rng, t, number, spread, low, high, decay):
+	ret = np.zeros(len(t))
+	for _ in range(number):
+		start = rng.exponential(spread)
+		s = t - start
+		on = s > 0.0
+		ret[on] += rng.uniform(0.2, 1.0) * math.exp(-start / spread) * np.sin(2.0 * math.pi * rng.uniform(low, high) * s[on]) * np.exp(-s[on] / decay)
+	return ret
+
+
+def impact_stone():
+	rng, t = np.random.default_rng(1), seconds(0.7)
+	noise = lowpass(rng.normal(size=len(t)), 4200.0) * np.exp(-t / 0.055)
+	return fade_out(0.8 * boom(t, 160.0, 70.0, 0.07) + 1.5 * noise + 0.6 * pieces(rng, t, 45, 0.16, 900.0, 3800.0, 0.007))
+
+
+def impact_wood():
+	rng, t = np.random.default_rng(2), seconds(0.6)
+	ret = 0.5 * boom(t, 130.0, 80.0, 0.06)
+	for start, volume in ((0.0, 1.0), (0.035, 0.5), (0.085, 0.35), (0.15, 0.2)): # it breaks
+		s = t - start
+		on = s >= 0.0
+		for frequency, decay, part in ((215, 0.050, 1.0), (490, 0.035, 0.8), (835, 0.024, 0.6), (1370, 0.014, 0.45), (2240, 0.008, 0.3)):
+			ret[on] += volume * part * np.sin(2.0 * math.pi * frequency * rng.uniform(0.93, 1.07) * s[on]) * np.exp(-s[on] / decay)
+	return fade_out(ret + 0.25 * lowpass(rng.normal(size=len(t)), 3500.0) * np.exp(-t / 0.02))
+
+
+def impact_soft():
+	rng, t = np.random.default_rng(3), seconds(0.5)
+	earth = lowpass(lowpass(rng.normal(size=len(t)), 700.0), 1100.0)
+	return fade_out(boom(t, 150.0, 62.0, 0.11) + 1.6 * earth * np.exp(-t / 0.09))
+
+
+"""
+1990
+"""
+
+
+def old_card(sound, step=2, levels=64):
+	"""Few samples and few volumes"""
+	sound = np.repeat(sound[::step], step)[:len(sound)]
+	sound = sound - np.mean(sound)
+	return np.round(sound / np.max(np.abs(sound)) * levels) / levels
+
+
+def fm(phase, ratio, depth):
+	return np.sin(2.0 * math.pi * phase + depth * np.sin(2.0 * math.pi * ratio * phase))
+
+
+def held_noise(rng, t, rate):
+	"""A new value only a few times per second"""
+	values = rng.uniform(-1.0, 1.0, int(t[-1] * rate) + 2)
+	return values[(t * rate).astype(int)]
+
+
+def old_engine():
+	"""One turn has 123.5 Hz, which is 776 rad/s; an even number of turns for the loop"""
+	turns = 40
+	n = int(round(turns * RATE * 2.0 * math.pi / 776.0))
+	turn = np.arange(n) * turns / n
+	# Many overtones, because small speakers don't play the low tone of a slow engine
+	sound = fm(2.0 * turn, 1.0, 3.2) + 0.7 * fm(2.0 * turn, 3.0, 2.6) + 0.45 * fm(turn, 5.0, 2.2) + 0.3 * fm(0.5 * turn, 7.0, 2.0)
+	return old_card(sound, 1)
+
+
+def old_skid():
+	rng, t = np.random.default_rng(4), seconds(1.3)
+	change = np.cumsum(1.0 + 0.045 * held_noise(rng, t, 55.0)) / RATE
+	sound = fm(1050.0 * change, 1.0, 1.3) + 0.7 * fm(1390.0 * change, 2.0, 0.8)
+	return loop(old_card(sound * (0.75 + 0.25 * held_noise(rng, t, 40.0))), 0.1)
+
+
+def old_scrape():
+	rng, t = np.random.default_rng(5), seconds(1.1)
+	sound = held_noise(rng, t, 5200.0) * np.where((t * 38.0) % 1.0 < 0.6, 1.0, 0.45)
+	return loop(old_card(sound + 0.5 * fm(310.0 * t, 1.41, 2.5)), 0.1)
+
+
+def old_impact(seed, length, noise_rate, noise_decay, tones, low=1.0):
+	rng, t = np.random.default_rng(seed), seconds(length)
+	sound = held_noise(rng, t, noise_rate) * np.exp(-t / noise_decay) + low * boom(t, 190.0, 55.0, 0.10)
+	for start, frequency, ratio, depth, decay, volume in tones:
+		s = np.maximum(t - start, 0.0)
+		sound += np.where(t >= start, volume * fm(frequency * s, ratio, depth * np.exp(-s / decay)) * np.exp(-s / decay), 0.0)
+	return fade_out(old_card(drive(sound, 2.5)))
+
+
+def main():
+	os.makedirs(os.path.join(FOLDER, '1990'), exist_ok=True)
+	save('impact_stone', drive(impact_stone(), 3.0), 0.95)
+	save('impact_wood', drive(impact_wood(), 3.0), 0.95)
+	save('impact_soft', drive(impact_soft(), 2.5), 0.95)
+
+	clang = [(0.0, 620.0, 1.41, 4.0, 0.16, 0.8), (0.05, 910.0, 1.73, 3.0, 0.10, 0.5)]
+	save('1990/engine', old_engine(), 0.7)
+	save('1990/skid', old_skid(), 0.65)
+	save('1990/scrape', old_scrape(), 0.65)
+	save('1990/impact_stone', old_impact(6, 0.45, 6000.0, 0.09, []), 0.85)
+	save('1990/impact_metal', old_impact(7, 0.6, 9000.0, 0.05, clang, 0.6), 0.85)
+	save('1990/impact_wood', old_impact(8, 0.35, 3000.0, 0.02, [(0.0, 300.0, 0.5, 2.0, 0.035, 1.0), (0.06, 390.0, 0.5, 2.0, 0.03, 0.6)], 0.4), 0.85)
+	save('1990/impact_soft', old_impact(9, 0.35, 900.0, 0.05, [], 1.5), 0.85)
+	save('1990/crash', old_impact(10, 1.6, 7000.0, 0.32, clang + [(0.16, 520.0, 1.41, 4.0, 0.25, 0.7), (0.34, 760.0, 1.73, 3.0, 0.2, 0.5)], 1.2), 0.9)
+
+
+if __name__ == '__main__':
+	main()

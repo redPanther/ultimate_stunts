@@ -667,6 +667,9 @@ msgstr "Terminer la course"
 msgid "Engines"
 msgstr "Moteurs"
 
+msgid "Engines and crashes like on an old sound card."
+msgstr "Moteurs et chocs comme sur une vieille carte son."
+
 msgid "Enter a name for the server:"
 msgstr "Entrez un nom pour le serveur :"
 
@@ -1051,6 +1054,9 @@ msgstr "Comme le bureau"
 
 msgid "Like the difficulty"
 msgstr "Comme la difficulté"
+
+msgid "Like the graphics"
+msgstr "Comme les graphismes"
 
 msgid "Like the track"
 msgstr "Comme le circuit"
@@ -1603,6 +1609,12 @@ msgstr "Son"
 
 msgid "Sound effects"
 msgstr "Effets sonores"
+
+msgid "Sound style"
+msgstr "Style sonore"
+
+msgid "Sounds of 1990 for the graphics style of 1990."
+msgstr "Sons de 1990 avec le style graphique de 1990."
 
 msgid "Sparks, dents, skid marks"
 msgstr "Étincelles, bosses, traces"

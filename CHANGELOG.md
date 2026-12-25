@@ -20,6 +20,9 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - **Original dashboards:** cars imported from the original Stunts bring their own dashboard for the view out of the car, with the steering wheel, the needles or digits, and the gear lever that shows up when shifting. Import cars again that you already have.
 - **Car packs:** import one or many cars with one `.zip` file, cars of the original Stunts as well as cars made for this game. The `.zip` files of single cars can also be together in another one. Drop the file onto the window in the main menu, the car selection or the track selection; everything that is in it gets imported.
 - The game remembers the players with their names, cars and colors, and the last track. At the first start, it asks for your name, for the best times.
+- **Sounds like in 1990:** engine, tires and crashes like on an old sound card. They belong to the graphics style "Like in 1990", or can be chosen in the sound settings.
+- A crash sounds like what was hit: stone, metal, wood or grass, also in replays and network games.
+- A new song. The music doesn't always start with the same one any more.
 - **Track packs:** a `.zip` file can have thousands of tracks of the original Stunts. The game shows the progress, asks only once about tracks that already exist, and keeps different tracks with the same name.
 - Typing the beginning of a name, or of a word in it, finds a track or a car in the list.
 - Packages: share tracks as `.zip` files together with their own tiles, and add new tiles to the game. See [doc/packages.md](doc/packages.md).

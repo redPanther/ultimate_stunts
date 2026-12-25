@@ -1789,6 +1789,18 @@ Original license:
 
 
 ./music:
+lyria-stunts.ogg
+------------------------
+Original author:
+	redPanther, made with the music generator Google Lyria
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+UStunts modifications:
+	Fileformat conversion, a bit less volume
+------------------------
+
 pronobozo-ReformedCycle.ogg
 ------------------------
 Original author:
@@ -1861,6 +1873,18 @@ Posche911-on-Mountain-track.repl
 ------------------------
 Original author:
 	CJP
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+
+./sounds:
+All files, also those in 1990
+------------------------
+Original author:
+	made by the program tools/make_sounds.py
 Original project:
 	Ultimate Stunts
 Original license:

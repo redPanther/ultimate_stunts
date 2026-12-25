@@ -15,6 +15,9 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
+#include <initializer_list>
+
 #include "material.h"
 
 CMaterial::CMaterial(CDataManager *manager) : CDataObject(manager, CDataObject::eMaterial)
@@ -42,6 +45,16 @@ bool CMaterial::load(const CString &filename, const CParamList &list)
 	if(m_Roll > 10.5) m_Surface = eGrass;
 	else if(m_Roll > 4.5) m_Surface = eDirt;
 	else if(m_Roll < 0.6 && m_Mu < 0.75) m_Surface = eIce;
+
+	//The names of the pictures tell what else can be hit
+	CString name = filename;
+	name.toLower();
+	auto has = [&name](std::initializer_list<const char *> words)
+	{ return std::any_of(words.begin(), words.end(), [&name](const char *w) { return name.inStr(w) >= 0; }); };
+	m_ImpactSurface = CCollisionData::eStone;
+	if(has({"wood", "pine", "tree", "door", "fence", "plank"})) m_ImpactSurface = CCollisionData::eWood;
+	else if(has({"metal", "steel", "iron", "glass", "net", "startfinish", "sign"})) m_ImpactSurface = CCollisionData::eMetal;
+	else if(has({"grass", "sand", "dirt", "earth", "snow", "tulips"}) || m_Surface == eGrass || m_Surface == eDirt) m_ImpactSurface = CCollisionData::eSoft;
 
 	return true;
 }

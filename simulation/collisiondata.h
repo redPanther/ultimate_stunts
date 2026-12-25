@@ -38,6 +38,14 @@ public:
 	CVector vmean;
 	CVector vdiff;
 
+	enum eSurface //what was hit; it only matters for the sound
+	{
+		eStone, //also everything unknown
+		eMetal,
+		eWood,
+		eSoft //grass, earth etc.
+	} surface = eStone;
+
 	bool fatal; //to be filled by simulation; default: false
 };
 

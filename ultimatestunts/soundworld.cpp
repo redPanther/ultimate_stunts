@@ -15,6 +15,8 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "car.h"
+#include "retro.h"
 #include "soundworld.h"
 #include "datafile.h"
 #include "lconfig.h"
@@ -38,14 +40,23 @@ bool CSoundWorld::loadObjects()
 		loadObject(sounds[i]->getFilename(), CParamList(), CDataObject::eSample);
 	}
 
-	unsigned int crashsoundID =
-		loadObject("cars/generic/crash_nonfatal.wav", CParamList(), CDataObject::eSample);
-	unsigned int fatalcrashsoundID =
-		loadObject("cars/generic/crash_fatal.wav", CParamList(), CDataObject::eSample);
-	unsigned int skidsoundID =
-		loadObject("cars/generic/skid.wav", CParamList(), CDataObject::eSample);
-	unsigned int metalskidsoundID =
-		loadObject("cars/generic/skid_metal.wav", CParamList(), CDataObject::eSample);
+	//By default, the sounds fit to the graphics
+	const CString style = theMainConfig->getValue("sound", "style");
+	m_Retro = style == "1990" || (style != "modern" && isRetroStyle());
+	auto load = [this](const char *modern, const char *retro)
+	{ return loadObject(m_Retro ? retro : modern, CParamList(), CDataObject::eSample); };
+
+	//In the order of CCollisionData::eSurface
+	const int impactIDs[] = {
+		load("sounds/impact_stone.wav", "sounds/1990/impact_stone.wav"),
+		load("cars/generic/crash_nonfatal.wav", "sounds/1990/impact_metal.wav"),
+		load("sounds/impact_wood.wav", "sounds/1990/impact_wood.wav"),
+		load("sounds/impact_soft.wav", "sounds/1990/impact_soft.wav")};
+	for(int i = 0; i < 4; i++) m_Impacts[i] = (CSndSample *)getObject(CDataObject::eSample, impactIDs[i]);
+	unsigned int fatalcrashsoundID = load("cars/generic/crash_fatal.wav", "sounds/1990/crash.wav");
+	unsigned int skidsoundID = load("cars/generic/skid.wav", "sounds/1990/skid.wav");
+	unsigned int metalskidsoundID = load("cars/generic/skid_metal.wav", "sounds/1990/scrape.wav");
+	unsigned int retroEngineID = m_Retro ? loadObject("sounds/1990/engine.wav", CParamList(), CDataObject::eSample) : 0;
 
 	if(theWorld->m_Conditions.rain > 0.0)
 	{
@@ -56,7 +67,7 @@ bool CSoundWorld::loadObjects()
 		m_Channels.push_back(so);
 	}
 
-	if(theMainConfig->getValue("graphics", "speed_effect") != "off")
+	if(theMainConfig->getValue("graphics", "speed_effect") != "off" && !m_Retro)
 	{
 		int wind = loadObject("environment/wind.wav", CParamList(), CDataObject::eSample);
 		CSoundObj *so = new CSoundObj(0);
@@ -73,7 +84,8 @@ bool CSoundWorld::loadObjects()
 
 		{ //engine sound
 			CSoundObj *so = new CSoundObj(i);
-			so->setSample((CSndSample *)getObject(CDataObject::eSample, mo->m_Sounds[0]));
+			const bool retro = m_Retro && mo->getType() == CMessageBuffer::car && !((const CCar *)mo)->isElectric();
+			so->setSample((CSndSample *)getObject(CDataObject::eSample, retro ? retroEngineID : mo->m_Sounds[0]));
 			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eEngine;
 			m_Channels.push_back(so);
@@ -94,7 +106,7 @@ bool CSoundWorld::loadObjects()
 		}
 		{ //crash sound
 			CSoundObj *so = new CSoundObj(i, false);
-			so->setSample((CSndSample *)getObject(CDataObject::eSample, crashsoundID));
+			so->setSample(m_Impacts[0]);
 			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eCrash;
 			m_Channels.push_back(so);

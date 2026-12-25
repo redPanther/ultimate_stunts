@@ -251,6 +251,10 @@ soundvolume = 128
 #meta Engine volume [0..255]
 enginevolume = 128
 
+#meta Sound style:|SWITCH:graphics;modern;1990
+#graphics: like the style of the graphics
+style = graphics
+
 [simulation]
 
 #meta Minimum time per simulation step

@@ -666,6 +666,9 @@ msgstr "Verseny befejezése"
 msgid "Engines"
 msgstr "Motorok"
 
+msgid "Engines and crashes like on an old sound card."
+msgstr "Motorok és ütközések, mint egy régi hangkártyán."
+
 msgid "Enter a name for the server:"
 msgstr "Írja be a szerver nevét:"
 
@@ -1050,6 +1053,9 @@ msgstr "Mint az asztal"
 
 msgid "Like the difficulty"
 msgstr "Mint a nehézség"
+
+msgid "Like the graphics"
+msgstr "Mint a grafika"
 
 msgid "Like the track"
 msgstr "Mint a pálya"
@@ -1602,6 +1608,12 @@ msgstr "Hang"
 
 msgid "Sound effects"
 msgstr "Hanghatások"
+
+msgid "Sound style"
+msgstr "Hangstílus"
+
+msgid "Sounds of 1990 for the graphics style of 1990."
+msgstr "1990-es hangok az 1990-es grafikához."
 
 msgid "Sparks, dents, skid marks"
 msgstr "Szikrák, horpadások, féknyomok"

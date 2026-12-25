@@ -34,6 +34,8 @@
 #endif
 
 #ifdef HAVE_LIBOPENAL
+#include <ctime>
+
 #include "aldevice.h"
 #endif
 #include "sound.h"
@@ -140,6 +142,7 @@ CSound::CSound()
 	m_MusicObject = nullptr;
 
 	reloadConfiguration();
+	m_PlaylistItem = m_Playlist.empty() ? 0 : time(nullptr) % m_Playlist.size(); //not always the same at the start
 
 	m_Camera = nullptr;
 
@@ -366,7 +369,10 @@ void CSound::update()
 					if(theCar->m_RuleStatus.state == CCarRuleStatus::eCrashed) vol = 0.0;
 					chn->m_SmoothPitch += (1.0 - expf(-dt / (pitch < chn->m_SmoothPitch ? 0.10 : 0.04))) * (pitch - chn->m_SmoothPitch);
 					chn->m_SmoothVolume += (1.0 - expf(-dt / 0.05)) * (vol - chn->m_SmoothVolume);
-					chn->setFrequency(std::max(0.02f, chn->m_SmoothPitch));
+					//The engine of 1990 is the same for all cars, but not its speed
+					const float retroBase = 776.0; //rad/s, see tools/make_sounds.py
+					const float base = m_SoundWorld->m_Retro && !theCar->isElectric() ? theCar->getEngineSoundBase() / retroBase : 1.0;
+					chn->setFrequency(std::max(0.02f, base * chn->m_SmoothPitch));
 					chn->setVolume(int(chn->m_SmoothVolume * m_EngineVolume));
 					break;
 				}
@@ -379,6 +385,7 @@ void CSound::update()
 						const CCollisionData &coll = o->m_AllCollisions[j];
 						float v = coll.getTangVel();
 						//printf("Collision %f\n", v);
+						if(coll.surface == CCollisionData::eSoft) v *= 0.4; //grass doesn't scratch
 						if(0.02 * v > intensity) intensity = 0.02 * v; //max @ 50 m/s
 					}
 					if(intensity > 1.0) intensity = 1.0;
@@ -397,11 +404,16 @@ void CSound::update()
 						//Calculate crash intensity
 						float intensity = 0.0;
 						bool fatal = false;
+						CCollisionData::eSurface surface = CCollisionData::eStone;
 						for(unsigned int j = 0; j < o->m_AllCollisions.size(); j++)
 						{
 							const CCollisionData &coll = o->m_AllCollisions[j];
 							float v = coll.getRadVel();
-							if(0.2 * v > intensity) intensity = 0.2 * v; //max @ 5 m/s
+							if(0.2 * v > intensity) //max @ 5 m/s
+							{
+								intensity = 0.2 * v;
+								surface = coll.surface;
+							}
 
 							if(coll.fatal)
 								fatal = true;
@@ -418,6 +430,7 @@ void CSound::update()
 
 							if(newVolume > oldVolume)
 							{
+								chn->setSample(m_SoundWorld->m_Impacts[surface]);
 								chn->setVolume(int(newVolume * m_SoundVolume));
 								chn->playOnce();
 							}

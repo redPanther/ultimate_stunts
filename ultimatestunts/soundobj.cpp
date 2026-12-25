@@ -109,6 +109,7 @@ int CSoundObj::setSample(CSndSample *s)
 #endif
 
 #ifdef HAVE_LIBOPENAL
+	alSourceStop(m_Source); //otherwise, it can't get another sample
 	s->attachToChannel(m_Source);
 	if(m_Looping)
 	{
