@@ -1959,6 +1959,9 @@ msgstr "Tömeg"
 msgid "Well driven!"
 msgstr "Szép vezetés!"
 
+msgid "What is your name?"
+msgstr "Hogy hívnak?"
+
 msgid "Which gamepad this player uses."
 msgstr "Melyik gamepadot használja ez a játékos."
 

@@ -18,6 +18,7 @@
 #ifndef GAMEGUI_H
 #define GAMEGUI_H
 
+#include "playerlist.h"
 #include "gamewinsystem.h"
 #include "gui.h"
 #include "guipage.h"
@@ -97,6 +98,13 @@ protected:
 		float power = 1.0, grip = 1.0, damage = 0.0;
 	};
 	vector<SPlayerDescr> m_PlayerDescr;
+
+	//The players and the track are still there after the next start
+	CPlayerList m_SavedPlayers;
+	bool m_AskName = false; //at the first start
+	void loadPlayers();
+	void savePlayers(); //if something has changed
+	void askName();
 	unsigned int m_SelectedPlayer; //for player menus
 
 	CGameSettings *m_Settings; //owned by m_OptionsPage

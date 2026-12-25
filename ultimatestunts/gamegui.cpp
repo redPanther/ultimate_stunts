@@ -273,6 +273,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 		}
 	m_PlayerDescr.push_back(pd);
 	m_SelectedPlayer = 0;
+	loadPlayers();
 
 	//Load an initial state
 	m_GameCore->initLocalGame(m_TrackFile);
@@ -628,6 +629,7 @@ void CGameGUI::start()
 {
 	enter2DMode();
 	askLanguage();
+	askName();
 
 	CString section = theMainConfig->getValue("user_interface", "demo") == "false" ? "mainmenu" : "demo";
 	while(true)
@@ -684,6 +686,7 @@ void CGameGUI::start()
 		{
 			printf("Error: unknown menu\n");
 		}
+		savePlayers();
 
 		if(section == "exit" || section == "")
 		{
@@ -699,6 +702,66 @@ void CGameGUI::start()
 	}
 
 	leave2DMode();
+}
+
+#define PLAYERS_FILE "players.txt"
+
+void CGameGUI::loadPlayers()
+{
+	m_AskName = !m_SavedPlayers.load(PLAYERS_FILE);
+	if(m_AskName) return;
+
+	const SPlayerDescr standard = m_PlayerDescr[0];
+	m_PlayerDescr.clear();
+	for(const CPlayerList::SPlayer &p : m_SavedPlayers.m_Players)
+	{
+		SPlayerDescr d = standard;
+		if(p.name != "") d.name = p.name;
+		d.isHuman = p.isHuman;
+		d.automaticGearbox = p.automaticGearbox;
+		for(unsigned int i = 0; i < m_CarFiles.size(); i++)
+			if(m_CarFiles[i].filename == p.car)
+			{
+				d.carIndex = i;
+				d.carColor = p.color;
+			}
+		m_PlayerDescr.push_back(d);
+	}
+	if(m_SavedPlayers.m_Track != "") m_TrackFile = m_SavedPlayers.m_Track;
+}
+
+void CGameGUI::savePlayers()
+{
+	CPlayerList list;
+	list.m_Track = m_TrackFile;
+	for(const SPlayerDescr &d : m_PlayerDescr)
+	{
+		CPlayerList::SPlayer p;
+		if(d.name != _("Anonymous")) p.name = d.name; //in every language
+		p.car = m_CarFiles[d.carIndex].filename;
+		p.color = d.carColor;
+		p.isHuman = d.isHuman;
+		p.automaticGearbox = d.automaticGearbox;
+		list.m_Players.push_back(p);
+	}
+	if(list == m_SavedPlayers) return;
+	if(!list.save(PLAYERS_FILE)) printf("Error: the players could not be saved\n");
+	m_SavedPlayers = list;
+}
+
+//For the best times. Without an answer, the player stays anonymous.
+void CGameGUI::askName()
+{
+	if(!m_AskName) return;
+	m_AskName = false;
+	updateMenuTexts();
+	prepareScene();
+	m_SceneMenu->open();
+	m_ChildWidget = &m_MainPage;
+	bool cancelled = false;
+	const CString name = showInputBox(_("What is your name?"), "", &cancelled);
+	if(!cancelled && name != "") m_PlayerDescr[0].name = name;
+	savePlayers();
 }
 
 void CGameGUI::askLanguage()
