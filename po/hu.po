@@ -1051,6 +1051,9 @@ msgstr "Billentyűzet"
 msgid "Keys for"
 msgstr "Gombok:"
 
+msgid "LT/RT: group   X: favorite   Y: any track"
+msgstr "LT/RT: csoport   X: kedvenc   Y: véletlen"
+
 msgid "Landscape"
 msgstr "Táj"
 

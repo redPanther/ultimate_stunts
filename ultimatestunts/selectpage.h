@@ -117,6 +117,7 @@ public:
 	std::function<void(const CString &track, bool favorite)> m_SetFavorite;
 
 	int onKeyPress(int key) override;
+	int onGamepadButton(unsigned int code) override;
 	int onMouseMove(int x, int y, unsigned int buttons) override;
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 

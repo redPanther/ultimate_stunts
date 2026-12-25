@@ -388,6 +388,7 @@ bool CWinSystem::runLoop(CWidget *widget)
 			unsigned int code = handleSystemEvent(event);
 			if(code != 0)
 			{
+				m_UsesGamepad = true;
 				//Text input is off when a key binding is changed: then we want the button itself
 				unsigned int key = m_Gamepads.getMenuKey(code);
 				int handled = 0;
@@ -403,6 +404,8 @@ bool CWinSystem::runLoop(CWidget *widget)
 					repeatTime = SDL_GetTicks() + REPEAT_DELAY;
 				}
 			}
+
+			if(event.type == SDL_KEYDOWN || event.type == SDL_MOUSEMOTION || event.type == SDL_MOUSEBUTTONUP) m_UsesGamepad = false;
 
 			switch(event.type)
 			{

@@ -1052,6 +1052,9 @@ msgstr "Toetsenbord"
 msgid "Keys for"
 msgstr "Toetsen voor"
 
+msgid "LT/RT: group   X: favorite   Y: any track"
+msgstr "LT/RT: groep   X: favoriet   Y: willekeurig"
+
 msgid "Landscape"
 msgstr "Landschap"
 

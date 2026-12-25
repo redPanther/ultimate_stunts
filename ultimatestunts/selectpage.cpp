@@ -26,6 +26,7 @@
 #include "selectpage.h"
 #include "translate.h"
 #include "uidraw.h"
+#include "winsystem.h"
 #include "utf8.h"
 #include "usgl.h"
 
@@ -396,6 +397,19 @@ int CTrackSelect::onKeyPress(int key)
 	return CSelectPage::onKeyPress(key);
 }
 
+int CTrackSelect::onGamepadButton(unsigned int code)
+{
+	//The shoulder buttons already scroll the list
+	switch((code - JOYSTICK) % JOY_NUMCODES)
+	{
+		case JOY_BTN + SDL_CONTROLLER_BUTTON_X: toggleFavorite(m_Selected); return WIDGET_REDRAW;
+		case JOY_BTN + SDL_CONTROLLER_BUTTON_Y: chooseAnyTrack(); return WIDGET_REDRAW;
+		case JOY_AXIS + 2 * SDL_CONTROLLER_AXIS_TRIGGERLEFT: changeGroup(-1); return WIDGET_REDRAW;
+		case JOY_AXIS + 2 * SDL_CONTROLLER_AXIS_TRIGGERRIGHT: changeGroup(1); return WIDGET_REDRAW;
+	}
+	return 0;
+}
+
 int CTrackSelect::onMouseMove(int x, int y, unsigned int buttons)
 {
 	m_Hovered = findLine(x, y);
@@ -473,7 +487,8 @@ void CTrackSelect::drawAroundList() const
 	uiArrow(a.x + 11.0 * u, a.y + 0.5 * a.h, -9.0 * u, uiTextColor);
 	uiArrow(a.x + a.w - 11.0 * u, a.y + 0.5 * a.h, 9.0 * u, uiTextColor);
 	uiTextFit(a.x + 0.5 * a.w, a.y + 0.5 * a.h, 13.0 * u, names[g.type] + " (" + g.number + ")", uiTextColor, a.w - 44.0 * u, eUICenter);
-	uiTextFit(l.x + 0.5 * l.w, l.y + 10.0 * u, 9.5 * u, _("Tab: group   Space: favorite   F5: any track"), uiDimTextColor, l.w - 12.0 * u, eUICenter);
+	uiTextFit(l.x + 0.5 * l.w, l.y + 10.0 * u, 9.5 * u,
+		theWinSystem->m_UsesGamepad ? _("LT/RT: group   X: favorite   Y: any track") : _("Tab: group   Space: favorite   F5: any track"), uiDimTextColor, l.w - 12.0 * u, eUICenter);
 
 	//A die that shows a five
 	uiRoundRect(d.x, d.y, d.w, d.h, 6.0 * u, SUIColor(0.92, 0.93, 0.95));

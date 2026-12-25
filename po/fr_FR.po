@@ -1052,6 +1052,9 @@ msgstr "Clavier"
 msgid "Keys for"
 msgstr "Touches pour"
 
+msgid "LT/RT: group   X: favorite   Y: any track"
+msgstr "LT/RT : groupe   X : favori   Y : au hasard"
+
 msgid "Landscape"
 msgstr "Paysage"
 
