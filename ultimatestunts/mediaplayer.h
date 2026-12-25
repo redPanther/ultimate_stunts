@@ -27,8 +27,9 @@
 
 /*
 Knows what another program is playing, for example Spotify, a browser or VLC, and can start its next
-song. It uses MPRIS, which programs on Linux and FreeBSD offer over D-Bus. Everything happens in a
-thread of its own, because a program can take very long to answer.
+song. On Linux and FreeBSD, it uses MPRIS, which programs offer over D-Bus, and on Windows the same
+as the media keys (mediaplayerwin.cpp). Everything happens in a thread of its own, because a program
+can take very long to answer.
 */
 class CMediaPlayer
 {
@@ -51,6 +52,9 @@ public:
 
 	SState getState() const;
 	void next();
+
+	//Windows only knows programs by names like "Spotify.exe" or "Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic"
+	static CString getPlayerName(const std::string &id);
 
 private:
 	std::thread m_Thread;

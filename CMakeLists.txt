@@ -179,7 +179,7 @@ add_executable(ustunts
   ultimatestunts/soundworld.cpp ultimatestunts/uscore.cpp
   ultimatestunts/usserver.cpp)
 # A library of its own for the test
-add_library(us_mediaplayer STATIC ultimatestunts/mediaplayer.cpp)
+add_library(us_mediaplayer STATIC ultimatestunts/mediaplayer.cpp ultimatestunts/mediaplayerwin.cpp)
 target_include_directories(us_mediaplayer PUBLIC ultimatestunts)
 target_include_directories(us_mediaplayer SYSTEM PRIVATE ${DBUS_INCLUDE_DIRS})
 target_link_libraries(us_mediaplayer PUBLIC us_shared ${CMAKE_DL_LIBS})

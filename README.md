@@ -184,7 +184,7 @@ in the menu, switch them off in the settings.
   old sound card then; "Sound style" in the sound settings changes that.
 - **Car radio:** it shows the title when another song starts. You can put your own `.ogg` files into the
   folder `music` of the saved data; the title and artist come from their tags.
-  On Linux and FreeBSD, it can also show what Spotify, a browser or another player plays: choose
+  On Windows 10 and newer, Linux and FreeBSD, it can also show what Spotify, a browser or another player plays: choose
   "Music from: Other programs" in the sound settings. F1 starts their next song.
 - **Holidays:** at Christmas, New Year, Easter, April 1 and Halloween there is some decoration. "Holidays" in the game settings
   switches it off, or shows it every day.
