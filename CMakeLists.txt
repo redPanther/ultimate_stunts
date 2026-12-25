@@ -129,7 +129,7 @@ add_library(us_simulation STATIC
   simulation/replayer.cpp simulation/roadsigns.cpp simulation/routefinder.cpp simulation/rulecontrol.cpp simulation/simulation.cpp
   simulation/stunts.cpp
   simulation/stuntsnet.cpp simulation/textmessage.cpp simulation/tilemodel.cpp
-  simulation/track.cpp simulation/trackgenerator.cpp simulation/udpnet.cpp simulation/world.cpp)
+  simulation/track.cpp simulation/trackgenerator.cpp simulation/trackgroups.cpp simulation/udpnet.cpp simulation/world.cpp)
 target_include_directories(us_simulation PUBLIC simulation)
 target_link_libraries(us_simulation PUBLIC us_shared)
 

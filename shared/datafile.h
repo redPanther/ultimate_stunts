@@ -41,6 +41,7 @@ CString getShortName(const CString &longname);
 vector<CString> getDataDirContents(const CString &dir, const CString &ext = "");
 
 bool dataFileExists(const CString &filename, bool onlyLocal = false); //may cause automatic download from server
+bool isSavedDataFile(const CString &filename); //in the save directory, so it doesn't belong to the game itself
 bool deleteDataFile(const CString &filename); //only deletes in save directory
 bool copyDataFile(const CString &source, const CString &destination, bool srcIsData = true, bool dstIsData = true);
 

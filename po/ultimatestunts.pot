@@ -131,6 +131,9 @@ msgstr ""
 msgid "Air spin"
 msgstr ""
 
+msgid "All tracks"
+msgstr ""
+
 msgid "All wheels"
 msgstr ""
 
@@ -770,6 +773,9 @@ msgstr ""
 msgid "Faster!"
 msgstr ""
 
+msgid "Favorites"
+msgstr ""
+
 msgid "Feel the collisions."
 msgstr ""
 
@@ -1286,6 +1292,9 @@ msgstr ""
 msgid "Obelisks"
 msgstr ""
 
+msgid "Of the game"
+msgstr ""
+
 msgid "Off"
 msgstr ""
 
@@ -1323,6 +1332,9 @@ msgid "Other programs"
 msgstr ""
 
 msgid "Out of my way!"
+msgstr ""
+
+msgid "Own tracks"
 msgstr ""
 
 msgid "POWER GEAR"
@@ -1785,6 +1797,9 @@ msgid "Synchronises the frame rate with the monitor."
 msgstr ""
 
 msgid "System default"
+msgstr ""
+
+msgid "Tab: group   Space: favorite   F5: any track"
 msgstr ""
 
 msgid "Tennis court"

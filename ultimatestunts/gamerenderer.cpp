@@ -902,14 +902,27 @@ void CGameRenderer::viewTrack_displaylist()
 
 void CGameRenderer::viewSurroundings()
 {
-	//The most common tile on the ground, very large
+	//The most common tile on the ground, very large. Trees and roads would be very large too, so it
+	//should be flat, with only one material.
+	auto isPlain = [](const CTileModel &tile)
+	{
+		if(tile.m_Faces.empty() || tile.m_OBB_max.y - tile.m_OBB_min.y > 0.1) return false;
+		return std::all_of(tile.m_Faces.begin(), tile.m_Faces.end(), [&](const CCollisionFace &face)
+			{ return face.material == tile.m_Faces.front().material; });
+	};
 	const CTrack *track = theWorld->getTrack();
 	std::map<int, int> number;
 	for(int i = 0; i < track->m_L * track->m_W; i++)
 		if(track->m_Track[i * track->m_H].m_Model > 0) number[track->m_Track[i * track->m_H].m_Model]++;
 	int model = 0;
+	bool plain = false;
 	for(const auto &n : number)
-		if(model == 0 || n.second > number[model]) model = n.first;
+	{
+		const bool p = isPlain(*theWorld->getTileModel(n.first));
+		if(model != 0 && (p != plain ? plain : n.second <= number[model])) continue;
+		model = n.first;
+		plain = p;
+	}
 	if(model == 0) return;
 
 	const float scale = 200.0;

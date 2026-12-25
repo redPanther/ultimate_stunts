@@ -25,6 +25,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - A crash sounds like what was hit: stone, metal, wood or grass, also in replays and network games.
 - A new song. The music doesn't always start with the same one any more.
 - **Track packs:** a `.zip` file can have thousands of tracks of the original Stunts. The game shows the progress, asks only once about tracks that already exist, and keeps different tracks with the same name.
+- **Track list with groups:** all tracks, favorites, those of the game, your own ones, and one group for every imported track pack. Tab or a click on the arrows changes the group, the space bar or a click on the star makes a track a favorite, and F5 or the die picks any track of the group. For packs that you already have, import the file again, and answer "No" to keep the tracks and times; then the group shows up.
 - Typing the beginning of a name, or of a word in it, finds a track or a car in the list.
 - **Medals:** gold, silver and bronze for good times in a quick race. A computer player sets the times on every track, with the same car as yours; so a jeep can win gold too. They are shown after the race, while loading, and in the list of the tracks. No medals for races for stunt points, or if the computer player doesn't reach the finish.
 - **Car radio:** when another song starts, a radio like in the nineties shows its title for some seconds. It can be switched off in the sound settings. For your own music in the folder `music`, it uses the title and artist in the `.ogg` files.
@@ -38,6 +39,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - Music with another sample rate than 44.1 kHz had the wrong speed, and mono files were twice as fast.
 - The game ended if there was no music, or a damaged music file.
 - The horn had a key, but no sound.
+- On some tracks with many trees or roads, a giant palm or road was around the track in the track selection, and on the ground in the style "Retro".
 - **The speed of the game depended on the frame rate:** the clock of the race was right, but the cars were too slow with most frame rates, for example about 40 % at 144 Hz, and too fast above 240 frames per second. Best times and ghosts from before can be slower or faster than what is possible now. If the game feels too fast, change "Game speed" in the settings.
 - **Computer players** know loopings, spirals, short divided roads and the height of ramps on imported tracks now. They reach the finish on about three of four tracks of the original Stunts, with fast cars on nine of ten; before, it was about half of them. Tracks don't have to be imported again.
 - Computer players land behind a hill before the road goes up again, and not on the roof of a tunnel.
