@@ -75,6 +75,8 @@ public:
 
 	bool reloadConfiguration() override;
 
+	//-1.0 (left) .. 1.0 (right). keys: they only come from keys or the D-pad, not from a stick
+	float getPlayerSteering(unsigned int player, bool &keys);
 	float getPlayerControlState(ePlayerControl ctl, unsigned int player);
 	bool playerKeyWasPressed(ePlayerKey key, unsigned int player);
 	bool globalKeyWasPressed(eGlobalKey key);

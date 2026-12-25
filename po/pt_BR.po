@@ -110,6 +110,9 @@ msgstr "Um piloto do computador testa a pista..."
 msgid "A few collisions wreck the car."
 msgstr "Poucas colisões destroem o carro."
 
+msgid "A key only steers as much as the corner needs."
+msgstr "Uma tecla só vira o quanto a curva precisa."
+
 msgid "A key puts your car back on the road. See Controls."
 msgstr "Uma tecla põe o carro de volta na pista. Veja Controles."
 
@@ -676,6 +679,9 @@ msgstr "Páscoa"
 
 msgid "Easy"
 msgstr "Fácil"
+
+msgid "Easy steering with keys"
+msgstr "Direção fácil com teclas"
 
 msgid "Edit this tile"
 msgstr "Editar este tile"
@@ -1655,9 +1661,6 @@ msgstr "Curto"
 msgid "Show stunt points"
 msgstr "Mostrar pontos de manobra"
 
-msgid "Show track map"
-msgstr "Mostrar mapa da pista"
-
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Mostra batidas e, após a chegada, a melhor manobra. Só com um jogador."
 
@@ -1872,6 +1875,9 @@ msgstr "O nome do carro %s não é permitido"
 msgid "The package has been saved: %s"
 msgstr "O pacote foi salvo: %s"
 
+msgid "The place and the points are on the other side."
+msgstr "A posição e os pontos ficam do outro lado."
+
 #, c-format
 msgid "The repairs will cost %s."
 msgstr "Os consertos vão custar %s."
@@ -1979,6 +1985,9 @@ msgstr "Velocidade máxima"
 
 msgid "Track"
 msgstr "Pista"
+
+msgid "Track map"
+msgstr "Mapa da pista"
 
 msgid "Tracks:"
 msgstr "Pistas:"
@@ -2363,6 +2372,9 @@ msgstr "o caminho não está completo"
 #, c-format
 #~ msgid "Settings: %s"
 #~ msgstr "Configurações: %s"
+
+#~ msgid "Show track map"
+#~ msgstr "Mostrar mapa da pista"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Algumas configurações foram alteradas. Você deseja salvar as configurações?"

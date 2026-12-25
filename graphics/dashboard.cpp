@@ -292,6 +292,11 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	const bool cockpit = mode == eFull && hasCockpit(w, h);
 	if(cockpit) drawCockpit(w, h, theCar);
 
+	//Place, progress and points are where the map is not
+	const float statusWidth = 96.0 * getUnit(w, h);
+	m_StatusX = m_GraphicWorld->m_MapLeft ? w - statusWidth - 8.0 * getUnit(w, h) : 14.0 * getUnit(w, h);
+	m_StatusTop = cockpit ? getFreeTop(w, h, m_StatusX, m_StatusX + statusWidth) : h;
+
 	//To the left of a mirror
 	m_ClockX = 0.5 * w;
 	const float clockWidth = 75.0 * getUnit(w, h);
@@ -460,8 +465,9 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	if(m_GraphicWorld->m_DrawMap)
 	{
 		uiBegin();
-		const float right = 0.99 * w, width = 0.2 * w, top = h - 10.0 * unit;
-		drawTrackMap(right, cockpit ? std::min(top, getFreeTop(w, h, right - width, right)) : top, width, 0.36 * h, theObj);
+		const bool left = m_GraphicWorld->m_MapLeft;
+		const float width = 0.22 * w, x = left ? 0.01 * w : 0.99 * w, top = h - 10.0 * unit, first = left ? x : x - width;
+		drawTrackMap(x, !left, cockpit ? std::min(top, getFreeTop(w, h, first, first + width)) : top, width, 0.36 * h, theObj);
 		uiEnd();
 		glColor3f(1, 1, 1);
 	}
@@ -484,7 +490,8 @@ void CDashboard::drawShadowText(float x, float y, float size, const CString &tex
 void CDashboard::drawRaceStatus(unsigned int w, unsigned int h, const CCar *car)
 {
 	const CCar::SRace &race = car->m_Race;
-	float unit = getUnit(w, h), x = 14.0 * unit, y = h - 48.0 * unit;
+	const float unit = getUnit(w, h), x = m_StatusX;
+	float y = m_StatusTop - 48.0 * unit;
 
 	uiBegin();
 	if(race.numCars > 1)
@@ -534,7 +541,7 @@ void CDashboard::drawStunts(unsigned int w, unsigned int h, const CCar *car)
 	uiBegin();
 	if(theWorld->m_StuntMode || s.points > 0)
 	{
-		float x = 14.0 * unit, y = h - (car->m_Race.numCars > 1 ? 112.0 : 76.0) * unit;
+		float x = m_StatusX, y = m_StatusTop - (car->m_Race.numCars > 1 ? 112.0 : 76.0) * unit;
 		float size = theWorld->m_StuntMode ? 30.0 * unit : 18.0 * unit;
 		CString points = s.points;
 		drawShadowText(x, y, size, points, SUIColor(1.0, 0.85, 0.2), eUILeft);
@@ -606,7 +613,7 @@ void CDashboard::drawGhostDelta(unsigned int w, unsigned int h, float delta)
 
 	//To the left of the time
 	float size = 15.0 * unit, width = uiTextWidth(text, size) + 16.0 * unit;
-	float x = m_ClockX - 90.0 * unit - width, y = h - 24.0 * unit;
+	float x = std::max(m_ClockX - 90.0f * unit - width, m_GraphicWorld->m_MapLeft ? 0.235f * w : 0.0f), y = h - 24.0 * unit;
 	uiBegin();
 	uiRoundRect(x, y - 0.8 * size, width, 1.6 * size, 5.0 * unit, SUIColor(0.0, 0.0, 0.0, 0.45));
 	uiText(x + 0.5 * width, y, size, text, color, eUICenter);

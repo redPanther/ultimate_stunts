@@ -99,6 +99,7 @@ protected:
 	void drawStunts(unsigned int w, unsigned int h, const CCar *car);
 	void drawGhostDelta(unsigned int w, unsigned int h, float delta);
 	void drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus &status);
+	float m_StatusX = 0.0, m_StatusTop = 0.0; //of the place etc.
 	float m_ClockX = 0.0; //the middle of the time, and what belongs to it
 
 	unsigned int m_MovObjID;

@@ -110,6 +110,9 @@ msgstr "Ein Computerfahrer testet die Strecke ..."
 msgid "A few collisions wreck the car."
 msgstr "Wenige Zusammenstöße zerstören das Auto."
 
+msgid "A key only steers as much as the corner needs."
+msgstr "Eine Taste lenkt nur so stark, wie es die Kurve braucht."
+
 msgid "A key puts your car back on the road. See Controls."
 msgstr "Eine Taste setzt das Auto zurück auf die Strecke, siehe Steuerung."
 
@@ -676,6 +679,9 @@ msgstr "Ostern"
 
 msgid "Easy"
 msgstr "Leicht"
+
+msgid "Easy steering with keys"
+msgstr "Leichteres Lenken mit Tasten"
 
 msgid "Edit this tile"
 msgstr "Dieses Teil bearbeiten"
@@ -1655,9 +1661,6 @@ msgstr "Kurz"
 msgid "Show stunt points"
 msgstr "Stunt-Punkte anzeigen"
 
-msgid "Show track map"
-msgstr "Streckenkarte zeigen"
-
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Zeigt Unfälle und nach dem Ziel den besten Stunt. Nur mit einem Spieler."
 
@@ -1872,6 +1875,9 @@ msgstr "Der Name des Autos %s ist nicht erlaubt"
 msgid "The package has been saved: %s"
 msgstr "Das Paket wurde gespeichert: %s"
 
+msgid "The place and the points are on the other side."
+msgstr "Platz und Punkte sind auf der anderen Seite."
+
 #, c-format
 msgid "The repairs will cost %s."
 msgstr "Die Reparatur kostet %s."
@@ -1979,6 +1985,9 @@ msgstr "Höchstgeschwindigkeit"
 
 msgid "Track"
 msgstr "Strecke"
+
+msgid "Track map"
+msgstr "Streckenkarte"
 
 msgid "Tracks:"
 msgstr "Strecken:"
@@ -2369,6 +2378,9 @@ msgstr "der Weg ist nicht vollständig"
 #, c-format
 #~ msgid "Settings: %s"
 #~ msgstr "Einstellungen: %s"
+
+#~ msgid "Show track map"
+#~ msgstr "Streckenkarte zeigen"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Einstellungen wurden verändert. Willst du diese speichern?"

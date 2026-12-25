@@ -11,6 +11,7 @@ usage: handlingtest --conf=FILE [CAR]
 #include "car.h"
 #include "carinput.h"
 #include "headlessgame.h"
+#include "keysteering.h"
 #include "usmisc.h"
 
 static int failures = 0;
@@ -75,6 +76,52 @@ static void start(float speed)
 }
 
 static float deg(float rad) { return rad * 57.2958; }
+
+//A key steers gently at high speeds, and more in corners, when it is held, or when it is needed at once
+static void testKeys(const char *model)
+{
+	const float dt = 0.02;
+	auto tap = [&](float key, bool handbrake = false)
+	{
+		CKeySteering keys;
+		return keys.update(key, *car, handbrake, dt);
+	};
+	start(40.0);
+	check(tap(0.0) == 0.0, "no steering without a key", model);
+	check(tap(1.0) > 0.05 && tap(1.0) <= 1.0 && tap(-1.0) < -0.05 && tap(-1.0) >= -1.0, "a key steers to its side", model);
+	check(std::min(tap(1.0), -tap(-1.0)) < 0.35, "a tap is a small correction at a high speed", model);
+	check(tap(1.0, true) == 1.0, "full steering with the handbrake", model);
+
+	CKeySteering keys;
+	float previous = 0.0;
+	bool grows = true;
+	for(int i = 0; i < 100; i++)
+	{
+		const float v = keys.update(1.0, *car, false, dt);
+		if(v < previous) grows = false;
+		previous = v;
+	}
+	check(grows && previous == 1.0, "full steering after some time", model);
+	check(keys.update(0.0, *car, false, dt) == 0.0 && keys.update(-1.0, *car, false, dt) < 0.0, "it starts again for the other side", model);
+
+	start(5.0);
+	check(tap(1.0) == 1.0 && tap(-1.0) == -1.0, "full steering at low speeds", model);
+
+	//A corner of the track, at the speed that the tires can hold
+	CRouteFinder routes;
+	check(routes.create(), "the track has a route", model);
+	const CDrivingLine &line = routes.getRoute().line;
+	unsigned int corner = 0;
+	for(unsigned int i = 20; i + 20 < line.size(); i++)
+		if(line[i].piece == SLinePoint::eNormal && fabsf(line.getCurvature(i)) > fabsf(line.getCurvature(corner))) corner = i;
+	const float curvature = line.getCurvature(corner), side = curvature > 0.0 ? 1.0 : -1.0, speed = sqrtf(0.8 * 9.81 / fabsf(curvature));
+	start(speed);
+	const CVector position = line[corner > 3 ? corner - 3 : 0].pos;
+	car->placeAt(position, CMatrix());
+	car->m_Velocity = speed * line.getDirection(corner);
+	const float in = fabsf(tap(side)), out = fabsf(tap(-side));
+	check(in >= out, "more steering into a corner than out of it", model);
+}
 
 int main(int argc, char *argv[])
 {
@@ -143,6 +190,8 @@ int main(int argc, char *argv[])
 				check(audible, "the engine doesn't stop when the wheels do", models[m]);
 				check(turned > 1.2 && sideways < 0.35, "the car can brake and steer together", models[m]);
 			}
+
+			if(s == 0) testKeys(models[m]);
 
 			//Getting away
 			start(1.0);

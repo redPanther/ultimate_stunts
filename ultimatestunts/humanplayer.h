@@ -20,6 +20,7 @@
 
 #include "player.h"
 #include "drivingaid.h"
+#include "keysteering.h"
 #include "usmacros.h"
 #include "gamewinsystem.h"
 
@@ -34,6 +35,8 @@ public:
 	~CHumanPlayer() override;
 
 	bool m_AutomaticGear;
+	CKeySteering m_KeySteering;
+	bool m_KeyHelp;
 	CDrivingAid m_Aid;
 
 	bool update() override;

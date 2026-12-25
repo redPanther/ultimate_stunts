@@ -109,6 +109,9 @@ msgstr "Egy gépi versenyző kipróbálja a pályát..."
 msgid "A few collisions wreck the car."
 msgstr "Néhány ütközés összetöri az autót."
 
+msgid "A key only steers as much as the corner needs."
+msgstr "Egy billentyű csak annyira kormányoz, amennyit a kanyar igényel."
+
 msgid "A key puts your car back on the road. See Controls."
 msgstr "Egy gomb visszateszi az autót az útra. Lásd: Irányítás."
 
@@ -675,6 +678,9 @@ msgstr "Húsvét"
 
 msgid "Easy"
 msgstr "Könnyű"
+
+msgid "Easy steering with keys"
+msgstr "Könnyű kormányzás billentyűkkel"
 
 msgid "Edit this tile"
 msgstr "Pályadarab szerkesztése"
@@ -1654,9 +1660,6 @@ msgstr "Rövid"
 msgid "Show stunt points"
 msgstr "Mutatványpontok mutatása"
 
-msgid "Show track map"
-msgstr "Pályatérkép mutatása"
-
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Mutatja a baleseteket, a cél után pedig a legjobb mutatványt. Csak egy játékossal."
 
@@ -1871,6 +1874,9 @@ msgstr "A(z) %s autónév nem megengedett"
 msgid "The package has been saved: %s"
 msgstr "A csomag elmentve: %s"
 
+msgid "The place and the points are on the other side."
+msgstr "A helyezés és a pontok a másik oldalon vannak."
+
 #, c-format
 msgid "The repairs will cost %s."
 msgstr "A javítás ára: %s."
@@ -1978,6 +1984,9 @@ msgstr "Végsebesség"
 
 msgid "Track"
 msgstr "Pálya"
+
+msgid "Track map"
+msgstr "Pályatérkép"
 
 msgid "Tracks:"
 msgstr "Pályák:"
@@ -2358,6 +2367,9 @@ msgstr "az útvonal nem teljes"
 #, c-format
 #~ msgid "Settings: %s"
 #~ msgstr "Beállítások: %s"
+
+#~ msgid "Show track map"
+#~ msgstr "Pályatérkép mutatása"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Néhány beállítás megváltozott. Kívánod ezeket menteni?"
