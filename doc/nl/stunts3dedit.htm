@@ -1,5 +1,6 @@
 <html>
 <head>
+<meta charset="utf-8">
 <title>UStunts3dedit</title>
 </head>
 <body>
@@ -10,7 +11,7 @@ Stunts. Het kan gebruikt worden voor low-level polygoon bewerken, eenvoudige
 Ultimate Stunts .glt en .glb bestandsformaten.
 
 <h3>Voor het starten van ustunts3dedit</h3>
-Om normaal te kunnen werken moet er minimaal één bestand bestaan in de root
+Om normaal te kunnen werken moet er minimaal Ã©Ã©n bestand bestaan in de root
 van ofwel de datadir of de savedir: textures.dat. Ook moet er ergens een correct
 ultimatestunts.conf bestand zijn waar Ultimate Stunts het kan vinden (elders
 beschreven). Met andere woorden: u heeft een werkende Ultimate Stunts
@@ -113,7 +114,7 @@ hier gedocumenteerd:
 	<li><a href="#P2">Splits</a></li>
         <li><a href="#l">Stel in als botsingsobject</a></li>
 	<li><a href="#g">Genereer normalen, texture vervangingskleuren of
-		texture coördinaten</a></li>
+		texture coÃ¶rdinaten</a></li>
         <li><a href="#r">Roteer</a></li>
         <li><a href="#t">Transleer</a></li>
         <li><a href="#R2">Roteer texture</a></li>
@@ -134,12 +135,12 @@ met ustunts3dedit.
 Om te beginnen bestaat een 3D model uit verschillende primitieven. Elke
 primitieve heeft zijn eigen materiaaleigenschappen, en verschillende operaties
 kunnen toegepast worden op individuele primitieven. Elke primitieve heeft
-bepaalde vertices en driehoeken in zich. Vertices definiëren een punt op het
+bepaalde vertices en driehoeken in zich. Vertices definiÃ«ren een punt op het
 oppervlak van de primitieve: ze hebben een positie, een normaalvector en
-texture coördinaten. Driehoeken verbinden de vertices met elkaar. Elke
+texture coÃ¶rdinaten. Driehoeken verbinden de vertices met elkaar. Elke
 driehoek heeft drie vertex index nummers, die verwijzen naar elementen van de
-vertex array. Positiecoördinaten van vertices zijn globaal: primitieven hebben
-geen eigen coördinatensysteem.
+vertex array. PositiecoÃ¶rdinaten van vertices zijn globaal: primitieven hebben
+geen eigen coÃ¶rdinatensysteem.
 <p>
 Naar textures wordt verwezen met een indexnummer. 0 is de eerste texture, 1 de
 tweede, enzovoort. -1 betekent "geen texture". Welk texturebestand uiteindelijk
@@ -171,7 +172,7 @@ Your choice: 2
 Enter filename: tiles/tunnelin1.glb
 </pre>
 Laad een geometriebestand. Merge as a LOD betekent dat u een geladen bestand
-kunt samenvoegen met de huidige scene, waar het nieuwe bestand één van de LODs
+kunt samenvoegen met de huidige scene, waar het nieuwe bestand Ã©Ã©n van de LODs
 van het model wordt. Als u gewoon de huidige scene wilt vervangen met het
 geladen bestand, antwoord dan "n" op die eerste vraag. Oude Ultimate Stunts *.gl
 bestanden kunnen geladen worden met de *.glt loader.
@@ -262,10 +263,10 @@ Normalen spiegelen kan helpen om de belichting goed te krijgen.
 Clamp in value:30
 Clamp out value:30
 </pre>
-Deze functie selecteert alle coördinaten die <i>dicht bij</i> de in value
+Deze functie selecteert alle coÃ¶rdinaten die <i>dicht bij</i> de in value
 zitten, en stelt deze gelijk aan de out value. Dit kan nuttig zijn,
 bijvoorbeeld, om de randen van een tilemodel exact de juiste afmetingen te
-geven, als importeren en exporteren afrondfouten heeft gecreëerd.
+geven, als importeren en exporteren afrondfouten heeft gecreÃ«erd.
 <p>
 <a name="P2"></a><u>P: Splits</u>
 <pre>
@@ -273,8 +274,8 @@ Give axis (x, y or z):y
 Give limit value:12
 Do you want to keep everything above this value? (y/n):n
 </pre>
-Met deze functie kunt u de scene splitsen in twee delen, één deel bewaren
-en het andere wissen. Het splitsen kan gedaan worden door naar de coördinaten
+Met deze functie kunt u de scene splitsen in twee delen, Ã©Ã©n deel bewaren
+en het andere wissen. Het splitsen kan gedaan worden door naar de coÃ¶rdinaten
 van de vertices te kijken. Driehoeken die gedeeltelijk in en gedeeltelijk uit
 het geselecteerde gebied liggen worden gewist.
 <p>
@@ -290,12 +291,12 @@ kan bestaan uit de zelfde polygonen die gebruikt worden voor graphics. Om te
 zien op wat voor soort primitieven deze functie zou moeten worden gebruikt, laad
 een auto body model: we hebben het over de blauwe doorzichtige vlakken.
 <p>
-<a name="g"></a><u>g: Genereer normalen, texture vervangingskleuren of texture coördinaten</u>
+<a name="g"></a><u>g: Genereer normalen, texture vervangingskleuren of texture coÃ¶rdinaten</u>
 <pre>
 Generate normal vectors for this primitive (y/n)? y
 </pre>
 Deze functie bevat enkele functies die sommige data automatisch genereren.
-Terwijl sommige van deze nog niet geïmplementeerd zijn, is de
+Terwijl sommige van deze nog niet geÃ¯mplementeerd zijn, is de
 normaal-genereer-functie dat wel, en deze is erg nuttig als er iets is misgegaan
 met het importeren van een ronde vorm.
 
@@ -312,7 +313,7 @@ Enter the new position of the z-axis: 0,0,1
 </pre>
 Roteert een primitieve of de hele scene. U kunt kiezen om te roteren rond de
 x, y of z as. Als u geen van deze kiest, dan kunt u een transformatiematrix
-invoeren door de nieuwe posities van de coördinaatassen te geven. Als u dit
+invoeren door de nieuwe posities van de coÃ¶rdinaatassen te geven. Als u dit
 niet wilt doen, dan laat het invoeren van "1,0,0" voor de x-as, "0,1,0" voor
 de y-as en "0,0,1" voor de z-as uw model onveranderd. U kunt dit
 matrix-gereedschap ook gebruiken voor schalen. Bijvoorbeeld, invoeren van
@@ -331,10 +332,10 @@ Transleer een primitive of de hele scene. U kunt de translatievector geven.
 Enter the new position of the x-axis: 2,0
 Enter the new position of the y-axis: 0,2
 </pre>
-Roteer de texture-coördinaten van de geselecteerde primitieve. Dit kan gedaan
+Roteer de texture-coÃ¶rdinaten van de geselecteerde primitieve. Dit kan gedaan
 worden door een 2D transformatiematrix in te voeren (die de nieuwe 2D posities
 van de oude x-as en y-as bevat). Uiteraard kan dit ook gebruikt worden voor
-het schalen van texture-coördinaten. Mijn excuses aan iedereen die nooit
+het schalen van texture-coÃ¶rdinaten. Mijn excuses aan iedereen die nooit
 matrix-wiskunde gehad heeft op school. Ik weet dat dit gewoon eenvoudiger is
 voor mij als programmeur, maar niet voor u als gebruiker.
 <p>
@@ -342,7 +343,7 @@ voor mij als programmeur, maar niet voor u als gebruiker.
 <pre>
 Enter translation vector: 0.5,0
 </pre>
-Transleer de texture-coördinaten van de geselecteerde primitieve. U kunt
+Transleer de texture-coÃ¶rdinaten van de geselecteerde primitieve. U kunt
 gewoon de 2D translatievector invoeren.
 <p>
 <h3>Bewerk functies</h3>
@@ -352,7 +353,7 @@ Selecteer een primitieve
 <p>
 <a name="v"></a><u>v: Selecteer vertex</u>
 <p>
-Selecteer één van de vertices van de geselecteerde primitieve
+Selecteer Ã©Ã©n van de vertices van de geselecteerde primitieve
 <p>
 <a name="n"></a><u>n: Niewe primitieve, vertex of driehoek</u>
 <pre>

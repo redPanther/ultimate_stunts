@@ -30,6 +30,7 @@ extern "C" void cygwin_conv_to_full_win32_path(const char *path, char *win32_pat
 
 #include "fileselect.h"
 #include "uidraw.h"
+#include "utf8.h"
 
 #include "cfile.h"
 
@@ -227,7 +228,7 @@ int CFileSelect::onRedraw()
 	float u = uiUnit(), size = 12.0 * u;
 	if(uiTextWidth(dir, size) > 0.9 * m_W)
 	{
-		while(dir.length() > 1 && uiTextWidth("..." + dir, size) > 0.9 * m_W) dir = dir.mid(1);
+		while(dir.length() > 1 && uiTextWidth("..." + dir, size) > 0.9 * m_W) dir = utf8Right(dir, utf8Length(dir) - 1);
 		dir = "..." + dir;
 	}
 	uiText(0.5 * m_W, 0.84 * m_H, size, dir, uiDimTextColor, eUICenter);

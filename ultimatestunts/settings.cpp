@@ -21,6 +21,7 @@
 
 #include "lconfig.h"
 #include "settings.h"
+#include "utf8.h"
 
 CGameSettings::CGameSettings(CGameWinSystem *winsys)
 {
@@ -359,7 +360,7 @@ void CGameSettings::addGamepadSettings(const CString &section)
 		if(name == "")
 			label += _("not connected");
 		else
-			label += name.length() > 22 ? name.mid(0, 20) + "..." : name;
+			label += utf8Length(name) > 22 ? utf8Left(name, 20) + "..." : name;
 		addOption(i + 1, label);
 	}
 

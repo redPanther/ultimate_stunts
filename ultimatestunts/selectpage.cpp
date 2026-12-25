@@ -22,6 +22,7 @@
 #include "selectpage.h"
 #include "translate.h"
 #include "uidraw.h"
+#include "utf8.h"
 #include "usgl.h"
 
 #define LOAD_DELAY 180 //ms; loading takes some time, so not while the user is still searching
@@ -92,11 +93,13 @@ int CSelectPage::onKeyPress(int key)
 		case SDLK_RIGHT: m_Button = (m_Button + 1) % m_Buttons.size(); break;
 		default:
 			//The next one with this letter
-			if(key < 256 && isalnum(key))
+			if(key < 128 ? isalnum(key) : key <= 0x10FFFF)
 				for(int i = 1; i <= number; i++)
 				{
 					const CString &line = m_Lines[(selected + i) % number];
-					if(line != "" && tolower((unsigned char)line[0]) == tolower(key))
+					size_t pos = 0;
+					int first = line == "" ? 0 : utf8Next(line, pos);
+					if(first == key || (first < 128 && key < 128 && tolower(first) == tolower(key)))
 					{
 						select((selected + i) % number);
 						break;

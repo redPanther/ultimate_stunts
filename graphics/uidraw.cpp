@@ -23,6 +23,7 @@
 #include "texture.h"
 #include "uidraw.h"
 #include "uifontmetrics.h"
+#include "utf8.h"
 #include "winsystem.h"
 
 const SUIColor uiPanelColor(0.02, 0.05, 0.10, 0.78);
@@ -47,7 +48,7 @@ static CTexture *loadUIFont()
 	CParamList plist;
 	SParameter p;
 	p.name = "sizex";
-	p.value = 1024;
+	p.value = 2048;
 	plist.push_back(p);
 	p.name = "sizey";
 	p.value = 1024;
@@ -259,11 +260,18 @@ void uiNeedle(float length, float tail, float halfWidth, const SUIColor &color)
 	drawSmoothShape(points, normals, color);
 }
 
+//The place of a character in the font. The first one is a box, for characters that are missing.
+static unsigned int findGlyph(unsigned int code)
+{
+	const unsigned int *end = uiFontCode + uiFontGlyphs, *i = std::lower_bound(uiFontCode, end, code);
+	return i != end && *i == code ? i - uiFontCode : 0;
+}
+
 float uiTextWidth(const CString &text, float size)
 {
 	float ret = 0.0;
-	for(unsigned int i = 0; i < text.length(); i++)
-		ret += uiFontWidth[(unsigned char)text[i]];
+	for(size_t pos = 0; pos < text.length();)
+		ret += uiFontWidth[findGlyph(utf8Next(text, pos))];
 	return ret * size;
 }
 
@@ -277,7 +285,7 @@ void uiTextFit(float x, float y, float size, const CString &text,
 	if(size < smallest)
 	{
 		size = smallest;
-		while(shown.length() > 0 && uiTextWidth(shown + "...", size) > maxWidth) shown = shown.mid(0, shown.length() - 1);
+		while(shown != "" && uiTextWidth(shown + "...", size) > maxWidth) shown = utf8Left(shown, utf8Length(shown) - 1);
 		shown += "...";
 	}
 	uiText(x, y, size, shown, color, align);
@@ -296,20 +304,21 @@ void uiText(float x, float y, float size, const CString &text,
 	loadUIFont()->draw();
 	glColor4f(color.r, color.g, color.b, color.a);
 	glBegin(GL_QUADS);
-	for(unsigned int i = 0; i < text.length(); i++)
+	const float du = 1.0 / uiFontColumns, dv = 1.0 / uiFontRows;
+	for(size_t pos = 0; pos < text.length();)
 	{
-		unsigned char c = text[i];
-		float u = (c % 16) / 16.0, v = 1.0 - (c / 16 + 1) / 16.0, d = 1.0 / 16.0;
+		unsigned int glyph = findGlyph(utf8Next(text, pos));
+		float u = (glyph % uiFontColumns) * du, v = 1.0 - (glyph / uiFontColumns + 1) * dv;
 		float x0 = x - uiFontLeft * size, cell = uiFontCell * size;
 		glTexCoord2f(u, v);
 		glVertex2f(x0, y);
-		glTexCoord2f(u + d, v);
+		glTexCoord2f(u + du, v);
 		glVertex2f(x0 + cell, y);
-		glTexCoord2f(u + d, v + d);
+		glTexCoord2f(u + du, v + dv);
 		glVertex2f(x0 + cell, y + cell);
-		glTexCoord2f(u, v + d);
+		glTexCoord2f(u, v + dv);
 		glVertex2f(x0, y + cell);
-		x += uiFontWidth[c] * size;
+		x += uiFontWidth[glyph] * size;
 	}
 	glEnd();
 }

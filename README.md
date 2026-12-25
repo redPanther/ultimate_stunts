@@ -132,8 +132,9 @@ in "Settings – Game", without a restart.
 
 New texts in the code are written in English, in `_("...")`. `python3 tools/translations.py`
 copies them to `po/`. Translate them in the `po/*.po` files, and run the script again.
-A test makes sure that all languages are complete. The menu font only has the characters
-of ISO 8859-1.
+A test makes sure that all languages are complete. All files and
+texts are UTF-8. The font has the Latin, Greek and Cyrillic letters of the European languages;
+`tools/makemenufont.py` makes it.
 
 ## Playing
 
