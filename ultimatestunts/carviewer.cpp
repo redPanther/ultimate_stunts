@@ -170,9 +170,17 @@ void CCarViewer::update()
 	const float angle = fmodf(24.0 * timer.getTime(), 360.0);
 
 	//Further away if the view is narrow
-	const float ratio = float(m_W) / m_H, view = 0.23;
+	const float ratio = float(m_W) / m_H;
+	float view = 0.23;
 	const float room = std::min(ratio * (1.0 - fabsf(m_ShiftX)), 1.55 * (1.0 - fabsf(m_ShiftY)));
-	const float distance = 3.5 / (view * std::max(0.3f, room));
+	float distance = 3.5 / (view * std::max(0.3f, room));
+	const float maxDistance = STAGE_RADIUS - 2.0;
+	if(distance > maxDistance)
+	{
+		//Stay inside the hall, and look at a larger part of it instead
+		view *= distance / maxDistance;
+		distance = maxDistance;
+	}
 	const CVector target(0, 0.35, 0), from = target + distance * CVector(0, 0.15, 0.989);
 	CMatrix ori;
 	ori.targetZ(from - target, true);

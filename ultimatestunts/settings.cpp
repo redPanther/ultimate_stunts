@@ -13,6 +13,8 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <cctype>
+#include <cmath>
 #include <cstdio>
 
 #include "translate.h"
@@ -185,6 +187,13 @@ void CGameSettings::update()
 	add(SSetting::eChoice, "graphics", "style", "modern", _("Graphics style"));
 	addOption("modern", _("Modern"));
 	addOption("1990", _("Like in 1990"), _("Large pixels, plain colors and no shadows."));
+	add(SSetting::eChoice, "", "quality", "high", _("Graphics quality"),
+		_("Sets many of the graphics settings and effects at once."));
+	addOption("low", _("Low"), _("For slow computers."));
+	addOption("medium", _("Medium"));
+	addOption("high", _("High"), _("The default. For most computers with a graphics card."));
+	addOption("maximum", _("Maximum"), _("Everything at full quality, for fast graphics cards."));
+	if(getQuality() == "custom") addOption("custom", _("Custom"), _("You have changed single settings."));
 	const unsigned int fullscreen = m_Tabs.back().settings.size();
 	add(SSetting::eSwitch, "display", "fullscreen", "false", _("Full screen"));
 	add(SSetting::eChoice, "display", "resolution", "800x600", _("Resolution"));
@@ -391,8 +400,81 @@ void CGameSettings::addGamepadSettings(const CString &section)
 ----------------------------------------
 */
 
+//What the levels of the graphics quality mean. "high" has the values of new installations.
+//Not in here: the style, everything about the monitor, the fog, and what the race needs.
+struct SQualitySetting
+{
+	const char *section, *field;
+	const char *values[4];
+};
+
+static const char *qualityLevels[] = {"low", "medium", "high", "maximum"};
+
+static const SQualitySetting qualitySettings[] = {
+	{"graphics", "antialiasing", {"0", "2", "4", "8"}},
+	{"graphics", "visible_tiles", {"5", "6", "7", "20"}},
+	{"graphics", "texture_maxsize", {"128", "256", "512", "4096"}},
+	{"graphics", "background_size", {"256", "512", "512", "4096"}},
+	{"graphics", "texture_smooth", {"true", "true", "true", "true"}},
+	{"graphics", "shaders", {"false", "true", "true", "true"}},
+	{"graphics", "realistic_sky", {"false", "true", "true", "true"}},
+	{"graphics", "shadow_map_size", {"1024", "1024", "2048", "4096"}},
+	{"graphics", "shadow_size", {"64", "128", "256", "512"}},
+	{"graphics", "shadows_smooth", {"true", "true", "true", "true"}},
+	{"graphics", "transparency", {"blend", "blend", "blend", "blend"}},
+	{"graphics", "movingobjectlod", {"-1", "-3", "-3", "-3"}},
+	{"graphics", "reflectiondist", {"0", "100", "200", "500"}},
+	{"graphics", "reflection_size", {"128", "128", "256", "512"}}, //has to fit into the window
+	{"graphics", "updatereflection", {"false", "true", "true", "true"}},
+	{"graphics", "updatereflectionallsides", {"false", "false", "true", "true"}},
+	{"graphics", "updatereflectionallobjects", {"false", "false", "false", "false"}}, //slow, and hardly visible
+	{"graphics", "reflectiondrawmovingobjects", {"false", "false", "false", "true"}},
+	{"graphics", "lensflare_enable", {"false", "true", "true", "true"}},
+	{"animation", "crashsmoke", {"false", "true", "true", "true"}},
+	{"animation", "enable", {"false", "true", "true", "true"}},
+	{"animation", "watertesselation", {"1", "5", "10", "20"}}};
+
+#define DEFAULT_QUALITY 2
+
+static bool isSameValue(const CString &a, const CString &b)
+{
+	if(a == b) return true;
+	bool number = b != "" && (isdigit((unsigned char)b[0]) || b[0] == '-');
+	return number && a != "" && fabsf(CString(a).toFloat() - CString(b).toFloat()) < 0.001; //200 and 200.0
+}
+
+CString CGameSettings::getQuality()
+{
+	for(unsigned int level = 0; level < 4; level++)
+	{
+		bool same = true;
+		for(const SQualitySetting &s : qualitySettings)
+		{
+			CString value = theMainConfig->getValue(s.section, s.field);
+			if(value == "") value = s.values[DEFAULT_QUALITY]; //missing in older configuration files
+			if(!isSameValue(value, s.values[level])) same = false;
+		}
+		if(same) return qualityLevels[level];
+	}
+	return "custom";
+}
+
+void CGameSettings::setQuality(const CString &quality)
+{
+	for(unsigned int level = 0; level < 4; level++)
+	{
+		if(quality != qualityLevels[level]) continue;
+		CString samples = theMainConfig->getValue("graphics", "antialiasing");
+		for(const SQualitySetting &s : qualitySettings)
+			theMainConfig->setValue(s.section, s.field, s.values[level]);
+		if(!isSameValue(samples, theMainConfig->getValue("graphics", "antialiasing")))
+			m_Notice = _("Smooth edges change after restarting the game.");
+	}
+}
+
 CString CGameSettings::getValue(const SSetting &setting) const
 {
+	if(setting.field == "quality") return getQuality();
 	if(setting.field == "keyset") return m_KeySet;
 	if(setting.field == "device") return m_ShowGamepad;
 
@@ -428,6 +510,10 @@ void CGameSettings::setValue(const SSetting &setting, const CString &value)
 	else if(setting.field == "device")
 	{
 		m_ShowGamepad = value == "true";
+	}
+	else if(setting.field == "quality")
+	{
+		setQuality(value);
 	}
 	else if(setting.field == "fullscreen")
 	{

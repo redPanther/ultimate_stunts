@@ -542,6 +542,9 @@ msgstr "Cruzamento (terra)"
 msgid "Crossroad (Ice)"
 msgstr "Cruzamento (gelo)"
 
+msgid "Custom"
+msgstr "Personalizada"
+
 msgid "Damage"
 msgstr "Dano"
 
@@ -698,6 +701,9 @@ msgstr "Toda colisão de verdade destrói o carro, como no jogo original."
 msgid "Everybody"
 msgstr "Todos"
 
+msgid "Everything at full quality, for fast graphics cards."
+msgstr "Qualidade total, para placas de vídeo rápidas."
+
 msgid "Excuse me, may I?"
 msgstr "Com licença, posso?"
 
@@ -747,6 +753,9 @@ msgstr "Neblina"
 
 msgid "Fog color:"
 msgstr "Cor da neblina:"
+
+msgid "For slow computers."
+msgstr "Para computadores lentos."
 
 #, c-format
 msgid "Frame rate: %.1f FPS"
@@ -812,6 +821,9 @@ msgstr "Objetivo"
 msgid "Graphics"
 msgstr "Gráficos"
 
+msgid "Graphics quality"
+msgstr "Qualidade gráfica"
+
 msgid "Graphics style"
 msgstr "Estilo gráfico"
 
@@ -833,6 +845,9 @@ msgstr "Ajuda nas curvas"
 
 msgid "Hides the end of the viewing distance."
 msgstr "Esconde o fim da distância de visão."
+
+msgid "High"
+msgstr "Alta"
 
 msgid "Higher values are faster, but uglier."
 msgstr "Valores maiores são mais rápidos, mas mais feios."
@@ -1044,6 +1059,9 @@ msgstr "Looping, meio"
 msgid "Looping top"
 msgstr "Looping, topo"
 
+msgid "Low"
+msgstr "Baixa"
+
 msgid "Manual"
 msgstr "Manual"
 
@@ -1052,6 +1070,9 @@ msgstr "Muitos"
 
 msgid "Masters league"
 msgstr "Liga dos mestres"
+
+msgid "Maximum"
+msgstr "Máxima"
 
 msgid "Maximum steps per frame"
 msgstr "Passos por quadro (máx.)"
@@ -1435,6 +1456,9 @@ msgstr "Vender %s por %s?"
 msgid "Sell this car"
 msgstr "Vender este carro"
 
+msgid "Sets many of the graphics settings and effects at once."
+msgstr "Ajusta muitas opções gráficas e efeitos de uma vez."
+
 msgid "Settings"
 msgstr "Configurações"
 
@@ -1509,6 +1533,9 @@ msgstr "Fumaça de carros danificados"
 
 msgid "Smooth edges"
 msgstr "Bordas suaves"
+
+msgid "Smooth edges change after restarting the game."
+msgstr "A suavização das bordas muda após reiniciar o jogo."
 
 msgid "Smooth shading"
 msgstr "Sombreamento suave"
@@ -1621,6 +1648,9 @@ msgstr "O carro freia cedo e ajuda você a virar."
 
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "O carro freia se estiver rápido demais para a próxima curva."
+
+msgid "The default. For most computers with a graphics card."
+msgstr "O padrão. Para a maioria das placas de vídeo."
 
 msgid "The gears change by themselves."
 msgstr "As marchas trocam sozinhas."
@@ -1898,6 +1928,9 @@ msgstr "Você não tem dinheiro suficiente para isso."
 
 msgid "You finished (waiting for other players)"
 msgstr "Você terminou (aguardando pelos demais jogadores)"
+
+msgid "You have changed single settings."
+msgstr "Você alterou opções individuais."
 
 msgid "You need a car first."
 msgstr "Primeiro você precisa de um carro."

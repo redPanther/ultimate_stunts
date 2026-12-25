@@ -542,6 +542,9 @@ msgstr "Kruising (zand)"
 msgid "Crossroad (Ice)"
 msgstr "Kruising (ijs)"
 
+msgid "Custom"
+msgstr "Aangepast"
+
 msgid "Damage"
 msgstr "Schade"
 
@@ -698,6 +701,9 @@ msgstr "Elke echte botsing vernielt de auto, net als in het originele spel."
 msgid "Everybody"
 msgstr "Iedereen"
 
+msgid "Everything at full quality, for fast graphics cards."
+msgstr "Volle kwaliteit, voor snelle grafische kaarten."
+
 msgid "Excuse me, may I?"
 msgstr "Pardon, mag ik even?"
 
@@ -747,6 +753,9 @@ msgstr "Mist"
 
 msgid "Fog color:"
 msgstr "Mistkleur:"
+
+msgid "For slow computers."
+msgstr "Voor trage computers."
 
 #, c-format
 msgid "Frame rate: %.1f FPS"
@@ -812,6 +821,9 @@ msgstr "Doel"
 msgid "Graphics"
 msgstr "Beeld"
 
+msgid "Graphics quality"
+msgstr "Grafische kwaliteit"
+
 msgid "Graphics style"
 msgstr "Grafische stijl"
 
@@ -833,6 +845,9 @@ msgstr "Hulp in bochten"
 
 msgid "Hides the end of the viewing distance."
 msgstr "Verbergt het einde van de zichtafstand."
+
+msgid "High"
+msgstr "Hoog"
 
 msgid "Higher values are faster, but uglier."
 msgstr "Hogere waarden zijn sneller, maar lelijker."
@@ -1044,6 +1059,9 @@ msgstr "Looping, midden"
 msgid "Looping top"
 msgstr "Looping, bovenkant"
 
+msgid "Low"
+msgstr "Laag"
+
 msgid "Manual"
 msgstr "Handmatig"
 
@@ -1052,6 +1070,9 @@ msgstr "Veel"
 
 msgid "Masters league"
 msgstr "Meesterliga"
+
+msgid "Maximum"
+msgstr "Maximaal"
 
 msgid "Maximum steps per frame"
 msgstr "Stappen per beeld (max.)"
@@ -1435,6 +1456,9 @@ msgstr "%s verkopen voor %s?"
 msgid "Sell this car"
 msgstr "Verkoop deze auto"
 
+msgid "Sets many of the graphics settings and effects at once."
+msgstr "Stelt veel grafische instellingen en effecten in één keer in."
+
 msgid "Settings"
 msgstr "Instellingen"
 
@@ -1509,6 +1533,9 @@ msgstr "Rook bij schade"
 
 msgid "Smooth edges"
 msgstr "Gladde randen"
+
+msgid "Smooth edges change after restarting the game."
+msgstr "De gladde randen veranderen na het herstarten van het spel."
 
 msgid "Smooth shading"
 msgstr "Vloeiende schaduwering"
@@ -1621,6 +1648,9 @@ msgstr "De auto remt vroeg en helpt bij het sturen."
 
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "De auto remt als hij te snel is voor de volgende bocht."
+
+msgid "The default. For most computers with a graphics card."
+msgstr "De standaard. Voor de meeste grafische kaarten."
 
 msgid "The gears change by themselves."
 msgstr "Het schakelen gaat vanzelf."
@@ -1898,6 +1928,9 @@ msgstr "U hebt hier niet genoeg geld voor."
 
 msgid "You finished (waiting for other players)"
 msgstr "U bent gefinished (wacht op andere spelers)"
+
+msgid "You have changed single settings."
+msgstr "Je hebt losse instellingen gewijzigd."
 
 msgid "You need a car first."
 msgstr "U hebt eerst een auto nodig."

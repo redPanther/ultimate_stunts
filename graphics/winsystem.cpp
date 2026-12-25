@@ -127,8 +127,8 @@ CWinSystem::CWinSystem(const CString &caption, const char *desktopEntry)
 	CString samples = theMainConfig->getValue("graphics", "antialiasing");
 	int numSamples = (samples == "") ? 4 : samples.toInt();
 
-	//Not every driver supports anti-aliasing: if it fails, try again without it
-	for(; m_GLContext == nullptr && numSamples >= 0; numSamples = (numSamples > 1) ? 0 : -1)
+	//Not every driver supports anti-aliasing, or so much of it: if it fails, try again with less
+	for(; m_GLContext == nullptr && numSamples >= 0; numSamples = (numSamples > 3) ? numSamples / 2 : ((numSamples > 0) ? 0 : -1))
 	{
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, numSamples > 1);
 		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, numSamples > 1 ? numSamples : 0);

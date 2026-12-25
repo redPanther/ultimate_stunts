@@ -541,6 +541,9 @@ msgstr "Kereszteződés (föld)"
 msgid "Crossroad (Ice)"
 msgstr "Kereszteződés (jég)"
 
+msgid "Custom"
+msgstr "Egyéni"
+
 msgid "Damage"
 msgstr "Sérülés"
 
@@ -697,6 +700,9 @@ msgstr "Minden komoly ütközés összetöri az autót, mint az eredeti játékb
 msgid "Everybody"
 msgstr "Mindenki"
 
+msgid "Everything at full quality, for fast graphics cards."
+msgstr "Teljes minőség, gyors videokártyákhoz."
+
 msgid "Excuse me, may I?"
 msgstr "Elnézést, szabad?"
 
@@ -746,6 +752,9 @@ msgstr "Köd"
 
 msgid "Fog color:"
 msgstr "Köd színe:"
+
+msgid "For slow computers."
+msgstr "Lassú számítógépekhez."
 
 #, c-format
 msgid "Frame rate: %.1f FPS"
@@ -811,6 +820,9 @@ msgstr "Cél"
 msgid "Graphics"
 msgstr "Grafika"
 
+msgid "Graphics quality"
+msgstr "Grafikai minőség"
+
 msgid "Graphics style"
 msgstr "Grafikai stílus"
 
@@ -832,6 +844,9 @@ msgstr "Kanyarsegéd"
 
 msgid "Hides the end of the viewing distance."
 msgstr "Elrejti a látótávolság határát."
+
+msgid "High"
+msgstr "Magas"
 
 msgid "Higher values are faster, but uglier."
 msgstr "A nagyobb értékek gyorsabbak, de csúnyábbak."
@@ -1043,6 +1058,9 @@ msgstr "Hurok, középső rész"
 msgid "Looping top"
 msgstr "Hurok, felső rész"
 
+msgid "Low"
+msgstr "Alacsony"
+
 msgid "Manual"
 msgstr "Kézi"
 
@@ -1051,6 +1069,9 @@ msgstr "Sok"
 
 msgid "Masters league"
 msgstr "Mesterliga"
+
+msgid "Maximum"
+msgstr "Maximális"
 
 msgid "Maximum steps per frame"
 msgstr "Lépések képkockánként (max.)"
@@ -1434,6 +1455,9 @@ msgstr "Eladja ezt: %s, ennyiért: %s?"
 msgid "Sell this car"
 msgstr "Autó eladása"
 
+msgid "Sets many of the graphics settings and effects at once."
+msgstr "Sok grafikai beállítást és effektust állít be egyszerre."
+
 msgid "Settings"
 msgstr "Beállítások"
 
@@ -1508,6 +1532,9 @@ msgstr "Sérült autók füstje"
 
 msgid "Smooth edges"
 msgstr "Élsimítás"
+
+msgid "Smooth edges change after restarting the game."
+msgstr "Az élsimítás a játék újraindítása után változik."
 
 msgid "Smooth shading"
 msgstr "Sima árnyalás"
@@ -1620,6 +1647,9 @@ msgstr "Az autó korán fékez, és segít kormányozni."
 
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "Az autó fékez, ha túl gyors a következő kanyarhoz."
+
+msgid "The default. For most computers with a graphics card."
+msgstr "Alapbeállítás. A legtöbb videokártyához."
 
 msgid "The gears change by themselves."
 msgstr "A fokozatok maguktól váltanak."
@@ -1896,6 +1926,9 @@ msgstr "Erre nincs elég pénze."
 
 msgid "You finished (waiting for other players)"
 msgstr "Célba értél (várjuk a többi játékost)"
+
+msgid "You have changed single settings."
+msgstr "Egyes beállításokat módosítottál."
 
 msgid "You need a car first."
 msgstr "Előbb egy autóra van szüksége."
