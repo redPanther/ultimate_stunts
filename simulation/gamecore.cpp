@@ -34,7 +34,6 @@
 
 #include "gamecore.h"
 
-#define TEMPREPLAYFILE "last_race.repl"
 
 CGameCore::CGameCore()
 {
@@ -69,7 +68,7 @@ bool CGameCore::initLocalGame(const CString &trackfile)
 	m_ClientNet = nullptr;
 
 	m_TrackFile = trackfile;
-	m_ReplayFile = TEMPREPLAYFILE;
+	m_ReplayFile = LAST_REPLAY_FILE;
 	m_GameType = eLocalGame;
 
 	resetGame();
@@ -99,12 +98,12 @@ bool CGameCore::initClientGame(const CString &host, unsigned int port, bool keep
 		return false;
 	}
 
-	m_ReplayFile = TEMPREPLAYFILE;
+	m_ReplayFile = LAST_REPLAY_FILE;
 
 	//Deleting it will make the client to download it from the server
 	//at the end of the game
 	if(!keepOldReplay)
-		deleteDataFile(TEMPREPLAYFILE);
+		deleteDataFile(LAST_REPLAY_FILE);
 
 	m_GameType = eNetworkGame;
 

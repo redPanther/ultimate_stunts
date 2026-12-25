@@ -20,8 +20,6 @@
 
 #include "netfilecontrol.h"
 
-#include "gamecore.cpp"
-
 #include "clientnet.h"
 #include "filechunk.h"
 #include "datafile.h"
@@ -32,7 +30,7 @@ static const unsigned int MAX_FILE_SIZE = 64 * 1024 * 1024;
 
 bool isTransferFile(const CString &name)
 {
-	if(name == TEMPREPLAYFILE) return true; //the client looks at the race of the server
+	if(name == LAST_REPLAY_FILE) return true; //the client looks at the race of the server
 
 	bool known = false;
 	for(const char *folder : {"cars/", "environment/", "misc/", "textures/", "tiles/", "tracks/"})
