@@ -19,6 +19,7 @@ With files: imports them, shows their data, and lets a computer player drive wit
 */
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 #include "carimport.h"
@@ -327,6 +328,28 @@ static void testCockpit()
 	s.time += 1.0;
 	c.update(s);
 	check(getPixel(c, 271, 151) == colors[8], "the gears are hidden again");
+
+	//Finer pixels: only the changed rows are made, but the result is the same as for a new picture
+	int first = 0, last = 0;
+	for(int i = 0; i < 30; i++)
+	{
+		s.steer = sinf(i);
+		s.speed = 3.0 * (i % 4);
+		s.time += 0.1;
+		s.gear = 1 + i / 10;
+		c.update(s);
+		c.getFinePixels(first, last);
+	}
+	CStuntsCockpit fresh;
+	fresh.load(makeCockpitPictures(), makeCockpitParts(), makeData());
+	s.gear = 1;
+	s.time += 10.0;
+	c.update(s);
+	c.getFinePixels(first, last);
+	const std::vector<unsigned char> fine = c.getFinePixels(first, last);
+	check(first == last, "nothing to do without a change");
+	fresh.update(s);
+	check(fresh.getFinePixels(first, last) == fine && first == 0 && last == CStuntsCockpit::eFineScale * CStuntsCockpit::eHeight, "finer pixels");
 
 	//Damaged files
 	const CBinBuffer good[] = {makeCockpitPictures(), makeCockpitParts(), makeData()};

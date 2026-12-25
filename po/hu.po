@@ -159,6 +159,9 @@ msgstr "Grafikusok:"
 msgid "As in 1990: in the highest gear, a hill makes you even faster."
 msgstr "Mint 1990-ben: legfelső fokozatban egy domb még gyorsabbá tesz."
 
+msgid "As in the original, with 200 lines."
+msgstr "Mint az eredetiben, 200 sorral."
+
 msgid "As many frames as possible; the picture can tear."
 msgstr "A lehető legtöbb képkocka; a kép széteshet."
 
@@ -1002,6 +1005,9 @@ msgstr "Táj"
 msgid "Language"
 msgstr "Nyelv"
 
+msgid "Large"
+msgstr "Nagy"
+
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Nagy képpontok, egyszerű színek, árnyékok nélkül."
 
@@ -1240,6 +1246,9 @@ msgstr "Csak ezzel a nagyon régi videokártyával kapcsolatos hibák esetén."
 
 msgid "Only for the classic driving physics."
 msgstr "Csak a klasszikus vezetési modellhez."
+
+msgid "Only the colors are like in 1990."
+msgstr "Csak a színek olyanok, mint 1990-ben."
 
 msgid "Only very hard collisions wreck the car."
 msgstr "Csak a nagyon erős ütközések törik össze az autót."
@@ -1570,6 +1579,9 @@ msgstr "Szimulációs lépésköz"
 msgid "Size"
 msgstr "Méret"
 
+msgid "Size of the pixels"
+msgstr "Képpontok mérete"
+
 msgid "Sky color:"
 msgstr "Égbolt színe:"
 
@@ -1581,6 +1593,9 @@ msgstr "Lassítás"
 
 msgid "Slow motion replays"
 msgstr "Lassított visszajátszások"
+
+msgid "Small"
+msgstr "Kicsi"
 
 msgid "Smoke from damaged cars"
 msgstr "Sérült autók füstje"

@@ -36,6 +36,7 @@
 #include "stunts.h"
 #include "datafile.h"
 #include "lconfig.h"
+#include "retro.h"
 
 #include "dashboard.h"
 
@@ -152,20 +153,28 @@ void CDashboard::drawCockpit(unsigned int w, unsigned int h, const CCar *car)
 	state.engine = car->m_Engine.m_MainAxisW * car->m_Engine.getGearRatio();
 	state.gear = car->m_Engine.m_Gear;
 	state.time = theWorld->m_LastTime;
-	const bool changed = m_Cockpit->update(state), first = m_CockpitTexture == 0;
-	if(first) glGenTextures(1, &m_CockpitTexture);
+	const bool changed = m_Cockpit->update(state);
+	const int scale = hasOldCockpit() ? 1 : CStuntsCockpit::eFineScale, width = scale * CStuntsCockpit::eFullWidth, height = scale * CStuntsCockpit::eHeight;
+	const bool first = m_CockpitTexture == 0 || scale != m_CockpitScale;
+	if(m_CockpitTexture == 0) glGenTextures(1, &m_CockpitTexture);
+	m_CockpitScale = scale;
 	glBindTexture(GL_TEXTURE_2D, m_CockpitTexture);
-	if(first)
-	{
-		//Large pixels with sharp edges, as in 1990
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-	}
 	if(changed || first)
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, CStuntsCockpit::eFullWidth, CStuntsCockpit::eHeight, 0,
-			GL_RGBA, GL_UNSIGNED_BYTE, m_Cockpit->getPixels().data());
+	{
+		int begin = 0, end = height;
+		const std::vector<unsigned char> &pixels = scale == 1 ? m_Cockpit->getPixels() : m_Cockpit->getFinePixels(begin, end);
+		if(first)
+		{
+			//The old pixels have sharp edges
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, scale == 1 ? GL_NEAREST : GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, scale != 1 ? GL_LINEAR : GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+		}
+		else if(end > begin)
+			glTexSubImage2D(GL_TEXTURE_2D, 0, 0, begin, width, end - begin, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data() + 4 * size_t(width) * begin);
+	}
 
 	//The picture has 4:3; on wide screens a part of its borders is visible too
 	const float part = std::max(1.0, w / (h * 4.0 / 3.0)) * CStuntsCockpit::eWidth / CStuntsCockpit::eFullWidth;

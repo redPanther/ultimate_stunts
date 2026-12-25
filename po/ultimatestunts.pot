@@ -160,6 +160,9 @@ msgstr ""
 msgid "As in 1990: in the highest gear, a hill makes you even faster."
 msgstr ""
 
+msgid "As in the original, with 200 lines."
+msgstr ""
+
 msgid "As many frames as possible; the picture can tear."
 msgstr ""
 
@@ -1003,6 +1006,9 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
+msgid "Large"
+msgstr ""
+
 msgid "Large pixels, plain colors and no shadows."
 msgstr ""
 
@@ -1240,6 +1246,9 @@ msgid "Only for problems with this very old graphics card."
 msgstr ""
 
 msgid "Only for the classic driving physics."
+msgstr ""
+
+msgid "Only the colors are like in 1990."
 msgstr ""
 
 msgid "Only very hard collisions wreck the car."
@@ -1571,6 +1580,9 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
+msgid "Size of the pixels"
+msgstr ""
+
 msgid "Sky color:"
 msgstr ""
 
@@ -1581,6 +1593,9 @@ msgid "Slow motion"
 msgstr ""
 
 msgid "Slow motion replays"
+msgstr ""
+
+msgid "Small"
 msgstr ""
 
 msgid "Smoke from damaged cars"

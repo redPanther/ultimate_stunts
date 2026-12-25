@@ -160,6 +160,9 @@ msgstr "Artistiek ontwerpers:"
 msgid "As in 1990: in the highest gear, a hill makes you even faster."
 msgstr "Zoals in 1990: in de hoogste versnelling maakt een heuvel je nog sneller."
 
+msgid "As in the original, with 200 lines."
+msgstr "Zoals in het origineel, met 200 lijnen."
+
 msgid "As many frames as possible; the picture can tear."
 msgstr "Zo veel mogelijk beelden; het beeld kan scheuren."
 
@@ -1003,6 +1006,9 @@ msgstr "Landschap"
 msgid "Language"
 msgstr "Taal"
 
+msgid "Large"
+msgstr "Groot"
+
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Grote pixels, effen kleuren en geen schaduwen."
 
@@ -1241,6 +1247,9 @@ msgstr "Alleen bij problemen met deze heel oude videokaart."
 
 msgid "Only for the classic driving physics."
 msgstr "Alleen voor het klassieke rijgedrag."
+
+msgid "Only the colors are like in 1990."
+msgstr "Alleen de kleuren zijn zoals in 1990."
 
 msgid "Only very hard collisions wreck the car."
 msgstr "Alleen heel harde botsingen vernielen de auto."
@@ -1571,6 +1580,9 @@ msgstr "Simulatiestap"
 msgid "Size"
 msgstr "Grootte"
 
+msgid "Size of the pixels"
+msgstr "Grootte van de pixels"
+
 msgid "Sky color:"
 msgstr "Luchtkleur:"
 
@@ -1582,6 +1594,9 @@ msgstr "Slow motion"
 
 msgid "Slow motion replays"
 msgstr "Herhalingen in slow motion"
+
+msgid "Small"
+msgstr "Klein"
 
 msgid "Smoke from damaged cars"
 msgstr "Rook bij schade"

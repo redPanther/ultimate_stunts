@@ -15,6 +15,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+#include <cstring>
 
 #include "pi.h"
 #include "stuntscockpit.h"
@@ -322,4 +324,73 @@ bool CStuntsCockpit::update(const SState &state)
 		draw(knob, box->x + m_Knob.x - knob->centerX, box->y + m_Knob.y - knob->centerY, get("gnab"));
 	}
 	return true;
+}
+
+/*
+----------------------------------------
+   FINER PIXELS
+----------------------------------------
+*/
+
+//Every pixel becomes four. A corner gets the color of its neighbors, if both have the same
+//one ("Scale2x" by Andrea Mazzoleni). There are no new colors, so it still looks like pixel art.
+static void scaleUp(const std::vector<unsigned char> &source, int w, int h, std::vector<unsigned char> &target, int first, int last)
+{
+	auto get = [&](int x, int y)
+	{
+		uint32_t ret;
+		memcpy(&ret, &source[4 * (size_t(std::clamp(y, 0, h - 1)) * w + std::clamp(x, 0, w - 1))], 4);
+		return ret;
+	};
+	for(int y = first; y < last; y++)
+		for(int x = 0; x < w; x++)
+		{
+			const uint32_t here = get(x, y), up = get(x, y - 1), down = get(x, y + 1), left = get(x - 1, y), right = get(x + 1, y);
+			uint32_t p[4] = {here, here, here, here};
+			if(up != down && left != right)
+			{
+				if(left == up) p[0] = left;
+				if(right == up) p[1] = right;
+				if(left == down) p[2] = left;
+				if(right == down) p[3] = right;
+			}
+			memcpy(&target[8 * (size_t(2 * y) * w + x)], p, 8);
+			memcpy(&target[8 * (size_t(2 * y + 1) * w + x)], p + 2, 8);
+		}
+}
+
+const std::vector<unsigned char> &CStuntsCockpit::getFinePixels(int &first, int &last)
+{
+	first = 0;
+	last = eHeight;
+	if(m_FineSource.size() == m_Pixels.size())
+	{
+		const size_t row = 4 * size_t(eFullWidth);
+		auto same = [&](int y) { return memcmp(&m_FineSource[row * y], &m_Pixels[row * y], row) == 0; };
+		while(first < last && same(first)) first++;
+		while(first < last && same(last - 1)) last--;
+	}
+	m_FineSource = m_Pixels;
+	if(first == last)
+	{
+		first = last = 0;
+		return m_Fine[1];
+	}
+
+	//The neighbors change too
+	int w = eFullWidth, h = eHeight;
+	const std::vector<unsigned char> *source = &m_Pixels;
+	for(int i = 0; i < 2; i++)
+	{
+		first = std::max(0, first - 1);
+		last = std::min(h, last + 1);
+		m_Fine[i].resize(16 * size_t(w) * h);
+		scaleUp(*source, w, h, m_Fine[i], first, last);
+		source = &m_Fine[i];
+		w *= 2;
+		h *= 2;
+		first *= 2;
+		last *= 2;
+	}
+	return *source;
 }

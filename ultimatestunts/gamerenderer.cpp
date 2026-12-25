@@ -247,9 +247,8 @@ void CGameRenderer::updateView()
 			//3D part
 			selectCamera(i);
 			updateShadowMaps();
-			//The original had 200 lines
-			const int lines = m_Overview ? 600 : 200;
-			bool retro = m_RetroScreen != nullptr && m_RetroScreen->begin(theWinSystem->getHeight() / lines);
+			const int height = theWinSystem->getHeight();
+			bool retro = m_RetroScreen != nullptr && m_RetroScreen->begin(m_Overview ? height / 600 : getRetroPixelSize(height));
 			renderScene();
 			if(retro) m_RetroScreen->end();
 

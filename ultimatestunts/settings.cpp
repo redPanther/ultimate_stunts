@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdio>
 
+#include "retro.h"
 #include "translate.h"
 
 #include "SDL.h"
@@ -189,6 +190,13 @@ void CGameSettings::update()
 	add(SSetting::eChoice, "graphics", "style", "modern", _("Graphics style"));
 	addOption("modern", _("Modern"));
 	addOption("1990", _("Like in 1990"), _("Large pixels, plain colors and no shadows."));
+	if(isRetroStyle())
+	{
+		add(SSetting::eChoice, "graphics", "retro_pixels", "medium", _("Size of the pixels"));
+		addOption("large", _("Large"), _("As in the original, with 200 lines."));
+		addOption("medium", _("Medium"));
+		addOption("small", _("Small"), _("Only the colors are like in 1990."));
+	}
 	add(SSetting::eChoice, "", "quality", "high", _("Graphics quality"),
 		_("Sets many of the graphics settings and effects at once."));
 	addOption("low", _("Low"), _("For slow computers."));

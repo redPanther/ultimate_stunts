@@ -13,7 +13,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ### Added
 
-- Graphics style "Like in 1990", in the graphics settings: 200 lines with large pixels, plain colors, and no shadows or reflections. The instruments and menus stay sharp. It is also much faster on slow computers. (#8)
+- Graphics style "Like in 1990", in the graphics settings: large pixels, plain colors, and no shadows or reflections. The instruments and menus stay sharp. The size of the pixels can be chosen; "Large" has 200 lines, as the original. It is also much faster on slow computers. (#8)
 - Graphics quality in one setting: low, medium, high or maximum. Single settings can still be changed. (#9)
 - **Power gear**, the famous bug of the original, in the game settings: with enough speed in the highest gear, a hill or a jump makes the car much faster, and grass doesn't slow it down. It has its own best times and ghosts. Off by default, and not in network games.
 - Track editor: new tiles turn to the direction of the road by themselves. R still turns them by hand, and A switches this off.
