@@ -72,6 +72,7 @@ bool CHumanPlayer::update()
 		if(m_WinSys->playerKeyWasPressed(eShiftDown, m_LocalHumanPlayerID) && carin->m_Gear > (slow ? 0 : 1))
 			carin->m_Gear--;
 
+		//The sound starts when this becomes true
 		carin->m_CarHorn = m_WinSys->playerKeyWasPressed(eHorn, m_LocalHumanPlayerID);
 
 		//Keep it for some time: in a network game, not every state reaches the server

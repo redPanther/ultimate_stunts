@@ -187,6 +187,9 @@ void CGameSettings::update()
 	addOption("off", _("Off"));
 	addOption("christmas", _("Christmas"), _("Every day."));
 	addOption("newyear", _("New Year"), _("Every day."));
+	addOption("easter", _("Easter"), _("Every day."));
+	addOption("april", _("April 1"), _("Every day."));
+	addOption("halloween", _("Halloween"), _("Every day."));
 	add(SSetting::eSwitch, "user_interface", "opengl_mousecursor", "true", _("Colored mouse cursor"),
 		_("Switch this off if the mouse feels slow in the menus."));
 

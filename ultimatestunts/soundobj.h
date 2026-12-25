@@ -60,10 +60,12 @@ public:
 		eWallSkid,
 		eCrash,
 		eFatalCrash,
+		eHorn,
 		eRain,
 		eWind
 	} m_SoundType;
 
+	bool m_Pressed = false; //of a horn
 	float m_SmoothPitch = 0.0, m_SmoothVolume = 0.0; //of an engine
 
 protected:

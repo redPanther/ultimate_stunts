@@ -251,6 +251,50 @@ static void drawHat(float x, float y, float size, float alpha)
 	shape({-0.56, -0.07, 0.56, -0.07, 0.60, 0.0, 0.56, 0.09, -0.56, 0.09, -0.60, 0.0}, white);
 }
 
+//An ellipse that is turned by an angle; counterclockwise
+static void ellipse(float x, float y, float rx, float ry, float angle, const SUIColor &color)
+{
+	std::vector<float> p;
+	for(int i = 0; i < 28; i++)
+	{
+		const float a = 2.0 * M_PI * i / 28, px = rx * cosf(a), py = ry * sinf(a);
+		p.push_back(x + px * cosf(angle) - py * sinf(angle));
+		p.push_back(y + px * sinf(angle) + py * cosf(angle));
+	}
+	uiPolygon(p, color);
+}
+
+//The ears of a hare; x,y is between them
+static void drawEars(float x, float y, float size, float alpha)
+{
+	const SUIColor outline(0.10, 0.07, 0.05, alpha), fur(0.80, 0.68, 0.52, alpha), inside(0.96, 0.70, 0.70, alpha);
+	for(float side : {-1.0f, 1.0f})
+	{
+		const float angle = side > 0.0 ? -0.42 : 0.14, cx = x + side * 0.17 * size - 0.52 * size * sinf(angle), cy = y + 0.50 * size * cosf(angle);
+		ellipse(cx, cy, 0.185 * size, 0.60 * size, angle, outline);
+		ellipse(cx, cy, 0.145 * size, 0.555 * size, angle, fur);
+		ellipse(cx, cy - 0.04 * size, 0.075 * size, 0.42 * size, angle, inside);
+	}
+}
+
+//x,y is the middle of its lower side
+static void drawPumpkin(float x, float y, float size, float alpha)
+{
+	const SUIColor outline(0.12, 0.05, 0.02, alpha), dark(0.85, 0.36, 0.03, alpha), light(0.98, 0.52, 0.08, alpha), glow(1.0, 0.88, 0.35, alpha), green(0.22, 0.42, 0.14, alpha);
+	const float cy = y + 0.38 * size;
+	uiPolygon({x - 0.05f * size, cy + 0.34f * size, x + 0.07f * size, cy + 0.34f * size, x + 0.16f * size, cy + 0.58f * size, x + 0.04f * size, cy + 0.60f * size}, green);
+	for(float r : {0.03f, 0.0f})
+		for(float part : {-1.0f, 1.0f, 0.0f})
+			ellipse(x + 0.24 * part * size, cy, (0.29 + r) * size, (0.385 + r) * size, 0.0, r > 0.0 ? outline : (part == 0.0 ? light : dark));
+	const float s = size;
+	for(float side : {-1.0f, 1.0f})
+		uiPolygon({x + side * 0.20f * s - 0.10f * s, cy + 0.05f * s, x + side * 0.20f * s + 0.10f * s, cy + 0.05f * s, x + side * 0.20f * s, cy + 0.22f * s}, glow);
+	//The mouth, with two teeth
+	uiPolygon({x - 0.32f * s, cy - 0.04f * s, x - 0.18f * s, cy - 0.20f * s, x + 0.18f * s, cy - 0.20f * s, x + 0.32f * s, cy - 0.04f * s, x + 0.12f * s, cy - 0.09f * s, x - 0.12f * s, cy - 0.09f * s}, glow);
+	uiPolygon({x - 0.13f * s, cy - 0.15f * s, x - 0.04f * s, cy - 0.15f * s, x - 0.04f * s, cy - 0.07f * s, x - 0.13f * s, cy - 0.07f * s}, light);
+	uiPolygon({x + 0.06f * s, cy - 0.21f * s, x + 0.15f * s, cy - 0.21f * s, x + 0.15f * s, cy - 0.13f * s, x + 0.06f * s, cy - 0.13f * s}, light);
+}
+
 void uiLogo(float x, float y, float w, float alpha)
 {
 	static CTexture *logo = nullptr;
@@ -272,17 +316,21 @@ void uiLogo(float x, float y, float w, float alpha)
 	logo->draw();
 	glColor4f(1.0, 1.0, 1.0, alpha);
 	float h = UI_LOGO_RATIO * w;
+	const EHoliday holiday = getHoliday();
+	const float left = isAprilFoolsDay() ? 1.0 : 0.0, right = 1.0 - left; //upside down on April 1
 	glBegin(GL_QUADS);
-	glTexCoord2f(0, 0);
+	glTexCoord2f(left, left);
 	glVertex2f(x, y);
-	glTexCoord2f(1, 0);
+	glTexCoord2f(right, left);
 	glVertex2f(x + w, y);
-	glTexCoord2f(1, 1);
+	glTexCoord2f(right, right);
 	glVertex2f(x + w, y + h);
-	glTexCoord2f(0, 1);
+	glTexCoord2f(left, right);
 	glVertex2f(x, y + h);
 	glEnd();
-	if(getHoliday() == eChristmas) drawHat(x + 0.872 * w, y + 0.625 * h, 0.105 * w, alpha);
+	if(holiday == eChristmas) drawHat(x + 0.872 * w, y + 0.625 * h, 0.105 * w, alpha);
+	if(holiday == eEaster && !isAprilFoolsDay()) drawEars(x + 0.880 * w, y + 0.600 * h, 0.115 * w, alpha);
+	if(holiday == eHalloween) drawPumpkin(x + 0.880 * w, y + 0.60 * h, 0.10 * w, alpha);
 }
 
 void uiArrow(float x, float y, float size, const SUIColor &color)

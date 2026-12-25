@@ -45,6 +45,7 @@
 #include "usmacros.h"
 #include "datafile.h"
 #include "car.h"
+#include "carinput.h"
 #include "world.h"
 
 #include "lconfig.h"
@@ -397,6 +398,17 @@ void CSound::update()
 				case CSoundObj::eRain:
 				case CSoundObj::eWind:
 					break; //see above
+				case CSoundObj::eHorn:
+				{
+					const bool pressed = ((const CCarInput *)o->m_InputData)->m_CarHorn;
+					if(pressed && !chn->m_Pressed)
+					{
+						chn->setVolume(int(0.8 * m_SoundVolume));
+						chn->playOnce();
+					}
+					chn->m_Pressed = pressed;
+					break;
+				}
 				case CSoundObj::eCrash:
 				case CSoundObj::eFatalCrash:
 					if(o->m_AllCollisions.size() != 0)

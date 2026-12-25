@@ -19,6 +19,7 @@
 #include "retro.h"
 #include "soundworld.h"
 #include "datafile.h"
+#include "holiday.h"
 #include "lconfig.h"
 
 #include <cstdio>
@@ -56,6 +57,7 @@ bool CSoundWorld::loadObjects()
 	unsigned int fatalcrashsoundID = load("cars/generic/crash_fatal.wav", "sounds/1990/crash.wav");
 	unsigned int skidsoundID = load("cars/generic/skid.wav", "sounds/1990/skid.wav");
 	unsigned int metalskidsoundID = load("cars/generic/skid_metal.wav", "sounds/1990/scrape.wav");
+	unsigned int hornsoundID = isAprilFoolsDay() ? loadObject("sounds/quack.wav", CParamList(), CDataObject::eSample) : load("sounds/horn.wav", "sounds/1990/horn.wav");
 	unsigned int retroEngineID = m_Retro ? loadObject("sounds/1990/engine.wav", CParamList(), CDataObject::eSample) : 0;
 
 	if(theWorld->m_Conditions.rain > 0.0)
@@ -119,7 +121,14 @@ bool CSoundWorld::loadObjects()
 			m_Channels.push_back(so);
 		}
 
-		//TODO: load other sounds
+		if(mo->getType() == CMessageBuffer::car)
+		{ //horn
+			CSoundObj *so = new CSoundObj(i, false);
+			so->setSample((CSndSample *)getObject(CDataObject::eSample, hornsoundID));
+			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
+			so->m_SoundType = CSoundObj::eHorn;
+			m_Channels.push_back(so);
+		}
 	}
 
 	return true;

@@ -155,6 +155,9 @@ msgstr ""
 msgid "Applying the new value failed"
 msgstr ""
 
+msgid "April 1"
+msgstr ""
+
 msgid "Arcade"
 msgstr ""
 
@@ -659,6 +662,9 @@ msgstr ""
 msgid "Dust"
 msgstr ""
 
+msgid "Easter"
+msgstr ""
+
 msgid "Easy"
 msgstr ""
 
@@ -873,6 +879,9 @@ msgid "Graphics style"
 msgstr ""
 
 msgid "Greek temple"
+msgstr ""
+
+msgid "Halloween"
 msgstr ""
 
 msgid "Handbrake"
@@ -2129,6 +2138,9 @@ msgid "You finished (waiting for other players)"
 msgstr ""
 
 msgid "You have changed single settings."
+msgstr ""
+
+msgid "You have found the golden egg!"
 msgstr ""
 
 msgid "You need a car first."

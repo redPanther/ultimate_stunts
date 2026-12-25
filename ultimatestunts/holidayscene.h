@@ -20,6 +20,7 @@
 
 #include <vector>
 
+#include "holiday.h"
 #include "vector.h"
 
 class CHolidayScene
@@ -27,22 +28,38 @@ class CHolidayScene
 public:
 	void reset(); //for the track that is loaded in theWorld
 
-	//Decorated firs next to the road at Christmas. Nobody can crash into them.
-	void drawTrees(const CVector &center, float range);
+	//Next to the road; nobody can crash into it. Christmas: decorated firs. Easter: eggs, and sometimes
+	//a hare. Halloween: pumpkins.
+	void drawPlaces(const CVector &center, float range);
+
+	//At Easter, one golden egg is hidden somewhere. The first player who drives there gets a message.
+	void updateGoldenEgg();
+
+	void drawBats(const CVector &center, float range) const; //above the pumpkins
 
 	//Fireworks at New Year, in front of the camera. low: earlier and lower, to see them out of a car
 	void updateFireworks(const CVector &camera, const CVector &direction, bool low);
 	void drawFireworks() const;
 
 private:
-	struct STree
+	struct SPlace
 	{
 		CVector position;
-		float height, angle;
+		CVector back; //against the driving direction, so where the cars come from
+		float size, angle; //both are random; size is 0.0 .. 1.0
+		unsigned int number;
 	};
-	std::vector<STree> m_Trees;
-	bool m_TreesFound = false;
-	void findTrees();
+	std::vector<SPlace> m_Places;
+	EHoliday m_PlacesFor = eNoHoliday;
+	bool m_PlacesFound = false;
+	void findPlaces();
+	void update(); //finds them if it's necessary
+
+	std::vector<SPlace> m_GoldenEgg; //only one, or none
+
+	static void drawTree(const SPlace &place);
+	static void drawEggs(const SPlace &place);
+	static void drawPumpkins(const SPlace &place);
 
 	struct SRocket
 	{

@@ -25,12 +25,21 @@ enum EHoliday
 {
 	eNoHoliday,
 	eChristmas,
-	eNewYear
+	eNewYear,
+	eEaster,
+	eHalloween,
+	eAprilFool
 };
 
-EHoliday getHolidayOf(int month, int day);
+EHoliday getHolidayOf(int year, int month, int day);
+
+//Easter Sunday; March 32 is April 1
+int getEasterInMarch(int year);
 
 //From the settings and the clock of the computer
 EHoliday getHoliday();
+
+//April 1 can also be in the Easter holidays
+bool isAprilFoolsDay();
 
 #endif
