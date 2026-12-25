@@ -228,8 +228,11 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 			return false;
 		}
 
-	loadTrackData();
-	loadMovObjData();
+	if(!loadTrackData() || !loadMovObjData())
+	{
+		resetGame(); //also removes what is there of a damaged file
+		return false;
+	}
 
 	if(callBackFun != nullptr)
 		if(!callBackFun(_("Ready"), -1.0))
@@ -495,7 +498,7 @@ void CGameCore::unloadGame()
 	unloadData();
 }
 
-void CGameCore::loadTrackData()
+bool CGameCore::loadTrackData()
 {
 	printf("---World track data\n");
 	int ret = m_World->loadObject(m_TrackFile, CParamList(), CDataObject::eTrack);
@@ -503,21 +506,23 @@ void CGameCore::loadTrackData()
 	if(ret < 0)
 	{
 		printf("Loading the track failed\n");
-		exit(EXIT_FAILURE); //TODO: return to menu
+		return false;
 	}
 
 	m_World->m_Handling = m_GameType == eLocalGame ? SHandling::fromConfig() : SHandling();
 	m_World->m_StuntMode = m_StuntMode && m_GameType == eLocalGame;
 	m_World->m_Conditions = m_NextConditions;
 	m_World->m_Conditions.apply(m_World->getTrack()->m_Environment);
+	return true;
 }
 
-void CGameCore::loadMovObjData()
+bool CGameCore::loadMovObjData()
 {
 	printf("---World object data\n");
 	if(!m_PCtrl->loadObjects()) //loads them into the world
 	{
 		printf("Error while loading moving objects\n");
+		return false;
 	}
 	if(m_Ghost != nullptr && !theWorld->m_StuntMode) m_Ghost->loadObject();
 	for(const CPlayer *p : m_Players)
@@ -529,6 +534,7 @@ void CGameCore::loadMovObjData()
 	}
 	m_RaceStatus.reset();
 	m_Stunts.reset();
+	return true;
 }
 
 void CGameCore::unloadData()

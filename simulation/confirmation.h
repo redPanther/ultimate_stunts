@@ -33,7 +33,7 @@ public:
 
 	bool setData(const CBinBuffer &b, unsigned int &pos) override
 	{
-		m_MessageType = (CMessageBuffer::eMessageType)b.getUint8(pos);
+		m_MessageType = CMessageBuffer::toType(b.getUint8(pos));
 		m_Counter = b.getUint16(pos);
 		m_ReturnValue = b.getUint8(pos);
 		return true;

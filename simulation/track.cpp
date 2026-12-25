@@ -22,6 +22,8 @@
 #include "datafile.h"
 #include "world.h"
 
+static const int MAX_SIZE = 1000, MAX_TILES = 2000000, MAX_HEIGHT = 1000;
+
 CTrack::CTrack(CDataManager *manager) : CDataObject(manager, CDataObject::eTrack)
 {
 	m_L = m_W = m_H = 0;
@@ -50,6 +52,12 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 	m_L = tfile.readl().toInt();
 	m_W = tfile.readl().toInt();
 	m_H = tfile.readl().toInt();
+	if(m_L < 1 || m_W < 1 || m_H < 1 || m_L > MAX_SIZE || m_W > MAX_SIZE || m_H > MAX_SIZE || m_L * m_W * m_H > MAX_TILES)
+	{
+		printf("Error: a track can't have the size %d x %d x %d\n", m_L, m_W, m_H);
+		m_L = m_W = m_H = 0;
+		return false;
+	}
 
 	//First: load materials/textures
 	if(!findBeginTag(tfile)) //Find "BEGIN"
@@ -62,6 +70,11 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 	{
 		line = tfile.readl();
 		if(line == "END") break;
+		if(line == "\n")
+		{
+			printf("Error: the track file ends too early\n");
+			return false;
+		}
 
 		CParamList plist;
 
@@ -93,6 +106,11 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 	{
 		CString line = tfile.readl();
 		if(line == "END") break;
+		if(line == "\n")
+		{
+			printf("Error: the track file ends too early\n");
+			return false;
+		}
 
 		int ispos = line.inStr('=');
 		if(ispos <= 0) continue;
@@ -155,6 +173,11 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 	{
 		line = tfile.readl();
 		if(line == "END") break;
+		if(line == "\n")
+		{
+			printf("Error: the track file ends too early\n");
+			return false;
+		}
 
 		//printf("  line = \"%s\"\n", line.c_str());
 
@@ -189,12 +212,22 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		p.value = tile_flags;
 		plist.push_back(p);
 
-		//TODO: check if the ID is correct (starting from 0)
-		m_DataManager->loadObject(line, plist, CDataObject::eTileModel);
+		//The tiles refer to these numbers, so none may be missing
+		if(m_DataManager->loadObject(line, plist, CDataObject::eTileModel) < 0)
+		{
+			printf("Error: could not load the tile %s\n", line.c_str());
+			return false;
+		}
 	}
 	printf("\n   Loaded %d tile models\n\n", m_DataManager->getNumObjects(CDataObject::eTileModel));
 
 	//Third: initialising track array
+	const int numModels = m_DataManager->getNumObjects(CDataObject::eTileModel);
+	if(numModels == 0)
+	{
+		printf("Error: the track has no tiles\n");
+		return false;
+	}
 	m_Track.resize(m_L * m_W * m_H);
 	for(int y = 0; y < m_H; y++)
 	{
@@ -220,6 +253,11 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 				t.m_R = line.toInt();
 				line = line.mid(line.inStr('/') + 1, line.length());
 				t.m_Z = line.toInt();
+				if(t.m_Model < 0 || t.m_Model >= numModels || t.m_R < 0 || t.m_R > 3 || abs(t.m_Z) > MAX_HEIGHT)
+				{
+					printf("Error: wrong tile %d/%d/%d at %d,%d,%d\n", t.m_Model, t.m_R, t.m_Z, x, y, z);
+					return false;
+				}
 			}
 		}
 
@@ -244,6 +282,11 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 	{
 		line = tfile.readl();
 		if(line == "END") break;
+		if(line == "\n")
+		{
+			printf("Error: the track file ends too early\n");
+			return false;
+		}
 
 		int pos = line.inStr(':');
 		if(pos > 0 && !(line.inStr('#') >= 0 && pos > line.inStr('#')))
@@ -257,6 +300,11 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 			newPoint.x = (int)roundf(p.x);
 			newPoint.y = (int)roundf(p.z);
 			newPoint.z = (int)roundf(p.y);
+			if(!(p.x > -0.5 && p.y > -0.5 && p.z > -0.5) || newPoint.x >= m_L || newPoint.y >= m_H || newPoint.z >= m_W)
+			{
+				printf("Error: a route leaves the track: %s\n", line.c_str());
+				return false;
+			}
 
 			STile &t = m_Track[newPoint.y + m_H * (newPoint.z + m_W * newPoint.x)];
 			CDataObject *tmodel = m_DataManager->getObject(CDataObject::eTileModel, t.m_Model);
@@ -277,6 +325,11 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 
 			if(isEnd)
 			{
+				if(m_Routes.empty())
+				{
+					printf("Error: a route without a start\n");
+					return false;
+				}
 				bool isFinish = tmodel->getParamList().getValue("flags", "").inStr('f') >= 0;
 
 				if(m_Routes.size() == 1) //End of basic route
@@ -406,7 +459,8 @@ CString CTrack::translateTextureIndices(const CString &original, const vector<in
 			src = src.mid(pos + 1);
 		}
 
-		ret += CString(table[IDold]) + " ";
+		if(IDold < 0 || IDold >= int(table.size())) IDold = 0; //a damaged file
+		ret += CString(table.empty() ? 0 : table[IDold]) + " ";
 	}
 
 	//Remove last space

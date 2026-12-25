@@ -120,6 +120,8 @@ bool CUDPNet::receiveData(unsigned int millisec)
 		ipnum = caddr.sin_addr.s_addr;
 		int portnr = ntohs(caddr.sin_port);
 
+		if(!isKnown(ipnum, portnr)) continue;
+
 		CBinBuffer binbuffer;
 		for(unsigned int i = 0; i < (unsigned int)n; i++)
 			binbuffer.push_back(Uint8(buffer[i]));

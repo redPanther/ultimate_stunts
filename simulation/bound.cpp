@@ -17,6 +17,8 @@
 
 #include <cmath>
 
+#include <cstdio>
+
 #include "bound.h"
 #include "datafile.h"
 
@@ -31,11 +33,16 @@ CBound::~CBound()
 
 bool CBound::load(const CString &filename, const CParamList &list)
 {
-	CCollisionModel::load(filename, list);
+	if(!CCollisionModel::load(filename, list)) return false;
+	if(m_Faces.empty())
+	{
+		printf("Error: %s has no collision model\n", filename.c_str());
+		return false;
+	}
 
 	m_Points.clear();
-	for(unsigned int i = 0; i < m_Faces.size() - 2; i++)
-		for(unsigned int j = i + 1; j < m_Faces.size() - 1; j++)
+	for(unsigned int i = 0; i + 2 < m_Faces.size(); i++)
+		for(unsigned int j = i + 1; j + 1 < m_Faces.size(); j++)
 		{
 			CCollisionFace &fi = m_Faces[i];
 			CCollisionFace &fj = m_Faces[j];

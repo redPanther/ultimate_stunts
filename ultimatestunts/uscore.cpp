@@ -418,17 +418,18 @@ void CUSCore::updateHighlights()
 	m_SoundSystem->update();
 }
 
-void CUSCore::loadTrackData()
+bool CUSCore::loadTrackData()
 {
-	CGameCore::loadTrackData();
+	if(!CGameCore::loadTrackData()) return false;
 
 	printf("---Graphics track data\n");
 	m_Renderer->loadTrackData();
+	return true;
 }
 
-void CUSCore::loadMovObjData()
+bool CUSCore::loadMovObjData()
 {
-	CGameCore::loadMovObjData();
+	if(!CGameCore::loadMovObjData()) return false;
 
 	m_Highlights.reset();
 	m_Frames.clear();
@@ -440,9 +441,10 @@ void CUSCore::loadMovObjData()
 		printf("Error while loading object graphics\n");
 	}
 
-	if(m_LoadingScene) return; //without sound
+	if(m_LoadingScene) return true; //without sound
 	printf("---Sound data\n");
 	m_SoundSystem->load();
+	return true;
 }
 
 void CUSCore::unloadData()

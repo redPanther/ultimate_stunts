@@ -48,7 +48,7 @@ CBinBuffer &CObjectChoice::getData(CBinBuffer &b) const
 
 bool CObjectChoice::setData(const CBinBuffer &b, unsigned int &pos)
 {
-	m_ObjType = (CMessageBuffer::eMessageType)b.getUint8(pos);
+	m_ObjType = CMessageBuffer::toType(b.getUint8(pos));
 	m_Filename = b.getCString(pos);
 	m_PlayerName = b.getCString(pos);
 	unsigned int size = b.getUint8(pos);

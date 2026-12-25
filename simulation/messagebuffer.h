@@ -50,6 +50,9 @@ public:
 		fileChunk = 10
 	};
 
+	//Numbers from the network can be anything
+	static eMessageType toType(Uint8 number) { return number <= fileChunk ? eMessageType(number) : badMessage; }
+
 	CMessageBuffer(const CMessageBuffer::eMessageType &t);
 	CMessageBuffer();
 	~CMessageBuffer();

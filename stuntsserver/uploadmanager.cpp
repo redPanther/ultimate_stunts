@@ -15,80 +15,73 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
+
 #include "uploadmanager.h"
 
 #include "main.h"
 #include "netfilecontrol.h"
 
-CUploadManager::CUploadManager()
-{
-	m_ClientSchedule = 0;
-}
+//Clients ask for one file after the other
+static const unsigned int MAX_FILES_PER_CLIENT = 4;
 
-CUploadManager::~CUploadManager()
-{
-}
-
-int CUploadManager::addFileRequest(unsigned int clientID, const CString &file)
+int CUploadManager::addFileRequest(unsigned int client, const CString &file)
 {
 	if(!isTransferFile(file))
 	{
-		printf("Client %d has asked for a file that is not part of the game\n", clientID);
+		printf("Client %u has asked for a file that is not part of the game\n", client);
 		return 0;
 	}
 
-	CDataFile f;
-	if(!f.open(file)) return 0; //we don't have the file
-
-	SFile sf;
-	m_UploadQueue.push_back(sf);
-	SFile &FileStruct = m_UploadQueue.back();
-
-	FileStruct.clientID = clientID;
-	unsigned int fileSize = 0;
-	unsigned int chunkID = 0;
-	while(true)
+	unsigned int number = 0;
+	for(const SFile &f : m_UploadQueue)
 	{
-		CFileChunk c;
-		c.m_ChunkID = chunkID;
-		c.m_Data = f.readBytes(FILECHUNK_SIZE);
-		c.m_Filename = file;
-		c.m_FileSize = 0; //will be set
-
-		if(c.m_Data.size() == 0) break;
-
-		fileSize += c.m_Data.size();
-		chunkID++;
-		FileStruct.chunks.push_back(c);
+		if(f.client != client) continue;
+		if(f.name == file) return 1; //it is already on its way
+		number++;
 	}
+	if(number >= MAX_FILES_PER_CLIENT) return 0;
 
-	list<CFileChunk>::iterator i = FileStruct.chunks.begin();
-	while(i != FileStruct.chunks.end())
-	{
-		i->m_FileSize = fileSize;
-		i++;
-	}
-
+	SFile f;
+	f.client = client;
+	f.name = file;
+	f.file = std::make_unique<CDataFile>();
+	if(!f.file->open(file)) return 0; //we don't have the file
+	long size = f.file->getSize();
+	if(size <= 0 || size > long(MAX_TRANSFER_SIZE)) return 0;
+	f.size = size;
+	m_UploadQueue.push_back(std::move(f));
 	return 1; //we have the file
 }
 
 bool CUploadManager::sendNextChunk()
 {
-	if(m_UploadQueue.size() == 0) return false;
-
+	if(m_UploadQueue.empty()) return false;
 	if(m_ClientSchedule >= m_UploadQueue.size()) m_ClientSchedule = 0;
 
-	//printf("Sending a file chunk\n");
+	SFile &f = m_UploadQueue[m_ClientSchedule];
+	CFileChunk c;
+	c.m_Filename = f.name;
+	c.m_ChunkID = f.nextChunk++;
+	c.m_FileSize = f.size;
+	c.m_Data = f.file->readBytes(FILECHUNK_SIZE);
+	const unsigned int position = c.m_ChunkID * FILECHUNK_SIZE + c.m_Data.size();
 
-	SFile &FileStruct = m_UploadQueue[m_ClientSchedule];
-	CMessageBuffer b = FileStruct.chunks.front().getBuffer();
+	CMessageBuffer b = c.getBuffer();
 	b.setAC(1);
-	networkthread.sendToClient(b, FileStruct.clientID);
-	FileStruct.chunks.pop_front(); //remove this chunk
+	bool sent = !c.m_Data.empty() && networkthread.sendToClientNumber(b, f.client);
 
-	if(FileStruct.chunks.empty()) //then we're ready with this file
-		m_UploadQueue.erase(m_UploadQueue.begin() + m_ClientSchedule); //remove this file entry
-
-	m_ClientSchedule++;
+	//Ready, or the client has left, or somebody has made the file shorter
+	if(!sent || position >= f.size)
+		m_UploadQueue.erase(m_UploadQueue.begin() + m_ClientSchedule);
+	else
+		m_ClientSchedule++;
 	return true;
+}
+
+void CUploadManager::removeClient(unsigned int client)
+{
+	m_UploadQueue.erase(std::remove_if(m_UploadQueue.begin(), m_UploadQueue.end(), [client](const SFile &f)
+							{ return f.client == client; }),
+		m_UploadQueue.end());
 }

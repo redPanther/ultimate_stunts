@@ -30,6 +30,17 @@
 #include "netmessages.h"
 #include "metaserver.h"
 
+static const unsigned int MAX_RESPONSE = 1024 * 1024; //bytes
+
+//The list is a part of a web page
+static CString fromHTML(CString text)
+{
+	for(const auto &c : {std::make_pair("&lt;", "<"), std::make_pair("&gt;", ">"), std::make_pair("&amp;", "&")})
+		for(size_t pos = 0; (pos = text.find(c.first, pos)) != std::string::npos; pos++)
+			text.replace(pos, strlen(c.first), c.second);
+	return text;
+}
+
 CMetaServer::CMetaServer()
 {
 	m_Hostname = theMainConfig->getValue("files", "metaserver_hostname");
@@ -77,7 +88,7 @@ vector<CClientNet::SBroadcastResult> CMetaServer::getServerList()
 			//printf("version = %s\n", version.c_str());
 
 			//Now read information
-			s.serverName = getLineFromStr(response);
+			s.serverName = fromHTML(getLineFromStr(response));
 			printf("servername = %s\n", s.serverName.c_str());
 			s.hostName = getLineFromStr(response);
 			printf("hostname = %s\n", s.hostName.c_str());
@@ -147,7 +158,7 @@ CString CMetaServer::getLineFromStr(CString &buffer)
 	buffer = buffer.mid(pos + 1);
 
 	//Remove \r
-	if(ret[ret.length() - 1] == '\r')
+	if(ret != "" && ret.back() == '\r')
 		ret = ret.mid(0, ret.length() - 1);
 
 	//printf("Found line: \"%s\"\n", ret.c_str());
@@ -174,7 +185,7 @@ void CMetaServer::urlEncode(CString &str)
 		}
 
 		//Default: encode with %xx notation
-		CString prev = str.mid(0, i) + CString().format("%%%x", 8, str[i]);
+		CString prev = str.mid(0, i) + CString().format("%%%02x", 8, (unsigned int)(unsigned char)str[i]);
 		str = prev + str.mid(i + 1);
 		i = prev.length() - 1;
 	}
@@ -203,12 +214,17 @@ bool CMetaServer::httpPost(const CString &args, const CString &data)
 
 CString CMetaServer::httpReceiveResponse()
 {
-	httpReadHeaders();
+	if(!httpReadHeaders()) return "";
 
 	if(m_IsChunked)
 		return httpReadBodyChunked();
 
-	return httpReadBodyNormal();
+	if(m_DataLength > 0) return httpReadBodyNormal();
+
+	//The length is unknown: until the server closes the connection
+	CString ret;
+	for(int c = readChar(); c >= 0 && ret.length() < MAX_RESPONSE; c = readChar()) ret += char(c);
+	return ret;
 }
 
 CString CMetaServer::httpReadBodyChunked()
@@ -235,7 +251,9 @@ CString CMetaServer::httpReadBodyChunked()
 
 		//printf("Reading %d bytes\n", dataLength);
 		m_DataLength = dataLength;
-		ret += httpReadBodyNormal();
+		CString chunk = httpReadBodyNormal();
+		if(chunk == "" || ret.length() + chunk.length() > MAX_RESPONSE) return "";
+		ret += chunk;
 
 		//Read following CRLF
 		if(readChar() == '\n') continue; //LF instead of CRLF
@@ -251,7 +269,12 @@ CString CMetaServer::httpReadBodyNormal()
 	int readLen, remainLen;
 	char *data, *writePtr;
 
-	data = (char *)malloc(m_DataLength * sizeof(char));
+	if(m_DataLength > MAX_RESPONSE)
+	{
+		printf("ERROR: the response is too long\n");
+		return "";
+	}
+	data = (char *)malloc(m_DataLength + 1);
 	writePtr = data;
 	remainLen = m_DataLength;
 
@@ -259,7 +282,7 @@ CString CMetaServer::httpReadBodyNormal()
 	{
 		readLen = readSocket(m_SockFD, writePtr, remainLen);
 
-		if(readLen < 0)
+		if(readLen <= 0) //error, or the end
 		{
 			printf("ERROR reading from socket\n");
 			free(data);
@@ -291,7 +314,7 @@ bool CMetaServer::httpReadHeaders()
 	while(true)
 	{
 		line = readLine();
-		if(line.mid(0, 7) != "HTTP/1.")
+		if(line.mid(0, 7) != "HTTP/1." || line.length() < 10)
 			return false;
 
 		switch(line[9])

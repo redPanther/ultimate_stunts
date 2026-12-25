@@ -15,13 +15,30 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <unistd.h>
 
 #include "main.h"
 #include "usmacros.h"
+#include "netfilecontrol.h"
 #include "netmessages.h"
+#include "utf8.h"
 
 #include "networkthread.h"
+
+static const float CLIENT_TIMEOUT = 30.0; //s; clients of a race send something all the time
+
+//Only cars of the game. The color is the only setting that is not up to the server
+static bool isAllowed(CObjectChoice &choice)
+{
+	const CString &file = choice.m_Filename;
+	if(!isTransferFile(file) || file.mid(0, 5) != "cars/" || file.right(5) != ".conf" || !dataFileExists(file)) return false;
+	choice.m_Parameters.erase(std::remove_if(choice.m_Parameters.begin(), choice.m_Parameters.end(), [](const SParameter &p)
+								  { return p.name != "color"; }),
+		choice.m_Parameters.end());
+	choice.m_PlayerName = utf8Left(choice.m_PlayerName, 40);
+	return true;
+}
 
 CNetworkThread::CNetworkThread()
 {
@@ -60,6 +77,11 @@ void CNetworkThread::setServerName(const CString &servername)
 void CNetworkThread::sendToClient(const CMessageBuffer &b, unsigned int ID)
 {
 	Clients.enter();
+	if(ID >= Clients.size())
+	{
+		Clients.leave();
+		return;
+	}
 	CIPNumber ip = Clients[ID].ip;
 	unsigned int port = Clients[ID].port;
 	Clients.leave();
@@ -70,6 +92,17 @@ void CNetworkThread::sendToClient(const CMessageBuffer &b, unsigned int ID)
 	breal.setIP(ip);
 	breal.setPort(port);
 	m_OutputBuffer.leave();
+}
+
+bool CNetworkThread::sendToClientNumber(const CMessageBuffer &b, unsigned int number)
+{
+	int ID = -1;
+	Clients.enter();
+	for(unsigned int i = 0; i < Clients.size(); i++)
+		if(Clients[i].number == number) ID = i;
+	Clients.leave();
+	if(ID >= 0) sendToClient(b, ID); //only this thread removes clients
+	return ID >= 0;
 }
 
 void CNetworkThread::sendToPlayer(const CMessageBuffer & /*b*/, unsigned int /*ID*/)
@@ -184,25 +217,26 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 		)
 		{
 			CTextMessage t;
-			t.setBuffer(buffer);
+			if(!t.setBuffer(buffer)) return 1;
 			//printf("Received text message: %s\n", t.m_Message.c_str());
 
-			if(t.m_Message == USNET_JOIN)
-			{
-				addClient(buffer.getIP(), buffer.getPort());
-				return 0;
-			}
+			if(t.m_Message == USNET_JOIN) return addClient(buffer.getIP(), buffer.getPort());
 
 			if(t.m_Message == USNET_SEARCHFORSTUNTS_VERSION) //a broadcast message searching for a server
 			{
+				//The address can be wrong, so don't send much, and don't wait for a confirmation
+				float now = CTimer::getTime();
+				if(now - m_LastReply < 0.02 && now >= m_LastReply) return 1;
+				m_LastReply = now;
+
 				//send a reply
 				CTextMessage t2;
-				t2.m_Message = USNET_ULTIMATESTUNTS_SERVER + m_ServerName;
+				t2.m_Message = USNET_ULTIMATESTUNTS_SERVER + utf8Left(m_ServerName, 40);
 				CMessageBuffer b2 = t2.getBuffer();
-				b2.setAC(1);
+				b2.setAC(0);
 				b2.setIP(buffer.getIP());
 				b2.setPort(buffer.getPort());
-				m_Net->sendDataReliable(b2);
+				m_Net->sendData(b2);
 				//printf("Sent reply: %s\n", t2.m_Message.c_str());
 
 				return 0;
@@ -211,6 +245,10 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 
 		return 1;
 	}
+
+	Clients.enter();
+	Clients[ID].lastMessage = CTimer::getTime();
+	Clients.leave();
 
 	switch(buffer.getType())
 	{
@@ -225,14 +263,19 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 		fileChunk
 		*/
 		case CMessageBuffer::movObjInput:
+		{
+			//Everybody only drives their own cars
+			unsigned int pos = 0;
+			if(!Clients.hasPlayer_safe(ID, buffer.getData().getUint8(pos))) return 1;
 			gamecorethread.processInput(buffer);
 			return 0;
+		}
 			break;
 		case CMessageBuffer::objectChoice:
 		{
 			consolethread.write(CString("New player request from client ") + ID);
 			CObjectChoice oc;
-			oc.setBuffer(buffer);
+			if(!oc.setBuffer(buffer) || !isAllowed(oc)) return OBJECTCHOICE_REFUSED;
 			int ret = Clients.addRequest_safe(ID, oc);
 
 			if(Clients.reachedMinimum_safe())
@@ -245,14 +288,14 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 		case CMessageBuffer::textMessage:
 		{
 			CTextMessage t;
-			t.setBuffer(buffer);
+			if(!t.setBuffer(buffer)) return 1;
 			return processMessage(ID, t.m_Message);
 		}
 		break;
 		case CMessageBuffer::chat:
 		{
 			CChatMessage c;
-			c.setBuffer(buffer);
+			if(!c.setBuffer(buffer)) return 1;
 			consolethread.write(CString("Chat Message from ") + ID + c.m_Message.c_str());
 			break;
 		}
@@ -285,16 +328,42 @@ int CNetworkThread::identify(const CIPNumber &ip, unsigned int port)
 	return -1;
 }
 
-void CNetworkThread::addClient(const CIPNumber &ip, unsigned int port)
+Uint8 CNetworkThread::addClient(const CIPNumber &ip, unsigned int port)
 {
+	const float now = CTimer::getTime();
+	Clients.enter();
+	if(Clients.size() >= MAX_CLIENTS)
+	{
+		//Is there one who hasn't said anything for a long time?
+		unsigned int oldest = 0;
+		for(unsigned int i = 1; i < Clients.size(); i++)
+			if(Clients[i].lastMessage < Clients[oldest].lastMessage) oldest = i;
+		bool silent = now - Clients[oldest].lastMessage > CLIENT_TIMEOUT;
+		Clients.leave();
+		if(!silent) return 1;
+		removeClient(oldest);
+		Clients.enter();
+	}
+
 	CClient c;
+	c.number = m_NextClientNumber++;
+	c.lastMessage = now;
 	c.ip = ip;
 	c.port = port;
-	c.ready = false;
-	Clients.enter();
 	Clients.push_back(c);
 	Clients.leave();
 	consolethread.write(CString("Client added: ") + ip.toString() + ":" + port);
+	return 0;
+}
+
+//Players, moving objects etc. still exist, but the input is not updated anymore
+void CNetworkThread::removeClient(unsigned int ID)
+{
+	Clients.enter();
+	unsigned int number = Clients[ID].number;
+	Clients.erase(Clients.begin() + ID);
+	Clients.leave();
+	m_UploadManager.removeClient(number);
 }
 
 Uint8 CNetworkThread::processMessage(int ID, const CString &message)
@@ -307,15 +376,13 @@ Uint8 CNetworkThread::processMessage(int ID, const CString &message)
 	}
 	else if(message == USNET_LEAVE)
 	{
-		Clients.enter();
-		Clients.erase(Clients.begin() + ID);
-		//players, moving objects etc. still exist, but the input is not updated anymore
-		Clients.leave();
+		removeClient(ID);
 	}
 	else if(message == USNET_READY)
 	{
 		Clients.enter();
 		Clients[ID].ready = true;
+		Clients[ID].ignored = false;
 		Clients.leave();
 	}
 	else if(message == USNET_OBJECTS)
@@ -343,7 +410,7 @@ Uint8 CNetworkThread::processMessage(int ID, const CString &message)
 	else if(message.mid(0, CString(USNET_GET).length()) == USNET_GET)
 	{
 		CString filename = message.mid(CString(USNET_GET).length());
-		return m_UploadManager.addFileRequest(ID, filename); //return: do we have the file?
+		return m_UploadManager.addFileRequest(Clients[ID].number, filename); //return: do we have the file?
 	}
 	else
 	{

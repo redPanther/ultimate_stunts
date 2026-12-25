@@ -36,7 +36,11 @@ CConsoleThread::~CConsoleThread()
 void CConsoleThread::write(const CString &s)
 {
 	//TODO: maybe do some thread-protection for stdio, if this gives problems
-	printf("\n%s\n> ", s.c_str());
+	//Names and messages of players must not control the terminal
+	CString text = s;
+	for(char &c : text)
+		if(((unsigned char)c < ' ' && c != '\n' && c != '\t') || c == 127) c = '?';
+	printf("\n%s\n> ", text.c_str());
 	fflush(stdout);
 }
 

@@ -47,6 +47,9 @@ public:
 	virtual bool sendData(CMessageBuffer &data);
 
 protected:
+	//Messages from others are ignored
+	virtual bool isKnown(const CIPNumber & /*ip*/, unsigned int /*port*/) const { return true; }
+
 	void closeConnection();
 
 private:

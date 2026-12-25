@@ -153,8 +153,8 @@ protected:
 	float m_GlobalTimeAccel; //time acceleration (1.0 = normal)
 	float m_FPS;
 
-	virtual void loadTrackData();
-	virtual void loadMovObjData();
+	virtual bool loadTrackData();
+	virtual bool loadMovObjData();
 
 	void collectHiscoreData(bool saveHiscore);
 

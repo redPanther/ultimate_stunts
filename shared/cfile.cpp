@@ -14,6 +14,7 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include <algorithm>
 #include <vector>
 #include "cfile.h"
 #include <cstdio>
@@ -118,6 +119,8 @@ CBinBuffer CFile::readBytes(unsigned int maxlen)
 	if(fp == nullptr)
 		return CBinBuffer();
 
+	//A damaged file can ask for more than it has
+	maxlen = std::min<unsigned long>(maxlen, std::max(0L, getSize() - ftell(fp)));
 	std::vector<Uint8> buffer(maxlen);
 
 	unsigned int size = fread(buffer.data(), 1, maxlen, fp);
@@ -127,6 +130,16 @@ CBinBuffer CFile::readBytes(unsigned int maxlen)
 		ret += buffer[i];
 
 	return ret;
+}
+
+long CFile::getSize()
+{
+	if(fp == nullptr) return 0;
+	long pos = ftell(fp);
+	fseek(fp, 0, SEEK_END);
+	long size = ftell(fp);
+	fseek(fp, pos, SEEK_SET);
+	return size;
 }
 
 void CFile::writeBytes(const CBinBuffer &b)

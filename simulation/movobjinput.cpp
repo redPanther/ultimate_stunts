@@ -36,6 +36,7 @@ CBinBuffer &CMovObjInput::getData(CBinBuffer &b) const
 
 bool CMovObjInput::setData(const CBinBuffer &b, unsigned int &pos)
 {
+	if(b.isBeyondEnd(pos + 5)) return false; //too short
 	Uint8 ID = b.getUint8(pos);
 	if(m_MovObjID != ID)
 	{

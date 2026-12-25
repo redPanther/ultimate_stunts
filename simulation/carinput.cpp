@@ -37,6 +37,7 @@ CBinBuffer &CCarInput::getData(CBinBuffer &b) const
 
 bool CCarInput::setData(const CBinBuffer &b, unsigned int &pos)
 {
+	if(b.isBeyondEnd(pos + 7)) return false; //too short
 	if(!CMovObjInput::setData(b, pos)) return false;
 
 	m_Gear = b.getUint8(pos);

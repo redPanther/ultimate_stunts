@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <unistd.h>
 #include <cstdio>
 
@@ -25,6 +26,9 @@
 #include "movobjinput.h"
 #include "timer.h"
 #include "netmessages.h"
+
+static const unsigned int MAX_INPUTS = 1000;
+static const float READY_TIMEOUT = 30.0; //s without any message
 
 CGamecoreThread::CGamecoreThread()
 {
@@ -87,13 +91,19 @@ CString CGamecoreThread::getGameStatus()
 void CGamecoreThread::processInput(const CMessageBuffer &b)
 {
 	m_InputQueue.enter();
-	m_InputQueue.push_back(b);
+	if(m_InputQueue.size() < MAX_INPUTS) m_InputQueue.push_back(b); //nobody reads them while loading
 	m_InputQueue.leave();
 }
 
 void CGamecoreThread::threadFunc()
 {
-	startGame();
+	if(!startGame())
+	{
+		clearPlayerLists();
+		m_GO_minPlayers = false;
+		m_GO_startCommand = false;
+		return;
+	}
 
 	m_GameStatus = _("Running a game");
 
@@ -210,17 +220,23 @@ void CGamecoreThread::unReadyPlayers()
 void CGamecoreThread::wait4ReadyPlayers()
 {
 	printf("waiting until all clients are ready\n");
-	while(true)
+	const float start = CTimer::getTime();
+	while(!m_terminate)
 	{
 		bool ready = true;
 
 		Clients.enter();
 		for(unsigned int i = 0; i < Clients.size(); i++)
-			if(!Clients[i].ready)
+		{
+			//Somebody who has gone, or just doesn't answer, must not stop all others
+			CClient &c = Clients[i];
+			if(!c.ready && !c.ignored && CTimer::getTime() - std::max(start, c.lastMessage) > READY_TIMEOUT)
 			{
-				ready = false;
-				break;
+				printf("Not waiting for client %u any more\n", c.number);
+				c.ignored = true;
 			}
+			if(!c.ready && !c.ignored) ready = false;
+		}
 		Clients.leave();
 
 		if(ready) break;
@@ -270,7 +286,7 @@ void CGamecoreThread::addRemotePlayers()
 		{
 			printf("Sim doesn't accept remote player %s\n", choice.m_PlayerName.c_str());
 			delete p;
-			m_RemotePlayers.erase(m_RemotePlayers.end());
+			m_RemotePlayers.pop_back();
 			continue;
 		}
 
@@ -341,7 +357,7 @@ void CGamecoreThread::addAIPlayers()
 	}
 }
 
-void CGamecoreThread::startGame()
+bool CGamecoreThread::startGame()
 {
 	consolethread.write(_("Game is being started"));
 
@@ -354,6 +370,7 @@ void CGamecoreThread::startGame()
 	m_GameStatus = _("Waiting for client processes");
 	wait4ReadyPlayers();
 	unReadyPlayers();
+	if(m_terminate) return false;
 
 	//now send the track info to clients, so that they can load the track
 	CString conditions = m_GameCore->getConditionsText();
@@ -365,14 +382,20 @@ void CGamecoreThread::startGame()
 	addAIPlayers(); //add local AI players
 
 	//load the track and moving objects
-	m_GameCore->readyAndLoad();
+	if(!m_GameCore->readyAndLoad())
+	{
+		consolethread.write(CString("Can't load the track or a car: ") + m_Trackfile);
+		return false;
+	}
 
 	//wait a second time for a ready signal
 	m_GameStatus = _("Waiting for client processes");
 	wait4ReadyPlayers();
 	unReadyPlayers();
+	if(m_terminate) return false;
 
 	//Then tell everybody to start the game, and start it here at the same time
 	networkthread.sendToAll(USNET_READY);
 	m_GameCore->setStartTime();
+	return true;
 }
