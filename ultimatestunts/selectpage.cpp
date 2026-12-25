@@ -511,7 +511,13 @@ void CTrackSelect::drawInfo(float x, float y, float w, float h)
 		uiTextFit(middle, top - 68.0 * u, 22.0 * u, CString(_("Best time: ")) + m_Info.time, uiHighlightColor, w, eUICenter);
 		uiTextFit(middle, top - 92.0 * u, 14.0 * u, m_Info.driver, uiTextColor, w, eUICenter);
 	}
-	drawMedalTimes(middle, top - (m_Info.time == "" ? 90.0 : 118.0) * u, w, 14.0 * u, m_Info.medalTimes, m_Info.medal);
+	float lines = m_Info.time == "" ? 90.0 : 118.0;
+	if(m_Info.originalTime != "")
+	{
+		uiTextFit(middle, top - (lines - 1.0) * u, 13.0 * u, CString().format(_("Original: %s"), 250, m_Info.originalTime.c_str()), uiTextColor, w, eUICenter);
+		lines += 23.0;
+	}
+	drawMedalTimes(middle, top - lines * u, w, 14.0 * u, m_Info.medalTimes, m_Info.medal);
 
 	//At the lower edge
 	float size = 14.0 * u, tw = uiTextWidth(m_Info.length, size), tx = x + w;

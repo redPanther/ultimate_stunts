@@ -165,7 +165,8 @@ in the menu, switch them off in the settings.
 - **Tracks of the original Stunts:** in the track selection, choose "Import" and a `.trk` file,
   or a `.zip` file with one or more of them, for example from
   [ZakStunts](https://zak.stunts.hu/tracks). You can also drop the file onto the window there.
-  Some special track pieces are replaced by similar ones.
+  Some special track pieces are replaced by similar ones. If there is a `.hig` file with the same name
+  next to a track, the best time of the original is shown too.
 - **Sharing tracks and tiles:** a `.zip` file can contain tracks together with new tiles for them.
   Import it in the same place. How to make such packages: [doc/packages.md](doc/packages.md).
 - **Power gear:** switch it on in the settings, and this bug of the original is back: fast over a

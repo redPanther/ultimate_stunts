@@ -40,11 +40,12 @@ public:
 
 	const CString &getBestTime() const { return m_BestTime; } //"" if there is none
 	const CString &getBestDriver() const { return m_BestDriver; }
+	const CString &getOriginalTime() const { return m_OriginalTime; } //of the original Stunts, with the driver; "" if there is none
 	bool hasGhost() const { return m_HasGhost; }
 	CString getLength() const;
 
 private:
-	CString m_Filename, m_BestTime, m_BestDriver;
+	CString m_Filename, m_BestTime, m_BestDriver, m_OriginalTime;
 	bool m_HasGhost = false;
 
 	struct SPoint

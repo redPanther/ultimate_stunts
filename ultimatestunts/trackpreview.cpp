@@ -21,6 +21,7 @@
 #include "datafile.h"
 #include "handling.h"
 #include "hiscorefile.h"
+#include "trackimport.h"
 #include "trackpreview.h"
 #include "uidraw.h"
 #include "usmacros.h"
@@ -34,7 +35,7 @@ void CTrackPreview::setTrack(const CString &filename)
 void CTrackPreview::load()
 {
 	m_Routes.clear();
-	m_BestTime = m_BestDriver = "";
+	m_BestTime = m_BestDriver = m_OriginalTime = "";
 	m_HasGhost = false;
 	if(!dataFileExists(m_Filename)) return;
 
@@ -71,6 +72,15 @@ void CTrackPreview::load()
 	{
 		m_BestTime = m_StuntPoints ? CString().format(_("%d points"), 60, int(hiscore[0].time)) : CString().fromTime(hiscore[0].time);
 		m_BestDriver = hiscore[0].name + ", " + hiscore[0].carname;
+	}
+	if(dataFileExists(m_Filename.mid(0, m_Filename.length() - 6) + ORIGINAL_TIMES ".high", true))
+	{
+		const CHiscore original = CHiscoreFile(m_Filename, ORIGINAL_TIMES).getEntries();
+		if(!original.empty())
+		{
+			const float rounding = 0.002; //fromTime cuts the rest off
+			m_OriginalTime = CString().fromTime(original[0].time + rounding) + " (" + original[0].name + (original[0].carname == "" ? CString("") : ", " + original[0].carname) + ")";
+		}
 	}
 	m_HasGhost = dataFileExists(m_Filename.mid(0, m_Filename.inStr(".track")) +
 		SHandling::fromConfig().getFileSuffix() + ".ghost");

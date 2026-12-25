@@ -1331,6 +1331,10 @@ msgstr "Nur sehr harte Zusammenstöße zerstören das Auto."
 msgid "Opponents"
 msgstr "Gegner"
 
+#, c-format
+msgid "Original: %s"
+msgstr "Original: %s"
+
 msgid "Other league"
 msgstr "Andere Liga"
 
@@ -1891,6 +1895,10 @@ msgid "The tiles have been installed. You can use them in the track editor."
 msgstr "Die Teile sind installiert. Du kannst sie im Streckeneditor benutzen."
 
 #, c-format
+msgid "The times of the original Stunts for %s have been imported."
+msgstr "Die Zeiten aus dem Original-Stunts für %s wurden importiert."
+
+#, c-format
 msgid "The track %s needs a tile that is missing: %s"
 msgstr "Der Strecke %s fehlt ein Teil: %s"
 
@@ -1903,8 +1911,14 @@ msgstr "In dieser Datei sind keine Teile"
 msgid "There are no tiles in this tile package"
 msgstr "In diesem Paket sind keine Teile"
 
+msgid "There are no times in this file"
+msgstr "In dieser Datei sind keine Zeiten"
+
 msgid "There is no car and no track in this file"
 msgstr "In dieser Datei ist kein Auto und keine Strecke"
+
+msgid "There is no track with the name of this file"
+msgstr "Es gibt keine Strecke mit dem Namen dieser Datei"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"

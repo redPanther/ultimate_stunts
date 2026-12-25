@@ -37,6 +37,7 @@
 #include "objectviewwidget.h"
 #include "scenerypreview.h"
 
+#include "trackimport.h"
 #include "tegui.h"
 
 CTEGUI::CTEGUI(CWinSystem *winsys) : CGUI(winsys)
@@ -366,6 +367,7 @@ CString CTEGUI::viewSaveAsMenu()
 			hiscoreFile =
 				hiscoreFile.mid(0, hiscoreFile.length() - 6) + ".high";
 			deleteDataFile(hiscoreFile);
+			deleteDataFile(theTrackDocument->m_Trackname.mid(0, theTrackDocument->m_Trackname.length() - 6) + ORIGINAL_TIMES ".high");
 		}
 		else
 		{

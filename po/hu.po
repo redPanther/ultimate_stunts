@@ -1330,6 +1330,10 @@ msgstr "Csak a nagyon erős ütközések törik össze az autót."
 msgid "Opponents"
 msgstr "Ellenfelek"
 
+#, c-format
+msgid "Original: %s"
+msgstr "Eredeti: %s"
+
 msgid "Other league"
 msgstr "Másik liga"
 
@@ -1890,6 +1894,10 @@ msgid "The tiles have been installed. You can use them in the track editor."
 msgstr "Az elemek telepítve vannak. A pályaszerkesztőben használhatod őket."
 
 #, c-format
+msgid "The times of the original Stunts for %s have been imported."
+msgstr "Az eredeti Stunts %s pályához tartozó időeredményei importálva."
+
+#, c-format
 msgid "The track %s needs a tile that is missing: %s"
 msgstr "A(z) %s pályának hiányzik egy eleme: %s"
 
@@ -1902,8 +1910,14 @@ msgstr "Ebben a fájlban nincsenek elemek"
 msgid "There are no tiles in this tile package"
 msgstr "Ebben a csomagban nincsenek elemek"
 
+msgid "There are no times in this file"
+msgstr "Ebben a fájlban nincsenek időeredmények"
+
 msgid "There is no car and no track in this file"
 msgstr "Ebben a fájlban nincs sem autó, sem pálya"
+
+msgid "There is no track with the name of this file"
+msgstr "Nincs olyan pálya, amelynek a neve megegyezik ezzel a fájllal"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"
