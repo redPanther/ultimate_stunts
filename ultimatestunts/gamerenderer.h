@@ -18,6 +18,7 @@
 #ifndef GAMERENDERER_H
 #define GAMERENDERER_H
 
+#include <memory>
 #include <unordered_map>
 
 #include "raceeffects.h"
@@ -25,6 +26,7 @@
 #include "signs.h"
 #include "codriver.h"
 #include "renderer.h"
+#include "retro.h"
 #include "gamecamera.h"
 #include "sceneshader.h"
 
@@ -87,6 +89,8 @@ protected:
 	void updateShader();
 	CSceneShader *m_Shader; //NULL: use the fixed OpenGL lighting
 	int m_ShaderShadowSize;
+	std::unique_ptr<CRetroScreen> m_RetroScreen; //empty: normal pixels
+	void updateRetroScreen();
 	void updateReflections();
 	void updateParticleSystems();
 	void selectCamera(unsigned int n, bool threed = true);
@@ -116,7 +120,8 @@ protected:
 	void viewLensFlare();
 
 	void viewTrack_normal();
-	void viewSurroundings(); //for the overview: the land outside the track
+	void viewSurroundings(); //the land outside the track
+	void viewRetroGround(); //up to the horizon
 	void viewTrack_displaylist();
 
 	void viewTrackPart(

@@ -209,6 +209,14 @@ add_test(NAME carimport
   COMMAND carimporttest --conf=${CMAKE_CURRENT_BINARY_DIR}/carimport/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/carimport)
 
+# The textures of the graphics style "Like in 1990".
+add_executable(retrotest retrotest.cpp)
+target_link_libraries(retrotest PRIVATE us_graphics)
+add_test_conf(retro)
+add_test(NAME retro
+  COMMAND retrotest --conf=${CMAKE_CURRENT_BINARY_DIR}/retro/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/retro)
+
 # German and English, with every setting of the system.
 add_executable(languagetest languagetest.cpp)
 target_link_libraries(languagetest PRIVATE us_shared)

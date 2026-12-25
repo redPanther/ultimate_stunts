@@ -812,6 +812,9 @@ msgstr ""
 msgid "Graphics"
 msgstr ""
 
+msgid "Graphics style"
+msgstr ""
+
 msgid "Greek temple"
 msgstr ""
 
@@ -953,6 +956,9 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
+msgid "Large pixels, plain colors and no shadows."
+msgstr ""
+
 msgid "Left"
 msgstr ""
 
@@ -988,6 +994,9 @@ msgid "Light color:"
 msgstr ""
 
 msgid "Light compass direction (degrees):"
+msgstr ""
+
+msgid "Like in 1990"
 msgstr ""
 
 msgid "Like in older versions: the cars almost never slide."
@@ -1054,6 +1063,9 @@ msgid "Mill"
 msgstr ""
 
 msgid "Minimum number of players to wait for (including AI players):"
+msgstr ""
+
+msgid "Modern"
 msgstr ""
 
 msgid "Modern lighting"

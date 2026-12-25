@@ -52,6 +52,7 @@ protected:
 	GLuint m_HorizonTex;
 
 	bool m_ShowTextures, m_ShowGradient;
+	bool m_Retro = false; //one color for the sky, see retro.h
 
 	std::unique_ptr<CSky> m_Sky; //empty if the old sky is used
 

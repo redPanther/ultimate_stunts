@@ -79,6 +79,7 @@ uniform sampler2D tex;
 uniform bool textured;
 uniform bool reflection;
 uniform bool ghost;
+uniform bool flatShading;
 
 uniform vec3 worldUp; //in eye coordinates
 uniform int fogMode;  //0: off, 1: linear, 2: exp, 3: exp2
@@ -151,6 +152,14 @@ void main()
 {
 	vec3 n = normalize(normal);
 	vec3 toEye = normalize(-eyePos);
+	if(flatShading)
+	{
+		//The direction of the polygon itself
+		vec3 face = cross(dFdx(eyePos), dFdy(eyePos));
+		if(dot(face, toEye) < 0.0) face = -face;
+		float size = length(face);
+		if(size > 1e-12) n = face / size; //otherwise, the polygon is too small
+	}
 	vec4 color;
 
 	if(reflection)
@@ -167,7 +176,16 @@ void main()
 	else
 	{
 		vec4 base = gl_FrontMaterial.diffuse;
-		if(textured) base *= texture2D(tex, texCoord);
+		if(textured)
+		{
+			vec4 t = texture2D(tex, texCoord);
+			if(flatShading)
+			{
+				if(t.a < 0.5) discard;
+				t.a = 1.0;
+			}
+			base *= t;
+		}
 		if(base.a < 0.02) discard;
 		base.rgb *= 1.0 - 0.55 * damage; //scratched paint
 
@@ -182,7 +200,7 @@ void main()
 		float highlight = pow(max(dot(n, normalize(toLight + toEye)), 0.0), 60.0);
 
 		color.rgb = base.rgb * (ambient + sun * ndotl * gl_LightSource[0].diffuse.rgb + lampLight(n) + gl_FrontMaterial.emission.rgb);
-		color.rgb += 0.5 * sun * highlight * gl_FrontMaterial.specular.rgb * gl_LightSource[0].diffuse.rgb;
+		if(!flatShading) color.rgb += 0.5 * sun * highlight * gl_FrontMaterial.specular.rgb * gl_LightSource[0].diffuse.rgb;
 		color.a = base.a;
 
 		if(wet > 0.0)
@@ -288,6 +306,7 @@ bool CSceneShader::init(unsigned int shadowMapSize)
 	m_LocFogMode = ext.glGetUniformLocation(m_Scene.id, "fogMode");
 	m_LocNumLamps = ext.glGetUniformLocation(m_Scene.id, "numLamps");
 	m_LocWet = ext.glGetUniformLocation(m_Scene.id, "wet");
+	m_LocFlat = ext.glGetUniformLocation(m_Scene.id, "flatShading");
 	for(int i = 0; i < MAX_LAMPS; i++)
 	{
 		m_LocLampPos[i] = ext.glGetUniformLocation(m_Scene.id, CString().format("lampPos[%d]", 40, i).c_str());
@@ -526,6 +545,7 @@ void CSceneShader::begin(const CCamera &camera)
 	}
 	ext.glUniform1i(m_LocNumLamps, numLamps);
 	ext.glUniform1f(m_LocWet, m_Wetness);
+	ext.glUniform1i(m_LocFlat, m_Flat);
 
 	int fogMode = 0;
 	if(glIsEnabled(GL_FOG))

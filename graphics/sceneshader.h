@@ -68,6 +68,9 @@ public:
 	//Surfaces shine when it rains
 	void setWetness(float wetness) { m_Wetness = wetness; }
 
+	//Every polygon has one color
+	void setFlat(bool flat) { m_Flat = flat; }
+
 	//The settings above are used by the next begin()
 	void begin(const CCamera &camera);
 	void end();
@@ -106,11 +109,12 @@ private:
 	SProgram m_Scene, m_Depth;
 	SProgram *m_Current;
 
-	GLint m_LocEyeToShadow, m_LocTexelSize, m_LocWorldUp, m_LocFogMode, m_LocShadows, m_LocGhost, m_LocNumLamps, m_LocWet;
+	GLint m_LocEyeToShadow, m_LocTexelSize, m_LocWorldUp, m_LocFogMode, m_LocShadows, m_LocGhost, m_LocNumLamps, m_LocWet, m_LocFlat;
 	GLint m_LocLampPos[MAX_LAMPS], m_LocLampDir[MAX_LAMPS];
 	std::vector<SLamp> m_Lamps;
 	GLint m_LocNumDents, m_LocDentPos[MAX_DENTS], m_LocDentDir[MAX_DENTS], m_LocDentSize[MAX_DENTS];
 	float m_Wetness = 0.0;
+	bool m_Flat = false;
 
 	unsigned int m_ShadowSize;
 	GLuint m_ShadowTexture[NUM_CASCADES], m_FrameBuffer[NUM_CASCADES];

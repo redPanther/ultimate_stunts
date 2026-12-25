@@ -22,6 +22,7 @@
 #include "usmacros.h"
 
 #include "renderer.h"
+#include "retro.h"
 
 CRenderer::CRenderer()
 {
@@ -127,6 +128,19 @@ bool CRenderer::reloadConfiguration()
 	m_Settings.m_EnableAnimation = theMainConfig->getValue("animation", "enable") == "true";
 
 	m_Settings.m_CrashSmoke = theMainConfig->getValue("animation", "crashsmoke") == "true";
+
+	//This style replaces some of the settings
+	m_Settings.m_Retro = isRetroStyle();
+	if(m_Settings.m_Retro)
+	{
+		m_Settings.m_Shaders = true;
+		m_Settings.m_ShadowMapSize = m_Settings.m_ShadowSize = 0;
+		m_Settings.m_ShadowSmooth = false;
+		m_Settings.m_TexSmooth = true; //otherwise lines on the road flicker
+		m_Settings.m_ReflectionDist = 0.0;
+		m_Settings.m_TrackDisplayList = false;
+		m_Settings.m_FogMode = GL_LINEAR; //only in bad weather
+	}
 
 	//Next: use these settings
 	if(m_Settings.m_ZBuffer)

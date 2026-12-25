@@ -20,6 +20,7 @@
 
 #include "bound.h"
 #include "graphicworld.h"
+#include "retro.h"
 #include "datafile.h"
 #include "world.h"
 
@@ -103,6 +104,13 @@ bool CGraphicWorld::reloadConfiguration()
 	cnf = theMainConfig->getValue("graphics", "texture_smooth");
 	m_TexSmooth = (cnf != "false");
 
+	m_Flat = isRetroStyle();
+	if(m_Flat)
+	{
+		if(m_TexMaxSize > 256) m_TexMaxSize = 256; //there are no details
+		m_TexSmooth = true;
+	}
+
 	cnf = theMainConfig->getValue("graphics", "draw_map");
 	m_DrawMap = (cnf != "false");
 
@@ -112,7 +120,7 @@ bool CGraphicWorld::reloadConfiguration()
 	m_LensFlare.clear();
 
 	//Load lens flare
-	if(theMainConfig->getValue("graphics", "lensflare_enable") == "true")
+	if(!m_Flat && theMainConfig->getValue("graphics", "lensflare_enable") == "true")
 	{
 		CString flare_files = theMainConfig->getValue("graphics", "lensflare_files");
 		CString flare_sizes = theMainConfig->getValue("graphics", "lensflare_sizes");
@@ -234,6 +242,9 @@ bool CGraphicWorld::loadWorld()
 		plist.push_back(p);
 		p.name = "smooth";
 		p.value = m_TexSmooth;
+		plist.push_back(p);
+		p.name = "flat";
+		p.value = m_Flat;
 		plist.push_back(p);
 
 		int texID = loadObject(m_World->getMaterial(i)->getFilename(), plist, CDataObject::eMaterial);
@@ -358,6 +369,9 @@ bool CGraphicWorld::loadObjects()
 		plist.push_back(p);
 		p.name = "smooth";
 		p.value = m_TexSmooth;
+		plist.push_back(p);
+		p.name = "flat";
+		p.value = m_Flat;
 		plist.push_back(p);
 
 		int texID = loadObject(m_World->getMaterial(i)->getFilename(), plist, CDataObject::eMaterial);

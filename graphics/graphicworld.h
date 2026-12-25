@@ -102,6 +102,7 @@ public:
 	int m_ReflectionSize;
 	int m_ShadowSize;
 	bool m_TexSmooth;
+	bool m_Flat; //textures of one color, see retro.h
 	bool m_DrawMap;
 
 protected:

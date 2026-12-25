@@ -812,6 +812,9 @@ msgstr "Objetivo"
 msgid "Graphics"
 msgstr "Gráficos"
 
+msgid "Graphics style"
+msgstr "Estilo gráfico"
+
 msgid "Greek temple"
 msgstr "Templo grego"
 
@@ -953,6 +956,9 @@ msgstr "Paisagem"
 msgid "Language"
 msgstr "Idioma"
 
+msgid "Large pixels, plain colors and no shadows."
+msgstr "Pixels grandes, cores simples e sem sombras."
+
 msgid "Left"
 msgstr "Esquerda"
 
@@ -989,6 +995,9 @@ msgstr "Cor da luz:"
 
 msgid "Light compass direction (degrees):"
 msgstr "Direção da luz conforme bússola (graus):"
+
+msgid "Like in 1990"
+msgstr "Como em 1990"
 
 msgid "Like in older versions: the cars almost never slide."
 msgstr "Como nas versões antigas: os carros quase nunca derrapam."
@@ -1055,6 +1064,9 @@ msgstr "Moinho"
 
 msgid "Minimum number of players to wait for (including AI players):"
 msgstr "Número mínimo de jogadores a esperar (inclusive jogadores de IA):"
+
+msgid "Modern"
+msgstr "Moderno"
 
 msgid "Modern lighting"
 msgstr "Iluminação moderna"
