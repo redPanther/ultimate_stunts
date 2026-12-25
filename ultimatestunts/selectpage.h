@@ -60,7 +60,26 @@ protected:
 	virtual void drawInfo(float x, float y, float w, float h) = 0;
 	virtual float getLowerHeight() const { return 0.0; } //of a panel that belongs to drawInfo
 
+	//Room above and below the lines, in the area of the list
+	virtual float getHeaderHeight() const { return 0.0; }
+	virtual float getFooterHeight() const { return 0.0; }
+	virtual float getTitleSpace() const { return 0.0; } //for something at the right side of the title
+	virtual float getMarkSpace() const { return 0.0; } //the same for every line
+	virtual void drawMark(unsigned int /*line*/, float /*x*/, float /*y*/) const {}
+	virtual void drawAroundList() const {}
+
 	bool isLoaded() const { return m_Shown == m_Selected; }
+
+	struct SArea
+	{
+		float x, y, w, h;
+		bool contains(float px, float py) const { return px >= x && px < x + w && py >= y && py < y + h; }
+	};
+	SArea getList() const; //with the header and the footer
+	SArea getLine(unsigned int i) const; //one that is visible
+	int findLine(int x, int y) const; //-1 if there is none
+	void select(int line);
+	void changeLines(unsigned int selected, bool loaded); //after changing m_Lines
 
 private:
 	unsigned int m_Shown = 0, m_ChangeTime = 0, m_First = 0; //m_First: the first visible line
@@ -70,16 +89,8 @@ private:
 	unsigned int m_SearchTime = 0;
 	bool search(unsigned int first); //first: how far below the selected line it starts
 
-	struct SArea
-	{
-		float x, y, w, h;
-		bool contains(float px, float py) const { return px >= x && px < x + w && py >= y && py < y + h; }
-	};
-	SArea getList() const;
 	SArea getButton(unsigned int i) const;
 	unsigned int getNumVisible() const;
-	int findLine(int x, int y) const;
-	void select(int line);
 };
 
 class CTrackSelect : public CSelectPage
@@ -93,11 +104,67 @@ public:
 		EMedal medal = eNoMedal;
 	} m_Info;
 
+	struct STrack
+	{
+		CString name;
+		CString pack; //"" if there is none
+		EMedal medal = eNoMedal;
+		bool favorite = false;
+		bool saved = false; //it doesn't belong to the game itself
+	};
+	void setTracks(const std::vector<STrack> &tracks, const CString &selected); //instead of open
+	void showPack(const CString &pack) { m_WantedPack = pack; } //in the next setTracks
+	std::function<void(const CString &track, bool favorite)> m_SetFavorite;
+
+	int onKeyPress(int key) override;
+	int onMouseMove(int x, int y, unsigned int buttons) override;
+	int onMouseClick(int x, int y, unsigned int buttons) override;
+
 	//Draws the best way over the picture
 	std::function<void(float x, float y, float w, float h)> m_DrawRoute;
 
 protected:
 	void drawInfo(float x, float y, float w, float h) override;
+	float getHeaderHeight() const override;
+	float getFooterHeight() const override;
+	float getTitleSpace() const override;
+	float getMarkSpace() const override;
+	void drawMark(unsigned int line, float x, float y) const override;
+	void drawAroundList() const override;
+
+private:
+	std::vector<STrack> m_Tracks;
+	std::vector<unsigned int> m_LineTracks; //which one is on every line
+
+	enum eGroup
+	{
+		eAll,
+		eFavorites,
+		eOfGame,
+		eOwn, //without a pack
+		ePack
+	};
+	struct SGroup
+	{
+		eGroup type;
+		CString pack;
+		unsigned int number = 0; //of tracks
+	};
+	std::vector<SGroup> m_Groups;
+	unsigned int m_Group = 0;
+	CString m_WantedPack;
+	int m_Hovered = -1; //line
+
+	static bool isInGroup(const STrack &t, const SGroup &g);
+	void findGroups();
+	void changeGroup(int step);
+	void fillLines(const CString &selected);
+	CString getSelectedTrack() const;
+	void toggleFavorite(unsigned int line);
+	void chooseAnyTrack();
+	SArea getGroupBar() const;
+	SArea getDice() const;
+	SArea getStar(unsigned int line) const;
 };
 
 class CCarSelect : public CSelectPage

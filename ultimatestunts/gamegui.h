@@ -31,6 +31,7 @@
 #include "selectpage.h"
 #include "trackgenerator.h"
 #include "medalview.h"
+#include "trackgroups.h"
 #include "trackpreview.h"
 
 #include "uscore.h"
@@ -204,6 +205,8 @@ protected:
 	CTrackPreview m_TrackInfo;
 
 	//Medals: only in the races of the main menu, because the career has tuned cars
+	CTrackGroups m_TrackGroups;
+	void saveTrackData() const; //favorites, packs and medals
 	CMedals m_Medals;
 	bool m_GiveMedals = false;
 	CString m_MedalConditions;

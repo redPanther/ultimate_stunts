@@ -130,6 +130,9 @@ msgstr "Reklámzászló"
 msgid "Air spin"
 msgstr "Pördülés a levegőben"
 
+msgid "All tracks"
+msgstr "Minden pálya"
+
 msgid "All wheels"
 msgstr "Összkerék"
 
@@ -769,6 +772,9 @@ msgstr "Parasztház"
 msgid "Faster!"
 msgstr "Gyorsabban!"
 
+msgid "Favorites"
+msgstr "Kedvencek"
+
 msgid "Feel the collisions."
 msgstr "Érezze az ütközéseket."
 
@@ -1285,6 +1291,9 @@ msgstr "Rendben"
 msgid "Obelisks"
 msgstr "Obeliszkek"
 
+msgid "Of the game"
+msgstr "A játék pályái"
+
 msgid "Off"
 msgstr "Ki"
 
@@ -1323,6 +1332,9 @@ msgstr "Más programok"
 
 msgid "Out of my way!"
 msgstr "Félre az utamból!"
+
+msgid "Own tracks"
+msgstr "Saját pályák"
 
 msgid "POWER GEAR"
 msgstr "POWER GEAR"
@@ -1785,6 +1797,9 @@ msgstr "A képfrissítést a monitorhoz igazítja."
 
 msgid "System default"
 msgstr "Rendszer szerint"
+
+msgid "Tab: group   Space: favorite   F5: any track"
+msgstr "Tab: csoport   Szóköz: kedvenc   F5: véletlen"
 
 msgid "Tennis court"
 msgstr "Teniszpálya"

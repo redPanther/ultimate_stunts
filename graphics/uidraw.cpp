@@ -153,6 +153,26 @@ void uiRoundRect(float x, float y, float w, float h, float radius, const SUIColo
 	drawSmoothShape(points, normals, color);
 }
 
+void uiStar(float x, float y, float size, const SUIColor &color, bool filled)
+{
+	auto point = [&](int number, float part)
+	{
+		const float a = M_PI * (0.5 + 0.2 * number), r = part * size * (number % 2 == 0 ? 0.5 : 0.21);
+		return std::make_pair(x + r * cosf(a), y + r * sinf(a));
+	};
+	for(int i = 0; i < 10; i += 2)
+	{
+		const auto a = point(i - 1, 1.0), b = point(i, 1.0), c = point(i + 1, 1.0);
+		if(filled) uiPolygon({x, y, a.first, a.second, b.first, b.second, c.first, c.second}, color);
+		else
+		{
+			const auto d = point(i - 1, 0.72), e = point(i, 0.72), f = point(i + 1, 0.72);
+			uiPolygon({d.first, d.second, a.first, a.second, b.first, b.second, e.first, e.second}, color);
+			uiPolygon({e.first, e.second, b.first, b.second, c.first, c.second, f.first, f.second}, color);
+		}
+	}
+}
+
 void uiMedal(float x, float y, float size, const SUIColor &color)
 {
 	const float r = 0.5 * size, w = 0.30 * size;

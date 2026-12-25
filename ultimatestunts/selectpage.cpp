@@ -17,6 +17,9 @@
 #include <cctype>
 #include <cmath>
 
+#include <random>
+#include <set>
+
 #include "SDL.h"
 
 #include "medalview.h"
@@ -38,6 +41,14 @@ void CSelectPage::open(unsigned int selected)
 	m_DroppedFile = "";
 }
 
+void CSelectPage::changeLines(unsigned int selected, bool loaded)
+{
+	m_Selected = selected;
+	m_Shown = loaded ? selected : selected + 1; //another one
+	m_First = 0;
+	m_ChangeTime = SDL_GetTicks();
+}
+
 CSelectPage::SArea CSelectPage::getList() const
 {
 	const float u = uiUnit(), margin = 14.0 * u;
@@ -53,7 +64,14 @@ CSelectPage::SArea CSelectPage::getButton(unsigned int i) const
 
 unsigned int CSelectPage::getNumVisible() const
 {
-	return std::max(1, int((getList().h - 8.0 * uiUnit()) / (26.0 * uiUnit())));
+	return std::max(1, int((getList().h - getHeaderHeight() - getFooterHeight() - 8.0 * uiUnit()) / (26.0 * uiUnit())));
+}
+
+CSelectPage::SArea CSelectPage::getLine(unsigned int i) const
+{
+	const float u = uiUnit();
+	const SArea a = getList();
+	return {a.x, a.y + a.h - getHeaderHeight() - 4.0f * u - (i - m_First + 1) * 26.0f * u, a.w, 26.0f * u};
 }
 
 int CSelectPage::findLine(int x, int y) const
@@ -63,8 +81,9 @@ int CSelectPage::findLine(int x, int y) const
 	x -= m_X;
 	y -= m_Y;
 	if(!a.contains(x, y)) return -1;
-	int row = int((a.y + a.h - 4.0 * u - y) / (26.0 * u));
-	if(row < 0 || row >= int(getNumVisible()) || m_First + row >= m_Lines.size()) return -1;
+	const float below = a.y + a.h - getHeaderHeight() - 4.0 * u - y;
+	const int row = int(below / (26.0 * u));
+	if(below < 0.0 || row < 0 || row >= int(getNumVisible()) || m_First + row >= m_Lines.size()) return -1;
 	return m_First + row;
 }
 
@@ -207,21 +226,23 @@ int CSelectPage::onRedraw()
 	if(m_Selected + 3 > m_First + visible) m_First = m_Selected + 3 - visible;
 	if(m_First + visible > m_Lines.size()) m_First = m_Lines.size() > visible ? m_Lines.size() - visible : 0;
 
-	uiTextFit(a.x + 4.0 * u, m_H - 32.0 * u, 21.0 * u, m_Title, uiTextColor, a.w - 8.0 * u);
+	uiTextFit(a.x + 4.0 * u, m_H - 32.0 * u, 21.0 * u, m_Title, uiTextColor, a.w - 8.0 * u - getTitleSpace());
 	uiRoundRect(a.x, a.y, a.w, a.h, 8.0 * u, uiPanelColor);
+	drawAroundList();
 	bool bar = m_Lines.size() > visible;
 	for(unsigned int i = 0; i < visible && m_First + i < m_Lines.size(); i++)
 	{
-		float y = a.y + a.h - 4.0 * u - (i + 0.5) * 26.0 * u, w = a.w - (bar ? 14.0 : 6.0) * u;
+		float y = getLine(m_First + i).y + 13.0 * u, w = a.w - (bar ? 14.0 : 6.0) * u;
 		bool selected = m_First + i == m_Selected;
 		const EMedal medal = m_First + i < m_Medals.size() ? m_Medals[m_First + i] : eNoMedal;
 		if(selected) uiRoundRect(a.x + 3.0 * u, y - 12.0 * u, w, 24.0 * u, 5.0 * u, uiAccentColor);
-		uiTextFit(a.x + 11.0 * u, y, 13.5 * u, m_Lines[m_First + i], selected ? SUIColor(1, 1, 1) : uiTextColor, w - (medal == eNoMedal ? 16.0 : 38.0) * u);
+		uiTextFit(a.x + 11.0 * u, y, 13.5 * u, m_Lines[m_First + i], selected ? SUIColor(1, 1, 1) : uiTextColor, w - (medal == eNoMedal ? 16.0 : 38.0) * u - getMarkSpace());
 		drawMedal(a.x + w - 8.0 * u, y - 2.0 * u, 13.0 * u, medal);
+		drawMark(m_First + i, a.x + w - (medal == eNoMedal ? 9.0 : 28.0) * u, y);
 	}
 	if(bar)
 	{
-		float h = a.h - 12.0 * u, part = std::max(24.0f * u, h * visible / m_Lines.size()), y = a.y + 6.0 * u + (h - part) * (1.0 - float(m_First) / (m_Lines.size() - visible));
+		float h = a.h - getHeaderHeight() - getFooterHeight() - 12.0 * u, part = std::max(24.0f * u, h * visible / m_Lines.size()), y = a.y + getFooterHeight() + 6.0 * u + (h - part) * (1.0 - float(m_First) / (m_Lines.size() - visible));
 		uiRoundRect(a.x + a.w - 9.0 * u, y, 5.0 * u, part, 5.0 * u, uiDimTextColor);
 	}
 
@@ -241,6 +262,224 @@ int CSelectPage::onRedraw()
    TRACK
 ----------------------------------------
 */
+
+void CTrackSelect::setTracks(const std::vector<STrack> &tracks, const CString &selected)
+{
+	const SGroup old = m_Groups.empty() ? SGroup{eAll, "", 0} : m_Groups[m_Group];
+	m_Tracks = tracks;
+	findGroups();
+
+	//The same group as before, or the one of new tracks, if the selected one is there
+	m_Group = 0;
+	const STrack *track = nullptr;
+	for(const STrack &t : m_Tracks)
+		if(t.name == selected) track = &t;
+	for(unsigned int i = 0; i < m_Groups.size() && track != nullptr; i++)
+	{
+		const SGroup &g = m_Groups[i];
+		if(isInGroup(*track, g) && (m_WantedPack == "" ? g.type == old.type && g.pack == old.pack : g.type == ePack && g.pack == m_WantedPack)) m_Group = i;
+	}
+	m_WantedPack = "";
+	open(0);
+	fillLines(selected);
+}
+
+bool CTrackSelect::isInGroup(const STrack &t, const SGroup &g)
+{
+	switch(g.type)
+	{
+		case eAll: return true;
+		case eFavorites: return t.favorite;
+		case eOfGame: return !t.saved;
+		case eOwn: return t.saved && t.pack == "";
+		case ePack: return t.pack == g.pack;
+	}
+	return false;
+}
+
+void CTrackSelect::findGroups()
+{
+	std::set<CString> packs;
+	for(const STrack &t : m_Tracks)
+		if(t.pack != "") packs.insert(t.pack);
+	std::vector<SGroup> groups = {{eAll, "", 0}, {eFavorites, "", 0}, {eOfGame, "", 0}, {eOwn, "", 0}};
+	for(const CString &p : packs) groups.push_back({ePack, p, 0});
+
+	m_Groups.clear();
+	for(SGroup &g : groups)
+	{
+		for(const STrack &t : m_Tracks)
+			if(isInGroup(t, g)) g.number++;
+		if(g.number > 0 || g.type == eAll) m_Groups.push_back(g);
+	}
+}
+
+CString CTrackSelect::getSelectedTrack() const
+{
+	return m_Selected < m_Lines.size() ? m_Lines[m_Selected] : CString("");
+}
+
+//Shows the tracks of the group
+void CTrackSelect::fillLines(const CString &selected)
+{
+	const bool loaded = isLoaded();
+	m_Lines.clear();
+	m_Medals.clear();
+	m_LineTracks.clear();
+	unsigned int line = 0;
+	bool found = false;
+	for(unsigned int i = 0; i < m_Tracks.size(); i++)
+	{
+		const STrack &t = m_Tracks[i];
+		if(!isInGroup(t, m_Groups[m_Group])) continue;
+		if(t.name == selected)
+		{
+			line = m_Lines.size();
+			found = true;
+		}
+		m_Lines.push_back(t.name);
+		m_Medals.push_back(t.medal);
+		m_LineTracks.push_back(i);
+	}
+	m_Hovered = -1;
+	changeLines(line, found && loaded);
+}
+
+void CTrackSelect::changeGroup(int step)
+{
+	const CString selected = getSelectedTrack();
+	const int number = m_Groups.size();
+	const SGroup wanted = m_Groups[(int(m_Group) + step + number) % number];
+	findGroups(); //the favorites could have been changed
+	m_Group = 0;
+	for(unsigned int i = 0; i < m_Groups.size(); i++)
+		if(m_Groups[i].type == wanted.type && m_Groups[i].pack == wanted.pack) m_Group = i;
+	fillLines(selected);
+}
+
+void CTrackSelect::toggleFavorite(unsigned int line)
+{
+	if(line >= m_LineTracks.size()) return;
+	STrack &t = m_Tracks[m_LineTracks[line]];
+	t.favorite = !t.favorite;
+	m_SetFavorite(t.name, t.favorite);
+
+	//The track stays in the list until the user changes the group, so it's easy to undo this
+	const SGroup now = m_Groups[m_Group];
+	findGroups();
+	int found = -1;
+	for(unsigned int i = 0; i < m_Groups.size(); i++)
+		if(m_Groups[i].type == now.type && m_Groups[i].pack == now.pack) found = i;
+	if(found < 0)
+	{
+		m_Groups.insert(m_Groups.begin() + 1, {eFavorites, "", 0});
+		found = 1;
+	}
+	m_Group = found;
+}
+
+void CTrackSelect::chooseAnyTrack()
+{
+	static std::mt19937 generator{std::random_device{}()};
+	if(m_Lines.size() < 2) return;
+	select((m_Selected + 1 + generator() % (m_Lines.size() - 1)) % m_Lines.size()); //never the same one
+}
+
+int CTrackSelect::onKeyPress(int key)
+{
+	switch(key)
+	{
+		case SDLK_TAB: changeGroup((SDL_GetModState() & KMOD_SHIFT) != 0 ? -1 : 1); return WIDGET_REDRAW;
+		case SDLK_SPACE: toggleFavorite(m_Selected); return WIDGET_REDRAW;
+		case SDLK_F5: chooseAnyTrack(); return WIDGET_REDRAW;
+	}
+	return CSelectPage::onKeyPress(key);
+}
+
+int CTrackSelect::onMouseMove(int x, int y, unsigned int buttons)
+{
+	m_Hovered = findLine(x, y);
+	return CSelectPage::onMouseMove(x, y, buttons);
+}
+
+int CTrackSelect::onMouseClick(int x, int y, unsigned int buttons)
+{
+	const float px = x - m_X, py = y - m_Y;
+	if(buttons == SDL_BUTTON_LEFT)
+	{
+		if(const SArea a = getGroupBar(); a.contains(px, py))
+		{
+			changeGroup(px < a.x + 0.3 * a.w ? -1 : 1);
+			return WIDGET_REDRAW;
+		}
+		if(getDice().contains(px, py))
+		{
+			chooseAnyTrack();
+			return WIDGET_REDRAW;
+		}
+		const int line = findLine(x, y);
+		if(line >= 0 && getStar(line).contains(px, py))
+		{
+			toggleFavorite(line);
+			return WIDGET_REDRAW;
+		}
+	}
+	return CSelectPage::onMouseClick(x, y, buttons);
+}
+
+float CTrackSelect::getHeaderHeight() const { return 34.0 * uiUnit(); }
+float CTrackSelect::getFooterHeight() const { return 18.0 * uiUnit(); }
+float CTrackSelect::getTitleSpace() const { return 32.0 * uiUnit(); }
+float CTrackSelect::getMarkSpace() const { return 18.0 * uiUnit(); }
+
+CSelectPage::SArea CTrackSelect::getGroupBar() const
+{
+	const float u = uiUnit();
+	const SArea a = getList();
+	return {a.x + 5.0f * u, a.y + a.h - 31.0f * u, a.w - 10.0f * u, 26.0f * u};
+}
+
+CSelectPage::SArea CTrackSelect::getDice() const
+{
+	const float u = uiUnit();
+	const SArea a = getList();
+	return {a.x + a.w - 27.0f * u, m_H - 45.0f * u, 26.0f * u, 26.0f * u};
+}
+
+CSelectPage::SArea CTrackSelect::getStar(unsigned int line) const
+{
+	//Where drawMark puts it, but a bit larger
+	const float u = uiUnit();
+	const SArea a = getLine(line);
+	const bool medal = line < m_Medals.size() && m_Medals[line] != eNoMedal;
+	const float right = a.x + a.w - (medal ? 32.0 : 10.0) * u;
+	return {right - 22.0f * u, a.y, 24.0f * u, a.h};
+}
+
+void CTrackSelect::drawMark(unsigned int line, float x, float y) const
+{
+	const bool favorite = m_Tracks[m_LineTracks[line]].favorite;
+	if(favorite) uiStar(x, y, 15.0 * uiUnit(), SUIColor(1.0, 0.82, 0.25));
+	else if(line == m_Selected || int(line) == m_Hovered) uiStar(x, y, 15.0 * uiUnit(), SUIColor(1.0, 1.0, 1.0, 0.45), false);
+}
+
+void CTrackSelect::drawAroundList() const
+{
+	const float u = uiUnit();
+	const SArea a = getGroupBar(), d = getDice(), l = getList();
+	const SGroup &g = m_Groups[m_Group];
+	const CString names[] = {_("All tracks"), _("Favorites"), _("Of the game"), _("Own tracks"), g.pack};
+	uiRoundRect(a.x, a.y, a.w, a.h, 6.0 * u, uiControlColor);
+	uiArrow(a.x + 11.0 * u, a.y + 0.5 * a.h, -9.0 * u, uiTextColor);
+	uiArrow(a.x + a.w - 11.0 * u, a.y + 0.5 * a.h, 9.0 * u, uiTextColor);
+	uiTextFit(a.x + 0.5 * a.w, a.y + 0.5 * a.h, 13.0 * u, names[g.type] + " (" + g.number + ")", uiTextColor, a.w - 44.0 * u, eUICenter);
+	uiTextFit(l.x + 0.5 * l.w, l.y + 10.0 * u, 9.5 * u, _("Tab: group   Space: favorite   F5: any track"), uiDimTextColor, l.w - 12.0 * u, eUICenter);
+
+	//A die that shows a five
+	uiRoundRect(d.x, d.y, d.w, d.h, 6.0 * u, SUIColor(0.92, 0.93, 0.95));
+	for(const auto &p : {std::make_pair(0.27f, 0.27f), std::make_pair(0.73f, 0.27f), std::make_pair(0.5f, 0.5f), std::make_pair(0.27f, 0.73f), std::make_pair(0.73f, 0.73f)})
+		uiRoundRect(d.x + p.first * d.w - 2.6 * u, d.y + p.second * d.h - 2.6 * u, 5.2 * u, 5.2 * u, 3.0 * u, SUIColor(0.10, 0.12, 0.18));
+}
 
 void CTrackSelect::drawInfo(float x, float y, float w, float h)
 {

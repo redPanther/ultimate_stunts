@@ -131,6 +131,9 @@ msgstr "Drapeau publicitaire"
 msgid "Air spin"
 msgstr "Vrille en l'air"
 
+msgid "All tracks"
+msgstr "Tous les circuits"
+
 msgid "All wheels"
 msgstr "Quatre roues motrices"
 
@@ -770,6 +773,9 @@ msgstr "Ferme"
 msgid "Faster!"
 msgstr "Plus vite !"
 
+msgid "Favorites"
+msgstr "Favoris"
+
 msgid "Feel the collisions."
 msgstr "Sentez les collisions."
 
@@ -1286,6 +1292,9 @@ msgstr "OK"
 msgid "Obelisks"
 msgstr "Obélisques"
 
+msgid "Of the game"
+msgstr "Du jeu"
+
 msgid "Off"
 msgstr "Non"
 
@@ -1324,6 +1333,9 @@ msgstr "Autres programmes"
 
 msgid "Out of my way!"
 msgstr "Hors de mon chemin !"
+
+msgid "Own tracks"
+msgstr "Mes circuits"
 
 msgid "POWER GEAR"
 msgstr "POWER GEAR"
@@ -1786,6 +1798,9 @@ msgstr "Synchronise les images avec l'écran."
 
 msgid "System default"
 msgstr "Comme le système"
+
+msgid "Tab: group   Space: favorite   F5: any track"
+msgstr "Tab : groupe   Espace : favori   F5 : au hasard"
 
 msgid "Tennis court"
 msgstr "Court de tennis"

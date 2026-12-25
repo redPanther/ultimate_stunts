@@ -131,6 +131,9 @@ msgstr "Bandeira de propaganda"
 msgid "Air spin"
 msgstr "Giro no ar"
 
+msgid "All tracks"
+msgstr "Todas as pistas"
+
 msgid "All wheels"
 msgstr "Tração integral"
 
@@ -770,6 +773,9 @@ msgstr "Casa de fazenda"
 msgid "Faster!"
 msgstr "Mais rápido!"
 
+msgid "Favorites"
+msgstr "Favoritas"
+
 msgid "Feel the collisions."
 msgstr "Sinta as colisões."
 
@@ -1286,6 +1292,9 @@ msgstr "OK"
 msgid "Obelisks"
 msgstr "Obeliscos"
 
+msgid "Of the game"
+msgstr "Do jogo"
+
 msgid "Off"
 msgstr "Desligado"
 
@@ -1324,6 +1333,9 @@ msgstr "Outros programas"
 
 msgid "Out of my way!"
 msgstr "Saia da frente!"
+
+msgid "Own tracks"
+msgstr "Minhas pistas"
 
 msgid "POWER GEAR"
 msgstr "POWER GEAR"
@@ -1786,6 +1798,9 @@ msgstr "Sincroniza os quadros com o monitor."
 
 msgid "System default"
 msgstr "Padrão do sistema"
+
+msgid "Tab: group   Space: favorite   F5: any track"
+msgstr "Tab: grupo   Espaço: favorita   F5: qualquer uma"
 
 msgid "Tennis court"
 msgstr "Quadra de tênis"

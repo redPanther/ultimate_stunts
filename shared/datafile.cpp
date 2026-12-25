@@ -136,6 +136,11 @@ bool dataFileExists(const CString &filename, bool onlyLocal)
 	return ret;
 }
 
+bool isSavedDataFile(const CString &filename)
+{
+	return fileExists(theFileControl->filecontrolsavedir + filename);
+}
+
 bool deleteDataFile(const CString &filename)
 {
 	CString fullname = theFileControl->filecontrolsavedir + filename;

@@ -56,6 +56,7 @@
 #include "hiscorefile.h"
 
 #define MEDALS_FILE "medals.txt"
+#define TRACKGROUPS_FILE "tracklist.txt"
 
 CUSCore *_USGameCore = nullptr;
 CGUIPage *_LoadingPage = nullptr;
@@ -304,6 +305,11 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	m_TrackSelect = new CTrackSelect;
 	addFullPage(m_TrackPage, m_TrackSelect);
 	m_TrackSelect->m_AcceptsFiles = true;
+	m_TrackSelect->m_SetFavorite = [this](const CString &track, bool favorite)
+	{
+		m_TrackGroups.setFavorite(track, favorite);
+		saveTrackData();
+	};
 	m_TrackSelect->m_DrawPicture = [this]()
 	{ if(m_GameCore->hasScene()) drawScene(CUSCore::eWholeTrack, CSelectPage::getListWidth(), -0.08); };
 	m_TrackSelect->m_DrawRoute = [this](float x, float y, float w, float h)
@@ -385,6 +391,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	m_Career.load("career.txt");
 	m_Championship.load("championship.txt");
 	m_Medals.load(MEDALS_FILE);
+	m_TrackGroups.load(TRACKGROUPS_FILE);
 
 	addMenu(m_CreditsPage, new CLongMenu, 0.0, 0.0, 1.0, 1.0);
 
@@ -1104,7 +1111,13 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 
 	std::vector<CString> newCars, newTracks = installPackage(
 		package, ask, [this](const CString &track)
-		{ deleteTrackFiles(track); }, &newCars);
+		{
+			const CString name = track.mid(7, track.length() - 13);
+			const bool favorite = m_TrackGroups.isFavorite(name);
+			deleteTrackFiles(track);
+			m_TrackGroups.setFavorite(name, favorite);
+		},
+		&newCars);
 	if(package.cars.empty() && package.tracks.empty() && !package.isEmpty())
 		showMessageBox(_("The tiles have been installed. You can use them in the track editor."));
 
@@ -1132,6 +1145,12 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 	if(existing > 0)
 		overwrite = ask(tracks.size() == 1 ? CString().format(_("File %s already exists. Overwrite?"), 200, tracks[0].name.c_str()) : CString().format(_("%d of these tracks already exist. Overwrite them?"), 200, existing));
 	unsigned int lastProgress = 0;
+	//Tracks that are already there also get the name of the pack, unless they belong to another one
+	const CString pack = tracks.size() + package.tracks.size() > 1 ? CTrackGroups::getPackName(file) : CString("");
+	auto addToPack = [&](const CString &track)
+	{
+		if(m_TrackGroups.getPack(track) == "" && isSavedDataFile("tracks/" + track + ".track")) m_TrackGroups.setPack(track, pack);
+	};
 	for(unsigned int i = 0; i < tracks.size(); i++)
 	{
 		const SStuntsTrack &t = tracks[i];
@@ -1143,12 +1162,22 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 		const CString name = "tracks/" + t.name + ".track";
 		if(existing > 0 && dataFileExists(name))
 		{
-			if(!overwrite) continue;
+			if(!overwrite)
+			{
+				addToPack(t.name);
+				continue;
+			}
+			const bool favorite = m_TrackGroups.isFavorite(t.name);
 			deleteTrackFiles(name); //including the results
+			m_TrackGroups.setFavorite(t.name, favorite);
 		}
 		if(importStuntsTrack(t.file, name)) newTracks.push_back(name);
 		else failedTracks.add(t.name);
 	}
+
+	for(const CString &t : newTracks) addToPack(t.mid(7, t.length() - 13));
+	saveTrackData();
+	if(pack != "" && !newTracks.empty()) m_TrackSelect->showPack(pack);
 
 	ret.cars = newCars.size();
 	ret.tracks = newTracks.size();
@@ -1866,19 +1895,24 @@ void CGameGUI::updateTrackSelect()
 CString CGameGUI::viewTrackMenu()
 {
 	const CString oldTrack = m_TrackFile;
-	unsigned int selected = 0;
-	m_TrackSelect->m_Lines.clear();
-	m_TrackSelect->m_Medals.clear();
+	const CString handling = SHandling::fromConfig().getFileSuffix();
+	std::vector<CTrackSelect::STrack> tracks;
 	for(const CString &file : getDataDirContents("tracks", ".track"))
 	{
-		if("tracks/" + file == m_TrackFile) selected = m_TrackSelect->m_Lines.size();
-		m_TrackSelect->m_Lines.push_back(file.mid(0, file.length() - 6));
-		m_TrackSelect->m_Medals.push_back(m_Medals.getBestMedal("tracks/" + file, SHandling::fromConfig().getFileSuffix()));
+		CTrackSelect::STrack t;
+		t.name = file.mid(0, file.length() - 6);
+		t.pack = m_TrackGroups.getPack(t.name);
+		t.medal = m_Medals.getBestMedal("tracks/" + file, handling);
+		t.favorite = m_TrackGroups.isFavorite(t.name);
+		t.saved = isSavedDataFile("tracks/" + file);
+		tracks.push_back(t);
 	}
-	if(m_TrackSelect->m_Lines.empty()) return "mainmenu";
+	if(tracks.empty()) return "mainmenu";
+	std::sort(tracks.begin(), tracks.end(), [](const CTrackSelect::STrack &a, const CTrackSelect::STrack &b)
+		{ return CTrackGroups::isBefore(a.name, b.name); });
 	prepareScene();
 	updateTrackSelect();
-	m_TrackSelect->open(selected);
+	m_TrackSelect->setTracks(tracks, m_TrackFile.mid(7, m_TrackFile.length() - 13));
 	m_ChildWidget = &m_TrackPage;
 
 	//Leaves the menu with this track
@@ -1976,6 +2010,13 @@ void CGameGUI::testDrive(const CString &trackFile)
 	playSingleRace(players, trackFile, false);
 	leave2DMode();
 	deleteTrackFiles(trackFile);
+	saveTrackData();
+}
+
+void CGameGUI::saveTrackData() const
+{
+	if(!m_Medals.save(MEDALS_FILE)) printf("Error: the medals could not be saved\n");
+	if(!m_TrackGroups.save(TRACKGROUPS_FILE)) printf("Error: the favorites and packs could not be saved\n");
 }
 
 //Also the best times, ghosts and replay of the track
@@ -1992,6 +2033,7 @@ void CGameGUI::deleteTrackFiles(const CString &trackFile)
 	for(const char *extension : {".repl", ".track"})
 		if(dataFileExists(base + extension, true)) deleteDataFile(base + extension);
 	m_Medals.removeTrack(trackFile);
+	m_TrackGroups.removeTrack(base.mid(7)); //without "tracks/"
 }
 
 #define RANDOM_TRACK "tracks/random.track"
@@ -2028,6 +2070,7 @@ CString CGameGUI::createRandomTrack()
 	m_GameCore->initLocalGame(m_TrackFile); //nothing may be loaded during the test
 
 	deleteTrackFiles(RANDOM_TRACK); //including the results
+	saveTrackData();
 
 	CMenu *status = (CMenu *)m_LoadingPage.m_Widgets[0];
 	m_LoadingPage.m_Title = _("Random track");
@@ -2625,7 +2668,7 @@ void CGameGUI::giveMedals()
 		}
 		first = false;
 	}
-	if(!m_Medals.save(MEDALS_FILE)) printf("Error: the medals could not be saved\n");
+	saveTrackData();
 }
 
 void CGameGUI::unload()

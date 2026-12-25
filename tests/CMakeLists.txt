@@ -153,6 +153,13 @@ add_test(NAME medals
   COMMAND medaltest --conf=${CMAKE_CURRENT_BINARY_DIR}/medals/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/medals)
 
+add_executable(trackgroupstest trackgroupstest.cpp)
+target_link_libraries(trackgroupstest PRIVATE us_simulation)
+add_test_conf(trackgroups)
+add_test(NAME trackgroups
+  COMMAND trackgroupstest --conf=${CMAKE_CURRENT_BINARY_DIR}/trackgroups/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trackgroups)
+
 # Titles of the music, for the car radio.
 add_executable(songtest songtest.cpp)
 target_link_libraries(songtest PRIVATE us_simulation)

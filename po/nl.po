@@ -131,6 +131,9 @@ msgstr "Reclamevlag"
 msgid "Air spin"
 msgstr "Draai in de lucht"
 
+msgid "All tracks"
+msgstr "Alle circuits"
+
 msgid "All wheels"
 msgstr "Vierwielaandrijving"
 
@@ -770,6 +773,9 @@ msgstr "Boerderij"
 msgid "Faster!"
 msgstr "Sneller!"
 
+msgid "Favorites"
+msgstr "Favorieten"
+
 msgid "Feel the collisions."
 msgstr "Voel de botsingen."
 
@@ -1286,6 +1292,9 @@ msgstr "OK"
 msgid "Obelisks"
 msgstr "Obelisken"
 
+msgid "Of the game"
+msgstr "Van het spel"
+
 msgid "Off"
 msgstr "Uit"
 
@@ -1324,6 +1333,9 @@ msgstr "Andere programma's"
 
 msgid "Out of my way!"
 msgstr "Uit de weg!"
+
+msgid "Own tracks"
+msgstr "Eigen circuits"
 
 msgid "POWER GEAR"
 msgstr "POWER GEAR"
@@ -1786,6 +1798,9 @@ msgstr "Synchroniseert de beelden met de monitor."
 
 msgid "System default"
 msgstr "Zoals het systeem"
+
+msgid "Tab: group   Space: favorite   F5: any track"
+msgstr "Tab: groep   Spatie: favoriet   F5: willekeurig"
 
 msgid "Tennis court"
 msgstr "Tennisbaan"

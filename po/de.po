@@ -131,6 +131,9 @@ msgstr "Werbefahne"
 msgid "Air spin"
 msgstr "Luftdrehung"
 
+msgid "All tracks"
+msgstr "Alle Strecken"
+
 msgid "All wheels"
 msgstr "Allrad"
 
@@ -770,6 +773,9 @@ msgstr "Bauernhaus"
 msgid "Faster!"
 msgstr "Schneller!"
 
+msgid "Favorites"
+msgstr "Favoriten"
+
 msgid "Feel the collisions."
 msgstr "Zusammenstöße spüren."
 
@@ -1286,6 +1292,9 @@ msgstr "OK"
 msgid "Obelisks"
 msgstr "Obelisken"
 
+msgid "Of the game"
+msgstr "Vom Spiel"
+
 msgid "Off"
 msgstr "Aus"
 
@@ -1324,6 +1333,9 @@ msgstr "Andere Programme"
 
 msgid "Out of my way!"
 msgstr "Aus dem Weg!"
+
+msgid "Own tracks"
+msgstr "Eigene Strecken"
 
 msgid "POWER GEAR"
 msgstr "POWER GEAR"
@@ -1786,6 +1798,9 @@ msgstr "Gleicht die Bildrate an den Monitor an (VSync)."
 
 msgid "System default"
 msgstr "Wie das System"
+
+msgid "Tab: group   Space: favorite   F5: any track"
+msgstr "Tab: Gruppe   Leertaste: Favorit   F5: irgendeine"
 
 msgid "Tennis court"
 msgstr "Tennisplatz"
