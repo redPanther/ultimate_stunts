@@ -1201,6 +1201,9 @@ msgstr "Beaucoup d'adhérence, et des drifts faciles à contrôler."
 msgid "Music"
 msgstr "Musique"
 
+msgid "Music from"
+msgstr "Musique de"
+
 msgid "Music:"
 msgstr "Musique :"
 
@@ -1315,6 +1318,9 @@ msgstr "Adversaires"
 
 msgid "Other league"
 msgstr "Autre ligue"
+
+msgid "Other programs"
+msgstr "Autres programmes"
 
 msgid "Out of my way!"
 msgstr "Hors de mon chemin !"
@@ -1718,6 +1724,9 @@ msgstr "Sport"
 msgid "Sports league"
 msgstr "Ligue sport"
 
+msgid "Spotify, a browser etc., if something is playing there."
+msgstr "Spotify, un navigateur etc., si quelque chose y joue."
+
 msgid "Start"
 msgstr "Départ"
 
@@ -1813,6 +1822,9 @@ msgstr "Par défaut. Pour la plupart des cartes graphiques."
 #, c-format
 msgid "The file %s is not allowed in a tile package"
 msgstr "Le fichier %s n'est pas autorisé dans un paquet de pièces"
+
+msgid "The game"
+msgstr "Le jeu"
 
 msgid "The gears change by themselves."
 msgstr "Les vitesses changent toutes seules."

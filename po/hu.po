@@ -1200,6 +1200,9 @@ msgstr "Sok tapadás és könnyen uralható driftek."
 msgid "Music"
 msgstr "Zene"
 
+msgid "Music from"
+msgstr "Zene forrása"
+
 msgid "Music:"
 msgstr "Zene:"
 
@@ -1314,6 +1317,9 @@ msgstr "Ellenfelek"
 
 msgid "Other league"
 msgstr "Másik liga"
+
+msgid "Other programs"
+msgstr "Más programok"
 
 msgid "Out of my way!"
 msgstr "Félre az utamból!"
@@ -1717,6 +1723,9 @@ msgstr "Sport"
 msgid "Sports league"
 msgstr "Sportliga"
 
+msgid "Spotify, a browser etc., if something is playing there."
+msgstr "Spotify, böngésző stb., ha ott szól valami."
+
 msgid "Start"
 msgstr "Rajt"
 
@@ -1812,6 +1821,9 @@ msgstr "Alapbeállítás. A legtöbb videokártyához."
 #, c-format
 msgid "The file %s is not allowed in a tile package"
 msgstr "A(z) %s fájl nem megengedett egy elemcsomagban"
+
+msgid "The game"
+msgstr "A játék"
 
 msgid "The gears change by themselves."
 msgstr "A fokozatok maguktól váltanak."

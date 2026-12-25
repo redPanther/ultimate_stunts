@@ -41,7 +41,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
-            libopenal-dev libvorbis-dev zlib1g-dev \
+            libopenal-dev libvorbis-dev zlib1g-dev libdbus-1-dev dbus \
             xvfb xauth libgl1-mesa-dri gettext
 
       - name: Configure
@@ -85,7 +85,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
-            libopenal-dev libvorbis-dev zlib1g-dev squashfs-tools \
+            libopenal-dev libvorbis-dev zlib1g-dev libdbus-1-dev squashfs-tools \
             xvfb xauth libgl1-mesa-dri
 
       - name: Build

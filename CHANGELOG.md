@@ -28,6 +28,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - Typing the beginning of a name, or of a word in it, finds a track or a car in the list.
 - **Medals:** gold, silver and bronze for good times in a quick race. A computer player sets the times on every track, with the same car as yours; so a jeep can win gold too. They are shown after the race, while loading, and in the list of the tracks. No medals for races for stunt points, or if the computer player doesn't reach the finish.
 - **Car radio:** when another song starts, a radio like in the nineties shows its title for some seconds. It can be switched off in the sound settings. For your own music in the folder `music`, it uses the title and artist in the `.ogg` files.
+- **Music of other programs** (Linux and FreeBSD): with "Music from: Other programs" in the sound settings, the car radio shows what Spotify, a browser or another player is playing, the key for the next song works there too, and the music of the game is silent meanwhile.
 - **Holidays:** some decoration at Christmas, New Year, Easter, April 1 and Halloween, in the menu and next to the road. At Easter, a golden egg is hidden on every track. On April 1, beware of the colorful border in a quick race: as long as it is there, gas and brake have changed places. Otherwise, it changes nothing about the driving. The setting "Holidays" switches it off, or on for every day.
 - Packages: share tracks as `.zip` files together with their own tiles, and add new tiles to the game. See [doc/packages.md](doc/packages.md).
 

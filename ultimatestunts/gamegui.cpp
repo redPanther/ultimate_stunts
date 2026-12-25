@@ -206,7 +206,7 @@ public:
 	{
 		CGameWinSystem *winsys = (CGameWinSystem *)m_WinSys;
 		if((unsigned int)key == winsys->getKeyFromGlobalKey(eNextSong))
-			m_SoundSystem->playNextSong();
+			m_SoundSystem->nextSong();
 
 		return CTEGUI::onKeyPress(key);
 	}
@@ -458,7 +458,7 @@ int CGameGUI::onKeyPress(int key)
 {
 	CGameWinSystem *winsys = (CGameWinSystem *)m_WinSys;
 	if((unsigned int)key == winsys->getKeyFromGlobalKey(eNextSong))
-		m_SoundSystem->playNextSong();
+		m_SoundSystem->nextSong();
 
 	return CGUI::onKeyPress(key);
 }

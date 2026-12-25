@@ -1201,6 +1201,9 @@ msgstr "Viel Haftung und Drifts, die leicht zu beherrschen sind."
 msgid "Music"
 msgstr "Musik"
 
+msgid "Music from"
+msgstr "Musik von"
+
 msgid "Music:"
 msgstr "Musik:"
 
@@ -1315,6 +1318,9 @@ msgstr "Gegner"
 
 msgid "Other league"
 msgstr "Andere Liga"
+
+msgid "Other programs"
+msgstr "Andere Programme"
 
 msgid "Out of my way!"
 msgstr "Aus dem Weg!"
@@ -1718,6 +1724,9 @@ msgstr "Sport"
 msgid "Sports league"
 msgstr "Sportliga"
 
+msgid "Spotify, a browser etc., if something is playing there."
+msgstr "Spotify, Browser usw., wenn dort etwas läuft."
+
 msgid "Start"
 msgstr "Start"
 
@@ -1813,6 +1822,9 @@ msgstr "Der Standard. Für die meisten Computer mit Grafikkarte."
 #, c-format
 msgid "The file %s is not allowed in a tile package"
 msgstr "Die Datei %s ist in einem Paket mit Teilen nicht erlaubt"
+
+msgid "The game"
+msgstr "Vom Spiel"
 
 msgid "The gears change by themselves."
 msgstr "Die Gänge schalten von selbst."

@@ -1201,6 +1201,9 @@ msgstr "Veel grip, en drifts die makkelijk te beheersen zijn."
 msgid "Music"
 msgstr "Muziek"
 
+msgid "Music from"
+msgstr "Muziek van"
+
 msgid "Music:"
 msgstr "Muziek:"
 
@@ -1315,6 +1318,9 @@ msgstr "Tegenstanders"
 
 msgid "Other league"
 msgstr "Andere liga"
+
+msgid "Other programs"
+msgstr "Andere programma's"
 
 msgid "Out of my way!"
 msgstr "Uit de weg!"
@@ -1718,6 +1724,9 @@ msgstr "Sport"
 msgid "Sports league"
 msgstr "Sportliga"
 
+msgid "Spotify, a browser etc., if something is playing there."
+msgstr "Spotify, een browser enz., als daar iets speelt."
+
 msgid "Start"
 msgstr "Start"
 
@@ -1813,6 +1822,9 @@ msgstr "De standaard. Voor de meeste grafische kaarten."
 #, c-format
 msgid "The file %s is not allowed in a tile package"
 msgstr "Het bestand %s mag niet in een pakket met onderdelen"
+
+msgid "The game"
+msgstr "Het spel"
 
 msgid "The gears change by themselves."
 msgstr "Het schakelen gaat vanzelf."
