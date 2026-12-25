@@ -48,6 +48,9 @@ public:
 
 	void playNextSong();
 
+	//Returns true once for every song that can be heard; number: in the playlist, from 1
+	bool isNewSong(SSongInfo &song, unsigned int &number);
+
 	bool load(); //loads samples, using the world object
 	void unload(); //unloads the world samples
 
@@ -57,6 +60,7 @@ protected:
 	const CGameCamera *m_Camera;
 	float m_Roof = 0.0; //1.0 = the camera is in a tunnel
 
+	bool m_NewSong = false;
 	CMusic *m_Music;
 	CSoundObj *m_MusicObject;
 	vector<CString> m_Playlist;

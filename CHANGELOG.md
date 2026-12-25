@@ -27,12 +27,15 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - **Track packs:** a `.zip` file can have thousands of tracks of the original Stunts. The game shows the progress, asks only once about tracks that already exist, and keeps different tracks with the same name.
 - Typing the beginning of a name, or of a word in it, finds a track or a car in the list.
 - **Medals:** gold, silver and bronze for good times in a quick race. A computer player sets the times on every track, with the same car as yours; so a jeep can win gold too. They are shown after the race, while loading, and in the list of the tracks. No medals for races for stunt points, or if the computer player doesn't reach the finish.
+- **Car radio:** when another song starts, a radio like in the nineties shows its title for some seconds. It can be switched off in the sound settings. For your own music in the folder `music`, it uses the title and artist in the `.ogg` files.
 - **Holidays:** some decoration at Christmas, New Year, Easter, April 1 and Halloween, in the menu and next to the road. At Easter, a golden egg is hidden on every track. On April 1, beware of the colorful border in a quick race: as long as it is there, gas and brake have changed places. Otherwise, it changes nothing about the driving. The setting "Holidays" switches it off, or on for every day.
 - Packages: share tracks as `.zip` files together with their own tiles, and add new tiles to the game. See [doc/packages.md](doc/packages.md).
 
 ### Fixed
 
 - The game ended on some tracks with crossing side roads, when a car took a wrong way.
+- Music with another sample rate than 44.1 kHz had the wrong speed, and mono files were twice as fast.
+- The game ended if there was no music, or a damaged music file.
 - The horn had a key, but no sound.
 - **The speed of the game depended on the frame rate:** the clock of the race was right, but the cars were too slow with most frame rates, for example about 40 % at 144 Hz, and too fast above 240 frames per second. Best times and ghosts from before can be slower or faster than what is possible now. If the game feels too fast, change "Game speed" in the settings.
 - **Computer players** know loopings, spirals, short divided roads and the height of ramps on imported tracks now. They reach the finish on about three of four tracks of the original Stunts, with fast cars on nine of ten; before, it was about half of them. Tracks don't have to be imported again.

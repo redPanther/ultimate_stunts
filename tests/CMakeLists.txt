@@ -153,6 +153,11 @@ add_test(NAME medals
   COMMAND medaltest --conf=${CMAKE_CURRENT_BINARY_DIR}/medals/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/medals)
 
+# Titles of the music, for the car radio.
+add_executable(songtest songtest.cpp)
+target_link_libraries(songtest PRIVATE us_simulation)
+add_test(NAME song COMMAND songtest)
+
 # What a car has hit, for the sound.
 add_executable(surfacetest surfacetest.cpp)
 target_link_libraries(surfacetest PRIVATE us_simulation)

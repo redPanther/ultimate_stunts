@@ -45,6 +45,7 @@ using namespace std;
 
 #include "cstring.h"
 #include "sndsample.h"
+#include "songinfo.h"
 #include "usmacros.h"
 
 class CMusic : public CSndSample
@@ -59,9 +60,14 @@ public:
 
 	void update();
 
+	const SSongInfo &getSong() const { return m_Song; }
+
 	void setEndCallback(void(CALLBACKFUN *endfunc)());
 
 protected:
+	SSongInfo m_Song;
+	void findSong(const CString &filename, const vector<std::string> &comments);
+
 #ifdef HAVE_LIBFMOD
 	FSOUND_STREAM *m_Stream;
 #endif

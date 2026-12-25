@@ -180,6 +180,8 @@ in the menu, switch them off in the settings.
 - **Retro graphics:** in the graphics settings, choose this style for large pixels, plain colors and
   no shadows, as in the original. The instruments and menus stay sharp. The sounds are like on an
   old sound card then; "Sound style" in the sound settings changes that.
+- **Car radio:** it shows the title when another song starts. You can put your own `.ogg` files into the
+  folder `music` of the saved data; the title and artist come from their tags.
 - **Holidays:** at Christmas, New Year, Easter, April 1 and Halloween there is some decoration. "Holidays" in the game settings
   switches it off, or shows it every day.
 - **Medals:** gold, silver and bronze in a quick race. A computer player sets the times for every track

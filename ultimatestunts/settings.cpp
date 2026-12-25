@@ -294,6 +294,8 @@ void CGameSettings::update()
 	m_Tabs.back().settings.back().percent = true;
 	addSlider("sound", "soundvolume", "128", 0, 255, 5.1, _("Sound effects"));
 	m_Tabs.back().settings.back().percent = true;
+	add(SSetting::eSwitch, "sound", "show_song", "true", _("Car radio"),
+		_("Shows the title when another song starts."));
 	add(SSetting::eChoice, "sound", "style", "graphics", _("Sound style"));
 	addOption("graphics", _("Like the graphics"), _("Retro sounds with the retro graphics."));
 	addOption("modern", _("Modern"));
