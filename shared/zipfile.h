@@ -1,5 +1,5 @@
 /***************************************************************************
-                          zipfile.h  -  Reading zip archives
+                          zipfile.h  -  Reading and writing zip archives
                              -------------------
     copyright            : (C) 2026 by the Ultimate Stunts developers
  ***************************************************************************/
@@ -28,6 +28,10 @@ struct SZipEntry
 };
 
 //All files with this extension (lower case). Damaged, encrypted and larger ones are left out.
-std::vector<SZipEntry> readZip(const CBinBuffer &archive, const CString &extension, unsigned int maxSize);
+//An empty extension: all files. maxTotal: of all files together
+std::vector<SZipEntry> readZip(const CBinBuffer &archive, const CString &extension, unsigned int maxSize,
+	unsigned int maxTotal = 1u << 30);
+
+CBinBuffer writeZip(const std::vector<SZipEntry> &entries);
 
 #endif

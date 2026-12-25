@@ -76,6 +76,18 @@ msgid "%d%% damage"
 msgstr "%d%% schade"
 
 #, c-format
+msgid "%s is not a model of this game"
+msgstr "%s is geen model van dit spel"
+
+#, c-format
+msgid "%s is not a picture, or too large"
+msgstr "%s is geen afbeelding, of te groot"
+
+#, c-format
+msgid "%s is not a track of this game"
+msgstr "%s is geen baan van dit spel"
+
+#, c-format
 msgid "%s: final result"
 msgstr "%s: eindstand"
 
@@ -148,6 +160,9 @@ msgstr "Arcade"
 
 msgid "Art designers:"
 msgstr "Artistiek ontwerpers:"
+
+msgid "As in 1990: in the highest gear, a hill makes you even faster."
+msgstr "Zoals in 1990: in de hoogste versnelling maakt een heuvel je nog sneller."
 
 msgid "As many frames as possible; the picture can tear."
 msgstr "Zo veel mogelijk beelden; het beeld kan scheuren."
@@ -370,8 +385,11 @@ msgstr "Klassiek"
 msgid "Clear"
 msgstr "Helder"
 
-msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
-msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   Tab: andere tile   Del: verwijderen   Wiel: zoom"
+msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (uit)   Tab: ander deel   Del: wissen"
+
+msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (aan)   Tab: ander deel   Del: wissen"
 
 msgid "Cliffroad"
 msgstr "Klifweg"
@@ -900,11 +918,14 @@ msgstr "Importeren"
 msgid "Import Stunts track"
 msgstr "Importeer Stunts track"
 
+msgid "Import a tile package (.zip)"
+msgstr "Een pakket met onderdelen importeren (.zip)"
+
 msgid "Import cars of the original Stunts (.zip, .res)"
 msgstr "Auto's van het originele Stunts importeren (.zip, .res)"
 
-msgid "Import tracks of the original Stunts (.trk, .zip)"
-msgstr "Circuits van het originele Stunts importeren (.trk, .zip)"
+msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+msgstr "Banen importeren (.zip), ook van het originele Stunts (.trk)"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "In procent. Hogere waarden helpen als de auto vanzelf stuurt."
@@ -1137,6 +1158,10 @@ msgstr "Netwerkspel"
 msgid "New personal best!"
 msgstr "Nieuw persoonlijk record!"
 
+#, c-format
+msgid "New tiles: %d (%s)"
+msgstr "Nieuwe onderdelen: %d (%s)"
+
 msgid "Next race"
 msgstr "Volgende race"
 
@@ -1215,6 +1240,9 @@ msgstr "Andere liga"
 msgid "Out of my way!"
 msgstr "Uit de weg!"
 
+msgid "POWER GEAR"
+msgstr "POWER GEAR"
+
 msgid "Palmtree"
 msgstr "Palmboom"
 
@@ -1274,6 +1302,9 @@ msgstr "Punten voor sprongen, rollen, loopings en drifts."
 
 msgid "Power"
 msgstr "Vermogen"
+
+msgid "Power gear"
+msgstr "Power Gear"
 
 msgid "Press Enter or click, and then press the new key. Esc cancels."
 msgstr "Druk op Enter of klik, en druk dan op de nieuwe toets. Esc annuleert."
@@ -1408,8 +1439,15 @@ msgstr "Draait een spel"
 msgid "Save"
 msgstr "Opslaan"
 
+#, c-format
+msgid "Save %s first?"
+msgstr "%s eerst opslaan?"
+
 msgid "Save replay"
 msgstr "Sla de replay op"
+
+msgid "Save this track with its tiles as a package"
+msgstr "Deze baan met zijn onderdelen als pakket opslaan"
 
 msgid "Save track"
 msgstr "Sla de baan op"
@@ -1439,6 +1477,9 @@ msgstr "Selecteer een replay:"
 
 msgid "Select a server:"
 msgstr "Selecteer een server:"
+
+msgid "Select a tile package"
+msgstr "Kies een pakket met onderdelen"
 
 msgid "Select a track"
 msgstr "Selecteer een baan"
@@ -1652,11 +1693,23 @@ msgstr "De auto remt als hij te snel is voor de volgende bocht."
 msgid "The default. For most computers with a graphics card."
 msgstr "De standaard. Voor de meeste grafische kaarten."
 
+#, c-format
+msgid "The file %s is not allowed in a tile package"
+msgstr "Het bestand %s mag niet in een pakket met onderdelen"
+
 msgid "The gears change by themselves."
 msgstr "Het schakelen gaat vanzelf."
 
+#, c-format
+msgid "The model %s doesn't fit to its tile"
+msgstr "Het model %s past niet bij zijn onderdeel"
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "Het geld is niet genoeg. Vrienden helpen u met de belangrijkste reparaties."
+
+#, c-format
+msgid "The package has been saved: %s"
+msgstr "Het pakket is opgeslagen: %s"
 
 #, c-format
 msgid "The repairs will cost %s."
@@ -1665,14 +1718,39 @@ msgstr "De reparaties kosten %s."
 msgid "The road is slippery."
 msgstr "De weg is glad."
 
+#, c-format
+msgid "The road of the tile %s is not valid"
+msgstr "De weg van het onderdeel %s is niet geldig"
+
+#, c-format
+msgid "The tile %s needs a missing file: %s"
+msgstr "Het onderdeel %s mist een bestand: %s"
+
+#, c-format
+msgid "The tiles \"%s\" are already installed. Replace them?"
+msgstr "De onderdelen \"%s\" zijn al geïnstalleerd. Vervangen?"
+
+msgid "The tiles have been installed. You can use them in the track editor."
+msgstr "De onderdelen zijn geïnstalleerd. Je kunt ze in de baaneditor gebruiken."
+
+#, c-format
+msgid "The track %s needs a tile that is missing: %s"
+msgstr "De baan %s mist een onderdeel: %s"
+
 msgid "The track must be selected on the server"
 msgstr "De track moet geselecteerd worden op de server"
+
+msgid "There are no tiles in this file"
+msgstr "Er zijn geen onderdelen in dit bestand"
+
+msgid "There are no tiles in this tile package"
+msgstr "Er zijn geen onderdelen in dit pakket"
 
 msgid "There is no car of the original Stunts in this file"
 msgstr "Dit bestand bevat geen auto van het originele Stunts"
 
-msgid "There is no track of the original Stunts in this file"
-msgstr "Dit bestand bevat geen circuit van het originele Stunts"
+msgid "There is no track in this file"
+msgstr "Er is geen baan in dit bestand"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"
@@ -1702,6 +1780,12 @@ msgstr "Deze tile is in gebruik in de track. Wilt u deze echt veranderen?"
 
 msgid "This tile is in use in the track. Do you really want to delete it?"
 msgstr "Deze tile is in gebruik in de track. Wilt u deze echt verwijderen?"
+
+msgid "This tile package has no valid pack.conf"
+msgstr "Dit pakket heeft geen geldige pack.conf"
+
+msgid "This tile package needs a newer version of the game"
+msgstr "Dit pakket heeft een nieuwere versie van het spel nodig"
 
 msgid "Tiles"
 msgstr "Tiles"
@@ -1998,6 +2082,9 @@ msgstr "de route is niet volledig"
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovoorbeeld in het menu"
 
+#~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
+#~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   Tab: andere tile   Del: verwijderen   Wiel: zoom"
+
 #~ msgid "Create a random track"
 #~ msgstr "Maak een willekeurige baan"
 
@@ -2021,6 +2108,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Gearbox    : "
 #~ msgstr "Versnelling: "
+
+#~ msgid "Import tracks of the original Stunts (.trk, .zip)"
+#~ msgstr "Circuits van het originele Stunts importeren (.trk, .zip)"
 
 #~ msgid "Language:"
 #~ msgstr "Taal:"
@@ -2052,6 +2142,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "System's default language"
 #~ msgstr "Standaardtaal van het systeem"
+
+#~ msgid "There is no track of the original Stunts in this file"
+#~ msgstr "Dit bestand bevat geen circuit van het originele Stunts"
 
 #~ msgid "View a replay"
 #~ msgstr "Bekijk een replay"

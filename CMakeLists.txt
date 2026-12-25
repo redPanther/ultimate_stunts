@@ -142,7 +142,7 @@ target_link_libraries(us_graphics PUBLIC
 
 add_library(us_trackedit STATIC
   trackedit/actionwidget.cpp trackedit/compass.cpp trackedit/edittrack.cpp
-  trackedit/environmentaction.cpp trackedit/mainpage.cpp
+  trackedit/environmentaction.cpp trackedit/mainpage.cpp trackedit/package.cpp
   trackedit/replaceaction.cpp trackedit/replaceactionwidget.cpp
   trackedit/resizeaction.cpp trackedit/routetracker.cpp
   trackedit/scenerypreview.cpp trackedit/tecamera.cpp trackedit/tegui.cpp

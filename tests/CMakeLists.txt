@@ -227,6 +227,15 @@ add_test(NAME autorotate
     tracks/mountain.track tracks/downhill.track tracks/corners.track tracks/icerun.track
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/autorotate)
 
+# Packages with tiles and tracks: import, export and wrong ones.
+add_executable(packagetest packagetest.cpp)
+target_link_libraries(packagetest PRIVATE us_trackedit)
+add_test_conf(package)
+add_test(NAME package
+  COMMAND packagetest --conf=${CMAKE_CURRENT_BINARY_DIR}/package/test.conf
+    ${CMAKE_SOURCE_DIR}/doc/examples/tilepack
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/package)
+
 # The textures of the graphics style "Like in 1990".
 add_executable(retrotest retrotest.cpp)
 target_link_libraries(retrotest PRIVATE us_graphics)

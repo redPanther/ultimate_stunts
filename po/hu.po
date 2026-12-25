@@ -75,6 +75,18 @@ msgid "%d%% damage"
 msgstr "%d%% sérülés"
 
 #, c-format
+msgid "%s is not a model of this game"
+msgstr "A(z) %s nem ennek a játéknak a modellje"
+
+#, c-format
+msgid "%s is not a picture, or too large"
+msgstr "A(z) %s nem kép, vagy túl nagy"
+
+#, c-format
+msgid "%s is not a track of this game"
+msgstr "A(z) %s nem ennek a játéknak a pályája"
+
+#, c-format
 msgid "%s: final result"
 msgstr "%s: végeredmény"
 
@@ -147,6 +159,9 @@ msgstr "Arcade"
 
 msgid "Art designers:"
 msgstr "Grafikusok:"
+
+msgid "As in 1990: in the highest gear, a hill makes you even faster."
+msgstr "Mint 1990-ben: legfelső fokozatban egy domb még gyorsabbá tesz."
 
 msgid "As many frames as possible; the picture can tear."
 msgstr "A lehető legtöbb képkocka; a kép széteshet."
@@ -369,8 +384,11 @@ msgstr "Klasszikus"
 msgid "Clear"
 msgstr "Derült"
 
-msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
-msgstr "Kattintás: mozgatás   Újra: lerakás   R: forgatás   Tab: másik elem   Del: törlés   Görgő: nagyítás"
+msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (ki)   Tab: másik elem   Del: törlés"
+
+msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (be)   Tab: másik elem   Del: törlés"
 
 msgid "Cliffroad"
 msgstr "Sziklaút"
@@ -899,11 +917,14 @@ msgstr "Importálás"
 msgid "Import Stunts track"
 msgstr "Stunts pálya importálása"
 
+msgid "Import a tile package (.zip)"
+msgstr "Elemcsomag importálása (.zip)"
+
 msgid "Import cars of the original Stunts (.zip, .res)"
 msgstr "Az eredeti Stunts autóinak importálása (.zip, .res)"
 
-msgid "Import tracks of the original Stunts (.trk, .zip)"
-msgstr "Az eredeti Stunts pályáinak importálása (.trk, .zip)"
+msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+msgstr "Pályák importálása (.zip), az eredeti Stuntsból is (.trk)"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "Százalékban. Nagyobb érték segít, ha az autó magától kanyarodik."
@@ -1136,6 +1157,10 @@ msgstr "Hálózati játék"
 msgid "New personal best!"
 msgstr "Új egyéni csúcs!"
 
+#, c-format
+msgid "New tiles: %d (%s)"
+msgstr "Új elemek: %d (%s)"
+
 msgid "Next race"
 msgstr "Következő verseny"
 
@@ -1214,6 +1239,9 @@ msgstr "Másik liga"
 msgid "Out of my way!"
 msgstr "Félre az utamból!"
 
+msgid "POWER GEAR"
+msgstr "POWER GEAR"
+
 msgid "Palmtree"
 msgstr "Pálmafa"
 
@@ -1273,6 +1301,9 @@ msgstr "Pontok ugrásokért, orsókért, hurkokért és driftekért."
 
 msgid "Power"
 msgstr "Teljesítmény"
+
+msgid "Power gear"
+msgstr "Power Gear"
 
 msgid "Press Enter or click, and then press the new key. Esc cancels."
 msgstr "Enter vagy kattintás, majd nyomja meg az új gombot. Az Esc megszakítja."
@@ -1407,8 +1438,15 @@ msgstr "Játék futtatása"
 msgid "Save"
 msgstr "Mentés"
 
+#, c-format
+msgid "Save %s first?"
+msgstr "Mentsük előbb: %s?"
+
 msgid "Save replay"
 msgstr "Visszajátszás mentése"
+
+msgid "Save this track with its tiles as a package"
+msgstr "A pálya mentése elemeivel együtt csomagként"
 
 msgid "Save track"
 msgstr "Pálya mentése"
@@ -1438,6 +1476,9 @@ msgstr "Válasszon egy visszajátszást"
 
 msgid "Select a server:"
 msgstr "Válasszon szervert:"
+
+msgid "Select a tile package"
+msgstr "Elemcsomag kiválasztása"
 
 msgid "Select a track"
 msgstr "Válassza ki a pályát:"
@@ -1651,11 +1692,23 @@ msgstr "Az autó fékez, ha túl gyors a következő kanyarhoz."
 msgid "The default. For most computers with a graphics card."
 msgstr "Alapbeállítás. A legtöbb videokártyához."
 
+#, c-format
+msgid "The file %s is not allowed in a tile package"
+msgstr "A(z) %s fájl nem megengedett egy elemcsomagban"
+
 msgid "The gears change by themselves."
 msgstr "A fokozatok maguktól váltanak."
 
+#, c-format
+msgid "The model %s doesn't fit to its tile"
+msgstr "A(z) %s modell nem illik az eleméhez"
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "Nincs elég pénz. Barátok segítenek a legfontosabb javításokban."
+
+#, c-format
+msgid "The package has been saved: %s"
+msgstr "A csomag elmentve: %s"
 
 #, c-format
 msgid "The repairs will cost %s."
@@ -1664,14 +1717,39 @@ msgstr "A javítás ára: %s."
 msgid "The road is slippery."
 msgstr "Az út csúszós."
 
+#, c-format
+msgid "The road of the tile %s is not valid"
+msgstr "A(z) %s elem útja érvénytelen"
+
+#, c-format
+msgid "The tile %s needs a missing file: %s"
+msgstr "A(z) %s elemnek hiányzik egy fájlja: %s"
+
+#, c-format
+msgid "The tiles \"%s\" are already installed. Replace them?"
+msgstr "A(z) \"%s\" elemek már telepítve vannak. Lecseréljük?"
+
+msgid "The tiles have been installed. You can use them in the track editor."
+msgstr "Az elemek telepítve vannak. A pályaszerkesztőben használhatod őket."
+
+#, c-format
+msgid "The track %s needs a tile that is missing: %s"
+msgstr "A(z) %s pályának hiányzik egy eleme: %s"
+
 msgid "The track must be selected on the server"
 msgstr "A pályát a szerveren kell kiválasztani"
+
+msgid "There are no tiles in this file"
+msgstr "Ebben a fájlban nincsenek elemek"
+
+msgid "There are no tiles in this tile package"
+msgstr "Ebben a csomagban nincsenek elemek"
 
 msgid "There is no car of the original Stunts in this file"
 msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó autó"
 
-msgid "There is no track of the original Stunts in this file"
-msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó pálya"
+msgid "There is no track in this file"
+msgstr "Ebben a fájlban nincs pálya"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"
@@ -1701,6 +1779,12 @@ msgstr "A pályadarabot a pálya használja. Biztos meg akarod változtatni?"
 
 msgid "This tile is in use in the track. Do you really want to delete it?"
 msgstr "A pályadarabot a pálya használja. Biztos törölni akarod?"
+
+msgid "This tile package has no valid pack.conf"
+msgstr "A csomagnak nincs érvényes pack.conf fájlja"
+
+msgid "This tile package needs a newer version of the game"
+msgstr "A csomaghoz a játék újabb verziója kell"
 
 msgid "Tiles"
 msgstr "Pályadarabok"
@@ -1999,6 +2083,9 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autó előnézete a menüben"
 
+#~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
+#~ msgstr "Kattintás: mozgatás   Újra: lerakás   R: forgatás   Tab: másik elem   Del: törlés   Görgő: nagyítás"
+
 #~ msgid "Create a random track"
 #~ msgstr "Véletlen pálya készítése"
 
@@ -2031,6 +2118,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Gearbox    : "
 #~ msgstr "Sebességváltó : "
+
+#~ msgid "Import tracks of the original Stunts (.trk, .zip)"
+#~ msgstr "Az eredeti Stunts pályáinak importálása (.trk, .zip)"
 
 #~ msgid "Language:"
 #~ msgstr "Nyelv:"
@@ -2074,6 +2164,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "System's default language"
 #~ msgstr "Alapértelmezett nyelv"
+
+#~ msgid "There is no track of the original Stunts in this file"
+#~ msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó pálya"
 
 #~ msgid "Top speed in this session: %.1f km/h"
 #~ msgstr "Csúcssebesség ebben a szakaszban: %.1f km/h"

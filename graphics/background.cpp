@@ -73,6 +73,7 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	{
 		CDataFile f(m_ParamList.getValue("horizon", "[NO HORIZON FILENAME PROVIDED]"));
 		RGBImageRec *in_image = loadImage(f.useExtern());
+		if(in_image == nullptr) return false;
 
 		int sx = list.getValue("sizex", "256").toInt();
 		int sy = list.getValue("sizey", "256").toInt();

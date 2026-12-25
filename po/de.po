@@ -76,6 +76,18 @@ msgid "%d%% damage"
 msgstr "%d%% Schaden"
 
 #, c-format
+msgid "%s is not a model of this game"
+msgstr "%s ist kein Modell für dieses Spiel"
+
+#, c-format
+msgid "%s is not a picture, or too large"
+msgstr "%s ist kein Bild oder zu groß"
+
+#, c-format
+msgid "%s is not a track of this game"
+msgstr "%s ist keine Strecke dieses Spiels"
+
+#, c-format
 msgid "%s: final result"
 msgstr "%s: Endstand"
 
@@ -148,6 +160,9 @@ msgstr "Arcade"
 
 msgid "Art designers:"
 msgstr "Grafik:"
+
+msgid "As in 1990: in the highest gear, a hill makes you even faster."
+msgstr "Wie 1990: Im höchsten Gang macht dich ein Hügel noch schneller."
 
 msgid "As many frames as possible; the picture can tear."
 msgstr "So viele Bilder wie möglich, das Bild kann aber zerreißen."
@@ -370,8 +385,11 @@ msgstr "Klassisch"
 msgid "Clear"
 msgstr "Klar"
 
-msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
-msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   Tab: anderes Teil   Entf: löschen   Mausrad: Zoom"
+msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   A: automatisch (aus)   Tab: anderes Teil   Entf: löschen"
+
+msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   A: automatisch (an)   Tab: anderes Teil   Entf: löschen"
 
 msgid "Cliffroad"
 msgstr "Klippenstraße"
@@ -900,11 +918,14 @@ msgstr "Import"
 msgid "Import Stunts track"
 msgstr "Stunts-Strecke importieren"
 
+msgid "Import a tile package (.zip)"
+msgstr "Ein Paket mit Teilen importieren (.zip)"
+
 msgid "Import cars of the original Stunts (.zip, .res)"
 msgstr "Autos des originalen Stunts importieren (.zip, .res)"
 
-msgid "Import tracks of the original Stunts (.trk, .zip)"
-msgstr "Strecken des originalen Stunts importieren (.trk, .zip)"
+msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+msgstr "Strecken importieren (.zip), auch vom Original-Stunts (.trk)"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "In Prozent. Höhere Werte helfen, wenn das Auto von allein lenkt."
@@ -1137,6 +1158,10 @@ msgstr "Netzwerkspiel"
 msgid "New personal best!"
 msgstr "Neue persönliche Bestzeit!"
 
+#, c-format
+msgid "New tiles: %d (%s)"
+msgstr "Neue Teile: %d (%s)"
+
 msgid "Next race"
 msgstr "Nächstes Rennen"
 
@@ -1215,6 +1240,9 @@ msgstr "Andere Liga"
 msgid "Out of my way!"
 msgstr "Aus dem Weg!"
 
+msgid "POWER GEAR"
+msgstr "POWER GEAR"
+
 msgid "Palmtree"
 msgstr "Palme"
 
@@ -1274,6 +1302,9 @@ msgstr "Punkte für Sprünge, Rollen, Loopings und Drifts."
 
 msgid "Power"
 msgstr "Leistung"
+
+msgid "Power gear"
+msgstr "Power Gear"
 
 msgid "Press Enter or click, and then press the new key. Esc cancels."
 msgstr "Eingabetaste oder Klick, dann die neue Taste drücken. Esc bricht ab."
@@ -1408,8 +1439,15 @@ msgstr "Spiel läuft"
 msgid "Save"
 msgstr "Speichern"
 
+#, c-format
+msgid "Save %s first?"
+msgstr "%s vorher speichern?"
+
 msgid "Save replay"
 msgstr "Wiederholung speichern"
+
+msgid "Save this track with its tiles as a package"
+msgstr "Diese Strecke mit ihren Teilen als Paket speichern"
 
 msgid "Save track"
 msgstr "Strecke speichern"
@@ -1439,6 +1477,9 @@ msgstr "Wiederholung auswählen:"
 
 msgid "Select a server:"
 msgstr "Server auswählen:"
+
+msgid "Select a tile package"
+msgstr "Paket mit Teilen auswählen"
 
 msgid "Select a track"
 msgstr "Strecke auswählen"
@@ -1652,11 +1693,23 @@ msgstr "Das Auto bremst, wenn es für die nächste Kurve zu schnell ist."
 msgid "The default. For most computers with a graphics card."
 msgstr "Der Standard. Für die meisten Computer mit Grafikkarte."
 
+#, c-format
+msgid "The file %s is not allowed in a tile package"
+msgstr "Die Datei %s ist in einem Paket mit Teilen nicht erlaubt"
+
 msgid "The gears change by themselves."
 msgstr "Die Gänge schalten von selbst."
 
+#, c-format
+msgid "The model %s doesn't fit to its tile"
+msgstr "Das Modell %s passt nicht zu seinem Teil"
+
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "Das Geld reicht nicht. Freunde helfen dir bei den wichtigsten Reparaturen."
+
+#, c-format
+msgid "The package has been saved: %s"
+msgstr "Das Paket wurde gespeichert: %s"
 
 #, c-format
 msgid "The repairs will cost %s."
@@ -1665,14 +1718,39 @@ msgstr "Die Reparatur kostet %s."
 msgid "The road is slippery."
 msgstr "Die Straße ist rutschig."
 
+#, c-format
+msgid "The road of the tile %s is not valid"
+msgstr "Die Straße des Teils %s ist nicht gültig"
+
+#, c-format
+msgid "The tile %s needs a missing file: %s"
+msgstr "Dem Teil %s fehlt eine Datei: %s"
+
+#, c-format
+msgid "The tiles \"%s\" are already installed. Replace them?"
+msgstr "Die Teile \"%s\" sind schon installiert. Ersetzen?"
+
+msgid "The tiles have been installed. You can use them in the track editor."
+msgstr "Die Teile sind installiert. Du kannst sie im Streckeneditor benutzen."
+
+#, c-format
+msgid "The track %s needs a tile that is missing: %s"
+msgstr "Der Strecke %s fehlt ein Teil: %s"
+
 msgid "The track must be selected on the server"
 msgstr "Die Strecke muss auf dem Server gewählt werden"
+
+msgid "There are no tiles in this file"
+msgstr "In dieser Datei sind keine Teile"
+
+msgid "There are no tiles in this tile package"
+msgstr "In diesem Paket sind keine Teile"
 
 msgid "There is no car of the original Stunts in this file"
 msgstr "In dieser Datei ist kein Auto des originalen Stunts"
 
-msgid "There is no track of the original Stunts in this file"
-msgstr "In dieser Datei ist keine Strecke des originalen Stunts"
+msgid "There is no track in this file"
+msgstr "In dieser Datei ist keine Strecke"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"
@@ -1702,6 +1780,12 @@ msgstr "Dieses Teil wird in der Strecke benutzt. Willst du es wirklich ändern?"
 
 msgid "This tile is in use in the track. Do you really want to delete it?"
 msgstr "Dieses Teil wird in der Strecke benutzt. Willst du es wirklich löschen?"
+
+msgid "This tile package has no valid pack.conf"
+msgstr "Dieses Paket hat keine gültige pack.conf"
+
+msgid "This tile package needs a newer version of the game"
+msgstr "Dieses Paket braucht eine neuere Version des Spiels"
 
 msgid "Tiles"
 msgstr "Teile"
@@ -2004,6 +2088,9 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovorschau im Menü"
 
+#~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
+#~ msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   Tab: anderes Teil   Entf: löschen   Mausrad: Zoom"
+
 #~ msgid "Create a random track"
 #~ msgstr "Zufallsstrecke erzeugen"
 
@@ -2036,6 +2123,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "How braking and steering influence each other."
 #~ msgstr "Wie sich Bremsen und Lenken beeinflussen."
+
+#~ msgid "Import tracks of the original Stunts (.trk, .zip)"
+#~ msgstr "Strecken des originalen Stunts importieren (.trk, .zip)"
 
 #~ msgid "Language:"
 #~ msgstr "Sprache"
@@ -2091,6 +2181,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "The players have been changed. The championship ends here."
 #~ msgstr "Die Spieler wurden geändert. Die Meisterschaft endet hier."
+
+#~ msgid "There is no track of the original Stunts in this file"
+#~ msgstr "In dieser Datei ist keine Strecke des originalen Stunts"
 
 #~ msgid "Top speed in this session: %.1f km/h"
 #~ msgstr "Höchstgeschwindigkeit: %.1f km/h"

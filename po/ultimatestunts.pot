@@ -76,6 +76,18 @@ msgid "%d%% damage"
 msgstr ""
 
 #, c-format
+msgid "%s is not a model of this game"
+msgstr ""
+
+#, c-format
+msgid "%s is not a picture, or too large"
+msgstr ""
+
+#, c-format
+msgid "%s is not a track of this game"
+msgstr ""
+
+#, c-format
 msgid "%s: final result"
 msgstr ""
 
@@ -147,6 +159,9 @@ msgid "Arcade"
 msgstr ""
 
 msgid "Art designers:"
+msgstr ""
+
+msgid "As in 1990: in the highest gear, a hill makes you even faster."
 msgstr ""
 
 msgid "As many frames as possible; the picture can tear."
@@ -370,7 +385,10 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
+msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+msgstr ""
+
+msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
 msgstr ""
 
 msgid "Cliffroad"
@@ -900,10 +918,13 @@ msgstr ""
 msgid "Import Stunts track"
 msgstr ""
 
+msgid "Import a tile package (.zip)"
+msgstr ""
+
 msgid "Import cars of the original Stunts (.zip, .res)"
 msgstr ""
 
-msgid "Import tracks of the original Stunts (.trk, .zip)"
+msgid "Import tracks (.zip), also of the original Stunts (.trk)"
 msgstr ""
 
 msgid "In percent. Higher values help if the car steers by itself."
@@ -1137,6 +1158,10 @@ msgstr ""
 msgid "New personal best!"
 msgstr ""
 
+#, c-format
+msgid "New tiles: %d (%s)"
+msgstr ""
+
 msgid "Next race"
 msgstr ""
 
@@ -1215,6 +1240,9 @@ msgstr ""
 msgid "Out of my way!"
 msgstr ""
 
+msgid "POWER GEAR"
+msgstr ""
+
 msgid "Palmtree"
 msgstr ""
 
@@ -1273,6 +1301,9 @@ msgid "Points for jumps, rolls, loopings and drifts."
 msgstr ""
 
 msgid "Power"
+msgstr ""
+
+msgid "Power gear"
 msgstr ""
 
 msgid "Press Enter or click, and then press the new key. Esc cancels."
@@ -1408,7 +1439,14 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+#, c-format
+msgid "Save %s first?"
+msgstr ""
+
 msgid "Save replay"
+msgstr ""
+
+msgid "Save this track with its tiles as a package"
 msgstr ""
 
 msgid "Save track"
@@ -1438,6 +1476,9 @@ msgid "Select a replay file:"
 msgstr ""
 
 msgid "Select a server:"
+msgstr ""
+
+msgid "Select a tile package"
 msgstr ""
 
 msgid "Select a track"
@@ -1652,10 +1693,22 @@ msgstr ""
 msgid "The default. For most computers with a graphics card."
 msgstr ""
 
+#, c-format
+msgid "The file %s is not allowed in a tile package"
+msgstr ""
+
 msgid "The gears change by themselves."
 msgstr ""
 
+#, c-format
+msgid "The model %s doesn't fit to its tile"
+msgstr ""
+
 msgid "The money is not enough. Friends help you with the most important repairs."
+msgstr ""
+
+#, c-format
+msgid "The package has been saved: %s"
 msgstr ""
 
 #, c-format
@@ -1665,13 +1718,38 @@ msgstr ""
 msgid "The road is slippery."
 msgstr ""
 
+#, c-format
+msgid "The road of the tile %s is not valid"
+msgstr ""
+
+#, c-format
+msgid "The tile %s needs a missing file: %s"
+msgstr ""
+
+#, c-format
+msgid "The tiles \"%s\" are already installed. Replace them?"
+msgstr ""
+
+msgid "The tiles have been installed. You can use them in the track editor."
+msgstr ""
+
+#, c-format
+msgid "The track %s needs a tile that is missing: %s"
+msgstr ""
+
 msgid "The track must be selected on the server"
+msgstr ""
+
+msgid "There are no tiles in this file"
+msgstr ""
+
+msgid "There are no tiles in this tile package"
 msgstr ""
 
 msgid "There is no car of the original Stunts in this file"
 msgstr ""
 
-msgid "There is no track of the original Stunts in this file"
+msgid "There is no track in this file"
 msgstr ""
 
 #, c-format
@@ -1701,6 +1779,12 @@ msgid "This tile is in use in the track. Do you really want to change it?"
 msgstr ""
 
 msgid "This tile is in use in the track. Do you really want to delete it?"
+msgstr ""
+
+msgid "This tile package has no valid pack.conf"
+msgstr ""
+
+msgid "This tile package needs a newer version of the game"
 msgstr ""
 
 msgid "Tiles"

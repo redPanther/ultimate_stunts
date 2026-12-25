@@ -32,6 +32,7 @@
 #include "resizeaction.h"
 
 #include "longmenu.h"
+#include "package.h"
 #include "tileselect.h"
 #include "objectviewwidget.h"
 #include "scenerypreview.h"
@@ -40,23 +41,7 @@
 
 CTEGUI::CTEGUI(CWinSystem *winsys) : CGUI(winsys)
 {
-	{
-		vector<CString> conffiles = getDataDirContents("tiles", ".conf");
-		for(unsigned int i = 0; i < conffiles.size(); i++)
-		{
-			CDataFile dfile("tiles/" + conffiles[i]);
-			CLConfig conf(dfile.useExtern());
-
-			STileDescr tile;
-			tile.conffile = "tiles/" + conffiles[i];
-			tile.description = conf.getValue("description", "text");
-			tile.glbfile = conf.getValue("model", "glbfile");
-			tile.textures = conf.getValue("model", "textures");
-			tile.flags = conf.getValue("model", "flags");
-
-			m_TileFiles.push_back(tile);
-		}
-	}
+	loadTileFiles();
 
 	m_CurrentTile = -1;
 
@@ -76,15 +61,15 @@ CTEGUI::CTEGUI(CWinSystem *winsys) : CGUI(winsys)
 	m_TilesPage.m_OnlyTopGetsMouseEvents = false;
 	CTileSelect *tselect = new CTileSelect;
 	tselect->m_Xrel = 0.1;
-	tselect->m_Yrel = 0.2;
+	tselect->m_Yrel = 0.3;
 	tselect->m_Wrel = 0.8;
-	tselect->m_Hrel = 0.6;
+	tselect->m_Hrel = 0.52;
 	m_TilesPage.m_Widgets.push_back(tselect);
 	CMenu *menu = new CMenu;
 	menu->m_Xrel = 0.1;
 	menu->m_Yrel = 0.1;
 	menu->m_Wrel = 0.8;
-	menu->m_Hrel = 0.1;
+	menu->m_Hrel = 0.2;
 	menu->m_Selected = 0;
 	menu->m_AlignLeft = true;
 	m_TilesPage.m_Widgets.push_back(menu);
@@ -130,6 +115,32 @@ CTEGUI::~CTEGUI()
 {
 }
 
+void CTEGUI::loadTileFiles()
+{
+	//The tiles of the game, and then those of packages in their own folders
+	vector<CString> conffiles;
+	for(const CString &file : getDataDirContents("tiles", ".conf")) conffiles.push_back("tiles/" + file);
+	for(const CString &folder : getDataDirContents("tiles"))
+		if(folder[0] != '.' && dataFileExists("tiles/" + folder + "/pack.conf"))
+			for(const CString &file : getDataDirContents("tiles/" + folder, ".conf"))
+				if(file != "pack.conf") conffiles.push_back("tiles/" + folder + "/" + file);
+
+	m_TileFiles.clear();
+	for(const CString &file : conffiles)
+	{
+		CDataFile dfile(file);
+		CLConfig conf(dfile.useExtern());
+
+		STileDescr tile;
+		tile.conffile = file;
+		tile.description = conf.getValue("description", "text");
+		tile.glbfile = conf.getValue("model", "glbfile");
+		tile.textures = conf.getValue("model", "textures");
+		tile.flags = conf.getValue("model", "flags");
+		m_TileFiles.push_back(tile);
+	}
+}
+
 void CTEGUI::updateMenuTexts()
 {
 	m_MainPage.updateDocInfo();
@@ -142,6 +153,8 @@ void CTEGUI::updateMenuTexts()
 	menu->m_Lines.clear();
 	menu->m_Lines.push_back(_("Add a new tile"));
 	menu->m_Lines.push_back(_("Remove unused tiles"));
+	menu->m_Lines.push_back(_("Import a tile package (.zip)"));
+	menu->m_Lines.push_back(_("Save this track with its tiles as a package"));
 	menu->m_Lines.push_back(_("Return to main menu"));
 
 	menu = (CMenu *)(m_TilePage.m_Widgets[1]);
@@ -407,13 +420,66 @@ CString CTEGUI::viewTilesMenu()
 			case 1: //Delete unused tiles
 				theTrackDocument->deleteUnusedTiles();
 				return "tilesmenu";
-			case 2: //Return to main menu
+			case 2:
+				importTiles();
+				return "tilesmenu";
+			case 3:
+				exportTrackPackage();
+				return "tilesmenu";
+			case 4: //Return to main menu
 			default:
 				break;
 		}
 	}
 
 	return "mainmenu";
+}
+
+void CTEGUI::importTiles()
+{
+	bool cancelled = false;
+	const CString file = showFileSelect(_("Select a tile package"), ".zip", &cancelled);
+	if(cancelled) return;
+
+	const SPackage package = readPackage(file);
+	if(package.isEmpty())
+	{
+		showMessageBox(package.error != "" ? package.error : CString(_("There are no tiles in this file")));
+		return;
+	}
+	installPackage(
+		package, [this](const CString &question)
+		{ return showYNMessageBox(question); },
+		[](const CString &) {});
+	loadTileFiles();
+
+	//They can be used immediately
+	int number = 0;
+	for(const STilePack &pack : package.packs)
+		for(const CString &tile : pack.getTiles())
+			if(theTrackDocument->m_DataManager->loadObject(tile, CParamList(), CDataObject::eTileModel) >= 0) number++;
+	CString names;
+	for(const STilePack &pack : package.packs)
+	{
+		names += (names == "" ? "" : ", ") + pack.name;
+		if(pack.author != "") names += " (" + pack.author + ")";
+	}
+	if(number > 0) showMessageBox(CString().format(_("New tiles: %d (%s)"), 300, number, names.c_str()));
+}
+
+void CTEGUI::exportTrackPackage()
+{
+	//The file can be older than what is on the screen, or not exist yet
+	if(!dataFileExists(theTrackDocument->m_Trackname) ||
+		showYNMessageBox(CString().format(_("Save %s first?"), 300, theTrackDocument->m_Trackname.c_str())))
+		if(!theTrackDocument->save())
+		{
+			showMessageBox(CString().format(_("Saving of %s failed"), 256, theTrackDocument->m_Trackname.c_str()));
+			return;
+		}
+	const CString file = exportTrack(theTrackDocument->m_Trackname);
+	showMessageBox(file == "" ? CString().format(_("Saving of %s failed"), 256, theTrackDocument->m_Trackname.c_str()) :
+								CString().format(_("The package has been saved: %s"), 500, file.c_str()));
 }
 
 CString CTEGUI::viewTileMenu()
