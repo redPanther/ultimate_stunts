@@ -1,0 +1,99 @@
+# Makes an installer from the Windows package of the workflow "Build", which calls this one,
+# and tests it: install, start, update and uninstall.
+name: Windows installer
+
+on:
+  workflow_call: # by build.yml
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Inno Setup
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      FILE: UltimateStunts-windows-x64-setup.exe
+    steps:
+      - uses: actions/checkout@v5
+
+      # The same files as in the zip file, so nothing is built twice
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: ultimatestunts-*-windows-x64
+          merge-multiple: true
+          path: package
+
+      - name: Make the installer
+        run: |
+          $version = [regex]::Match((Get-Content -Raw CMakeLists.txt), '(?m)^project\(.*VERSION ([0-9.]+)').Groups[1].Value
+          $package = (Resolve-Path "package/ultimatestunts-$version-windows-x64").Path
+          "PACKAGE=$package" >> $env:GITHUB_ENV
+
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --yes --no-progress }
+          & $iscc /Qp "/DVersion=$version" "/DPackage=$package" "/O$env:GITHUB_WORKSPACE" desktop\ultimatestunts.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup ended with status $LASTEXITCODE" }
+          Get-Item $env:FILE
+
+      # The windows of the game are already tested in "Build", with the same files. This computer
+      # has no OpenGL driver, so only the server is started here.
+      - name: Install, start, update and uninstall
+        timeout-minutes: 10
+        run: |
+          function Run($file, $arguments) {
+            $process = Start-Process $file $arguments -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "$file $arguments ended with status $($process.ExitCode)" }
+          }
+          function Files($folder) {
+            Get-ChildItem $folder -Recurse -File |
+              ForEach-Object { [IO.Path]::GetRelativePath($folder, $_.FullName) } |
+              Where-Object { $_ -notlike "unins000.*" }
+          }
+          $setup = Join-Path $env:GITHUB_WORKSPACE $env:FILE
+          $settings = "$env:APPDATA\.ultimatestunts\ultimatestunts.conf"
+          $modes = @(
+            @{ option = "/ALLUSERS"; folder = "$env:ProgramFiles\Ultimate Stunts"; menu = "CommonPrograms" },
+            @{ option = "/CURRENTUSER"; folder = "$env:LOCALAPPDATA\Programs\Ultimate Stunts"; menu = "Programs" })
+
+          # Not in the source tree, where the programs use other settings
+          Set-Location $env:RUNNER_TEMP
+          foreach ($mode in $modes) {
+            $folder = $mode.folder
+            $menu = Join-Path ([Environment]::GetFolderPath($mode.menu)) "Ultimate Stunts"
+
+            # The second time is an update
+            foreach ($round in "install", "update") {
+              Write-Output "$($mode.option): $round"
+              Run $setup "$($mode.option) /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LANG=de"
+              $difference = Compare-Object @(Files $env:PACKAGE) @(Files $folder)
+              if ($difference) { $difference | Out-String | Write-Output; throw "Files are missing, or there are too many" }
+            }
+
+            foreach ($name in "Ultimate Stunts", "Ultimate Stunts Streckeneditor") {
+              $target = (New-Object -ComObject WScript.Shell).CreateShortcut("$menu\$name.lnk").TargetPath
+              if (-not $target -or -not (Test-Path $target)) { throw "$name is not in the start menu" }
+            }
+
+            "exit" | & "$folder\ustuntsserver.exe"
+            if ($LASTEXITCODE -ne 0) { throw "ustuntsserver ended with status $LASTEXITCODE" }
+            if (-not (Test-Path $settings)) { throw "The server has not made any settings" }
+
+            Write-Output "$($mode.option): uninstall"
+            Run "$folder\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
+            # The uninstaller removes itself a moment later
+            for ($i = 0; $i -lt 20 -and (Test-Path $folder); $i++) { Start-Sleep 1 }
+            if (Test-Path $folder) { throw "$folder is still there" }
+            if (Test-Path $menu) { throw "$menu is still there" }
+            if (-not (Test-Path $settings)) { throw "The settings of the player are gone" }
+          }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: ${{ env.FILE }}
+          compression-level: 0

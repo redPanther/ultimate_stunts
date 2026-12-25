@@ -307,3 +307,8 @@ jobs:
         with:
           name: ${{ env.PACKAGE }}
           path: package
+
+  windows-installer:
+    name: Windows installer
+    needs: windows
+    uses: ./.github/workflows/windows-installer.yml

@@ -72,7 +72,8 @@ makes a disk image for other Macs with macOS 13.3 or newer and the same kind of 
 
 GitHub builds the folder for Windows for every push: open the latest run in
 [Actions](https://github.com/redPanther/ultimate_stunts/actions) and download the
-artifact `ultimatestunts-...-windows-x64` (you have to be logged in). There are also an AppImage for
+artifact `ultimatestunts-...-windows-x64` (you have to be logged in). There are also an installer for
+Windows (`windows-installer`, made with Inno Setup from `desktop/ultimatestunts.iss`), an AppImage for
 Linux (`linux-x86_64`) and disk images for macOS (`macos-Apple`, `macos-Intel`). Settings and
 results are in `~/.ultimatestunts`; on Windows in `%APPDATA%\.ultimatestunts`, together with
 the messages of the programs.
