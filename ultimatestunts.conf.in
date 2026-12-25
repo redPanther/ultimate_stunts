@@ -258,6 +258,9 @@ soundvolume = 128
 #meta Engine volume [0..255]
 enginevolume = 128
 
+#meta Music from the game or from other programs (Linux and FreeBSD):|SWITCH:game;computer
+music_source = game
+
 #meta Show the title when another song starts?|YESNO
 show_song = true
 

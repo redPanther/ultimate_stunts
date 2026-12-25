@@ -145,7 +145,7 @@ bool CUSCore::update()
 	}
 
 	//Next song:
-	if(m_WinSys->globalKeyWasPressed(eNextSong)) m_SoundSystem->playNextSong();
+	if(m_WinSys->globalKeyWasPressed(eNextSong)) m_SoundSystem->nextSong();
 
 	//Debug messages
 	theWorld->printDebug = m_WinSys->getKeyState('d');
@@ -178,8 +178,8 @@ bool CUSCore::update()
 	m_Renderer->update();
 	if(theAprilJoke.getBorder() > 0.0) drawJokeBorder();
 	SSongInfo song;
-	unsigned int songNumber;
-	if(theWorld->m_LastTime > 0.5 && m_ShowSongs && m_SoundSystem->isNewSong(song, songNumber)) m_Radio.show(song, songNumber);
+	CString source;
+	if(theWorld->m_LastTime > 0.5 && m_ShowSongs && m_SoundSystem->isNewSong(song, source)) m_Radio.show(song, source);
 	m_Radio.draw(m_WinSys->getHeight());
 	m_Console->draw();
 	m_SoundSystem->update();

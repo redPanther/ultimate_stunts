@@ -62,6 +62,16 @@ else()
   message(WARNING "OpenAL not found: building without sound")
 endif()
 
+# What other music players play (MPRIS). Only the headers are needed: the game loads the library itself.
+if(UNIX AND NOT APPLE)
+  pkg_check_modules(DBUS dbus-1)
+  if(DBUS_FOUND)
+    set(HAVE_DBUS 1)
+  else()
+    message(STATUS "D-Bus not found (Debian/Ubuntu: libdbus-1-dev): building without support for other music players")
+  endif()
+endif()
+
 configure_file(cmake/config.h.in ${CMAKE_BINARY_DIR}/generated/config.h @ONLY)
 
 # ------------------------------------------------------- settings for all code
@@ -168,7 +178,12 @@ add_executable(ustunts
   ultimatestunts/soundobj.cpp ultimatestunts/soundtools.cpp
   ultimatestunts/soundworld.cpp ultimatestunts/uscore.cpp
   ultimatestunts/usserver.cpp)
-target_link_libraries(ustunts PRIVATE us_trackedit)
+# A library of its own for the test
+add_library(us_mediaplayer STATIC ultimatestunts/mediaplayer.cpp)
+target_include_directories(us_mediaplayer PUBLIC ultimatestunts)
+target_include_directories(us_mediaplayer SYSTEM PRIVATE ${DBUS_INCLUDE_DIRS})
+target_link_libraries(us_mediaplayer PUBLIC us_shared ${CMAKE_DL_LIBS})
+target_link_libraries(ustunts PRIVATE us_trackedit us_mediaplayer)
 if(HAVE_LIBOPENAL)
   target_link_libraries(ustunts PRIVATE PkgConfig::OPENAL)
 endif()

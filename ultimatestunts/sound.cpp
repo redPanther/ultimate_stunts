@@ -38,6 +38,8 @@
 
 #include "aldevice.h"
 #endif
+#include "SDL.h"
+
 #include "sound.h"
 #include "soundtools.h"
 
@@ -147,8 +149,7 @@ CSound::CSound()
 
 	m_Camera = nullptr;
 
-	//Loading music data:
-	playNextSong();
+	//The music starts in updateMusic
 }
 
 bool CSound::reloadConfiguration()
@@ -169,6 +170,10 @@ bool CSound::reloadConfiguration()
 	m_EngineVolume = conf.getValue("sound", "enginevolume").toInt();
 
 	if(m_MusicObject != nullptr) m_MusicObject->setVolume(m_MusicVolume);
+
+	m_UseOther = conf.getValue("sound", "music_source") == "computer" && CMediaPlayer::isSupported();
+	if(m_UseOther) m_OtherPlayer.start();
+	else m_OtherPlayer.stop();
 
 	//Re-checking music playlist
 	//Defining the playlist
@@ -217,13 +222,25 @@ void CSound::unload()
 	m_Camera = nullptr;
 }
 
-void CSound::playNextSong()
+void CSound::stopMusic()
 {
 	if(m_Music != nullptr) m_Music->setEndCallback(nullptr);
 	delete m_MusicObject;
 	delete m_Music;
 	m_MusicObject = nullptr;
 	m_Music = nullptr;
+	_song_has_ended = false;
+}
+
+void CSound::nextSong()
+{
+	if(m_OtherPlays) m_OtherPlayer.next();
+	else playNextSong();
+}
+
+void CSound::playNextSong()
+{
+	stopMusic();
 
 	//Files that can't be played are left out from now on
 	while(!m_Playlist.empty() && m_Music == nullptr)
@@ -249,21 +266,51 @@ void CSound::playNextSong()
 	m_NewSong = true;
 }
 
-bool CSound::isNewSong(SSongInfo &song, unsigned int &number)
+bool CSound::isNewSong(SSongInfo &song, CString &source)
 {
-	if(!m_NewSong || m_Music == nullptr || m_MusicVolume <= 0) return false;
+	if(!m_NewSong) return false;
+	if(m_OtherPlays)
+	{
+		song = m_OtherState.song;
+		source = "AUX  " + m_OtherState.player;
+	}
+	else
+	{
+		if(m_Music == nullptr || m_MusicVolume <= 0) return false;
+		song = m_Music->getSong();
+		source.format("CD  TR %02u", 20, m_PlaylistItem + 1);
+	}
 	m_NewSong = false;
-	song = m_Music->getSong();
-	number = m_PlaylistItem + 1;
 	return song.title != "";
+}
+
+void CSound::updateMusic()
+{
+	const unsigned int now = SDL_GetTicks(), pause = 3000; //ms; there can be some silence between two songs
+	if(m_UseOther)
+	{
+		const CMediaPlayer::SState state = m_OtherPlayer.getState();
+		if(!state.ready) return;
+		if(state.playing)
+		{
+			if(!m_OtherPlays) stopMusic();
+			if(!m_OtherPlays || state.song.getText() != m_OtherState.song.getText()) m_NewSong = true;
+			m_OtherPlays = true;
+			m_OtherState = state;
+			m_OtherTime = now;
+			return;
+		}
+		if(m_OtherPlays && now < m_OtherTime + pause) return;
+	}
+	m_OtherPlays = false;
+
+	if(m_Music != nullptr) m_Music->update();
+	if(_song_has_ended || (m_Music == nullptr && !m_Playlist.empty())) playNextSong();
 }
 
 void CSound::update()
 {
-	//Music:
-	if(m_Music != nullptr) m_Music->update();
-	if(_song_has_ended)
-		playNextSong();
+	updateMusic();
 
 	//Abuse the camera pointer to see whether we
 	//are in-game or in-GUI.

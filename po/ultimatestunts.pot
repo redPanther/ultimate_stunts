@@ -1201,6 +1201,9 @@ msgstr ""
 msgid "Music"
 msgstr ""
 
+msgid "Music from"
+msgstr ""
+
 msgid "Music:"
 msgstr ""
 
@@ -1314,6 +1317,9 @@ msgid "Opponents"
 msgstr ""
 
 msgid "Other league"
+msgstr ""
+
+msgid "Other programs"
 msgstr ""
 
 msgid "Out of my way!"
@@ -1718,6 +1724,9 @@ msgstr ""
 msgid "Sports league"
 msgstr ""
 
+msgid "Spotify, a browser etc., if something is playing there."
+msgstr ""
+
 msgid "Start"
 msgstr ""
 
@@ -1812,6 +1821,9 @@ msgstr ""
 
 #, c-format
 msgid "The file %s is not allowed in a tile package"
+msgstr ""
+
+msgid "The game"
 msgstr ""
 
 msgid "The gears change by themselves."

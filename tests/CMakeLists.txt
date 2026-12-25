@@ -158,6 +158,16 @@ add_executable(songtest songtest.cpp)
 target_link_libraries(songtest PRIVATE us_simulation)
 add_test(NAME song COMMAND songtest)
 
+# Other music players, on a bus of its own.
+find_program(DBUS_RUN_SESSION dbus-run-session)
+if(HAVE_DBUS AND DBUS_RUN_SESSION)
+  add_executable(mediatest mediatest.cpp)
+  target_include_directories(mediatest SYSTEM PRIVATE ${DBUS_INCLUDE_DIRS})
+  target_link_libraries(mediatest PRIVATE us_mediaplayer ${DBUS_LDFLAGS})
+  add_test(NAME media COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:mediatest>)
+  set_tests_properties(media PROPERTIES TIMEOUT 120)
+endif()
+
 # What a car has hit, for the sound.
 add_executable(surfacetest surfacetest.cpp)
 target_link_libraries(surfacetest PRIVATE us_simulation)

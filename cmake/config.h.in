@@ -13,3 +13,4 @@
 #cmakedefine HAVE_LIBOPENAL
 #cmakedefine OPENAL_HEADER
 #cmakedefine HAVE_VORBISFILE
+#cmakedefine HAVE_DBUS

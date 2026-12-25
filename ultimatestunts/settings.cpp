@@ -23,6 +23,7 @@
 #include "SDL.h"
 
 #include "lconfig.h"
+#include "mediaplayer.h"
 #include "settings.h"
 #include "utf8.h"
 
@@ -294,6 +295,12 @@ void CGameSettings::update()
 	m_Tabs.back().settings.back().percent = true;
 	addSlider("sound", "soundvolume", "128", 0, 255, 5.1, _("Sound effects"));
 	m_Tabs.back().settings.back().percent = true;
+	if(CMediaPlayer::isSupported())
+	{
+		add(SSetting::eChoice, "sound", "music_source", "game", _("Music from"));
+		addOption("game", _("The game"));
+		addOption("computer", _("Other programs"), _("Spotify, a browser etc., if something is playing there."));
+	}
 	add(SSetting::eSwitch, "sound", "show_song", "true", _("Car radio"),
 		_("Shows the title when another song starts."));
 	add(SSetting::eChoice, "sound", "style", "graphics", _("Sound style"));

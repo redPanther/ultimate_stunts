@@ -28,6 +28,7 @@ using namespace std;
 #include "usmacros.h"
 
 #include "soundworld.h"
+#include "mediaplayer.h"
 #include "music.h"
 #include "world.h"
 
@@ -46,10 +47,10 @@ public:
 	void setCamera(const CCamera *cam)
 	{ m_Camera = (CGameCamera *)cam; }
 
-	void playNextSong();
+	void nextSong(); //for the user: of the game, or of another program
 
-	//Returns true once for every song that can be heard; number: in the playlist, from 1
-	bool isNewSong(SSongInfo &song, unsigned int &number);
+	//Returns true once for every song that can be heard. source: where it comes from, for the radio
+	bool isNewSong(SSongInfo &song, CString &source);
 
 	bool load(); //loads samples, using the world object
 	void unload(); //unloads the world samples
@@ -61,6 +62,16 @@ protected:
 	float m_Roof = 0.0; //1.0 = the camera is in a tunnel
 
 	bool m_NewSong = false;
+
+	//Setting music_source: the game is silent while another program plays music
+	CMediaPlayer m_OtherPlayer;
+	CMediaPlayer::SState m_OtherState;
+	bool m_UseOther = false, m_OtherPlays = false;
+	unsigned int m_OtherTime = 0; //ms, when it played for the last time
+	void updateMusic();
+	void playNextSong();
+	void stopMusic();
+
 	CMusic *m_Music;
 	CSoundObj *m_MusicObject;
 	vector<CString> m_Playlist;

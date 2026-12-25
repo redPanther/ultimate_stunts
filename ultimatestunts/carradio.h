@@ -29,15 +29,15 @@ and leaves when the title could be read.
 class CCarRadio
 {
 public:
-	void show(const SSongInfo &song, unsigned int number); //number: of the song, in the playlist
+	void show(const SSongInfo &song, const CString &source); //source: like "CD  TR 03"
 	void hide() { m_Visible = false; }
 	void draw(float height); //of the window
 
 private:
 	bool m_Visible = false;
-	CString m_Text;
+	CString m_Text, m_Source;
 	std::vector<uint8_t> m_Dots; //empty if the display doesn't have all letters
-	unsigned int m_Number = 0, m_StartTime = 0; //ms
+	unsigned int m_StartTime = 0; //ms
 
 	float getScrollTime() const; //s
 };

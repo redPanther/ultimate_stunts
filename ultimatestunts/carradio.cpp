@@ -30,11 +30,11 @@
 #define COLUMNS 108 //18 letters
 #define SPEED 34.0 //columns/s
 
-void CCarRadio::show(const SSongInfo &song, unsigned int number)
+void CCarRadio::show(const SSongInfo &song, const CString &source)
 {
 	m_Text = song.getText();
 	if(!getDotText(m_Text, m_Dots)) m_Dots.clear();
-	m_Number = number;
+	m_Source = source;
 	m_StartTime = SDL_GetTicks();
 	m_Visible = true;
 }
@@ -79,7 +79,7 @@ void CCarRadio::draw(float height)
 	uiRoundRect(dx, dy, dw, dh, 2.0 * u, SUIColor(0.03, 0.09, 0.08));
 
 	const float small = 7.5 * u, line = dy + dh - 6.5 * u;
-	uiText(dx + 5.0 * u, line, small, CString().format("CD  TR %02u", 20, m_Number), light);
+	uiTextFit(dx + 5.0 * u, line, small, m_Source, light, dw - 80.0 * u);
 	//The bars only look like the music
 	const int bars = 11, steps = 5;
 	for(int i = 0; i < bars; i++)
