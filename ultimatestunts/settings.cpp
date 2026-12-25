@@ -182,6 +182,11 @@ void CGameSettings::update()
 	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("3D pictures in the menu"));
 	add(SSetting::eSwitch, "user_interface", "demo", "true", _("Demo race"),
 		_("At the start, and when nobody uses the menu."));
+	add(SSetting::eChoice, "user_interface", "holidays", "on", _("Holidays"));
+	addOption("on", _("On the day"), _("Some decoration on holidays."));
+	addOption("off", _("Off"));
+	addOption("christmas", _("Christmas"), _("Every day."));
+	addOption("newyear", _("New Year"), _("Every day."));
 	add(SSetting::eSwitch, "user_interface", "opengl_mousecursor", "true", _("Colored mouse cursor"),
 		_("Switch this off if the mouse feels slow in the menus."));
 

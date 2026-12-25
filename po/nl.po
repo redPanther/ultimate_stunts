@@ -375,6 +375,9 @@ msgstr "Verandert de toonhoogte van passerende auto's."
 msgid "Choose a car color"
 msgstr "Kies een kleur"
 
+msgid "Christmas"
+msgstr "Kerstmis"
+
 msgid "Church"
 msgstr "Kerk"
 
@@ -715,6 +718,9 @@ msgstr "Error: meer dan één start in de baan\n"
 msgid "Evening"
 msgstr "Avond"
 
+msgid "Every day."
+msgstr "Elke dag."
+
 msgid "Every player has separate keys."
 msgstr "Elke speler heeft eigen toetsen."
 
@@ -895,6 +901,9 @@ msgstr "Snelweg, schans"
 
 msgid "Hiscore"
 msgstr "Hiscore"
+
+msgid "Holidays"
+msgstr "Feestdagen"
 
 msgid "Horizon sky color:"
 msgstr "Horizon-luchtkleur:"
@@ -1178,6 +1187,9 @@ msgstr "Scherpe bocht (ijs)"
 msgid "Network game"
 msgstr "Netwerkspel"
 
+msgid "New Year"
+msgstr "Nieuwjaar"
+
 msgid "New personal best!"
 msgstr "Nieuw persoonlijk record!"
 
@@ -1241,6 +1253,9 @@ msgstr "Oude OpenAL: toonhoogte"
 
 msgid "On"
 msgstr "Aan"
+
+msgid "On the day"
+msgstr "Op de dag zelf"
 
 msgid "Only for problems with OpenAL 0.0.8."
 msgstr "Alleen bij problemen met OpenAL 0.0.8."
@@ -1633,6 +1648,9 @@ msgstr "Zacht"
 
 msgid "Some"
 msgstr "Enkele"
+
+msgid "Some decoration on holidays."
+msgstr "Wat versiering op feestdagen."
 
 msgid "Sound"
 msgstr "Geluid"

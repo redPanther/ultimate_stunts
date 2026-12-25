@@ -19,6 +19,7 @@
 #include "SDL.h"
 
 #include "pi.h"
+#include "holiday.h"
 #include "scenemenu.h"
 #include "uidraw.h"
 
@@ -221,6 +222,36 @@ void CSceneMenu::drawPlate() const
 	uiTextFit(x + 0.5 * (field + w), a.y, 27.0 * s * u, m_Texts[eDrive].label, dark, w - field - 14.0 * u, eUICenter);
 }
 
+//A cable with colored lamps, that hangs between some points
+static void drawLights(float x0, float x1, float y)
+{
+	const float u = uiUnit();
+	const int arcs = 7, lamps = 6;
+	const SUIColor colors[] = {SUIColor(1.0, 0.22, 0.18), SUIColor(1.0, 0.80, 0.25), SUIColor(0.35, 0.90, 0.40), SUIColor(0.35, 0.65, 1.0)};
+	auto point = [&](int number, float &x, float &y1)
+	{
+		const float part = float(number % lamps) / lamps;
+		x = x0 + (x1 - x0) * number / (arcs * lamps);
+		y1 = y - 4.0 * 15.0 * u * part * (1.0 - part);
+	};
+	float x = 0.0, h = 0.0, nextX = 0.0, nextH = 0.0;
+	for(int i = 0; i < arcs * lamps; i++)
+	{
+		point(i, x, h);
+		point(i + 1, nextX, nextH);
+		line(x, h, nextX, nextH, 1.3 * u, SUIColor(0.05, 0.10, 0.06));
+	}
+	for(int i = 0; i <= arcs * lamps; i++)
+	{
+		point(i, x, h);
+		SUIColor c = colors[i % 4];
+		const float light = 0.62 + 0.38 * sinf(0.0021 * SDL_GetTicks() + 2.4 * i); //slowly
+		h -= 3.0 * u;
+		for(float r : {8.0f, 5.5f}) circle(x, h, r * u, SUIColor(c.r, c.g, c.b, 0.20 * light));
+		circle(x, h, 2.9 * u, SUIColor(c.r * light, c.g * light, c.b * light));
+	}
+}
+
 void CSceneMenu::drawGantry() const
 {
 	const float u = uiUnit();
@@ -265,6 +296,9 @@ void CSceneMenu::drawGantry() const
 			uiPolygon({a.x - 8.0f * u, ay, a.x, ay - 9.0f * u, a.x + 8.0f * u, ay}, white);
 		}
 	}
+
+	//Below the signs, so they stay readable
+	if(getHoliday() == eChristmas) drawLights(x0, x1, y - 0.5 * first.h - 1.0 * u);
 }
 
 void CSceneMenu::drawRoadSign(int item) const

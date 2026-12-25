@@ -23,6 +23,7 @@
 #include "lconfig.h"
 #include "pi.h"
 
+#include "holiday.h"
 #include "gamerenderer.h"
 #include "console.h"
 
@@ -163,6 +164,7 @@ bool CGameRenderer::loadObjData()
 {
 	m_Effects.reset();
 	m_Signs.reset();
+	m_Holiday.reset();
 	for(CCoDriver &c : m_CoDrivers) c.reset();
 	m_RoofHeight.clear();
 	return m_GraphicWorld->loadObjects();
@@ -362,6 +364,7 @@ void CGameRenderer::updateShadowMaps()
 		}
 
 		m_Signs.draw(center, 1.5 * m_Shader->getShadowRadius());
+		m_Holiday.drawTrees(center, 1.5 * m_Shader->getShadowRadius());
 
 		m_Shader->endShadowMap();
 	}
@@ -626,7 +629,11 @@ void CGameRenderer::renderScene()
 		viewTrack_normal();
 	}
 
-	if(m_UpdateBodyReflection < 0) m_Signs.draw(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
+	if(m_UpdateBodyReflection < 0)
+	{
+		m_Signs.draw(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
+		if(!m_Overview) m_Holiday.drawTrees(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
+	}
 
 	if(!m_Settings.m_ReflectionDrawMovingObjects && m_UpdateBodyReflection >= 0)
 	{
@@ -670,6 +677,15 @@ void CGameRenderer::renderScene()
 	viewRearLights();
 	if(theWorld->getTrack()->m_Environment.m_Night) viewLamps();
 	if(theWorld->m_Conditions.rain > 0.0) viewRain();
+	if(m_UpdateBodyReflection < 0 && !m_Overview && getHoliday() == eNewYear)
+	{
+		//In the menu, and for everybody who has finished
+		const int tracked = getGameCamera()->getTrackedObject();
+		const CMovingObject *mo = tracked >= 0 && tracked < num_objs ? theWorld->getMovingObject(tracked) : nullptr;
+		if(m_InMenu || (mo != nullptr && mo->getType() == CMessageBuffer::car && ((const CCar *)mo)->m_RuleStatus.state == CCarRuleStatus::eFinished))
+			m_Holiday.updateFireworks(camera, m_CamPlaneNor, !m_InMenu);
+		m_Holiday.drawFireworks();
+	}
 }
 
 bool CGameRenderer::hasLight(const CMovingObject *mo)

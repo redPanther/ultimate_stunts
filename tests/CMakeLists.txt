@@ -137,6 +137,14 @@ add_test(NAME playerlist
   COMMAND playerlisttest --conf=${CMAKE_CURRENT_BINARY_DIR}/playerlist/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/playerlist)
 
+# The days with decoration, and the setting for them.
+add_executable(holidaytest holidaytest.cpp)
+target_link_libraries(holidaytest PRIVATE us_simulation)
+add_test_conf(holiday)
+add_test(NAME holiday
+  COMMAND holidaytest --conf=${CMAKE_CURRENT_BINARY_DIR}/holiday/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/holiday)
+
 # What a car has hit, for the sound.
 add_executable(surfacetest surfacetest.cpp)
 target_link_libraries(surfacetest PRIVATE us_simulation)
