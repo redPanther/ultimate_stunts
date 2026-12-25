@@ -22,6 +22,8 @@
 
 #include "reflection.h"
 
+#define REFLECTION_RANGE 100.0 //m
+
 /**
   *@author CJP
   */

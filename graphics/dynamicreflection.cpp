@@ -394,7 +394,7 @@ void CDynamicReflection::update(CRenderer *renderer, CCamera *cam, int side)
 
 	//set 45 degree 1:1 perspective
 	GLfloat near = 0.5;
-	GLfloat far = 100.0; //TILESIZE * m_VisibleTiles; //TODO
+	GLfloat far = REFLECTION_RANGE;
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();

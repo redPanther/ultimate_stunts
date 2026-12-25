@@ -51,6 +51,8 @@ protected:
 
 	CString getValue(const SSetting &setting) const;
 	void setValue(const SSetting &setting, const CString &value);
+	static CString getQuality(); //the level that fits to the settings, or "custom"
+	void setQuality(const CString &quality); //changes many settings
 	void setKey(const SSetting &setting, int key);
 	void setGamepadButton(const SSetting &setting, int code);
 	void addGamepadSettings(const CString &section);

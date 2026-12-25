@@ -218,8 +218,12 @@ void CGameRenderer::updateView()
 {
 	if(m_UpdateBodyReflection >= 0)
 	{
+		//Reflections only show what is near, see CDynamicReflection::update
+		const int visibleTiles = m_Settings.m_VisibleTiles;
+		m_Settings.m_VisibleTiles = std::min(visibleTiles, 2 + int(REFLECTION_RANGE / TILESIZE));
 		clearScreen();
 		renderScene();
+		m_Settings.m_VisibleTiles = visibleTiles;
 	}
 	else
 	{
