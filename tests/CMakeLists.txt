@@ -175,6 +175,13 @@ if(HAVE_DBUS AND DBUS_RUN_SESSION)
   set_tests_properties(media PROPERTIES TIMEOUT 120)
 endif()
 
+if(WIN32)
+  add_executable(mediawintest mediawintest.cpp)
+  target_link_libraries(mediawintest PRIVATE us_mediaplayer runtimeobject)
+  add_test(NAME media COMMAND mediawintest)
+  set_tests_properties(media PROPERTIES TIMEOUT 120)
+endif()
+
 # What a car has hit, for the sound.
 add_executable(surfacetest surfacetest.cpp)
 target_link_libraries(surfacetest PRIVATE us_simulation)

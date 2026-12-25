@@ -15,6 +15,7 @@
 
 
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -51,6 +52,24 @@ void CMediaPlayer::stop()
 	}
 	m_Thread.join();
 	m_State = SState();
+}
+
+CString CMediaPlayer::getPlayerName(const std::string &id)
+{
+	std::string name = id;
+	if(const size_t app = name.find('!'); app != std::string::npos)
+	{
+		//Folder of the package, then the program in it, which can also have a name that says nothing
+		const std::string program = name.substr(app + 1);
+		name = program == "" || program == "App" ? name.substr(0, std::min(app, name.find('_'))) : program;
+	}
+	name = name.substr(name.find_last_of("/\\") + 1);
+	if(const size_t length = name.length(); length > 4 && (name.compare(length - 4, 4, ".exe") == 0 || name.compare(length - 4, 4, ".EXE") == 0))
+		name.resize(length - 4);
+	else
+		name = name.substr(name.find_last_of('.') + 1);
+	if(name.length() >= 12 && name.find_first_not_of("0123456789ABCDEF") == std::string::npos) return ""; //Firefox only has a number
+	return SSongInfo::find("", {"TITLE=" + name}, {}).title;
 }
 
 #ifdef HAVE_DBUS
@@ -368,7 +387,7 @@ void CMediaPlayer::run()
 	}
 }
 
-#else //HAVE_DBUS
+#elif !defined(_WIN32)
 
 bool CMediaPlayer::isSupported() { return false; }
 void CMediaPlayer::start() {}

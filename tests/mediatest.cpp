@@ -191,6 +191,9 @@ int main(int, char *[])
 	typedef const CMediaPlayer::SState &state;
 	dbus_threads_init_default();
 	check(CMediaPlayer::isSupported(), "D-Bus can be loaded");
+	const char *names[][2] = {{"Spotify.exe", "Spotify"}, {"SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify", "Spotify"}, {"Chrome", "Chrome"},
+		{"Microsoft.ZuneMusic_8wekyb3d8bbwe!Microsoft.ZuneMusic", "ZuneMusic"}, {"49297T.Player_ab12!App", "Player"}, {"C:\\Music\\vlc.exe", "vlc"}, {"308046B0AF4A39CB", ""}, {"", ""}, {"!", ""}, {".exe", "exe"}};
+	for(const auto &n : names) check(CMediaPlayer::getPlayerName(n[0]) == n[1], n[0]);
 
 	CMediaPlayer player;
 	check(!player.getState().ready, "nothing is known at first");
