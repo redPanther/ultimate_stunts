@@ -84,7 +84,7 @@ DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/Makefile.am \
 	$(top_srcdir)/configure $(am__configure_deps) \
 	$(srcdir)/config.h.in mkinstalldirs \
 	$(top_srcdir)/intl/Makefile.in ABOUT-NLS AUTHORS COPYING \
-	ChangeLog INSTALL README TODO compile config.guess \
+	CHANGELOG.md INSTALL README TODO compile config.guess \
 	config.rpath config.sub depcomp install-sh missing
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -393,7 +393,7 @@ usdatadir = @usdatadir@
 vorbisfile_CFLAGS = @vorbisfile_CFLAGS@
 vorbisfile_LIBS = @vorbisfile_LIBS@
 sysconf_DATA = ultimatestunts.conf
-EXTRA_DIST = m4/ChangeLog  config.rpath ultimatestunts.conf ultimatestunts.kdevprj AUTHORS COPYING ChangeLog INSTALL README TODO
+EXTRA_DIST = m4/ChangeLog  config.rpath ultimatestunts.conf ultimatestunts.kdevprj AUTHORS COPYING CHANGELOG.md INSTALL README TODO
 AUTOMAKE_OPTIONS = foreign 1.9
 SUBDIRS = po intl data shared simulation graphics stuntsserver stuntsai stunts3dedit trackedit ultimatestunts
 ACLOCAL_AMFLAGS = -I m4
