@@ -165,6 +165,10 @@ in the menu, switch them off in the settings.
   or a `.zip` file with one or more of them, for example from
   [ZakStunts](https://zak.stunts.hu/tracks). You can also drop the file onto the window there.
   Some special track pieces are replaced by similar ones.
+- **Sharing tracks and tiles:** a `.zip` file can contain tracks together with new tiles for them.
+  Import it in the same place. How to make such packages: [doc/packages.md](doc/packages.md).
+- **Power gear:** switch it on in the settings, and this bug of the original is back: fast over a
+  hill in the highest gear, the car forgets the air resistance and the grass.
 - **Cars of the original Stunts:** in the same way in the car selection, for example from
   [ZakStunts](https://zak.stunts.hu/cars). A car consists of `CAR....RES` and `ST....3SH` (or
   `.P3S`); the `.zip` file contains both. The model, colors, engine, gears, weight and grip are

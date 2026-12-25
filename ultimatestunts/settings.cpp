@@ -133,6 +133,8 @@ void CGameSettings::update()
 	addOption("arcade", _("Arcade"), _("Much grip, and drifts that are easy to control."));
 	addOption("sport", _("Sport"), _("Realistic tires with some help. Pull the handbrake to drift."));
 	addOption("simulation", _("Simulation"), _("No driving aids: the wheels can lock and spin."));
+	add(SSetting::eSwitch, "simulation", "power_gear", "false", _("Power gear"),
+		_("As in 1990: in the highest gear, a hill makes you even faster."));
 	add(SSetting::eChoice, "simulation", "gearbox", "automatic", _("Gearbox"));
 	for(const SSettingOption &gearbox : getGearboxes())
 		addOption(gearbox.value, gearbox.label, gearbox.hint);

@@ -74,6 +74,7 @@ bool CAIPlayerCar::update()
 
 		//Computers can't feel how a car starts to slide
 		m_Car->m_Handling.abs = m_Car->m_Handling.tractionControl = true;
+		m_Car->m_Handling.powerGear = false; //they plan their speed without it
 
 		m_Line.create();
 		float corner = 0.0;

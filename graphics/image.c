@@ -381,8 +381,18 @@ RGBImageRec *GenericImageLoad(const char *fileName)
 	image = IMG_Load(fileName);
 	if(!image)
 	{
-		//If SDL_image can't load it, try our own RGB(A) loader
-		return RGBImageLoad(fileName);
+		//If SDL_image can't load it, try our own RGB(A) loader. That one ends the program if
+		//something is wrong, so a damaged picture of another kind must not get there.
+		unsigned char magic[2] = {0, 0};
+		FILE *file = fopen(fileName, "rb");
+		if(file != NULL)
+		{
+			if(fread(magic, 1, 2, file) != 2) magic[0] = 0;
+			fclose(file);
+		}
+		if(magic[0] == 0x01 && magic[1] == 0xDA) return RGBImageLoad(fileName);
+		printf("Error: could not load the image %s: %s\n", fileName, SDL_GetError());
+		return NULL;
 	}
 	//Convert from SDL_Surface to own structure
 	return SDL2RGB(image);

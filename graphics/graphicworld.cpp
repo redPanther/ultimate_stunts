@@ -326,7 +326,7 @@ bool CGraphicWorld::loadWorld()
 	p.value = m_World->getTrack()->m_Environment.m_EnvironmentColor;
 	plist.push_back(p);
 
-	m_Background->load(m_World->getTrack()->m_Environment.m_SkyFilename, plist);
+	if(!m_Background->load(m_World->getTrack()->m_Environment.m_SkyFilename, plist)) return false;
 
 	printf("  Loading track map\n");
 

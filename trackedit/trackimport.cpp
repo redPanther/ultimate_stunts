@@ -40,7 +40,7 @@ protected:
 	}
 };
 
-static CString getTrackName(const CString &filename)
+CString getTrackName(const CString &filename)
 {
 	CString ret;
 	for(unsigned int i = 0; i < filename.length(); i++)

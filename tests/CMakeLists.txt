@@ -209,6 +209,33 @@ add_test(NAME carimport
   COMMAND carimporttest --conf=${CMAKE_CURRENT_BINARY_DIR}/carimport/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/carimport)
 
+# The power gear of the original game only works if it is switched on.
+add_executable(powergeartest powergeartest.cpp)
+target_link_libraries(powergeartest PRIVATE us_simulation)
+add_test_conf(powergear)
+add_test(NAME powergear
+  COMMAND powergeartest --conf=${CMAKE_CURRENT_BINARY_DIR}/powergear/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/powergear)
+
+# The track editor turns new tiles to the right direction.
+add_executable(autorotatetest autorotatetest.cpp)
+target_link_libraries(autorotatetest PRIVATE us_trackedit)
+add_test_conf(autorotate)
+add_test(NAME autorotate
+  COMMAND autorotatetest --conf=${CMAKE_CURRENT_BINARY_DIR}/autorotate/test.conf
+    tracks/default.track tracks/serge.track tracks/oleg_sup.track tracks/stuntpark.track
+    tracks/mountain.track tracks/downhill.track tracks/corners.track tracks/icerun.track
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/autorotate)
+
+# Packages with tiles and tracks: import, export and wrong ones.
+add_executable(packagetest packagetest.cpp)
+target_link_libraries(packagetest PRIVATE us_trackedit)
+add_test_conf(package)
+add_test(NAME package
+  COMMAND packagetest --conf=${CMAKE_CURRENT_BINARY_DIR}/package/test.conf
+    ${CMAKE_SOURCE_DIR}/doc/examples/tilepack
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/package)
+
 # The textures of the graphics style "Like in 1990".
 add_executable(retrotest retrotest.cpp)
 target_link_libraries(retrotest PRIVATE us_graphics)

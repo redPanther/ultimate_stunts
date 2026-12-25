@@ -34,6 +34,7 @@
 
 //Track editor stuff
 #include "trackdocument.h"
+#include "package.h"
 #include "trackimport.h"
 #include "tegui.h"
 
@@ -1733,7 +1734,7 @@ CString CGameGUI::viewTrackMenu()
 		case 3:
 		{
 			bool cancelled = false;
-			CString file = showFileSelect(_("Import tracks of the original Stunts (.trk, .zip)"), ".trk,.zip", &cancelled);
+			CString file = showFileSelect(_("Import tracks (.zip), also of the original Stunts (.trk)"), ".trk,.zip", &cancelled);
 			return cancelled ? CString("trackmenu") : importTracks(file);
 		}
 		case 4:
@@ -1747,10 +1748,31 @@ CString CGameGUI::viewTrackMenu()
 
 CString CGameGUI::importTracks(const CString &file)
 {
+	//Tracks of this game, maybe with their own tiles
+	const SPackage package = readPackage(file);
+	if(package.error != "")
+	{
+		showMessageBox(package.error);
+		return "trackmenu";
+	}
+	if(!package.isEmpty())
+	{
+		const std::vector<CString> installed = installPackage(
+			package, [this](const CString &question)
+			{ return showYNMessageBox(question); },
+			[this](const CString &track)
+			{ deleteTrackFiles(track); });
+		m_SceneName = "";
+		if(!installed.empty()) m_TrackFile = installed[0];
+		if(package.tracks.empty()) showMessageBox(_("The tiles have been installed. You can use them in the track editor."));
+		else if(installed.size() > 1) showMessageBox(CString().format(_("%d tracks have been imported"), 100, int(installed.size())));
+		return "trackmenu";
+	}
+
 	const std::vector<SStuntsTrack> tracks = readStuntsTracks(file);
 	if(tracks.empty())
 	{
-		showMessageBox(_("There is no track of the original Stunts in this file"));
+		showMessageBox(_("There is no track in this file"));
 		return "trackmenu";
 	}
 
@@ -1842,8 +1864,12 @@ void CGameGUI::deleteTrackFiles(const CString &trackFile)
 {
 	CString base = trackFile.mid(0, trackFile.length() - 6);
 	for(const char *handling : {"", "-arcade", "-sport", "-simulation"})
-		for(const char *extension : {".high", "-stunts.high", ".ghost", "-rain.ghost"})
-			if(dataFileExists(base + handling + extension, true)) deleteDataFile(base + handling + extension);
+		for(const char *powerGear : {"", "-powergear"})
+			for(const char *extension : {".high", "-stunts.high", ".ghost", "-rain.ghost"})
+			{
+				const CString file = base + handling + powerGear + extension;
+				if(dataFileExists(file, true)) deleteDataFile(file);
+			}
 	for(const char *extension : {".repl", ".track"})
 		if(dataFileExists(base + extension, true)) deleteDataFile(base + extension);
 }

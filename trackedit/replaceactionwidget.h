@@ -34,6 +34,11 @@ public:
 	int onKeyPress(int key) override;
 	int onMouseWheel(int dy) override { return m_TileSelect.onMouseWheel(dy); }
 
+	//Turns the tile so that it continues the road, if that is switched on.
+	//To be called when the cursor has moved.
+	void autoRotate();
+	bool m_AutoRotate = true;
+
 	//What the icon under the mouse does, or the name of the selected tile
 	CString getDescription() const;
 

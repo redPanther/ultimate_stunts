@@ -140,7 +140,9 @@ void CMainPage::updateHint()
 	else if(m_ActionWidget->isInWidget(m_MouseX, m_MouseY))
 		text = m_ActionWidget->getDescription();
 	else
-		text = _("Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom");
+		text = m_ActionWidget->m_AutoRotate ?
+			_("Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete") :
+			_("Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete");
 	m_HintLabel->m_Text = text;
 }
 
@@ -159,6 +161,7 @@ void CMainPage::moveCursor(int dx, int dy, int dz)
 		theTrackDocument->getCursorY() + dy,
 		theTrackDocument->getCursorZ() + dz);
 	theTrackDocument->applyAction(); //action could be changed
+	m_ActionWidget->autoRotate();
 	m_Camera->setTargetPos(theTrackDocument->getCursorPos());
 }
 

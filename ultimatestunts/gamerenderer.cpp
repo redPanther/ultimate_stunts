@@ -131,7 +131,9 @@ bool CGameRenderer::loadTrackData()
 		glFogf(GL_FOG_DENSITY, 2.0 / distance);
 		if(m_Settings.m_Retro)
 		{
-			if(env.m_FogDistance < 1.0) glEnable(GL_FOG);
+			//The dashboard etc. enable the fog again, if there is a mode
+			m_Settings.m_FogMode = env.m_FogDistance < 1.0 ? GL_LINEAR : -1;
+			if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);
 			else glDisable(GL_FOG);
 		}
 	}
@@ -259,6 +261,7 @@ void CGameRenderer::updateView()
 			{
 				viewDashboard(m_Cameras[i]->getTrackedObject());
 				if(m_ShowCoDriver) viewCoDriver(i);
+				viewPowerGear(m_Cameras[i]->getTrackedObject());
 			}
 			//fprintf(stderr, "Viewport output: %.5f\n\n\n", _DebugTimer.getTime() - tcam);
 		}
@@ -1333,6 +1336,27 @@ void CGameRenderer::viewReplayTitle()
 	uiText(24.0 * u, h - 0.5 * bar, 20.0 * u, _("Slow motion"), SUIColor(1.0, 0.45, 0.35));
 	uiText(w - 24.0 * u, h - 0.5 * bar, 20.0 * u, m_ReplayTitle, uiHighlightColor, eUIRight);
 	uiText(0.5 * w, 0.5 * bar, 13.0 * u, _("Enter or Esc: skip"), uiDimTextColor, eUICenter);
+	uiEnd();
+
+	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);
+	glEnable(GL_LIGHTING);
+}
+
+void CGameRenderer::viewPowerGear(unsigned int n)
+{
+	const CMovingObject *mo = theWorld->getMovingObject(n);
+	if(mo->getType() != CMessageBuffer::car || !((const CCar *)mo)->m_PowerGear) return;
+
+	if(m_Settings.m_ZBuffer) glDisable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glDisable(GL_FOG);
+	glDisable(GL_LIGHTING);
+	glLoadIdentity();
+
+	uiBegin();
+	float u = std::min(m_ViewportW / 800.0, m_ViewportH / 600.0), blink = 0.5 + 0.5 * sinf(12.0 * theWorld->m_LastTime);
+	uiText(0.5 * m_ViewportW, 0.80 * m_ViewportH, 26.0 * u, _("POWER GEAR"),
+		SUIColor(1.0, 0.45 + 0.45 * blink, 0.10), eUICenter);
 	uiEnd();
 
 	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);

@@ -26,6 +26,7 @@
 #include "replaceactionwidget.h"
 
 #include "replaceaction.h"
+#include "routetracker.h"
 #include "datafile.h"
 #include "lconfig.h"
 
@@ -66,6 +67,19 @@ void CReplaceActionWidget::rotate()
 	if(ra->m_Tile.m_R > 3)
 		ra->m_Tile.m_R = 0;
 
+	theTrackDocument->setNewAction(ra);
+}
+
+void CReplaceActionWidget::autoRotate()
+{
+	if(!m_AutoRotate) return;
+	CReplaceAction *ra = (CReplaceAction *)m_Action;
+	STile tile = ra->m_Tile;
+	tile.m_Z = theTrackDocument->getCursorY();
+	const int rotation = CRouteTracker(theTrackDocument->getCurrentTrack())
+							 .findRotation(tile, theTrackDocument->getCursorX(), theTrackDocument->getCursorZ());
+	if(rotation == ra->m_Tile.m_R) return;
+	ra->m_Tile.m_R = rotation;
 	theTrackDocument->setNewAction(ra);
 }
 
@@ -118,6 +132,10 @@ int CReplaceActionWidget::onKeyPress(int key)
 		case 'r':
 			rotate();
 			return WIDGET_REDRAW;
+		case 'a':
+			m_AutoRotate = !m_AutoRotate;
+			autoRotate();
+			return WIDGET_REDRAW;
 		case SDLK_TAB:
 			//Change tile model
 			if(modState & KMOD_SHIFT)
@@ -134,6 +152,7 @@ int CReplaceActionWidget::onKeyPress(int key)
 			}
 			m_TileSelect.setSelection(ra->m_Tile.m_Model);
 			theTrackDocument->setNewAction(ra);
+			autoRotate();
 			return WIDGET_REDRAW;
 		case SDLK_DELETE:
 			del();
@@ -157,6 +176,7 @@ int CReplaceActionWidget::onMouseClick(int x, int y, unsigned int buttons)
 		{
 			ra->m_Tile.m_Model = m_TileSelect.getSelection();
 			theTrackDocument->setNewAction(ra);
+			autoRotate();
 		}
 		ret = WIDGET_REDRAW;
 	}

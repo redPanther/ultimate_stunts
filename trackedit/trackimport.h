@@ -27,6 +27,9 @@ struct SStuntsTrack
 	CTRKFile file;
 };
 
+//Without folder and extension, and safe as the name of a file. Can be empty.
+CString getTrackName(const CString &filename);
+
 //The tracks in a .trk file, or in a .zip file with one or more of them
 std::vector<SStuntsTrack> readStuntsTracks(const CString &filename);
 

@@ -120,6 +120,7 @@ public:
 		float radius = 0.05;
 	} m_RearLamps;
 	float m_BrakeLight = 0.0; //0.0 = off, 1.0 = on
+	bool m_PowerGear = false; //see updatePowerGear
 
 
 	//State variables:
@@ -197,6 +198,17 @@ protected:
 
 	void addDownforce(); //aerodynamic downforce
 	void doSteering(float dt);
+
+	/*
+	A famous bug of the original game, as an option: a car that is fast enough in its highest
+	gear, and then drives over a slope or lands after a jump, forgets the air resistance and
+	the grass, and gets much faster than it should. It ends when the driver lifts the foot.
+	*/
+	void updatePowerGear();
+	void calculateTopSpeed();
+	float m_TopSpeed = 0.0; //m/s, on a flat road
+	float m_FlightTime = 0.0; //s
+	bool m_HasLanded = false; //after a jump, since the last update
 	float getSteerAngle(float input) const; //of the front wheels
 	void setWheelAngles(float desiredfront, float desiredrear);
 	void updateSlipAngle();

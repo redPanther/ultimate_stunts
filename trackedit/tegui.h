@@ -60,6 +60,8 @@ protected:
 
 	//Some misc. actions:
 	void resizeTrack();
+	void importTiles();
+	void exportTrackPackage();
 
 	//State data for the menus:
 	int m_CurrentTile; //Negative = none selected
@@ -74,6 +76,7 @@ protected:
 		CString flags;
 	};
 	vector<STileDescr> m_TileFiles;
+	void loadTileFiles();
 };
 
 #endif

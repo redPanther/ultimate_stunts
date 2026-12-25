@@ -51,6 +51,7 @@ bool CTexture::load(const CString &filename, const CParamList &list)
 	CDataFile f(m_Filename);
 
 	RGBImageRec *in_image = loadImage(f.useExtern());
+	if(in_image == nullptr) return false;
 	in_image = loadFromImage(in_image, m_Sizex, m_Sizey);
 	freeImage(in_image);
 
