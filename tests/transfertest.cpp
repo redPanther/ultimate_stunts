@@ -26,11 +26,12 @@ static void check(bool ok, const char *what)
 static void testNames()
 {
 	for(const char *name : {"tracks/default.track", "tiles/corner.conf", "cars/diablo/body.glb", "tracks/Jürgen Ő.track",
-			"textures/a..b.jpg"})
+			"textures/a..b.jpg",
+			"last_race.repl"})
 		check(isTransferFile(name), name);
 	for(const char *name : {"", "tracks", "tracks/", "/etc/passwd", "../secret", "tracks/../secret", "tracks/../../secret",
 			"tracks/..", "tracks//a", "tracks/./a", "tracks/.hidden", "tracks\\..\\secret", "tracks/..\\secret", "tracks/.. /secret",
-			"tracks/a:b", "C:/secret", "tracks/a\nb", "career.conf", "ultimatestunts.conf", "xtracks/a"})
+			"tracks/a:b", "C:/secret", "tracks/a\nb", "career.conf", "other.repl", "ultimatestunts.conf", "xtracks/a"})
 		check(!isTransferFile(name), (CString("refuses ") + name).c_str());
 }
 
