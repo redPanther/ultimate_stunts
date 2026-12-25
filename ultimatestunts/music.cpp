@@ -17,6 +17,8 @@
 
 #include <cstdio>
 
+#include <algorithm>
+
 #include "music.h"
 #include "soundtools.h"
 #include "datafile.h"
