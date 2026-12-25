@@ -59,6 +59,7 @@ public:
 protected:
 	bool loadGLB(const CString &filename, const CParamList &list);
 	bool loadConf(const CString &filename, const CParamList &list);
+	bool loadDescription(const CString &filename); //everything except the model
 
 	void loadRoutes();
 	void loadRoute(unsigned int i);

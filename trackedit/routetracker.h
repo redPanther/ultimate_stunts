@@ -31,6 +31,10 @@ public:
 
 	void trackRoutes();
 
+	//The rotation (0..3) with which a tile at this place continues the roads around it.
+	//Returns the current one if no other is better, e.g. if the tile has no road.
+	int findRotation(const STile &tile, int x, int z) const;
+
 protected:
 	CEditTrack *m_Track;
 	CDataManager *m_DataManager;

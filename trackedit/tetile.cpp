@@ -64,6 +64,11 @@ CLConfig *_TETile_conffile = nullptr;
 
 bool CTETile::loadConf(const CString &filename, const CParamList &list)
 {
+	return loadDescription(filename) && loadGLB(m_GLBFilename, list);
+}
+
+bool CTETile::loadDescription(const CString &filename)
+{
 	CDataFile df(filename);
 	CLConfig file(df.useExtern());
 
@@ -86,8 +91,7 @@ bool CTETile::loadConf(const CString &filename, const CParamList &list)
 
 	_TETile_conffile = &file;
 	loadRoutes();
-
-	return loadGLB(m_GLBFilename, list);
+	return true;
 }
 
 bool CTETile::loadGLB(const CString &filename, const CParamList &list)

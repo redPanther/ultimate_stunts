@@ -14,6 +14,7 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include <algorithm>
 #include <cstdio>
 
 #include "routetracker.h"
@@ -566,6 +567,62 @@ unsigned int CRouteTracker::backtrackScore(
 	}
 
 	return 0;
+}
+
+int CRouteTracker::findRotation(const STile &tile, int x, int z) const
+{
+	if(tile.m_Model <= 0 || tile.m_Model >= int(m_DataManager->getNumObjects(CDataObject::eTileModel))) return tile.m_R;
+	const vector<CTETile::SRoute> &routes = getModel(tile)->m_Routes;
+
+	CTrack::CCheckpoint here;
+	here.x = x;
+	here.y = tile.m_Z;
+	here.z = z;
+
+	//How well one end of a route fits to the tile next to it; 0 = there is no road
+	auto getScore = [&](const CTETile::SIntVector &end, int rotation, bool isEntry)
+	{
+		unsigned int best = 0;
+		for(unsigned int extendedPos = 0; extendedPos < 3; extendedPos++)
+		{
+			CTrack::CCheckpoint pos = getRoutePosition(here, end, rotation, extendedPos);
+			if(!isInTrack(pos) || (pos.x == x && pos.z == z) || !tileExists(pos)) continue;
+			const STile next = getTile(pos);
+			if(next.m_Model == 0) continue;
+			for(const CTETile::SRoute &route : getModel(next)->m_Routes)
+				for(int side = 0; side < 2; side++)
+					for(const CTETile::SIntVector &other : side == 0 ? route.inPos : route.outPos)
+					{
+						//Twice, so that a road with the same direction is a bit better
+						unsigned int score = 2 * backtrackScore(here, pos, getRoutePosition(pos, other, next.m_R));
+						if(score > 0 && (side == 1) == isEntry) score++;
+						best = std::max(best, score);
+					}
+			if(best > 0) break; //further down is only for jumps
+		}
+		return best;
+	};
+
+	int ret = tile.m_R & 3;
+	unsigned int bestScore = 0;
+	for(int i = 0; i < 4; i++)
+	{
+		const int rotation = (tile.m_R + i) & 3; //the current one first
+		unsigned int score = 0;
+		for(const CTETile::SRoute &route : routes)
+		{
+			unsigned int in = 0, out = 0;
+			for(const CTETile::SIntVector &end : route.inPos) in = std::max(in, getScore(end, rotation, true));
+			for(const CTETile::SIntVector &end : route.outPos) out = std::max(out, getScore(end, rotation, false));
+			score += in + out;
+		}
+		if(score > bestScore)
+		{
+			bestScore = score;
+			ret = rotation;
+		}
+	}
+	return ret;
 }
 
 CTrack::CCheckpoint CRouteTracker::getRoutePosition(
