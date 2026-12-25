@@ -39,6 +39,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - Music with another sample rate than 44.1 kHz had the wrong speed, and mono files were twice as fast.
 - The game ended if there was no music, or a damaged music file.
 - The horn had a key, but no sound.
+- On some tracks with many trees or roads, a giant palm or road was around the track in the track selection, and on the ground in the style "Retro".
 - **The speed of the game depended on the frame rate:** the clock of the race was right, but the cars were too slow with most frame rates, for example about 40 % at 144 Hz, and too fast above 240 frames per second. Best times and ghosts from before can be slower or faster than what is possible now. If the game feels too fast, change "Game speed" in the settings.
 - **Computer players** know loopings, spirals, short divided roads and the height of ramps on imported tracks now. They reach the finish on about three of four tracks of the original Stunts, with fast cars on nine of ten; before, it was about half of them. Tracks don't have to be imported again.
 - Computer players land behind a hill before the road goes up again, and not on the roof of a tunnel.
