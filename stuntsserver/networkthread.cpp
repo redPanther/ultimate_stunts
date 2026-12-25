@@ -27,6 +27,7 @@
 #include "networkthread.h"
 
 static const float CLIENT_TIMEOUT = 30.0; //s; clients of a race send something all the time
+static const float JOIN_TIMEOUT = 5.0; //s; only used if there is no room for another one
 
 //Only cars of the game. The color is the only setting that is not up to the server
 static bool isAllowed(CObjectChoice &choice)
@@ -248,6 +249,7 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 
 	Clients.enter();
 	Clients[ID].lastMessage = CTimer::getTime();
+	Clients[ID].active = true;
 	Clients.leave();
 
 	switch(buffer.getType())
@@ -332,15 +334,26 @@ Uint8 CNetworkThread::addClient(const CIPNumber &ip, unsigned int port)
 {
 	const float now = CTimer::getTime();
 	Clients.enter();
-	if(Clients.size() >= MAX_CLIENTS)
+	unsigned int same = 0;
+	for(unsigned int i = 0; i < Clients.size(); i++)
+		if(Clients[i].ip == ip) same++;
+	const bool manyOfThis = same >= MAX_CLIENTS_PER_ADDRESS;
+	if(manyOfThis || Clients.size() >= MAX_CLIENTS)
 	{
-		//Is there one who hasn't said anything for a long time?
-		unsigned int oldest = 0;
-		for(unsigned int i = 1; i < Clients.size(); i++)
-			if(Clients[i].lastMessage < Clients[oldest].lastMessage) oldest = i;
-		bool silent = now - Clients[oldest].lastMessage > CLIENT_TIMEOUT;
+		//Is there one who hasn't said anything for a long time? Those who have only joined
+		//don't get so much time.
+		int oldest = -1;
+		float rest = 0.0;
+		for(unsigned int i = 0; i < Clients.size(); i++)
+		{
+			const CClient &c = Clients[i];
+			const float r = c.lastMessage + (c.active ? CLIENT_TIMEOUT : JOIN_TIMEOUT) - now;
+			if(r >= rest || (manyOfThis && !(c.ip == ip))) continue;
+			rest = r;
+			oldest = i;
+		}
 		Clients.leave();
-		if(!silent) return 1;
+		if(oldest < 0) return 1;
 		removeClient(oldest);
 		Clients.enter();
 	}

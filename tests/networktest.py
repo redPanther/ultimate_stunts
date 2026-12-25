@@ -40,9 +40,10 @@ def free_port():
 
 class Peer:
     """Sends any bytes to the server"""
-    def __init__(self, port):
+    def __init__(self, port, address="127.0.0.1"):
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.socket.settimeout(1.0)
+        self.socket.bind((address, 0))
         self.port, self.counter = port, 0
 
     def send(self, kind, content, reliable=1):
@@ -131,10 +132,30 @@ def attack(port):
     other.text("LEAVE")
     peer.text("LEAVE")
 
+    # Joining again and again doesn't use up the places for others
+    greedy = Peer(port)
+    for _ in range(100): greedy.text("JOIN")
+    time.sleep(0.5)
+    others = [Peer(port) for _ in range(5)]
+    check([p.result(p.text("JOIN")) for p in others] == [0] * 5, "the same client can't take several places")
+    for p in others + [greedy]: p.text("LEAVE")
+    time.sleep(0.3)
+
     # Many clients: some get in, others are refused
-    crowd = [Peer(port) for _ in range(40)]
+    crowd = [Peer(port) for _ in range(20)]
     results = [p.result(p.text("JOIN"), 1.0) for p in crowd]
-    check(results.count(0) == 32 and results.count(1) == 8, f"at most 32 clients ({results.count(0)})")
+    check(results.count(0) == 12 and results.count(1) == 8, f"at most 12 clients of one address ({results.count(0)})")
+    if sys.platform == "linux":  # has more addresses for itself
+        for i in range(2, 6): crowd += [Peer(port, f"127.0.0.{i}") for _ in range(8)]
+        results = [p.result(p.text("JOIN"), 1.0) for p in crowd[20:]]
+        check(results.count(0) == 20 and results.count(1) == 12, f"at most 32 clients ({results.count(0)} more)")
+        # Who has only joined has to go after some seconds, but not the others
+        for p in crowd[:12]: p.text("PING")
+        time.sleep(5.5)
+        late = [Peer(port, "127.0.0.9") for _ in range(8)]
+        check([p.result(p.text("JOIN")) for p in late] == [0] * 8, "there is room again after some seconds")
+        check(all(p.result(p.text("PING")) == 0 for p in crowd[:3]), "active clients stay")
+        crowd += late
     for p in crowd: p.text("LEAVE")
 
     # The answer to somebody who looks for servers is short, and doesn't stop the server

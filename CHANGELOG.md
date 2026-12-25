@@ -4,6 +4,13 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
+### Security
+
+- A manipulated picture could write outside of its memory, and maybe run foreign code. Pictures can also come from the server of a network game, so please update before playing over a network. Version 0.9.0 and all older ones are affected.
+- Damaged replays and models could use very much time or memory.
+- One computer can take at most 12 of the 32 places on a server, and who only joins and then says nothing loses the place after some seconds, if others need it.
+- A download that is interrupted while it is saved doesn't leave a part of the file.
+
 ### Added
 
 - Graphics style "Like in 1990", in the graphics settings: 200 lines with large pixels, plain colors, and no shadows or reflections. The instruments and menus stay sharp. It is also much faster on slow computers. (#8)

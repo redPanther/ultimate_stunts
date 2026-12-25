@@ -16,7 +16,9 @@ usage: damagedtest --conf=FILE [NUMBER]
 #include "glbfile.h"
 #include "headlessgame.h"
 #include "hiscore.h"
+#include "netfilecontrol.h"
 #include "objectchoice.h"
+#include "replayer.h"
 #include "usmisc.h"
 
 static std::mt19937 generator(1990); //always the same
@@ -140,12 +142,60 @@ static void testTracks(unsigned int rounds)
 	}
 }
 
+static void testReplays(unsigned int rounds)
+{
+	//A short one
+	{
+		CHeadlessGame game;
+		game.initLocalGame("tracks/small.track");
+		CPlayer player;
+		CObjectChoice choice;
+		choice.m_Filename = "cars/ferrarispider.conf";
+		if(!game.addPlayer(&player, choice) || !game.readyAndLoad()) exit(1);
+		game.setStartTime();
+		for(int step = 0; step < 50; step++) game.step(0.02);
+		game.stopGame(false);
+	}
+	const CBinBuffer good = readFile(LAST_REPLAY_FILE);
+	if(good.size() < 100)
+	{
+		fprintf(stderr, "FAIL there is no replay\n");
+		exit(1);
+	}
+	CHeadlessGame game; //has the world
+	const CPlayerControl players;
+	for(unsigned int i = 0; i < 20 * rounds; i++)
+	{
+		writeFile("damaged.repl", i == 0 ? good : damage(good));
+		CReplayer replay(&players);
+		const bool ok = replay.open("damaged.repl");
+		if(i == 0 && !ok)
+		{
+			fprintf(stderr, "FAIL refuses a good replay\n");
+			exit(1);
+		}
+	}
+
+	//Some of them completely
+	for(unsigned int i = 0; i < rounds / 4; i++)
+	{
+		writeFile("damaged.repl", damage(good));
+		CHeadlessGame viewer;
+		viewer.initReplayGame("damaged.repl");
+		if(!viewer.readyAndLoad() || theWorld->getNumObjects(CDataObject::eMovingObject) == 0) continue;
+		viewer.setStartTime();
+		for(int step = 0; step < 60; step++) viewer.step(0.02);
+	}
+	fprintf(stderr, "ok   replays\n");
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
 	unsigned int rounds = argc > 2 ? atoi(argv[2]) : 60;
 	testMessages(rounds);
 	testModels(rounds);
+	testReplays(rounds);
 	testTracks(rounds);
 	return 0;
 }

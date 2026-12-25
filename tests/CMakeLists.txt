@@ -236,6 +236,14 @@ add_test(NAME package
     ${CMAKE_SOURCE_DIR}/doc/examples/tilepack
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/package)
 
+# Pictures: SGI files of all kinds, and damaged ones.
+add_executable(imagetest imagetest.cpp)
+target_link_libraries(imagetest PRIVATE us_graphics)
+add_test_conf(image)
+add_test(NAME image
+  COMMAND imagetest --conf=${CMAKE_CURRENT_BINARY_DIR}/image/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/image)
+
 # The textures of the graphics style "Like in 1990".
 add_executable(retrotest retrotest.cpp)
 target_link_libraries(retrotest PRIVATE us_graphics)

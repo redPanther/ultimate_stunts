@@ -111,6 +111,7 @@ bool CGLBFile::processGeometry_05(const CString &name, CBinBuffer &data)
 
 	pr.Name = name;
 	CBinBuffer dataheader = data.getBuffer(datapos, 12);
+	if(dataheader.empty()) return false;
 	Uint32 materialsize = dataheader.getUint32(pos);
 	Uint32 numVertices = dataheader.getUint32(pos);
 	Uint32 numIndices = dataheader.getUint32(pos);
@@ -125,6 +126,7 @@ bool CGLBFile::processGeometry_05(const CString &name, CBinBuffer &data)
 
 	//Material
 	CBinBuffer matbuf = data.getBuffer(datapos, materialsize);
+	if(matbuf.size() < 16) return false;
 	pos = 0;
 	pr.material.ModulationColor.x = float(matbuf.getUint8(pos)) / 255;
 	pr.material.ModulationColor.y = float(matbuf.getUint8(pos)) / 255;
@@ -157,6 +159,7 @@ bool CGLBFile::processGeometry_05(const CString &name, CBinBuffer &data)
 		pr.material.Texture = texname.toInt();
 	} //TODO: texture names
 
+	if(numVertices > data.size() / 32 || numIndices > data.size() / 4) return false; //also prevents an overflow
 	CBinBuffer vertices = data.getBuffer(datapos, 32 * numVertices);
 	if(!processVertices(pr, vertices, numVertices)) return false;
 
@@ -175,6 +178,7 @@ bool CGLBFile::processGeometry_07(const CString &name, CBinBuffer &data)
 
 	pr.Name = name;
 	CBinBuffer dataheader = data.getBuffer(datapos, 16);
+	if(dataheader.empty()) return false;
 	Uint32 animationsize = dataheader.getUint32(pos);
 	Uint32 materialsize = dataheader.getUint32(pos);
 	Uint32 numVertices = dataheader.getUint32(pos);
@@ -225,6 +229,7 @@ bool CGLBFile::processGeometry_07(const CString &name, CBinBuffer &data)
 
 	//Material
 	CBinBuffer matbuf = data.getBuffer(datapos, materialsize);
+	if(matbuf.size() < 12) return false;
 	pos = 0;
 	pr.material.ModulationColor.x = float(matbuf.getUint8(pos)) / 255;
 	pr.material.ModulationColor.y = float(matbuf.getUint8(pos)) / 255;
@@ -254,6 +259,7 @@ bool CGLBFile::processGeometry_07(const CString &name, CBinBuffer &data)
 	} //TODO: texture names
 
 
+	if(numVertices > data.size() / 32 || numIndices > data.size() / 4) return false; //also prevents an overflow
 	CBinBuffer vertices = data.getBuffer(datapos, 32 * numVertices);
 	if(!processVertices(pr, vertices, numVertices)) return false;
 

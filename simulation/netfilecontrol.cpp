@@ -160,11 +160,22 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 		printf("Downloading %s finished, saving...\n", shortName.c_str());
 
 		//Saving the file
-		CDataFile theFile(shortName, true);
+		//First with another name, so that there is never a part of a file with the real name.
+		//Renaming also replaces a link with this name, instead of writing where it points to.
+		const CString tempName = shortName + ".part";
+		deleteDataFile(tempName);
+		CDataFile theFile;
+		if(!theFile.open(tempName, true)) return "";
 		for(unsigned int i = 0; i < receivedBuffers.size(); i++)
 			theFile.writeBytes(receivedBuffers[i]);
-
-		return theFile.useExtern();
+		const CString temp = theFile.useExtern(), target = temp.mid(0, temp.length() - 5);
+		if(rename(temp.c_str(), target.c_str()) != 0)
+		{
+			printf("  Warning: could not save file %s\n", shortName.c_str());
+			deleteDataFile(tempName);
+			return "";
+		}
+		return target;
 	}
 
 	return "";
