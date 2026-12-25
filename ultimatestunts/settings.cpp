@@ -182,9 +182,13 @@ void CGameSettings::update()
 
 	//GRAPHICS
 	addTab(_("Graphics"));
+	add(SSetting::eChoice, "graphics", "style", "modern", _("Graphics style"));
+	addOption("modern", _("Modern"));
+	addOption("1990", _("Like in 1990"), _("Large pixels, plain colors and no shadows."));
+	const unsigned int fullscreen = m_Tabs.back().settings.size();
 	add(SSetting::eSwitch, "display", "fullscreen", "false", _("Full screen"));
 	add(SSetting::eChoice, "display", "resolution", "800x600", _("Resolution"));
-	if(getValue(m_Tabs.back().settings[0]) == "true")
+	if(getValue(m_Tabs.back().settings[fullscreen]) == "true")
 	{
 		m_Tabs.back().settings.back().defaultValue = "desktop";
 		addOption("desktop", _("Like the desktop"));

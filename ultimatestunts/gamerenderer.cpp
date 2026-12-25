@@ -47,6 +47,7 @@ CGameRenderer::CGameRenderer()
 	m_ShowCoDriver = theMainConfig->getValue("simulation", "co_driver") != "false";
 	m_ShaderShadowSize = 0;
 	updateShader();
+	updateRetroScreen();
 
 	m_UpdateBodyReflection = -1;
 }
@@ -60,6 +61,7 @@ bool CGameRenderer::reloadConfiguration()
 	m_ShowCoDriver = theMainConfig->getValue("simulation", "co_driver") != "false";
 
 	updateShader();
+	updateRetroScreen();
 
 	return true;
 }
@@ -92,6 +94,17 @@ void CGameRenderer::updateShader()
 	}
 }
 
+void CGameRenderer::updateRetroScreen()
+{
+	if(m_Shader != nullptr) m_Shader->setFlat(m_Settings.m_Retro);
+	if(m_Settings.m_Retro == (m_RetroScreen != nullptr)) return;
+
+	m_RetroScreen.reset();
+	if(!m_Settings.m_Retro) return;
+	m_RetroScreen = std::make_unique<CRetroScreen>();
+	if(!m_RetroScreen->init()) m_RetroScreen.reset();
+}
+
 bool CGameRenderer::loadTrackData()
 {
 	if(!m_GraphicWorld->loadWorld())
@@ -116,6 +129,11 @@ bool CGameRenderer::loadTrackData()
 		float distance = TILESIZE * m_Settings.m_VisibleTiles * env.m_FogDistance;
 		glFogf(GL_FOG_END, distance);
 		glFogf(GL_FOG_DENSITY, 2.0 / distance);
+		if(m_Settings.m_Retro)
+		{
+			if(env.m_FogDistance < 1.0) glEnable(GL_FOG);
+			else glDisable(GL_FOG);
+		}
 	}
 
 	//Lighting:
@@ -223,7 +241,11 @@ void CGameRenderer::updateView()
 			//3D part
 			selectCamera(i);
 			updateShadowMaps();
+			//The original had 200 lines
+			const int lines = m_Overview ? 600 : 200;
+			bool retro = m_RetroScreen != nullptr && m_RetroScreen->begin(theWinSystem->getHeight() / lines);
 			renderScene();
+			if(retro) m_RetroScreen->end();
 
 			//2D part
 			selectCamera(i, false);
@@ -565,6 +587,7 @@ void CGameRenderer::renderScene()
 	CVector lightDir = m_Overview ? CVector(-0.5, -1.0, -0.35).normal() : theWorld->getTrack()->m_Environment.m_LightDirection;
 	GLfloat light_direction[] = {-lightDir.x, -lightDir.y, -lightDir.z, 0.0};
 	glLightfv(GL_LIGHT0, GL_POSITION, light_direction);
+	if(m_Settings.m_Retro && !m_Overview) viewRetroGround();
 
 	const CVector &camera = m_Camera->getPosition();
 
@@ -868,6 +891,40 @@ void CGameRenderer::viewSurroundings()
 	glScalef(scale, 1.0, scale);
 	m_GraphicWorld->getTile(model)->draw(&m_Settings, nullptr, 4, theWorld->m_LastTime);
 	glPopMatrix();
+}
+
+//Without fog, there would be a gap between the last tiles and the horizon
+void CGameRenderer::viewRetroGround()
+{
+	const CVector &camera = m_Camera->getPosition();
+	GLfloat projection[16];
+	glGetFloatv(GL_PROJECTION_MATRIX, projection);
+
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	//The same view, but up to infinity
+	projection[10] = -1.0;
+	projection[14] = -2.0;
+	glLoadMatrixf(projection);
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glTranslatef(-camera.x, -camera.y, -camera.z);
+
+	glEnableClientState(GL_VERTEX_ARRAY);
+	glEnableClientState(GL_NORMAL_ARRAY);
+	glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+	if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
+	viewSurroundings();
+	if(m_Shader != nullptr) m_Shader->end();
+	glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+	glDisableClientState(GL_NORMAL_ARRAY);
+	glDisableClientState(GL_VERTEX_ARRAY);
+
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+	glClear(GL_DEPTH_BUFFER_BIT);
 }
 
 void CGameRenderer::viewTrack_normal()

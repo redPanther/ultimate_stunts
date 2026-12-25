@@ -17,6 +17,7 @@
 #include "glextensions.h"
 #include "texture.h"
 #include "image.h"
+#include "retro.h"
 #include "datafile.h"
 
 #include "usgl.h"
@@ -45,6 +46,7 @@ bool CTexture::load(const CString &filename, const CParamList &list)
 	m_Sizex = m_ParamList.getValue("sizex", "256").toInt();
 	m_Sizey = m_ParamList.getValue("sizey", "256").toInt();
 	m_TextureSmooth = m_ParamList.getValue("smooth", "true") == "true";
+	m_Flat = m_ParamList.getValue("flat", "false") == "true";
 
 	CDataFile f(m_Filename);
 
@@ -89,6 +91,7 @@ RGBImageRec *CTexture::loadFromImage(RGBImageRec *in_image, int xs, int ys)
 	{
 		freeImage(in_image); //no longer used because we have image
 	}
+	if(m_Flat) flattenImage(*image);
 
 	glGenTextures(1, &m_Texture);
 	glBindTexture(GL_TEXTURE_2D, m_Texture);

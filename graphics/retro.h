@@ -1,0 +1,65 @@
+/***************************************************************************
+                          retro.h  -  Graphics like in 1990
+                             -------------------
+    copyright            : (C) 2026 by the Ultimate Stunts developers
+ ***************************************************************************/
+
+/***************************************************************************
+ *                                                                         *
+ *   This program is free software; you can redistribute it and/or modify  *
+ *   it under the terms of the GNU General Public License as published by  *
+ *   the Free Software Foundation; either version 2 of the License, or     *
+ *   (at your option) any later version.                                   *
+ *                                                                         *
+ ***************************************************************************/
+
+#ifndef RETRO_H
+#define RETRO_H
+
+#include "usgl.h"
+
+#include "image.h"
+
+/*
+The original Stunts had 320x200 pixels, and polygons with one color each. This style has:
+- few, large pixels and few colors for the 3D scene (CRetroScreen). The instruments, names
+  and menus stay sharp, because they have to be readable.
+- textures that only consist of areas with one color (flattenImage)
+- flat shading, one color for the sky, and no shadows or reflections (see the renderer)
+The other graphics settings are not changed, so they are back when the style is switched off.
+*/
+
+bool isRetroStyle(); //from the settings
+
+//Similar colors become one color, so grass is just green, but a road keeps its white lines.
+//Transparency becomes on or off.
+//maxDifference: two colors that differ less than this (0..255) are seen as similar.
+//0: find a value that doesn't leave many small spots.
+void flattenImage(RGBImageRec &image, float maxDifference = 0.0);
+
+//Draws the 3D scene with large pixels, in the current viewport
+class CRetroScreen
+{
+public:
+	CRetroScreen() {}
+	~CRetroScreen();
+	CRetroScreen(const CRetroScreen &) = delete;
+	CRetroScreen &operator=(const CRetroScreen &) = delete;
+
+	bool init(); //false: not supported
+
+	//pixelSize: in pixels of the screen. Clears the picture.
+	bool begin(int pixelSize);
+	void end();
+
+private:
+	GLuint m_Program = 0, m_FrameBuffer = 0, m_Color = 0, m_Depth = 0;
+	int m_W = 0, m_H = 0; //size of the textures
+	int m_PixelSize = 1;
+	GLint m_Viewport[4] = {0, 0, 0, 0}; //on the screen
+
+	bool resize(int w, int h);
+	void deleteTextures();
+};
+
+#endif

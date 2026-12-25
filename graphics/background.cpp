@@ -25,6 +25,7 @@
 #include "datafile.h"
 
 #include "background.h"
+#include "retro.h"
 
 CBackground::CBackground(CDataManager *manager) : CTexture(manager)
 {
@@ -45,7 +46,10 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	m_FogColor = m_ParamList.getValue("fogcol", "0,0,0").toVector();
 	m_EnvironmentColor = m_ParamList.getValue("envcol", "0,0,0").toVector();
 
-	if(theMainConfig->getValue("graphics", "realistic_sky") != "false" &&
+	m_Retro = isRetroStyle();
+	if(m_Retro) m_ShowGradient = false;
+
+	if(!m_Retro && theMainConfig->getValue("graphics", "realistic_sky") != "false" &&
 		theMainConfig->getValue("graphics", "shaders") != "false")
 	{
 		if(!m_Sky) m_Sky = std::make_unique<CSky>();
@@ -84,6 +88,7 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 		{
 			freeImage(in_image); //no longer used because we have image
 		}
+		if(m_Retro) flattenImage(*image, 25.0);
 	}
 
 	glGenTextures(1, &m_HorizonTex);
@@ -137,6 +142,7 @@ CVector CBackground::getFogColor() const
 CVector CBackground::getClearColor() const
 {
 	if(m_Sky) return m_Sky->getHorizonColor();
+	if(m_Retro) return m_HorizonAlpha < 1.0 ? m_FogColor : m_SkyColor; //in fog and rain, the sky is gray
 	return 0.5 * (m_HorizonSkyColor + m_SkyColor);
 }
 
@@ -160,7 +166,7 @@ void CBackground::draw() const
 	{
 		glColor3f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z);
 
-		if(!m_Sky) drawClouds();
+		if(!m_Sky && !m_Retro) drawClouds();
 		glColor4f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z, m_HorizonAlpha);
 		drawHorizon();
 

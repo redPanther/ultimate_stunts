@@ -48,6 +48,7 @@ protected:
 	RGBImageRec *scaleImage(RGBImageRec *in, int xs, int ys);
 
 	bool m_TextureSmooth;
+	bool m_Flat = false; //see flattenImage()
 
 	GLuint m_Texture;
 

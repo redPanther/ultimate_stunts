@@ -2,6 +2,12 @@
 
 All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
 
+## Unreleased
+
+### Added
+
+- Graphics style "Like in 1990", in the graphics settings: 200 lines with large pixels, plain colors, and no shadows or reflections. The instruments and menus stay sharp. It is also much faster on slow computers.
+
 ## 0.9.0 – 2026-12-25
 
 See also the [release notes](doc/releases/0.9.0.md).

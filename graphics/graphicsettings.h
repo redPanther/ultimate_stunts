@@ -44,6 +44,8 @@ struct SGraphicSettings
 	unsigned m_WaterTesselation;
 
 	bool m_CrashSmoke;
+
+	bool m_Retro; //see retro.h
 };
 
 #endif

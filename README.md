@@ -169,6 +169,8 @@ in the menu, switch them off in the settings.
   [ZakStunts](https://zak.stunts.hu/cars). A car consists of `CAR....RES` and `ST....3SH` (or
   `.P3S`); the `.zip` file contains both. The model, colors, engine, gears, weight and grip are
   converted, but the cars don't drive exactly like in the original. The dashboards are not used.
+- **Like in 1990:** in the graphics settings, choose this style for large pixels, plain colors and
+  no shadows, as in the original. The instruments and menus stay sharp.
 - **Ghost car:** your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain).
 

@@ -812,6 +812,9 @@ msgstr "Doel"
 msgid "Graphics"
 msgstr "Beeld"
 
+msgid "Graphics style"
+msgstr "Grafische stijl"
+
 msgid "Greek temple"
 msgstr "Griekse tempel"
 
@@ -953,6 +956,9 @@ msgstr "Landschap"
 msgid "Language"
 msgstr "Taal"
 
+msgid "Large pixels, plain colors and no shadows."
+msgstr "Grote pixels, effen kleuren en geen schaduwen."
+
 msgid "Left"
 msgstr "Links"
 
@@ -989,6 +995,9 @@ msgstr "Lichtkleur:"
 
 msgid "Light compass direction (degrees):"
 msgstr "Kompasrichting van het licht (graden):"
+
+msgid "Like in 1990"
+msgstr "Zoals in 1990"
 
 msgid "Like in older versions: the cars almost never slide."
 msgstr "Zoals in oudere versies: de auto's glijden bijna nooit."
@@ -1055,6 +1064,9 @@ msgstr "Molen"
 
 msgid "Minimum number of players to wait for (including AI players):"
 msgstr "Minimum aantal spelers om op te wachten (inclusief AI spelers):"
+
+msgid "Modern"
+msgstr "Modern"
 
 msgid "Modern lighting"
 msgstr "Moderne belichting"

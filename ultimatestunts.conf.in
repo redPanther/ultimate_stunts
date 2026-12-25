@@ -6,6 +6,10 @@
 #Graphics settings
 [graphics]
 
+#meta Graphics style:|SWITCH:modern;1990
+#1990: large pixels, plain colors and no shadows, like the original Stunts
+style = modern
+
 #meta Show a preview of the car in the menu interface?|YESNO
 car_preview = true
 
