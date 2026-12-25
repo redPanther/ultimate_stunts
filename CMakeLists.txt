@@ -114,7 +114,7 @@ add_library(us_simulation STATIC
   simulation/movingobject.cpp simulation/movobjinput.cpp
   simulation/netfilecontrol.cpp simulation/objectchoice.cpp simulation/opponents.cpp
   simulation/stuntscockpit.cpp
-  simulation/physics.cpp simulation/player.cpp simulation/playercontrol.cpp
+  simulation/physics.cpp simulation/player.cpp simulation/playercontrol.cpp simulation/playerlist.cpp
   simulation/racestatus.cpp
   simulation/replayer.cpp simulation/roadsigns.cpp simulation/routefinder.cpp simulation/rulecontrol.cpp simulation/simulation.cpp
   simulation/stunts.cpp

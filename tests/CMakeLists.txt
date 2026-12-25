@@ -129,6 +129,14 @@ add_test(NAME generator
   COMMAND generatortest --conf=${CMAKE_CURRENT_BINARY_DIR}/generator/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/generator)
 
+# The players and the track of the last game.
+add_executable(playerlisttest playerlisttest.cpp)
+target_link_libraries(playerlisttest PRIVATE us_simulation)
+add_test_conf(playerlist)
+add_test(NAME playerlist
+  COMMAND playerlisttest --conf=${CMAKE_CURRENT_BINARY_DIR}/playerlist/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/playerlist)
+
 # Rules and files of the career.
 add_executable(careertest careertest.cpp)
 target_link_libraries(careertest PRIVATE us_simulation)

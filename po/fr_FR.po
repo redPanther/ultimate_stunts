@@ -1961,6 +1961,9 @@ msgstr "Poids"
 msgid "Well driven!"
 msgstr "Bien conduit !"
 
+msgid "What is your name?"
+msgstr "Comment vous appelez-vous ?"
+
 msgid "Which gamepad this player uses."
 msgstr "La manette utilisée par ce joueur."
 

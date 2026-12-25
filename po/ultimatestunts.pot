@@ -1961,6 +1961,9 @@ msgstr ""
 msgid "Well driven!"
 msgstr ""
 
+msgid "What is your name?"
+msgstr ""
+
 msgid "Which gamepad this player uses."
 msgstr ""
 

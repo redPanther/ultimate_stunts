@@ -81,17 +81,23 @@ bool CSelectPage::search(unsigned int first)
 	auto lower = [](int c)
 	{ return c < 128 ? tolower(c) : c; };
 	const unsigned int number = m_Lines.size();
-	for(unsigned int i = 0; i < number; i++)
-	{
-		const unsigned int index = (m_Selected + first + i) % number;
-		const CString &line = m_Lines[index];
-		size_t pos = 0;
-		bool ok = true;
-		for(int c : m_Search) ok = ok && pos < line.length() && lower(utf8Next(line, pos)) == lower(c);
-		if(!ok) continue;
-		select(index);
-		return true;
-	}
+	//"diablo" also finds "Lamborghini Diablo", if no line begins with it
+	for(bool everyWord : {false, true})
+		for(unsigned int i = 0; i < number; i++)
+		{
+			const unsigned int index = (m_Selected + first + i) % number;
+			const CString &line = m_Lines[index];
+			for(size_t start = 0; start < line.length(); start++)
+			{
+				if(start > 0 && (!everyWord || line[start - 1] != ' ')) continue;
+				size_t pos = start;
+				bool ok = true;
+				for(int c : m_Search) ok = ok && pos < line.length() && lower(utf8Next(line, pos)) == lower(c);
+				if(!ok) continue;
+				select(index);
+				return true;
+			}
+		}
 	return false;
 }
 
