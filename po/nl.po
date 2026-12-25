@@ -288,6 +288,9 @@ msgstr "%s kopen voor %s? Hij mag meedoen vanaf deze liga: %s."
 msgid "Buy a car"
 msgstr "Koop een auto"
 
+msgid "Cactuses"
+msgstr "Cactussen"
+
 msgid "Camera"
 msgstr "Camera"
 
@@ -816,6 +819,9 @@ msgstr "Gamepad"
 
 msgid "Garage"
 msgstr "Garage"
+
+msgid "Gas station"
+msgstr "Tankstation"
 
 msgid "Gear down"
 msgstr "Terugschakelen"
@@ -1376,6 +1382,12 @@ msgstr "Races"
 
 msgid "Rain"
 msgstr "Regen"
+
+msgid "Ramp of a bridge"
+msgstr "Oprit van een brug"
+
+msgid "Ramp of a solid bridge"
+msgstr "Oprit van een massieve brug"
 
 msgid "Random"
 msgstr "Willekeurig"
@@ -2002,6 +2014,18 @@ msgstr "Wijde bocht, ingang naar rechts (ijs)"
 
 msgid "Wide corner (Ice), mid section"
 msgstr "Wijde bocht, middenstuk (ijs)"
+
+msgid "Wide corner split to the left"
+msgstr "Wijde splitsing naar links"
+
+msgid "Wide corner split to the left, mid section"
+msgstr "Wijde splitsing naar links, midden"
+
+msgid "Wide corner split to the right"
+msgstr "Wijde splitsing naar rechts"
+
+msgid "Wide corner split to the right, mid section"
+msgstr "Wijde splitsing naar rechts, midden"
 
 msgid "Wide corner, entering to the left"
 msgstr "Wijde bocht, ingang naar links"

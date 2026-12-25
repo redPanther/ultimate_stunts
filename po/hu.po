@@ -287,6 +287,9 @@ msgstr "Megveszi ezt: %s, ennyiért: %s? Ettől a ligától indulhat: %s."
 msgid "Buy a car"
 msgstr "Autó vásárlása"
 
+msgid "Cactuses"
+msgstr "Kaktuszok"
+
 msgid "Camera"
 msgstr "Kamera"
 
@@ -815,6 +818,9 @@ msgstr "Gamepad"
 
 msgid "Garage"
 msgstr "Garázs"
+
+msgid "Gas station"
+msgstr "Benzinkút"
 
 msgid "Gear down"
 msgstr "Visszakapcsolás"
@@ -1375,6 +1381,12 @@ msgstr "Versenyek"
 
 msgid "Rain"
 msgstr "Eső"
+
+msgid "Ramp of a bridge"
+msgstr "Híd rámpája"
+
+msgid "Ramp of a solid bridge"
+msgstr "Tömör híd rámpája"
 
 msgid "Random"
 msgstr "Véletlen"
@@ -2000,6 +2012,18 @@ msgstr "Széles kanyar, bejárat jobbra (jég)"
 
 msgid "Wide corner (Ice), mid section"
 msgstr "Széles kanyar, középső rész (jég)"
+
+msgid "Wide corner split to the left"
+msgstr "Széles elágazás balra"
+
+msgid "Wide corner split to the left, mid section"
+msgstr "Széles elágazás balra, középső rész"
+
+msgid "Wide corner split to the right"
+msgstr "Széles elágazás jobbra"
+
+msgid "Wide corner split to the right, mid section"
+msgstr "Széles elágazás jobbra, középső rész"
 
 msgid "Wide corner, entering to the left"
 msgstr "Széles kanyar, bejárat balra"

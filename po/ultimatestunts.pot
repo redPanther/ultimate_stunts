@@ -288,6 +288,9 @@ msgstr ""
 msgid "Buy a car"
 msgstr ""
 
+msgid "Cactuses"
+msgstr ""
+
 msgid "Camera"
 msgstr ""
 
@@ -815,6 +818,9 @@ msgid "Gamepad"
 msgstr ""
 
 msgid "Garage"
+msgstr ""
+
+msgid "Gas station"
 msgstr ""
 
 msgid "Gear down"
@@ -1375,6 +1381,12 @@ msgid "Races"
 msgstr ""
 
 msgid "Rain"
+msgstr ""
+
+msgid "Ramp of a bridge"
+msgstr ""
+
+msgid "Ramp of a solid bridge"
 msgstr ""
 
 msgid "Random"
@@ -2001,6 +2013,18 @@ msgid "Wide corner (Ice), entering to the right"
 msgstr ""
 
 msgid "Wide corner (Ice), mid section"
+msgstr ""
+
+msgid "Wide corner split to the left"
+msgstr ""
+
+msgid "Wide corner split to the left, mid section"
+msgstr ""
+
+msgid "Wide corner split to the right"
+msgstr ""
+
+msgid "Wide corner split to the right, mid section"
 msgstr ""
 
 msgid "Wide corner, entering to the left"

@@ -288,6 +288,9 @@ msgstr "Comprar %s por %s? Pode participar a partir desta liga: %s."
 msgid "Buy a car"
 msgstr "Comprar um carro"
 
+msgid "Cactuses"
+msgstr "Cactos"
+
 msgid "Camera"
 msgstr "Câmera"
 
@@ -816,6 +819,9 @@ msgstr "Gamepad"
 
 msgid "Garage"
 msgstr "Garagem"
+
+msgid "Gas station"
+msgstr "Posto de gasolina"
 
 msgid "Gear down"
 msgstr "Reduzir marcha"
@@ -1376,6 +1382,12 @@ msgstr "Corridas"
 
 msgid "Rain"
 msgstr "Chuva"
+
+msgid "Ramp of a bridge"
+msgstr "Rampa de ponte"
+
+msgid "Ramp of a solid bridge"
+msgstr "Rampa de ponte maciça"
 
 msgid "Random"
 msgstr "Aleatório"
@@ -2002,6 +2014,18 @@ msgstr "Curva aberta, entrada à direita (gelo)"
 
 msgid "Wide corner (Ice), mid section"
 msgstr "Curva aberta, parte central (gelo)"
+
+msgid "Wide corner split to the left"
+msgstr "Bifurcação larga à esquerda"
+
+msgid "Wide corner split to the left, mid section"
+msgstr "Bifurcação larga à esquerda, meio"
+
+msgid "Wide corner split to the right"
+msgstr "Bifurcação larga à direita"
+
+msgid "Wide corner split to the right, mid section"
+msgstr "Bifurcação larga à direita, meio"
 
 msgid "Wide corner, entering to the left"
 msgstr "Curva aberta, entrada à esquerda"

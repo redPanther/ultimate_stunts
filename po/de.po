@@ -288,6 +288,9 @@ msgstr "%s für %s kaufen? Es darf ab dieser Liga mitfahren: %s."
 msgid "Buy a car"
 msgstr "Auto kaufen"
 
+msgid "Cactuses"
+msgstr "Kakteen"
+
 msgid "Camera"
 msgstr "Kamera"
 
@@ -816,6 +819,9 @@ msgstr "Gamepad"
 
 msgid "Garage"
 msgstr "Garage"
+
+msgid "Gas station"
+msgstr "Tankstelle"
 
 msgid "Gear down"
 msgstr "Herunterschalten"
@@ -1376,6 +1382,12 @@ msgstr "Rennen"
 
 msgid "Rain"
 msgstr "Regen"
+
+msgid "Ramp of a bridge"
+msgstr "Brückenrampe"
+
+msgid "Ramp of a solid bridge"
+msgstr "Rampe einer massiven Brücke"
 
 msgid "Random"
 msgstr "Zufällig"
@@ -2002,6 +2014,18 @@ msgstr "Weite Kurve, Einfahrt nach rechts (Eis)"
 
 msgid "Wide corner (Ice), mid section"
 msgstr "Weite Kurve, Mittelstück (Eis)"
+
+msgid "Wide corner split to the left"
+msgstr "Weite Abzweigung nach links"
+
+msgid "Wide corner split to the left, mid section"
+msgstr "Weite Abzweigung nach links, Mitte"
+
+msgid "Wide corner split to the right"
+msgstr "Weite Abzweigung nach rechts"
+
+msgid "Wide corner split to the right, mid section"
+msgstr "Weite Abzweigung nach rechts, Mitte"
 
 msgid "Wide corner, entering to the left"
 msgstr "Weite Kurve, Einfahrt nach links"

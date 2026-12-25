@@ -288,6 +288,9 @@ msgstr "Acheter %s pour %s ? Elle peut participer à partir de cette ligue : %s.
 msgid "Buy a car"
 msgstr "Acheter une voiture"
 
+msgid "Cactuses"
+msgstr "Cactus"
+
 msgid "Camera"
 msgstr "Caméra"
 
@@ -816,6 +819,9 @@ msgstr "Manette"
 
 msgid "Garage"
 msgstr "Garage"
+
+msgid "Gas station"
+msgstr "Station-service"
 
 msgid "Gear down"
 msgstr "Rétrograder"
@@ -1376,6 +1382,12 @@ msgstr "Courses"
 
 msgid "Rain"
 msgstr "Pluie"
+
+msgid "Ramp of a bridge"
+msgstr "Rampe d'un pont"
+
+msgid "Ramp of a solid bridge"
+msgstr "Rampe d'un pont massif"
 
 msgid "Random"
 msgstr "Aléatoire"
@@ -2002,6 +2014,18 @@ msgstr "Virage large, entrée à droite (glace)"
 
 msgid "Wide corner (Ice), mid section"
 msgstr "Virage large, partie centrale (glace)"
+
+msgid "Wide corner split to the left"
+msgstr "Grande bifurcation à gauche"
+
+msgid "Wide corner split to the left, mid section"
+msgstr "Grande bifurcation à gauche, milieu"
+
+msgid "Wide corner split to the right"
+msgstr "Grande bifurcation à droite"
+
+msgid "Wide corner split to the right, mid section"
+msgstr "Grande bifurcation à droite, milieu"
 
 msgid "Wide corner, entering to the left"
 msgstr "Virage large, entrée à gauche"
