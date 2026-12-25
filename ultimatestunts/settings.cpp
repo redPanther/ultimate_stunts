@@ -259,6 +259,8 @@ void CGameSettings::update()
 	addTab(_("Sound"));
 	addSlider("sound", "musicvolume", "128", 0, 255, 5.1, _("Music"));
 	m_Tabs.back().settings.back().percent = true;
+	addSlider("sound", "enginevolume", "128", 0, 255, 5.1, _("Engines"));
+	m_Tabs.back().settings.back().percent = true;
 	addSlider("sound", "soundvolume", "128", 0, 255, 5.1, _("Sound effects"));
 	m_Tabs.back().settings.back().percent = true;
 

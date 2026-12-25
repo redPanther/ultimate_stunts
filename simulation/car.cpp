@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 #include <cmath>
 
@@ -125,6 +126,9 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	//Dashboard info:
 	m_LampPos = cfile.getValue("lights", "front_pos").toVector();
 	if(m_LampPos.abs2() < 0.001) m_LampPos = CVector(0.6, 0.35, -2.0);
+	m_RearLamps.parts = cfile.getValue("lights", "rear");
+	m_RearLamps.pos = cfile.getValue("lights", "rear_pos").toVector();
+	if(CString radius = cfile.getValue("lights", "rear_radius"); radius != "") m_RearLamps.radius = radius.toFloat();
 
 	m_Dashboard.background_tex = cfile.getValue("dashboard", "background_tex");
 	m_Dashboard.background_hth = cfile.getValue("dashboard", "background_hth").toFloat();
@@ -691,6 +695,10 @@ void CCar::update(CPhysics *simulator, float dt)
 		m_InputData->m_Backward = 1.0; //This is always the brake, even in reverse gear
 		m_InputData->m_Right = 0.0;
 	}
+
+	//Lamps need a moment to get bright and dark
+	bool braking = m_InputData->m_Backward > 0.05 && m_RuleStatus.state != CCarRuleStatus::eCrashed;
+	m_BrakeLight = std::clamp(m_BrakeLight + (braking ? dt / 0.05f : -dt / 0.15f), 0.0f, 1.0f);
 
 	//Wheel stuff
 	doSteering(dt);
@@ -1292,6 +1300,8 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 		flags = flags | 0x2;
 	if(m_RuleStatus.m_Damage > 0.0)
 		flags = flags | 0x4; //damage will be added to the message
+	if(m_BrakeLight > 0.5)
+		flags = flags | 0x8;
 	b += flags;
 
 	//Add collision data
@@ -1352,6 +1362,7 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 	//Flag data
 	Uint8 flags = b.getUint8(pos);
 	bool hasCollisions = (flags & 0x1) != 0;
+	m_BrakeLight = (flags & 0x8) != 0 ? 1.0 : 0.0;
 	if((flags & 0x2) != 0)
 		m_RuleStatus.crash();
 

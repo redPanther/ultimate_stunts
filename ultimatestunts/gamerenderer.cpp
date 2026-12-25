@@ -638,6 +638,7 @@ void CGameRenderer::renderScene()
 	glDisableClientState(GL_VERTEX_ARRAY);
 
 	if(m_ShowEffects) m_Effects.drawSparks();
+	viewRearLights();
 	if(theWorld->getTrack()->m_Environment.m_Night) viewLamps();
 	if(theWorld->m_Conditions.rain > 0.0) viewRain();
 }
@@ -732,6 +733,16 @@ void CGameRenderer::viewLamps()
 		}
 	}
 	glPopAttrib();
+}
+
+void CGameRenderer::viewRearLights()
+{
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	{
+		const CMovingObject *mo = theWorld->getMovingObject(i);
+		if(mo->getType() == CMessageBuffer::car)
+			m_RearLights.drawGlow((const CCar *)mo, theWorld->getTrack()->m_Environment.m_Night, *m_Camera);
+	}
 }
 
 void CGameRenderer::viewRain()
@@ -1146,6 +1157,7 @@ void CGameRenderer::viewMovObj(unsigned int n)
 				&m_Settings, nullptr, lod, theWorld->m_LastTime);
 		}
 
+		if(i == 1) m_RearLights.drawLights((const CCar *)mo, theWorld->getTrack()->m_Environment.m_Night);
 		if(m_Shader != nullptr && i == 1) m_Shader->setDents(std::vector<CSceneShader::SDent>());
 
 		glPopMatrix();

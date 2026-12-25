@@ -704,5 +704,7 @@ CString importStuntsCar(const SStuntsCar &source)
 	number("steerspeed_v_factor", 0.01);
 	section("lights");
 	vec("front_pos", 0.7 * car.high.x, 0.35 * car.high.y, car.low.z);
+	vec("rear_pos", 0.7 * car.high.x, 0.45 * car.high.y, car.high.z + 0.01);
+	number("rear_radius", 0.06);
 	return file;
 }

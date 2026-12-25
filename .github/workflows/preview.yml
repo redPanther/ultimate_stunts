@@ -1,10 +1,12 @@
-# After every successful build of main: the packages become the dev preview on the website.
+# After every build of main: the packages become the dev preview on the website.
 # There is only one, the prerelease with the tag dev-preview, and its files are replaced.
+# "Build" (Linux, Windows) and "macOS" each replace their own packages. If there is no runner
+# for macOS, its old packages stay.
 name: Dev preview
 
 on:
   workflow_run:
-    workflows: [Build]
+    workflows: [Build, macOS]
     types: [completed]
     branches: [main]
 
@@ -12,13 +14,16 @@ permissions:
   contents: write
   actions: read
 
-concurrency: preview
-
 jobs:
   preview:
     name: Replace the dev preview
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    # Of macOS, one of the two packages is enough
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      (github.event.workflow_run.conclusion == 'success' ||
+      (github.event.workflow_run.name == 'macOS' && github.event.workflow_run.conclusion != 'cancelled'))
     runs-on: ubuntu-24.04
+    concurrency: preview # skipped jobs don't push others out of the queue
     env:
       GH_TOKEN: ${{ github.token }}
       COMMIT: ${{ github.event.workflow_run.head_sha }}
@@ -49,24 +54,13 @@ jobs:
           github-token: ${{ github.token }}
           path: packages
 
-      - name: Collect the packages
-        if: steps.newest.outputs.newest
-        run: source/tools/collectpackages.sh packages files UltimateStunts-dev-
-
       - name: Replace the files
+        id: replace
         if: steps.newest.outputs.newest
-        working-directory: source
         run: |
-          notes="The newest state of the development, commit $COMMIT. These files are replaced after every successful build."
-          if gh release view dev-preview > /dev/null 2>&1; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/dev-preview" -f sha="$COMMIT" -F force=true --silent
-            gh release edit dev-preview --notes "$notes"
-            gh release upload dev-preview ../files/* --clobber
-          else
-            gh release create dev-preview ../files/* --target "$COMMIT" --prerelease --latest=false \
-              --title "Dev preview" --notes "$notes"
-          fi
+          mkdir -p packages
+          source/tools/updatepreview.sh packages files "$COMMIT"
 
       - name: Put the links on the website
-        if: steps.newest.outputs.newest
+        if: steps.replace.outputs.replaced
         run: source/tools/publishsite.sh "Dev preview of ${COMMIT:0:7}" website files --preview "$COMMIT"
