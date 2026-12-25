@@ -279,6 +279,8 @@ void CGameSettings::update()
 	addSlider("graphics", "reflectiondist", "200.0", 0, 500, 25, _("Reflection distance"),
 		_("Up to which distance cars reflect their environment."));
 	add(SSetting::eSwitch, "graphics", "updatereflection", "true", _("Moving reflections"));
+	add(SSetting::eSwitch, "graphics", "mirrors", "true", _("Rear mirrors"),
+		_("In the dashboards of cars of the original Stunts."));
 	add(SSetting::eSwitch, "graphics", "lensflare_enable", "true", _("Lens flare"));
 	add(SSetting::eSwitch, "animation", "effects", "true", _("Sparks, dents, skid marks"),
 		_("Dents need modern lighting."));
@@ -460,6 +462,7 @@ static const SQualitySetting qualitySettings[] = {
 	{"graphics", "updatereflectionallsides", {"false", "false", "true", "true"}},
 	{"graphics", "updatereflectionallobjects", {"false", "false", "false", "false"}}, //slow, and hardly visible
 	{"graphics", "reflectiondrawmovingobjects", {"false", "false", "false", "true"}},
+	{"graphics", "mirrors", {"false", "true", "true", "true"}},
 	{"graphics", "lensflare_enable", {"false", "true", "true", "true"}},
 	{"animation", "crashsmoke", {"false", "true", "true", "true"}},
 	{"animation", "enable", {"false", "true", "true", "true"}},

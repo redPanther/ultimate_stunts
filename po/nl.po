@@ -999,6 +999,9 @@ msgstr "In seconden."
 msgid "In seconds. Smaller steps are more accurate, but slower."
 msgstr "In seconden. Kleinere stappen zijn nauwkeuriger, maar langzamer."
 
+msgid "In the dashboards of cars of the original Stunts."
+msgstr "In de dashboards van auto's uit het originele Stunts."
+
 msgid "In track tiles. Lower values are faster."
 msgstr "In tiles van de baan. Lagere waarden zijn sneller."
 
@@ -1474,6 +1477,9 @@ msgstr "Realistische lucht"
 
 msgid "Realistic tires with some help. Pull the handbrake to drift."
 msgstr "Realistische banden met wat hulp. Trek aan de handrem om te driften."
+
+msgid "Rear mirrors"
+msgstr "Achteruitkijkspiegels"
 
 msgid "Rear wheels"
 msgstr "Achterwielen"

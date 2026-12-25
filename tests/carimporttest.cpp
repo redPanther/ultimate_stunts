@@ -255,8 +255,34 @@ static CBinBuffer makeBitmap(int w, int h, int x, int y, const std::vector<int> 
 	return b;
 }
 
-static CBinBuffer makeCockpitPictures()
+//A frame of 3 pixels (color 28) around a painted picture: 5 rows of sky, and a road (color 8)
+static std::vector<int> makeMirror(int w, int h)
 {
+	std::vector<int> ret;
+	for(int y = 0; y < h; y++)
+		for(int x = 0; x < w; x++)
+			ret.push_back(x < 3 || y < 3 || x >= w - 3 || y >= h - 3 ? 28 : (y < 8 ? 116 : 8));
+	return ret;
+}
+
+static CBinBuffer makeCockpitPictures(bool mirrors = false)
+{
+	if(mirrors)
+	{
+		//One in the window, and one in the dashboard at the left, partly behind the steering wheel
+		std::vector<int> dash(320 * 70, 7), mask(60 * 26, 0);
+		const std::vector<int> mirror = makeMirror(60, 26);
+		for(int i = 0; i < 60 * 26; i++) dash[320 * (30 + i / 60) + 5 + i % 60] = mirror[i];
+		mask[0] = mask[59] = 255;
+		return makeFile({
+			{"roof", makeBitmap(320, 10, 0, 0, {7})},
+			{"dash", makeBitmap(320, 70, 0, 130, dash)},
+			{"dast", makeBitmap(60, 26, 200, 10, mirror)},
+			{"dasm", makeBitmap(60, 26, 200, 10, mask)},
+			{"whl2", makeBitmap(100, 40, 50, 160, {2})},
+			{"ins2", makeBitmap(60, 30, 70, 140, {0})},
+		});
+	}
 	const std::vector<int> corner = {1, 2, 3, 4, 5, 6, 7, 8};
 	return makeFile({
 		{"roof", makeBitmap(320, 10, 0, 0, {7})},
@@ -286,6 +312,29 @@ static unsigned int getPixel(const CStuntsCockpit &c, int x, int y)
 {
 	const unsigned char *p = &c.getPixels()[4 * (y * CStuntsCockpit::eFullWidth + CStuntsCockpit::eBorder + x)];
 	return p[3] == 0 ? 0xff000000 : (p[0] << 16) | (p[1] << 8) | p[2];
+}
+
+static void testMirrors()
+{
+	const unsigned int transparent = 0xff000000;
+	CStuntsCockpit c;
+	CStuntsCockpit::SState s;
+	check(c.load(makeCockpitPictures(), makeCockpitParts(), makeData(), true) && c.getMirrors().empty(), "a dashboard without mirrors");
+	c.load(makeCockpitPictures(true), makeCockpitParts(), makeData());
+	c.update(s);
+	check(c.getMirrors().empty() && getPixel(c, 230, 15) == 0x5cfcfc, "the painted mirrors");
+
+	c.load(makeCockpitPictures(true), makeCockpitParts(), makeData(), true);
+	c.update(s);
+	const std::vector<CStuntsCockpit::SMirror> &m = c.getMirrors();
+	check(m.size() == 2, "two mirrors");
+	if(m.size() != 2) return;
+	const int border = CStuntsCockpit::eBorder;
+	check(m[0].side == 0 && m[0].x == border + 203 && m[0].y == 13 && m[0].w == 54 && m[0].h >= 20 && m[0].rows.size() == size_t(m[0].h), "the one in the window");
+	check(m[1].side == -1 && m[1].x == border + 8 && m[1].y == 163 && m[1].w == 54 && m[1].h == 20, "the one at the left");
+	check(getPixel(c, 203, 13) == transparent && getPixel(c, 230, 25) == transparent && getPixel(c, 201, 20) == 0x484848, "its glass and its frame");
+	check(getPixel(c, 8, 163) == transparent && getPixel(c, 45, 180) == transparent && getPixel(c, 6, 170) == 0x484848, "the same at the left");
+	check(getPixel(c, 55, 180) == 0x00a800, "the steering wheel is in front of it");
 }
 
 static void testCockpit()
@@ -351,8 +400,10 @@ static void testCockpit()
 	fresh.update(s);
 	check(fresh.getFinePixels(first, last) == fine && first == 0 && last == CStuntsCockpit::eFineScale * CStuntsCockpit::eHeight, "finer pixels");
 
+	testMirrors();
+
 	//Damaged files
-	const CBinBuffer good[] = {makeCockpitPictures(), makeCockpitParts(), makeData()};
+	const CBinBuffer good[] = {makeCockpitPictures(true), makeCockpitParts(), makeData()};
 	srand(2);
 	int loaded = 0;
 	for(int i = 0; i < 1500; i++)
@@ -365,7 +416,7 @@ static void testCockpit()
 		}
 		if(i % 7 == 0) files[i % 3].resize(rand() % files[i % 3].size());
 		CStuntsCockpit d;
-		if(!d.load(files[0], files[1], files[2])) continue;
+		if(!d.load(files[0], files[1], files[2], i % 2)) continue;
 		loaded++;
 		for(int j = 0; j < 4; j++)
 		{

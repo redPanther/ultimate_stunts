@@ -140,9 +140,49 @@ bool CDashboard::hasCockpit(unsigned int w, unsigned int h)
 		for(int i = 0; i < 3; i++)
 			if(dataFileExists(m_Info.cockpit + endings[i])) files[i] = CDataFile(m_Info.cockpit + endings[i]).readBytes(maxSize);
 		m_Cockpit = std::make_unique<CStuntsCockpit>();
-		if(!m_Cockpit->load(files[0], files[1], files[2])) m_Cockpit = nullptr;
+		if(!m_Cockpit->load(files[0], files[1], files[2], theMainConfig->getValue("graphics", "mirrors") != "false")) m_Cockpit = nullptr;
 	}
 	return m_Cockpit != nullptr;
+}
+
+float CDashboard::getVisiblePart(unsigned int w, unsigned int h)
+{
+	//The picture has 4:3; on wide screens a part of its borders is visible too
+	return std::max(1.0, w / (h * 4.0 / 3.0)) * CStuntsCockpit::eWidth / CStuntsCockpit::eFullWidth;
+}
+
+std::vector<CDashboard::SMirror> CDashboard::getMirrors(unsigned int w, unsigned int h)
+{
+	std::vector<SMirror> ret;
+	if(theWorld->getMovingObject(m_MovObjID)->getType() != CMessageBuffer::car || !hasCockpit(w, h)) return ret;
+	const float part = getVisiblePart(w, h), scaleX = w / (part * CStuntsCockpit::eFullWidth), scaleY = float(h) / CStuntsCockpit::eHeight;
+	for(const CStuntsCockpit::SMirror &m : m_Cockpit->getMirrors())
+	{
+		//Up to the middle of the frame, because this is what hides the border
+		auto toX = [&](int x) { return std::clamp(0.5f * w + (x - 0.5f * CStuntsCockpit::eFullWidth) * scaleX, 0.0f, float(w)); };
+		auto toY = [&](int y) { return std::clamp(h - y * scaleY, 0.0f, float(h)); };
+		SMirror r;
+		const int x0 = toX(m.x - 1), x1 = ceilf(toX(m.x + m.w + 1)), y0 = toY(m.y + m.h + 1), y1 = ceilf(toY(m.y - 1));
+		if(x1 - x0 < 8 || y1 - y0 < 4) continue;
+		r.x = x0;
+		r.y = y0;
+		r.w = x1 - x0;
+		r.h = y1 - y0;
+		r.side = m.side;
+		const int last = int(m.rows.size()) - 1;
+		for(int i = 0; i <= last; i++)
+			r.rows.push_back({toX(m.rows[i].first - 1), toX(m.rows[i].second + 2), toY(m.y + i + (i == last ? 2 : 1)), toY(m.y + i - (i == 0 ? 1 : 0))});
+		ret.push_back(r);
+	}
+	return ret;
+}
+
+float CDashboard::getFreeTop(unsigned int w, unsigned int h, float x0, float x1)
+{
+	float top = h;
+	for(const SMirror &m : getMirrors(w, h))
+		if(m.side == 0 && m.x < x1 && m.x + m.w > x0) top = std::min(top, float(m.y) - 0.01f * h);
+	return top;
 }
 
 void CDashboard::drawCockpit(unsigned int w, unsigned int h, const CCar *car)
@@ -176,8 +216,7 @@ void CDashboard::drawCockpit(unsigned int w, unsigned int h, const CCar *car)
 			glTexSubImage2D(GL_TEXTURE_2D, 0, 0, begin, width, end - begin, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data() + 4 * size_t(width) * begin);
 	}
 
-	//The picture has 4:3; on wide screens a part of its borders is visible too
-	const float part = std::max(1.0, w / (h * 4.0 / 3.0)) * CStuntsCockpit::eWidth / CStuntsCockpit::eFullWidth;
+	const float part = getVisiblePart(w, h);
 	const float left = 0.5 - 0.5 * part, right = 0.5 + 0.5 * part;
 	glColor4f(1, 1, 1, 1);
 	glBegin(GL_QUADS);
@@ -252,6 +291,13 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 
 	const bool cockpit = mode == eFull && hasCockpit(w, h);
 	if(cockpit) drawCockpit(w, h, theCar);
+
+	//To the left of a mirror
+	m_ClockX = 0.5 * w;
+	const float clockWidth = 75.0 * getUnit(w, h);
+	if(cockpit)
+		for(const SMirror &m : getMirrors(w, h))
+			if(m.side == 0 && m.x < m_ClockX + clockWidth && m.x + m.w > m_ClockX - clockWidth) m_ClockX = std::max(0.3f * w, m.x - clockWidth);
 
 	if(mode == eFull && crashed && m_CrashTexture != nullptr)
 	{
@@ -402,7 +448,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		if(clock < 10.0) clockColor = SUIColor(1.0, 0.45, 0.35);
 	}
 	if(theWorld->m_LastTime > 0.0)
-		drawShadowText(0.5 * w, h - 24.0 * unit, 30.0 * unit, CString().fromTime(clock),
+		drawShadowText(m_ClockX, h - 24.0 * unit, 30.0 * unit, CString().fromTime(clock),
 			clockColor, eUICenter);
 	uiEnd();
 
@@ -414,7 +460,8 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	if(m_GraphicWorld->m_DrawMap)
 	{
 		uiBegin();
-		drawTrackMap(0.99 * w, h - 10.0 * unit, 0.2 * w, 0.36 * h, theObj);
+		const float right = 0.99 * w, width = 0.2 * w, top = h - 10.0 * unit;
+		drawTrackMap(right, cockpit ? std::min(top, getFreeTop(w, h, right - width, right)) : top, width, 0.36 * h, theObj);
 		uiEnd();
 		glColor3f(1, 1, 1);
 	}
@@ -533,7 +580,7 @@ void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus
 	float unit = getUnit(w, h);
 
 	float barW = 130.0 * unit, barH = 9.0 * unit, border = 2.0 * unit;
-	float x = 0.5 * (w - barW), y = h - 68.0 * unit;
+	float x = m_ClockX - 0.5 * barW, y = h - 68.0 * unit;
 
 	//From green via yellow to red
 	float damage = status.m_Damage < 1.0 ? status.m_Damage : 1.0;
@@ -543,7 +590,7 @@ void CDashboard::drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus
 	uiRoundRect(x - border, y - border, barW + 2.0 * border, barH + 2.0 * border, barH,
 		SUIColor(0.0, 0.0, 0.0, 0.55));
 	uiRoundRect(x, y, barW * damage, barH, barH, color);
-	uiText(0.5 * w, y + barH + 9.0 * unit, 11.0 * unit, _("Damage"), SUIColor(1.0, 1.0, 1.0, 0.9), eUICenter);
+	uiText(m_ClockX, y + barH + 9.0 * unit, 11.0 * unit, _("Damage"), SUIColor(1.0, 1.0, 1.0, 0.9), eUICenter);
 	if(crashed)
 		uiText(0.5 * w, y - 24.0 * unit, 26.0 * unit, _("Wrecked!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
 	uiEnd();
@@ -559,7 +606,7 @@ void CDashboard::drawGhostDelta(unsigned int w, unsigned int h, float delta)
 
 	//To the left of the time
 	float size = 15.0 * unit, width = uiTextWidth(text, size) + 16.0 * unit;
-	float x = 0.5 * w - 90.0 * unit - width, y = h - 24.0 * unit;
+	float x = m_ClockX - 90.0 * unit - width, y = h - 24.0 * unit;
 	uiBegin();
 	uiRoundRect(x, y - 0.8 * size, width, 1.6 * size, 5.0 * unit, SUIColor(0.0, 0.0, 0.0, 0.45));
 	uiText(x + 0.5 * width, y, size, text, color, eUICenter);

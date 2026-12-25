@@ -24,6 +24,7 @@
   */
 
 #include <memory>
+#include <vector>
 
 #include "car.h"
 
@@ -47,6 +48,22 @@ public:
 	};
 	void draw(unsigned int w, unsigned int h, eShowMode mode = eFull);
 
+	//The mirrors that are visible with eFull. The dashboard is transparent there.
+	struct SMirror
+	{
+		int x, y, w, h; //pixels of the viewport, from the lower left corner
+		int side; //see CStuntsCockpit
+		struct SRow
+		{
+			float x0, x1, y0, y1;
+		};
+		std::vector<SRow> rows; //the shape of the glass, and a bit of what is behind its frame
+	};
+	std::vector<SMirror> getMirrors(unsigned int w, unsigned int h);
+
+	//With eFull: how high something between x0 and x1 can be without covering a mirror in the window
+	float getFreeTop(unsigned int w, unsigned int h, float x0, float x1);
+
 protected:
 	CTexture *m_BackgroundTexture, *m_SteerTexture;
 
@@ -63,6 +80,7 @@ protected:
 	GLuint m_CockpitTexture = 0;
 	int m_CockpitScale = 0;
 	bool hasCockpit(unsigned int w, unsigned int h);
+	static float getVisiblePart(unsigned int w, unsigned int h); //of the width of the picture
 	void drawCockpit(unsigned int w, unsigned int h, const CCar *car);
 
 	struct SGauge
@@ -81,6 +99,7 @@ protected:
 	void drawStunts(unsigned int w, unsigned int h, const CCar *car);
 	void drawGhostDelta(unsigned int w, unsigned int h, float delta);
 	void drawDamage(unsigned int w, unsigned int h, const CCarRuleStatus &status);
+	float m_ClockX = 0.0; //the middle of the time, and what belongs to it
 
 	unsigned int m_MovObjID;
 

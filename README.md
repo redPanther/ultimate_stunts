@@ -177,7 +177,7 @@ in the menu, switch them off in the settings.
   [ZakStunts](https://zak.stunts.hu/cars). A car consists of `CAR....RES` and `ST....3SH` (or
   `.P3S`); the `.zip` file contains both. The model, colors, engine, gears, weight and grip are
   converted, but the cars don't drive exactly like in the original. The dashboard is
-  the original one too, if `STDA....VSH` and `STDB....VSH` are there as well.
+  the original one too, if `STDA....VSH` and `STDB....VSH` are there as well, but with real mirrors.
 - **Retro graphics:** in the graphics settings, choose this style for large pixels, plain colors and
   no shadows, as in the original. The instruments and menus stay sharp. The sounds are like on an
   old sound card then; "Sound style" in the sound settings changes that.
