@@ -1052,6 +1052,9 @@ msgstr ""
 msgid "Keys for"
 msgstr ""
 
+msgid "LT/RT: group   X: favorite   Y: any track"
+msgstr ""
+
 msgid "Landscape"
 msgstr ""
 

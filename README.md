@@ -191,6 +191,7 @@ in the menu, switch them off in the settings.
   and car. They are shown after the race and in the list of the tracks.
 - **Track list:** the tracks are in groups: favorites, those of the game, your own ones, and every imported
   track pack. Tab changes the group, the space bar marks a favorite, F5 picks any track of the group.
+  On a gamepad: LT and RT, X, and Y.
 - **Ghost car:** your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain).
 

@@ -62,6 +62,7 @@ public:
 	void drawCursor();
 
 	CGamepads m_Gamepads;
+	bool m_UsesGamepad = false; //the last input in a menu came from one, so hints should be about it
 
 	void showMouseCursor(bool show = true);
 
