@@ -108,8 +108,8 @@ protected:
 	bool wasSkipped();
 	float m_HighlightTime; //real time of the last update
 
-	void loadTrackData() override;
-	void loadMovObjData() override;
+	bool loadTrackData() override;
+	bool loadMovObjData() override;
 	void unloadData() override;
 };
 

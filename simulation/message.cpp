@@ -47,7 +47,7 @@ bool CMessage::setBuffer(const CMessageBuffer &b)
 {
 	//TODO: check buffer type ID
 	unsigned int pos = b.getHeaderLength();
-	return setData(b, pos);
+	return setData(b, pos) && !b.isBeyondEnd(pos);
 }
 
 /*

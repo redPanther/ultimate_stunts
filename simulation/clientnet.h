@@ -60,6 +60,7 @@ public:
 
 protected:
 	CString m_Hostname;
+	bool isKnown(const CIPNumber &ip, unsigned int port) const override { return ip == m_ServerIP && port == (unsigned int)m_ServerPort; }
 	CIPNumber m_ServerIP;
 	int m_ServerPort;
 

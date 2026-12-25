@@ -89,7 +89,8 @@ float CCarEngine::getWheelM(unsigned int wheelnr)
 float CCarEngine::getGearRatio(int gear) const
 {
 	if(gear < 0) gear = m_Gear;
-	return m_DifferentialRatio * m_GearRatios[gear];
+	if(gear >= int(m_GearRatios.size())) gear = m_GearRatios.size() - 1; //a wrong number from the network
+	return gear < 0 ? 0.0 : m_DifferentialRatio * m_GearRatios[gear];
 }
 
 float CCarEngine::getEngineM(float wengine, int gear) const

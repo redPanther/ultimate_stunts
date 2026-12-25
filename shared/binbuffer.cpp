@@ -73,8 +73,12 @@ CBinBuffer &CBinBuffer::operator+=(const Uint8 &i)
 
 Uint8 CBinBuffer::getUint8(int unsigned &pos) const
 {
-	//A message from the network can be shorter than expected
-	if(pos >= size()) return 0;
+	//A message from the network can be shorter than expected. Afterwards, isBeyondEnd(pos)
+	if(pos >= size())
+	{
+		pos = size() + 1;
+		return 0;
+	}
 
 	Uint8 ret = (Uint8)(*this)[pos];
 	pos++;
@@ -128,9 +132,12 @@ CBinBuffer &CBinBuffer::operator+=(const CString &bs)
 CString CBinBuffer::getCString(int unsigned &pos) const
 {
 	CString res;
-	if(pos >= this->size()) return ""; //throw(eEndOfBuffer);
 	Uint8 ssize = getUint8(pos);
-	if((pos + ssize) > this->size()) return ""; //throw(eEndOfBuffer);
+	if(pos > size() || ssize > size() - pos)
+	{
+		pos = size() + 1;
+		return "";
+	}
 	for(int i = 0; i < ssize; i++)
 	{
 		res.push_back(getUint8(pos));
@@ -289,8 +296,8 @@ CBinBuffer CBinBuffer::substr(const int unsigned pos, const int n) const
 	CBinBuffer res;
 	if(pos <= size())
 	{
-		int len = n;
-		if(len == -1) len = size() - pos;
+		unsigned int len = size() - pos;
+		if(n >= 0 && (unsigned int)n < len) len = n;
 		for(int unsigned i = pos; i < len + pos; i++)
 			res.push_back((*this)[i]);
 	}

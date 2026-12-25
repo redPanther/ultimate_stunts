@@ -102,7 +102,7 @@ CMessageBuffer::eMessageType CMessageBuffer::getType() const
 {
 	s_msg_header m = getHeader();
 	if(m.ac == 255) return badMessage;
-	return ((CMessageBuffer::eMessageType)m.tid);
+	return toType(m.tid);
 }
 
 Uint8 CMessageBuffer::getAC() const

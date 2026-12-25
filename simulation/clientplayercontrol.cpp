@@ -55,10 +55,10 @@ bool CClientPlayerControl::loadObjects()
 			m_Net->sendConfirmation(*b, 0);
 
 		CObjectChoice oc;
-		oc.setBuffer(*b);
+		bool complete = oc.setBuffer(*b);
 		delete b;
 
-		if(oc.m_ObjType == CMessageBuffer::badMessage) break;
+		if(!complete || oc.m_ObjType == CMessageBuffer::badMessage) break;
 
 		m_LocalChoices.push_back(oc);
 	}

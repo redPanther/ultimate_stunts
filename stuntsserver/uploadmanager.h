@@ -18,38 +18,39 @@
 #ifndef UPLOADMANAGER_H
 #define UPLOADMANAGER_H
 
-#include <list>
-namespace std
-{
-}
-using namespace std;
+#include <memory>
+#include <vector>
 
 #include "cstring.h"
+#include "datafile.h"
 #include "filechunk.h"
 
 /**
   *@author CJP
   */
 
+//Sends files in small pieces. They are read while they are being sent.
 class CUploadManager
 {
 public:
-	CUploadManager();
-	~CUploadManager();
-
-	int addFileRequest(unsigned int clientID, const CString &file);
+	//client: CClient::number. Result: 1 = the client gets the file
+	int addFileRequest(unsigned int client, const CString &file);
 
 	bool sendNextChunk();
+
+	void removeClient(unsigned int client);
 
 protected:
 	struct SFile
 	{
-		unsigned int clientID = 0;
-		list<CFileChunk> chunks;
+		unsigned int client = 0;
+		CString name;
+		std::unique_ptr<CDataFile> file;
+		unsigned int size = 0, nextChunk = 0;
 	};
 
-	vector<SFile> m_UploadQueue;
-	unsigned int m_ClientSchedule;
+	std::vector<SFile> m_UploadQueue;
+	unsigned int m_ClientSchedule = 0;
 };
 
 #endif

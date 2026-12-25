@@ -33,12 +33,17 @@ using namespace std;
 class CClient
 {
 public:
+	unsigned int number = 0; //never changes, unlike the place in the list
+	float lastMessage = 0.0; //time
 	CIPNumber ip;
-	unsigned int port;
+	unsigned int port = 0;
 	vector<int> players;
 	vector<int> playerRequests;
-	bool ready;
+	bool ready = false;
+	bool ignored = false; //nobody waits for it
 };
+
+const unsigned int MAX_CLIENTS = 32, MAX_PLAYERS = 64, MAX_PLAYERS_PER_CLIENT = 8;
 
 class CClientList : public CCriticalVector<CClient>
 {
@@ -51,10 +56,26 @@ public:
 
 	int addRequest_safe(unsigned int ID, const CObjectChoice &oc)
 	{
+		int ret = -1;
 		enter();
-		playerRequests.push_back(oc);
-		int ret = playerRequests.size() - 1;
-		operator[](ID).playerRequests.push_back(ret);
+		if(ID < size() && operator[](ID).playerRequests.size() < MAX_PLAYERS_PER_CLIENT && playerRequests.size() < MAX_PLAYERS)
+		{
+			playerRequests.push_back(oc);
+			ret = playerRequests.size() - 1;
+			operator[](ID).playerRequests.push_back(ret);
+		}
+		leave();
+		return ret;
+	}
+
+	//Whether a moving object belongs to a player of this client
+	bool hasPlayer_safe(unsigned int ID, int object)
+	{
+		enter();
+		bool ret = false;
+		if(ID < size())
+			for(int player : operator[](ID).players)
+				if(player == object) ret = true;
 		leave();
 		return ret;
 	}

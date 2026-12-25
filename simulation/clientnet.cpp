@@ -61,8 +61,6 @@ bool CClientNet::receiveData(unsigned int millisec)
 	if(!CStuntsNet::receiveData(millisec))
 		return false;
 
-	//TODO (maybe) check if the packages come from the server
-
 	//for(unsigned int i=prevN; i < m_ReceiveBuffer.size(); i++)
 	//	inBytes += m_ReceiveBuffer[i].size();
 

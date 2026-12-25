@@ -34,7 +34,7 @@ jobs:
       # Leaks at exit are known and harmless; memory errors are not.
       ASAN_OPTIONS: detect_leaks=0
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Install dependencies
         run: |
@@ -78,7 +78,7 @@ jobs:
     env:
       FILE: UltimateStunts-linux-x86_64.AppImage
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Install dependencies
         run: |
@@ -120,7 +120,7 @@ jobs:
           done
           echo exit | timeout 20 "$GITHUB_WORKSPACE/$FILE" --server
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: linux-x86_64
           path: ${{ env.FILE }}
@@ -138,9 +138,9 @@ jobs:
       - run: git config --global core.autocrlf false
         shell: bash
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: msys2/setup-msys2@v2
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
         with:
           msystem: UCRT64
           update: true
@@ -226,14 +226,14 @@ jobs:
           }
           if ($failed) { exit 1 }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: screenshots-windows
           path: screenshots
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ env.PACKAGE }}
           path: package

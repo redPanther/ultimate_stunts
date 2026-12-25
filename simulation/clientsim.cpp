@@ -159,7 +159,7 @@ bool CClientSim::update()
 			case CMessageBuffer::chat:
 			{
 				CChatMessage msg;
-				msg.setBuffer(buf);
+				if(!msg.setBuffer(buf)) break;
 				theWorld->m_ChatSystem.m_InQueue.push_back(msg); //chat message received from server
 				//printf("Chat message received: %s\n", msg.m_Message.c_str());
 			}

@@ -15,10 +15,13 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 
 #include "glbfile.h"
 #include "datafile.h"
+
+static const Uint32 MAX_NAME_LENGTH = 65536;
 
 CGLBFile::CGLBFile()
 {
@@ -59,7 +62,12 @@ bool CGLBFile::load(const CString &filename)
 		if(objheader.size() < 8) break; //no more objects
 		Uint32 type = objheader.getUint32(pos);
 		Uint32 namelen = objheader.getUint32(pos);
-		CBinBuffer namebuf = f.readBytes(namelen + 4);
+		CBinBuffer namebuf = f.readBytes(std::min(namelen, MAX_NAME_LENGTH) + 4);
+		if(namelen > MAX_NAME_LENGTH || namebuf.size() < namelen + 4)
+		{
+			printf("Error: %s is damaged\n", filename.c_str());
+			return false;
+		}
 		CString name;
 		for(unsigned int i = 0; i < namelen; i++)
 		{
@@ -185,6 +193,11 @@ bool CGLBFile::processGeometry_07(const CString &name, CBinBuffer &data)
 	{
 		pr.animation.texturePeriod = float(anibuf.getUint32(pos)) / 1000;
 		unsigned int numTextures = anibuf.getUint32(pos);
+		if(numTextures > anibuf.size())
+		{
+			printf("Too many textures in the animation of %s\n", name.c_str());
+			return false;
+		}
 		pr.animation.textures.clear();
 		for(unsigned int j = 0; j < numTextures; j++)
 		{
@@ -252,7 +265,7 @@ bool CGLBFile::processGeometry_07(const CString &name, CBinBuffer &data)
 
 bool CGLBFile::processVertices(SPrimitive &pr, CBinBuffer &data, unsigned int numVertices)
 {
-	if(data.size() < 32 * numVertices)
+	if(data.size() / 32 < numVertices)
 	{
 		printf("End Of Object before end of vertex data\n");
 		return false;
@@ -275,7 +288,7 @@ bool CGLBFile::processVertices(SPrimitive &pr, CBinBuffer &data, unsigned int nu
 
 bool CGLBFile::processIndices(SPrimitive &pr, CBinBuffer &data, unsigned int numIndices)
 {
-	if(data.size() < 4 * numIndices)
+	if(data.size() / 4 < numIndices)
 	{
 		printf("End Of Object before end of index data\n");
 		return false;

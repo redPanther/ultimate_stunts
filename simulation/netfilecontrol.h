@@ -33,6 +33,9 @@ class CClientNet;
 //race needs. All other names are refused, so that nobody can read or write files elsewhere.
 bool isTransferFile(const CString &name);
 
+//A server has bigger files only by mistake, or if it wants to fill the memory
+const unsigned int MAX_TRANSFER_SIZE = 64 * 1024 * 1024;
+
 class CNetFileControl : protected CFileControl
 {
 public:

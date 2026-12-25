@@ -25,9 +25,6 @@
 #include "datafile.h"
 #include "netmessages.h"
 
-//A server has bigger files only by mistake, or if it wants to fill the memory
-static const unsigned int MAX_FILE_SIZE = 64 * 1024 * 1024;
-
 bool isTransferFile(const CString &name)
 {
 	if(name == LAST_REPLAY_FILE) return true; //the client looks at the race of the server
@@ -105,13 +102,13 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 
 			m_Network->sendConfirmation(*buf, 0);
 
-			theChunk.setBuffer(*buf);
+			if(!theChunk.setBuffer(*buf)) theChunk.m_Filename = "";
 			delete buf;
 		}
 
 		//File properties
 		const unsigned int fileSize = theChunk.m_FileSize;
-		if(fileSize > MAX_FILE_SIZE)
+		if(fileSize > MAX_TRANSFER_SIZE)
 		{
 			printf("  Warning: file %s is too big\n", shortName.c_str());
 			return "";
@@ -147,10 +144,10 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 
 			m_Network->sendConfirmation(*buf, 0);
 
-			theChunk.setBuffer(*buf);
+			bool complete = theChunk.setBuffer(*buf);
 			delete buf;
 
-			if(theChunk.m_Filename != shortName || !isValid(theChunk)) continue; //not a chunk for this file
+			if(!complete || theChunk.m_Filename != shortName || !isValid(theChunk)) continue; //not a chunk for this file
 
 			if(receivedBuffers[theChunk.m_ChunkID].size() == 0) //we receive this chunk for the first time
 			{

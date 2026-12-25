@@ -51,6 +51,7 @@ public:
 
 	//thrrad-safe sending of messages:
 	void sendToClient(const CMessageBuffer &b, unsigned int ID);
+	bool sendToClientNumber(const CMessageBuffer &b, unsigned int number); //false: it has left
 	void sendToPlayer(const CMessageBuffer &b, unsigned int ID);
 	void sendToAll(const CMessageBuffer &b);
 	void sendToClient(const CString &s, unsigned int ID);
@@ -70,7 +71,10 @@ protected:
 
 
 	int identify(const CIPNumber &ip, unsigned int port);
-	void addClient(const CIPNumber &ip, unsigned int port);
+	Uint8 addClient(const CIPNumber &ip, unsigned int port);
+	void removeClient(unsigned int ID);
+	unsigned int m_NextClientNumber = 1;
+	float m_LastReply = 0.0; //to somebody who is looking for servers
 
 	Uint8 processMessage(const CMessageBuffer &buffer);
 	Uint8 processMessage(int ID, const CString &message);

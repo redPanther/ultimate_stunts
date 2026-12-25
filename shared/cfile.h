@@ -44,6 +44,7 @@ public:
 	virtual void writel(CString l);
 
 	virtual CBinBuffer readBytes(unsigned int maxlen);
+	long getSize(); //in bytes; doesn't change the position
 	virtual void writeBytes(const CBinBuffer &b);
 
 	virtual CString getName()

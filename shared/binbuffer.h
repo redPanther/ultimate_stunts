@@ -51,6 +51,9 @@ public:
 	CBinBuffer &addMatrix8(const CMatrix &m, float unit = 1.0);
 	CBinBuffer &addMatrix16(const CMatrix &m, float unit = 1.0);
 
+	//Whether more has been read than there is; the results of that were zeroes and empty texts
+	bool isBeyondEnd(unsigned int pos) const { return pos > size(); }
+
 	Uint8 getUint8(int unsigned &pos) const;
 	Uint16 getUint16(int unsigned &pos) const;
 	Uint32 getUint32(int unsigned &pos) const;

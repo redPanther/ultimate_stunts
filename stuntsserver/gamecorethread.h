@@ -66,7 +66,7 @@ protected:
 	//Functions for the loading procedure:
 	void unReadyPlayers();
 	void wait4ReadyPlayers();
-	void startGame();
+	bool startGame();
 	CString m_GameStatus; //used when thread is running
 
 	CCriticalVector<CMessageBuffer> m_InputQueue;

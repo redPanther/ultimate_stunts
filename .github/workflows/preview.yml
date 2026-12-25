@@ -28,7 +28,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       COMMIT: ${{ github.event.workflow_run.head_sha }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
           path: source
@@ -41,13 +41,13 @@ jobs:
           if [ "$(git rev-parse HEAD)" = "$COMMIT" ]; then echo "newest=true" >> "$GITHUB_OUTPUT"
           else echo "There is a newer commit, whose build replaces the preview"; fi
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         if: steps.newest.outputs.newest
         with:
           ref: gh-pages
           path: website
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         if: steps.newest.outputs.newest
         with:
           run-id: ${{ github.event.workflow_run.id }}

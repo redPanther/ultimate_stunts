@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""A network game with the real server: first with somebody who sends wrong messages, then a race.
+
+usage: networktest.py SERVER CLIENT CONFIGURATION_TEMPLATE DATA_FOLDER
+Runs in the current folder.
+"""
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+server_program, client_program, template, data = sys.argv[1:5]
+TEXT, CHOICE, CAR, INPUT, CHAT, CONFIRMATION, CHUNK = 8, 2, 5, 4, 7, 9, 10
+failures = 0
+
+
+def check(ok, what):
+    global failures
+    print("ok  " if ok else "FAIL", what, flush=True)
+    if not ok: failures += 1
+
+
+def configuration(name):
+    folder = os.path.abspath(name).replace("\\", "/")
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder + "/save/tracks")
+    with open(template, encoding="utf-8") as f: text = f.read()
+    text = text.replace("@usdatadir@", data + "/").replace("~/.ultimatestunts/saveddata/", folder + "/save/")
+    with open(folder + "/test.conf", "w", encoding="utf-8") as f: f.write(text)
+    return folder
+
+
+def free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class Peer:
+    """Sends any bytes to the server"""
+    def __init__(self, port):
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.socket.settimeout(1.0)
+        self.port, self.counter = port, 0
+
+    def send(self, kind, content, reliable=1):
+        self.counter += 1
+        header = bytes([kind, reliable, self.counter >> 8 & 255, self.counter & 255])
+        self.socket.sendto(header + content, ("127.0.0.1", self.port))
+        return self.counter
+
+    def text(self, text):
+        if isinstance(text, str): text = text.encode()
+        return self.send(TEXT, bytes([len(text)]) + text)
+
+    def receive(self, wanted, seconds=2.0):
+        """The first message for which wanted(message) is true"""
+        end = time.time() + seconds
+        while time.time() < end:
+            try: message = self.socket.recv(8192)
+            except (socket.timeout, ConnectionError): continue
+            if wanted(message): return message
+        return None
+
+    def result(self, counter, seconds=2.0):
+        """What the server has answered to a message"""
+        m = self.receive(lambda m: m[0] == CONFIRMATION and counter == m[5] * 256 + m[6], seconds)
+        return None if m is None else m[7]
+
+    def download(self, name):
+        """The first piece of a file, or None"""
+        self.text("GET" + name)
+        name = name.encode()
+        m = self.receive(lambda m: m[0] == CHUNK and m[5:5 + m[4]] == name, 1.5)
+        return None if m is None else m[13 + m[4]:]
+
+
+def main():
+    port = free_port()
+    here = configuration("server")
+    shutil.copy(data + "/tracks/small.track", here + "/save/tracks/only-here.track")
+    open(here + "/save/tracks/empty.track", "w").close()
+    with open(here + "/secret.txt", "w") as f: f.write("secret")
+    log = open("server.log", "w")
+    server = subprocess.Popen([server_program, f"--conf={here}/test.conf", f"port={port}", "minPlayers=1",
+                               "track=tracks/only-here.track"], stdin=subprocess.PIPE, stdout=log, stderr=log)
+    try:
+        time.sleep(1.0)
+        attack(port)
+        check(server.poll() is None, "the server is still running")
+        race(server, port)
+    finally:
+        if server.poll() is None:
+            try: server.communicate(b"exit\n", timeout=15)
+            except subprocess.TimeoutExpired: server.kill()
+        log.close()
+    check(server.returncode == 0, f"the server has ended normally ({server.returncode})")
+    sys.exit(1 if failures else 0)
+
+
+def text(value):
+    value = value.encode()
+    return bytes([len(value)]) + value
+
+
+def attack(port):
+    peer = Peer(port)
+    check(peer.download("tracks/only-here.track") is None, "no files for strangers")
+    check(peer.result(peer.text("JOIN")) == 0, "joins")
+    check((peer.download("tracks/only-here.track") or b"").startswith(b"TRACKFILE"), "downloads a track")
+    check(peer.download("../secret.txt") is None, "doesn't get a file outside")
+    check(peer.result(peer.text("GETtracks/empty.track")) == 0, "an empty file")
+
+    # Messages that are too short, too long, or nonsense
+    for kind in range(12):
+        for content in (b"", b"\xff", b"\x00" * 3, b"\xff" * 40, bytes(range(256)) * 8):
+            peer.send(kind, content)
+    peer.socket.sendto(b"", ("127.0.0.1", port))
+    peer.socket.sendto(b"\x08", ("127.0.0.1", port))
+
+    # Cars that are none
+    for file in ("../secret.txt", "tracks/small.track", "cars/../../secret.txt", "cars/none.conf"):
+        check(peer.result(peer.send(CHOICE, bytes([CAR]) + text(file) + text("x") + b"\0")) == 255, "refuses the car " + file)
+
+    # Leaving while a file is on its way: the number of the next client must not be used
+    other = Peer(port)
+    other.text("JOIN")
+    for file in ("textures/road1.jpg", "tracks/default.track", "cars/generic/engine.wav") * 20: other.text("GET" + file)
+    other.text("LEAVE")
+    peer.text("LEAVE")
+
+    # Many clients: some get in, others are refused
+    crowd = [Peer(port) for _ in range(40)]
+    results = [p.result(p.text("JOIN"), 1.0) for p in crowd]
+    check(results.count(0) == 32 and results.count(1) == 8, f"at most 32 clients ({results.count(0)})")
+    for p in crowd: p.text("LEAVE")
+
+    # The answer to somebody who looks for servers is short, and doesn't stop the server
+    peer.send(TEXT, text("ULTIMATESTUNTS 0.7.4"), 0)
+    start = time.time()
+    answer = peer.receive(lambda m: m[0] == TEXT)
+    check(answer is not None and len(answer) < 70, "answers to a search")
+    check(peer.result(peer.text("JOIN")) == 0 and time.time() - start < 2.0, "goes on immediately")
+    peer.text("LEAVE")
+    # One who joins and is never ready must not stop the race: see race()
+
+
+def race(server, port):
+    Peer(port).text("JOIN")  # never says anything again
+    folder = configuration("client")
+    client = subprocess.Popen([client_program, f"--conf={folder}/test.conf", str(port), "8"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    time.sleep(1.0)
+    server.stdin.write(b"start\n")
+    server.stdin.flush()
+    try: output = client.communicate(timeout=170)[1].decode("utf-8", "replace")
+    except subprocess.TimeoutExpired:
+        client.kill()
+        output = "RESULT: takes too long"
+    result = [line for line in output.splitlines() if line.startswith("RESULT")]
+    print("    ", *result)
+    check(client.returncode == 0, "a race on a track that only the server has")
+
+
+main()

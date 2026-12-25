@@ -85,7 +85,7 @@ bool CGraphObj::load(const CString &filename, const CParamList &list)
 		}
 
 		//add texture
-		if(pr1.material.Texture >= 0)
+		if(pr1.material.Texture >= 0 && pr1.material.Texture < int(matarray.size()) && matarray[pr1.material.Texture] != nullptr)
 		{
 			CLODTexture *tex = (CLODTexture *)matarray[pr1.material.Texture];
 
@@ -113,7 +113,7 @@ bool CGraphObj::load(const CString &filename, const CParamList &list)
 		for(unsigned int i = 0; i < pr1.animation.textures.size(); i++)
 		{
 			int texture = pr1.animation.textures[i];
-			if(texture >= 0)
+			if(texture >= 0 && texture < int(matarray.size()))
 			{
 				pr2.animation.textures.push_back((CLODTexture *)matarray[texture]);
 			}
@@ -124,7 +124,7 @@ bool CGraphObj::load(const CString &filename, const CParamList &list)
 		}
 
 		//For water animation:
-		if(waterTesselation != 0 && (pr1.material.LODs & 16) != 0 && (pr1.material.LODs & 32) != 0)
+		if(waterTesselation != 0 && !pr1.vertex.empty() && (pr1.material.LODs & 16) != 0 && (pr1.material.LODs & 32) != 0)
 		{
 			m_WaterLevel = pr1.vertex[0].pos.y;
 			tesselateSquare(pr1, waterTesselation);

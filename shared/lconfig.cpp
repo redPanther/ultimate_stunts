@@ -217,8 +217,6 @@ bool CLConfig::readFile(void)
 	CString cSection;
 	CString cMetaString;
 
-	strcpy(buffer, m_szFilename.c_str());
-
 	FILE *f = fopen(m_szFilename.c_str(), "r");
 
 	if(f == nullptr) return (false);
@@ -284,8 +282,6 @@ bool CLConfig::writeFile()
 	vector<CString> fileContent;
 	{
 		char buffer[4096];
-
-		strcpy(buffer, m_szFilename.c_str());
 
 		FILE *f = fopen(m_szFilename.c_str(), "r");
 

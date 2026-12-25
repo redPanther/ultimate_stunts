@@ -172,6 +172,27 @@ add_test(NAME transfer
   COMMAND transfertest --conf=${CMAKE_CURRENT_BINARY_DIR}/transfer/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/transfer)
 
+# Damaged files and messages must not crash the game.
+add_executable(damagedtest damagedtest.cpp)
+target_link_libraries(damagedtest PRIVATE us_simulation)
+add_test_conf(damaged)
+add_test(NAME damaged
+  COMMAND damagedtest --conf=${CMAKE_CURRENT_BINARY_DIR}/damaged/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/damaged)
+
+# A race with the real server, after somebody has sent wrong messages to it.
+add_executable(networkclient networkclient.cpp)
+target_link_libraries(networkclient PRIVATE us_simulation)
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/network)
+  add_test(NAME network
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/networktest.py $<TARGET_FILE:ustuntsserver>
+      $<TARGET_FILE:networkclient> ${CMAKE_SOURCE_DIR}/ultimatestunts.conf.in ${CMAKE_SOURCE_DIR}/data
+    WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/network)
+  set_tests_properties(network PROPERTIES TIMEOUT 300)
+endif()
+
 # Tracks of the original Stunts, also in zip archives.
 add_executable(importtest importtest.cpp)
 target_link_libraries(importtest PRIVATE us_trackedit)

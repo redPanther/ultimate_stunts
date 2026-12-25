@@ -63,6 +63,13 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	//Description
 	m_CarName = cfile.getValue("description", "fullname");
 
+	if(const CVector size = cfile.getValue("body", "size").toVector();
+		!(cfile.getValue("body", "mass").toFloat() > 0.01 && size.x > 0.01 && size.y > 0.01 && size.z > 0.01))
+	{
+		printf("Error: the car %s has no mass or size\n", filename.c_str());
+		return false;
+	}
+
 	//Mass + moment of inertia
 	m_InvMass = 1.0 / cfile.getValue("body", "mass").toFloat();
 	m_BodySize = cfile.getValue("body", "size").toVector();
@@ -206,6 +213,8 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	wheel4.m_Body = wheel3.m_Body;
 	if(wheel3.m_Body < 0)
 		printf("Error: rearwheel geometry %s was not loaded\n", rearwheelgeomfile.c_str());
+
+	if(body.m_Body < 0 || wheel1.m_Body < 0 || wheel3.m_Body < 0) return false;
 
 	m_Bodies.push_back(body);
 	m_Bodies.push_back(wheel1);

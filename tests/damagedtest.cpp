@@ -1,0 +1,151 @@
+/*
+Damaged files and messages: they may be refused, but must not crash the game. The build with
+sanitizers finds everything that is read outside the data.
+usage: damagedtest --conf=FILE [NUMBER]
+*/
+#include <cstdio>
+#include <cstdlib>
+#include <random>
+#include <vector>
+
+#include "carinput.h"
+#include "chatmessage.h"
+#include "confirmation.h"
+#include "datafile.h"
+#include "filechunk.h"
+#include "glbfile.h"
+#include "headlessgame.h"
+#include "hiscore.h"
+#include "objectchoice.h"
+#include "usmisc.h"
+
+static std::mt19937 generator(1990); //always the same
+
+static unsigned int number(unsigned int max) { return generator() % max; }
+
+static CBinBuffer damage(CBinBuffer data)
+{
+	for(unsigned int i = 1 + number(8); i > 0 && !data.empty(); i--)
+	{
+		//Often at the beginning, where the headers are
+		size_t pos = number(number(2) == 0 ? std::min<size_t>(200, data.size()) : data.size());
+		const Uint8 interesting[] = {0, 1, 0x7F, 0x80, 0xFF, '-', '9', '\n'};
+		switch(number(4))
+		{
+			case 0: data[pos] = number(256); break;
+			case 1: data[pos] = interesting[number(8)]; break;
+			case 2: data.resize(pos); break;
+			case 3:
+				for(size_t j = pos; j < pos + 4 && j < data.size(); j++) data[j] = 0xFF;
+				break;
+		}
+	}
+	return data;
+}
+
+static CBinBuffer readFile(const CString &name)
+{
+	CDataFile f(name);
+	return f.readBytes(100000000);
+}
+
+static void writeFile(const CString &name, const CBinBuffer &data)
+{
+	CDataFile f(name, true);
+	f.writeBytes(data);
+}
+
+static void testMessages(unsigned int rounds)
+{
+	CHeadlessGame game; //has the world
+	CObjectChoice choice;
+	choice.m_Filename = "cars/diablo.conf";
+	choice.m_PlayerName = "Nina";
+	SParameter p;
+	p.name = "color";
+	p.value = "1,0,0";
+	choice.m_Parameters.push_back(p);
+	CChatMessage chat;
+	chat.m_Message = "Hello";
+	CConfirmation confirmation;
+	confirmation.m_MessageType = CMessageBuffer::car;
+	confirmation.m_Counter = confirmation.m_ReturnValue = 1;
+	CCarInput input;
+	CHiscore hiscore;
+	SHiscoreEntry entry;
+	entry.name = "Nina";
+	entry.carname = "Diablo";
+	entry.time = 10.0;
+	entry.isNew = true;
+	hiscore.push_back(entry);
+	CFileChunk chunk;
+	chunk.m_Filename = "tracks/a.track";
+	chunk.m_ChunkID = 0;
+	chunk.m_FileSize = 3;
+	chunk.m_Data.resize(3);
+
+	std::vector<CMessage *> messages = {&choice, &chat, &confirmation, &input, &hiscore, &chunk};
+	for(CMessage *m : messages)
+	{
+		const CMessageBuffer good = m->getBuffer();
+		if(!m->setBuffer(good))
+		{
+			fprintf(stderr, "FAIL refuses a good message of type %d\n", int(m->getType()));
+			exit(1);
+		}
+		for(unsigned int i = 0; i < 20 * rounds; i++)
+		{
+			CMessageBuffer b;
+			b.setBuffer(damage(good));
+			m->setBuffer(b);
+		}
+	}
+	fprintf(stderr, "ok   messages\n");
+}
+
+static void testModels(unsigned int rounds)
+{
+	for(const char *name : {"cars/countach/wheel.glb", "tiles/flag.glb", "tiles/water1.glb", "tiles/mill.glb"})
+	{
+		const CBinBuffer good = readFile(name);
+		for(unsigned int i = 0; i < rounds; i++)
+		{
+			writeFile("tiles/damaged.glb", damage(good));
+			CGLBFile f;
+			f.load("tiles/damaged.glb");
+		}
+	}
+	fprintf(stderr, "ok   models\n");
+}
+
+static void testTracks(unsigned int rounds)
+{
+	for(const char *name : {"tracks/small.track", "tiles/corner.conf", "cars/ferrarispider.conf"})
+	{
+		const CBinBuffer good = readFile(name);
+		for(unsigned int i = 0; i < rounds / 4; i++)
+		{
+			writeFile(name, damage(good)); //in the folder of the test, which comes first
+			CHeadlessGame game;
+			game.initLocalGame("tracks/small.track");
+			CPlayer player;
+			CObjectChoice choice;
+			choice.m_Filename = "cars/ferrarispider.conf";
+			if(!game.addPlayer(&player, choice) || !game.readyAndLoad() || theWorld->getNumObjects(CDataObject::eMovingObject) == 0) continue;
+			game.setStartTime();
+			for(int step = 0; step < 20; step++) game.step(0.02);
+		}
+		deleteDataFile(name);
+		fprintf(stderr, "ok   %s\n", name);
+	}
+}
+
+int main(int argc, char *argv[])
+{
+	shared_main(argc, argv);
+	unsigned int rounds = argc > 2 ? atoi(argv[2]) : 60;
+	testMessages(rounds);
+	testModels(rounds);
+	testTracks(rounds);
+	return 0;
+}

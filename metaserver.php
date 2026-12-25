@@ -1,203 +1,121 @@
 <?php
-$datafile = "metaserver.dat";
-$logfile = "metaserver.log";
+/*
+The list of servers for online games. Needs PHP 7 or newer, and a folder for its files that
+the web server must not publish: set USTUNTS_METASERVER_DIR, or use the folder "ustunts-metaserver"
+next to the root of the website.
+*/
+const MAX_AGE = 3600; //seconds since the last update
+const MAX_SERVERS = 200, MAX_SERVERS_PER_IP = 5;
+const MAX_LOG = 1000000; //bytes
+
+$dir = getenv("USTUNTS_METASERVER_DIR");
+if($dir === false || $dir === "") $dir = dirname($_SERVER["DOCUMENT_ROOT"] ?: __DIR__) . "/ustunts-metaserver";
+if(!is_dir($dir) && !@mkdir($dir, 0700, true)) fail(500, "The folder for the data doesn't exist");
+
+function fail($code, $text)
+{
+	http_response_code($code);
+	header("Content-Type: text/plain; charset=utf-8");
+	exit($text . "\n");
+}
+
+//One line of valid text, or "" if it is something else
+function getLine($name, $maxLength)
+{
+	$value = $_POST[$name] ?? "";
+	if(!is_string($value) || strlen($value) > $maxLength || !preg_match('/^[^\x00-\x1F\x7F]*$/uD', $value)) return "";
+	return trim($value);
+}
+
+function html($text)
+{
+	return htmlspecialchars($text, ENT_NOQUOTES | ENT_SUBSTITUTE, "UTF-8");
+}
 
 function addLogEntry($text)
 {
-	global $logfile;
-	$fp = fopen($logfile, "a");
-	fwrite($fp, $text);
-	fclose($fp);
+	global $dir;
+	$file = "$dir/metaserver.log";
+	if(is_file($file) && filesize($file) > MAX_LOG) rename($file, "$file.old");
+	$text = preg_replace('/[^\x20-\x7E]/', '?', substr($text, 0, 300));
+	file_put_contents($file, date("c") . " " . $text . "\n", FILE_APPEND | LOCK_EX);
 }
 
-$timenow = time();
+//Every change reads, changes and writes the list while nobody else does
+$lock = fopen("$dir/metaserver.lock", "c");
+if($lock === false || !flock($lock, LOCK_EX)) fail(500, "The data can't be locked");
 
-//Read data
-$serverdatasize = filesize($datafile);
-if($serverdatasize > 0)
+$file = "$dir/metaserver.json";
+$old = is_file($file) ? json_decode(file_get_contents($file), true) : null;
+if(!is_array($old)) $old = array();
+
+$now = time();
+$servers = array_values(array_filter($old, function($s) use($now) { return $now - $s["timestamp"] < MAX_AGE; }));
+
+$ip = $_SERVER["REMOTE_ADDR"] ?? "";
+$set = isset($_POST["setServer"]);
+if($set || isset($_POST["removeServer"]))
 {
-	$fp = fopen($datafile, "r");
-	$serverdata = fread($fp, $serverdatasize);
-	fclose($fp);
+	$port = filter_var($_POST["port"] ?? "", FILTER_VALIDATE_INT, array("options" => array("min_range" => 1, "max_range" => 65535)));
+	if($port === false) fail(400, "Wrong port");
 
-	$serverdata = explode("\n\n", $serverdata);
-	array_pop($serverdata); //Remove the last empty element
-}
-else
-{
-	$serverdata = array();
-}
+	//The new entry replaces the old one
+	$servers = array_values(array_filter($servers, function($s) use($ip, $port) { return $s["ip"] !== $ip || $s["port"] !== $port; }));
 
-foreach($serverdata as $s=>$server)
-{
-	$info = explode("\n", $server);
-	$serverdata[$s] = array(
-		"version" => $info[0],
-		"name" => $info[1],
-		"ipnum" => $info[2],
-		"port" => $info[3],
-		"timestamp" => $info[4]
-		);
-}
-
-$changed = false;
-
-//Process setServer requests
-if($_POST["setServer"] != "")
-{
-	$version = stripslashes($_POST["version"]);
-	$name = stripslashes($_POST["name"]);
-	$ipnum = getenv("REMOTE_ADDR");
-	$port = stripslashes($_POST["port"]);
-
-	echo "Setting server:\n";
-	echo "Version = $version\n";
-	echo "Name = $name\n";
-	echo "IP = $ipnum\n";
-	echo "Port = $port\n";
-	echo "Timestamp = $timenow\n";
-
-	addLogEntry(
-		"setServer\n".
-		"  Version = $version\n".
-		"  Name = $name\n".
-		"  IP = $ipnum\n".
-		"  Port = $port\n".
-		"  Timestamp = $timenow\n".
-		"  Browser = " . getenv("HTTP_USER_AGENT") . "\n"
-		);
-
-	$setserver = array(
-		"version" => $version,
-		"name" => $name,
-		"ipnum" => $ipnum,
-		"port" => $port,
-		"timestamp" => $timenow
-		);
-
-
-	$found = false;
-	foreach($serverdata as $s=>$server)
-		if($server["ipnum"] == $ipnum && $server["port"] == $port)
-		{
-			$serverdata[$s] = $setserver;
-			$found = true;
-		}
-
-	if(!$found)
-		$serverdata[] = $setserver;
-
-	$changed = true;
-}
-
-//Process removeServer requests
-else if($_POST["removeServer"] != "")
-{
-	$ipnum = getenv("REMOTE_ADDR");
-	$port = stripslashes($_POST["port"]);
-
-	addLogEntry(
-		"removeServer\n".
-		"  IP = $ipnum\n".
-		"  port = $port\n".
-		"  Browser = " . getenv("HTTP_USER_AGENT") . "\n"
-		);
-
-	//Remove all matching entries:
-	$newdata = array();
-	foreach($serverdata as $server)
-		if($server["ipnum"] != $ipnum || $server["port"] != $port)
-			$newdata[] = $server;
-	$serverdata = $newdata;
-
-	$changed = true;
-}
-
-//If there is no recognizable POST command
-else
-{
-	addLogEntry(
-		"Page loaded without POST commands\n".
-		"  Browser = " . getenv("HTTP_USER_AGENT") . "\n"
-		);
-}
-
-
-//Remove servers with too old timestamp
-$newdata = array();
-foreach($serverdata as $server)
-	if($timenow - $server["timestamp"] < 3600) //one hour since last update
+	if($set)
 	{
-		$newdata[] = $server;
+		$version = getLine("version", 40);
+		$name = getLine("name", 80);
+		//The client looks for lines with START and END
+		if(!preg_match('/^ULTIMATESTUNTS [0-9.]+$/D', $version) || $name === "") fail(400, "Wrong version or name");
+		$own = count(array_filter($servers, function($s) use($ip) { return $s["ip"] === $ip; }));
+		if($own >= MAX_SERVERS_PER_IP || count($servers) >= MAX_SERVERS) fail(429, "Too many servers");
+		$servers[] = array("version" => $version, "name" => $name, "ip" => $ip, "port" => $port, "timestamp" => $now);
 	}
-	else
-	{
-		$changed = true; //this item is removed
-	}
-$serverdata = $newdata;
-
-//Write data
-if($changed)
-{
-	$fp = fopen($datafile, "w");
-
-	foreach($serverdata as $server)
-	{
-		fwrite($fp, $server["version"]."\n");
-		fwrite($fp, $server["name"]."\n");
-		fwrite($fp, $server["ipnum"]."\n");
-		fwrite($fp, $server["port"]."\n");
-		fwrite($fp, $server["timestamp"]."\n");
-		fwrite($fp, "\n");
-	}
-
-	fclose($fp);
+	addLogEntry(($set ? "setServer" : "removeServer") . " $ip:$port" . ($set ? " $name" : ""));
 }
 
+if($servers !== $old)
+{
+	//Never leave half a file
+	$temporary = "$file.new";
+	if(file_put_contents($temporary, json_encode($servers)) === false || !rename($temporary, $file)) fail(500, "The data can't be saved");
+}
+flock($lock, LOCK_UN);
+
+header("Content-Type: text/html; charset=utf-8");
+header("Content-Security-Policy: default-src 'none'");
+header("X-Content-Type-Options: nosniff");
+ob_start();
 ?>
-<html>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Ultimate Stunts metaserver</title></head>
+<body>
 <h1>Ultimate Stunts metaserver interface</h1>
-The purpose of this page is to connect Ultimate Stunts players
-over the internet with each other. This works as follows:
+<p>The purpose of this page is to connect Ultimate Stunts players
+over the internet with each other. This works as follows:</p>
 <ul>
 	<li>Server programs post their data on this page</li>
 	<li>Client programs read the server list from this page</li>
 </ul>
-Client programs can not really read HTML: instead, they ignore everything
+<p>Client programs can not really read HTML: instead, they ignore everything
 until a single line with the text "START" is found. Then, they read and
-parse the server list, until a line containing "END" is found.
-<p>
-The following section, containing the server list, is used by the client
-program:
+parse the server list, until a line containing "END" is found.</p>
+<p>The following section, containing the server list, is used by the client
+program:</p>
 <pre>
 START
 <?php
-
-$serverdatasize = filesize($datafile);
-if($serverdatasize > 0)
-{
-	$fp = fopen($datafile, "r");
-	echo fread($fp, $serverdatasize);
-	fclose($fp);
-}
-
-//include($datafile);
-
+foreach($servers as $s)
+	echo html($s["version"]) . "\n" . html($s["name"]) . "\n" . html($s["ip"]) . "\n" . $s["port"] . "\n" . $s["timestamp"] . "\n\n";
 ?>
 END
 </pre>
-
-For each server, the first line is a server version identifier string. The meaning of the following
-lines depend on the server version, but an empty line is always the end of the server information.
-The meaning of the lines is as follows, for different versions:
-
-<h3>ULTIMATESTUNTS 0.7.2</h3>
-<ul>
-	<li>Server name</li>
-	<li>IP number</li>
-	<li>UDP port number</li>
-	<li>Last contact timestamp</li>
-</ul>
-
+<p>For each server, the lines are: the version of the network protocol, the name of the server,
+its IP number, its UDP port, and the time of the last contact. An empty line is the end.</p>
+</body>
 </html>
-
+<?php
+header("Content-Length: " . ob_get_length());
+ob_end_flush();
