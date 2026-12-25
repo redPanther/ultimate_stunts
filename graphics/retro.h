@@ -22,7 +22,7 @@
 
 /*
 The original Stunts had 320x200 pixels, and polygons with one color each. This style has:
-- few, large pixels and few colors for the 3D scene (CRetroScreen). The instruments, names
+- large pixels (their size is a setting) and few colors for the 3D scene (CRetroScreen). The instruments, names
   and menus stay sharp, because they have to be readable.
 - textures that only consist of areas with one color (flattenImage)
 - flat shading, one color for the sky, and no shadows or reflections (see the renderer)
@@ -30,6 +30,12 @@ The other graphics settings are not changed, so they are back when the style is 
 */
 
 bool isRetroStyle(); //from the settings
+
+//How large the pixels of the scene are, in pixels of a screen with this height
+int getRetroPixelSize(int screenHeight);
+
+//Whether the dashboard of an imported car has the large pixels of the original
+bool hasOldCockpit();
 
 //Similar colors become one color, so grass is just green, but a road keeps its white lines.
 //Transparency becomes on or off.

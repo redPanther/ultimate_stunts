@@ -10,6 +10,9 @@
 #1990: large pixels, plain colors and no shadows, like the original Stunts
 style = modern
 
+#meta Size of the pixels in the style 1990:|SWITCH:large;medium;small
+retro_pixels = medium
+
 #meta Show a preview of the car in the menu interface?|YESNO
 car_preview = true
 

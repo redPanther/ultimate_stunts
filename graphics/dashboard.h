@@ -61,6 +61,7 @@ protected:
 	std::unique_ptr<CStuntsCockpit> m_Cockpit;
 	bool m_CockpitLoaded = false;
 	GLuint m_CockpitTexture = 0;
+	int m_CockpitScale = 0;
 	bool hasCockpit(unsigned int w, unsigned int h);
 	void drawCockpit(unsigned int w, unsigned int h, const CCar *car);
 

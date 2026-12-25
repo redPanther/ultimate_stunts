@@ -160,6 +160,9 @@ msgstr "Grafik:"
 msgid "As in 1990: in the highest gear, a hill makes you even faster."
 msgstr "Wie 1990: Im höchsten Gang macht dich ein Hügel noch schneller."
 
+msgid "As in the original, with 200 lines."
+msgstr "Wie im Original, mit 200 Zeilen."
+
 msgid "As many frames as possible; the picture can tear."
 msgstr "So viele Bilder wie möglich, das Bild kann aber zerreißen."
 
@@ -1003,6 +1006,9 @@ msgstr "Landschaft"
 msgid "Language"
 msgstr "Sprache"
 
+msgid "Large"
+msgstr "Groß"
+
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Große Pixel, einfache Farben und keine Schatten."
 
@@ -1241,6 +1247,9 @@ msgstr "Nur bei Problemen mit dieser sehr alten Grafikkarte."
 
 msgid "Only for the classic driving physics."
 msgstr "Nur für das klassische Fahrverhalten."
+
+msgid "Only the colors are like in 1990."
+msgstr "Nur die Farben sind wie 1990."
 
 msgid "Only very hard collisions wreck the car."
 msgstr "Nur sehr harte Zusammenstöße zerstören das Auto."
@@ -1571,6 +1580,9 @@ msgstr "Simulationsschritt"
 msgid "Size"
 msgstr "Größe"
 
+msgid "Size of the pixels"
+msgstr "Pixelgröße"
+
 msgid "Sky color:"
 msgstr "Himmelsfarbe:"
 
@@ -1582,6 +1594,9 @@ msgstr "Zeitlupe"
 
 msgid "Slow motion replays"
 msgstr "Zeitlupen"
+
+msgid "Small"
+msgstr "Klein"
 
 msgid "Smoke from damaged cars"
 msgstr "Rauch bei Schäden"

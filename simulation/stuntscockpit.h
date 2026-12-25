@@ -50,6 +50,11 @@ public:
 	//RGBA, eFullWidth * eHeight pixels, the first row is at the top
 	const std::vector<unsigned char> &getPixels() const { return m_Pixels; }
 
+	//The same with 4 times as many pixels in both directions: lines without large steps.
+	//Only makes what has changed since the last time: rows first <= y < last of the result.
+	static constexpr int eFineScale = 4;
+	const std::vector<unsigned char> &getFinePixels(int &first, int &last);
+
 private:
 	struct SBitmap
 	{
@@ -79,6 +84,7 @@ private:
 	int m_GearMiddle = 0;
 
 	std::vector<unsigned char> m_Base, m_Pixels;
+	std::vector<unsigned char> m_FineSource, m_Fine[2]; //what the fine pixels were made of; 2 and 4 times as fine
 	void setPixel(int x, int y, unsigned int color);
 	void draw(const SBitmap *bitmap, int x, int y, const SBitmap *mask = nullptr);
 	void drawNeedle(const SMeter &meter, int number, const SPoint &pos);
