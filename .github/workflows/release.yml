@@ -50,9 +50,13 @@ jobs:
     needs: version
     uses: ./.github/workflows/build.yml
 
+  macos:
+    needs: version
+    uses: ./.github/workflows/macos.yml
+
   publish:
     name: Release
-    needs: [version, build]
+    needs: [version, build, macos]
     if: github.ref_type == 'tag' || inputs.publish
     runs-on: ubuntu-24.04
     permissions:

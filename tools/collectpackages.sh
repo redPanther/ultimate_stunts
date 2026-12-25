@@ -1,7 +1,9 @@
 #!/bin/bash
-# Collects the packages that the workflow "Build" has made, for a release or the preview.
+# Collects the packages that the workflows "Build" and "macOS" have made, for a release or the
+# preview. Packages that are not there are left out.
 # usage: tools/collectpackages.sh ARTIFACTS OUTPUT_FOLDER PREFIX
 set -e
+shopt -s nullglob
 mkdir -p "$2"
 artifacts="$(cd "$1" && pwd)" output="$(cd "$2" && pwd)" prefix="$3"
 for file in "$artifacts"/linux-x86_64/*.AppImage "$artifacts"/macos-*/*.dmg \
@@ -10,8 +12,11 @@ for file in "$artifacts"/linux-x86_64/*.AppImage "$artifacts"/macos-*/*.dmg \
   mv "$file" "$output/$prefix${name#UltimateStunts-}"
 done
 cd "$artifacts"
-mv ultimatestunts-*-windows-x64 UltimateStunts
-zip -qr9 "$output/${prefix}windows-x64.zip" UltimateStunts
+for folder in ultimatestunts-*-windows-x64; do
+  mv "$folder" UltimateStunts
+  zip -qr9 "$output/${prefix}windows-x64.zip" UltimateStunts
+done
 cd "$output"
-sha256sum "$prefix"* >SHA256SUMS
+files=("$prefix"*)
+if [ ${#files[@]} -gt 0 ]; then sha256sum "${files[@]}" >SHA256SUMS; fi
 ls -la
