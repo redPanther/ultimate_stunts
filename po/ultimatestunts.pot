@@ -375,6 +375,9 @@ msgstr ""
 msgid "Choose a car color"
 msgstr ""
 
+msgid "Christmas"
+msgstr ""
+
 msgid "Church"
 msgstr ""
 
@@ -715,6 +718,9 @@ msgstr ""
 msgid "Evening"
 msgstr ""
 
+msgid "Every day."
+msgstr ""
+
 msgid "Every player has separate keys."
 msgstr ""
 
@@ -894,6 +900,9 @@ msgid "Highway road, jump"
 msgstr ""
 
 msgid "Hiscore"
+msgstr ""
+
+msgid "Holidays"
 msgstr ""
 
 msgid "Horizon sky color:"
@@ -1178,6 +1187,9 @@ msgstr ""
 msgid "Network game"
 msgstr ""
 
+msgid "New Year"
+msgstr ""
+
 msgid "New personal best!"
 msgstr ""
 
@@ -1240,6 +1252,9 @@ msgid "Old OpenAL: limit pitch"
 msgstr ""
 
 msgid "On"
+msgstr ""
+
+msgid "On the day"
 msgstr ""
 
 msgid "Only for problems with OpenAL 0.0.8."
@@ -1632,6 +1647,9 @@ msgid "Soft"
 msgstr ""
 
 msgid "Some"
+msgstr ""
+
+msgid "Some decoration on holidays."
 msgstr ""
 
 msgid "Sound"

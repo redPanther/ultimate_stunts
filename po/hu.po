@@ -374,6 +374,9 @@ msgstr "Módosítja az elhaladó autók hangmagasságát."
 msgid "Choose a car color"
 msgstr "Válasszon színt"
 
+msgid "Christmas"
+msgstr "Karácsony"
+
 msgid "Church"
 msgstr "Templom"
 
@@ -714,6 +717,9 @@ msgstr "Hiba: több, mint egy rajt van a pályán\n"
 msgid "Evening"
 msgstr "Este"
 
+msgid "Every day."
+msgstr "Minden nap."
+
 msgid "Every player has separate keys."
 msgstr "Minden játékosnak saját gombjai vannak."
 
@@ -894,6 +900,9 @@ msgstr "Gyorsforgalmi út, ugrató"
 
 msgid "Hiscore"
 msgstr "Toplista"
+
+msgid "Holidays"
+msgstr "Ünnepek"
 
 msgid "Horizon sky color:"
 msgstr "Az ég színe a horizonton:"
@@ -1177,6 +1186,9 @@ msgstr "Éles kanyar (jég)"
 msgid "Network game"
 msgstr "Hálózati játék"
 
+msgid "New Year"
+msgstr "Újév"
+
 msgid "New personal best!"
 msgstr "Új egyéni csúcs!"
 
@@ -1240,6 +1252,9 @@ msgstr "Régi OpenAL: hangmagasság"
 
 msgid "On"
 msgstr "Be"
+
+msgid "On the day"
+msgstr "Az ünnepnapon"
 
 msgid "Only for problems with OpenAL 0.0.8."
 msgstr "Csak az OpenAL 0.0.8 hibái esetén."
@@ -1632,6 +1647,9 @@ msgstr "Lágy"
 
 msgid "Some"
 msgstr "Néhány"
+
+msgid "Some decoration on holidays."
+msgstr "Egy kis díszítés ünnepnapokon."
 
 msgid "Sound"
 msgstr "Hang"

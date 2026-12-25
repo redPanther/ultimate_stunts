@@ -375,6 +375,9 @@ msgstr "Change la hauteur du son des voitures qui passent."
 msgid "Choose a car color"
 msgstr "Sélectionnez une couleur pour la voiture"
 
+msgid "Christmas"
+msgstr "Noël"
+
 msgid "Church"
 msgstr "Église"
 
@@ -715,6 +718,9 @@ msgstr "Erreur : il y a plus d'un départ sur le circuit\n"
 msgid "Evening"
 msgstr "Soir"
 
+msgid "Every day."
+msgstr "Tous les jours."
+
 msgid "Every player has separate keys."
 msgstr "Chaque joueur a ses propres touches."
 
@@ -895,6 +901,9 @@ msgstr "Voie rapide, tremplin"
 
 msgid "Hiscore"
 msgstr "Meilleur score"
+
+msgid "Holidays"
+msgstr "Jours de fête"
 
 msgid "Horizon sky color:"
 msgstr "Couleur du ciel à l'horizon :"
@@ -1178,6 +1187,9 @@ msgstr "Virage serré (glace)"
 msgid "Network game"
 msgstr "Jeu en réseau"
 
+msgid "New Year"
+msgstr "Nouvel An"
+
 msgid "New personal best!"
 msgstr "Nouveau record personnel !"
 
@@ -1241,6 +1253,9 @@ msgstr "Ancien OpenAL : limiter le ton"
 
 msgid "On"
 msgstr "Oui"
+
+msgid "On the day"
+msgstr "Le jour même"
 
 msgid "Only for problems with OpenAL 0.0.8."
 msgstr "Seulement en cas de problèmes avec OpenAL 0.0.8."
@@ -1633,6 +1648,9 @@ msgstr "Doux"
 
 msgid "Some"
 msgstr "Quelques-uns"
+
+msgid "Some decoration on holidays."
+msgstr "Un peu de décoration les jours de fête."
 
 msgid "Sound"
 msgstr "Son"

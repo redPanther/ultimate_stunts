@@ -85,7 +85,7 @@ add_library(us_shared STATIC
   shared/binbuffer.cpp shared/bthread.cpp shared/cfile.cpp shared/cstring.cpp
   shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp
   shared/generalmatrix.cpp shared/generalvector.cpp shared/glbfile.cpp
-  shared/hello.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp shared/stuntsfile.cpp
+  shared/hello.cpp shared/holiday.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp shared/stuntsfile.cpp
   shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/utf8.cpp shared/vector.cpp shared/zipfile.cpp)
 target_include_directories(us_shared PUBLIC shared)
 target_link_libraries(us_shared PUBLIC
@@ -159,7 +159,7 @@ add_executable(ustunts
   ultimatestunts/carviewer.cpp ultimatestunts/gamecamera.cpp
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
-  ultimatestunts/highlights.cpp ultimatestunts/pausepanel.cpp ultimatestunts/raceframes.cpp
+  ultimatestunts/highlights.cpp ultimatestunts/holidayscene.cpp ultimatestunts/pausepanel.cpp ultimatestunts/raceframes.cpp
   ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp ultimatestunts/rearlights.cpp

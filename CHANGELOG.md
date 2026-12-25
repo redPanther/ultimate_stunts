@@ -26,6 +26,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - A new song. The music doesn't always start with the same one any more.
 - **Track packs:** a `.zip` file can have thousands of tracks of the original Stunts. The game shows the progress, asks only once about tracks that already exist, and keeps different tracks with the same name.
 - Typing the beginning of a name, or of a word in it, finds a track or a car in the list.
+- **Holidays:** some decoration at Christmas and on New Year, in the menu and next to the road. It changes nothing about the driving. The setting "Holidays" switches it off, or on for every day.
 - Packages: share tracks as `.zip` files together with their own tiles, and add new tiles to the game. See [doc/packages.md](doc/packages.md).
 
 ### Fixed

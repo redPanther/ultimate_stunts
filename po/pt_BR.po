@@ -375,6 +375,9 @@ msgstr "Altera o tom dos carros que passam."
 msgid "Choose a car color"
 msgstr "Selecione uma cor de carro"
 
+msgid "Christmas"
+msgstr "Natal"
+
 msgid "Church"
 msgstr "Igreja"
 
@@ -715,6 +718,9 @@ msgstr "Erro: mais de uma largada na pista\n"
 msgid "Evening"
 msgstr "Entardecer"
 
+msgid "Every day."
+msgstr "Todos os dias."
+
 msgid "Every player has separate keys."
 msgstr "Cada jogador tem suas próprias teclas."
 
@@ -895,6 +901,9 @@ msgstr "Rodovia, rampa"
 
 msgid "Hiscore"
 msgstr "Recordes"
+
+msgid "Holidays"
+msgstr "Feriados"
 
 msgid "Horizon sky color:"
 msgstr "Cor do céu do horizonte:"
@@ -1178,6 +1187,9 @@ msgstr "Curva fechada (gelo)"
 msgid "Network game"
 msgstr "Jogo em rede"
 
+msgid "New Year"
+msgstr "Ano Novo"
+
 msgid "New personal best!"
 msgstr "Novo recorde pessoal!"
 
@@ -1241,6 +1253,9 @@ msgstr "OpenAL antigo: limitar tom"
 
 msgid "On"
 msgstr "Ligado"
+
+msgid "On the day"
+msgstr "No dia"
 
 msgid "Only for problems with OpenAL 0.0.8."
 msgstr "Só para problemas com o OpenAL 0.0.8."
@@ -1633,6 +1648,9 @@ msgstr "Suave"
 
 msgid "Some"
 msgstr "Alguns"
+
+msgid "Some decoration on holidays."
+msgstr "Um pouco de decoração nos feriados."
 
 msgid "Sound"
 msgstr "Som"

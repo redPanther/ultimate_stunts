@@ -180,6 +180,8 @@ in the menu, switch them off in the settings.
 - **Retro graphics:** in the graphics settings, choose this style for large pixels, plain colors and
   no shadows, as in the original. The instruments and menus stay sharp. The sounds are like on an
   old sound card then; "Sound style" in the sound settings changes that.
+- **Holidays:** at Christmas and on New Year there is some decoration. "Holidays" in the game settings
+  switches it off, or shows it every day.
 - **Ghost car:** your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain).
 

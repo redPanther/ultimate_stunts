@@ -262,7 +262,9 @@ void CUSCore::renderWith(CGameCamera &camera)
 	CGameCamera *old = m_Cameras[0];
 	m_Cameras[0] = &camera;
 	m_Renderer->m_ShowDashboards = false;
+	m_Renderer->m_InMenu = true;
 	m_Renderer->update();
+	m_Renderer->m_InMenu = false;
 	m_Renderer->m_ShowDashboards = true;
 	m_Cameras[0] = old;
 }

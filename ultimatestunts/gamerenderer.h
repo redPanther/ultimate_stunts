@@ -23,6 +23,7 @@
 
 #include "raceeffects.h"
 #include "rearlights.h"
+#include "holidayscene.h"
 #include "signs.h"
 #include "codriver.h"
 #include "renderer.h"
@@ -60,6 +61,7 @@ public:
 
 	//What is drawn over the 3D picture
 	bool m_ShowDashboards = true, m_ShowNames = true;
+	bool m_InMenu = false; //the scene behind the main menu, or the demo
 
 	//The whole track is seen from far away
 	bool m_Overview = false;
@@ -104,6 +106,7 @@ protected:
 	std::unordered_map<int, float> m_RoofHeight; //of the places where it has rained, see viewRain()
 	CRaceEffects m_Effects;
 	CSigns m_Signs;
+	CHolidayScene m_Holiday;
 	bool m_ShowEffects;
 	void updateLamps();
 	static bool hasLight(const CMovingObject *mo); //are the headlights on?

@@ -13,6 +13,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include "holiday.h"
 #include "usgl.h"
 #include <cmath>
 #include <vector>
@@ -201,6 +202,42 @@ void uiShade(float x, float y, float w, float h, float alpha)
 	glEnd();
 }
 
+//A red hat with a white edge; x, y: the middle of the edge
+static void drawHat(float x, float y, float size, float alpha)
+{
+	const float angle = -0.28;
+	auto shape = [&](std::vector<float> p, const SUIColor &color)
+	{
+		for(unsigned int i = 0; i < p.size(); i += 2)
+		{
+			const float px = size * p[i], py = size * p[i + 1];
+			p[i] = x + px * cosf(angle) - py * sinf(angle);
+			p[i + 1] = y + px * sinf(angle) + py * cosf(angle);
+		}
+		uiPolygon(p, color);
+	};
+	auto ball = [&](float cx, float cy, float r, const SUIColor &color)
+	{
+		std::vector<float> p;
+		for(int i = 0; i < 18; i++)
+		{
+			p.push_back(cx + r * cosf(2.0 * M_PI * i / 18));
+			p.push_back(cy + r * sinf(2.0 * M_PI * i / 18));
+		}
+		shape(p, color);
+	};
+	const SUIColor outline(0.05, 0.05, 0.08, alpha), red(0.84, 0.10, 0.12, alpha), dark(0.66, 0.05, 0.08, alpha), white(0.97, 0.97, 0.99, alpha);
+	//The tip hangs down at the right side
+	shape({-0.50, 0.0, 0.50, 0.0, 0.47, 0.30, 0.30, 0.66, 0.02, 0.76, -0.28, 0.52}, outline);
+	shape({0.02, 0.76, 0.02, 0.46, 0.60, 0.30, 0.80, 0.34, 0.52, 0.62, 0.30, 0.72}, outline);
+	shape({-0.45, 0.04, 0.45, 0.04, 0.42, 0.29, 0.27, 0.61, 0.03, 0.71, -0.24, 0.49}, red);
+	shape({0.05, 0.70, 0.10, 0.50, 0.58, 0.35, 0.74, 0.37, 0.50, 0.58, 0.28, 0.67}, dark);
+	ball(0.78, 0.30, 0.165, outline);
+	ball(0.78, 0.30, 0.125, white);
+	shape({-0.60, -0.11, 0.60, -0.11, 0.64, 0.0, 0.60, 0.13, -0.60, 0.13, -0.64, 0.0}, outline);
+	shape({-0.56, -0.07, 0.56, -0.07, 0.60, 0.0, 0.56, 0.09, -0.56, 0.09, -0.60, 0.0}, white);
+}
+
 void uiLogo(float x, float y, float w, float alpha)
 {
 	static CTexture *logo = nullptr;
@@ -232,6 +269,7 @@ void uiLogo(float x, float y, float w, float alpha)
 	glTexCoord2f(0, 1);
 	glVertex2f(x, y + h);
 	glEnd();
+	if(getHoliday() == eChristmas) drawHat(x + 0.872 * w, y + 0.625 * h, 0.105 * w, alpha);
 }
 
 void uiArrow(float x, float y, float size, const SUIColor &color)
