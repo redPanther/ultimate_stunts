@@ -15,6 +15,7 @@
 
 #include <cstdio>
 
+#include "apriljoke.h"
 #include "holiday.h"
 #include "lconfig.h"
 #include "usmisc.h"
@@ -67,5 +68,35 @@ int main(int argc, char *argv[])
 	const EHoliday today = withSetting("on");
 	check(withSetting("") == today && withSetting("nonsense") == today, "without a setting, it depends on the day");
 
+	//Gas and brake are only swapped behind the border, and it always comes earlier
+	CAprilJoke joke;
+	joke.start(false);
+	bool nothing = true;
+	for(float t = 0.0; t < 200.0; t += 0.02)
+	{
+		joke.update(t);
+		if(joke.isSwapped() || joke.getBorder() > 0.0 || joke.hasEnded()) nothing = false;
+	}
+	check(nothing, "no joke on other days");
+	joke.start(true);
+	int number = 0, ends = 0;
+	float swapped = 0.0, visible = 0.0;
+	bool good = true;
+	for(float t = -3.0; t < 300.0; t += 0.02)
+	{
+		const bool before = joke.isSwapped();
+		joke.update(t);
+		visible = joke.getBorder() >= 1.0 ? visible + 0.02 : 0.0;
+		if(joke.isSwapped() && !before)
+		{
+			number++;
+			if(t < 10.0 || visible < 0.7) good = false; //a warning
+		}
+		if(joke.isSwapped() && joke.getBorder() < 1.0) good = false;
+		if(joke.isSwapped()) swapped += 0.02;
+		if(joke.hasEnded()) ends++;
+	}
+	check(good && number >= 6 && number <= 12 && ends >= number - 1 && ends <= number, "the joke comes with a warning");
+	check(swapped < 1.05 * number * CAprilJoke::LENGTH, "and it doesn't take long");
 	return failures == 0 ? 0 : 1;
 }

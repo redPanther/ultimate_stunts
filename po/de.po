@@ -158,6 +158,9 @@ msgstr "Der neue Wert kann nicht eingestellt werden"
 msgid "April 1"
 msgstr "1. April"
 
+msgid "April fool!"
+msgstr "April, April!"
+
 msgid "Arcade"
 msgstr "Arcade"
 

@@ -158,6 +158,9 @@ msgstr "La prise en compte de la nouvelle valeur a échoué"
 msgid "April 1"
 msgstr "1er avril"
 
+msgid "April fool!"
+msgstr "Poisson d'avril !"
+
 msgid "Arcade"
 msgstr "Arcade"
 

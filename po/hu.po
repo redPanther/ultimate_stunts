@@ -157,6 +157,9 @@ msgstr "Az új érték alkalmazása sikertelen"
 msgid "April 1"
 msgstr "Április 1."
 
+msgid "April fool!"
+msgstr "Áprilisi tréfa!"
+
 msgid "Arcade"
 msgstr "Arcade"
 

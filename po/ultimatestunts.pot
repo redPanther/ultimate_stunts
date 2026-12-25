@@ -158,6 +158,9 @@ msgstr ""
 msgid "April 1"
 msgstr ""
 
+msgid "April fool!"
+msgstr ""
+
 msgid "Arcade"
 msgstr ""
 

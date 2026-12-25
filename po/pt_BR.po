@@ -158,6 +158,9 @@ msgstr "Aplicação do novo valor falhou"
 msgid "April 1"
 msgstr "1º de abril"
 
+msgid "April fool!"
+msgstr "Primeiro de abril!"
+
 msgid "Arcade"
 msgstr "Arcade"
 

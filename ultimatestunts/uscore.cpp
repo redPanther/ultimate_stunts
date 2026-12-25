@@ -22,6 +22,8 @@
 
 #include "translate.h"
 
+#include "apriljoke.h"
+#include "holiday.h"
 #include "uscore.h"
 #include "lconfig.h"
 
@@ -98,6 +100,7 @@ bool CUSCore::readyAndLoad(LoadStatusCallback callBackFun)
 	}
 
 	m_FPS = 0.0; //to begin with
+	theAprilJoke.start(m_Jokes && m_GameType == eLocalGame && !m_Demo && isAprilFoolsDay());
 	return true;
 }
 
@@ -109,6 +112,8 @@ bool CUSCore::update()
 		return true;
 	}
 	if(m_PanelOpen) return updatePanel();
+
+	theAprilJoke.update(theWorld->m_LastTime);
 
 	//Simulation update
 	if(!CGameCore::update())
@@ -169,8 +174,16 @@ bool CUSCore::update()
 
 	//Update the output:
 	m_Renderer->update();
+	if(theAprilJoke.getBorder() > 0.0) drawJokeBorder();
 	m_Console->draw();
 	m_SoundSystem->update();
+	if(theAprilJoke.hasEnded())
+	{
+		CChatMessage m;
+		m.m_Message = _("April fool!");
+		m.m_ToMovingObject = -1;
+		theWorld->m_ChatSystem.sendMessage(m);
+	}
 
 	if(canShowHighlights() && m_Highlights.record((const CCar *)theWorld->getMovingObject(m_Cameras[0]->m_PrimaryTarget)))
 	{
@@ -181,6 +194,32 @@ bool CUSCore::update()
 	}
 
 	return retval;
+}
+
+//Crooked, and in all colors
+void CUSCore::drawJokeBorder() const
+{
+	const float w = m_WinSys->getWidth(), h = m_WinSys->getHeight(), now = theWorld->m_LastTime;
+	const float width = 46.0 * uiUnit() * theAprilJoke.getBorder();
+	const int parts = 28; //of every side
+	auto point = [&](int number, bool inside)
+	{
+		//Around the window, counterclockwise from the lower left corner
+		const int side = number / parts % 4;
+		const float part = float(number % parts) / parts, a = 2.0 * M_PI * number / parts;
+		const float depth = inside ? width * (0.75 + 0.35 * sinf(3.0 * a + 5.0 * now) + 0.20 * sinf(7.0 * a - 8.0 * now)) : 0.0;
+		const float along[] = {part * w, w - depth, (1.0f - part) * w, depth}, up[] = {depth, part * h, h - depth, (1.0f - part) * h};
+		return CVector(along[side], up[side], 0);
+	};
+	uiBeginOverlay();
+	for(int i = 0; i < 4 * parts; i++)
+	{
+		auto color = [&](float shift)
+		{ return 0.55f + 0.45f * sinf(2.0 * M_PI * (3.0 * i / parts + shift) + 4.0 * now); };
+		const CVector a = point(i, false), b = point(i + 1, false), c = point(i + 1, true), d = point(i, true);
+		uiPolygon({a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y}, SUIColor(color(0.0), color(0.333), color(0.667), 0.92));
+	}
+	uiEndOverlay();
 }
 
 void CUSCore::openPanel(float time)

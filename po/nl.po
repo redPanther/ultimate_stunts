@@ -158,6 +158,9 @@ msgstr "Toepassen van de nieuwe waarde is mislukt"
 msgid "April 1"
 msgstr "1 april"
 
+msgid "April fool!"
+msgstr "1 april!"
+
 msgid "Arcade"
 msgstr "Arcade"
 
