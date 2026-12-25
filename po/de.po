@@ -1055,9 +1055,6 @@ msgstr "Lichtfarbe:"
 msgid "Light compass direction (degrees):"
 msgstr "Himmelsrichtung des Lichts (Grad):"
 
-msgid "Like in 1990"
-msgstr "Wie 1990"
-
 msgid "Like in older versions: the cars almost never slide."
 msgstr "Wie in älteren Versionen: Die Autos rutschen fast nie."
 
@@ -1447,6 +1444,12 @@ msgstr "Auflösung"
 msgid "Restore the default values on this page?"
 msgstr "Alle Werte auf dieser Seite auf Standard zurücksetzen?"
 
+msgid "Retro"
+msgstr "Retro"
+
+msgid "Retro sounds with the retro graphics."
+msgstr "Retro-Klänge bei Retro-Grafik."
+
 msgid "Return to main menu"
 msgstr "Zurück zum Hauptmenü"
 
@@ -1639,9 +1642,6 @@ msgstr "Geräusche"
 
 msgid "Sound style"
 msgstr "Klangstil"
-
-msgid "Sounds of 1990 for the graphics style of 1990."
-msgstr "Klänge von 1990 beim Grafikstil von 1990."
 
 msgid "Sparks, dents, skid marks"
 msgstr "Funken, Dellen, Spuren"
@@ -2212,6 +2212,9 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Language:"
 #~ msgstr "Sprache"
 
+#~ msgid "Like in 1990"
+#~ msgstr "Wie 1990"
+
 #~ msgid "Main menu"
 #~ msgstr "Hauptmenü"
 
@@ -2254,6 +2257,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Einstellungen wurden verändert. Willst du diese speichern?"
+
+#~ msgid "Sounds of 1990 for the graphics style of 1990."
+#~ msgstr "Klänge von 1990 beim Grafikstil von 1990."
 
 #~ msgid "System's default language"
 #~ msgstr "Sprachauswahl"

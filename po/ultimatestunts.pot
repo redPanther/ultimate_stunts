@@ -1055,9 +1055,6 @@ msgstr ""
 msgid "Light compass direction (degrees):"
 msgstr ""
 
-msgid "Like in 1990"
-msgstr ""
-
 msgid "Like in older versions: the cars almost never slide."
 msgstr ""
 
@@ -1447,6 +1444,12 @@ msgstr ""
 msgid "Restore the default values on this page?"
 msgstr ""
 
+msgid "Retro"
+msgstr ""
+
+msgid "Retro sounds with the retro graphics."
+msgstr ""
+
 msgid "Return to main menu"
 msgstr ""
 
@@ -1638,9 +1641,6 @@ msgid "Sound effects"
 msgstr ""
 
 msgid "Sound style"
-msgstr ""
-
-msgid "Sounds of 1990 for the graphics style of 1990."
 msgstr ""
 
 msgid "Sparks, dents, skid marks"

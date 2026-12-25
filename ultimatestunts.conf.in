@@ -7,7 +7,7 @@
 [graphics]
 
 #meta Graphics style:|SWITCH:modern;1990
-#1990: large pixels, plain colors and no shadows, like the original Stunts
+#1990 (called "Retro" in the menu): large pixels, plain colors and no shadows, like the original Stunts
 style = modern
 
 #meta Size of the pixels in the style 1990:|SWITCH:large;medium;small

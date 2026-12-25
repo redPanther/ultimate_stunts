@@ -189,7 +189,7 @@ void CGameSettings::update()
 	addTab(_("Graphics"));
 	add(SSetting::eChoice, "graphics", "style", "modern", _("Graphics style"));
 	addOption("modern", _("Modern"));
-	addOption("1990", _("Like in 1990"), _("Large pixels, plain colors and no shadows."));
+	addOption("1990", _("Retro"), _("Large pixels, plain colors and no shadows."));
 	if(isRetroStyle())
 	{
 		add(SSetting::eChoice, "graphics", "retro_pixels", "medium", _("Size of the pixels"));
@@ -287,9 +287,9 @@ void CGameSettings::update()
 	addSlider("sound", "soundvolume", "128", 0, 255, 5.1, _("Sound effects"));
 	m_Tabs.back().settings.back().percent = true;
 	add(SSetting::eChoice, "sound", "style", "graphics", _("Sound style"));
-	addOption("graphics", _("Like the graphics"), _("Sounds of 1990 for the graphics style of 1990."));
+	addOption("graphics", _("Like the graphics"), _("Retro sounds with the retro graphics."));
 	addOption("modern", _("Modern"));
-	addOption("1990", _("Like in 1990"), _("Engines and crashes like on an old sound card."));
+	addOption("1990", _("Retro"), _("Engines and crashes like on an old sound card."));
 
 	//CONTROLS
 	addTab(_("Controls"));

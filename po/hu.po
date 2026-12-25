@@ -1054,9 +1054,6 @@ msgstr "Fény színe:"
 msgid "Light compass direction (degrees):"
 msgstr "A fény égtájiránya (fok):"
 
-msgid "Like in 1990"
-msgstr "Mint 1990-ben"
-
 msgid "Like in older versions: the cars almost never slide."
 msgstr "Mint a régi verziókban: az autók szinte sosem csúsznak."
 
@@ -1446,6 +1443,12 @@ msgstr "Felbontás"
 msgid "Restore the default values on this page?"
 msgstr "Visszaállítja az oldal alapértékeit?"
 
+msgid "Retro"
+msgstr "Retró"
+
+msgid "Retro sounds with the retro graphics."
+msgstr "Retró hangok a retró grafikához."
+
 msgid "Return to main menu"
 msgstr "Vissza a főmenübe"
 
@@ -1638,9 +1641,6 @@ msgstr "Hanghatások"
 
 msgid "Sound style"
 msgstr "Hangstílus"
-
-msgid "Sounds of 1990 for the graphics style of 1990."
-msgstr "1990-es hangok az 1990-es grafikához."
 
 msgid "Sparks, dents, skid marks"
 msgstr "Szikrák, horpadások, féknyomok"
@@ -2207,6 +2207,9 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Language:"
 #~ msgstr "Nyelv:"
 
+#~ msgid "Like in 1990"
+#~ msgstr "Mint 1990-ben"
+
 #~ msgid "Main menu"
 #~ msgstr "Főmenü"
 
@@ -2243,6 +2246,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Néhány beállítás megváltozott. Kívánod ezeket menteni?"
+
+#~ msgid "Sounds of 1990 for the graphics style of 1990."
+#~ msgstr "1990-es hangok az 1990-es grafikához."
 
 #~ msgid "System's default language"
 #~ msgstr "Alapértelmezett nyelv"
