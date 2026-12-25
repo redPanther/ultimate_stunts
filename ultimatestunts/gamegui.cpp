@@ -994,6 +994,20 @@ unsigned int CGameGUI::addCarFile(const CString &filename)
 	return i;
 }
 
+//While something takes long
+void CGameGUI::showProgress(const CString &text)
+{
+	CGUIPage *before = m_ChildWidget;
+	m_ChildWidget = &m_LoadingPage;
+	m_LoadingPage.m_Title = "";
+	((CMenu *)m_LoadingPage.m_Widgets[0])->m_Lines.assign(1, text);
+	onResize(0, 0, m_W, m_H);
+	onRedraw();
+	m_WinSys->swapBuffers();
+	SDL_PumpEvents(); //otherwise, the system thinks that the game doesn't answer
+	m_ChildWidget = before;
+}
+
 //Cars, tracks and tiles, of this game or of the original
 CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 {
@@ -1020,23 +1034,46 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 	if(package.cars.empty() && package.tracks.empty() && !package.isEmpty())
 		showMessageBox(_("The tiles have been installed. You can use them in the track editor."));
 
-	CString failedCars, failedTracks;
+	//Only some of the names, because there can be hundreds of them
+	struct SFailed
+	{
+		CString names;
+		int number = 0;
+		void add(const CString &name)
+		{
+			if(number++ < 5) names += (names == "" ? "" : ", ") + name;
+		}
+		CString getText() const { return number > 5 ? names + ", ... (" + number + ")" : names; }
+	} failedCars, failedTracks;
 	for(const SStuntsCar &car : cars)
 	{
 		const CString name = importStuntsCar(car);
 		if(name != "") newCars.push_back(name);
-		else failedCars += (failedCars == "" ? "" : ", ") + car.id;
+		else failedCars.add(car.id);
 	}
+	int existing = 0;
 	for(const SStuntsTrack &t : tracks)
+		if(dataFileExists("tracks/" + t.name + ".track")) existing++;
+	bool overwrite = false;
+	if(existing > 0)
+		overwrite = ask(tracks.size() == 1 ? CString().format(_("File %s already exists. Overwrite?"), 200, tracks[0].name.c_str()) : CString().format(_("%d of these tracks already exist. Overwrite them?"), 200, existing));
+	unsigned int lastProgress = 0;
+	for(unsigned int i = 0; i < tracks.size(); i++)
 	{
-		const CString name = "tracks/" + t.name + ".track";
-		if(dataFileExists(name))
+		const SStuntsTrack &t = tracks[i];
+		if(tracks.size() > 20 && SDL_GetTicks() > lastProgress + 200)
 		{
-			if(!ask(CString().format(_("File %s already exists. Overwrite?"), 200, t.name.c_str()))) continue;
+			showProgress(CString().format(_("Importing tracks: %d of %d"), 100, int(i + 1), int(tracks.size())));
+			lastProgress = SDL_GetTicks();
+		}
+		const CString name = "tracks/" + t.name + ".track";
+		if(existing > 0 && dataFileExists(name))
+		{
+			if(!overwrite) continue;
 			deleteTrackFiles(name); //including the results
 		}
 		if(importStuntsTrack(t.file, name)) newTracks.push_back(name);
-		else failedTracks += (failedTracks == "" ? "" : ", ") + t.name;
+		else failedTracks.add(t.name);
 	}
 
 	ret.cars = newCars.size();
@@ -1052,11 +1089,11 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 	m_RaceSetup->m_CarNames.clear();
 	for(const SCarFile &car : m_CarFiles) m_RaceSetup->m_CarNames.push_back(car.fullname);
 	//In a network game, only the track selection may change the track
-	if(!newTracks.empty() && (!showsCars || (newCars.empty() && m_GameType == LocalGame))) m_TrackFile = newTracks.back();
+	if(!newTracks.empty() && (!showsCars || (newCars.empty() && m_GameType == LocalGame))) m_TrackFile = newTracks.front();
 	m_SceneName = ""; //the car or the track could have been changed
 
-	if(failedCars != "") showMessageBox(CString().format(_("This car can't be read: %s"), 200, failedCars.c_str()));
-	if(failedTracks != "") showMessageBox(CString().format(_("There is no way from the start to the finish: %s"), 200, failedTracks.c_str()));
+	if(failedCars.number > 0) showMessageBox(CString().format(_("This car can't be read: %s"), 300, failedCars.getText().c_str()));
+	if(failedTracks.number > 0) showMessageBox(CString().format(_("There is no way from the start to the finish: %s"), 300, failedTracks.getText().c_str()));
 	//One that is selected now doesn't need a message
 	if(newCars.size() > 1 || (!newCars.empty() && !showsCars))
 		showMessageBox(CString().format(_("Imported cars: %d"), 100, int(newCars.size())));

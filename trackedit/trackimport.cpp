@@ -15,6 +15,8 @@
 
 #include <cctype>
 
+#include <map>
+
 #include "bound.h"
 #include "cfile.h"
 #include "datamanager.h"
@@ -63,11 +65,25 @@ std::vector<SStuntsTrack> readStuntsTracks(const CString &filename)
 	if(!fileExists(filename)) return ret;
 	CBinBuffer data = CFile(filename).readBytes(MAX_FILE_SIZE);
 
-	auto add = [&ret](const CString &name, const CBinBuffer &content)
+	//Large collections have some names twice, in several folders; Windows doesn't see a difference between upper and lower case
+	std::map<CString, CBinBuffer> known;
+	auto add = [&](const CString &name, const CBinBuffer &content)
 	{
 		SStuntsTrack track;
-		track.name = getTrackName(name);
-		if(track.name != "" && track.file.load(content)) ret.push_back(track);
+		const CString base = getTrackName(name);
+		if(base == "" || !track.file.load(content)) return;
+		for(int i = 1;; i++)
+		{
+			track.name = i == 1 ? base : base + "_" + i;
+			CString lower = track.name;
+			lower.toLower();
+			auto other = known.find(lower);
+			if(other != known.end() && other->second == content) return;
+			if(other != known.end()) continue;
+			known[lower] = content;
+			break;
+		}
+		ret.push_back(track);
 	};
 	if(data.size() > 2 && data[0] == 'P' && data[1] == 'K')
 		for(const SZipEntry &entry : readZip(data, ".trk", 65536)) add(entry.name, entry.data);

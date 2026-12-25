@@ -55,6 +55,8 @@ public:
 
 protected:
 	void placeItem(unsigned int offset, const CString &item);
+	bool endsAtFinish(const CRoute &route) const;
+	void findMainRoute();
 	void followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start, int dir);
 	bool undoRoutingFromSplit(vector<CTrack::CCheckpoint> &splitpoints);
 	void trackTRKCorners(unsigned char terrain, unsigned char item,

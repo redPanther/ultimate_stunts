@@ -110,6 +110,7 @@ protected:
 	};
 	vector<SCarFile> m_CarFiles;
 	unsigned int addCarFile(const CString &filename); //or reads it again; returns its index
+	void showProgress(const CString &text);
 	struct SImported
 	{
 		unsigned int cars = 0, tracks = 0;

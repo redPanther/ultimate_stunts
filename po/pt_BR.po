@@ -60,6 +60,10 @@ msgid "%.1f s in the air"
 msgstr "%.1f s no ar"
 
 #, c-format
+msgid "%d of these tracks already exist. Overwrite them?"
+msgstr "%d destas pistas já existem. Substituir?"
+
+#, c-format
 msgid "%d points"
 msgstr "%d pontos"
 
@@ -926,6 +930,10 @@ msgstr "Carros importados: %d"
 #, c-format
 msgid "Imported tracks: %d"
 msgstr "Pistas importadas: %d"
+
+#, c-format
+msgid "Importing tracks: %d of %d"
+msgstr "Importando pistas: %d de %d"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "Em porcentagem. Valores maiores ajudam se o carro vira sozinho."
