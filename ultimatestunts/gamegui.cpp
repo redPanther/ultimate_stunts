@@ -55,6 +55,8 @@
 #include "humanplayer.h"
 #include "hiscorefile.h"
 
+#define MEDALS_FILE "medals.txt"
+
 CUSCore *_USGameCore = nullptr;
 CGUIPage *_LoadingPage = nullptr;
 
@@ -382,6 +384,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	m_CareerLeague = 0;
 	m_Career.load("career.txt");
 	m_Championship.load("championship.txt");
+	m_Medals.load(MEDALS_FILE);
 
 	addMenu(m_CreditsPage, new CLongMenu, 0.0, 0.0, 1.0, 1.0);
 
@@ -391,7 +394,8 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	menu = addMenu(m_HiscorePage, new CMenu, 0.0, 0.38, 1.0, 0.62);
 	menu->m_Selectable = false;
 	menu->m_Columns = {0.0, 0.07, 0.32, 0.72};
-	addMenu(m_HiscorePage, new CMenu, 0.0, 0.0, 1.0, 0.36);
+	addMenu(m_HiscorePage, new CMenu, 0.0, 0.0, 0.48, 0.36);
+	m_MedalPanel = addWidget(m_HiscorePage, new CMedalPanel, 0.50, 0.0, 0.50, 0.36);
 
 	updateMenuTexts();
 }
@@ -679,7 +683,12 @@ void CGameGUI::start()
 		else if(section == "creditsmenu")
 			section = viewCreditsMenu();
 		else if(section == "playgame")
+		{
+			m_GiveMedals = m_GameType == LocalGame && !m_GameCore->m_StuntMode;
+			m_MedalPanel->m_Times = SMedalTimes();
 			section = playGame();
+			m_GiveMedals = false;
+		}
 		else if(section == "hiscore")
 			section = viewHiscore();
 		else
@@ -1841,6 +1850,15 @@ void CGameGUI::updateTrackSelect()
 	m_TrackSelect->m_Info.time = m_TrackInfo.getBestTime();
 	m_TrackSelect->m_Info.driver = m_TrackInfo.getBestDriver();
 	m_TrackSelect->m_Info.ghost = m_TrackInfo.hasGhost();
+	for(const SPlayerDescr &p : m_PlayerDescr)
+	{
+		if(!p.isHuman) continue;
+		//Of the car that is chosen now, if somebody has driven there with it
+		const CString &car = m_CarFiles[p.carIndex].filename, handling = SHandling::fromConfig().getFileSuffix();
+		m_TrackSelect->m_Info.medalTimes = m_Medals.getKnownTimes(m_TrackFile, car, handling, "");
+		m_TrackSelect->m_Info.medal = m_Medals.getMedal(m_TrackFile, car, handling, "");
+		break;
+	}
 }
 
 CString CGameGUI::viewTrackMenu()
@@ -1848,10 +1866,12 @@ CString CGameGUI::viewTrackMenu()
 	const CString oldTrack = m_TrackFile;
 	unsigned int selected = 0;
 	m_TrackSelect->m_Lines.clear();
+	m_TrackSelect->m_Medals.clear();
 	for(const CString &file : getDataDirContents("tracks", ".track"))
 	{
 		if("tracks/" + file == m_TrackFile) selected = m_TrackSelect->m_Lines.size();
 		m_TrackSelect->m_Lines.push_back(file.mid(0, file.length() - 6));
+		m_TrackSelect->m_Medals.push_back(m_Medals.getBestMedal("tracks/" + file, SHandling::fromConfig().getFileSuffix()));
 	}
 	if(m_TrackSelect->m_Lines.empty()) return "mainmenu";
 	prepareScene();
@@ -1969,6 +1989,7 @@ void CGameGUI::deleteTrackFiles(const CString &trackFile)
 			}
 	for(const char *extension : {".repl", ".track"})
 		if(dataFileExists(base + extension, true)) deleteDataFile(base + extension);
+	m_Medals.removeTrack(trackFile);
 }
 
 #define RANDOM_TRACK "tracks/random.track"
@@ -2451,6 +2472,8 @@ bool CGameGUI::load()
 			loadingMenu->m_Lines.push_back(p.name + " " + _(character->description));
 		}
 
+	if(m_GiveMedals) prepareMedals(loadingMenu);
+
 	loadGearbox();
 	if(m_GameType != ViewReplay) //don't add players for a replay
 	{
@@ -2519,6 +2542,7 @@ bool CGameGUI::load()
 			}
 
 			m_Players.push_back(p);
+			m_MedalCars.push_back(m_PlayerDescr[i].isHuman ? choice.m_Filename : CString(""));
 		}
 
 		//add a camera for an AI player if there are no human players:
@@ -2559,9 +2583,54 @@ bool CGameGUI::load()
 	return true;
 }
 
+//Calculates the times on the first race with a car on a track, and shows them while loading
+void CGameGUI::prepareMedals(CMenu *loadingMenu)
+{
+	const CString handling = SHandling::fromConfig().getFileSuffix();
+	m_MedalConditions = m_GameCore->getConditionsText();
+	bool first = true;
+	for(const SPlayerDescr &p : m_PlayerDescr)
+	{
+		if(!p.isHuman) continue;
+		const SMedalTimes times = m_Medals.getTimes(m_TrackFile, m_CarFiles[p.carIndex].filename, handling, m_MedalConditions);
+		if(first && times.exist())
+		{
+			CString line = CString(_("Medals")) + ":";
+			for(EMedal m : {eGoldMedal, eSilverMedal, eBronzeMedal}) line += CString("  ") + getMedalName(m) + " " + getMedalTime(times, m);
+			loadingMenu->m_Lines.insert(loadingMenu->m_Lines.begin() + 1, {"", line});
+		}
+		first = false;
+	}
+}
+
+void CGameGUI::giveMedals()
+{
+	const CString handling = SHandling::fromConfig().getFileSuffix();
+	const CHiscore times = m_GameCore->getHiscore(true);
+	bool first = true;
+	for(unsigned int i = 0; i < m_MedalCars.size() && i < times.size(); i++)
+	{
+		const CString &car = m_MedalCars[i];
+		if(car == "") continue;
+		const EMedal medal = m_Medals.addTime(m_TrackFile, car, handling, m_MedalConditions, times[i].time);
+		//With several players at one computer, the panel is for the best one
+		if(first || medal > m_MedalPanel->m_Medal)
+		{
+			m_MedalPanel->m_Times = m_Medals.getKnownTimes(m_TrackFile, car, handling, m_MedalConditions);
+			m_MedalPanel->m_Medal = medal;
+			m_MedalPanel->m_Best = m_Medals.getMedal(m_TrackFile, car, handling, m_MedalConditions);
+			m_MedalPanel->m_Finished = times[i].time >= 0.0;
+		}
+		first = false;
+	}
+	if(!m_Medals.save(MEDALS_FILE)) printf("Error: the medals could not be saved\n");
+}
+
 void CGameGUI::unload()
 {
 	m_GameCore->stopGame();
+	if(m_GiveMedals) giveMedals();
+	m_MedalCars.clear();
 
 	if(m_Server != nullptr)
 		m_Server->stop();

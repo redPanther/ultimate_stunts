@@ -69,7 +69,7 @@ protected:
 #endif
 
 	unsigned int m_Buffer;
-	bool m_isLoaded;
+	bool m_isLoaded = false;
 #endif
 };
 

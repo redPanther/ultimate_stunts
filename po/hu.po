@@ -83,6 +83,10 @@ msgid "%s is not a track of this game"
 msgstr "A(z) %s nem ennek a játéknak a pályája"
 
 #, c-format
+msgid "%s: %s or faster"
+msgstr "%s: %s vagy gyorsabb"
+
+#, c-format
 msgid "%s: final result"
 msgstr "%s: végeredmény"
 
@@ -229,6 +233,9 @@ msgstr "Legjobb idő visszajátszása"
 msgid "Best time: "
 msgstr "Legjobb idő: "
 
+msgid "Better than the best computer driver!"
+msgstr "Jobb, mint a legjobb gépi versenyző!"
+
 msgid "Better tires"
 msgstr "Jobb gumik"
 
@@ -276,6 +283,9 @@ msgstr "Hídkanyar, bejárat jobbra"
 
 msgid "Bridge road corner, mid piece"
 msgstr "Hídkanyar, középső rész"
+
+msgid "Bronze"
+msgstr "Bronz"
 
 msgid "But my jumps are nicer."
 msgstr "De az én ugrásaim szebbek."
@@ -849,6 +859,9 @@ msgstr "Feladás"
 msgid "Goal"
 msgstr "Cél"
 
+msgid "Gold"
+msgstr "Arany"
+
 msgid "Graphics"
 msgstr "Grafika"
 
@@ -1129,6 +1142,13 @@ msgstr "Maximális"
 msgid "Maximum steps per frame"
 msgstr "Lépések képkockánként (max.)"
 
+#, c-format
+msgid "Medal: %s"
+msgstr "Érem: %s"
+
+msgid "Medals"
+msgstr "Érmek"
+
 msgid "Medium"
 msgstr "Közepes"
 
@@ -1216,6 +1236,9 @@ msgstr "Még nincs legjobb idő"
 
 msgid "No driving aids: the wheels can lock and spin."
 msgstr "Nincs vezetési segítség: a kerekek blokkolhatnak és kipöröghetnek."
+
+msgid "No medal this time"
+msgstr "Ezúttal nincs érem"
 
 msgid "None"
 msgstr "Nincs"
@@ -1593,6 +1616,9 @@ msgstr "Mutatja a baleseteket, a cél után pedig a legjobb mutatványt. Csak eg
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
 msgstr "Mutatja a következő kanyart és a sebességét. A piros azt jelzi, hogy túl gyors vagy."
+
+msgid "Silver"
+msgstr "Ezüst"
 
 msgid "Simple shadows"
 msgstr "Egyszerű árnyékok"

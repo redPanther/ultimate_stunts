@@ -84,6 +84,10 @@ msgid "%s is not a track of this game"
 msgstr "%s ist keine Strecke dieses Spiels"
 
 #, c-format
+msgid "%s: %s or faster"
+msgstr "%s: %s oder schneller"
+
+#, c-format
 msgid "%s: final result"
 msgstr "%s: Endstand"
 
@@ -230,6 +234,9 @@ msgstr "Bestzeit ansehen"
 msgid "Best time: "
 msgstr "Bestzeit: "
 
+msgid "Better than the best computer driver!"
+msgstr "Besser als der beste Computerfahrer!"
+
 msgid "Better tires"
 msgstr "Bessere Reifen"
 
@@ -277,6 +284,9 @@ msgstr "Brückenkurve, Einfahrt nach rechts"
 
 msgid "Bridge road corner, mid piece"
 msgstr "Brückenkurve, Mittelstück"
+
+msgid "Bronze"
+msgstr "Bronze"
 
 msgid "But my jumps are nicer."
 msgstr "Meine Sprünge sind trotzdem schöner."
@@ -850,6 +860,9 @@ msgstr "Aufgeben"
 msgid "Goal"
 msgstr "Ziel"
 
+msgid "Gold"
+msgstr "Gold"
+
 msgid "Graphics"
 msgstr "Grafik"
 
@@ -1130,6 +1143,13 @@ msgstr "Maximum"
 msgid "Maximum steps per frame"
 msgstr "Schritte pro Bild (max.)"
 
+#, c-format
+msgid "Medal: %s"
+msgstr "Medaille: %s"
+
+msgid "Medals"
+msgstr "Medaillen"
+
 msgid "Medium"
 msgstr "Mittel"
 
@@ -1217,6 +1237,9 @@ msgstr "Keine Bestzeit verfügbar"
 
 msgid "No driving aids: the wheels can lock and spin."
 msgstr "Keine Fahrhilfen: Die Räder können blockieren und durchdrehen."
+
+msgid "No medal this time"
+msgstr "Diesmal keine Medaille"
 
 msgid "None"
 msgstr "Keins"
@@ -1594,6 +1617,9 @@ msgstr "Zeigt Unfälle und nach dem Ziel den besten Stunt. Nur mit einem Spieler
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
 msgstr "Zeigt die nächste Kurve und ihr Tempo. Rot heißt, du bist zu schnell."
+
+msgid "Silver"
+msgstr "Silber"
 
 msgid "Simple shadows"
 msgstr "Einfache Schatten"

@@ -21,6 +21,7 @@
 
 #include "carperformance.h"
 #include "cstring.h"
+#include "medals.h"
 #include "widget.h"
 
 /*
@@ -31,6 +32,7 @@ class CSelectPage : public CWidget
 {
 public:
 	std::vector<CString> m_Lines;
+	std::vector<EMedal> m_Medals; //the best one for every line; can be empty
 	std::vector<CString> m_Buttons;
 	CString m_Title;
 	CString m_DroppedFile; //from another program; ends the page
@@ -87,6 +89,8 @@ public:
 	{
 		CString name, length, time, driver; //time is empty if nobody has driven there
 		bool ghost = false;
+		SMedalTimes medalTimes; //of the chosen car, if they are known
+		EMedal medal = eNoMedal;
 	} m_Info;
 
 	//Draws the best way over the picture

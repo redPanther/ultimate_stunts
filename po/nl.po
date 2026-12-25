@@ -84,6 +84,10 @@ msgid "%s is not a track of this game"
 msgstr "%s is geen baan van dit spel"
 
 #, c-format
+msgid "%s: %s or faster"
+msgstr "%s: %s of sneller"
+
+#, c-format
 msgid "%s: final result"
 msgstr "%s: eindstand"
 
@@ -230,6 +234,9 @@ msgstr "Beste tijd bekijken"
 msgid "Best time: "
 msgstr "Beste tijd: "
 
+msgid "Better than the best computer driver!"
+msgstr "Beter dan de beste computerrijder!"
+
 msgid "Better tires"
 msgstr "Betere banden"
 
@@ -277,6 +284,9 @@ msgstr "Brugbocht, ingang naar rechts"
 
 msgid "Bridge road corner, mid piece"
 msgstr "Brugbocht, middenstuk"
+
+msgid "Bronze"
+msgstr "Brons"
 
 msgid "But my jumps are nicer."
 msgstr "Maar mijn sprongen zijn mooier."
@@ -850,6 +860,9 @@ msgstr "Opgeven"
 msgid "Goal"
 msgstr "Doel"
 
+msgid "Gold"
+msgstr "Goud"
+
 msgid "Graphics"
 msgstr "Beeld"
 
@@ -1130,6 +1143,13 @@ msgstr "Maximaal"
 msgid "Maximum steps per frame"
 msgstr "Stappen per beeld (max.)"
 
+#, c-format
+msgid "Medal: %s"
+msgstr "Medaille: %s"
+
+msgid "Medals"
+msgstr "Medailles"
+
 msgid "Medium"
 msgstr "Gemiddeld"
 
@@ -1217,6 +1237,9 @@ msgstr "Nog geen beste tijd"
 
 msgid "No driving aids: the wheels can lock and spin."
 msgstr "Geen rijhulp: de wielen kunnen blokkeren en doorslippen."
+
+msgid "No medal this time"
+msgstr "Deze keer geen medaille"
 
 msgid "None"
 msgstr "Geen"
@@ -1594,6 +1617,9 @@ msgstr "Toont ongelukken, en na de finish de beste stunt. Alleen met één spele
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
 msgstr "Toont de volgende bocht en de snelheid. Rood betekent dat je te snel gaat."
+
+msgid "Silver"
+msgstr "Zilver"
 
 msgid "Simple shadows"
 msgstr "Eenvoudige schaduwen"

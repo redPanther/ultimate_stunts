@@ -182,6 +182,8 @@ in the menu, switch them off in the settings.
   old sound card then; "Sound style" in the sound settings changes that.
 - **Holidays:** at Christmas and on New Year there is some decoration. "Holidays" in the game settings
   switches it off, or shows it every day.
+- **Medals:** gold, silver and bronze in a quick race. A computer player sets the times for every track
+  and car. They are shown after the race and in the list of the tracks.
 - **Ghost car:** your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain).
 
