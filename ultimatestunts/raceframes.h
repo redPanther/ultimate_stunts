@@ -29,7 +29,7 @@ struct SRaceFrame
 		CVector position, velocity;
 		CMatrix orientation;
 		float steering[4], rotation[4], height[4];
-		float damage;
+		float damage, brakeLight;
 		int state; //CCarRuleStatus::eState
 	};
 	float time = 0.0;

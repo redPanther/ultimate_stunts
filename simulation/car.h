@@ -113,6 +113,13 @@ public:
 	float getEnginePitch() const;
 
 	CVector m_LampPos; //right headlight, in the coordinates of the body; the left one is mirrored
+	struct
+	{
+		CString parts; //names in the model, separated by semicolons
+		CVector pos; //of the right one, if there are no such parts; z = 0: there are none
+		float radius = 0.05;
+	} m_RearLamps;
+	float m_BrakeLight = 0.0; //0.0 = off, 1.0 = on
 
 
 	//State variables:

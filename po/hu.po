@@ -646,6 +646,9 @@ msgstr "Üres"
 msgid "End the race"
 msgstr "Verseny befejezése"
 
+msgid "Engines"
+msgstr "Motorok"
+
 msgid "Enter a name for the server:"
 msgstr "Írja be a szerver nevét:"
 
