@@ -1,0 +1,243 @@
+# Changelog
+
+All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
+
+## 0.9.0 – 2026-12-25
+
+See also the [release notes](doc/releases/0.9.0.md).
+
+### Security
+
+Version 0.8.0 and probably all older ones have these problems, so please update before playing over a network.
+
+- The server of a network game sent any file of the computer to anybody who asked for it. Now it only sends files of the game, and the client only saves such files. (#4)
+- Damaged or malicious messages, models and tracks could crash the server and the clients, or end the game. They are refused now. (#6)
+- One client that joined and then said nothing blocked the server forever. Now it is skipped after 30 seconds. (#6)
+- Players could control the cars of others. The numbers of clients, players and downloads had no limits. (#6)
+- The metaserver checks and escapes everything that it gets, and keeps its data outside the website. **It needs PHP 7 or newer and a folder for its data**, see the beginning of `metaserver.php`. (#6)
+
+### Added
+
+- Import of tracks of the original *Stunts*, also from zip files
+- Import of cars of the original *Stunts*, with model, colors, engine and gears
+- Brake lights on all cars, and rear lights at night, also in replays and network games (#5)
+- Own volume for the engines (#5)
+- Installer for Windows, next to the portable zip file (#1)
+- Latin, Greek and Cyrillic letters of the European languages in all texts and names (#2)
+
+### Changed
+
+- All texts and files are UTF-8. Names in old settings and results are still read. (#2)
+- The track map can be seen in every weather
+- A track that can't be loaded leads back to the menu instead of ending the game (#6)
+
+### Fixed
+
+- Windows: pictures were missing if the folder of the game had letters like "ü" in its name. Needs Windows 10 version 1903 or newer. (#2)
+- Hungarian: "ő" and "ű" instead of similar letters (#2)
+- Server names with special characters in the list of online games, and answers of metaservers without a length (#6)
+
+### Development
+
+- GitHub builds new pull requests and `main`, but not every push any more. macOS has its own workflow, and the dev preview doesn't wait for it. (#1, #3)
+- New tests: a race with the real server after an attack, file transfers, damaged files, UTF-8, and brake lights in replays. The actions of the workflows have fixed versions.
+
+## 0.8.0 – 2026-12-23
+
+The first release of the continuation on GitHub, see also the [release notes](doc/releases/0.8.0.md).
+
+### Added
+
+- Four driving models with a handbrake and drifts, and automatic or manual gearboxes
+- Damage with visible dents, in five levels of difficulty
+- Career with money, repairs and tuning in four leagues, championships and quick races
+- Stunt mode with points and combinations
+- Opponents with a character of their own, and a ghost car with your best time
+- Pause with a replay of the race: go back to any moment, and drive on from there
+- Slow motion of the best stunt
+- Road signs, a co-driver, and optional help in corners
+- Random tracks, each tested by a computer player
+- Times of day, fog and rain
+- Gamepads with vibration, in the race and in all menus
+- Three new cars and eight new tracks
+- Choice of the language at the first start
+- Packages for Linux (AppImage), Windows and macOS
+
+### Changed
+
+- New graphics with shaders, shadows and a realistic sky
+- New menus with a road and a demo race, and new pages for tracks and cars
+- New computer player: it finishes 29 of 30 tracks instead of 5 of 22
+- Track editor with mouse and gamepad, and a test drive at the press of a key
+- Emblems of our own instead of the logos of car makers
+- All translations are complete
+- SDL2, CMake and C++20 instead of SDL 1.2 and Autotools
+
+### Fixed
+
+- Cars were launched into the air, sank into the ground or got invalid positions
+- Many memory errors
+- Broken sound files could stop the game
+
+## The original project
+
+By CJP and others, first on their own website and on [SourceForge](https://sourceforge.net/projects/ultimatestunts/).
+Put together from the [planning page](https://ultimatestunts.nl/index.php?page=5&lang=en) of the
+[old website](https://ultimatestunts.nl/), in short words. Versions without a date have none there either.
+
+### 0.7.8 – January 2017
+
+The last state of the source code (SVN r300), and the base of this repository. There is no known list of its changes.
+
+### 0.7.7 – 2012-09-07
+
+- Many new cars by Guido Consogno, and a new picture behind the menu
+- Installation on Windows Vista and 7
+
+### 0.7.6 – 2011-02-03
+
+- Collisions between cars are more accurate
+- Track editor: environment, and changing the size of a track
+- Pause, easier setting of keys, better joysticks
+- Music as Ogg files with libvorbisfile; OpenAL on Windows, too
+
+### 0.7.5 – 2008-06-23
+
+- Cars are a bit easier to drive, and the settings easier to understand
+- The track editor finds the route by itself
+- Tracks can use the `.conf` files of tiles directly
+
+### 0.7.4 – 2008-01-29
+
+- Wrecked cars smoke; crashes are also part of replays and network games
+- More settings for the environment, and a better sky
+- Track editor: changing the collection of tiles
+- Better support of Mac OS X
+
+### 0.7.3 – 2007-10-16
+
+- Cars can be wrecked
+- Better sounds of collisions, a new mouse cursor, and finer settings for steering
+- Compass in the track editor
+
+### 0.7.2 – 2007-08-08
+
+- The track editor is a part of the game, and easier to use
+- Online games with a list of servers
+- Subaru Impreza, better tiles, and models from Blender as `.obj`
+
+### 0.7.1 – 2007-05-22
+
+- Map of the track during the race
+- Pictures of the horizon, and a window for choosing files
+- Repairs for the sound with OpenAL
+
+### 0.7.0 – 2007-01-23
+
+- First functions for changing tracks in the track editor
+- Settings can be changed in the game
+- Light that depends on the place, like in tunnels, and tiles that move
+- Ferrari F40
+
+### 0.6.3 – 2006-10-13
+
+- Choice of the car color, with a preview
+- Waves on water, lens flares, and JPEG textures
+- A first simple computer player
+
+### 0.6.2 – 2006-08-25
+
+- Beginning of the track editor, with the import of old Stunts tracks
+- Dashboards and shadows of the cars
+- Porsche 911, new tiles and tracks
+- Windows: the language is chosen automatically
+
+### 0.6.1 – 2006-01-12
+
+- Replays
+- Search for servers in the local network, and smoother network games
+- Jeep, and a page with credits
+
+### 0.6.0 – 2005-12-02
+
+- Network games download missing files, and exchange rules and best times
+- A camera closer behind the car, and exact times at the finish
+- New default track, and LWO models
+
+### 0.5.6 – 2005-09-14
+
+- Best times are shown and saved
+- `make install` works, and files of the user have their own folder
+
+### 0.5.5 – 2005-05-26
+
+- Time penalties, sounds of collisions, light at night, more tiles
+
+### 0.5.4 – 2005-03-31
+
+- Own physics engine instead of ODE
+
+### 0.5.3 – 2005-02-25
+
+- Faster graphics with vertex arrays, the `.glb` format for models, and menus in several languages
+
+### 0.5.2 – 2005-01-28
+
+- First network games in the new structure, typing of texts, downforce, a new car and a new track
+
+### 0.5.1 – 2004-12-23
+
+- Better looking menus, textures on cars, and an easier installation
+
+### 0.5.0 – 2004-11-18
+
+- New user interface with text menus, and 3DS models
+
+### 0.4.x: collisions and physics
+
+- **0.4.7** – 2004-10-13: new renderer with real reflections, split screen, OpenAL
+- **0.4.6** – 2004-09-15: automatic gearbox, several cars, grip depends on the ground, transparency
+- **0.4.5** – 2004-08-23: loopings, sound of sliding tires, a larger track
+- **0.4.4** – 2004-06-14: complete simulation of a car
+- **0.4.3** – 2004-06-02: physics with ODE, beginning of the car simulation
+- **0.4.2** – 2004-03-12: cars rotate, and react better to collisions
+- **0.4.1** – 2003-12-03: collisions with the faces of the models
+- **0.4.0** – 2003-10-21: first simple collisions
+
+### 0.3.x: a new beginning
+
+- **0.3.4** – 2003-09-19: wheels are separate from the car, lists of music
+- **0.3.3** – 2003-07-08: choice of the track, tiles that are larger than one square
+- **0.3.2** – 2003-04-23: new tiles and cameras, and the tile editor is back
+- **0.3.1** – 2003-03-12: sound and joysticks are back, with sound in 3D
+- **0.3.0** – 2003-02-10: written again with SDL, playable without a server; without network and sound at first
+
+### 0.2.x: cars and sound
+
+- **0.2.4** – 2003-01-21: other sizes of tiles and cars
+- **0.2.3** – 2002-11-20: sound with FMOD, and an opponent for tests
+- **0.2.2** – 2002-11-07: view to the back, joysticks on Linux
+- **0.2.1** – 2002-11-01: better cars and places at the start, a picture around the world
+- **0.2.0** – 2002-10-09: first real cars
+
+### 0.1.x: client and server
+
+- **0.1.7** – 2002-10-01: choice of the port, more commands for the server
+- **0.1.6** – 2002-09-17: joysticks, and a change of the resolution on some systems
+- **0.1.5** – 2002-09-04: games with several players work
+- **0.1.4** – 2002-07-23: fog
+- **0.1.3**: repair of a memory error
+- **0.1.2** – 2002-07-10: better light, and repairs
+- **0.1.1** – 2002-07-04: client and server work together
+- **0.1.0**: tile editor, first network code, water and coasts
+
+### 0.0.x: the first steps
+
+- **0.0.9**: picture in the background
+- **0.0.8**: triangle strips
+- **0.0.7** – 2002-06-03: drawing while nothing else happens
+- **0.0.6** – 2002-06-03: file with settings
+- **0.0.5** – 2002-05-30: smaller textures far away
+- **0.0.4** – 2002-05-24: whole tracks from a file
+
+Before that, until June 2001, there were three attempts: with SVGAlib, with Qt, and with GLUT.

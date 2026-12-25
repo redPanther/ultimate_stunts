@@ -1,5 +1,5 @@
 sysconf_DATA = ultimatestunts.conf
-EXTRA_DIST = m4/ChangeLog  config.rpath ultimatestunts.conf ultimatestunts.kdevprj AUTHORS COPYING ChangeLog INSTALL README TODO
+EXTRA_DIST = m4/ChangeLog  config.rpath ultimatestunts.conf ultimatestunts.kdevprj AUTHORS COPYING CHANGELOG.md INSTALL README TODO
 
 CFLAGS=-Wall
 

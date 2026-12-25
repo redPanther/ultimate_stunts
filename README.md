@@ -85,7 +85,10 @@ After every successful build of `main`, the workflow "Dev preview" replaces the 
 the [website](https://redpanther.github.io/ultimate_stunts/#install); there is only the newest one.
 The packages for macOS come from the workflow "macOS" and can be older, because GitHub has too few runners for it.
 
-To release a version, set it in `CMakeLists.txt`, describe it in `doc/releases/`, and push that. Then push a tag with the same
+The changes since the last version are in [CHANGELOG.md](CHANGELOG.md).
+
+To release a version, set it in `CMakeLists.txt`, describe it in `doc/releases/`, give the section "Unreleased" of
+`CHANGELOG.md` its number and date, and push that. Then push a tag with the same
 number, like `v0.8.0`, or start the workflow "Release" in
 [Actions](https://github.com/redPanther/ultimate_stunts/actions/workflows/release.yml) with
 "publish". It builds all packages, makes a
