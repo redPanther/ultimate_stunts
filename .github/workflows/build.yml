@@ -1,10 +1,14 @@
 name: Build
 
+# Only when a pull request is opened, and after the merge: the runners for macOS are scarce.
+# To test a branch in between, start this workflow by hand.
 on:
   push:
-    branches-ignore: [gh-pages]
+    branches: [main]
   pull_request:
+    types: [opened, reopened, ready_for_review]
   workflow_call: # by release.yml
+  workflow_dispatch:
 
 permissions:
   contents: read
