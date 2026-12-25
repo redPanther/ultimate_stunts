@@ -13,14 +13,15 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ### Added
 
-- Graphics style "Like in 1990", in the graphics settings: large pixels, plain colors, and no shadows or reflections. The instruments and menus stay sharp. The size of the pixels can be chosen; "Large" has 200 lines, as the original. It is also much faster on slow computers. (#8)
+- Graphics style "Retro", in the graphics settings: large pixels, plain colors, and no shadows or reflections. The instruments and menus stay sharp. The size of the pixels can be chosen; "Large" has 200 lines, as the original. It is also much faster on slow computers. (#8)
 - Graphics quality in one setting: low, medium, high or maximum. Single settings can still be changed. (#9)
 - **Power gear**, the famous bug of the original, in the game settings: with enough speed in the highest gear, a hill or a jump makes the car much faster, and grass doesn't slow it down. It has its own best times and ghosts. Off by default, and not in network games.
 - Track editor: new tiles turn to the direction of the road by themselves. R still turns them by hand, and A switches this off.
 - **Original dashboards:** cars imported from the original Stunts bring their own dashboard for the view out of the car, with the steering wheel, the needles or digits, and the gear lever that shows up when shifting. Import cars again that you already have.
 - **Car packs:** import one or many cars with one `.zip` file, cars of the original Stunts as well as cars made for this game. The `.zip` files of single cars can also be together in another one. Drop the file onto the window in the main menu, the car selection or the track selection; everything that is in it gets imported.
 - The game remembers the players with their names, cars and colors, and the last track. At the first start, it asks for your name, for the best times.
-- **Sounds like in 1990:** engine, tires and crashes like on an old sound card. They belong to the graphics style "Like in 1990", or can be chosen in the sound settings.
+- **More parts of the original tracks:** ramps of bridges, with pillars or solid, wide corners with a split, cactuses and gas stations. Before, the import replaced them with similar ones, or left them out. They are in the track editor too. Import tracks again that you already have.
+- **Retro sounds:** engine, tires and crashes like on an old sound card. They belong to the graphics style "Retro", or can be chosen in the sound settings.
 - A crash sounds like what was hit: stone, metal, wood or grass, also in replays and network games.
 - A new song. The music doesn't always start with the same one any more.
 - **Track packs:** a `.zip` file can have thousands of tracks of the original Stunts. The game shows the progress, asks only once about tracks that already exist, and keeps different tracks with the same name.
@@ -35,7 +36,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - The picture of the car was dark when configuring a player.
 - If the graphics card can't do 8x anti-aliasing, the game now uses 4x or 2x instead of none.
 - Reflections on the cars need less computing time with a large viewing distance.
-- The style "Like in 1990" had some fog in clear weather.
+- The style "Retro" had some fog in clear weather.
 - A damaged picture of a track or a car could end the game.
 
 ## 0.9.0 – 2026-12-25

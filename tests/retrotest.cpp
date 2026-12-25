@@ -1,4 +1,4 @@
-//The textures of the graphics style "Like in 1990": few colors, but nothing important gets lost
+//The textures of the graphics style "Retro": few colors, but nothing important gets lost
 #include <cstdio>
 #include <cstdlib>
 #include <map>

@@ -171,7 +171,14 @@ static CTrack::CRoute getCompleteRoute(const CTrack &track, unsigned int number)
 void CDrivingLine::create(unsigned int routeNumber)
 {
 	const CTrack &track = *(theWorld->getTrack());
-	const CTrack::CRoute route = getCompleteRoute(track, routeNumber);
+	CTrack::CRoute route = getCompleteRoute(track, routeNumber);
+	//A wide corner only touches this tile, so the way goes diagonally past its middle
+	for(unsigned int i = 1; i + 1 < route.size(); i++)
+	{
+		const CTrack::CCheckpoint &a = route[i - 1], &b = route[i + 1];
+		if(abs(a.x - b.x) == 1 && abs(a.z - b.z) == 1 && isTile(findTile(track, route[i]), "corner2x2_midsplit"))
+			route.erase(route.begin() + i);
+	}
 	const CVector up(0, 1, 0);
 
 	clear();

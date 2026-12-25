@@ -288,6 +288,9 @@ msgstr "Acheter %s pour %s ? Elle peut participer à partir de cette ligue : %s.
 msgid "Buy a car"
 msgstr "Acheter une voiture"
 
+msgid "Cactuses"
+msgstr "Cactus"
+
 msgid "Camera"
 msgstr "Caméra"
 
@@ -817,6 +820,9 @@ msgstr "Manette"
 msgid "Garage"
 msgstr "Garage"
 
+msgid "Gas station"
+msgstr "Station-service"
+
 msgid "Gear down"
 msgstr "Rétrograder"
 
@@ -1048,9 +1054,6 @@ msgstr "Couleur de la lumière :"
 
 msgid "Light compass direction (degrees):"
 msgstr "Direction de la lumière (degrés) :"
-
-msgid "Like in 1990"
-msgstr "Comme en 1990"
 
 msgid "Like in older versions: the cars almost never slide."
 msgstr "Comme dans les anciennes versions : les voitures ne glissent presque jamais."
@@ -1377,6 +1380,12 @@ msgstr "Courses"
 msgid "Rain"
 msgstr "Pluie"
 
+msgid "Ramp of a bridge"
+msgstr "Rampe d'un pont"
+
+msgid "Ramp of a solid bridge"
+msgstr "Rampe d'un pont massif"
+
 msgid "Random"
 msgstr "Aléatoire"
 
@@ -1434,6 +1443,12 @@ msgstr "Résolution"
 
 msgid "Restore the default values on this page?"
 msgstr "Rétablir les valeurs par défaut de cette page ?"
+
+msgid "Retro"
+msgstr "Rétro"
+
+msgid "Retro sounds with the retro graphics."
+msgstr "Sons rétro avec les graphismes rétro."
 
 msgid "Return to main menu"
 msgstr "Retour au menu principal"
@@ -1627,9 +1642,6 @@ msgstr "Effets sonores"
 
 msgid "Sound style"
 msgstr "Style sonore"
-
-msgid "Sounds of 1990 for the graphics style of 1990."
-msgstr "Sons de 1990 avec le style graphique de 1990."
 
 msgid "Sparks, dents, skid marks"
 msgstr "Étincelles, bosses, traces"
@@ -2003,6 +2015,18 @@ msgstr "Virage large, entrée à droite (glace)"
 msgid "Wide corner (Ice), mid section"
 msgstr "Virage large, partie centrale (glace)"
 
+msgid "Wide corner split to the left"
+msgstr "Grande bifurcation à gauche"
+
+msgid "Wide corner split to the left, mid section"
+msgstr "Grande bifurcation à gauche, milieu"
+
+msgid "Wide corner split to the right"
+msgstr "Grande bifurcation à droite"
+
+msgid "Wide corner split to the right, mid section"
+msgstr "Grande bifurcation à droite, milieu"
+
 msgid "Wide corner, entering to the left"
 msgstr "Virage large, entrée à gauche"
 
@@ -2185,6 +2209,9 @@ msgstr "le chemin n'est pas complet"
 #~ msgid "Language:"
 #~ msgstr "Langue :"
 
+#~ msgid "Like in 1990"
+#~ msgstr "Comme en 1990"
+
 #~ msgid "Main menu"
 #~ msgstr "Menu principal"
 
@@ -2224,6 +2251,9 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Certains règlages ont changé. Souhaitez-vous les enregistrer?"
+
+#~ msgid "Sounds of 1990 for the graphics style of 1990."
+#~ msgstr "Sons de 1990 avec le style graphique de 1990."
 
 #~ msgid "System's default language"
 #~ msgstr "Langue par défaut du système"

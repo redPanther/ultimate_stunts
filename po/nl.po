@@ -288,6 +288,9 @@ msgstr "%s kopen voor %s? Hij mag meedoen vanaf deze liga: %s."
 msgid "Buy a car"
 msgstr "Koop een auto"
 
+msgid "Cactuses"
+msgstr "Cactussen"
+
 msgid "Camera"
 msgstr "Camera"
 
@@ -817,6 +820,9 @@ msgstr "Gamepad"
 msgid "Garage"
 msgstr "Garage"
 
+msgid "Gas station"
+msgstr "Tankstation"
+
 msgid "Gear down"
 msgstr "Terugschakelen"
 
@@ -1048,9 +1054,6 @@ msgstr "Lichtkleur:"
 
 msgid "Light compass direction (degrees):"
 msgstr "Kompasrichting van het licht (graden):"
-
-msgid "Like in 1990"
-msgstr "Zoals in 1990"
 
 msgid "Like in older versions: the cars almost never slide."
 msgstr "Zoals in oudere versies: de auto's glijden bijna nooit."
@@ -1377,6 +1380,12 @@ msgstr "Races"
 msgid "Rain"
 msgstr "Regen"
 
+msgid "Ramp of a bridge"
+msgstr "Oprit van een brug"
+
+msgid "Ramp of a solid bridge"
+msgstr "Oprit van een massieve brug"
+
 msgid "Random"
 msgstr "Willekeurig"
 
@@ -1434,6 +1443,12 @@ msgstr "Resolutie"
 
 msgid "Restore the default values on this page?"
 msgstr "De standaardwaarden op deze pagina herstellen?"
+
+msgid "Retro"
+msgstr "Retro"
+
+msgid "Retro sounds with the retro graphics."
+msgstr "Retrogeluiden bij de retrographics."
 
 msgid "Return to main menu"
 msgstr "Terug naar het hoofdmenu"
@@ -1627,9 +1642,6 @@ msgstr "Geluidseffecten"
 
 msgid "Sound style"
 msgstr "Geluidsstijl"
-
-msgid "Sounds of 1990 for the graphics style of 1990."
-msgstr "Geluiden van 1990 bij de grafische stijl van 1990."
 
 msgid "Sparks, dents, skid marks"
 msgstr "Vonken, deuken, remsporen"
@@ -2003,6 +2015,18 @@ msgstr "Wijde bocht, ingang naar rechts (ijs)"
 msgid "Wide corner (Ice), mid section"
 msgstr "Wijde bocht, middenstuk (ijs)"
 
+msgid "Wide corner split to the left"
+msgstr "Wijde splitsing naar links"
+
+msgid "Wide corner split to the left, mid section"
+msgstr "Wijde splitsing naar links, midden"
+
+msgid "Wide corner split to the right"
+msgstr "Wijde splitsing naar rechts"
+
+msgid "Wide corner split to the right, mid section"
+msgstr "Wijde splitsing naar rechts, midden"
+
 msgid "Wide corner, entering to the left"
 msgstr "Wijde bocht, ingang naar links"
 
@@ -2173,6 +2197,9 @@ msgstr "de route is niet volledig"
 #~ msgid "Language:"
 #~ msgstr "Taal:"
 
+#~ msgid "Like in 1990"
+#~ msgstr "Zoals in 1990"
+
 #~ msgid "Main menu"
 #~ msgstr "Hoofdmenu"
 
@@ -2197,6 +2224,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Sommige instellingen zijn veranderd. Wilt u de instellingen opslaan?"
+
+#~ msgid "Sounds of 1990 for the graphics style of 1990."
+#~ msgstr "Geluiden van 1990 bij de grafische stijl van 1990."
 
 #~ msgid "System's default language"
 #~ msgstr "Standaardtaal van het systeem"

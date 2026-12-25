@@ -25,12 +25,27 @@ With files: imports them, and lets a computer player drive there.
 
 #include "cfile.h"
 #include "datafile.h"
+#include "edittrack.h"
+#include "lconfig.h"
+#include "material.h"
+#include "tilemodel.h"
 #include "rulecontrol.h"
 #include "trackgenerator.h"
 #include "trackimport.h"
 #include "usmisc.h"
 #include "usmacros.h"
 #include "zipfile.h"
+
+class CImportManagerForTest : public CDataManager
+{
+protected:
+	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override
+	{
+		if(type == CDataObject::eMaterial) return new CMaterial(this);
+		if(type == CDataObject::eTileModel) return new CTileModel(this);
+		return CDataManager::createObject(filename, plist, type);
+	}
+};
 
 static bool failed = false;
 
@@ -250,6 +265,33 @@ int main(int argc, char *argv[])
 		routes.pop_back();
 		d = CRuleControl::getSmallestDistance(routes, {4, -1, -1}, from, to);
 		check(d == 0.0 && from.route == 1, "routes that only start on each other");
+	}
+
+	{
+		//Every part of the original has a tile, and all files of the tiles exist
+		CLConfig conf(CDataFile("misc/trackedit.conf").useExtern());
+		CImportManagerForTest manager;
+		CEditTrack all(&manager);
+		check(all.load(conf.getValue("trkimport", "templatefile"), CParamList()), "all tiles can be loaded");
+		const int numTiles = manager.getNumObjects(CDataObject::eTileModel);
+		bool complete = true;
+		for(int item = 4; item <= 0xb5; item++)
+		{
+			CString rest = conf.getValue("trkimport", CString().format("tile_%02x", 20, item));
+			int parts = 0;
+			for(int x, y, h, tile, r, z; sscanf(rest.c_str(), " %d,%d,%d:%d/%d/%d;", &x, &y, &h, &tile, &r, &z) == 6; parts++)
+			{
+				if(tile < 1 || tile >= numTiles || r < 0 || r > 3) complete = false;
+				const int end = rest.inStr(';');
+				rest = end < 0 ? CString("") : rest.mid(end + 1);
+			}
+			if(parts == 0)
+			{
+				fprintf(stderr, "no tile for item %02x\n", item);
+				complete = false;
+			}
+		}
+		check(complete, "there is a tile for every part of the original");
 	}
 
 	deleteDataFile("tracks/broken.track"); //of an earlier test

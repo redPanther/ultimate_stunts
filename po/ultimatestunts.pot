@@ -288,6 +288,9 @@ msgstr ""
 msgid "Buy a car"
 msgstr ""
 
+msgid "Cactuses"
+msgstr ""
+
 msgid "Camera"
 msgstr ""
 
@@ -817,6 +820,9 @@ msgstr ""
 msgid "Garage"
 msgstr ""
 
+msgid "Gas station"
+msgstr ""
+
 msgid "Gear down"
 msgstr ""
 
@@ -1047,9 +1053,6 @@ msgid "Light color:"
 msgstr ""
 
 msgid "Light compass direction (degrees):"
-msgstr ""
-
-msgid "Like in 1990"
 msgstr ""
 
 msgid "Like in older versions: the cars almost never slide."
@@ -1377,6 +1380,12 @@ msgstr ""
 msgid "Rain"
 msgstr ""
 
+msgid "Ramp of a bridge"
+msgstr ""
+
+msgid "Ramp of a solid bridge"
+msgstr ""
+
 msgid "Random"
 msgstr ""
 
@@ -1433,6 +1442,12 @@ msgid "Resolution"
 msgstr ""
 
 msgid "Restore the default values on this page?"
+msgstr ""
+
+msgid "Retro"
+msgstr ""
+
+msgid "Retro sounds with the retro graphics."
 msgstr ""
 
 msgid "Return to main menu"
@@ -1626,9 +1641,6 @@ msgid "Sound effects"
 msgstr ""
 
 msgid "Sound style"
-msgstr ""
-
-msgid "Sounds of 1990 for the graphics style of 1990."
 msgstr ""
 
 msgid "Sparks, dents, skid marks"
@@ -2001,6 +2013,18 @@ msgid "Wide corner (Ice), entering to the right"
 msgstr ""
 
 msgid "Wide corner (Ice), mid section"
+msgstr ""
+
+msgid "Wide corner split to the left"
+msgstr ""
+
+msgid "Wide corner split to the left, mid section"
+msgstr ""
+
+msgid "Wide corner split to the right"
+msgstr ""
+
+msgid "Wide corner split to the right, mid section"
 msgstr ""
 
 msgid "Wide corner, entering to the left"

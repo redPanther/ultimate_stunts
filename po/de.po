@@ -288,6 +288,9 @@ msgstr "%s für %s kaufen? Es darf ab dieser Liga mitfahren: %s."
 msgid "Buy a car"
 msgstr "Auto kaufen"
 
+msgid "Cactuses"
+msgstr "Kakteen"
+
 msgid "Camera"
 msgstr "Kamera"
 
@@ -817,6 +820,9 @@ msgstr "Gamepad"
 msgid "Garage"
 msgstr "Garage"
 
+msgid "Gas station"
+msgstr "Tankstelle"
+
 msgid "Gear down"
 msgstr "Herunterschalten"
 
@@ -1048,9 +1054,6 @@ msgstr "Lichtfarbe:"
 
 msgid "Light compass direction (degrees):"
 msgstr "Himmelsrichtung des Lichts (Grad):"
-
-msgid "Like in 1990"
-msgstr "Wie 1990"
 
 msgid "Like in older versions: the cars almost never slide."
 msgstr "Wie in älteren Versionen: Die Autos rutschen fast nie."
@@ -1377,6 +1380,12 @@ msgstr "Rennen"
 msgid "Rain"
 msgstr "Regen"
 
+msgid "Ramp of a bridge"
+msgstr "Brückenrampe"
+
+msgid "Ramp of a solid bridge"
+msgstr "Rampe einer massiven Brücke"
+
 msgid "Random"
 msgstr "Zufällig"
 
@@ -1434,6 +1443,12 @@ msgstr "Auflösung"
 
 msgid "Restore the default values on this page?"
 msgstr "Alle Werte auf dieser Seite auf Standard zurücksetzen?"
+
+msgid "Retro"
+msgstr "Retro"
+
+msgid "Retro sounds with the retro graphics."
+msgstr "Retro-Klänge bei Retro-Grafik."
 
 msgid "Return to main menu"
 msgstr "Zurück zum Hauptmenü"
@@ -1627,9 +1642,6 @@ msgstr "Geräusche"
 
 msgid "Sound style"
 msgstr "Klangstil"
-
-msgid "Sounds of 1990 for the graphics style of 1990."
-msgstr "Klänge von 1990 beim Grafikstil von 1990."
 
 msgid "Sparks, dents, skid marks"
 msgstr "Funken, Dellen, Spuren"
@@ -2003,6 +2015,18 @@ msgstr "Weite Kurve, Einfahrt nach rechts (Eis)"
 msgid "Wide corner (Ice), mid section"
 msgstr "Weite Kurve, Mittelstück (Eis)"
 
+msgid "Wide corner split to the left"
+msgstr "Weite Abzweigung nach links"
+
+msgid "Wide corner split to the left, mid section"
+msgstr "Weite Abzweigung nach links, Mitte"
+
+msgid "Wide corner split to the right"
+msgstr "Weite Abzweigung nach rechts"
+
+msgid "Wide corner split to the right, mid section"
+msgstr "Weite Abzweigung nach rechts, Mitte"
+
 msgid "Wide corner, entering to the left"
 msgstr "Weite Kurve, Einfahrt nach links"
 
@@ -2188,6 +2212,9 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Language:"
 #~ msgstr "Sprache"
 
+#~ msgid "Like in 1990"
+#~ msgstr "Wie 1990"
+
 #~ msgid "Main menu"
 #~ msgstr "Hauptmenü"
 
@@ -2230,6 +2257,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Einstellungen wurden verändert. Willst du diese speichern?"
+
+#~ msgid "Sounds of 1990 for the graphics style of 1990."
+#~ msgstr "Klänge von 1990 beim Grafikstil von 1990."
 
 #~ msgid "System's default language"
 #~ msgstr "Sprachauswahl"

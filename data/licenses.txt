@@ -2373,6 +2373,16 @@ UStunts modifications:
 
 
 ./tiles:
+jump1-bridge, jump1-solid, corner2x2_insplit*, corner2x2_midsplit*, cactus, gasstation
+------------------------
+Original author:
+	made by the program tools/maketiles.py
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ad.glb
 bankedcorner_inleft.glb
 ------------------------
