@@ -18,12 +18,14 @@ Without files: makes a track and a zip archive, and imports them.
 With files: imports them, and lets a computer player drive there.
 */
 
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <zlib.h>
 
 #include "cfile.h"
+#include "collisionface.h"
 #include "datafile.h"
 #include "edittrack.h"
 #include "lconfig.h"
@@ -236,6 +238,34 @@ int main(int argc, char *argv[])
 		check(ok, "the finish is on a side road");
 		check(ok && CTrackGenerator::test("tracks/split.track", 300.0) > 0.0, "a computer player finds it");
 	}
+	{
+		//The computer players have to know the whole way, but the original only has the tiles on the ground
+		auto drive = [](const std::vector<std::array<int, 3>> &items, const char *what)
+		{
+			CBinBuffer data = makeTrack(true);
+			for(const std::array<int, 3> &i : items) data[30 * i[1] + i[0]] = i[2];
+			CTRKFile file;
+			const bool ok = file.load(data) && importStuntsTrack(file, "tracks/parts.track");
+			check(ok && CTrackGenerator::test("tracks/parts.track", 300.0) > 0.0, what);
+		};
+		drive({{14, 10, 0x41}, {15, 10, 0xff}}, "a computer player drives through a looping");
+		drive({{20, 15, 0x75}, {21, 15, 0xff}, {20, 14, 0xfe}, {21, 14, 0xfd}, {20, 16, 0x3b}}, "up a spiral, and down a ramp");
+		drive({{14, 10, 0x70}, {15, 10, 0x72}}, "past an obstacle that ends directly after its beginning");
+	}
+	{
+		//Exactly between two faces, there is no hole
+		CCollisionFace left, right;
+		left.nor = right.nor = CVector(0, 1, 0);
+		for(const CVector &v : {CVector(0, 0, -30), CVector(-7.5, 0, 30), CVector(0, 0, 30)}) left.push_back(v);
+		for(const CVector &v : {CVector(0, 0, -30), CVector(0, 0, 30), CVector(7.5, 0, -30)}) right.push_back(v);
+		bool closed = true;
+		for(float z = -29.99; z < 30.0; z += 0.01)
+			for(float x : {-0.0001f, 0.0f, 0.0001f})
+				if(!left.isInside(CVector(x, 0, z)) && !right.isInside(CVector(x, 0, z))) closed = false;
+		check(closed, "no hole between two faces");
+		check(!left.isInside(CVector(0.1, 0, 0)) && !right.isInside(CVector(-0.1, 0, 0)) && !right.isInside(CVector(0, 0, 31)) && left.isInside(CVector(-1, 0, 0)), "but outside of them");
+	}
+
 	{
 		//Two routes that start on each other, and one that is the way out
 		auto makeRoute = [](int row, int length, int startRoute, int startTile, int finishRoute, int finishTile)

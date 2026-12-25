@@ -35,7 +35,8 @@
 #define PIPE_BLOCK_ANGLE 1.15 //radians from the bottom of the pipe
 #define PIPE_BLOCK_SPEED 22.0
 #define MEDIAN_SPEED 21.0
-#define GAP_SPEED 37.0 //lands on the ramp at the other side
+#define GAP_SPEED 40.0 //lands on the ramp at the other side, also with strong wings
+#define SPIRAL_RADIUS 30.0
 #define SLOPE (float(VERTSIZE) / TILESIZE)
 #define MIN_CREST_SPEED 13.0
 #define CREST_SPEED 38.0
@@ -77,6 +78,81 @@ static bool isTile(const STile *tile, const char *name)
 		theWorld->getTileModel(tile->m_Model)->getFilename().inStr(name) >= 0;
 }
 
+//Everywhere above a grid position, for roads on several levels
+static const STile *findTileAnywhere(const CTrack &track, const CTrack::CCheckpoint &c, const char *name)
+{
+	if(c.x < 0 || c.z < 0 || c.x >= track.m_L || c.z >= track.m_W) return nullptr;
+	for(int h = 0; h < track.m_H; h++)
+	{
+		const STile *tile = &track.m_Track[h + track.m_H * (c.z + track.m_W * c.x)];
+		if(tile->m_Model != 0 && isTile(tile, name)) return tile;
+	}
+	return nullptr;
+}
+
+/*
+A spiral goes up in a full circle over four tiles, and ends above its own beginning.
+The route only has two of these tiles: where the circle starts, and where it ends.
+*/
+struct SSpiral
+{
+	bool found = false, up = false;
+	float side = 1.0; //1 = the circle is at the right side of the road, -1 = at the left side
+	int height = 0; //of the lower end
+};
+
+static SSpiral findSpiral(const CTrack &track, const CTrack::CRoute &route, unsigned int i)
+{
+	SSpiral ret;
+	if(i + 1 >= route.size() || abs(route[i].x - route[i + 1].x) + abs(route[i].z - route[i + 1].z) != 1) return ret;
+	for(const char *name : {"crkbridgeright", "crkbridgeleft"})
+	{
+		const CString first = CString(name) + "1.", last = CString(name) + "4.";
+		for(bool up : {true, false})
+		{
+			const STile *lower = findTileAnywhere(track, route[up ? i + 1 : i], first.c_str());
+			const STile *upper = findTileAnywhere(track, route[up ? i : i + 1], last.c_str());
+			//The road doesn't always change its level in the route, but other roads can pass at a right angle
+			const int dx = route[i + 1].x - route[i].x;
+			if(lower == nullptr || upper == nullptr || upper->m_Z != lower->m_Z + 1) continue;
+			const bool right = name[9] == 'r';
+			if((upper->m_R % 2 == 0) != (right == (dx == 0))) continue;
+			ret.found = true;
+			ret.up = up;
+			ret.side = right == up ? 1.0 : -1.0;
+			ret.height = lower->m_Z;
+			return ret;
+		}
+	}
+	return ret;
+}
+
+//Tracks from the original Stunts don't have the upper parts of loopings and spirals in their routes
+static void completeRoute(const CTrack &track, CTrack::CRoute &route)
+{
+	for(unsigned int i = 0; i + 1 < route.size(); i++)
+	{
+		CTrack::CCheckpoint a = route[i], b = route[i + 1];
+		if(a.y == b.y && abs(a.x - b.x) + abs(a.z - b.z) == 1 &&
+			isTile(findTile(track, a), "looping-bottom") && isTile(findTile(track, b), "looping-bottom"))
+		{
+			a.y += 2;
+			b.y += 2;
+			if(isTile(findTile(track, a), "looping-top") && isTile(findTile(track, b), "looping-top"))
+			{
+				route.insert(route.begin() + i + 1, {b, a});
+				i += 3;
+				continue;
+			}
+		}
+		const SSpiral spiral = findSpiral(track, route, i);
+		if(!spiral.found) continue;
+		route[i].y = spiral.height + (spiral.up ? 0 : 1);
+		route[i + 1].y = spiral.height + (spiral.up ? 1 : 0);
+		i++;
+	}
+}
+
 static float getFriction(const STile *tile)
 {
 	if(isTile(tile, "-ice")) return 0.3;
@@ -90,6 +166,17 @@ static float getSideOffset(const STile *tile)
 	if(isTile(tile, "hroad.") || isTile(tile, "heroad.")) return 9.0;
 	if(isTile(tile, "trench2")) return 5.7;
 	return 0.0;
+}
+
+//The same for the place where two tiles meet
+static float getSideOffset(const STile *tile, const STile *next, const CVector &dir)
+{
+	const float ret = max(getSideOffset(tile), getSideOffset(next));
+	if(ret > 0.1 || !isTile(tile, "roade.") || !isTile(next, "roade.")) return ret;
+
+	//The end of the obstacle can also follow directly after its beginning; it goes in the -z direction if it's not rotated
+	const CVector towards[] = {CVector(0, 0, -1), CVector(-1, 0, 0), CVector(0, 0, 1), CVector(1, 0, 0)};
+	return towards[tile->m_R % 4].dotProduct(dir) > 0.5 ? 9.0 : 0.0;
 }
 
 static bool isSlope(const STile *tile)
@@ -120,6 +207,17 @@ static int getSlope(const CTrack &track, const CTrack::CRoute &route, unsigned i
 	return (along > 0) - (along < 0);
 }
 
+//Height of the road where a tile ends. The routes of imported tracks only have the lower end of a slope.
+static float getEndHeight(const CTrack &track, const CTrack::CRoute &route, unsigned int i)
+{
+	if(const int slope = getSlope(track, route, i); slope != 0)
+		return VERTSIZE * (findTile(track, route[i])->m_Z + (slope > 0 ? 1 : 0));
+	if(i + 1 >= route.size()) return VERTSIZE * route[i].y;
+	if(const int slope = getSlope(track, route, i + 1); slope != 0)
+		return VERTSIZE * (findTile(track, route[i + 1])->m_Z + (slope < 0 ? 1 : 0));
+	return 0.5 * VERTSIZE * (route[i].y + route[i + 1].y);
+}
+
 void CDrivingLine::addPoint(const CVector &pos, float mu, float maxSpeed)
 {
 	SLinePoint p;
@@ -129,6 +227,7 @@ void CDrivingLine::addPoint(const CVector &pos, float mu, float maxSpeed)
 	p.speed = 0.0;
 	p.crest = 0;
 	p.piece = m_Piece;
+	p.roof = m_Roof;
 	push_back(p);
 }
 
@@ -179,6 +278,7 @@ void CDrivingLine::create(unsigned int routeNumber)
 		if(abs(a.x - b.x) == 1 && abs(a.z - b.z) == 1 && isTile(findTile(track, route[i]), "corner2x2_midsplit"))
 			route.erase(route.begin() + i);
 	}
+	completeRoute(track, route);
 	const CVector up(0, 1, 0);
 
 	clear();
@@ -211,6 +311,7 @@ void CDrivingLine::create(unsigned int routeNumber)
 		const STile *tile = findTile(track, route[i]);
 		float mu = getFriction(tile);
 		m_Piece = SLinePoint::eNormal;
+		m_Roof = isTile(tile, "tunnel") || isTile(tile, "pipe1") || isTile(tile, "blockedpipe") || isTile(tile, "corklr");
 
 		if(i + 3 < route.size() && isTile(tile, "looping-bottom") &&
 			isTile(findTile(track, route[i + 1]), "looping-top"))
@@ -232,6 +333,25 @@ void CDrivingLine::create(unsigned int routeNumber)
 			addCurve(edge - LOOP_OFFSET * right, dir, end, dir, mu, LOOP_SPEED);
 			pos = end;
 			i += 4;
+			continue;
+		}
+
+		if(const SSpiral spiral = findSpiral(track, route, i); spiral.found)
+		{
+			//Straight on to the circle, once around, and straight on above or below its beginning
+			CVector edge = center + 0.5 * TILESIZE * dir;
+			addCurve(pos, dir, edge, dir, mu);
+			const CVector middle = edge + SPIRAL_RADIUS * spiral.side * right;
+			const float rise = spiral.up ? VERTSIZE : -VERTSIZE;
+			const int n = int(2.0 * M_PI * SPIRAL_RADIUS / POINT_DISTANCE);
+			for(int j = 1; j <= n; j++)
+			{
+				const float a = 2.0 * M_PI * j / n;
+				addPoint(middle - SPIRAL_RADIUS * spiral.side * cosf(a) * right + SPIRAL_RADIUS * sinf(a) * dir + (rise * j / n) * up, mu);
+			}
+			pos = edge + TILESIZE * dir + rise * up;
+			addCurve(back().pos, dir, pos, dir, mu);
+			i += 2;
 			continue;
 		}
 
@@ -313,7 +433,7 @@ void CDrivingLine::create(unsigned int routeNumber)
 			//Straight ahead
 			if(getSideOffset(tile) > 0.1) m_Piece = SLinePoint::eMedian;
 			CVector end = center + 0.5 * TILESIZE * dir;
-			if(i + 1 < route.size()) end.y = 0.5 * (center.y + VERTSIZE * route[i + 1].y);
+			end.y = getEndHeight(track, route, i);
 
 			float maxSpeed = 0.0;
 			if(gap)
@@ -333,8 +453,8 @@ void CDrivingLine::create(unsigned int routeNumber)
 
 			//Pass obstacles in the middle of the road at the right side
 			float offset = getSideOffset(tile);
-			float offsetBefore = (i == 0) ? 0.0 : getSideOffset(findTile(track, route[i - 1]));
-			float offsetAfter = (i + 1 >= route.size()) ? 0.0 : getSideOffset(findTile(track, route[i + 1]));
+			float offsetBefore = (i == 0) ? 0.0 : getSideOffset(findTile(track, route[i - 1]), tile, dir);
+			float offsetAfter = (i + 1 >= route.size()) ? 0.0 : getSideOffset(tile, findTile(track, route[i + 1]), dir);
 			if(offset < 0.1 && (offsetBefore > 0.1 || offsetAfter > 0.1))
 			{
 				//In "hroade" and "heroade", the obstacle starts halfway the tile
@@ -406,6 +526,7 @@ void CDrivingLine::create(unsigned int routeNumber)
 
 	//Keep going after the finish
 	m_Piece = SLinePoint::eNormal;
+	m_Roof = false;
 	addCurve(pos, dir, pos + 5 * TILESIZE * dir, dir, 1.0);
 }
 
@@ -473,7 +594,9 @@ void CDrivingLine::planSpeed(const CCar &car, const std::function<float(unsigned
 			for(float d = 0.0; ok && d < flight && j < size(); j++)
 			{
 				d += ((*this)[j].pos - (*this)[j - 1].pos).abs();
-				ok = cornerSpeed[j] > 1.5 * v || (*this)[j].maxSpeed > 0.0;
+				ok = (cornerSpeed[j] > 1.5 * v || (*this)[j].maxSpeed > 0.0) && !(*this)[j].roof;
+				//Flying against a slope costs very much speed, and the next jump gets too short
+				if((*this)[j].crest < 0 && j + 4 < size() && (*this)[j + 4].pos.y > (*this)[j].pos.y + 0.5) ok = false;
 			}
 			if(ok && (j >= size() || (*this)[j].speed >= v)) break;
 		}

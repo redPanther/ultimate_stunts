@@ -170,6 +170,14 @@ def make_ramps():
     slab.add(*[(x, y, -HALF, x / 8, -y / 8) for x, y in ((WALL, LEVEL - thick), (-WALL, LEVEL - thick), (-WALL, LEVEL), (WALL, LEVEL))])
     slab.add(*[(WALL, y, z, z / 8, -y / 8) for y, z in ((0, HALF), (0, foot), (LEVEL - thick, -HALF), (LEVEL, -HALF))])
     slab.add(*[(-WALL, y, z, z / 8, -y / 8) for y, z in ((LEVEL, -HALF), (LEVEL - thick, -HALF), (0, foot), (0, HALF))])
+    # Closed where it is too low for a car, or the slab would press it through the ground. Only the lower
+    # half is solid, because a car that lands on the ramp comes a bit below the road for a moment.
+    front = HALF - 2 * HALF * (3.0 + thick) / LEVEL
+    foot_solid, foot_visible = Part('Foot', 3, SOLID), Part('Foot top', 3, NEAR)
+    for part, y0, y1 in ((foot_solid, 0, 1.4), (foot_visible, 1.4, 3.0)):
+        part.add(*[(x, y, front, x / 8, -y / 8) for x, y in ((WALL, y0), (-WALL, y0), (-WALL, y1), (WALL, y1))])
+    foot_visible.add(*[(WALL, y, z, z / 8, -y / 8) for y, z in ((0, foot), (0, front), (3.0, front))])
+    foot_visible.add(*[(-WALL, y, z, z / 8, -y / 8) for y, z in ((3.0, front), (0, front), (0, foot))])
     pillars = Part('Pillars', 3, SOLID)
     for z in (-26.0, -9.0, 8.0):
         for x in (-6.0, 4.8):
@@ -177,7 +185,7 @@ def make_ramps():
         beam = ramp_height(z + 0.6) - thick
         pillars.box(-6.9, 6.9, beam - 0.9, beam + 0.05, z - 0.7, z + 0.7, 4, 'xXyzZ')
     save('jump1-bridge', 'Ramp of a bridge', [GRASS, 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg scale=4', 'textures/concrete1.jpg'],
-         [grass, road, walls, slab, pillars], SLOPE)
+         [grass, road, walls, slab, foot_solid, foot_visible, pillars], SLOPE)
 
     # Solid, like the bridge with walls to the ground
     road, walls = ramp_parts(2)

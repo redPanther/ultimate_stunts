@@ -114,24 +114,21 @@ const CCollisionFace &CCollisionFace::operator/=(const CMatrix &m)
 	return *this;
 }
 
+//For a convex face, and a point in its plane. The edges belong to the face, with a small tolerance:
+//a car that drives exactly between two faces must not fall through.
 bool CCollisionFace::isInside(const CVector &pt) const
 {
-	float angle = 0.0;
-	for(unsigned int j = 1; j < size(); j++)
+	const float tolerance = 0.002; //m
+	bool left = true, right = true;
+	for(unsigned int i = 0; i < size(); i++)
 	{
-		CVector p1 = (*this)[j] - pt;
-		CVector p2 = (*this)[j - 1] - pt;
-		float inpr = p1.dotProduct(p2);
-		inpr /= (p1.abs() * p2.abs());
-		angle += acos(inpr);
+		const CVector &from = (*this)[i];
+		const CVector edge = (*this)[i + 1 < size() ? i + 1 : 0] - from;
+		const float length = edge.abs();
+		if(length < 1e-6) continue; //the same point twice
+		const float distance = edge.crossProduct(pt - from).dotProduct(nor) / length;
+		if(distance < -tolerance) left = false;
+		if(distance > tolerance) right = false;
 	}
-	{
-		CVector p1 = (*this)[0] - pt;
-		CVector p2 = back() - pt;
-		float inpr = p1.dotProduct(p2);
-		inpr /= (p1.abs() * p2.abs());
-		angle += acos(inpr);
-	}
-
-	return (angle > 6.2831 && angle < 6.2832); //!= 2*pi: outside face
+	return size() > 2 && (left || right);
 }
