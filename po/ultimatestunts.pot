@@ -60,15 +60,7 @@ msgid "%.1f s in the air"
 msgstr ""
 
 #, c-format
-msgid "%d cars have been imported"
-msgstr ""
-
-#, c-format
 msgid "%d points"
-msgstr ""
-
-#, c-format
-msgid "%d tracks have been imported"
 msgstr ""
 
 #, c-format
@@ -921,10 +913,18 @@ msgstr ""
 msgid "Import a tile package (.zip)"
 msgstr ""
 
-msgid "Import cars of the original Stunts (.zip, .res)"
+msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr ""
 
 msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+msgstr ""
+
+#, c-format
+msgid "Imported cars: %d"
+msgstr ""
+
+#, c-format
+msgid "Imported tracks: %d"
 msgstr ""
 
 msgid "In percent. Higher values help if the car steers by itself."
@@ -1684,6 +1684,14 @@ msgstr ""
 msgid "The best time replay for this track does not exist"
 msgstr ""
 
+#, c-format
+msgid "The car \"%s\" is already installed. Replace it?"
+msgstr ""
+
+#, c-format
+msgid "The car %s needs a file that is missing or damaged: %s"
+msgstr ""
+
 msgid "The car brakes early, and helps you to steer."
 msgstr ""
 
@@ -1705,6 +1713,10 @@ msgid "The model %s doesn't fit to its tile"
 msgstr ""
 
 msgid "The money is not enough. Friends help you with the most important repairs."
+msgstr ""
+
+#, c-format
+msgid "The name of the car %s is not allowed"
 msgstr ""
 
 #, c-format
@@ -1746,10 +1758,7 @@ msgstr ""
 msgid "There are no tiles in this tile package"
 msgstr ""
 
-msgid "There is no car of the original Stunts in this file"
-msgstr ""
-
-msgid "There is no track in this file"
+msgid "There is no car and no track in this file"
 msgstr ""
 
 #, c-format

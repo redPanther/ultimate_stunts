@@ -30,6 +30,8 @@
 
 struct SCarDashboardInfo
 {
+	CString cockpit; //of the original Stunts: name.vsh, nameparts.vsh and name.res
+
 	CString background_tex;
 	float background_hth;
 

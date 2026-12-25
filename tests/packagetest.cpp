@@ -178,6 +178,92 @@ int main(int argc, char *argv[])
 	check(package.error == "" && package.packs[0].files.size() == 4, "other files are ignored");
 	check(read({{"race.trk", toBuffer("x")}}).isEmpty() && read({{"race.trk", toBuffer("x")}}).error == "", "tracks of the original Stunts are not for this");
 
+	//Cars
+	CFiles car;
+	{
+		CString conf = toText(CDataFile("cars/ferrarispider.conf").readBytes(1 << 20));
+		for(int pos; (pos = conf.inStr("cars/ferrarispider/")) >= 0;) conf = conf.mid(0, pos) + "cars/mycar/" + conf.mid(pos + 19);
+		car.push_back({"Pack/cars/mycar.conf", toBuffer(conf)});
+		for(const CString &file : getDataDirContents("cars/ferrarispider"))
+			if(file[0] != '.') car.push_back({"Pack/cars/mycar/" + file, CDataFile("cars/ferrarispider/" + file).readBytes(1 << 24)});
+		car.push_back({"Pack/cars/mycar/readme.txt", toBuffer("x")});
+		for(const CString &file : getDataDirContents("cars/mycar")) deleteDataFile("cars/mycar/" + file);
+		deleteDataFile("cars/mycar.conf");
+	}
+	package = read(car);
+	check(package.error == "" && package.cars.size() == 1 && package.cars[0].name == "Ferrari Spider", "a car" + (": " + package.error));
+	std::vector<CString> cars;
+	questions = 0;
+	installPackage(package, ask, removeTrack, &cars);
+	check(cars == std::vector<CString>{"cars/mycar.conf"} && questions == 0 && dataFileExists("cars/mycar/body.glb") && !dataFileExists("cars/mycar/readme.txt"), "it is installed");
+	cars.clear();
+	installPackage(package, ask, removeTrack, &cars);
+	check(cars.size() == 1 && questions == 0, "the same car again is no problem");
+	{
+		CFiles other = car;
+		replace(other[0], "Ferrari Spider", "Another car");
+		cars.clear();
+		answer = false;
+		installPackage(read(other), ask, removeTrack, &cars);
+		answer = true;
+		check(cars.empty() && questions == 1, "a car is not replaced without a yes");
+
+		other = car;
+		for(const SZipEntry &e : good) other.push_back(e);
+		other.push_back({"My hump.track", toBuffer(track)});
+		for(SZipEntry e : car)
+		{
+			CString name = e.name;
+			const int pos = name.inStr("mycar");
+			e.name = name.mid(0, pos) + "second" + name.mid(pos + 5);
+			CString text = toText(e.data);
+			if(e.name.right(5) == ".conf")
+				for(int p; (p = text.inStr("cars/mycar/")) >= 0;) text = text.mid(0, p) + "cars/second/" + text.mid(p + 11);
+			e.data = toBuffer(text);
+			other.push_back(e);
+		}
+		package = read(other);
+		check(package.cars.size() == 2 && package.packs.size() == 1 && package.tracks.size() == 1, "cars, tiles and a track in one package");
+	}
+	{
+		//The checks fit to the cars of the game
+		int number = 0;
+		CString problems;
+		for(const CString &file : getDataDirContents("cars", ".conf"))
+		{
+			const CString id = file.mid(0, file.length() - 5);
+			CFiles files = {{file, CDataFile("cars/" + file).readBytes(1 << 20)}};
+			for(const CString &f : getDataDirContents("cars/" + id))
+				if(f[0] != '.') files.push_back({id + "/" + f, CDataFile("cars/" + id + "/" + f).readBytes(1 << 24)});
+			if(files.size() < 2) continue; //its folder has another name
+			number++;
+			problems += read(files).error;
+		}
+		check(number > 15 && problems == "", CString().format("%d cars of the game as packages", 100, number) + problems);
+	}
+	auto wrongCar = [&](const char *what, const std::function<void(CFiles &)> &change)
+	{
+		CFiles files = car;
+		change(files);
+		const SPackage p = read(files);
+		printf("   %s\n", p.error.c_str());
+		check(p.error != "" && p.isEmpty(), what);
+	};
+	wrongCar("a car without its model", [](CFiles &f) { find(f, "body.glb").name = "other.glb"; });
+	wrongCar("a car with a damaged model", [](CFiles &f) { find(f, "wheel.glb").data.resize(300); });
+	wrongCar("a car with a damaged picture", [](CFiles &f) { find(f, "steer.png").data.resize(40); });
+	wrongCar("a car with a file of the computer", [](CFiles &f) { replace(f[0], "cars/mycar/body.glb", "cars/mycar/../../secret.glb"); });
+	wrongCar("a car with another file of the computer", [](CFiles &f) { replace(f[0], "cars/generic/license.jpg", "/etc/hostname"); });
+	wrongCar("a car that changes files of all cars", [](CFiles &f) {
+		replace(f[0], "cars/generic/engine2.wav", "cars/generic/other.wav");
+		f.push_back({"Pack/cars/generic/other.wav", toBuffer("RIFF")});
+	});
+	wrongCar("a car with a wrong sound", [](CFiles &f) {
+		replace(f[0], "cars/generic/engine2.wav", "cars/mycar/engine.wav");
+		f.push_back({"Pack/cars/mycar/engine.wav", toBuffer("This is not a sound, but it is long enough for one")});
+	});
+	wrongCar("a wrong name of a car", [](CFiles &f) { f[0].name = "Pack/cars/My car.conf"; });
+
 	//Damaged archives must not do any harm
 	CFile f("test.zip", true);
 	f.writeBytes(writeZip(good));

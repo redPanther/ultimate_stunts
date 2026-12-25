@@ -60,16 +60,8 @@ msgid "%.1f s in the air"
 msgstr "%.1f s en l'air"
 
 #, c-format
-msgid "%d cars have been imported"
-msgstr "%d voitures ont été importées"
-
-#, c-format
 msgid "%d points"
 msgstr "%d points"
-
-#, c-format
-msgid "%d tracks have been imported"
-msgstr "%d circuits ont été importés"
 
 #, c-format
 msgid "%d%% damage"
@@ -921,11 +913,19 @@ msgstr "Importer un circuit Stunts"
 msgid "Import a tile package (.zip)"
 msgstr "Importer un paquet de pièces (.zip)"
 
-msgid "Import cars of the original Stunts (.zip, .res)"
-msgstr "Importer des voitures du Stunts original (.zip, .res)"
+msgid "Import cars (.zip), also of the original Stunts (.res)"
+msgstr "Importer des voitures (.zip), aussi du Stunts d'origine (.res)"
 
 msgid "Import tracks (.zip), also of the original Stunts (.trk)"
 msgstr "Importer des circuits (.zip), aussi du Stunts d'origine (.trk)"
+
+#, c-format
+msgid "Imported cars: %d"
+msgstr "Voitures importées : %d"
+
+#, c-format
+msgid "Imported tracks: %d"
+msgstr "Circuits importés : %d"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "En pour cent. À augmenter si la voiture tourne toute seule."
@@ -1684,6 +1684,14 @@ msgstr "Le meilleur temps"
 msgid "The best time replay for this track does not exist"
 msgstr "Il n'y a pas de rejeu du meilleurs temps pour ce circuit"
 
+#, c-format
+msgid "The car \"%s\" is already installed. Replace it?"
+msgstr "La voiture \"%s\" est déjà installée. La remplacer ?"
+
+#, c-format
+msgid "The car %s needs a file that is missing or damaged: %s"
+msgstr "La voiture %s a besoin d’un fichier absent ou endommagé : %s"
+
 msgid "The car brakes early, and helps you to steer."
 msgstr "La voiture freine tôt et vous aide à tourner."
 
@@ -1706,6 +1714,10 @@ msgstr "Le modèle %s ne correspond pas à sa pièce"
 
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "L'argent ne suffit pas. Des amis vous aident pour les réparations les plus importantes."
+
+#, c-format
+msgid "The name of the car %s is not allowed"
+msgstr "Le nom de la voiture %s n’est pas autorisé"
 
 #, c-format
 msgid "The package has been saved: %s"
@@ -1746,11 +1758,8 @@ msgstr "Il n'y a pas de pièces dans ce fichier"
 msgid "There are no tiles in this tile package"
 msgstr "Il n'y a pas de pièces dans ce paquet"
 
-msgid "There is no car of the original Stunts in this file"
-msgstr "Ce fichier ne contient aucune voiture du Stunts original"
-
-msgid "There is no track in this file"
-msgstr "Il n'y a pas de circuit dans ce fichier"
+msgid "There is no car and no track in this file"
+msgstr "Il n'y a ni voiture ni circuit dans ce fichier"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"
@@ -2076,6 +2085,14 @@ msgstr "chemin de %d parties"
 msgid "the route is not complete"
 msgstr "le chemin n'est pas complet"
 
+#, c-format
+#~ msgid "%d cars have been imported"
+#~ msgstr "%d voitures ont été importées"
+
+#, c-format
+#~ msgid "%d tracks have been imported"
+#~ msgstr "%d circuits ont été importés"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Boîte automatique"
 
@@ -2120,6 +2137,9 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "Gearbox    : "
 #~ msgstr "Boite de vitesses : "
+
+#~ msgid "Import cars of the original Stunts (.zip, .res)"
+#~ msgstr "Importer des voitures du Stunts original (.zip, .res)"
 
 #~ msgid "Import tracks of the original Stunts (.trk, .zip)"
 #~ msgstr "Importer des circuits du Stunts original (.trk, .zip)"
@@ -2169,6 +2189,12 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "System's default language"
 #~ msgstr "Langue par défaut du système"
+
+#~ msgid "There is no car of the original Stunts in this file"
+#~ msgstr "Ce fichier ne contient aucune voiture du Stunts original"
+
+#~ msgid "There is no track in this file"
+#~ msgstr "Il n'y a pas de circuit dans ce fichier"
 
 #~ msgid "There is no track of the original Stunts in this file"
 #~ msgstr "Ce fichier ne contient aucun circuit du Stunts original"

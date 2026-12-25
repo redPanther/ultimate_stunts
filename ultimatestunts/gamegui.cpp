@@ -734,6 +734,16 @@ CString CGameGUI::viewMainMenu()
 	if(!m_WinSys->runLoop(this))
 		return "exit";
 
+	if(m_SceneMenu->m_DroppedFile != "")
+	{
+		//Then, the new car or track can be seen
+		m_SelectedPlayer = 0;
+		const SImported imported = importFile(m_SceneMenu->m_DroppedFile, true);
+		if(imported.cars == 0) return imported.tracks == 0 || m_GameType == JoinNetwork ? "mainmenu" : "trackmenu";
+		m_AfterCarMenu = "mainmenu";
+		return "carmenu";
+	}
+
 	switch(m_SceneMenu->m_Selected)
 	{
 		case CSceneMenu::eDrive:
@@ -984,39 +994,75 @@ unsigned int CGameGUI::addCarFile(const CString &filename)
 	return i;
 }
 
-void CGameGUI::importCars(const CString &file)
+//Cars, tracks and tiles, of this game or of the original
+CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 {
-	const std::vector<SStuntsCar> cars = readStuntsCars(file);
-	if(cars.empty())
+	SImported ret;
+	auto ask = [this](const CString &question)
+	{ return showYNMessageBox(question); };
+	const SPackage package = readPackage(file);
+	if(package.error != "")
 	{
-		showMessageBox(_("There is no car of the original Stunts in this file"));
-		return;
+		showMessageBox(package.error);
+		return ret;
+	}
+	const std::vector<SStuntsCar> cars = package.isEmpty() ? readStuntsCars(file) : std::vector<SStuntsCar>();
+	const std::vector<SStuntsTrack> tracks = package.isEmpty() ? readStuntsTracks(file) : std::vector<SStuntsTrack>();
+	if(package.isEmpty() && cars.empty() && tracks.empty())
+	{
+		showMessageBox(_("There is no car and no track in this file"));
+		return ret;
 	}
 
-	int imported = 0;
-	CString failed;
+	std::vector<CString> newCars, newTracks = installPackage(
+		package, ask, [this](const CString &track)
+		{ deleteTrackFiles(track); }, &newCars);
+	if(package.cars.empty() && package.tracks.empty() && !package.isEmpty())
+		showMessageBox(_("The tiles have been installed. You can use them in the track editor."));
+
+	CString failedCars, failedTracks;
 	for(const SStuntsCar &car : cars)
 	{
 		const CString name = importStuntsCar(car);
-		if(name == "")
-		{
-			failed += (failed == "" ? "" : ", ") + car.id;
-			continue;
-		}
-		const unsigned int index = addCarFile(name);
-		SPlayerDescr &player = m_PlayerDescr[m_SelectedPlayer];
-		if(imported == 0)
-		{
-			player.carIndex = index;
-			player.carColor = m_CarFiles[index].defaultColor;
-		}
-		imported++;
+		if(name != "") newCars.push_back(name);
+		else failedCars += (failedCars == "" ? "" : ", ") + car.id;
 	}
-	m_SceneName = ""; //the car could have been changed
+	for(const SStuntsTrack &t : tracks)
+	{
+		const CString name = "tracks/" + t.name + ".track";
+		if(dataFileExists(name))
+		{
+			if(!ask(CString().format(_("File %s already exists. Overwrite?"), 200, t.name.c_str()))) continue;
+			deleteTrackFiles(name); //including the results
+		}
+		if(importStuntsTrack(t.file, name)) newTracks.push_back(name);
+		else failedTracks += (failedTracks == "" ? "" : ", ") + t.name;
+	}
+
+	ret.cars = newCars.size();
+	ret.tracks = newTracks.size();
+	SPlayerDescr &player = m_PlayerDescr[m_SelectedPlayer];
+	for(unsigned int i = 0; i < newCars.size(); i++)
+	{
+		const unsigned int index = addCarFile(newCars[i]);
+		if(i > 0) continue;
+		player.carIndex = index;
+		player.carColor = m_CarFiles[index].defaultColor;
+	}
 	m_RaceSetup->m_CarNames.clear();
 	for(const SCarFile &car : m_CarFiles) m_RaceSetup->m_CarNames.push_back(car.fullname);
-	if(failed != "") showMessageBox(CString().format(_("This car can't be read: %s"), 200, failed.c_str()));
-	if(imported > 1) showMessageBox(CString().format(_("%d cars have been imported"), 100, imported));
+	//In a network game, only the track selection may change the track
+	if(!newTracks.empty() && (!showsCars || (newCars.empty() && m_GameType == LocalGame))) m_TrackFile = newTracks.back();
+	m_SceneName = ""; //the car or the track could have been changed
+
+	if(failedCars != "") showMessageBox(CString().format(_("This car can't be read: %s"), 200, failedCars.c_str()));
+	if(failedTracks != "") showMessageBox(CString().format(_("There is no way from the start to the finish: %s"), 200, failedTracks.c_str()));
+	//One that is selected now doesn't need a message
+	if(newCars.size() > 1 || (!newCars.empty() && !showsCars))
+		showMessageBox(CString().format(_("Imported cars: %d"), 100, int(newCars.size())));
+	if(newTracks.size() > 1 || (!newTracks.empty() && showsCars))
+		showMessageBox(CString().format(_("Imported tracks: %d"), 100, int(newTracks.size())));
+	return ret;
 }
 
 void CGameGUI::showCar(unsigned int car, const CVector &color)
@@ -1724,7 +1770,11 @@ CString CGameGUI::viewTrackMenu()
 	if(!m_WinSys->runLoop(this)) return leave(oldTrack);
 	m_TrackFile = "tracks/" + m_TrackSelect->m_Lines[m_TrackSelect->m_Selected] + ".track";
 
-	if(m_TrackSelect->m_DroppedFile != "") return importTracks(m_TrackSelect->m_DroppedFile);
+	if(m_TrackSelect->m_DroppedFile != "")
+	{
+		importFile(m_TrackSelect->m_DroppedFile, false);
+		return "trackmenu";
+	}
 
 	switch(m_TrackSelect->m_Button)
 	{
@@ -1735,7 +1785,8 @@ CString CGameGUI::viewTrackMenu()
 		{
 			bool cancelled = false;
 			CString file = showFileSelect(_("Import tracks (.zip), also of the original Stunts (.trk)"), ".trk,.zip", &cancelled);
-			return cancelled ? CString("trackmenu") : importTracks(file);
+			if(!cancelled) importFile(file, false);
+			return "trackmenu";
 		}
 		case 4:
 			m_ReplayFile = m_TrackFile.mid(0, m_TrackFile.inStr(".track")) + ".repl";
@@ -1744,60 +1795,6 @@ CString CGameGUI::viewTrackMenu()
 			return "trackmenu";
 	}
 	return leave(oldTrack);
-}
-
-CString CGameGUI::importTracks(const CString &file)
-{
-	//Tracks of this game, maybe with their own tiles
-	const SPackage package = readPackage(file);
-	if(package.error != "")
-	{
-		showMessageBox(package.error);
-		return "trackmenu";
-	}
-	if(!package.isEmpty())
-	{
-		const std::vector<CString> installed = installPackage(
-			package, [this](const CString &question)
-			{ return showYNMessageBox(question); },
-			[this](const CString &track)
-			{ deleteTrackFiles(track); });
-		m_SceneName = "";
-		if(!installed.empty()) m_TrackFile = installed[0];
-		if(package.tracks.empty()) showMessageBox(_("The tiles have been installed. You can use them in the track editor."));
-		else if(installed.size() > 1) showMessageBox(CString().format(_("%d tracks have been imported"), 100, int(installed.size())));
-		return "trackmenu";
-	}
-
-	const std::vector<SStuntsTrack> tracks = readStuntsTracks(file);
-	if(tracks.empty())
-	{
-		showMessageBox(_("There is no track in this file"));
-		return "trackmenu";
-	}
-
-	int imported = 0;
-	CString failed;
-	for(const SStuntsTrack &t : tracks)
-	{
-		const CString name = "tracks/" + t.name + ".track";
-		if(dataFileExists(name))
-		{
-			if(!showYNMessageBox(CString().format(_("File %s already exists. Overwrite?"), 200, t.name.c_str()))) continue;
-			deleteTrackFiles(name); //including the results
-		}
-		if(importStuntsTrack(t.file, name))
-		{
-			imported++;
-			m_TrackFile = name;
-			m_SceneName = ""; //it can be another track with the same name
-		}
-		else
-			failed += (failed == "" ? "" : ", ") + t.name;
-	}
-	if(failed != "") showMessageBox(CString().format(_("There is no way from the start to the finish: %s"), 200, failed.c_str()));
-	if(imported > 1) showMessageBox(CString().format(_("%d tracks have been imported"), 100, imported));
-	return "trackmenu";
 }
 
 CString CGameGUI::editTrack()
@@ -2102,8 +2099,8 @@ CString CGameGUI::viewCarMenu()
 		if(file != "" || button == 3)
 		{
 			bool cancelled = false;
-			if(file == "") file = showFileSelect(_("Import cars of the original Stunts (.zip, .res)"), ".zip,.res,.pre", &cancelled);
-			if(!cancelled) importCars(file);
+			if(file == "") file = showFileSelect(_("Import cars (.zip), also of the original Stunts (.res)"), ".zip,.res,.pre", &cancelled);
+			if(!cancelled) importFile(file, true);
 			m_CarSelect->open(player.carIndex);
 			continue;
 		}
