@@ -1331,6 +1331,10 @@ msgstr "Só colisões muito fortes destroem o carro."
 msgid "Opponents"
 msgstr "Adversários"
 
+#, c-format
+msgid "Original: %s"
+msgstr "Original: %s"
+
 msgid "Other league"
 msgstr "Outra liga"
 
@@ -1891,6 +1895,10 @@ msgid "The tiles have been installed. You can use them in the track editor."
 msgstr "As peças foram instaladas. Você pode usá-las no editor de pistas."
 
 #, c-format
+msgid "The times of the original Stunts for %s have been imported."
+msgstr "Os tempos do Stunts original para %s foram importados."
+
+#, c-format
 msgid "The track %s needs a tile that is missing: %s"
 msgstr "Falta uma peça na pista %s: %s"
 
@@ -1903,8 +1911,14 @@ msgstr "Não há peças neste arquivo"
 msgid "There are no tiles in this tile package"
 msgstr "Não há peças neste pacote"
 
+msgid "There are no times in this file"
+msgstr "Não há tempos neste arquivo"
+
 msgid "There is no car and no track in this file"
 msgstr "Não há carro nem pista neste arquivo"
+
+msgid "There is no track with the name of this file"
+msgstr "Não há pista com o nome deste arquivo"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"

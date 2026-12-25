@@ -28,6 +28,7 @@ With files: imports them, and lets a computer player drive there.
 #include "collisionface.h"
 #include "datafile.h"
 #include "edittrack.h"
+#include "hiscorefile.h"
 #include "lconfig.h"
 #include "material.h"
 #include "tilemodel.h"
@@ -167,12 +168,73 @@ static std::vector<SStuntsTrack> read(const CString &name, const CBinBuffer &dat
 	return readStuntsTracks(name);
 }
 
+//One entry of a .hig file
+static CBinBuffer makeTime(const char *name, const char *car, unsigned int time)
+{
+	CBinBuffer ret;
+	ret.resize(52, 0);
+	for(int i = 0; name[i] != 0; i++) ret[i] = name[i];
+	for(int i = 0; car[i] != 0; i++) ret[17 + i] = car[i];
+	ret[50] = time & 0xff;
+	ret[51] = time >> 8;
+	return ret;
+}
+
+static void testTimes(const CBinBuffer &track)
+{
+	CBinBuffer hig;
+	hig += makeTime("Zak McKracken", "Porsche/March INDY", 951);
+	hig += makeTime("J\x81rgen", "Ferrari GTO", 1300);
+	hig += makeTime("", "no name", 1400);
+	hig += makeTime("no time", "x", 0);
+	for(int i = 0; i < 3; i++) hig += makeTime(".................", "....................", 0xffff);
+	const CHiscore times = readStuntsTimes(hig);
+	check(times.size() == 3, "times of the original, without the unused ones");
+	if(times.size() != 3) return;
+	check(times[0].name == "Zak McKracken" && times[0].carname == "Porsche/March INDY" && fabsf(times[0].time - 47.55) < 0.001, "driver, car and time");
+	check(times[1].name == "J\xc3\xbcrgen" && fabsf(times[1].time - 65.0) < 0.001, "characters of DOS");
+	check(times[2].name == "?" && times[2].carname == "no name", "a driver without a name");
+	CBinBuffer wrong = hig;
+	wrong.resize(363);
+	check(readStuntsTimes(wrong).empty() && readStuntsTimes(CBinBuffer()).empty(), "a file with a wrong size");
+	srand(3);
+	for(int i = 0; i < 500; i++)
+	{
+		for(unsigned char &c : wrong) c = rand() % 256;
+		wrong.resize(364);
+		readStuntsTimes(wrong);
+	}
+
+	//The file next to the track, in the same folder of the archive
+	const CBinBuffer zip = writeZip({{"a/ONE.TRK", track}, {"a/one.hig", hig}, {"b/ONE.HIG", CBinBuffer()}, {"b/TWO.TRK", makeTrack(false)}});
+	std::vector<SStuntsTrack> tracks = read("times.zip", zip);
+	check(tracks.size() == 2 && tracks[0].times.size() == 3 && tracks[1].times.empty(), "times in an archive");
+	{
+		CFile f("Single.HIG", true);
+		f.writeBytes(hig);
+	}
+	tracks = read("Single.TRK", track);
+	check(tracks.size() == 1 && tracks[0].times.size() == 3, "times next to a track");
+
+	const CString file = "tracks/timestest.track", saved = "tracks/timestest" ORIGINAL_TIMES ".high";
+	deleteDataFile(saved);
+	importStuntsTimes(CHiscore(), file);
+	check(!dataFileExists(saved, true), "no file without times");
+	importStuntsTimes(times, file);
+	importStuntsTimes(times, file);
+	const CHiscore loaded = CHiscoreFile(file, ORIGINAL_TIMES).getEntries();
+	check(loaded.size() == 3 && loaded[0].name == "Zak McKracken" && fabsf(loaded[1].time - 65.0) < 0.01, "saved once");
+	check(CHiscoreFile(file).getEntries().empty(), "separate from the results of this game");
+	deleteDataFile(saved);
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
 	if(argc > 2) return importFiles(argc, argv);
 
 	const CBinBuffer good = makeTrack(true);
+	testTimes(good);
 	std::vector<SStuntsTrack> tracks = read("My Track.TRK", good);
 	check(tracks.size() == 1 && tracks[0].name == "My Track", "a .trk file");
 	if(tracks.size() == 1)

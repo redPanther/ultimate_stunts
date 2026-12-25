@@ -1331,6 +1331,10 @@ msgstr "Alleen heel harde botsingen vernielen de auto."
 msgid "Opponents"
 msgstr "Tegenstanders"
 
+#, c-format
+msgid "Original: %s"
+msgstr "Origineel: %s"
+
 msgid "Other league"
 msgstr "Andere liga"
 
@@ -1891,6 +1895,10 @@ msgid "The tiles have been installed. You can use them in the track editor."
 msgstr "De onderdelen zijn geïnstalleerd. Je kunt ze in de baaneditor gebruiken."
 
 #, c-format
+msgid "The times of the original Stunts for %s have been imported."
+msgstr "De tijden van het originele Stunts voor %s zijn geïmporteerd."
+
+#, c-format
 msgid "The track %s needs a tile that is missing: %s"
 msgstr "De baan %s mist een onderdeel: %s"
 
@@ -1903,8 +1911,14 @@ msgstr "Er zijn geen onderdelen in dit bestand"
 msgid "There are no tiles in this tile package"
 msgstr "Er zijn geen onderdelen in dit pakket"
 
+msgid "There are no times in this file"
+msgstr "Er staan geen tijden in dit bestand"
+
 msgid "There is no car and no track in this file"
 msgstr "Er staat geen auto en geen baan in dit bestand"
+
+msgid "There is no track with the name of this file"
+msgstr "Er is geen circuit met de naam van dit bestand"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"

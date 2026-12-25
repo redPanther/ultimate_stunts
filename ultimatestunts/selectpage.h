@@ -99,6 +99,7 @@ public:
 	struct SInfo
 	{
 		CString name, length, time, driver; //time is empty if nobody has driven there
+		CString originalTime; //of the original Stunts, "" if there is none
 		bool ghost = false;
 		SMedalTimes medalTimes; //of the chosen car, if they are known
 		EMedal medal = eNoMedal;

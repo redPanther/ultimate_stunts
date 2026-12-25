@@ -1091,9 +1091,30 @@ void CGameGUI::showProgress(const CString &text)
 }
 
 //Cars, tracks and tiles, of this game or of the original
+//The best times of a track of the original that is here already
+void CGameGUI::importTimes(const CString &file)
+{
+	const CHiscore times = readStuntsTimes(CFile(file).readBytes(4096));
+	const CString wanted = (getTrackName(file) + ".track").toLower();
+	for(const CString &track : getDataDirContents("tracks", ".track"))
+	{
+		CString lower = track;
+		if(lower.toLower() != wanted || times.empty()) continue;
+		importStuntsTimes(times, "tracks/" + track);
+		showMessageBox(CString().format(_("The times of the original Stunts for %s have been imported."), 250, track.mid(0, track.length() - 6).c_str()));
+		return;
+	}
+	showMessageBox(times.empty() ? _("There are no times in this file") : _("There is no track with the name of this file"));
+}
+
 CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 {
 	SImported ret;
+	if(file.length() > 4 && file.mid(file.length() - 4).toLower() == ".hig")
+	{
+		importTimes(file);
+		return ret;
+	}
 	auto ask = [this](const CString &question)
 	{ return showYNMessageBox(question); };
 	const SPackage package = readPackage(file);
@@ -1166,13 +1187,18 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 			if(!overwrite)
 			{
 				addToPack(t.name);
+				importStuntsTimes(t.times, name);
 				continue;
 			}
 			const bool favorite = m_TrackGroups.isFavorite(t.name);
 			deleteTrackFiles(name); //including the results
 			m_TrackGroups.setFavorite(t.name, favorite);
 		}
-		if(importStuntsTrack(t.file, name)) newTracks.push_back(name);
+		if(importStuntsTrack(t.file, name))
+		{
+			newTracks.push_back(name);
+			importStuntsTimes(t.times, name);
+		}
 		else failedTracks.add(t.name);
 	}
 
@@ -1881,6 +1907,7 @@ void CGameGUI::updateTrackSelect()
 	m_TrackSelect->m_Info.length = m_TrackInfo.getLength();
 	m_TrackSelect->m_Info.time = m_TrackInfo.getBestTime();
 	m_TrackSelect->m_Info.driver = m_TrackInfo.getBestDriver();
+	m_TrackSelect->m_Info.originalTime = m_TrackInfo.getOriginalTime();
 	m_TrackSelect->m_Info.ghost = m_TrackInfo.hasGhost();
 	for(const SPlayerDescr &p : m_PlayerDescr)
 	{
@@ -1941,7 +1968,7 @@ CString CGameGUI::viewTrackMenu()
 		case 3:
 		{
 			bool cancelled = false;
-			CString file = showFileSelect(_("Import tracks (.zip), also of the original Stunts (.trk)"), ".trk,.zip", &cancelled);
+			CString file = showFileSelect(_("Import tracks (.zip), also of the original Stunts (.trk)"), ".trk,.zip,.hig", &cancelled);
 			if(!cancelled) importFile(file, false);
 			return "trackmenu";
 		}
@@ -2031,7 +2058,7 @@ void CGameGUI::deleteTrackFiles(const CString &trackFile)
 				const CString file = base + handling + powerGear + extension;
 				if(dataFileExists(file, true)) deleteDataFile(file);
 			}
-	for(const char *extension : {".repl", ".track"})
+	for(const char *extension : {".repl", ".track", ORIGINAL_TIMES ".high"})
 		if(dataFileExists(base + extension, true)) deleteDataFile(base + extension);
 	m_Medals.removeTrack(trackFile);
 	m_TrackGroups.removeTrack(base.mid(7)); //without "tracks/"

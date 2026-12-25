@@ -125,6 +125,7 @@ protected:
 	{
 		unsigned int cars = 0, tracks = 0;
 	};
+	void importTimes(const CString &file);
 	SImported importFile(const CString &file, bool showsCars); //showsCars: the car selection comes next
 
 	void updateMenuTexts();

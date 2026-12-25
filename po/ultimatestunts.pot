@@ -1331,6 +1331,10 @@ msgstr ""
 msgid "Opponents"
 msgstr ""
 
+#, c-format
+msgid "Original: %s"
+msgstr ""
+
 msgid "Other league"
 msgstr ""
 
@@ -1891,6 +1895,10 @@ msgid "The tiles have been installed. You can use them in the track editor."
 msgstr ""
 
 #, c-format
+msgid "The times of the original Stunts for %s have been imported."
+msgstr ""
+
+#, c-format
 msgid "The track %s needs a tile that is missing: %s"
 msgstr ""
 
@@ -1903,7 +1911,13 @@ msgstr ""
 msgid "There are no tiles in this tile package"
 msgstr ""
 
+msgid "There are no times in this file"
+msgstr ""
+
 msgid "There is no car and no track in this file"
+msgstr ""
+
+msgid "There is no track with the name of this file"
 msgstr ""
 
 #, c-format
