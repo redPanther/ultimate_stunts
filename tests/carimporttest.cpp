@@ -18,6 +18,7 @@ Without files: makes a car and compresses it, and imports it.
 With files: imports them, shows their data, and lets a computer player drive with them.
 */
 
+#include <algorithm>
 #include <cstdio>
 
 #include "carimport.h"
