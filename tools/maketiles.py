@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""Makes the models of the tiles that the original Stunts has, but the old Ultimate Stunts didn't:
+ramps of bridges, wide corners with a split, cactuses and the gas station.
+
+usage: python3 tools/maketiles.py
+The road of the ramps is exactly the one of jump1, and the corners are made of the pieces of
+corner2x2, so everything fits together."""
+import math
+import os
+import struct
+
+TILES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'tiles')
+HALF, ROAD, LEVEL = 30.0, 7.5, 18.0
+WALL, WALL_HEIGHT = 8.0, 1.5  # as on the bridges
+# Who sees a part, and what it is for the cars
+SURFACE, SOLID, NEAR, DETAIL = 47, 31, 7, 3
+
+
+def number(value, unit):
+    return struct.pack('>I', max(0, min(0xFFFFFFFF, int(value / unit + 0x7FFFFFFF))))
+
+
+class Part:
+    """Polygons with corners (x, y, z, u, v), counterclockwise when seen from outside"""
+
+    def __init__(self, name, texture, lods, color=(255, 255, 255)):
+        self.name, self.texture, self.lods, self.color, self.polygons = name, texture, lods, color, []
+
+    def add(self, *corners):
+        self.polygons.append([tuple(c) + (0.0,) * (5 - len(c)) for c in corners])
+
+    def box(self, x0, x1, y0, y1, z0, z1, scale=4.0, faces='xXyYzZ'):
+        s = 1.0 / scale
+        if 'X' in faces: self.add(*[(x1, y, z, -z * s, -y * s) for y, z in ((y0, z1), (y0, z0), (y1, z0), (y1, z1))])
+        if 'x' in faces: self.add(*[(x0, y, z, z * s, -y * s) for y, z in ((y0, z0), (y0, z1), (y1, z1), (y1, z0))])
+        if 'Y' in faces: self.add(*[(x, y1, z, x * s, z * s) for x, z in ((x0, z1), (x1, z1), (x1, z0), (x0, z0))])
+        if 'y' in faces: self.add(*[(x, y0, z, x * s, z * s) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))])
+        if 'Z' in faces: self.add(*[(x, y, z1, x * s, -y * s) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
+        if 'z' in faces: self.add(*[(x, y, z0, -x * s, -y * s) for x, y in ((x1, y0), (x0, y0), (x0, y1), (x1, y1))])
+
+    def tube(self, points, radii, sides=8):
+        """Around a line of points; the last one gets closed"""
+        rings = []
+        for i, p in enumerate(points):
+            a, b = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
+            d = [b[k] - a[k] for k in range(3)]
+            length = math.sqrt(sum(x * x for x in d))
+            d = [x / length for x in d]
+            # Two directions at a right angle to the line; z is never along it
+            u = [d[1], -d[0], 0.0]
+            length = math.hypot(u[0], u[1])
+            u = [x / length for x in u]
+            w = [u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0]]
+            rings.append([[p[k] + radii[i] * (math.cos(t) * u[k] + math.sin(t) * w[k]) for k in range(3)]
+                          for t in (2 * math.pi * j / sides for j in range(sides))])
+        for r, s in zip(rings, rings[1:]):
+            for j in range(sides):
+                k = (j + 1) % sides
+                self.add(r[k], r[j], s[j], s[k])
+        self.add(*reversed(rings[-1]))
+
+    def clip(self, axis, limit, greater):
+        """Only what is at one side of a plane"""
+        polygons = []
+        for p in self.polygons:
+            out = []
+            for a, b in zip(p, p[1:] + p[:1]):
+                da, db = [(c[axis] - limit) * (1 if greater else -1) for c in (a, b)]
+                if da >= 0: out.append(a)
+                if da * db < 0:
+                    t = da / (da - db)
+                    out.append(tuple(x + t * (y - x) for x, y in zip(a, b)))
+            if len(out) >= 3: polygons.append(out)
+        self.polygons = polygons
+        return self
+
+    def copy(self, change=None, reverse=False):
+        ret = Part(self.name, self.texture, self.lods, self.color)
+        for p in self.polygons:
+            q = [change(*c) if change else c for c in p]
+            ret.polygons.append(q[::-1] if reverse else q)
+        return ret
+
+    def data(self):
+        vertices, indices, count = b'', b'', 0
+        for p in self.polygons:
+            def cross(a, b, c):
+                r, s = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+                return [r[1] * s[2] - r[2] * s[1], r[2] * s[0] - r[0] * s[2], r[0] * s[1] - r[1] * s[0]]
+            triangles = [(0, i, i + 1) for i in range(1, len(p) - 1)]
+            triangles = [t for t in triangles if math.sqrt(sum(x * x for x in cross(*[p[i] for i in t]))) > 1e-4]
+            if not triangles: continue
+            n = [sum(cross(*[p[i] for i in t])[k] for t in triangles) for k in range(3)]
+            length = math.sqrt(sum(x * x for x in n))
+            for corner in p:
+                for x in corner[:3]: vertices += number(x, 0.001)
+                for x in n: vertices += number(x / length, 1 / 128 / 65536)
+                for x in corner[3:]: vertices += number(x, 1 / 65536)
+            for t in triangles: indices += struct.pack('>3I', *[count + i for i in t])
+            count += len(p)
+        material = bytes([*self.color, 255, 128, 128, 128, 255, self.lods, 0, 0, 0, 0, 0, 0, 0])
+        material += str(self.texture).encode().ljust(4, b'\0')
+        data = struct.pack('>3I', len(material), count, len(indices) // 4) + material + vertices + indices
+        name = self.name.encode() + b'\0' * (4 - len(self.name) % 4)
+        return struct.pack('>2I', 0, len(name)) + name + struct.pack('>I', len(data)) + data
+
+
+def save(name, text, textures, parts, routes=''):
+    with open(os.path.join(TILES, name + '.glb'), 'wb') as f:
+        f.write(b'\0GLB' + b''.join(p.data() for p in parts if p.polygons))
+    with open(os.path.join(TILES, name + '.conf'), 'w') as f:
+        f.write('# Tile meta-data file; the model is made by tools/maketiles.py\n\n[description]\n\ntext = %s\n\n'
+                '[model]\n\nglbfile = tiles/%s.glb\ntextures = %s\n%s' % (text, name, ';'.join(textures), routes))
+
+
+GRASS = 'textures/grass2.jpg mu=0.9 roll=20'
+SLOPE = '''
+[routes]
+
+number = 1
+
+[route0]
+
+in_number = 1
+in_0 = 0,0,1
+
+out_number = 3
+out_0 = 0,1,-1
+out_1 = 0,1,-2
+out_2 = 0,0,-2
+'''
+
+
+# ---------------------------------------- Ramps of bridges
+
+def ramp_height(z):
+    return LEVEL * (HALF - z) / (2 * HALF)
+
+
+def ramp_parts(wall_texture):
+    road = Part('Road', 1, SURFACE)
+    road.add((ROAD, 0, HALF, 1, 4), (ROAD, LEVEL, -HALF, 1, 0), (-ROAD, LEVEL, -HALF, 0, 0), (-ROAD, 0, HALF, 0, 4))
+    # The walls get higher at the beginning, so nobody drives against their end
+    walls = Part('Walls', wall_texture, SOLID)
+    low = HALF - 12.0
+    for side in (-1, 1):
+        for z0, z1, h0, h1 in ((-HALF, low, WALL_HEIGHT, WALL_HEIGHT), (low, HALF, WALL_HEIGHT, 0.0)):
+            y0, y1 = ramp_height(z0), ramp_height(z1)
+            inside, outside = side * ROAD, side * WALL
+            quads = [[(inside, y0, z0), (inside, y1, z1), (inside, y1 + h1, z1), (inside, y0 + h0, z0)],
+                     [(outside, y1, z1), (outside, y0, z0), (outside, y0 + h0, z0), (outside, y1 + h1, z1)],
+                     [(inside, y0 + h0, z0), (inside, y1 + h1, z1), (outside, y1 + h1, z1), (outside, y0 + h0, z0)]]
+            for q in quads:
+                q = [(x, y, z, z / 4, (x if q is quads[2] else -y) / 4) for x, y, z in q]
+                walls.add(*(q if side > 0 else q[::-1]))
+    walls.add(*[(x, y, -HALF, x / 4, -y / 4) for x, y in ((-ROAD, LEVEL), (-WALL, LEVEL), (-WALL, LEVEL + WALL_HEIGHT), (-ROAD, LEVEL + WALL_HEIGHT))])
+    walls.add(*[(x, y, -HALF, x / 4, -y / 4) for x, y in ((WALL, LEVEL), (ROAD, LEVEL), (ROAD, LEVEL + WALL_HEIGHT), (WALL, LEVEL + WALL_HEIGHT))])
+    return road, walls
+
+
+def make_ramps():
+    # On pillars
+    road, walls = ramp_parts(2)
+    grass = Part('Grass', 0, SURFACE)
+    grass.box(-HALF, HALF, 0, 0, -HALF, HALF, 60, 'Y')
+    slab = Part('Slab', 3, SOLID)
+    thick = 0.8
+    foot = HALF - 2 * HALF * thick / LEVEL  # where the lower side comes out of the ground
+    slab.add(*[(x, ramp_height(z) - thick, z, x / 8, z / 8) for x, z in ((-WALL, -HALF), (WALL, -HALF), (WALL, foot), (-WALL, foot))])
+    slab.add(*[(x, y, -HALF, x / 8, -y / 8) for x, y in ((WALL, LEVEL - thick), (-WALL, LEVEL - thick), (-WALL, LEVEL), (WALL, LEVEL))])
+    slab.add(*[(WALL, y, z, z / 8, -y / 8) for y, z in ((0, HALF), (0, foot), (LEVEL - thick, -HALF), (LEVEL, -HALF))])
+    slab.add(*[(-WALL, y, z, z / 8, -y / 8) for y, z in ((LEVEL, -HALF), (LEVEL - thick, -HALF), (0, foot), (0, HALF))])
+    pillars = Part('Pillars', 3, SOLID)
+    for z in (-26.0, -9.0, 8.0):
+        for x in (-6.0, 4.8):
+            pillars.box(x, x + 1.2, 0, ramp_height(z + 0.6) - thick + 0.05, z - 0.6, z + 0.6, 4, 'xXzZ')
+        beam = ramp_height(z + 0.6) - thick
+        pillars.box(-6.9, 6.9, beam - 0.9, beam + 0.05, z - 0.7, z + 0.7, 4, 'xXyzZ')
+    save('jump1-bridge', 'Ramp of a bridge', [GRASS, 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg scale=4', 'textures/concrete1.jpg'],
+         [grass, road, walls, slab, pillars], SLOPE)
+
+    # Solid, like the bridge with walls to the ground
+    road, walls = ramp_parts(2)
+    grass = Part('Grass', 0, SURFACE)
+    for x0, x1 in ((-HALF, -WALL), (WALL, HALF)): grass.box(x0, x1, 0, 0, -HALF, HALF, 60, 'Y')
+    sides = Part('Sides', 2, SOLID)
+    sides.add(*[(WALL, y, z, z / 4, -y / 4) for y, z in ((0, HALF), (0, -HALF), (LEVEL, -HALF))])
+    sides.add(*[(-WALL, y, z, z / 4, -y / 4) for y, z in ((LEVEL, -HALF), (0, -HALF), (0, HALF))])
+    sides.add(*[(x, y, -HALF, x / 4, -y / 4) for x, y in ((WALL, 0), (-WALL, 0), (-WALL, LEVEL), (WALL, LEVEL))])
+    save('jump1-solid', 'Ramp of a solid bridge', [GRASS, 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg scale=4'],
+         [grass, road, walls, sides], SLOPE)
+
+
+# ---------------------------------------- Wide corners with a split
+
+def make_splits():
+    """The left ones; the right ones are their mirror images"""
+    # The outside and the inside of the corner, as in corner2x2_inleft
+    outside = [(-7.5, -30, 0), (-7.5, -15, .76), (-5.92, 0, 1.54), (.14, 15, 2.36), (9.38, 30, 3.26)]
+    inside = [(7.5, -30, 0), (7.5, -15, .9), (8.4, -4.48, 1.54), (13.55, 8.28, 2.36), (21.41, 21.04, 3.26), (30, 30, 3.96)]
+    curve = Part('Side road', 1, SURFACE)
+    for i in range(4):
+        (ax, az, av), (bx, bz, bv) = outside[i:i + 2]
+        (cx, cz, cv), (dx, dz, dv) = inside[i:i + 2]
+        curve.add((ax, 0, az, 0, av), (bx, 0, bz, 0, bv), (dx, 0, dz, 1, dv), (cx, 0, cz, 1, cv))
+    curve.add((21.41, 0, 21.04, 1, 3.26), (9.38, 0, 30, 0, 3.26), (30, 0, 30, 1, 3.96))
+    curve.clip(0, ROAD, True)
+
+    end = 15 + 15 * (ROAD - .14) / (9.38 - .14)  # from here on, there is grass between the roads
+    open_road, road = Part('Road at the split', 2, SURFACE), Part('Road', 1, SURFACE)
+    for part, z0, z1 in ((open_road, -HALF, end), (road, end, HALF)):
+        part.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 15) for x, z in ((ROAD, z1), (ROAD, z0), (-ROAD, z0), (-ROAD, z1))])
+    grass = Part('Grass', 0, SURFACE)
+
+    def lawn(*corners):
+        grass.add(*[(x, 0, z, 0.5 + x / 60, 0.5 + z / 60) for x, z in corners])
+    lawn((-ROAD, HALF), (-ROAD, -HALF), (-HALF, -HALF), (-HALF, HALF))
+    lawn((ROAD, HALF), (9.38, HALF), (ROAD, end))
+    points = [(x, z) for x, z, v in inside]
+    for a, b in zip(points[1:], points[2:]): lawn(b, (HALF, -HALF), a)
+    lawn(points[1], (HALF, -HALF), points[0])
+    blocks = Part('Corner blocks', 3, NEAR)
+    rim = [(5.5, -15), (6.4, -4.48), (11.55, 9.3), (19.75, 22), (27, 30)]
+    for i in range(4):
+        a, b, c, d = rim[i], rim[i + 1], points[i + 2], points[i + 1]
+        blocks.add((*a[:1], .1, a[1], i, 0), (b[0], .1, b[1], i + 1, 0), (c[0], .1, c[1], i + 1, 1), (d[0], .1, d[1], i, 1))
+    blocks.clip(0, ROAD, True)
+    entrance = [grass, open_road, road, curve, blocks]
+
+    # The middle: the corner only touches this tile
+    corner = Part('Side road', 1, SURFACE)
+    corner.add((9.38, 0, -30, 0, 3.26), (18.93, 0, -18.94, 0, 4), (30, 0, -9.38, 0, 4.74), (30, 0, -30, 1, 4))
+    straight = Part('Road', 1, SURFACE)
+    straight.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 15) for x, z in ((ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, HALF))])
+    grass = Part('Grass', 0, SURFACE)
+    lawn((-ROAD, HALF), (-ROAD, -HALF), (-HALF, -HALF), (-HALF, HALF))
+    lawn((18.93, -18.94), (9.38, -30), (ROAD, -30))
+    lawn((18.93, -18.94), (ROAD, -30), (ROAD, 30))
+    lawn((18.93, -18.94), (ROAD, 30), (30, 30))
+    lawn((18.93, -18.94), (30, 30), (30, -9.38))
+    block = Part('Corner blocks', 3, NEAR)
+    block.add((30, .1, -30, .25, 1), (27, .1, -30, 0, 0), (30, .1, -27, .5, 0))
+    middle = [grass, straight, corner, block]
+
+    textures = [GRASS, 'textures/road2.jpg mu=1 roll=1', 'textures/splits1.jpg mu=1 roll=1', 'textures/cornerblocks.jpg mu=0.9 roll=1']
+    split = '''
+[routes]
+
+number = 2
+type=split
+
+[route0]
+
+in_number = 1
+in_0 = 0,0,-1
+
+out_number = 1
+out_0 = 0,0,1
+
+[route1]
+
+in_number = 1
+in_0 = 0,0,-1
+
+out_number = 1
+out_0 = %d,0,1
+'''
+    through = '''
+[routes]
+
+number = 1
+
+[route0]
+
+in_number = 1
+in_0 = %s
+
+out_number = 1
+out_0 = %s
+'''
+    for side, sign in (('left', 1), ('right', -1)):
+        if sign < 0:
+            entrance = [p.copy(lambda x, y, z, u, v: (-x, y, z, u, v), True) for p in entrance]
+            middle = [p.copy(lambda x, y, z, u, v: (-z, y, -x, u, v), True) for p in middle]
+        save('corner2x2_insplit' + side, 'Wide corner split to the ' + side, textures, entrance, split % sign)
+        save('corner2x2_midsplit' + side, 'Wide corner split to the %s, mid section' % side, textures, middle,
+             through % (('0,0,-1', '0,0,1') if sign > 0 else ('1,0,0', '-1,0,0')))
+
+
+# ---------------------------------------- Scenery
+
+def make_cactuses():
+    grass = Part('Grass', 0, SURFACE)
+    grass.box(-HALF, HALF, 0, 0, -HALF, HALF, 60, 'Y')
+    plants = Part('Cactus', -1, SOLID, (62, 122, 58))
+    # Place, height, and the arms: height on the trunk, length to the side, length upwards
+    for x, z, h, arms in ((2, -3, 6.2, ((2.2, -1.5, 2.3), (3.0, 1.3, 1.7))), (-17, 12, 4.4, ((1.9, 1.1, 1.4),)),
+                          (18, 15, 5.2, ((2.0, 1.4, 1.6), (2.6, -1.2, 1.2))), (13, -19, 3.4, ()), (-14, -17, 5.6, ((2.4, -1.4, 1.9),))):
+        r = 0.075 * h
+        plants.tube([(x, -0.2, z), (x, 0.5 * h, z), (x, h - 0.6 * r, z), (x, h, z)], [0.85 * r, r, 0.85 * r, 0.4 * r], 9)
+        for y, side, up in arms:
+            s = 0.62 * r
+            plants.tube([(x, y, z), (x + 0.75 * side, y + 0.05, z), (x + side, y + 0.5, z), (x + side, y + up - 0.5 * s, z), (x + side, y + up, z)],
+                        [s, s, s, 0.85 * s, 0.4 * s], 7)
+    save('cactus', 'Cactuses', [GRASS], [grass, plants])
+
+
+def make_gas_station():
+    yard = Part('Yard', 1, SURFACE)
+    yard.box(-18, 18, 0, 0, -16, 20, 8, 'Y')
+    grass = Part('Grass', 0, SURFACE)
+    for x0, x1, z0, z1 in ((-30, -18, -30, 30), (18, 30, -30, 30), (-18, 18, -30, -16), (-18, 18, 20, 30)):
+        grass.box(x0, x1, 0, 0, z0, z1, 60, 'Y')
+    shop = Part('Shop', 2, SOLID)
+    shop.box(-11, 11, 0, 4.2, -15, -6, 4, 'xXzZ')
+    roof = Part('Roofs', -1, SOLID, (232, 232, 226))
+    roof.box(-11.6, 11.6, 4.2, 4.8, -15.6, -5.2)
+    roof.box(-12, 12, 5.2, 6.1, 0, 14)
+    red = Part('Red stripes', -1, 15, (205, 40, 32))
+    red.box(-12.06, 12.06, 5.45, 5.85, -0.06, 14.06, faces='xXzZ')
+    red.box(-11.66, 11.66, 4.35, 4.65, -15.66, -5.14, faces='xXzZ')
+    posts = Part('Posts', -1, SOLID, (170, 174, 180))
+    for x in (-8, 8):
+        for z in (3, 11): posts.box(x - 0.2, x + 0.2, 0, 5.2, z - 0.2, z + 0.2, faces='xXzZ')
+    islands = Part('Islands', 1, SOLID)
+    pumps = Part('Pumps', -1, SOLID, (205, 40, 32))
+    screens = Part('Screens', -1, DETAIL, (225, 232, 240))
+    hoses = Part('Hoses', -1, DETAIL, (25, 25, 28))
+    for x in (-8, 8):
+        islands.box(x - 0.9, x + 0.9, 0, 0.18, 1.5, 12.5, 4, 'xXYzZ')
+        for z in (5.5, 8.5):
+            pumps.box(x - 0.35, x + 0.35, 0.18, 1.75, z - 0.5, z + 0.5, faces='xXYzZ')
+            screens.box(x - 0.37, x + 0.37, 1.15, 1.6, z - 0.38, z + 0.38, faces='xX')
+            for side in (-1, 1): hoses.box(*sorted((x + 0.36 * side, x + 0.46 * side)), 0.5, 1.1, z + 0.36, z + 0.44)
+    sign = Part('Sign', -1, SOLID, (205, 40, 32))
+    sign.box(14.2, 17.0, 5.2, 7.6, 17.7, 18.1)
+    posts.box(15.4, 15.8, 0, 5.2, 17.75, 18.05, faces='xXzZ')
+    white = Part('White signs', -1, 15, (240, 240, 236))
+    white.box(14.6, 16.6, 5.6, 6.3, 17.64, 18.16, faces='zZ')
+    windows, door = Part('Windows', 3, 15), Part('Door', 4, 15)
+
+    def front(part, x0, x1, y0, y1):
+        z = -5.95
+        part.add((x0, y0, z, 0, 1), (x1, y0, z, 1, 1), (x1, y1, z, 1, 0), (x0, y1, z, 0, 0))
+    for x in (-9.5, -5.7, 3.0, 6.8): front(windows, x, x + 3.0, 0.9, 3.2)
+    front(door, -1.2, 1.2, 0, 2.9)
+    save('gasstation', 'Gas station', [GRASS, 'textures/concrete2.jpg mu=1 roll=1', 'textures/bricks2.jpg scale=2', 'textures/window1.jpg', 'textures/door1.jpg'],
+         [grass, yard, shop, roof, red, posts, islands, pumps, screens, hoses, sign, white, windows, door])
+
+
+if __name__ == '__main__':
+    make_ramps()
+    make_splits()
+    make_cactuses()
+    make_gas_station()

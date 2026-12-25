@@ -112,6 +112,14 @@ tiles/blockedpipe1.conf
 tiles/leftrightcorner_inleft.conf
 tiles/leftrightcorner_inright.conf
 tiles/leftrightcorner_mid.conf
+tiles/jump1-bridge.conf
+tiles/jump1-solid.conf
+tiles/corner2x2_insplitleft.conf
+tiles/corner2x2_insplitright.conf
+tiles/corner2x2_midsplitleft.conf
+tiles/corner2x2_midsplitright.conf
+tiles/cactus.conf
+tiles/gasstation.conf
 END
 
 #tile_id/rotation/heigth
