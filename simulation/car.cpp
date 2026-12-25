@@ -798,6 +798,8 @@ void CCar::placeAt(const CVector &position, const CMatrix &orientation)
 	m_SimState = eRiding;
 	m_Engine.m_Gear = 1;
 	m_Engine.m_MainAxisW = 0.0;
+	m_PowerGear = false;
+	m_FlightTime = 0.0;
 	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_w = 0.0;
@@ -859,7 +861,8 @@ void CCar::simulateGeneral(CPhysics * /*simulator*/, float dt)
 	//----------------------
 	//Air resistance
 	//----------------------
-	addForce(-m_cwA * m_Velocity.abs() * m_Velocity);
+	updatePowerGear();
+	if(!m_PowerGear) addForce(-m_cwA * m_Velocity.abs() * m_Velocity);
 
 	//----------------------
 	//Rotation damping
@@ -873,8 +876,8 @@ void CCar::simulateGeneral(CPhysics * /*simulator*/, float dt)
 	if(m_Engine.m_Gear >= m_Engine.m_GearRatios.size())
 		m_Engine.m_Gear = m_Engine.m_GearRatios.size() - 1;
 	m_Engine.m_Gas = ((CCarInput *)m_InputData)->m_Forward;
-	m_Engine.m_PowerFactor = m_RuleStatus.getPowerFactor();
-	m_Engine.m_EngineBrake = m_Handling.classic ? 0.0 : m_Handling.engineBrake;
+	m_Engine.m_PowerFactor = m_PowerGear ? 0.0 : m_RuleStatus.getPowerFactor(); //the power gear drives by itself
+	m_Engine.m_EngineBrake = m_Handling.classic || m_PowerGear ? 0.0 : m_Handling.engineBrake;
 	m_Engine.update(dt, m_Wheel[0].m_w, m_Wheel[1].m_w, m_Wheel[2].m_w, m_Wheel[3].m_w);
 
 	//----------------------
@@ -895,6 +898,8 @@ void CCar::simulateAir(CPhysics * /*simulator*/, float dt)
 		m_Wheel[i].m_dHeight = 0.0;
 	}
 
+	m_FlightTime += dt;
+
 	if(!controlFlight(dt)) fixFlyingOrientation();
 }
 
@@ -906,6 +911,8 @@ void CCar::simulateGround(CPhysics * /*simulator*/, float dt)
 		m_LandingAngle = acosf(max(-1.0f, min(1.0f, c)));
 		landOnGround();
 	}
+	if(m_FlightTime > 0.3) m_HasLanded = true;
+	m_FlightTime = 0.0;
 	m_AirTrick = false;
 	m_SimState = eRiding;
 	//printf("Riding\n");
@@ -915,6 +922,55 @@ void CCar::simulateGround(CPhysics * /*simulator*/, float dt)
 	calculateNormalForces();
 	applyWheelForces(dt);
 	limitDrift(dt);
+}
+
+void CCar::calculateTopSpeed()
+{
+	//In the highest gear, where the engine is as strong as the air
+	const unsigned int gear = m_Engine.m_GearRatios.size() - 1;
+	const float front = m_Engine.m_FrontTraction / std::max(0.1f, m_Wheel[0].m_Radius);
+	const float rear = m_Engine.m_RearTraction / std::max(0.1f, m_Wheel[2].m_Radius);
+	const float ratio = m_Engine.getGearRatio(gear) * (front + rear); //rad of the engine per m
+	m_TopSpeed = 0.0;
+	for(float v = 1.0; v < 200.0; v += 0.5)
+		if(m_Engine.getEngineM(v * ratio, gear) * ratio > m_cwA * v * v) m_TopSpeed = v;
+}
+
+void CCar::updatePowerGear()
+{
+	if(!m_Handling.powerGear) return;
+	if(m_TopSpeed <= 0.0) calculateTopSpeed();
+
+	const CCarInput *input = (const CCarInput *)m_InputData;
+	const CVector forward = m_OrientationMatrix * CVector(0, 0, -1);
+	const float speed = m_Velocity.dotProduct(forward);
+	const bool landed = m_HasLanded;
+	m_HasLanded = false;
+
+	const bool possible = m_RuleStatus.state != CCarRuleStatus::eCrashed && m_TopSpeed > 20.0 &&
+		m_Engine.m_Gear + 1 == m_Engine.m_GearRatios.size() && input->m_Gear == m_Engine.m_Gear &&
+		input->m_Backward < 0.1 && !input->m_Handbrake && fabsf(m_SlipAngle) < 0.35;
+	if(m_PowerGear)
+	{
+		if(!possible || input->m_Forward < 0.5 || speed < 0.5 * m_TopSpeed)
+		{
+			m_PowerGear = false;
+			return;
+		}
+	}
+	else
+	{
+		//In a looping, it is easier than on a hill
+		const float slope = m_SimState == eRiding ? fabsf(forward.y) : 0.0;
+		const float needed = slope > 0.6 ? 0.55 : 0.75;
+		if(!possible || input->m_Forward < 0.9 || speed < needed * m_TopSpeed || (slope < 0.08 && !landed)) return;
+		m_PowerGear = true;
+	}
+
+	//Up to 1.45 times the normal top speed
+	const float maximum = 1.45 * m_TopSpeed;
+	if(m_SimState == eRiding && speed < maximum)
+		addForce(std::min(6.0f, 0.5f * (maximum - speed)) / m_InvMass * forward);
 }
 
 void CCar::addDownforce()
@@ -1212,7 +1268,7 @@ void CCar::applyWheelForces(float dt)
 			continue;
 
 		float muGround = m_Wheel[i].m_Ground.material->m_Mu;
-		float rollGround = m_Wheel[i].m_Ground.material->m_Roll;
+		float rollGround = m_PowerGear ? 0.0 : m_Wheel[i].m_Ground.material->m_Roll;
 
 		//position of the wheel:
 		CVector r = m_Wheel[i].m_NeutralPos;
@@ -1311,6 +1367,8 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 		flags = flags | 0x4; //damage will be added to the message
 	if(m_BrakeLight > 0.5)
 		flags = flags | 0x8;
+	if(m_PowerGear)
+		flags = flags | 0x10;
 	b += flags;
 
 	//Add collision data
@@ -1372,6 +1430,7 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 	Uint8 flags = b.getUint8(pos);
 	bool hasCollisions = (flags & 0x1) != 0;
 	m_BrakeLight = (flags & 0x8) != 0 ? 1.0 : 0.0;
+	m_PowerGear = (flags & 0x10) != 0;
 	if((flags & 0x2) != 0)
 		m_RuleStatus.crash();
 

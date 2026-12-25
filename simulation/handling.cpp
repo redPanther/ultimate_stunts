@@ -69,7 +69,9 @@ SHandling SHandling::fromConfig()
 {
 	CString value = theMainConfig->getValue("simulation", "handling");
 	if(value != "classic" && value != "arcade" && value != "simulation") value = "sport";
-	return SHandling(value);
+	SHandling ret(value);
+	ret.powerGear = theMainConfig->getValue("simulation", "power_gear") == "true";
+	return ret;
 }
 
 float SHandling::getSurfaceGrip(CMaterial::eSurface surface) const

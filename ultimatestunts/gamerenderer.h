@@ -114,6 +114,7 @@ protected:
 	void viewDashboard(unsigned int n);
 	void viewReplayTitle();
 	void viewCoDriver(unsigned int n);
+	void viewPowerGear(unsigned int n);
 	bool m_ShowCoDriver;
 	CCoDriver m_CoDrivers[4]; //one for every camera
 	void viewDriverNames();

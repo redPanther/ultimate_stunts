@@ -323,6 +323,11 @@ allow_reset = true
 #Best times and ghosts are kept separately for each of them.
 handling = sport
 
+#meta Power gear?|YESNO
+#A famous bug of the original game: a car that drives fast over a slope in its highest gear
+#forgets the air resistance and the grass. It has its own best times and ghosts.
+power_gear = false
+
 #meta Tire slip model (only with handling = classic):|SWITCH:square;circleproportional;circlepriority
 #Determines how longitudinal (accelerate/brake) and
 #lateral (steering) forces depend on each other

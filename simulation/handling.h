@@ -55,6 +55,9 @@ struct SHandling
 
 	float engineBrake; //fraction of the maximum torque, without gas
 
+	//Setting simulation:power_gear, for every model: see CCar::updatePowerGear
+	bool powerGear = false;
+
 	//Factor for the grip on a surface, and for the slip at which the grip is maximal
 	float getSurfaceGrip(CMaterial::eSurface surface) const;
 	float getSurfaceSlip(CMaterial::eSurface surface) const;
@@ -63,7 +66,8 @@ struct SHandling
 	float getSurfaceDrag(CMaterial::eSurface surface) const;
 
 	//File names of times that can't be compared with those of other models
-	CString getFileSuffix() const { return classic ? CString("") : CString("-") + name; }
+	CString getFileSuffix() const
+	{ return (classic ? CString("") : CString("-") + name) + (powerGear ? "-powergear" : ""); }
 
 protected:
 	float m_Dirt, m_Ice, m_Grass;

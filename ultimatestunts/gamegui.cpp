@@ -1842,8 +1842,12 @@ void CGameGUI::deleteTrackFiles(const CString &trackFile)
 {
 	CString base = trackFile.mid(0, trackFile.length() - 6);
 	for(const char *handling : {"", "-arcade", "-sport", "-simulation"})
-		for(const char *extension : {".high", "-stunts.high", ".ghost", "-rain.ghost"})
-			if(dataFileExists(base + handling + extension, true)) deleteDataFile(base + handling + extension);
+		for(const char *powerGear : {"", "-powergear"})
+			for(const char *extension : {".high", "-stunts.high", ".ghost", "-rain.ghost"})
+			{
+				const CString file = base + handling + powerGear + extension;
+				if(dataFileExists(file, true)) deleteDataFile(file);
+			}
 	for(const char *extension : {".repl", ".track"})
 		if(dataFileExists(base + extension, true)) deleteDataFile(base + extension);
 }
