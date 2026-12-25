@@ -110,6 +110,9 @@ msgstr ""
 msgid "A few collisions wreck the car."
 msgstr ""
 
+msgid "A key only steers as much as the corner needs."
+msgstr ""
+
 msgid "A key puts your car back on the road. See Controls."
 msgstr ""
 
@@ -675,6 +678,9 @@ msgid "Easter"
 msgstr ""
 
 msgid "Easy"
+msgstr ""
+
+msgid "Easy steering with keys"
 msgstr ""
 
 msgid "Edit this tile"
@@ -1655,9 +1661,6 @@ msgstr ""
 msgid "Show stunt points"
 msgstr ""
 
-msgid "Show track map"
-msgstr ""
-
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr ""
 
@@ -1872,6 +1875,9 @@ msgstr ""
 msgid "The package has been saved: %s"
 msgstr ""
 
+msgid "The place and the points are on the other side."
+msgstr ""
+
 #, c-format
 msgid "The repairs will cost %s."
 msgstr ""
@@ -1978,6 +1984,9 @@ msgid "Top speed"
 msgstr ""
 
 msgid "Track"
+msgstr ""
+
+msgid "Track map"
 msgstr ""
 
 msgid "Tracks:"

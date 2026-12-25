@@ -110,6 +110,9 @@ msgstr "Un pilote virtuel teste le circuit..."
 msgid "A few collisions wreck the car."
 msgstr "Quelques collisions détruisent la voiture."
 
+msgid "A key only steers as much as the corner needs."
+msgstr "Une touche ne braque qu'autant que le virage l'exige."
+
 msgid "A key puts your car back on the road. See Controls."
 msgstr "Une touche remet la voiture sur la route. Voir Commandes."
 
@@ -676,6 +679,9 @@ msgstr "Pâques"
 
 msgid "Easy"
 msgstr "Facile"
+
+msgid "Easy steering with keys"
+msgstr "Direction facile au clavier"
 
 msgid "Edit this tile"
 msgstr "Editer cette case"
@@ -1655,9 +1661,6 @@ msgstr "Court"
 msgid "Show stunt points"
 msgstr "Afficher les points de cascade"
 
-msgid "Show track map"
-msgstr "Afficher le plan du circuit"
-
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Montre les accidents, et la meilleure cascade après l'arrivée. Seulement avec un joueur."
 
@@ -1872,6 +1875,9 @@ msgstr "Le nom de la voiture %s n’est pas autorisé"
 msgid "The package has been saved: %s"
 msgstr "Le paquet a été enregistré : %s"
 
+msgid "The place and the points are on the other side."
+msgstr "La place et les points sont de l'autre côté."
+
 #, c-format
 msgid "The repairs will cost %s."
 msgstr "Les réparations coûteront %s."
@@ -1979,6 +1985,9 @@ msgstr "Vitesse maximale"
 
 msgid "Track"
 msgstr "Circuit"
+
+msgid "Track map"
+msgstr "Carte du circuit"
 
 msgid "Tracks:"
 msgstr "Circuits :"
@@ -2363,6 +2372,9 @@ msgstr "le chemin n'est pas complet"
 #, c-format
 #~ msgid "Settings: %s"
 #~ msgstr "Règlages : %s"
+
+#~ msgid "Show track map"
+#~ msgstr "Afficher le plan du circuit"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Certains règlages ont changé. Souhaitez-vous les enregistrer?"

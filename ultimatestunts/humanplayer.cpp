@@ -23,12 +23,14 @@
 
 #include "car.h"
 #include "carinput.h"
+#include "lconfig.h"
 
 CHumanPlayer::CHumanPlayer(CGameWinSystem *ws, unsigned int ID) : CPlayer(), m_Aid(CDrivingAid::fromConfig())
 {
 	m_WinSys = ws;
 	m_LocalHumanPlayerID = ID;
 	m_AutomaticGear = true;
+	m_KeyHelp = theMainConfig->getValue("simulation", "key_help") != "false";
 	m_ResetTime = -1000.0;
 }
 
@@ -42,8 +44,8 @@ bool CHumanPlayer::update()
 	{
 		float up = m_WinSys->getPlayerControlState(eUp, m_LocalHumanPlayerID);
 		float down = m_WinSys->getPlayerControlState(eDown, m_LocalHumanPlayerID);
-		float left = m_WinSys->getPlayerControlState(eLeft, m_LocalHumanPlayerID);
-		float right = m_WinSys->getPlayerControlState(eRight, m_LocalHumanPlayerID);
+		bool keys = false;
+		float steer = m_WinSys->getPlayerSteering(m_LocalHumanPlayerID, keys);
 
 		if(theAprilJoke.isSwapped()) std::swap(up, down);
 
@@ -56,8 +58,9 @@ bool CHumanPlayer::update()
 
 		carin->m_Forward = up;
 		carin->m_Backward = down;
-		carin->m_Right = right - left;
 		carin->m_Handbrake = m_WinSys->getPlayerControlState(eHandbrake, m_LocalHumanPlayerID) > 0.5;
+		if(m_KeyHelp && keys) steer = m_KeySteering.update(steer, *(const CCar *)theWorld->getMovingObject(m_MovingObjectId), carin->m_Handbrake, theWorld->m_Lastdt);
+		carin->m_Right = steer;
 
 		//default
 		carin->m_Gear = ((CCar *)theWorld->getMovingObject(m_MovingObjectId))->m_Engine.m_Gear;

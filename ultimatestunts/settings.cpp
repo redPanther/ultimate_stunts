@@ -163,6 +163,8 @@ void CGameSettings::update()
 	addOption("off", _("Off"));
 	addOption("brakes", _("Brakes"), _("The car brakes when it is too fast for the next corner."));
 	addOption("full", _("Full"), _("The car brakes early, and helps you to steer."));
+	add(SSetting::eSwitch, "simulation", "key_help", "true", _("Easy steering with keys"),
+		_("A key only steers as much as the corner needs."));
 	add(SSetting::eSwitch, "simulation", "road_signs", "true", _("Road signs"),
 		_("They warn of corners and stunts. Blue ones show the speed that you need."));
 	add(SSetting::eSwitch, "simulation", "co_driver", "true", _("Co-driver"),
@@ -179,7 +181,10 @@ void CGameSettings::update()
 	addOption("normal", _("Normal"));
 	addOption("strong", _("Strong"));
 	add(SSetting::eSwitch, "graphics", "driver_names", "true", _("Names above the cars"));
-	add(SSetting::eSwitch, "graphics", "draw_map", "true", _("Show track map"));
+	add(SSetting::eChoice, "graphics", "draw_map", "true", _("Track map"), _("The place and the points are on the other side."));
+	addOption("true", _("Left"));
+	addOption("right", _("Right"));
+	addOption("false", _("Off"));
 	add(SSetting::eSwitch, "graphics", "car_preview", "true", _("3D pictures in the menu"));
 	add(SSetting::eSwitch, "user_interface", "demo", "true", _("Demo race"),
 		_("At the start, and when nobody uses the menu."));

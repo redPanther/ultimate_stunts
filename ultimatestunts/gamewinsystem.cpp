@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 
 #include "SDL.h"
@@ -148,6 +149,21 @@ float CGameWinSystem::getPlayerControlState(ePlayerControl ctl, unsigned int pla
 		if(!used && m_Gamepads.isPressed(CGamepads::onJoystick(code, gamepad))) ret = 1.0;
 	}
 	return ret;
+}
+
+float CGameWinSystem::getPlayerSteering(unsigned int player, bool &keys)
+{
+	float stick = 0.0;
+	for(ePlayerControl ctl : {eLeft, eRight})
+	{
+		static const char *fields[] = {"up", "down", "left", "right"};
+		const unsigned int code = getPlayerControlCode(ctl, player);
+		if(CGamepads::isCode(code)) stick = std::max(stick, getControlCodeState(code));
+		const int gamepad = getPlayerGamepad(player);
+		if(gamepad >= 0) stick = std::max(stick, getControlCodeState(getGamepadCode(fields[ctl], gamepad)));
+	}
+	keys = stick < 0.05;
+	return getPlayerControlState(eRight, player) - getPlayerControlState(eLeft, player);
 }
 
 bool CGameWinSystem::playerKeyWasPressed(ePlayerKey key, unsigned int player)

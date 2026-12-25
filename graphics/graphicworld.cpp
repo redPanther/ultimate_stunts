@@ -113,6 +113,7 @@ bool CGraphicWorld::reloadConfiguration()
 
 	cnf = theMainConfig->getValue("graphics", "draw_map");
 	m_DrawMap = (cnf != "false");
+	m_MapLeft = m_DrawMap && cnf != "right"; //also "true" of older versions
 
 	//Unload previous lens flare
 	for(unsigned int i = 0; i < m_LensFlare.size(); i++)

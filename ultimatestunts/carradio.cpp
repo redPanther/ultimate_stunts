@@ -57,7 +57,7 @@ void CCarRadio::draw(float height)
 	in = in * in * (3.0 - 2.0 * in);
 
 	const float u = uiUnit(), w = 288.0 * u, h = 64.0 * u;
-	const float x = 12.0 * u - (1.0 - in) * (w + 14.0 * u), y = 0.60 * height;
+	const float x = 12.0 * u - (1.0 - in) * (w + 14.0 * u), y = 0.50 * height; //below the track map
 	const SUIColor light(0.42, 1.0, 0.72), off(0.09, 0.20, 0.17), label(0.62, 0.65, 0.68);
 	uiBeginOverlay();
 

@@ -110,6 +110,9 @@ msgstr "Een computerspeler test de baan..."
 msgid "A few collisions wreck the car."
 msgstr "Een paar botsingen vernielen de auto."
 
+msgid "A key only steers as much as the corner needs."
+msgstr "Een toets stuurt maar zoveel als de bocht nodig heeft."
+
 msgid "A key puts your car back on the road. See Controls."
 msgstr "Een toets zet uw auto terug op de weg. Zie Besturing."
 
@@ -676,6 +679,9 @@ msgstr "Pasen"
 
 msgid "Easy"
 msgstr "Makkelijk"
+
+msgid "Easy steering with keys"
+msgstr "Makkelijk sturen met toetsen"
 
 msgid "Edit this tile"
 msgstr "Bewerk deze tile"
@@ -1655,9 +1661,6 @@ msgstr "Kort"
 msgid "Show stunt points"
 msgstr "Toon stuntpunten"
 
-msgid "Show track map"
-msgstr "Toon kaart van de baan"
-
 msgid "Shows crashes, and the best stunt after the finish. Only with one player."
 msgstr "Toont ongelukken, en na de finish de beste stunt. Alleen met één speler."
 
@@ -1872,6 +1875,9 @@ msgstr "De naam van de auto %s is niet toegestaan"
 msgid "The package has been saved: %s"
 msgstr "Het pakket is opgeslagen: %s"
 
+msgid "The place and the points are on the other side."
+msgstr "De plaats en de punten staan aan de andere kant."
+
 #, c-format
 msgid "The repairs will cost %s."
 msgstr "De reparaties kosten %s."
@@ -1979,6 +1985,9 @@ msgstr "Topsnelheid"
 
 msgid "Track"
 msgstr "Baan"
+
+msgid "Track map"
+msgstr "Circuitkaart"
 
 msgid "Tracks:"
 msgstr "Banen:"
@@ -2336,6 +2345,9 @@ msgstr "de route is niet volledig"
 #, c-format
 #~ msgid "Settings: %s"
 #~ msgstr "Instellingen: %s"
+
+#~ msgid "Show track map"
+#~ msgstr "Toon kaart van de baan"
 
 #~ msgid "Some settings are changed. Do you wish to save the settings?"
 #~ msgstr "Sommige instellingen zijn veranderd. Wilt u de instellingen opslaan?"
