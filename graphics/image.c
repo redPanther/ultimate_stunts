@@ -1,9 +1,4 @@
-/* Lifted from libtk/image.c */
-
-/* This code lets your read in SGI .rgb files. */
-
-/* Modifications were made by CJP to add RGBA support */
-/* Modifications were made by CJP to add SDL_image support */
+/* This code lets you read images: SGI .rgb and .rgba files, and everything that SDL_image knows. */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,308 +14,123 @@
 #include "SDL_image.h"
 #endif
 
-#ifndef SEEK_SET
-#define SEEK_SET 0
-#endif
-
-
 /******************************************************************************/
 
-typedef unsigned int GLuint; /* Should be 32-bit value. */
-typedef int GLint; /* Should be 32-bit value. */
+/*
+SGI images: http://paulbourke.net/dataformats/sgirgb/
+A header of 512 bytes, and then the rows of all channels, starting with the bottom row. They
+can be compressed; then there are tables with the position and the size of every row.
+The files can come from other people, so nothing in them is trusted.
+*/
+#define SGI_HEADER 512
+#define SGI_MAX_SIZE 8192 /* pixels */
+#define SGI_MAX_FILE (256L * 1024 * 1024)
 
-typedef struct _rawImageRec
+static unsigned int getBigEndian(const unsigned char *p, int bytes)
 {
-	unsigned short imagic;
-	unsigned short type;
-	unsigned short dim;
-	unsigned short sizeX, sizeY, sizeZ;
-	unsigned long min, max;
-	unsigned long wasteBytes;
-	char name[80];
-	unsigned long colorMap;
-	FILE *file;
-	unsigned char *tmp, *tmpR, *tmpG, *tmpB, *tmpA;
-	unsigned long rleEnd;
-	GLuint *rowStart;
-	GLint *rowSize;
-} rawImageRec;
-
-/******************************************************************************/
-
-static void ConvertShort(unsigned short *array, unsigned int length)
-{
-	unsigned short b1, b2;
-	unsigned char *ptr;
-
-	ptr = (unsigned char *)array;
-	while(length--)
-	{
-		b1 = *ptr++;
-		b2 = *ptr++;
-		*array++ = (b1 << 8) | (b2);
-	}
+	unsigned int ret = 0;
+	while(bytes--) ret = (ret << 8) | *p++;
+	return ret;
 }
 
-static void ConvertUint(GLuint *array, unsigned int length)
+static unsigned char *readFile(const char *fileName, size_t *size)
 {
-	unsigned int b1, b2, b3, b4;
-	unsigned char *ptr;
+	unsigned char *ret = NULL;
+	long length;
+	FILE *file = fopen(fileName, "rb");
+	if(file == NULL) return NULL;
 
-	ptr = (unsigned char *)array;
-	while(length--)
+	if(fseek(file, 0, SEEK_END) == 0 && (length = ftell(file)) > 0 && length <= SGI_MAX_FILE &&
+		fseek(file, 0, SEEK_SET) == 0 && (ret = (unsigned char *)malloc(length)) != NULL)
 	{
-		b1 = *ptr++;
-		b2 = *ptr++;
-		b3 = *ptr++;
-		b4 = *ptr++;
-		*array++ = (b1 << 24) | (b2 << 16) | (b3 << 8) | (b4);
+		*size = fread(ret, 1, length, file);
+		if(*size != (size_t)length)
+		{
+			free(ret);
+			ret = NULL;
+		}
 	}
+	fclose(file);
+	return ret;
 }
 
-static rawImageRec *RawImageOpen(const char *fileName)
+/* Writes a row to every step-th byte of out. Returns 0 if the data don't fit exactly. */
+static int unpackRow(const unsigned char *in, size_t inSize, unsigned char *out, unsigned int pixels, int step)
 {
-	union
+	const unsigned char *end = in + inSize;
+	while(pixels > 0)
 	{
-		int testWord;
-		char testByte[4];
-	} endianTest;
-
-	rawImageRec *raw;
-	int swapFlag;
-	int x;
-
-	endianTest.testWord = 1;
-	if(endianTest.testByte[0] == 1)
-	{
-		swapFlag = 1;
+		unsigned int count, i;
+		int copy;
+		if(in == end) return 0;
+		count = *in & 0x7F;
+		copy = (*in & 0x80) != 0;
+		in++;
+		if(count == 0 || count > pixels || (size_t)(end - in) < (copy ? count : 1)) return 0;
+		for(i = 0; i < count; i++, out += step) *out = copy ? in[i] : *in;
+		in += copy ? count : 1;
+		pixels -= count;
 	}
-	else
-	{
-		swapFlag = 0;
-	}
-
-	raw = (rawImageRec *)malloc(sizeof(rawImageRec));
-	if(raw == NULL)
-	{
-		fprintf(stderr, "Out of memory!\n");
-		exit(1);
-	}
-	if((raw->file = fopen(fileName, "rb")) == NULL)
-	{
-		perror(fileName);
-		exit(1);
-	}
-
-	if(fread(raw, 1, 12, raw->file) != 12)
-	{
-		fprintf(stderr, "Failed to read from file!\n");
-		exit(1);
-	}
-
-	if(swapFlag)
-	{
-		ConvertShort(&raw->imagic, 6);
-	}
-
-	raw->tmp = (unsigned char *)malloc(raw->sizeX * 256);
-	raw->tmpR = (unsigned char *)malloc(raw->sizeX * 256);
-	raw->tmpG = (unsigned char *)malloc(raw->sizeX * 256);
-	raw->tmpB = (unsigned char *)malloc(raw->sizeX * 256);
-	raw->tmpA = (unsigned char *)malloc(raw->sizeX * 256);
-	if(raw->tmp == NULL || raw->tmpR == NULL || raw->tmpG == NULL ||
-		raw->tmpB == NULL || raw->tmpA == NULL)
-	{
-		fprintf(stderr, "Out of memory!\n");
-		exit(1);
-	}
-
-	if((raw->type & 0xFF00) == 0x0100)
-	{
-		x = raw->sizeY * raw->sizeZ * (int)sizeof(GLuint);
-		raw->rowStart = (GLuint *)malloc(x);
-		raw->rowSize = (GLint *)malloc(x);
-		if(raw->rowStart == NULL || raw->rowSize == NULL)
-		{
-			fprintf(stderr, "Out of memory!\n");
-			exit(1);
-		}
-		raw->rleEnd = 512 + (2 * x);
-		fseek(raw->file, 512, SEEK_SET);
-
-		if(fread(raw->rowStart, 1, x, raw->file) != (size_t)x)
-		{
-			fprintf(stderr, "Failed to read from file!\n");
-			exit(1);
-		}
-		if(fread(raw->rowSize, 1, x, raw->file) != (size_t)x)
-		{
-			fprintf(stderr, "Failed to read from file!\n");
-			exit(1);
-		}
-		if(swapFlag)
-		{
-			ConvertUint(raw->rowStart,
-				(unsigned int)(x / sizeof(GLuint)));
-			ConvertUint((GLuint *)raw->rowSize,
-				(unsigned int)(x / sizeof(GLint)));
-		}
-	}
-
-	return raw;
+	return 1;
 }
 
-static void RawImageClose(rawImageRec *raw)
+static RGBImageRec *RGBImageLoad(const char *fileName)
 {
-	fclose(raw->file);
-	free(raw->tmp);
-	free(raw->tmpR);
-	free(raw->tmpG);
-	free(raw->tmpB);
-	free(raw->tmpA);
-	free(raw->rowStart); //Added by CJP
-	free(raw->rowSize); //Added by CJP
-	free(raw);
-}
+	size_t size = 0;
+	unsigned int x, y, channel, sizeX, sizeY, sizeZ, channels;
+	int compressed, ok;
+	RGBImageRec *ret = NULL;
+	unsigned char *file = readFile(fileName, &size);
+	if(file == NULL) return NULL;
 
-static void RawImageGetRow(rawImageRec *raw, unsigned char *buf, int y, int z)
-{
-	unsigned char *iPtr, *oPtr, pixel;
-	int count;
-	size_t rowSize = (size_t)raw->rowSize[y + z * raw->sizeY];
+	ok = size >= SGI_HEADER && getBigEndian(file, 2) == 0x01DA && file[2] <= 1 && file[3] == 1;
+	compressed = ok && file[2] == 1;
+	sizeX = ok ? getBigEndian(file + 6, 2) : 0;
+	sizeY = ok ? getBigEndian(file + 8, 2) : 0;
+	sizeZ = ok ? getBigEndian(file + 10, 2) : 0;
+	channels = sizeZ == 4 ? 4 : 3;
+	if(sizeX < 1 || sizeY < 1 || sizeX > SGI_MAX_SIZE || sizeY > SGI_MAX_SIZE || (sizeZ != 1 && sizeZ != 3 && sizeZ != 4)) ok = 0;
+	if(ok && compressed && size - SGI_HEADER < (size_t)8 * sizeY * sizeZ) ok = 0;
+	if(ok && !compressed && size - SGI_HEADER < (size_t)sizeX * sizeY * sizeZ) ok = 0;
 
-	if((raw->type & 0xFF00) == 0x0100)
+	if(ok) ret = (RGBImageRec *)malloc(sizeof(RGBImageRec));
+	if(ret != NULL)
 	{
-		fseek(raw->file, (long)raw->rowStart[y + z * raw->sizeY], SEEK_SET);
-		if(fread(raw->tmp, 1, rowSize, raw->file) != rowSize)
+		ret->sizeX = sizeX;
+		ret->sizeY = sizeY;
+		ret->format = channels == 4 ? 1 : 0;
+		ret->data = (unsigned char *)malloc((size_t)sizeX * sizeY * channels);
+		if(ret->data == NULL)
 		{
-			fprintf(stderr, "Failed to read from file!\n");
-			exit(1);
+			free(ret);
+			ret = NULL;
 		}
+	}
 
-		iPtr = raw->tmp;
-		oPtr = buf;
-		for(;;)
+	for(channel = 0; ret != NULL && channel < channels; channel++)
+		for(y = 0; y < sizeY && ok; y++)
 		{
-			pixel = *iPtr++;
-			count = (int)(pixel & 0x7F);
-			if(!count)
+			unsigned char *out = ret->data + (size_t)y * sizeX * channels + channel;
+			const size_t row = y + (size_t)sizeY * (sizeZ == 1 ? 0 : channel); /* gray: all the same */
+			if(compressed)
 			{
-				return;
-			}
-			if(pixel & 0x80)
-			{
-				while(count--)
-				{
-					*oPtr++ = *iPtr++;
-				}
+				const size_t start = getBigEndian(file + SGI_HEADER + 4 * row, 4);
+				const size_t length = getBigEndian(file + SGI_HEADER + 4 * (row + (size_t)sizeY * sizeZ), 4);
+				ok = start <= size && length <= size - start && unpackRow(file + start, length, out, sizeX, channels);
 			}
 			else
-			{
-				pixel = *iPtr++;
-				while(count--)
-				{
-					*oPtr++ = pixel;
-				}
-			}
+				for(x = 0; x < sizeX; x++) out[x * channels] = file[SGI_HEADER + row * sizeX + x];
 		}
-	}
-	else
+
+	free(file);
+	if(ret != NULL && !ok)
 	{
-		fseek(raw->file, 512 + (y * raw->sizeX) + (z * raw->sizeX * raw->sizeY),
-			SEEK_SET);
-		if(fread(buf, 1, raw->sizeX, raw->file) != raw->sizeX)
-		{
-			fprintf(stderr, "Failed to read from file!\n");
-			exit(1);
-		}
+		free(ret->data);
+		free(ret);
+		ret = NULL;
 	}
-}
-
-static void RawImageGetData(rawImageRec *raw, RGBImageRec *final)
-{
-	unsigned char *ptr;
-	int i, j;
-
-	final->data = (unsigned char *)malloc((raw->sizeX + 1) * (raw->sizeY + 1) * 4); /* 4??? */
-	if(final->data == NULL)
-	{
-		fprintf(stderr, "Out of memory!\n");
-		exit(1);
-	}
-
-	ptr = final->data;
-	for(i = 0; i < (int)(raw->sizeY); i++)
-	{
-		RawImageGetRow(raw, raw->tmpR, i, 0);
-		RawImageGetRow(raw, raw->tmpG, i, 1);
-		RawImageGetRow(raw, raw->tmpB, i, 2);
-		for(j = 0; j < (int)(raw->sizeX); j++)
-		{
-			*ptr++ = *(raw->tmpR + j);
-			*ptr++ = *(raw->tmpG + j);
-			*ptr++ = *(raw->tmpB + j);
-		}
-	}
-}
-
-/* RGBA support, by CJP */
-static void RawImageGetData_RGBA(rawImageRec *raw, RGBImageRec *final)
-{
-	unsigned char *ptr;
-	int i, j;
-
-	final->data = (unsigned char *)malloc((raw->sizeX + 1) * (raw->sizeY + 1) * 4);
-	if(final->data == NULL)
-	{
-		fprintf(stderr, "Out of memory!\n");
-		exit(1);
-	}
-
-	ptr = final->data;
-	for(i = 0; i < (int)(raw->sizeY); i++)
-	{
-		RawImageGetRow(raw, raw->tmpR, i, 0);
-		RawImageGetRow(raw, raw->tmpG, i, 1);
-		RawImageGetRow(raw, raw->tmpB, i, 2);
-		RawImageGetRow(raw, raw->tmpA, i, 3);
-		for(j = 0; j < (int)(raw->sizeX); j++)
-		{
-			*ptr++ = *(raw->tmpR + j);
-			*ptr++ = *(raw->tmpG + j);
-			*ptr++ = *(raw->tmpB + j);
-			*ptr++ = *(raw->tmpA + j);
-		}
-	}
-}
-
-RGBImageRec *RGBImageLoad(const char *fileName)
-{
-	rawImageRec *raw;
-	RGBImageRec *final;
-
-	raw = RawImageOpen(fileName);
-	final = (RGBImageRec *)malloc(sizeof(RGBImageRec));
-	if(final == NULL)
-	{
-		fprintf(stderr, "Out of memory!\n");
-		exit(1);
-	}
-	final->sizeX = raw->sizeX;
-	final->sizeY = raw->sizeY;
-	if(raw->sizeZ == 4) //with alpha layer
-	{
-		RawImageGetData_RGBA(raw, final);
-		final->format = 1;
-	}
-	else
-	{
-		RawImageGetData(raw, final);
-		final->format = 0;
-	}
-	RawImageClose(raw);
-
-	return final;
+	if(ret == NULL) printf("Error: %s is not a valid SGI image\n", fileName);
+	return ret;
 }
 
 #ifdef HAVE_SDL_IMAGE
@@ -381,18 +191,8 @@ RGBImageRec *GenericImageLoad(const char *fileName)
 	image = IMG_Load(fileName);
 	if(!image)
 	{
-		//If SDL_image can't load it, try our own RGB(A) loader. That one ends the program if
-		//something is wrong, so a damaged picture of another kind must not get there.
-		unsigned char magic[2] = {0, 0};
-		FILE *file = fopen(fileName, "rb");
-		if(file != NULL)
-		{
-			if(fread(magic, 1, 2, file) != 2) magic[0] = 0;
-			fclose(file);
-		}
-		if(magic[0] == 0x01 && magic[1] == 0xDA) return RGBImageLoad(fileName);
-		printf("Error: could not load the image %s: %s\n", fileName, SDL_GetError());
-		return NULL;
+		//If SDL_image can't load it, try our own RGB(A) loader
+		return RGBImageLoad(fileName);
 	}
 	//Convert from SDL_Surface to own structure
 	return SDL2RGB(image);

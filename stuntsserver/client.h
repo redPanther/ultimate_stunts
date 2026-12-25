@@ -35,6 +35,7 @@ class CClient
 public:
 	unsigned int number = 0; //never changes, unlike the place in the list
 	float lastMessage = 0.0; //time
+	bool active = false; //has sent something after joining. The address of a JOIN can be wrong
 	CIPNumber ip;
 	unsigned int port = 0;
 	vector<int> players;
@@ -43,7 +44,7 @@ public:
 	bool ignored = false; //nobody waits for it
 };
 
-const unsigned int MAX_CLIENTS = 32, MAX_PLAYERS = 64, MAX_PLAYERS_PER_CLIENT = 8;
+const unsigned int MAX_CLIENTS = 32, MAX_CLIENTS_PER_ADDRESS = 12, MAX_PLAYERS = 64, MAX_PLAYERS_PER_CLIENT = 8;
 
 class CClientList : public CCriticalVector<CClient>
 {

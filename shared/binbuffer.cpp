@@ -47,20 +47,16 @@ CBinBuffer &CBinBuffer::operator+=(const CBinBuffer &bb)
 	return (*this);
 }
 
-CBinBuffer CBinBuffer::getBuffer(int unsigned &pos, unsigned int maxlen) const
+CBinBuffer CBinBuffer::getBuffer(int unsigned &pos, unsigned int length) const
 {
-	unsigned int s = size();
-	if(s == 0) return CBinBuffer();
-
-	if(maxlen >= s) maxlen = s - 1;
-
 	CBinBuffer ret;
-	ret.resize(maxlen);
-	for(int unsigned i = 0; i < maxlen; i++)
+	if(pos > size() || length > size() - pos)
 	{
-		ret[i] = getUint8(pos); // FIXME: slow
+		pos = size() + 1; //like the other functions
+		return ret;
 	}
-
+	ret.insert(ret.end(), begin() + pos, begin() + pos + length);
+	pos += length;
 	return ret;
 }
 

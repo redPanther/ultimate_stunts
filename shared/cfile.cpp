@@ -144,8 +144,7 @@ long CFile::getSize()
 
 void CFile::writeBytes(const CBinBuffer &b)
 {
-	if(fp == nullptr)
-		return;
+	if(fp == nullptr || b.empty()) return;
 
 	fwrite(b.data(), 1, b.size(), fp);
 }

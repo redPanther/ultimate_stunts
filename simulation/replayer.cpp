@@ -19,6 +19,8 @@
 
 #include "replayer.h"
 
+#define MAX_OBJECTS 256
+#define MAX_CHOICE_SIZE 65536
 #define MAGICHEADER "Ultimate Stunts replay format 0.7.4; network version " USNET_SEARCHFORSTUNTS_VERSION
 
 CReplayer::CReplayer(const CPlayerControl *pctrl)
@@ -163,15 +165,17 @@ bool CReplayer::readHeader()
 	m_TrackFile = readl();
 
 	//object choices
-	unsigned int numObjects = readl().toInt();
-	for(unsigned int i = 0; i < numObjects; i++)
+	const int numObjects = readl().toInt();
+	if(numObjects < 1 || numObjects > MAX_OBJECTS) return false;
+	for(int i = 0; i < numObjects; i++)
 	{
 		CObjectChoice oc;
-		unsigned int size = readl().toInt();
+		const unsigned int size = readl().toInt();
+		if(size < 1 || size > MAX_CHOICE_SIZE) return false;
 		CBinBuffer b = readBytes(size);
 		if(b.size() != size) return false;
 		unsigned int pos = 0;
-		if(!(oc.setData(b, pos))) return false;
+		if(!oc.setData(b, pos) || b.isBeyondEnd(pos)) return false;
 		m_ObjectList.push_back(oc);
 	}
 
@@ -225,6 +229,7 @@ bool CReplayer::readData()
 
 		unsigned int dataSize = header.getUint16(pos);
 		CBinBuffer data = readBytes(dataSize);
+		if(data.size() != dataSize) return false; //the end is missing
 
 		CMovingObject *mo = (CMovingObject *)objs[i];
 		mo->m_AllCollisions.clear();
