@@ -153,6 +153,19 @@ void uiRoundRect(float x, float y, float w, float h, float radius, const SUIColo
 	drawSmoothShape(points, normals, color);
 }
 
+void uiMedal(float x, float y, float size, const SUIColor &color)
+{
+	const float r = 0.5 * size, w = 0.30 * size;
+	const float alpha = color.a;
+	//Two ends of the ribbon
+	uiPolygon({x - 1.5f * w, y + 1.75f * r, x - 0.25f * w, y + 0.6f * r, x + 0.65f * w, y + 0.6f * r, x - 0.5f * w, y + 1.75f * r}, SUIColor(0.82, 0.16, 0.18, alpha));
+	uiPolygon({x + 0.5f * w, y + 1.75f * r, x - 0.65f * w, y + 0.6f * r, x + 0.25f * w, y + 0.6f * r, x + 1.5f * w, y + 1.75f * r}, SUIColor(0.18, 0.36, 0.80, alpha));
+	uiRoundRect(x - r, y - r, size, size, r, SUIColor(0.62 * color.r, 0.62 * color.g, 0.62 * color.b, alpha));
+	uiRoundRect(x - 0.84 * r, y - 0.84 * r, 0.84 * size, 0.84 * size, r, color);
+	uiRoundRect(x - 0.62 * r, y - 0.62 * r, 0.62 * size, 0.62 * size, r, SUIColor(0.82 * color.r, 0.82 * color.g, 0.82 * color.b, alpha));
+	uiRoundRect(x - 0.45 * r, y + 0.05 * r, 0.30 * size, 0.22 * size, r, SUIColor(1, 1, 1, 0.35 * alpha));
+}
+
 void uiPolygon(const std::vector<float> &points, const SUIColor &color)
 {
 	//The normal of a corner is between those of its edges

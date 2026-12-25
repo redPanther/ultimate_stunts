@@ -145,6 +145,14 @@ add_test(NAME holiday
   COMMAND holidaytest --conf=${CMAKE_CURRENT_BINARY_DIR}/holiday/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/holiday)
 
+# Medals for good times, and the same speed with every frame rate.
+add_executable(medaltest medaltest.cpp)
+target_link_libraries(medaltest PRIVATE us_simulation)
+add_test_conf(medals)
+add_test(NAME medals
+  COMMAND medaltest --conf=${CMAKE_CURRENT_BINARY_DIR}/medals/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/medals)
+
 # What a car has hit, for the sound.
 add_executable(surfacetest surfacetest.cpp)
 target_link_libraries(surfacetest PRIVATE us_simulation)

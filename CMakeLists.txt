@@ -114,7 +114,7 @@ add_library(us_simulation STATIC
   simulation/movingobject.cpp simulation/movobjinput.cpp
   simulation/netfilecontrol.cpp simulation/objectchoice.cpp simulation/opponents.cpp
   simulation/stuntscockpit.cpp
-  simulation/physics.cpp simulation/player.cpp simulation/playercontrol.cpp simulation/playerlist.cpp
+  simulation/medals.cpp simulation/physics.cpp simulation/player.cpp simulation/playercontrol.cpp simulation/playerlist.cpp
   simulation/racestatus.cpp
   simulation/replayer.cpp simulation/roadsigns.cpp simulation/routefinder.cpp simulation/rulecontrol.cpp simulation/simulation.cpp
   simulation/stunts.cpp
@@ -163,7 +163,7 @@ add_executable(ustunts
   ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp ultimatestunts/rearlights.cpp
-  ultimatestunts/settings.cpp ultimatestunts/signs.cpp ultimatestunts/trackpreview.cpp
+  ultimatestunts/medalview.cpp ultimatestunts/settings.cpp ultimatestunts/signs.cpp ultimatestunts/trackpreview.cpp
   ultimatestunts/sndsample.cpp ultimatestunts/sound.cpp
   ultimatestunts/soundobj.cpp ultimatestunts/soundtools.cpp
   ultimatestunts/soundworld.cpp ultimatestunts/uscore.cpp

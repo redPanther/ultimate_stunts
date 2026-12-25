@@ -30,6 +30,7 @@
 #include "scenemenu.h"
 #include "selectpage.h"
 #include "trackgenerator.h"
+#include "medalview.h"
 #include "trackpreview.h"
 
 #include "uscore.h"
@@ -201,6 +202,15 @@ protected:
 	CSceneMenu *m_SceneMenu; //owned by m_MainPage
 	CTrackSelect *m_TrackSelect; //owned by m_TrackPage
 	CTrackPreview m_TrackInfo;
+
+	//Medals: only in the races of the main menu, because the career has tuned cars
+	CMedals m_Medals;
+	bool m_GiveMedals = false;
+	CString m_MedalConditions;
+	vector<CString> m_MedalCars; //for every one in m_Players; "" if he can't win any
+	CMedalPanel *m_MedalPanel;
+	void prepareMedals(CMenu *loadingMenu);
+	void giveMedals();
 	void updateTrackSelect();
 	CCarSelect *m_CarSelect; //owned by m_CarPage
 	CString m_AfterCarMenu; //name of the menu where the user came from

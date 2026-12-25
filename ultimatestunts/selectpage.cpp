@@ -19,6 +19,7 @@
 
 #include "SDL.h"
 
+#include "medalview.h"
 #include "selectpage.h"
 #include "translate.h"
 #include "uidraw.h"
@@ -213,8 +214,10 @@ int CSelectPage::onRedraw()
 	{
 		float y = a.y + a.h - 4.0 * u - (i + 0.5) * 26.0 * u, w = a.w - (bar ? 14.0 : 6.0) * u;
 		bool selected = m_First + i == m_Selected;
+		const EMedal medal = m_First + i < m_Medals.size() ? m_Medals[m_First + i] : eNoMedal;
 		if(selected) uiRoundRect(a.x + 3.0 * u, y - 12.0 * u, w, 24.0 * u, 5.0 * u, uiAccentColor);
-		uiTextFit(a.x + 11.0 * u, y, 13.5 * u, m_Lines[m_First + i], selected ? SUIColor(1, 1, 1) : uiTextColor, w - 16.0 * u);
+		uiTextFit(a.x + 11.0 * u, y, 13.5 * u, m_Lines[m_First + i], selected ? SUIColor(1, 1, 1) : uiTextColor, w - (medal == eNoMedal ? 16.0 : 38.0) * u);
+		drawMedal(a.x + w - 8.0 * u, y - 2.0 * u, 13.0 * u, medal);
 	}
 	if(bar)
 	{
@@ -254,6 +257,7 @@ void CTrackSelect::drawInfo(float x, float y, float w, float h)
 		uiTextFit(middle, top - 68.0 * u, 22.0 * u, CString(_("Best time: ")) + m_Info.time, uiHighlightColor, w, eUICenter);
 		uiTextFit(middle, top - 92.0 * u, 14.0 * u, m_Info.driver, uiTextColor, w, eUICenter);
 	}
+	drawMedalTimes(middle, top - (m_Info.time == "" ? 90.0 : 118.0) * u, w, 14.0 * u, m_Info.medalTimes, m_Info.medal);
 
 	//At the lower edge
 	float size = 14.0 * u, tw = uiTextWidth(m_Info.length, size), tx = x + w;

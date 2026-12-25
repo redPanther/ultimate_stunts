@@ -65,6 +65,9 @@ float uiTextWidth(const CString &text, float size);
 void uiText(float x, float y, float size, const CString &text,
 	const SUIColor &color, eUIAlign align = eUILeft);
 
+//A medal with a ribbon around x,y; size is the diameter of the disc
+void uiMedal(float x, float y, float size, const SUIColor &color);
+
 //Any convex shape: x,y pairs, counterclockwise
 void uiPolygon(const std::vector<float> &points, const SUIColor &color);
 

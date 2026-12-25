@@ -33,10 +33,10 @@ Niels Bohr
 
 CPhysics::CPhysics(const CLConfig *conf)
 {
-	m_FastCPUMode = true; //start mode; not really important
-
 	m_dtMin = conf->getValue("simulation", "dtmin").toFloat();
 	m_NMax = conf->getValue("simulation", "nmax").toInt();
+	if(!(m_dtMin > 0.0)) m_dtMin = 0.005;
+	if(m_NMax < 1) m_NMax = 1;
 }
 
 CPhysics::~CPhysics()
@@ -59,35 +59,11 @@ bool CPhysics::update()
 	//Skip the rest if paused:
 	if(theWorld->m_Paused) return true;
 
-	float dtreal = dt;
-	unsigned int N = 0;
-
-	if(m_FastCPUMode)
-	{
-		N = (unsigned int)(dtreal / m_dtMin);
-		dt = m_dtMin;
-
-		if(N > m_NMax)
-		{
-			m_FastCPUMode = false;
-			N = m_NMax;
-			dt = dtreal / m_NMax;
-		}
-	}
-	else
-	{
-		N = m_NMax;
-		dt = dtreal / m_NMax;
-
-		if(dt < m_dtMin)
-		{
-			m_FastCPUMode = true;
-			N = (unsigned int)(dtreal / m_dtMin);
-			dt = m_dtMin;
-		}
-	}
-
-	if(N == 0) N = 1; //should not be necesary
+	//Steps of at most m_dtMin that fill the whole time. The race clock doesn't wait, so nothing may be left
+	//over: the cars would be slower or faster than they should be, depending on the frame rate.
+	unsigned int N = (unsigned int)max(1.0f, ceilf(dt / m_dtMin - 0.01f));
+	if(N > m_NMax) N = m_NMax; //a slow computer needs larger steps
+	dt /= N;
 
 	//clear the collision arrays:
 	for(unsigned int i = 0; i < objs.size(); i++)

@@ -7,6 +7,13 @@
 class CHeadlessGame : public CGameCore
 {
 public:
+	//After initLocalGame; like SConditions::getText
+	void setConditions(const CString &text)
+	{
+		m_NextConditions = SConditions();
+		m_NextConditions.setText(text);
+	}
+
 	//Like CGameCore::update, but with a fixed time step instead of a clock
 	bool step(float dt)
 	{

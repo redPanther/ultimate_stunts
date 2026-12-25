@@ -449,17 +449,19 @@ bool CTrackGenerator::save(const CString &filename) const
 	return true;
 }
 
-float CTrackGenerator::test(const CString &filename, float maxTime)
+float CTrackGenerator::test(const CString &filename, float maxTime, const CString &carFile, float skill, const CString &conditions)
 {
 	CWorld *oldWorld = theWorld; //a new game creates its own one
 	float ret = -1.0;
 	{
 		CHeadlessGame game;
+		game.m_Demo = true; //no replay and ghost
 		game.initLocalGame(filename);
+		game.setConditions(conditions);
 		CAIPlayerCar player;
-		player.m_Skill = 0.9;
+		player.m_Skill = skill;
 		CObjectChoice choice;
-		choice.m_Filename = "cars/ferrarispider.conf";
+		choice.m_Filename = carFile;
 		choice.m_PlayerName = "test";
 		if(game.addPlayer(&player, choice) && game.readyAndLoad())
 		{

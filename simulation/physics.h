@@ -36,10 +36,8 @@ public:
 	bool update() override;
 
 protected:
-	bool m_FastCPUMode;
-
-	float m_dtMin;
-	unsigned int m_NMax;
+	float m_dtMin; //s; the length of a step
+	unsigned int m_NMax; //steps in one frame
 };
 
 #endif

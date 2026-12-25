@@ -84,6 +84,10 @@ msgid "%s is not a track of this game"
 msgstr ""
 
 #, c-format
+msgid "%s: %s or faster"
+msgstr ""
+
+#, c-format
 msgid "%s: final result"
 msgstr ""
 
@@ -230,6 +234,9 @@ msgstr ""
 msgid "Best time: "
 msgstr ""
 
+msgid "Better than the best computer driver!"
+msgstr ""
+
 msgid "Better tires"
 msgstr ""
 
@@ -276,6 +283,9 @@ msgid "Bridge road corner, entering to the right"
 msgstr ""
 
 msgid "Bridge road corner, mid piece"
+msgstr ""
+
+msgid "Bronze"
 msgstr ""
 
 msgid "But my jumps are nicer."
@@ -850,6 +860,9 @@ msgstr ""
 msgid "Goal"
 msgstr ""
 
+msgid "Gold"
+msgstr ""
+
 msgid "Graphics"
 msgstr ""
 
@@ -1130,6 +1143,13 @@ msgstr ""
 msgid "Maximum steps per frame"
 msgstr ""
 
+#, c-format
+msgid "Medal: %s"
+msgstr ""
+
+msgid "Medals"
+msgstr ""
+
 msgid "Medium"
 msgstr ""
 
@@ -1216,6 +1236,9 @@ msgid "No best time available"
 msgstr ""
 
 msgid "No driving aids: the wheels can lock and spin."
+msgstr ""
+
+msgid "No medal this time"
 msgstr ""
 
 msgid "None"
@@ -1593,6 +1616,9 @@ msgid "Shows crashes, and the best stunt after the finish. Only with one player.
 msgstr ""
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
+msgstr ""
+
+msgid "Silver"
 msgstr ""
 
 msgid "Simple shadows"

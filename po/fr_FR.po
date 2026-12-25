@@ -84,6 +84,10 @@ msgid "%s is not a track of this game"
 msgstr "%s n'est pas un circuit de ce jeu"
 
 #, c-format
+msgid "%s: %s or faster"
+msgstr "%s : %s ou plus vite"
+
+#, c-format
 msgid "%s: final result"
 msgstr "%s : résultat final"
 
@@ -230,6 +234,9 @@ msgstr "Voir le record"
 msgid "Best time: "
 msgstr "Meilleur temps : "
 
+msgid "Better than the best computer driver!"
+msgstr "Mieux que le meilleur pilote de l'ordinateur !"
+
 msgid "Better tires"
 msgstr "Meilleurs pneus"
 
@@ -277,6 +284,9 @@ msgstr "Virage de pont, entrée à droite"
 
 msgid "Bridge road corner, mid piece"
 msgstr "Virage de pont, partie centrale"
+
+msgid "Bronze"
+msgstr "Bronze"
 
 msgid "But my jumps are nicer."
 msgstr "Mais mes sauts sont plus beaux."
@@ -850,6 +860,9 @@ msgstr "Abandonner"
 msgid "Goal"
 msgstr "Objectif"
 
+msgid "Gold"
+msgstr "Or"
+
 msgid "Graphics"
 msgstr "Graphismes"
 
@@ -1130,6 +1143,13 @@ msgstr "Maximale"
 msgid "Maximum steps per frame"
 msgstr "Pas maximum par image"
 
+#, c-format
+msgid "Medal: %s"
+msgstr "Médaille : %s"
+
+msgid "Medals"
+msgstr "Médailles"
+
 msgid "Medium"
 msgstr "Moyen"
 
@@ -1217,6 +1237,9 @@ msgstr "Pas de meilleur temps"
 
 msgid "No driving aids: the wheels can lock and spin."
 msgstr "Aucune aide : les roues peuvent se bloquer et patiner."
+
+msgid "No medal this time"
+msgstr "Pas de médaille cette fois"
 
 msgid "None"
 msgstr "Aucun"
@@ -1594,6 +1617,9 @@ msgstr "Montre les accidents, et la meilleure cascade après l'arrivée. Seuleme
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
 msgstr "Annonce le prochain virage et sa vitesse. Rouge : vous allez trop vite."
+
+msgid "Silver"
+msgstr "Argent"
 
 msgid "Simple shadows"
 msgstr "Ombres simples"
