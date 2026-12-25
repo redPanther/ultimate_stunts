@@ -30,6 +30,7 @@
 
 #include "mousecursor.h"
 
+#include "utf8.h"
 #include "winsystem.h"
 
 CWinSystem *theWinSystem = nullptr;
@@ -80,27 +81,6 @@ static bool producesText(const SDL_Keysym &keysym)
 	if((keysym.mod & KMOD_CTRL) && !(keysym.mod & KMOD_ALT)) return false;
 	return keysym.sym >= ' ' && keysym.sym != SDLK_DELETE &&
 		!(keysym.sym & SDLK_SCANCODE_MASK);
-}
-
-//Converts UTF-8 to ISO 8859-1; characters missing in our font are left out
-static vector<int> textToKeys(const char *text)
-{
-	vector<int> ret;
-	const unsigned char *p = (const unsigned char *)text;
-	while(*p != 0)
-	{
-		if(*p < 0x80)
-		{
-			ret.push_back(*p);
-		}
-		else if((*p == 0xC2 || *p == 0xC3) && (p[1] & 0xC0) == 0x80)
-		{
-			ret.push_back(((*p & 0x03) << 6) | (p[1] & 0x3F));
-			p++;
-		}
-		p++;
-	}
-	return ret;
 }
 
 //The icon of the window; Wayland takes it from the desktop entry
@@ -448,9 +428,9 @@ bool CWinSystem::runLoop(CWidget *widget)
 					break;
 				case SDL_TEXTINPUT:
 				{
-					vector<int> keys = textToKeys(event.text.text);
-					for(unsigned int i = 0; i < keys.size(); i++)
-						widgetmessages |= widget->onKeyPress(keys[i]);
+					const std::string text = event.text.text;
+					for(size_t pos = 0; pos < text.length();)
+						widgetmessages |= widget->onKeyPress(utf8Next(text, pos));
 					break;
 				}
 

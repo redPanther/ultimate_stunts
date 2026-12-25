@@ -25,36 +25,25 @@ namespace std
 using namespace std;
 
 #include "cstring.h"
-#include "timer.h"
 #include "winsystem.h"
-#include "font.h"
 
 /**
   *@author CJP
   */
 
+//Lines of text at the top left of the window, on top of everything else
 class CConsole
 {
 public:
 	CConsole(CWinSystem *winsys);
-	~CConsole();
 
 	void print(const CString &str);
 	void clear();
 	void draw();
 
-	void enterWriteMode();
-	void leaveWriteMode();
-
 protected:
 	CWinSystem *m_WinSystem;
-
-	bool m_WriteMode;
-
 	vector<CString> m_ScreenContent;
 };
-
-extern CFont *theConsoleFont;
-CFont *loadConsoleFont();
 
 #endif

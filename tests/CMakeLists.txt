@@ -191,6 +191,11 @@ add_test(NAME language
 # Every text of the game is translated into all languages.
 find_program(XGETTEXT xgettext)
 find_package(Python3 COMPONENTS Interpreter)
+find_package(Git)
+if(Python3_FOUND AND GIT_FOUND AND EXISTS ${CMAKE_SOURCE_DIR}/.git)
+  add_test(NAME encoding
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/checkencoding.py)
+endif()
 if(XGETTEXT AND Python3_FOUND)
   add_test(NAME translations
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/translations.py --check)

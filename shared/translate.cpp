@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "translate.h"
+#include "utf8.h"
 
 struct SCatalog
 {
@@ -32,33 +33,6 @@ struct SCatalog
 static std::map<std::string, SCatalog> catalogs;
 static const SCatalog *current = nullptr;
 static std::string currentLanguage = "en";
-
-static std::string toLatin1(const std::string &utf8)
-{
-	std::string ret;
-	for(unsigned int i = 0; i < utf8.size(); i++)
-	{
-		unsigned char c = utf8[i];
-		if(c < 0x80)
-		{
-			ret += char(c);
-			continue;
-		}
-
-		int extra = c >= 0xF0 ? 3 : (c >= 0xE0 ? 2 : 1);
-		unsigned int code = c & (0x3F >> extra);
-		for(; extra > 0 && i + 1 < utf8.size() && (utf8[i + 1] & 0xC0) == 0x80; extra--)
-			code = (code << 6) | (utf8[++i] & 0x3F);
-
-		if(code == 0x151) code = 0xF5; //Hungarian: the most similar letters that exist
-		if(code == 0x150) code = 0xD5;
-		if(code == 0x171) code = 0xFB;
-		if(code == 0x170) code = 0xDB;
-		if(code == 0x2013) code = '-';
-		ret += code < 0x100 ? char(code) : '?';
-	}
-	return ret;
-}
 
 static bool load(const std::string &filename, SCatalog &catalog)
 {
@@ -101,18 +75,16 @@ static bool load(const std::string &filename, SCatalog &catalog)
 		if(number(0) != magic) return false;
 	}
 	uint32_t numTexts = number(8), originals = number(12), translations = number(16);
-	bool utf8 = true;
 	for(uint32_t i = 0; ok && i < numTexts; i++)
 	{
 		std::string original = text(originals, i), translation = text(translations, i);
 		if(original.empty())
 		{
 			//The header is the first one
-			utf8 = translation.find("UTF-8") != std::string::npos || translation.find("utf-8") != std::string::npos;
 			catalog.pluralForZero = translation.find("n > 1") == std::string::npos && translation.find("n>1") == std::string::npos;
 			continue;
 		}
-		if(utf8) translation = toLatin1(translation);
+		translation = utf8Repair(translation);
 
 		//Several forms are separated by zeroes
 		std::vector<std::string> &forms = catalog.texts[original.c_str()];

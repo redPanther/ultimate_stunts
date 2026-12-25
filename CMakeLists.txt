@@ -76,7 +76,6 @@ if(WIN32)
     WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00)
 endif()
 target_include_directories(us_common INTERFACE ${CMAKE_BINARY_DIR}/generated)
-# The fonts are ISO 8859-1: write national characters in strings as escape codes.
 option(WARNINGS_AS_ERRORS "Stop when the compiler gives a warning" OFF)
 target_compile_options(us_common INTERFACE
   -Wall -Wextra $<$<BOOL:${WARNINGS_AS_ERRORS}>:-Werror>)
@@ -87,12 +86,16 @@ add_library(us_shared STATIC
   shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp
   shared/generalmatrix.cpp shared/generalvector.cpp shared/glbfile.cpp
   shared/hello.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp shared/stuntsfile.cpp
-  shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/vector.cpp shared/zipfile.cpp)
+  shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/utf8.cpp shared/vector.cpp shared/zipfile.cpp)
 target_include_directories(us_shared PUBLIC shared)
 target_link_libraries(us_shared PUBLIC
   us_common PkgConfig::SDL Threads::Threads ZLIB::ZLIB)
 if(WIN32)
   target_link_libraries(us_shared PUBLIC ws2_32)
+  # Every program tells Windows that its texts and file names are UTF-8
+  enable_language(RC)
+  target_sources(us_shared INTERFACE
+    $<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:${CMAKE_SOURCE_DIR}/desktop/utf8.rc>)
 endif()
 
 add_library(us_simulation STATIC
@@ -122,7 +125,7 @@ target_link_libraries(us_simulation PUBLIC us_shared)
 add_library(us_graphics STATIC
   graphics/background.cpp graphics/colorselect.cpp graphics/console.cpp
   graphics/dashboard.cpp graphics/dynamicreflection.cpp
-  graphics/dynamicshadow.cpp graphics/fileselect.cpp graphics/font.cpp graphics/gamepad.cpp
+  graphics/dynamicshadow.cpp graphics/fileselect.cpp graphics/gamepad.cpp
   graphics/glextensions.cpp graphics/graphicworld.cpp graphics/graphobj.cpp
   graphics/gui.cpp graphics/guipage.cpp graphics/iconbar.cpp
   graphics/iconlist.cpp graphics/image.c graphics/inputbox.cpp
@@ -194,7 +197,6 @@ add_executable(ustunts3dedit
 target_link_libraries(ustunts3dedit PRIVATE us_graphics)
 
 if(WIN32)
-  enable_language(RC)
   target_sources(ustunts PRIVATE desktop/ultimatestunts.rc)
   target_sources(ustuntstrackedit PRIVATE desktop/ultimatestunts.rc)
   # No console next to the window; the messages go to a file

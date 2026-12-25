@@ -23,7 +23,6 @@
 
 #include "translate.h"
 
-#include "font.h"
 #include "console.h"
 #include "trackmap.h"
 #include "uidraw.h"

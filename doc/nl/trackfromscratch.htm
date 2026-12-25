@@ -1,5 +1,6 @@
 <html>
 <head>
+<meta charset="utf-8">
 <title>Tutorial: Een Ultimate Stunts baan maken from scratch</title>
 </head>
 <body>
@@ -28,7 +29,7 @@ Een gedetailleerde beschrijving van het baan-bestandsformaat is
 informatie nodig hebben, dus ik raad het aan om het te lezen.
 
 <h1>Enkele tiles die we zullen gebruiken</h1>
-Een baan is opgebouwd uit tiles. We moeten definiëren welke tiles gebruikt
+Een baan is opgebouwd uit tiles. We moeten definiÃ«ren welke tiles gebruikt
 zullen worden. Er zijn enkele tiles beschikbaar
 in de standaard databestanden, en we zullen er enkele van gebruiken:
 <ul>
@@ -51,7 +52,7 @@ TRACKFILE
 </pre>
 De eerste vier regels van het bestand zouden er altijd zoals dit uit moeten
 zien. De TRACKFILE tekst wordt gebruikt om te controleren of het geladen bestand
-echt een Ultimate Stunts baan is. De volgende drie regels deiniëren de lengte,
+echt een Ultimate Stunts baan is. De volgende drie regels deiniÃ«ren de lengte,
 breedte en hoogte van de baan. Deze getallen moeten altijd consistent zijn
 met de rest van het bestand. Als u de afmetingen van de baan verandert, dan
 moet u ook deze getallen veranderen om overeen te komen met de nieuwe grootte.
@@ -120,24 +121,24 @@ Hier wordt de baan zelf beschreven. Elke tile-locatie wordt beschreven met een
 set van drie nummers. De hele sectie is een "top-view" van de kaart. Zoals u
 kunt zien, heeft deze baan 5 regels van 4 tiles, wat precies overeen komt
 met de grootte aan het begin van het bestand. Het is belangrijk dat er voor elke
-tile een witruimte is die uit precies één tab bestaat. Al het andere, zoals
+tile een witruimte is die uit precies Ã©Ã©n tab bestaat. Al het andere, zoals
 spaties, is verkeerd. U zou moeten controleren of uw tekst-editor tabs naar
 spaties converteert, en die feature uitschakelen indien mogelijk.
 <p>
-De eerste van de drie nummers verwijst naar één van de geladen tiles. 0
+De eerste van de drie nummers verwijst naar Ã©Ã©n van de geladen tiles. 0
 verwijst naar de eerste tile, 1 naar de tweede enz.. Zoals u kunt zien hebben
 de tiles aan de randen allemaal een 1, wat een horizontaal vlak zonder weg is.
 In de middelste 3x2 tiles kunt u vier keer een 2 zien, wat een scherpe
-bocht-tile is, één keer een 3 (rechte weg) en een 4 (start/finish). Nu zou u
+bocht-tile is, Ã©Ã©n keer een 3 (rechte weg) en een 4 (start/finish). Nu zou u
 een idee moeten hebben van hoe de baan er uit ziet.
 <p>
 Het tweede nummer definieert de rotatie. 0 is een niet-geroteerde tile, 1
 betekent een 90 graden rotatie tegen de klok in, 2 is een 180 graden rotatie,
 en 3 is een 270 graden rotatie tegen de klok in, wat uiteraard overeen komt
 met een 90 graden rotatie met de klok mee. Zoals u kunt zien hebben de rechte
-weg en de start/finish tile hun oorspronkelijke oriëntatie. De bocht-tiles
-hebben uiteraard elk een andere oriëntatie. Soms is trial and error de snelste
-manier om de juiste oriëntatie te vinden.
+weg en de start/finish tile hun oorspronkelijke oriÃ«ntatie. De bocht-tiles
+hebben uiteraard elk een andere oriÃ«ntatie. Soms is trial and error de snelste
+manier om de juiste oriÃ«ntatie te vinden.
 <p>
 Het derde nummer is de vertikale positie van de tile. Aangezien dit een
 eenvoudige baan is, heeft elke tile de zelfde hoogte.
@@ -223,11 +224,11 @@ END
 Dit heeft een boel veranderingen vergeleken met het vorige voorbeeld, dus ik
 zal het hier proberen uit te leggen. Als eerste de tile ID nummers. De nieuwe
 nummers 5 en 6 verwijzen naar de nieuwe tiles diag2.conf en roaddiag.conf. U
-ziet dat ik de enen heb vervangen door vijven en de drieën door zessen om de
+ziet dat ik de enen heb vervangen door vijven en de drieÃ«n door zessen om de
 hellingen te krijgen. Vervolgens het rotatienummer. De "zuid"-helling heeft
-rotatie 0 omdat de helling-tiles toevallig de juiste oriëntatie hebben voor
-die helling. De "noord"-helling heeft exact de tegenovergestelde oriëntatie, en
-dus wordt de 180 graden oriëntatie gebruikt.
+rotatie 0 omdat de helling-tiles toevallig de juiste oriÃ«ntatie hebben voor
+die helling. De "noord"-helling heeft exact de tegenovergestelde oriÃ«ntatie, en
+dus wordt de 180 graden oriÃ«ntatie gebruikt.
 <p>
 Tot slot zou ik het hoogte-getal willen uitleggen. Alhoewel de hellingen
 hoger liggen dan de grond hebben ze nog steeds een hoogte-getal 0. Dat is zo
@@ -245,11 +246,11 @@ Tot nu toe is alles vrij duidelijk. Maar wat als je meerdere tiles bovenop
 elkaar wilt plaatsen? U zult dat vaak willen doen in Ultimate Stunts, omdat
 tiles een hoogtebeperking hebben. Ook zal dit u de flexibiliteit geven om
 bruggen boven elkaar te bouwen, en om tunnels onder andere wegen te bouwen.
-De mogelijkheid om tiles boven elkaar te bouwen is één van de voordelen van
+De mogelijkheid om tiles boven elkaar te bouwen is Ã©Ã©n van de voordelen van
 Ultimate Stunts ten opzichte van het originele Stunts-spel.
 <p>
-Dus, hoe wordt dit gedaan? Het basis-idee is om meer dan één track-sectie te
-definiëren. Dit is een voorbeeld:
+Dus, hoe wordt dit gedaan? Het basis-idee is om meer dan Ã©Ã©n track-sectie te
+definiÃ«ren. Dit is een voorbeeld:
 <pre>
 TRACKFILE
 4
@@ -350,7 +351,7 @@ END
 </pre>
 De nieuwe tiles zijn tunnelin1.conf, wat de tunnelingang is, tunnelhoriz.conf,
 wat een normale rechte tunnel-tile is, en diag2.conf, die we al kennen.
-Nu kunnen we de eerste laag definiëren:
+Nu kunnen we de eerste laag definiÃ«ren:
 <pre>
 BEGIN
 	1/0/0	1/0/0	1/0/0	1/0/0

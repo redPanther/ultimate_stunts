@@ -26,7 +26,7 @@ language had no effect if the system didn't know it.
 The source code contains English texts. They are used if there is no translation.
 */
 
-//The text in the current language, in ISO 8859-1 like the font. It is never deleted.
+//The text in the current language, in UTF-8. It is never deleted.
 //(The compiler checks formats with it like the original ones.)
 [[gnu::format_arg(1)]] const char *translate(const char *text);
 [[gnu::format_arg(1), gnu::format_arg(2)]] const char *translatePlural(const char *one, const char *many, unsigned long number);

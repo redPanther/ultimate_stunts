@@ -20,6 +20,7 @@
 
 #include "inputbox.h"
 #include "uidraw.h"
+#include "utf8.h"
 
 CInputBox::CInputBox()
 {
@@ -37,17 +38,16 @@ int CInputBox::onKeyPress(int key)
 
 	if(key == SDLK_RETURN || key == SDLK_ESCAPE) return WIDGET_QUIT;
 
-	if(key > 255 || key < 0) return 0; //ignore key
-
 	if(key == SDLK_BACKSPACE)
 	{
-		if(m_Text.length() > 0)
-			m_Text = m_Text.mid(0, m_Text.length() - 1);
-
+		if(m_Text != "") m_Text = utf8Left(m_Text, utf8Length(m_Text) - 1);
 		return WIDGET_REDRAW;
 	}
 
-	m_Text += (char)key;
+	//Keys without a character; those of gamepads are higher than all characters
+	if(key < ' ' || key == SDLK_DELETE || key > 0x10FFFF) return 0;
+
+	utf8Append(m_Text, key);
 
 	return WIDGET_REDRAW;
 }

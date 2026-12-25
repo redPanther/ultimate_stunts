@@ -1,11 +1,11 @@
-<html>
+<html><head><meta charset="utf-8"></head>
 <body>
 <h1>Richtlijn voor het maken van 3D modellen voor Ultimate Stunts</h1>
 
 <h3>Inleiding</h3>
 Ultimate Stunts is een 3D-spel, en het gebruikt 3D-modellen om de baan uit op
 te bouwen en voor de auto's. Deze 3D-modellen kunnen in externe 3D
-modelleer-software gemaakt worden, geïmporteerd worden met het stunts3dedit
+modelleer-software gemaakt worden, geÃ¯mporteerd worden met het stunts3dedit
 programma, getransformeerd en gekleurd worden, en opgeslagen worden in
 Ultimate Stunts' interne .glb formaat. Dit document beschrijft niet hoe u dit
 kunt doen. In plaats daarvan beschrijft het wat voor soort 3D-modellen passen
@@ -56,12 +56,12 @@ kunnen worden om te verhullen dat een model maar een paar polygonen heeft:
 	Gekromde oppervlaktes kunne gemaakt worden met gladde schaduwen, of
 	"Gouraud shading". Normaal gesproken kan het oog alleen de grens tussen
 	de vlakken zien doordat de vlakken verschillende kleur-intensiteiten
-	hebben, wat veroorzaakt wordt door de verschillende oriëntaties van de
+	hebben, wat veroorzaakt wordt door de verschillende oriÃ«ntaties van de
 	vlakken ten opzichte van de lichtbron. Met "flat shading" heeft elke
 	polygon een uniforme kleur, waardoor de gebruiker een intensiteitsverschil
 	kan zien op de grens tussen polygonen. Met "smooth shading" wordt de
 	schaduw-intensiteit niet berekend per vlak, maar per vertex. Binnen
-	een polygon wordt de intensiteit geïnterpoleerd tussen vertices.
+	een polygon wordt de intensiteit geÃ¯nterpoleerd tussen vertices.
 	Als nu twee polygonen van een gekromd oppervlak die naast elkaar liggen
 	vertices gemeenschappelijk hebben, dan wordt hun kleurintensiteit op
 	de grens ook het zelfde. Het resultaat is dat de gebruiker de grens tussen
@@ -87,10 +87,10 @@ kunnen worden om te verhullen dat een model maar een paar polygonen heeft:
 	deur-texture erop. Een hek kan opgebouwd worden uit een groot aantal
 	cylinders, elk bestaande uit een groot aantal polygonen, maar het kan ook
 	gemaakt worden met een enkele polygon met een hek-texture erop.
-	Textures worden op polygonen geplakt door "texture coördinaten" te
-	definiëren voor elke vertex. Voor elke pixel in de polygon worden de
-	texture-coördinaten geïnterpoleerd, en de kleur die overeen komt met
-	die coördinaten wordt gevonden in de texture-afbeelding. Deze operaties
+	Textures worden op polygonen geplakt door "texture coÃ¶rdinaten" te
+	definiÃ«ren voor elke vertex. Voor elke pixel in de polygon worden de
+	texture-coÃ¶rdinaten geÃ¯nterpoleerd, en de kleur die overeen komt met
+	die coÃ¶rdinaten wordt gevonden in de texture-afbeelding. Deze operaties
 	hangen niet zo sterk af van de texture-afmetingen, dus ze kunnen veel
 	sneller gedaan worden dan 3D vertex-transformaties voor een net zo
 	gedetailleerd model dat uit polygonen is opgebouwd in plaats van textures.
@@ -121,8 +121,8 @@ Ultimate Stunts schaalt de textures <i>voordat</i> het ze aan OpenGL doorgeeft).
 Dit herschalen is zo eenvoudig dat het niet echt belangrijk is voor de modeller.
 Een andere manier om texture-geheugen te verminderen <i>is</i> belangrijk
 om te weten: het delen van textures tussen modellen. Een texture die door veel
-modellen gebruikt wordt, wordt maar één keer geladen, dus het gebruikt het
-geheugen maar één keer. Dus in plaats van op elke tile een andere gras-texture
+modellen gebruikt wordt, wordt maar Ã©Ã©n keer geladen, dus het gebruikt het
+geheugen maar Ã©Ã©n keer. Dus in plaats van op elke tile een andere gras-texture
 te gebruiken, is het beter om overal de zelfde gras-texture te gebruiken.
 <p>
 Textures voor Ultimate Stunts kunnen ook een alpha-kanaal hebben, dat gebruikt
@@ -142,17 +142,17 @@ meer gedetailleerd polygon-model een betere oplossing kunnen zijn.
 <h3>De z-buffer</h3>
 In een correct gerenderd 3D-beeld bedekken objecten die voor andere objecten staan
 deze andere objecten, zodat ze niet zichtbaar zijn. Er zijn een aantal manieren
-om dit doel te bereiken. Één manier is om de objecten te sorteren en ze van achter
+om dit doel te bereiken. Ã‰Ã©n manier is om de objecten te sorteren en ze van achter
 naar voren te tekenen. Zodra een object bovenop een ander object getekend wordt,
 vervangt het de pixels, en het resultaat is correct. Een andere manier om het te
-doen is door de diepte van elke getekende pixel te onthouden (de z-coördinaat) te
+doen is door de diepte van elke getekende pixel te onthouden (de z-coÃ¶rdinaat) te
 onthouden in een buffer, de z-buffer. Als een pixel getekend wordt, wordt de diepte
 vergeleken met de bestaande pixel, en de nieuwe pixel wordt alleen getekend als deze
 zich voor de oude bevindt. Deze methode is nauwkeuriger dan de andere, doordat het
 per-pixel vergelijkt in plaats van per-object. In theorie zou het altijd het juiste
 resultaat moeten geven, maar in werkelijkheid zijn er wat problemen.
 <p>
-Één van deze problemen is dat de z-buffer een beperkte nauwkeurigheid heeft.
+Ã‰Ã©n van deze problemen is dat de z-buffer een beperkte nauwkeurigheid heeft.
 Polygonen die vlak achter elkaar staan, zoals een raam bovenop een muur,
 worden soms op een lelijke manier samengevoegd, doordat de z-buffer niet kan
 bepalen welke van de twee dichter bij de camera staat.
@@ -174,7 +174,7 @@ tekenvolgorde het enige dat de dingen nog een beetje goed houdt.
 Dus, ter conclusie, de volgende beslissingen moeten gemaakt worden:
 <ul>
 	<li>
-	Het aantal vlakken voor ronde vormen. U kunt dit variëren voor
+	Het aantal vlakken voor ronde vormen. U kunt dit variÃ«ren voor
 	verschillende LODs. In het algemeen is een klein aantal voldoende
 	als u gebruik maakt van smooth shading.
 	</li><li>
@@ -207,7 +207,7 @@ Water-oppervlaktes moeten onderdeel zijn van zowel "s" als "c".
 Het botsingsmodel van een auto is een "bounding volume", dat de vorm van
 de auto benadert met een aantal vlakken. Elk vlak deelt de hele ruimte
 op in twee delen, en zegt "de auto is aan deze kant van het vlak".
-Met genoeg vlakken (met slim gekozen oriëntaties) blijft er maar een
+Met genoeg vlakken (met slim gekozen oriÃ«ntaties) blijft er maar een
 klein volume over, en dit volume zou een benadering moeten zijn voor de
 vorm van de auto.
 De vlakken zijn gedefinieerd met polygonen in de "c" LOD. In de bestaande

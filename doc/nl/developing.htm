@@ -1,4 +1,4 @@
-<html>
+<html><head><meta charset="utf-8"></head>
 <title>Een inleiding tot het programmeren van Ultimate Stunts</title>
 <body>
 <h1>Een inleiding tot het programmeren van Ultimate Stunts</h1>
@@ -13,7 +13,7 @@
 </ul>
 
 <h3>Inleiding</h3>
-Dit document is geschreven voor mensen die geïnteresseerd zijn in het lezen van de
+Dit document is geschreven voor mensen die geÃ¯nteresseerd zijn in het lezen van de
 Ultimate Stunts broncode, of die willen bijdragen aan Ultimate Stunts door nieuwe
 features te programmeren. De reden om dit te schrijven is om nieuwe Ultimate Stunts
 ontwikkelaars aan te trekken, en om het nieuwe ontwikkelaars zo makkelijk mogelijk
@@ -23,7 +23,7 @@ te maken om aan de slag te gaan.
 Wees u ervan bewust dat Ultimate Stunts wordt uitgegeven onder de GNU General Public
 License. U hoort uw code-veranderingen ook onder deze licentie uit te geven. Let
 er op dat alle voorwaarden in deze licentie aanvaardbaar zijn voor u, voordat u
-code uitgeeft. Het kan nuttig zijn om deze licentie minimaal één keer door te lezen.
+code uitgeeft. Het kan nuttig zijn om deze licentie minimaal Ã©Ã©n keer door te lezen.
 U kunt deze licentie vinden in uw Ultimate Stunts pakket als een tekst-bestand met
 de naam 'COPYING'. U kunt het ook verkrijgen op de website van de Free Software
 Foundation.
@@ -121,7 +121,7 @@ alles uit te leggen. Zorg ervoor dat u het spel genoeg gespeeld heeft om alle
 mogelijkheden te kennen, speel een beetje met de instellingen, maak misschien uw
 eigen tracks om wat gevoel te krijgen voor hoe Ultimate Stunts tracs 'werken', en
 lees op de Ultimate Stunts website over de geschiedenis van het project, en de
-geplande features. De manier hoe dingen geïmplementeerd zijn zal duidelijker zijn als
+geplande features. De manier hoe dingen geÃ¯mplementeerd zijn zal duidelijker zijn als
 u weet wat het moet doen, en wat het zal moeten doen in de toekomst.
 
 <a name="style"></a><h1>Programmeergewoonten</h1>
@@ -148,7 +148,7 @@ talen gebruikt mogen worden in de broncode.
 <h3>Indentatie</h3>
 Indentatie wordt gedaan met tabs, niet met spaties. Zorg ervoor dat u geen
 tekst-editor gebruikt die tabs omzet in spaties. Voor elk indentatie-niveau wordt
-één extra tab gebruikt. Er wordt geen aanname gedaan over de breedte van een tab.
+Ã©Ã©n extra tab gebruikt. Er wordt geen aanname gedaan over de breedte van een tab.
 Een mogelijke uitzondering op de regel voor het gebruik van tabs is er voor het
 uitlijnen van expressies die in op elkaar volgende regels staan, en die een
 overeenkomst hebben. Het uitlijnen van zulke expressies maakt het duidelijker om
@@ -269,7 +269,7 @@ hiervoor is dat Ultimate Stunts bestaat uit meerdere programma's bestaat (het
 hoofdprogramma, het server-programma, de track editor, de 3D editor en de AI client).
 Het was mogelijk om al hun broncode in een enkele directory te stoppen, maar dit zou
 het niet makkelijk gemaakt hebben om de juiste bestanden te vinden waar je naar op
-zoek bent. Sommige van deze directories bevatten code die specifiek is voor één van
+zoek bent. Sommige van deze directories bevatten code die specifiek is voor Ã©Ã©n van
 deze programma's, en de andere directories bevatten code die gedeeld wordt tussen
 programma's. Deze gedeelde code wordt gecompileerd naar statische bibliotheken, en de
 programma's die deze code gebruiken worden gelinkt tegen deze bibliotheken.
@@ -327,26 +327,26 @@ bepaalt CDataFile automatisch de echt locatie van het bestand, en haalt het daar
 vandaan. Het is in staat om op meerdere locaties op het locale bestandssysteem te
 zoeken, maar het kan ook het bestand downloaden van een Ultimate Stunts game server.
 Het uiteindelijke gedrag kan aardig ingewikkeld zijn, dus het is belangrijk dat dit
-maar één keer geïmplementeerd wordt. Aangezien bijna elk databestand zich ergens in
-de datadir bevindt, zou CDataFile bij het laden van al deze bestanden op de één of
+maar Ã©Ã©n keer geÃ¯mplementeerd wordt. Aangezien bijna elk databestand zich ergens in
+de datadir bevindt, zou CDataFile bij het laden van al deze bestanden op de Ã©Ã©n of
 andere manier betrokken moeten zijn. Als het laden van een bestand wordt gedaan met
 een library call, zodat het fysieke pad nodig is i.p.v. een CDataFile object, dan
 is de useExtern method nuttig.
 <p>
 Het gedrag van CDataFile wordt aangestuurd door een instantie van de CFileControl
-class. Er hoort maar één instantie te zijn van deze class. Het gedrag moet veranderd
+class. Er hoort maar Ã©Ã©n instantie te zijn van deze class. Het gedrag moet veranderd
 worden bijv. als er een verbinding gemaakt wordt met een Ultimate Stunts game server,
 om het mogelijk te maken om automatisch bestanden te downloaden.
 
 <h5>CDataObject/CDataManager/CWorld/CGraphicWorld</h5>
 Ultimate Stunts moet een boel verschillende data objecten laden: tracks, textures,
 tiles, auto's enz., en er zijn veel afhankelijkheden tussen deze bestanden. Om deze
-afhankelijkheden efficiënt te beheren, en om er voor te zorgen dat objecten niet
+afhankelijkheden efficiÃ«nt te beheren, en om er voor te zorgen dat objecten niet
 twee keer geladen worden, zijn alle object typen afgeleid van CDataObject
 (shared/dataobject.*). Classes zoals CTexture of CTrack zijn allemaal afgeleid van
 CDataObject.
 <p>
-Een CDataObject object wordt geïdentificeerd met het type (een enum-type variabele),
+Een CDataObject object wordt geÃ¯dentificeerd met het type (een enum-type variabele),
 de bestandsnaam en een aantal parameters. Normaal gesproken zijn CDataObject objecten
 verbonden aan een CDataManager object. Het object wordt aangemaakt door het
 CDataManager object als het een aanvraag krijgt voor het object, en het wordt
@@ -381,13 +381,13 @@ In Ultimate Stunts levert de CWinSystem class (graphics/winsystem.*) een interfa
 naar het graphics venster. Het initialiseert het venster en beheert een aantal events,
 zoals resize events, toetsenbord- en muis-invoer events, en joystick invoer. Het
 heeft twee methods met de naam runLoop; beide starten een loop die reageert op events.
-Één van deze communiceert met de rest van het programma via een callback-functie: dez
+Ã‰Ã©n van deze communiceert met de rest van het programma via een callback-functie: dez
 wordt gebruikt in het spel zelf. De andere is gebaseerd op een CWidget object, en wordt
 gebruikt in de menu-gebruikersinterface.
 <p>
 CWinSystem heeft ook twee systemen voor het bepalen van de toestenbord-toestand (drie
 als we het widget-systeem meetellen, maar die hoort niet op het zelfde moment gebruikt
-te worden als de andere twee systemen). Één methode, de getKeyState(..) method,
+te worden als de andere twee systemen). Ã‰Ã©n methode, de getKeyState(..) method,
 geeft de huidige toestand van een toets (ingedrukt of losgelaten), wat handig is
 voor toetsen die gebruikt worden als spel-invoer, zoals de pijltjestoetsen voor het
 besturen van een auto. De andere method, wasPressed(..), geeft terug of een toets was
@@ -417,7 +417,7 @@ gesorteerd en worden in die volgorde getekend, en de bovenste widhet heeft de
 toetsenbord- en muis-invoerfocus. Meestal is de top-level widget van het CGUI type,
 en zijn enige sub-widget is van het CGUIPage type.
 <p>
-CGUI is een widget-type dat slechts één enkele full-screen CGUIPage sub-widget heeft.
+CGUI is een widget-type dat slechts Ã©Ã©n enkele full-screen CGUIPage sub-widget heeft.
 Het heeft enkele features die het nuttig maken als een top-level widget. Bijvoorbeeld,
 het bevat methods om te switchen tussen 2D en 3D mode in OpenGL, en het bevat methods
 voor het eenvoudig maken van message boxes en andere veelgebruikte
@@ -427,7 +427,7 @@ gebruikersinterfacecomponenten.
 De CLConfig class (shared/lconfig.*) wordt gebruikt voor .ini-stijl
 configuratiebestanden in Ultimate Stunts, zoals ultimatestunts.conf en de
 auto-configuratiebestanden. Doordat Ultimate Stunts in een vroeg ontwikel-stadium
-was toen dit werd geïmplementeerd, is het niet gebaseerd op CFile. Het is ook niet
+was toen dit werd geÃ¯mplementeerd, is het niet gebaseerd op CFile. Het is ook niet
 gebaseerd op CDataFile, omdat ultimatestunts.conf geladen moet worden voordat bekend
 is waar de datadir locaties zijn, omdat deze informatie in ultimatestunts.conf is
 opgeslagen.
@@ -454,7 +454,7 @@ het in feite vrij kort is:
 De shared_main functie (in shared/usmisc.cpp) stelt een paar algemene dingen in.
 Bijvoorbeeld, het vindt ultimatestunts.conf en het laadt het, en het stelt de
 gettext localisatie-instellingen in. Het maken van het CGameWinSystem object
-(afgeleid van CWinSystem in graphics/winsystem.cpp) creëert een venster voor
+(afgeleid van CWinSystem in graphics/winsystem.cpp) creÃ«ert een venster voor
 Ultimate Stunts, overeenkomstig de instellingen in het theMainConfig object, dat
 een CLConfig object is dat geladen is van ultimatestunts.conf. Het venster zal
 vernietigd worden zodra het CGameWinSystem object vernietigd wordt, aan het einde
@@ -473,7 +473,7 @@ class, die pas zal worden vernietigd wanneer het CGameGUI object wordt vernietig
 Het tweede wat we deden was het aanroepen van CGameGUI::start(). Deze method brengt
 OpenGL eerst in 2D mode door CGUI::enter2DMode() aan te roepen. Daarna voert het een
 while-loop uit. Binnen deze loop worden de verschillende delen van de menus
-geïdentificeerd met string-waarden, en ze zijn allemaal geïmplementeerd met hun eigen
+geÃ¯dentificeerd met string-waarden, en ze zijn allemaal geÃ¯mplementeerd met hun eigen
 CGameGUI method. Elke menu-method retourneert de string identifier van het volgende
 menu dat moet worden weergegeven. In ons voorbeeld is section in eerste instantie
 "mainmenu", zodat viewMainMenu() aangeroepen wordt. Wanneer de speler de "Race!"
@@ -485,8 +485,8 @@ loop verlaten, leave2DMode() wordt aangeroepen, en start() method wordt verlaten
 <p>
 CGameGUI::viewMainMenu() laat een eenvoudige implementatie van een spelmenu zien.
 Eerst wordt het juiste child widget geselecteerd, dan wordt het CGameWinSystem object
-geïnstrueerd om de event loop te starten, en wanneer die klaar is, wordt het
-resultaat geïnspecteerd en verwerkt. De CWinSystem::runLoop(CWidget *widget) method
+geÃ¯nstrueerd om de event loop te starten, en wanneer die klaar is, wordt het
+resultaat geÃ¯nspecteerd en verwerkt. De CWinSystem::runLoop(CWidget *widget) method
 die hier gebruikt wordt bevat een loop die continu pollt naar SDL events, en die de
 event handler methods van de widget aanroept wanneer ze zich voor doen. De loop wordt
 verlaten als een event handler een return-waarde terug geeft die de WIDGET_QUIT vlag
@@ -557,8 +557,8 @@ objecten zorgen er voor dat de verschillende spelers hun acties toepassen.
 Dit kan bijvoorbeeld de routines van een AI speler bevatten, of het controleren van
 de toestand van invoer-apparaten voor een menselijke speler. De update() methods van
 objecten in m_Simulations bepalen het gedrag van de bewegende objecten. In ons
-scenario zijn er drie simulatie-objecten: één CRuleControl object, dat alle
-spelregels implementeert, zoals penalty-tijd of finishen, één CPhysics object dat
+scenario zijn er drie simulatie-objecten: Ã©Ã©n CRuleControl object, dat alle
+spelregels implementeert, zoals penalty-tijd of finishen, Ã©Ã©n CPhysics object dat
 alle fysische berekeningen doet, en een CReplayer object dat de toestanden van alle
 objecten vastlegt in een replay-bestand.
 <p>

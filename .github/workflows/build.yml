@@ -266,7 +266,11 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           New-Item -ItemType Directory screenshots | Out-Null
           $failed = $false
-          Set-Location smoke
+          # Names with letters from different parts of Europe: u with dots, O with a double accent
+          $name = "J$([char]0xFC)rgen $([char]0x150)"
+          Rename-Item smoke $name
+          $env:APPDATA = (New-Item -ItemType Directory "$env:RUNNER_TEMP\$name").FullName
+          Set-Location $name
           foreach ($program in "ustunts", "ustuntstrackedit") {
             $process = Start-Process ".\$program.exe" -PassThru
             Start-Sleep 25
@@ -282,6 +286,11 @@ jobs:
               $process.WaitForExit()
             }
             $log = "$env:APPDATA\.ultimatestunts\$program-log.txt"
+            # SDL finds the pictures only if all names are UTF-8
+            if (Select-String -Quiet -Path $log -Pattern "Failed to read from file|No such file") {
+              Write-Output "::error::$program can't read its pictures"
+              $failed = $true
+            }
             Get-Content $log -Tail 40
             # "Received error": a sound file can't be read
             if (Select-String -Quiet -Path $log -Pattern "Received error") {

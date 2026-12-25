@@ -1,5 +1,6 @@
 <html>
 <head>
+<meta charset="utf-8">
 <title>Het maken van een auto voor Ultimate Stunts</title>
 </head>
 <body>
@@ -25,9 +26,9 @@ zoals 3DS en LWO.
 De schaal is niet echt belangrijk omdat alles in een later stadium geschaald
 wordt, maar als u het wilt weten: de basis-eenheid in Ultimate Stunts is de
 meter. Het is belangrijker om het model exact op te lijnen met de
-coördinaatassen.
+coÃ¶rdinaatassen.
 <p>
-Ultimate Stunts kan op dit moment slechts één texturebestand per auto
+Ultimate Stunts kan op dit moment slechts Ã©Ã©n texturebestand per auto
 gebruiken, dus denk eraan om de textures van elk onderdeel in de zelfde
 afbeelding te stoppen.
 
@@ -37,12 +38,12 @@ ondersteund wordt, ofwel door de 3dto3d utility. De eerste optie verdient de
 voorkeur: ustunts3dedit ondersteunt op dit moment 3DS en LWO bestanden. Als u
 het 3dto3d conversieprogramma heeft, dan kunt u het bestand converteren naar
 het "smoothed raw" formaat, en dat importeren in Ultimate Stunts.
-Merk op dat in dit proces kleuren en texture coördinaten niet behouden
+Merk op dat in dit proces kleuren en texture coÃ¶rdinaten niet behouden
 blijven.
 <pre>
 3dto3d /if1 /of1 /dbody.raw body.3ds
 </pre>
-Kopieer het bestand dat geïmporteerd moet worden naar de root of een
+Kopieer het bestand dat geÃ¯mporteerd moet worden naar de root of een
 subdirectory van de Ultimate Stunts data directory.
 
 <a name="3dedit"></a><h1>Aanpassingen met ustunts3dedit</h1>
@@ -78,17 +79,17 @@ Give new z axis: 0,0,0.5
 </pre>
 Nu zou u in staat moeten zijn om uw model te bekijken en te controleren.
 
-<h3>Stel de juiste oriëntatie in</h3>
-De juiste oriëntatie voor de body is: neus naar de negatieve z-richting,
+<h3>Stel de juiste oriÃ«ntatie in</h3>
+De juiste oriÃ«ntatie voor de body is: neus naar de negatieve z-richting,
 bovenkant naar de positieve y-richting. Als u in een auto zou zitten, dan
-zou u de standaard OpenGL oriëntatie hebben: x naar rechts, y naar boven,
-z naar achteren. Dit is ook de camera-oriëntatie van ustunts3dedit bij het
+zou u de standaard OpenGL oriÃ«ntatie hebben: x naar rechts, y naar boven,
+z naar achteren. Dit is ook de camera-oriÃ«ntatie van ustunts3dedit bij het
 opstarten, dus misschien wilt u ustunts3dedit herstarten om opnieuw
-geöriënteerd te worden.
+geÃ¶riÃ«nteerd te worden.
 <p>
 Nadat u de vorige zinnen een paar keer gelezen heeft, en u enkele tekeningen
 heeft gemaakt om het te begrijpen, kunt u controleren of uw model de juiste
-oriëntatie heeft. Dit is waarschijnlijk niet het geval, aangezien 3D modellers
+oriÃ«ntatie heeft. Dit is waarschijnlijk niet het geval, aangezien 3D modellers
 meestal de z-as omhoog hebben staan. Roteer uw body ('r') om het juist te
 krijgen, en sla het op.
 
@@ -116,7 +117,7 @@ auto heeft die hoger is dan lang, dan moet u de hoogte invullen.
 <h3>Stel de kleuren in</h3>
 U kunt de kleur, doorzichtigheid en reflectie instellen voor elke primitieve.
 Selecteer eerst de primitieve ('p'), en verander deze dan ('C'). Als
-texture-coördinaten niet verloren zijn gegaan in het conversieproces, dan
+texture-coÃ¶rdinaten niet verloren zijn gegaan in het conversieproces, dan
 kunt u ook een texture toewijzen aan een primitieve in dit stadium. Als u
 een mooi resultaat heeft, vergeet dan niet op te slaan.
 
@@ -126,9 +127,9 @@ opsplitsen in een body-model en wiel-modellen. Om het body-model te maken,
 wis alle primitieven die de wielen vormen, en sla de rest op (vergeet niet om
 een andere bestandsnaam te gebruiken, anders gaat het model <i>met</i>
 wielen verloren). Om het wielmodel te maken, wis alle primitieven die niet
-bij het wiel horen. Het resultaat zou één van de <i>linker</i>wielen moeten
-zijn.  Als de voor- en achterwielen verschillend zijn, dan moet u één model
-voor elk maken, en anders heeft u maar één model nodig.
+bij het wiel horen. Het resultaat zou Ã©Ã©n van de <i>linker</i>wielen moeten
+zijn.  Als de voor- en achterwielen verschillend zijn, dan moet u Ã©Ã©n model
+voor elk maken, en anders heeft u maar Ã©Ã©n model nodig.
 <p>
 Als alternatief voor het verwijderen van primitieven kunt u een .glt
 bestand in een teksteditor, en alles wissen dat bij andere primitieven hoort.

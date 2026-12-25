@@ -29,7 +29,7 @@ def collect(pot):
     files = sorted(f for d in SOURCES for e in ('cpp', 'h') for f in glob.glob(f'{d}/*.{e}'))
     tiles = {}
     for f in sorted(glob.glob('data/tiles/*.conf')):
-        with open(f, encoding='latin-1') as conf:
+        with open(f, encoding='utf-8') as conf:
             for line in conf:
                 m = re.match(r'text\s*=\s*(.+?)\s*$', line)
                 if m: tiles.setdefault(m[1], f)

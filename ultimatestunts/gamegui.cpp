@@ -419,7 +419,7 @@ bool CGameGUI::reloadConfiguration()
 		if(inDevelopmentTree())
 			DataDir = "./data/";
 
-		CString testfile = DataDir + "misc/iso8859-1.rgba";
+		CString testfile = DataDir + "misc/menufont.png";
 		if(!fileExists(testfile)) return false;
 	}
 
