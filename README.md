@@ -178,7 +178,8 @@ in the menu, switch them off in the settings.
   converted, but the cars don't drive exactly like in the original. The dashboard is
   the original one too, if `STDA....VSH` and `STDB....VSH` are there as well.
 - **Like in 1990:** in the graphics settings, choose this style for large pixels, plain colors and
-  no shadows, as in the original. The instruments and menus stay sharp.
+  no shadows, as in the original. The instruments and menus stay sharp. The sounds are like on an
+  old sound card then; "Sound style" in the sound settings changes that.
 - **Ghost car:** your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain).
 

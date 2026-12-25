@@ -278,6 +278,10 @@ void CGameSettings::update()
 	m_Tabs.back().settings.back().percent = true;
 	addSlider("sound", "soundvolume", "128", 0, 255, 5.1, _("Sound effects"));
 	m_Tabs.back().settings.back().percent = true;
+	add(SSetting::eChoice, "sound", "style", "graphics", _("Sound style"));
+	addOption("graphics", _("Like the graphics"), _("Sounds of 1990 for the graphics style of 1990."));
+	addOption("modern", _("Modern"));
+	addOption("1990", _("Like in 1990"), _("Engines and crashes like on an old sound card."));
 
 	//CONTROLS
 	addTab(_("Controls"));

@@ -20,6 +20,7 @@
 
 #include "dataobject.h"
 #include "cstring.h"
+#include "collisiondata.h"
 
 /**
   *@author CJP
@@ -41,6 +42,7 @@ public:
 		eGrass
 	};
 	eSurface m_Surface;
+	CCollisionData::eSurface m_ImpactSurface = CCollisionData::eStone; //the sound of a collision
 
 	int m_Mul; //texture size multiplier
 	float m_Mu; //static friction coefficient

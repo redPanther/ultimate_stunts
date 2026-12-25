@@ -667,6 +667,9 @@ msgstr ""
 msgid "Engines"
 msgstr ""
 
+msgid "Engines and crashes like on an old sound card."
+msgstr ""
+
 msgid "Enter a name for the server:"
 msgstr ""
 
@@ -1050,6 +1053,9 @@ msgid "Like the desktop"
 msgstr ""
 
 msgid "Like the difficulty"
+msgstr ""
+
+msgid "Like the graphics"
 msgstr ""
 
 msgid "Like the track"
@@ -1602,6 +1608,12 @@ msgid "Sound"
 msgstr ""
 
 msgid "Sound effects"
+msgstr ""
+
+msgid "Sound style"
+msgstr ""
+
+msgid "Sounds of 1990 for the graphics style of 1990."
 msgstr ""
 
 msgid "Sparks, dents, skid marks"

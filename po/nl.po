@@ -667,6 +667,9 @@ msgstr "Beëindig de race"
 msgid "Engines"
 msgstr "Motoren"
 
+msgid "Engines and crashes like on an old sound card."
+msgstr "Motoren en botsingen als op een oude geluidskaart."
+
 msgid "Enter a name for the server:"
 msgstr "Geef een naam voor de server:"
 
@@ -1051,6 +1054,9 @@ msgstr "Zoals het bureaublad"
 
 msgid "Like the difficulty"
 msgstr "Zoals de moeilijkheid"
+
+msgid "Like the graphics"
+msgstr "Zoals de graphics"
 
 msgid "Like the track"
 msgstr "Zoals de baan"
@@ -1603,6 +1609,12 @@ msgstr "Geluid"
 
 msgid "Sound effects"
 msgstr "Geluidseffecten"
+
+msgid "Sound style"
+msgstr "Geluidsstijl"
+
+msgid "Sounds of 1990 for the graphics style of 1990."
+msgstr "Geluiden van 1990 bij de grafische stijl van 1990."
 
 msgid "Sparks, dents, skid marks"
 msgstr "Vonken, deuken, remsporen"

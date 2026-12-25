@@ -137,6 +137,14 @@ add_test(NAME playerlist
   COMMAND playerlisttest --conf=${CMAKE_CURRENT_BINARY_DIR}/playerlist/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/playerlist)
 
+# What a car has hit, for the sound.
+add_executable(surfacetest surfacetest.cpp)
+target_link_libraries(surfacetest PRIVATE us_simulation)
+add_test_conf(surface)
+add_test(NAME surface
+  COMMAND surfacetest --conf=${CMAKE_CURRENT_BINARY_DIR}/surface/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/surface)
+
 # Rules and files of the career.
 add_executable(careertest careertest.cpp)
 target_link_libraries(careertest PRIVATE us_simulation)

@@ -234,7 +234,7 @@ add_custom_target(run
   USES_TERMINAL)
 
 set(data_folders data/cars data/environment data/lang data/misc data/music
-                 data/replays data/textures data/tiles data/tracks)
+                 data/replays data/sounds data/textures data/tiles data/tracks)
 if(APPLE)
   # An application; tools/makemacapp.sh adds the libraries
   set(contents "Ultimate Stunts.app/Contents")

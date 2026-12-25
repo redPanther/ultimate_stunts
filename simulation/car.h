@@ -113,6 +113,8 @@ public:
 	SCarDashboardInfo m_Dashboard;
 	//Pitch of the engine sound, 1.0 = like the recording. An engine doesn't stop when the wheels do
 	float getEnginePitch() const;
+	float getEngineSoundBase() const { return m_EngineSoundBaseRPS; }
+	bool isElectric() const { return m_ElectricEngine; }
 
 	CVector m_LampPos; //right headlight, in the coordinates of the body; the left one is mirrored
 	struct

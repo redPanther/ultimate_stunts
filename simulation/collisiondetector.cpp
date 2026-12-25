@@ -383,6 +383,7 @@ vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, 
 		c.pos = p;
 		c.pos.y = m_TrackMin.y;
 		c.nor = CVector(0, 1, 0);
+		c.surface = CCollisionData::eSoft;
 		c.depth = -p.y; //m_TrackMin.y + r - p.y;
 		c.vdiff = vdiff;
 		c.vmean = CVector(0, 0, 0);
@@ -520,6 +521,7 @@ CCollisionData CCollisionDetector::ObjObjTest(const CBody &body1, const CBody &b
 
 	ret.vdiff = vdiff;
 	ret.vmean = vmean;
+	ret.surface = CCollisionData::eMetal;
 
 
 	return ret;
@@ -639,6 +641,7 @@ vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theO
 		c.depth = penetr_depth;
 		c.vdiff = -theObj->m_Velocity;
 		c.vmean = CVector(0, 0, 0);
+		if(theFace.material != nullptr) c.surface = theFace.material->m_ImpactSurface;
 		ret.push_back(c);
 
 	} //for tf

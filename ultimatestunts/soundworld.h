@@ -44,6 +44,9 @@ public:
 
 	vector<CSoundObj *> m_Channels;
 
+	bool m_Retro = false; //sounds like in 1990
+	CSndSample *m_Impacts[4] = {}; //for every CCollisionData::eSurface
+
 protected:
 	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;
 };
