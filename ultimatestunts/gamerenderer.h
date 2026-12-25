@@ -91,13 +91,18 @@ protected:
 	void updateShader();
 	CSceneShader *m_Shader; //NULL: use the fixed OpenGL lighting
 	int m_ShaderShadowSize;
-	std::unique_ptr<CRetroScreen> m_RetroScreen; //empty: normal pixels
+	std::unique_ptr<CRetroScreen> m_RetroScreen, m_RetroMirror; //empty: normal pixels
 	void updateRetroScreen();
 	void updateReflections();
 	void updateParticleSystems();
 	void selectCamera(unsigned int n, bool threed = true);
-	const CGameCamera *getGameCamera() const; //nullptr while drawing a reflection
+	const CGameCamera *getGameCamera() const; //nullptr while drawing a reflection or a mirror
 	void renderScene();
+	void updateMirrors(); //of the current camera
+	void viewMirrors();
+	std::vector<CDashboard::SMirror> m_Mirrors;
+	std::vector<GLuint> m_MirrorTextures;
+	int m_MirrorObject = -1; //whose mirror is drawn now, -1: none
 
 	void viewBackground();
 	void viewMovObj(unsigned int n);

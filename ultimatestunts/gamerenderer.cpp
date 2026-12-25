@@ -69,6 +69,7 @@ bool CGameRenderer::reloadConfiguration()
 
 CGameRenderer::~CGameRenderer()
 {
+	if(!m_MirrorTextures.empty()) glDeleteTextures(m_MirrorTextures.size(), m_MirrorTextures.data());
 	unloadTrackData();
 	delete m_GraphicWorld;
 	delete m_Shader;
@@ -101,9 +102,12 @@ void CGameRenderer::updateRetroScreen()
 	if(m_Settings.m_Retro == (m_RetroScreen != nullptr)) return;
 
 	m_RetroScreen.reset();
+	m_RetroMirror.reset();
 	if(!m_Settings.m_Retro) return;
 	m_RetroScreen = std::make_unique<CRetroScreen>();
 	if(!m_RetroScreen->init()) m_RetroScreen.reset();
+	m_RetroMirror = std::make_unique<CRetroScreen>();
+	if(!m_RetroMirror->init()) m_RetroMirror.reset();
 }
 
 bool CGameRenderer::loadTrackData()
@@ -249,6 +253,7 @@ void CGameRenderer::updateView()
 			//3D part
 			selectCamera(i);
 			updateShadowMaps();
+			updateMirrors();
 			const int height = theWinSystem->getHeight();
 			bool retro = m_RetroScreen != nullptr && m_RetroScreen->begin(m_Overview ? height / 600 : getRetroPixelSize(height));
 			renderScene();
@@ -260,6 +265,7 @@ void CGameRenderer::updateView()
 			if(m_ShowReplayTitle) viewReplayTitle();
 			else if(m_ShowDashboards)
 			{
+				viewMirrors(); //after the names, which would be visible in the glass
 				viewDashboard(m_Cameras[i]->getTrackedObject());
 				if(m_ShowCoDriver) viewCoDriver(i);
 				viewPowerGear(m_Cameras[i]->getTrackedObject());
@@ -572,7 +578,122 @@ void CGameRenderer::selectCamera(unsigned int n, bool threed)
 //Reflections are drawn with a simple camera, that doesn't follow an object
 const CGameCamera *CGameRenderer::getGameCamera() const
 {
-	return m_UpdateBodyReflection >= 0 ? nullptr : (const CGameCamera *)m_Camera;
+	return m_UpdateBodyReflection >= 0 || m_MirrorObject >= 0 ? nullptr : (const CGameCamera *)m_Camera;
+}
+
+/*
+The mirrors of a dashboard. What is behind the car is first drawn on the screen, and copied from there to a
+texture. Later the glass is drawn, and then the dashboard, which has holes there.
+*/
+void CGameRenderer::updateMirrors()
+{
+	m_Mirrors.clear();
+	if(!m_ShowDashboards || m_ShowReplayTitle || m_Overview) return;
+	const CGameCamera *gcam = getGameCamera();
+	if(gcam->getCameraMode() != CGameCamera::In) return;
+	const int object = gcam->getTrackedObject();
+	if(object < 0 || object >= int(theWorld->getNumObjects(CDataObject::eMovingObject))) return;
+	m_Mirrors = m_GraphicWorld->getMovObjDashboard(object)->getMirrors(m_ViewportW, m_ViewportH);
+	if(m_Mirrors.empty()) return;
+
+	const CMovingObject *mo = theWorld->getMovingObject(object);
+	const SGraphicSettings settings = m_Settings;
+	const int maxTiles = 8;
+	m_Settings.m_VisibleTiles = std::min(m_Settings.m_VisibleTiles, maxTiles);
+	m_Settings.m_TrackDisplayList = false; //there is only one for every camera
+	const CCamera *const camera = m_Camera;
+	m_MirrorObject = object;
+
+	GLint viewport[4];
+	glGetIntegerv(GL_VIEWPORT, viewport);
+	glPushAttrib(GL_VIEWPORT_BIT | GL_SCISSOR_BIT | GL_POLYGON_BIT);
+	glFrontFace(GL_CW); //because left and right are swapped
+	glEnable(GL_SCISSOR_TEST);
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	for(unsigned int i = 0; i < m_Mirrors.size(); i++)
+	{
+		const CDashboard::SMirror &m = m_Mirrors[i];
+
+		//Outside mirrors are next to the car, and also show a bit of what is beside it
+		CMatrix orientation;
+		orientation.rotY(M_PI - 0.10 * m.side);
+		orientation *= mo->m_OrientationMatrix;
+		CCamera back;
+		back.setPosition(camera->getPosition() + mo->m_OrientationMatrix * CVector(0.8 * m.side, 0.0, 0.0));
+		back.setOrientation(orientation);
+		setCamera(&back);
+
+		glViewport(viewport[0] + m.x, viewport[1] + m.y, m.w, m.h);
+		glScissor(viewport[0] + m.x, viewport[1] + m.y, m.w, m.h);
+		glMatrixMode(GL_PROJECTION);
+		glLoadIdentity();
+		const float near = 1.0, xs = near * (m.side == 0 ? 0.42 : 0.32), ys = xs * m.h / m.w;
+		glFrustum(xs, -xs, -ys, ys, near, TILESIZE * m_Settings.m_VisibleTiles);
+		glMatrixMode(GL_MODELVIEW);
+		glLoadIdentity();
+
+		const bool retro = m_RetroMirror != nullptr && m_RetroMirror->begin(getRetroPixelSize(theWinSystem->getHeight()));
+		if(!retro) clearScreen();
+		renderScene();
+		if(retro) m_RetroMirror->end();
+
+		if(i >= m_MirrorTextures.size())
+		{
+			m_MirrorTextures.push_back(0);
+			glGenTextures(1, &m_MirrorTextures[i]);
+		}
+		glBindTexture(GL_TEXTURE_2D, m_MirrorTextures[i]);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); //the size is the same
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, viewport[0] + m.x, viewport[1] + m.y, m.w, m.h, 0);
+		clearScreen(); //only this part
+	}
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopAttrib();
+
+	m_MirrorObject = -1;
+	m_Settings = settings;
+	setCamera(camera);
+}
+
+void CGameRenderer::viewMirrors()
+{
+	if(m_Mirrors.empty()) return;
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_FOG);
+	glDisable(GL_CULL_FACE);
+	glDisable(GL_BLEND);
+	glDisable(GL_ALPHA_TEST);
+	glEnable(GL_TEXTURE_2D);
+	glColor3f(1, 1, 1);
+	glLoadIdentity();
+	for(unsigned int i = 0; i < m_Mirrors.size(); i++)
+	{
+		const CDashboard::SMirror &m = m_Mirrors[i];
+		glBindTexture(GL_TEXTURE_2D, m_MirrorTextures[i]);
+		glBegin(GL_QUADS);
+		for(const CDashboard::SMirror::SRow &r : m.rows)
+		{
+			const float s0 = (r.x0 - m.x) / m.w, s1 = (r.x1 - m.x) / m.w, t0 = (r.y0 - m.y) / m.h, t1 = (r.y1 - m.y) / m.h;
+			glTexCoord2f(s0, t0);
+			glVertex2f(r.x0, r.y0);
+			glTexCoord2f(s1, t0);
+			glVertex2f(r.x1, r.y0);
+			glTexCoord2f(s1, t1);
+			glVertex2f(r.x1, r.y1);
+			glTexCoord2f(s0, t1);
+			glVertex2f(r.x0, r.y1);
+		}
+		glEnd();
+	}
+	glPopAttrib();
 }
 
 void CGameRenderer::renderScene()
@@ -656,6 +777,8 @@ void CGameRenderer::renderScene()
 	{
 		if(i == m_UpdateBodyReflection)
 			continue; //don't draw the object in its own reflection
+		if(i == m_MirrorObject)
+			continue; //this would only show the inside
 		if(gcam != nullptr && i == gcam->getTrackedObject() && gcam->getCameraMode() == CGameCamera::In)
 			continue; //don't draw the object in "In object" camera view
 		if(!theWorld->getMovingObject(i)->m_Ghost) viewMovObj(i);
@@ -680,9 +803,9 @@ void CGameRenderer::renderScene()
 	if(m_UpdateBodyReflection < 0 && !m_Overview)
 	{
 		m_Holiday.drawBats(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
-		if(!m_InMenu) m_Holiday.updateGoldenEgg();
+		if(!m_InMenu && m_MirrorObject < 0) m_Holiday.updateGoldenEgg();
 	}
-	if(m_UpdateBodyReflection < 0 && !m_Overview && getHoliday() == eNewYear)
+	if(m_UpdateBodyReflection < 0 && m_MirrorObject < 0 && !m_Overview && getHoliday() == eNewYear)
 	{
 		//In the menu, and for everybody who has finished
 		const int tracked = getGameCamera()->getTrackedObject();
@@ -808,7 +931,7 @@ void CGameRenderer::viewRain()
 	const CVector fall(1.0, -11.0, 0.5);
 	const CVector &camera = m_Camera->getPosition();
 	const CGameCamera *gcam = getGameCamera();
-	const CMovingObject *mo = theWorld->getMovingObject(gcam != nullptr ? gcam->getTrackedObject() : m_UpdateBodyReflection);
+	const CMovingObject *mo = theWorld->getMovingObject(gcam != nullptr ? gcam->getTrackedObject() : (m_MirrorObject >= 0 ? m_MirrorObject : m_UpdateBodyReflection));
 	CVector streak = 0.022 * (fall - mo->m_Velocity);
 	float t = theWorld->m_LastTime;
 
@@ -1151,8 +1274,8 @@ void CGameRenderer::viewGhost(unsigned int n)
 	if((m_Camera->getPosition() - mo->m_Position).abs() > TILESIZE * m_Settings.m_VisibleTiles) return;
 
 	//Don't get in the way of the player's own car
-	CGameCamera *gcam = (CGameCamera *)m_Camera;
-	float dist = (theWorld->getMovingObject(gcam->getTrackedObject())->m_Position - mo->m_Position).abs();
+	const CGameCamera *gcam = getGameCamera();
+	float dist = (theWorld->getMovingObject(gcam != nullptr ? gcam->getTrackedObject() : m_MirrorObject)->m_Position - mo->m_Position).abs();
 	float alpha = 0.55 * (dist - 1.5) / 8.0;
 	if(alpha < 0.03) return;
 	if(alpha > 0.55) alpha = 0.55;
@@ -1417,6 +1540,8 @@ void CGameRenderer::viewCoDriver(unsigned int n)
 	uiBegin();
 	float u = std::min(m_ViewportW / 800.0, m_ViewportH / 600.0);
 	float right = 0.783 * m_ViewportW, top = m_ViewportH - 10.0 * u;
+	if(m_Cameras[n]->getCameraMode() == CGameCamera::In)
+		top = std::min(top, m_GraphicWorld->getMovObjDashboard(m_Cameras[n]->getTrackedObject())->getFreeTop(m_ViewportW, m_ViewportH, right - 148.0 * u, right));
 	bool first = true;
 	for(const CCoDriver::SCall &c : driver.getCalls())
 	{

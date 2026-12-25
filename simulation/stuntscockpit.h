@@ -17,6 +17,7 @@
 #define STUNTSCOCKPIT_H
 
 #include <map>
+#include <utility>
 #include <vector>
 
 #include "binbuffer.h"
@@ -35,7 +36,17 @@ public:
 	//More of the same at both sides, for wide screens
 	static constexpr int eBorder = 60, eFullWidth = eWidth + 2 * eBorder;
 
-	bool load(const CBinBuffer &pictures, const CBinBuffer &parts, const CBinBuffer &data); //false if something is missing or damaged
+	//useMirrors: the glass of the mirrors becomes transparent, so something can be drawn behind it
+	bool load(const CBinBuffer &pictures, const CBinBuffer &parts, const CBinBuffer &data, bool useMirrors = false); //false if something is missing or damaged
+
+	//The original only had painted mirrors
+	struct SMirror
+	{
+		int x, y, w, h; //the smallest rectangle around the glass, in the pixels of getPixels
+		int side; //-1 = outside at the left, 0 = in the car, 1 = outside at the right
+		std::vector<std::pair<int, int>> rows; //first and last x of the glass, for every y
+	};
+	const std::vector<SMirror> &getMirrors() const { return m_Mirrors; }
 
 	struct SState
 	{
@@ -89,6 +100,16 @@ private:
 	void draw(const SBitmap *bitmap, int x, int y, const SBitmap *mask = nullptr);
 	void drawNeedle(const SMeter &meter, int number, const SPoint &pos);
 	void makeBorders();
+
+	struct SGlass
+	{
+		int x, y;
+		unsigned int color; //of the painted picture
+	};
+	std::vector<SGlass> m_Glass;
+	std::vector<SMirror> m_Mirrors;
+	void findMirrors(const SBitmap &bitmap, const SBitmap *mask);
+	void clearGlass();
 
 	//The gears are only visible while they are changed
 	int m_Gear = -1;

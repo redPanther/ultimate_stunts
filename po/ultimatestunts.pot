@@ -999,6 +999,9 @@ msgstr ""
 msgid "In seconds. Smaller steps are more accurate, but slower."
 msgstr ""
 
+msgid "In the dashboards of cars of the original Stunts."
+msgstr ""
+
 msgid "In track tiles. Lower values are faster."
 msgstr ""
 
@@ -1473,6 +1476,9 @@ msgid "Realistic sky"
 msgstr ""
 
 msgid "Realistic tires with some help. Pull the handbrake to drift."
+msgstr ""
+
+msgid "Rear mirrors"
 msgstr ""
 
 msgid "Rear wheels"

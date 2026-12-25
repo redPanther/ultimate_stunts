@@ -998,6 +998,9 @@ msgstr "Másodpercben."
 msgid "In seconds. Smaller steps are more accurate, but slower."
 msgstr "Másodpercben. A kisebb lépések pontosabbak, de lassabbak."
 
+msgid "In the dashboards of cars of the original Stunts."
+msgstr "Az eredeti Stunts autóinak műszerfalán."
+
 msgid "In track tiles. Lower values are faster."
 msgstr "Pályadarabokban. A kisebb értékek gyorsabbak."
 
@@ -1473,6 +1476,9 @@ msgstr "Valósághű égbolt"
 
 msgid "Realistic tires with some help. Pull the handbrake to drift."
 msgstr "Valósághű gumik némi segítséggel. Drifthez húzza be a kéziféket."
+
+msgid "Rear mirrors"
+msgstr "Visszapillantó tükrök"
 
 msgid "Rear wheels"
 msgstr "Hátsó kerék"

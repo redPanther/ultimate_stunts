@@ -111,7 +111,7 @@ const CStuntsCockpit::SBitmap *CStuntsCockpit::get(const CString &name) const
 	return found == m_Bitmaps.end() ? nullptr : &found->second;
 }
 
-bool CStuntsCockpit::load(const CBinBuffer &pictures, const CBinBuffer &parts, const CBinBuffer &data)
+bool CStuntsCockpit::load(const CBinBuffer &pictures, const CBinBuffer &parts, const CBinBuffer &data, bool useMirrors)
 {
 	*this = CStuntsCockpit();
 	loadBitmaps(pictures);
@@ -153,8 +153,144 @@ bool CStuntsCockpit::load(const CBinBuffer &pictures, const CBinBuffer &parts, c
 	const SBitmap *wheel = get("whl2");
 	draw(wheel, wheel->x, wheel->y);
 	makeBorders();
+	if(useMirrors)
+	{
+		if(window != nullptr) findMirrors(*window, get("dasm"));
+		if(roof != nullptr) findMirrors(*roof, nullptr);
+		findMirrors(*dash, nullptr);
+		clearGlass();
+	}
 	m_Base = m_Pixels;
 	return true;
+}
+
+/*
+----------------------------------------
+   MIRRORS
+----------------------------------------
+*/
+
+static bool isSky(unsigned int color)
+{
+	const unsigned int c = palette[color & 255];
+	const int r = c >> 16, g = (c >> 8) & 255, b = c & 255;
+	return b >= 200 && g >= 150 && b >= g && g >= r + 20;
+}
+
+/*
+The files don't tell where the mirrors are, but all of them show a painted sky. There are two kinds:
+- One that hangs in the window. Everything around it is transparent, so its shape is known, and the
+  glass is what remains without the frame.
+- Mirrors that are a part of the dashboard. The colors of the frame are the ones above the sky.
+  Everything that can be reached from the sky without crossing them is glass.
+*/
+void CStuntsCockpit::findMirrors(const SBitmap &bitmap, const SBitmap *mask)
+{
+	const int w = bitmap.width, h = bitmap.height;
+	const int minWidth = 16, maxWidth = 130, minHeight = 8, maxHeight = 60; //of a mirror
+	const int frame = 3; //pixels
+	if(mask != nullptr && mask->pixels.size() != bitmap.pixels.size()) mask = nullptr;
+	auto pos = [w](int x, int y) { return size_t(y) * w + x; };
+	auto isVisible = [&](int x, int y)
+	{ return x >= 0 && y >= 0 && x < w && y < h && (mask == nullptr || mask->pixels[pos(x, y)] != TRANSPARENT); };
+
+	//All pixels that can be reached; empty if these are too many for a mirror
+	auto fill = [&](int startX, int startY, auto isAllowed)
+	{
+		std::vector<bool> found(bitmap.pixels.size(), false);
+		std::vector<SPoint> todo = {{startX, startY}};
+		found[pos(startX, startY)] = true;
+		SPoint low = todo[0], high = todo[0];
+		for(size_t i = 0; i < todo.size(); i++)
+		{
+			const SPoint p = todo[i];
+			low = {std::min(low.x, p.x), std::min(low.y, p.y)};
+			high = {std::max(high.x, p.x), std::max(high.y, p.y)};
+			if(high.x - low.x >= maxWidth || high.y - low.y >= maxHeight) return std::vector<SPoint>();
+			for(const SPoint &n : {SPoint{p.x - 1, p.y}, SPoint{p.x + 1, p.y}, SPoint{p.x, p.y - 1}, SPoint{p.x, p.y + 1}})
+			{
+				if(!isVisible(n.x, n.y) || found[pos(n.x, n.y)] || !isAllowed(n.x, n.y)) continue;
+				found[pos(n.x, n.y)] = true;
+				todo.push_back(n);
+			}
+		}
+		return todo;
+	};
+
+	std::vector<bool> done(bitmap.pixels.size(), false);
+	for(int y = 0; y < h; y++)
+		for(int x = 0; x < w; x++)
+		{
+			if(done[pos(x, y)] || !isVisible(x, y) || !isSky(bitmap.pixels[pos(x, y)])) continue;
+			const std::vector<SPoint> sky = fill(x, y, [&](int px, int py) { return isSky(bitmap.pixels[pos(px, py)]); });
+			int left = w, right = 0;
+			for(const SPoint &p : sky)
+			{
+				done[pos(p.x, p.y)] = true;
+				left = std::min(left, p.x);
+				right = std::max(right, p.x);
+			}
+			done[pos(x, y)] = true;
+			if(right - left + 1 < minWidth || int(sky.size()) < 2 * (right - left + 1)) continue;
+
+			//The first and last pixel of every row
+			std::map<int, SPoint> rows;
+			auto add = [&rows](int px, int py)
+			{
+				auto i = rows.emplace(py, SPoint{px, px}).first;
+				i->second = {std::min(i->second.x, px), std::max(i->second.y, px)};
+			};
+			if(mask != nullptr)
+			{
+				//y is the first row of the glass; what is above it can be connected to the roof
+				const std::vector<SPoint> shape = fill(x, y, [&](int, int py) { return py >= y; });
+				//At the edge of the screen the frame is thinner
+				for(const SPoint &p : shape)
+					if(isVisible(p.x - (bitmap.x + p.x == frame - 1 ? frame - 1 : frame), p.y) && isVisible(p.x + (bitmap.x + p.x == eWidth - frame ? frame - 1 : frame), p.y) && isVisible(p.x, p.y + frame - 1)) add(p.x, p.y);
+			}
+			else
+			{
+				bool isFrame[256] = {};
+				for(const SPoint &p : sky)
+				{
+					if(p.y > 0 && isSky(bitmap.pixels[pos(p.x, p.y - 1)])) continue;
+					for(int i = 1; i <= frame && p.y - i >= 0; i++) isFrame[bitmap.pixels[pos(p.x, p.y - i)]] = true;
+				}
+				for(const SPoint &p : fill(x, y, [&](int px, int py) { return !isFrame[bitmap.pixels[pos(px, py)]]; })) add(p.x, p.y);
+			}
+			if(int(rows.size()) < minHeight) continue;
+
+			SMirror m = {w, rows.begin()->first, 0, int(rows.size()), 0, {}};
+			for(const auto &row : rows)
+			{
+				m.x = std::min(m.x, row.second.x);
+				m.w = std::max(m.w, row.second.y);
+				m.rows.push_back({eBorder + bitmap.x + row.second.x, eBorder + bitmap.x + row.second.y});
+				for(int i = row.second.x; i <= row.second.y; i++)
+				{
+					done[pos(i, row.first)] = true;
+					m_Glass.push_back({bitmap.x + i, bitmap.y + row.first, bitmap.pixels[pos(i, row.first)]});
+				}
+			}
+			m.w += 1 - m.x;
+			m.x += bitmap.x;
+			m.y += bitmap.y;
+			if(mask == nullptr) m.side = 2 * m.x + m.w < eWidth ? -1 : 1;
+			m.x += eBorder;
+			m_Mirrors.push_back(m);
+		}
+}
+
+//Only where the painted mirror is visible, so the steering wheel can be in front of it
+void CStuntsCockpit::clearGlass()
+{
+	for(const SGlass &g : m_Glass)
+	{
+		if(g.x < 0 || g.y < 0 || g.x >= eWidth || g.y >= eHeight) continue;
+		unsigned char *p = &m_Pixels[4 * (size_t(g.y) * eFullWidth + eBorder + g.x)];
+		const unsigned int c = palette[g.color & 255];
+		if(p[0] == (c >> 16) && p[1] == ((c >> 8) & 0xff) && p[2] == (c & 0xff)) memset(p, 0, 4);
+	}
 }
 
 //The dashboard and the roof go on, but not a mirror in the middle of the window
@@ -297,6 +433,7 @@ bool CStuntsCockpit::update(const SState &state)
 	}
 	const SBitmap *wheel = get(wheelName), *instruments = get("ins2");
 	if(wheel != nullptr) draw(wheel, wheel->x, wheel->y);
+	clearGlass(); //the pictures of the wheel can contain mirrors too
 
 	//The instruments, and what is in front of them
 	const SPoint pos = {instruments->x, instruments->y};

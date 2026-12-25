@@ -86,6 +86,9 @@ transparency = blend
 #meta Maximum distance for drawing reflection. Transparency must be enabled to get realistic reflection.
 reflectiondist = 200.0
 
+#meta Do the mirrors in the dashboards of imported cars show what is behind the car?|YESNO
+mirrors = true
+
 #Reflection update settings:
 #meta Do you want the reflections to be updated when the objects move?|YESNO
 updatereflection = true
