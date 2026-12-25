@@ -137,6 +137,7 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_RearLamps.pos = cfile.getValue("lights", "rear_pos").toVector();
 	if(CString radius = cfile.getValue("lights", "rear_radius"); radius != "") m_RearLamps.radius = radius.toFloat();
 
+	m_Dashboard.cockpit = cfile.getValue("dashboard", "cockpit");
 	m_Dashboard.background_tex = cfile.getValue("dashboard", "background_tex");
 	m_Dashboard.background_hth = cfile.getValue("dashboard", "background_hth").toFloat();
 

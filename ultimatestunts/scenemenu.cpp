@@ -29,6 +29,7 @@ static const SUIColor white(0.97, 0.98, 1.0), dark(0.07, 0.08, 0.10), steel(0.52
 
 void CSceneMenu::open()
 {
+	m_DroppedFile = "";
 	m_OpenTime = m_LastInput = SDL_GetTicks();
 	if(m_Selected >= eNumItems) m_Selected = eDrive;
 }
@@ -96,6 +97,14 @@ int CSceneMenu::onMouseClick(int x, int y, unsigned int buttons)
 	int item = find(x, y);
 	if(item < 0 || buttons != SDL_BUTTON_LEFT) return 0;
 	m_Selected = item;
+	return WIDGET_QUIT;
+}
+
+int CSceneMenu::onDropFile(const CString &filename)
+{
+	m_LastInput = SDL_GetTicks();
+	if(m_DroppedFile != "") return 0; //only the first one of several
+	m_DroppedFile = filename;
 	return WIDGET_QUIT;
 }
 

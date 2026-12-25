@@ -23,9 +23,12 @@
   *@author CJP
   */
 
+#include <memory>
+
 #include "car.h"
 
 #include "graphicworld.h"
+#include "stuntscockpit.h"
 #include "texture.h"
 #include "uidraw.h"
 #include "vector.h"
@@ -53,6 +56,13 @@ protected:
 	CTexture *m_VelGaugeTex, *m_RPMGaugeTex;
 
 	SCarDashboardInfo m_Info;
+
+	//The dashboard of a car of the original Stunts; loaded when it is seen for the first time
+	std::unique_ptr<CStuntsCockpit> m_Cockpit;
+	bool m_CockpitLoaded = false;
+	GLuint m_CockpitTexture = 0;
+	bool hasCockpit(unsigned int w, unsigned int h);
+	void drawCockpit(unsigned int w, unsigned int h, const CCar *car);
 
 	struct SGauge
 	{

@@ -110,7 +110,11 @@ protected:
 	};
 	vector<SCarFile> m_CarFiles;
 	unsigned int addCarFile(const CString &filename); //or reads it again; returns its index
-	void importCars(const CString &file);
+	struct SImported
+	{
+		unsigned int cars = 0, tracks = 0;
+	};
+	SImported importFile(const CString &file, bool showsCars); //showsCars: the car selection comes next
 
 	void updateMenuTexts();
 
@@ -149,7 +153,6 @@ protected:
 	CString viewTrackMenu();
 	CString editTrack();
 	CString viewRandomTrackMenu();
-	CString importTracks(const CString &file);
 	CString createRandomTrack();
 	void keepRandomTrack();
 	void testDrive(const CString &trackFile);

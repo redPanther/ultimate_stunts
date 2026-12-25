@@ -24,6 +24,7 @@
 #include "image.h"
 #include "lconfig.h"
 #include "package.h"
+#include "stuntscockpit.h"
 #include "trackimport.h"
 #include "translate.h"
 #include "usmacros.h"
@@ -34,6 +35,8 @@
 #define MAX_TOTAL_SIZE (128 * 1024 * 1024) //unpacked
 #define MAX_TRACK_SIZE (4 * 1024 * 1024)
 #define MAX_IMAGE_SIZE 4096 //pixels
+#define MAX_CONF_SIZE (256 * 1024)
+#define MAX_CARS 200
 #define MAX_VERTICES 200000
 #define MAX_ROUTES 8
 #define MAX_DISTANCE 8 //tiles
@@ -224,6 +227,69 @@ static CString checkPack(STilePack &pack)
 	return "";
 }
 
+//Collects the files that the car uses; all others are ignored. files: from the .zip file, folder: where the car is there
+static CString checkCar(SCarPack &car, const std::vector<SZipEntry> &files, const CString &folder, const CLConfig &conf)
+{
+	auto fail = [&car](const CString &file)
+	{ return CString().format(_("The car %s needs a file that is missing or damaged: %s"), 400, car.id.c_str(), file.c_str()); };
+	auto find = [&](const CString &name) -> const SZipEntry *
+	{
+		for(const SZipEntry &e : files)
+			if(e.name == folder + name) return &e;
+		return nullptr;
+	};
+	//Either it is in the folder of the car, or it is a file of the game
+	auto add = [&](const CString &file, const std::vector<const char *> &extensions) -> const SZipEntry *
+	{
+		if(file.mid(0, 5) != "cars/") return nullptr;
+		const CString name = file.mid(5), dir = name.mid(0, std::max(0, name.inStr('/')));
+		if(name.mid(0, dir.length() + 1) != dir + "/" || dir != car.id || !isSafeName(name.mid(dir.length() + 1), "-_.")) return nullptr;
+		if(std::none_of(extensions.begin(), extensions.end(), [&](const char *e) { return name.right(strlen(e)) == e; })) return nullptr;
+		const SZipEntry *found = find(name);
+		if(found == nullptr) return nullptr;
+		if(std::none_of(car.files.begin(), car.files.end(), [&](const SZipEntry &e) { return e.name == name; })) car.files.push_back({name, found->data});
+		return found;
+	};
+	auto isFromGame = [&](const CString &file)
+	{
+		if(file.mid(0, 5) != "cars/") return false;
+		const CString name = file.mid(5);
+		const int slash = name.inStr('/');
+		return slash > 0 && name.mid(0, slash) != car.id && isSafeName(name.mid(0, slash), "-_") && isSafeName(name.mid(slash + 1), "-_.") && dataFileExists(file);
+	};
+
+	for(const char *section : {"body", "frontwheels", "rearwheels"})
+	{
+		const CString file = conf.getValue(section, "geometry");
+		if(isFromGame(file) && file.right(4) == ".glb") continue;
+		const SZipEntry *found = add(file, {".glb"});
+		if(found == nullptr || checkModel(*found, 1) != "") return fail(file); //only the license plate has a texture
+	}
+	const std::pair<const char *, const char *> pictures[] = {{"skin", "texture"}, {"dashboard", "background_tex"}, {"dashboard", "crash_background_tex"},
+		{"dashboard", "crash_tex"}, {"dashboard", "steer_tex"}, {"dashboard", "analog_vel_tex"}, {"dashboard", "analog_rpm_tex"}};
+	for(const auto &p : pictures)
+	{
+		const CString file = conf.getValue(p.first, p.second);
+		if(isFromGame(file) || (file == "" && CString(p.first) != "skin")) continue;
+		const SZipEntry *found = add(file, {".png", ".jpg"});
+		if(found == nullptr || checkImage(*found) != "") return fail(file);
+	}
+	if(const CString file = conf.getValue("sound", "engine"); !isFromGame(file))
+	{
+		const SZipEntry *found = add(file, {".wav", ".ogg"});
+		if(found == nullptr || found->data.size() < 44) return fail(file);
+		const CString magic = file.right(4) == ".wav" ? "RIFF" : "OggS";
+		for(int i = 0; i < 4; i++)
+			if(char(found->data[i]) != magic[i]) return fail(file);
+	}
+	if(const CString file = conf.getValue("dashboard", "cockpit"); file != "")
+	{
+		const SZipEntry *pictures = add(file + ".vsh", {".vsh"}), *parts = add(file + "parts.vsh", {".vsh"}), *data = add(file + ".res", {".res"});
+		if(pictures == nullptr || parts == nullptr || data == nullptr || !CStuntsCockpit().load(pictures->data, parts->data, data->data)) return fail(file);
+	}
+	return "";
+}
+
 //The tiles that a track uses
 static std::vector<CString> getTiles(const CBinBuffer &track)
 {
@@ -308,6 +374,27 @@ SPackage readPackage(const CString &filename)
 	}
 	for(const SZipEntry &e : entries)
 	{
+		//Every other .conf file with a body is a car
+		const CString folder = getFolder(e.name);
+		if(e.name.right(5) != ".conf" || e.data.size() > MAX_CONF_SIZE || std::find(folders.begin(), folders.end(), folder) != folders.end()) continue;
+		CTempFile temp(e.data);
+		if(!temp.m_Ok) continue;
+		CLConfig conf(temp.m_FullName);
+		if(conf.getValue("body", "geometry") == "") continue;
+		SCarPack car;
+		car.id = e.name.mid(folder.length(), e.name.length() - folder.length() - 5);
+		car.name = conf.getValue("description", "fullname");
+		if(car.name == "") car.name = car.id;
+		CString lower = car.id;
+		if(!isSafeName(car.id, "-_") || lower.toLower() != car.id || ret.cars.size() >= MAX_CARS ||
+			std::any_of(ret.cars.begin(), ret.cars.end(), [&car](const SCarPack &c) { return c.id == car.id; }))
+			return fail(CString().format(_("The name of the car %s is not allowed"), 300, car.id.c_str()));
+		if(CString error = checkCar(car, entries, folder, conf); error != "") return fail(error);
+		car.files.push_back({car.id + ".conf", e.data}); //the last one, when everything else is there
+		ret.cars.push_back(car);
+	}
+	for(const SZipEntry &e : entries)
+	{
 		if(e.name.right(6) != ".track" || e.data.size() > MAX_TRACK_SIZE) continue;
 		const CString name = getTrackName(e.name);
 		if(name == "") continue;
@@ -328,7 +415,8 @@ static bool writeFile(const CString &name, const CBinBuffer &data)
 
 std::vector<CString> installPackage(const SPackage &package,
 	const std::function<bool(const CString &question)> &ask,
-	const std::function<void(const CString &track)> &removeTrack)
+	const std::function<void(const CString &track)> &removeTrack,
+	std::vector<CString> *cars)
 {
 	std::vector<CString> ret;
 	for(const STilePack &pack : package.packs)
@@ -347,6 +435,16 @@ std::vector<CString> installPackage(const SPackage &package,
 			for(const CString &file : old) deleteDataFile(folder + file);
 		}
 		for(const SZipEntry &f : pack.files) writeFile(folder + f.name, f.data);
+	}
+	for(const SCarPack &car : package.cars)
+	{
+		bool same = true, ok = true;
+		for(const SZipEntry &f : car.files)
+			if(!dataFileExists("cars/" + f.name) || CDataFile("cars/" + f.name).readBytes(MAX_FILE_SIZE) != f.data) same = false;
+		if(!same && dataFileExists(car.getFile()) && !ask(CString().format(_("The car \"%s\" is already installed. Replace it?"), 300, car.name.c_str()))) continue;
+		if(!same)
+			for(const SZipEntry &f : car.files) ok = ok && writeFile("cars/" + f.name, f.data);
+		if(ok && cars != nullptr) cars->push_back(car.getFile());
 	}
 	for(const SZipEntry &t : package.tracks)
 	{

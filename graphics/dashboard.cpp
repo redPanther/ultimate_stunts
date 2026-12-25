@@ -33,6 +33,7 @@
 #include "carinput.h"
 #include "rulecontrol.h"
 #include "stunts.h"
+#include "datafile.h"
 #include "lconfig.h"
 
 #include "dashboard.h"
@@ -121,6 +122,64 @@ CDashboard::CDashboard(CGraphicWorld *manager, unsigned int movObjID)
 
 CDashboard::~CDashboard()
 {
+	if(m_CockpitTexture != 0) glDeleteTextures(1, &m_CockpitTexture);
+}
+
+bool CDashboard::hasCockpit(unsigned int w, unsigned int h)
+{
+	//Not for the narrow or low parts of a split screen
+	if(m_Info.cockpit == "" || w < 1.1 * h || w > 2.6 * h) return false;
+	if(!m_CockpitLoaded)
+	{
+		m_CockpitLoaded = true;
+		const unsigned int maxSize = 1024 * 1024;
+		CBinBuffer files[3];
+		const char *endings[3] = {".vsh", "parts.vsh", ".res"};
+		for(int i = 0; i < 3; i++)
+			if(dataFileExists(m_Info.cockpit + endings[i])) files[i] = CDataFile(m_Info.cockpit + endings[i]).readBytes(maxSize);
+		m_Cockpit = std::make_unique<CStuntsCockpit>();
+		if(!m_Cockpit->load(files[0], files[1], files[2])) m_Cockpit = nullptr;
+	}
+	return m_Cockpit != nullptr;
+}
+
+void CDashboard::drawCockpit(unsigned int w, unsigned int h, const CCar *car)
+{
+	CStuntsCockpit::SState state;
+	state.steer = car->m_DesiredSteering;
+	state.speed = car->m_Velocity.abs();
+	state.engine = car->m_Engine.m_MainAxisW * car->m_Engine.getGearRatio();
+	state.gear = car->m_Engine.m_Gear;
+	state.time = theWorld->m_LastTime;
+	const bool changed = m_Cockpit->update(state), first = m_CockpitTexture == 0;
+	if(first) glGenTextures(1, &m_CockpitTexture);
+	glBindTexture(GL_TEXTURE_2D, m_CockpitTexture);
+	if(first)
+	{
+		//Large pixels with sharp edges, as in 1990
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+	}
+	if(changed || first)
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, CStuntsCockpit::eFullWidth, CStuntsCockpit::eHeight, 0,
+			GL_RGBA, GL_UNSIGNED_BYTE, m_Cockpit->getPixels().data());
+
+	//The picture has 4:3; on wide screens a part of its borders is visible too
+	const float part = std::max(1.0, w / (h * 4.0 / 3.0)) * CStuntsCockpit::eWidth / CStuntsCockpit::eFullWidth;
+	const float left = 0.5 - 0.5 * part, right = 0.5 + 0.5 * part;
+	glColor4f(1, 1, 1, 1);
+	glBegin(GL_QUADS);
+	glTexCoord2f(left, 1);
+	glVertex2f(0, 0);
+	glTexCoord2f(right, 1);
+	glVertex2f(w, 0);
+	glTexCoord2f(right, 0);
+	glVertex2f(w, h);
+	glTexCoord2f(left, 0);
+	glVertex2f(0, h);
+	glEnd();
 }
 
 //The coordinates are fractions of the width of the screen
@@ -181,6 +240,9 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	CCar *theCar = (CCar *)theObj;
 	bool crashed = theCar->m_RuleStatus.state == CCarRuleStatus::eCrashed;
 
+	const bool cockpit = mode == eFull && hasCockpit(w, h);
+	if(cockpit) drawCockpit(w, h, theCar);
+
 	if(mode == eFull && crashed && m_CrashTexture != nullptr)
 	{
 		m_CrashTexture->draw();
@@ -230,6 +292,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	CString gear = crashed ? CString("") : (gearNumber == 0 ? CString("R") : CString(gearNumber));
 	const SUIColor amber(1.0, 0.76, 0.28), red(1.0, 0.42, 0.30), white(0.95, 0.95, 0.92);
 	SUIColor gearColor = gearNumber == 0 ? red : amber;
+	if(cockpit) hasRPM = hasVel = false;
 	if(hasVel)
 	{
 		SGauge g = {m_VelGaugeTex, m_Info.analog_vel_pos.x, m_Info.analog_vel_pos.y, m_Info.analog_vel_rad,

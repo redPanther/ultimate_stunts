@@ -59,16 +59,8 @@ msgid "%.1f s in the air"
 msgstr "%.1f mp a levegőben"
 
 #, c-format
-msgid "%d cars have been imported"
-msgstr "%d autó importálva"
-
-#, c-format
 msgid "%d points"
 msgstr "%d pont"
-
-#, c-format
-msgid "%d tracks have been imported"
-msgstr "%d pálya importálva"
 
 #, c-format
 msgid "%d%% damage"
@@ -920,11 +912,19 @@ msgstr "Stunts pálya importálása"
 msgid "Import a tile package (.zip)"
 msgstr "Elemcsomag importálása (.zip)"
 
-msgid "Import cars of the original Stunts (.zip, .res)"
-msgstr "Az eredeti Stunts autóinak importálása (.zip, .res)"
+msgid "Import cars (.zip), also of the original Stunts (.res)"
+msgstr "Autók importálása (.zip), az eredeti Stuntsból is (.res)"
 
 msgid "Import tracks (.zip), also of the original Stunts (.trk)"
 msgstr "Pályák importálása (.zip), az eredeti Stuntsból is (.trk)"
+
+#, c-format
+msgid "Imported cars: %d"
+msgstr "Importált autók: %d"
+
+#, c-format
+msgid "Imported tracks: %d"
+msgstr "Importált pályák: %d"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "Százalékban. Nagyobb érték segít, ha az autó magától kanyarodik."
@@ -1683,6 +1683,14 @@ msgstr "A legjobb idő"
 msgid "The best time replay for this track does not exist"
 msgstr "Ehhez a pályához nem létezik visszajátszás, melyen a legjobb futott idő látható."
 
+#, c-format
+msgid "The car \"%s\" is already installed. Replace it?"
+msgstr "A(z) \"%s\" autó már telepítve van. Lecseréled?"
+
+#, c-format
+msgid "The car %s needs a file that is missing or damaged: %s"
+msgstr "A(z) %s autóhoz szükséges fájl hiányzik vagy sérült: %s"
+
 msgid "The car brakes early, and helps you to steer."
 msgstr "Az autó korán fékez, és segít kormányozni."
 
@@ -1705,6 +1713,10 @@ msgstr "A(z) %s modell nem illik az eleméhez"
 
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "Nincs elég pénz. Barátok segítenek a legfontosabb javításokban."
+
+#, c-format
+msgid "The name of the car %s is not allowed"
+msgstr "A(z) %s autónév nem megengedett"
 
 #, c-format
 msgid "The package has been saved: %s"
@@ -1745,11 +1757,8 @@ msgstr "Ebben a fájlban nincsenek elemek"
 msgid "There are no tiles in this tile package"
 msgstr "Ebben a csomagban nincsenek elemek"
 
-msgid "There is no car of the original Stunts in this file"
-msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó autó"
-
-msgid "There is no track in this file"
-msgstr "Ebben a fájlban nincs pálya"
+msgid "There is no car and no track in this file"
+msgstr "Ebben a fájlban nincs sem autó, sem pálya"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"
@@ -2074,6 +2083,14 @@ msgstr "útvonal %d részből"
 msgid "the route is not complete"
 msgstr "az útvonal nem teljes"
 
+#, c-format
+#~ msgid "%d cars have been imported"
+#~ msgstr "%d autó importálva"
+
+#, c-format
+#~ msgid "%d tracks have been imported"
+#~ msgstr "%d pálya importálva"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automata sebességváltó"
 
@@ -2118,6 +2135,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Gearbox    : "
 #~ msgstr "Sebességváltó : "
+
+#~ msgid "Import cars of the original Stunts (.zip, .res)"
+#~ msgstr "Az eredeti Stunts autóinak importálása (.zip, .res)"
 
 #~ msgid "Import tracks of the original Stunts (.trk, .zip)"
 #~ msgstr "Az eredeti Stunts pályáinak importálása (.trk, .zip)"
@@ -2164,6 +2184,12 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "System's default language"
 #~ msgstr "Alapértelmezett nyelv"
+
+#~ msgid "There is no car of the original Stunts in this file"
+#~ msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó autó"
+
+#~ msgid "There is no track in this file"
+#~ msgstr "Ebben a fájlban nincs pálya"
 
 #~ msgid "There is no track of the original Stunts in this file"
 #~ msgstr "Ebben a fájlban nincs az eredeti Stuntshoz tartozó pálya"

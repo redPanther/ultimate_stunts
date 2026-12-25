@@ -23,11 +23,13 @@
 #include "datafile.h"
 #include "glbfile.h"
 #include "pi.h"
+#include "stuntscockpit.h"
 #include "stuntsfile.h"
 #include "zipfile.h"
 
 #define MAX_FILE_SIZE (32 * 1024 * 1024)
 #define MAX_PART_SIZE (1024 * 1024)
+#define MAX_PACKED_CAR_SIZE (4 * 1024 * 1024)
 
 /*
 ----------------------------------------
@@ -43,8 +45,16 @@ static CString withoutFolder(const CString &filename)
 	return filename.mid(slash + 1);
 }
 
-//"" if it is another file; stda*.vsh and stdb*.vsh contain the dashboard
-static CString getCarId(const CString &filename, bool &isShape)
+enum ePart
+{
+	eData,
+	eShapes,
+	eCockpit,
+	eCockpitParts
+};
+
+//"" if it is another file
+static CString getCarId(const CString &filename, ePart &part)
 {
 	CString name = withoutFolder(filename);
 	name.toLower();
@@ -53,13 +63,18 @@ static CString getCarId(const CString &filename, bool &isShape)
 	CString id;
 	if((extension == ".res" || extension == ".pre") && base.mid(0, 3) == "car")
 	{
-		isShape = false;
+		part = eData;
 		id = base.mid(3);
 	}
 	if((extension == ".3sh" || extension == ".p3s") && base.mid(0, 2) == "st")
 	{
-		isShape = true;
+		part = eShapes;
 		id = base.mid(2);
+	}
+	if((extension == ".vsh" || extension == ".pvs") && (base.mid(0, 4) == "stda" || base.mid(0, 4) == "stdb"))
+	{
+		part = base[3] == 'a' ? eCockpit : eCockpitParts;
+		id = base.mid(4);
 	}
 	if(id.length() > 8) return "";
 	for(unsigned int i = 0; i < id.length(); i++)
@@ -72,11 +87,12 @@ std::vector<SStuntsCar> readStuntsCars(const CString &filename)
 	std::map<CString, SStuntsCar> cars;
 	auto add = [&cars](const CString &name, const CBinBuffer &content)
 	{
-		bool isShape = false;
-		CString id = getCarId(name, isShape);
+		ePart part = eData;
+		CString id = getCarId(name, part);
 		if(id == "") return;
-		cars[id].id = id;
-		(isShape ? cars[id].shapes : cars[id].data) = content;
+		SStuntsCar &car = cars[id];
+		car.id = id;
+		(part == eData ? car.data : part == eShapes ? car.shapes : part == eCockpit ? car.cockpit : car.cockpitParts) = content;
 	};
 
 	if(fileExists(filename))
@@ -84,18 +100,24 @@ std::vector<SStuntsCar> readStuntsCars(const CString &filename)
 		CBinBuffer data = CFile(filename).readBytes(MAX_FILE_SIZE);
 		if(data.size() > 2 && data[0] == 'P' && data[1] == 'K')
 		{
-			for(const char *extension : {".res", ".pre", ".3sh", ".p3s"})
-				for(const SZipEntry &entry : readZip(data, extension, MAX_PART_SIZE)) add(entry.name, entry.data);
+			auto addZip = [&add](const CBinBuffer &archive)
+			{
+				for(const char *extension : {".res", ".pre", ".3sh", ".p3s", ".vsh", ".pvs"})
+					for(const SZipEntry &entry : readZip(archive, extension, MAX_PART_SIZE, MAX_FILE_SIZE)) add(entry.name, entry.data);
+			};
+			//A pack can also contain the .zip files of the cars
+			for(const SZipEntry &entry : readZip(data, ".zip", MAX_PACKED_CAR_SIZE, MAX_FILE_SIZE)) addZip(entry.data);
+			addZip(data);
 		}
 		else
 		{
-			bool isShape = false;
-			const CString id = getCarId(filename, isShape), name = withoutFolder(filename);
+			ePart part = eData;
+			const CString id = getCarId(filename, part), name = withoutFolder(filename);
 			CString folder = filename.mid(0, filename.length() - name.length());
 			if(folder == "") folder = "./";
 			if(id != "")
 				for(const CString &other : getDirContents(folder))
-					if(getCarId(other, isShape) == id) add(other, CFile(folder + other).readBytes(MAX_PART_SIZE));
+					if(getCarId(other, part) == id) add(other, CFile(folder + other).readBytes(MAX_PART_SIZE));
 		}
 	}
 
@@ -685,6 +707,13 @@ CString importStuntsCar(const SStuntsCar &source)
 	value("texture", "cars/generic/license.jpg");
 	vec("defaultcolor", car.color.x, car.color.y, car.color.z);
 	section("dashboard");
+	if(CStuntsCockpit().load(source.cockpit, source.cockpitParts, source.data))
+	{
+		CDataFile(folder + "/cockpit.vsh", true).writeBytes(source.cockpit);
+		CDataFile(folder + "/cockpitparts.vsh", true).writeBytes(source.cockpitParts);
+		CDataFile(folder + "/cockpit.res", true).writeBytes(source.data);
+		value("cockpit", folder + "/cockpit");
+	}
 	value("crash_tex", "cars/generic/crash.png");
 	value("analog_vel_tex", "cars/generic/vel.png");
 	value("analog_vel_pos", "0.1,0.1");

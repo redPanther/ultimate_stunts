@@ -60,16 +60,8 @@ msgid "%.1f s in the air"
 msgstr "%.1f s in der Luft"
 
 #, c-format
-msgid "%d cars have been imported"
-msgstr "%d Autos wurden importiert"
-
-#, c-format
 msgid "%d points"
 msgstr "%d Punkte"
-
-#, c-format
-msgid "%d tracks have been imported"
-msgstr "%d Strecken wurden importiert"
 
 #, c-format
 msgid "%d%% damage"
@@ -921,11 +913,19 @@ msgstr "Stunts-Strecke importieren"
 msgid "Import a tile package (.zip)"
 msgstr "Ein Paket mit Teilen importieren (.zip)"
 
-msgid "Import cars of the original Stunts (.zip, .res)"
-msgstr "Autos des originalen Stunts importieren (.zip, .res)"
+msgid "Import cars (.zip), also of the original Stunts (.res)"
+msgstr "Autos importieren (.zip), auch vom Original-Stunts (.res)"
 
 msgid "Import tracks (.zip), also of the original Stunts (.trk)"
 msgstr "Strecken importieren (.zip), auch vom Original-Stunts (.trk)"
+
+#, c-format
+msgid "Imported cars: %d"
+msgstr "Importierte Autos: %d"
+
+#, c-format
+msgid "Imported tracks: %d"
+msgstr "Importierte Strecken: %d"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "In Prozent. Höhere Werte helfen, wenn das Auto von allein lenkt."
@@ -1684,6 +1684,14 @@ msgstr "Die beste Zeit"
 msgid "The best time replay for this track does not exist"
 msgstr "Für diese Strecke gibt es noch keine Wiederholung der Bestzeit"
 
+#, c-format
+msgid "The car \"%s\" is already installed. Replace it?"
+msgstr "Das Auto \"%s\" ist schon installiert. Ersetzen?"
+
+#, c-format
+msgid "The car %s needs a file that is missing or damaged: %s"
+msgstr "Das Auto %s braucht eine Datei, die fehlt oder beschädigt ist: %s"
+
 msgid "The car brakes early, and helps you to steer."
 msgstr "Das Auto bremst früh und hilft beim Lenken."
 
@@ -1706,6 +1714,10 @@ msgstr "Das Modell %s passt nicht zu seinem Teil"
 
 msgid "The money is not enough. Friends help you with the most important repairs."
 msgstr "Das Geld reicht nicht. Freunde helfen dir bei den wichtigsten Reparaturen."
+
+#, c-format
+msgid "The name of the car %s is not allowed"
+msgstr "Der Name des Autos %s ist nicht erlaubt"
 
 #, c-format
 msgid "The package has been saved: %s"
@@ -1746,11 +1758,8 @@ msgstr "In dieser Datei sind keine Teile"
 msgid "There are no tiles in this tile package"
 msgstr "In diesem Paket sind keine Teile"
 
-msgid "There is no car of the original Stunts in this file"
-msgstr "In dieser Datei ist kein Auto des originalen Stunts"
-
-msgid "There is no track in this file"
-msgstr "In dieser Datei ist keine Strecke"
+msgid "There is no car and no track in this file"
+msgstr "In dieser Datei ist kein Auto und keine Strecke"
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"
@@ -2076,6 +2085,14 @@ msgstr "Weg mit %d Teilen"
 msgid "the route is not complete"
 msgstr "der Weg ist nicht vollständig"
 
+#, c-format
+#~ msgid "%d cars have been imported"
+#~ msgstr "%d Autos wurden importiert"
+
+#, c-format
+#~ msgid "%d tracks have been imported"
+#~ msgstr "%d Strecken wurden importiert"
+
 #~ msgid "A part of the texts is only available in English."
 #~ msgstr "Ein Teil der Texte ist nur auf Englisch verfügbar."
 
@@ -2123,6 +2140,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "How braking and steering influence each other."
 #~ msgstr "Wie sich Bremsen und Lenken beeinflussen."
+
+#~ msgid "Import cars of the original Stunts (.zip, .res)"
+#~ msgstr "Autos des originalen Stunts importieren (.zip, .res)"
 
 #~ msgid "Import tracks of the original Stunts (.trk, .zip)"
 #~ msgstr "Strecken des originalen Stunts importieren (.trk, .zip)"
@@ -2181,6 +2201,12 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "The players have been changed. The championship ends here."
 #~ msgstr "Die Spieler wurden geändert. Die Meisterschaft endet hier."
+
+#~ msgid "There is no car of the original Stunts in this file"
+#~ msgstr "In dieser Datei ist kein Auto des originalen Stunts"
+
+#~ msgid "There is no track in this file"
+#~ msgstr "In dieser Datei ist keine Strecke"
 
 #~ msgid "There is no track of the original Stunts in this file"
 #~ msgstr "In dieser Datei ist keine Strecke des originalen Stunts"

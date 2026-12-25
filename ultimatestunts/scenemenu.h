@@ -62,6 +62,7 @@ public:
 	SText m_Texts[eNumItems];
 
 	bool m_DemoEnabled = true;
+	CString m_DroppedFile; //from another program; ends the menu
 
 	//Draws the scene, and finds the position of the number plate. False if there is no scene.
 	std::function<bool(float &x, float &y)> m_DrawScene;
@@ -73,6 +74,7 @@ public:
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onRedraw() override;
 	int onIdle() override;
+	int onDropFile(const CString &filename) override;
 
 private:
 	struct SArea

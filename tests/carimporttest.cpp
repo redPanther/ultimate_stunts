@@ -24,8 +24,10 @@ With files: imports them, shows their data, and lets a computer player drive wit
 #include "carperformance.h"
 #include "datafile.h"
 #include "lconfig.h"
+#include "stuntscockpit.h"
 #include "stuntsfile.h"
 #include "usmisc.h"
+#include "zipfile.h"
 
 static bool failed = false;
 
@@ -78,7 +80,7 @@ static CBinBuffer makeText(const char *text)
 static CBinBuffer makeData()
 {
 	CBinBuffer d;
-	d.resize(776, 0);
+	d.resize(930, 0);
 	auto word = [&d](int pos, int value)
 	{
 		d[pos] = value & 0xff;
@@ -94,6 +96,31 @@ static CBinBuffer makeData()
 	word(0xa4, 211);
 	word(0xd0, 20);
 	d[0x3a] = 51;
+	//The dashboard: gears, the mark on the steering wheel, and two meters
+	word(0x1e, 20);
+	for(int i = 0; i < 5; i++)
+	{
+		word(0x20 + 4 * i, 10 + 10 * (i / 2 + i % 2));
+		word(0x22 + 4 * i, i % 2 ? 30 : 10);
+	}
+	for(int i = 0; i <= 30; i++)
+	{
+		d[0xea + 2 * i] = 100 + 2 * i;
+		d[0xeb + 2 * i] = 135;
+	}
+	word(0x128, 10);
+	word(0x12a, 20);
+	word(0x12c, 4);
+	for(int i = 0; i < 4; i++)
+	{
+		d[0x12e + 2 * i] = i < 2 ? 5 : 20;
+		d[0x12f + 2 * i] = 20;
+	}
+	word(0x1fe, 40);
+	word(0x200, 25);
+	word(0x202, 1);
+	d[0x204] = 40;
+	d[0x205] = 28;
 	for(int i = 0; i < 53; i++) d[0x3b + i] = 60;
 	return makeFile({{"simd", d}, {"edes", makeText("A test car]4WD")}, {"gnam", makeText("Testcar")}});
 }
@@ -209,6 +236,127 @@ static void write(const CString &name, const CBinBuffer &data)
 	f.writeBytes(data);
 }
 
+//order: 0 = rows, 0x10 = columns, 0x20 = columns with first the even and then the odd rows
+static CBinBuffer makeBitmap(int w, int h, int x, int y, const std::vector<int> &pixels, int order = 0)
+{
+	CBinBuffer b;
+	for(int v : {w, h, 0, 0, x, y}) append(b, v, 2);
+	for(int v : {1, 2, 4 | order, 8}) append(b, v, 1);
+	auto get = [&](int i, int j) { return pixels.size() == 1 ? pixels[0] : pixels[j * w + i]; };
+	if(order == 0)
+		for(int j = 0; j < h; j++)
+			for(int i = 0; i < w; i++) append(b, get(i, j), 1);
+	else
+		for(int i = 0; i < w; i++)
+			for(int start = 0; start < (order == 0x10 ? 1 : 2); start++)
+				for(int j = start; j < h; j += order == 0x10 ? 1 : 2) append(b, get(i, j), 1);
+	return b;
+}
+
+static CBinBuffer makeCockpitPictures()
+{
+	const std::vector<int> corner = {1, 2, 3, 4, 5, 6, 7, 8};
+	return makeFile({
+		{"roof", makeBitmap(320, 10, 0, 0, {7})},
+		{"dash", makeBitmap(320, 70, 0, 130, {8})},
+		{"dast", makeBitmap(2, 4, 100, 50, corner, 0x10)},
+		{"dasm", makeBitmap(2, 4, 100, 50, {0, 0, 0, 0, 0, 0, 0, 255})},
+		{"whl1", makeBitmap(100, 40, 50, 160, {1})},
+		{"whl2", makeBitmap(100, 40, 50, 160, {2})},
+		{"whl3", makeBitmap(100, 40, 50, 160, {3})},
+		{"ins2", makeBitmap(60, 30, 70, 140, {0})},
+		{"ins1", makeBitmap(2, 4, 0, 0, corner, 0x20)},
+		{"inm1", makeBitmap(2, 4, 0, 0, {0})},
+		{"gbox", makeBitmap(40, 40, 270, 150, {5})},
+	});
+}
+
+static CBinBuffer makeCockpitParts()
+{
+	return makeFile({
+		{"dot ", makeBitmap(1, 1, 0, 0, {12})},
+		{"gnob", makeBitmap(2, 2, 0, 0, {14, 14, 14, 13})},
+		{"gnab", makeBitmap(2, 2, 0, 0, {0, 0, 0, 255})},
+	});
+}
+
+static unsigned int getPixel(const CStuntsCockpit &c, int x, int y)
+{
+	const unsigned char *p = &c.getPixels()[4 * (y * CStuntsCockpit::eFullWidth + CStuntsCockpit::eBorder + x)];
+	return p[3] == 0 ? 0xff000000 : (p[0] << 16) | (p[1] << 8) | p[2];
+}
+
+static void testCockpit()
+{
+	const unsigned int transparent = 0xff000000;
+	const unsigned int colors[] = {0x000000, 0x0000a8, 0x00a800, 0x00a8a8, 0xa80000, 0xa800a8, 0xa85400, 0xa8a8a8, 0x545454};
+	CStuntsCockpit c;
+	check(!c.load(CBinBuffer(), CBinBuffer(), makeData()), "a car without a dashboard");
+	check(c.load(makeCockpitPictures(), makeCockpitParts(), makeData()), "a dashboard");
+	CStuntsCockpit::SState s;
+	s.time = 10.0;
+	check(c.update(s) && !c.update(s), "it is only drawn when something changes");
+	check(getPixel(c, 5, 5) == colors[7] && getPixel(c, 5, 50) == transparent && getPixel(c, 5, 150) == colors[8], "its parts");
+	check(getPixel(c, -50, 150) != transparent && getPixel(c, 370, 5) != transparent && getPixel(c, -50, 50) == transparent, "its borders");
+	bool ok = getPixel(c, 101, 53) == transparent;
+	for(int i = 0; i < 7; i++) ok = ok && getPixel(c, 100 + i % 2, 50 + i / 2) == colors[i + 1];
+	check(ok, "a picture in columns, with a mask");
+	check(getPixel(c, 60, 180) == colors[2], "the steering wheel");
+	check(getPixel(c, 80, 160) == 0xfcfcfc && getPixel(c, 75, 160) == 0xfcfcfc && getPixel(c, 85, 160) == 0, "the needle at 0 mph");
+	check(getPixel(c, 100, 135) == 0xfc5454, "the mark on the steering wheel");
+	check(getPixel(c, 285, 165) == colors[8], "no gears");
+
+	s.speed = 5.1 * 0.44704; //the third position
+	s.steer = -1.0;
+	s.gear = 2;
+	s.time = 10.02;
+	check(c.update(s), "another picture");
+	check(getPixel(c, 90, 160) == 0xfcfcfc && getPixel(c, 75, 160) == 0, "the needle at 5 mph");
+	check(getPixel(c, 60, 180) == colors[1] && getPixel(c, 40, 135) == 0xfc5454, "steering to the left");
+	ok = true;
+	for(int i = 0; i < 8; i++) ok = ok && getPixel(c, 70 + i % 2, 140 + i / 2) == colors[i + 1];
+	check(ok, "a picture with even and odd rows");
+	check(getPixel(c, 271, 151) == colors[5], "the gears");
+	for(int i = 0; i < 40; i++)
+	{
+		s.time += 0.02;
+		c.update(s);
+	}
+	check(getPixel(c, 290, 180) == 0xfcfc54 && getPixel(c, 291, 181) == colors[5], "the knob in the second gear");
+	s.time += 1.0;
+	c.update(s);
+	check(getPixel(c, 271, 151) == colors[8], "the gears are hidden again");
+
+	//Damaged files
+	const CBinBuffer good[] = {makeCockpitPictures(), makeCockpitParts(), makeData()};
+	srand(2);
+	int loaded = 0;
+	for(int i = 0; i < 1500; i++)
+	{
+		CBinBuffer files[] = {good[0], good[1], good[2]};
+		for(int j = 0; j < 1 + i % 20; j++)
+		{
+			CBinBuffer &b = files[rand() % 3];
+			b[rand() % (rand() % 2 ? std::min(b.size(), size_t(160)) : b.size())] = rand() % 256;
+		}
+		if(i % 7 == 0) files[i % 3].resize(rand() % files[i % 3].size());
+		CStuntsCockpit d;
+		if(!d.load(files[0], files[1], files[2])) continue;
+		loaded++;
+		for(int j = 0; j < 4; j++)
+		{
+			s = CStuntsCockpit::SState();
+			s.steer = rand() % 5 - 2;
+			s.speed = rand() % 1000 - 100;
+			s.engine = rand() % 3000 - 100;
+			s.gear = rand() % 9 - 1;
+			s.time = 0.1 * j;
+			d.update(s);
+		}
+	}
+	check(loaded > 100, "damaged dashboards");
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
@@ -246,6 +394,8 @@ int main(int argc, char *argv[])
 
 	write("CARTEST.RES", data);
 	write("STTEST.P3S", both);
+	write("STDATEST.PVS", packRunLength(makeCockpitPictures()));
+	write("STDBTEST.PVS", makeCockpitParts());
 	std::vector<SStuntsCar> cars = readStuntsCars("CARTEST.RES");
 	check(cars.size() == 1 && cars[0].id == "test", "two files in a folder");
 	if(cars.size() == 1)
@@ -259,14 +409,24 @@ int main(int argc, char *argv[])
 		check(conf.getValue("description", "fullname") == "Testcar", "its name");
 		check(color.x > 0.7 && color.y < 0.2 && color.z < 0.2, "its color");
 		check(p.drive == CCarPerformance::eAll, "its driven wheels");
+		check(conf.getValue("dashboard", "cockpit") == "cars/stunts_test/cockpit" && fileExists("cars/stunts_test/cockpitparts.vsh"), "its dashboard");
 		check(p.time100 > 3.0 && p.time100 < 9.0 && 3.6 * p.topSpeed > 220.0 && 3.6 * p.topSpeed < 330.0, "its performance");
 	}
+
+	{
+		//A pack with the .zip file of a car, and with another car
+		const CBinBuffer inner = writeZip({{"CARONE.RES", data}, {"STONE.P3S", both}, {"STDAONE.VSH", makeCockpitPictures()}});
+		write("pack.zip", writeZip({{"cars/one.zip", inner}, {"two/CARTWO.RES", data}, {"two/STTWO.P3S", both}, {"readme.txt", data}}));
+		cars = readStuntsCars("pack.zip");
+		check(cars.size() == 2 && cars[0].id == "one" && !cars[0].cockpit.empty() && cars[1].id == "two", "a pack of cars");
+	}
+	testCockpit();
 
 	//Damaged files
 	srand(1);
 	for(int i = 0; i < 3000; i++)
 	{
-		SStuntsCar car = {"noise", data, i % 2 ? shapes : both};
+		SStuntsCar car = {"noise", data, i % 2 ? shapes : both, i % 3 ? makeCockpitPictures() : CBinBuffer(), makeCockpitParts()};
 		for(int j = 0; j < 1 + i % 5; j++)
 		{
 			CBinBuffer &b = rand() % 2 ? car.data : car.shapes;
