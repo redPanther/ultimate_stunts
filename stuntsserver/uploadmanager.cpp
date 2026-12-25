@@ -18,6 +18,7 @@
 #include "uploadmanager.h"
 
 #include "main.h"
+#include "netfilecontrol.h"
 
 CUploadManager::CUploadManager()
 {
@@ -30,6 +31,12 @@ CUploadManager::~CUploadManager()
 
 int CUploadManager::addFileRequest(unsigned int clientID, const CString &file)
 {
+	if(!isTransferFile(file))
+	{
+		printf("Client %d has asked for a file that is not part of the game\n", clientID);
+		return 0;
+	}
+
 	CDataFile f;
 	if(!f.open(file)) return 0; //we don't have the file
 

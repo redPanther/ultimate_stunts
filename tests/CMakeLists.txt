@@ -164,6 +164,14 @@ add_test(NAME replay
   COMMAND replaytest --conf=${CMAKE_CURRENT_BINARY_DIR}/replay/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/replay)
 
+# Files over the network, with wrong names and wrong data.
+add_executable(transfertest transfertest.cpp)
+target_link_libraries(transfertest PRIVATE us_simulation)
+add_test_conf(transfer)
+add_test(NAME transfer
+  COMMAND transfertest --conf=${CMAKE_CURRENT_BINARY_DIR}/transfer/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/transfer)
+
 # Tracks of the original Stunts, also in zip archives.
 add_executable(importtest importtest.cpp)
 target_link_libraries(importtest PRIVATE us_trackedit)

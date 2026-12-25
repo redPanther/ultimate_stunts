@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 
 #include "netfilecontrol.h"
@@ -23,6 +24,34 @@
 #include "filechunk.h"
 #include "datafile.h"
 #include "netmessages.h"
+
+//A server has bigger files only by mistake, or if it wants to fill the memory
+static const unsigned int MAX_FILE_SIZE = 64 * 1024 * 1024;
+
+bool isTransferFile(const CString &name)
+{
+	if(name == LAST_REPLAY_FILE) return true; //the client looks at the race of the server
+
+	bool known = false;
+	for(const char *folder : {"cars/", "environment/", "misc/", "textures/", "tiles/", "tracks/"})
+		if(name.find(folder) == 0) known = true;
+	if(!known) return false;
+
+	//Backslashes and colons have a meaning in Windows
+	for(unsigned char c : name)
+		if(c < ' ' || c == 127 || c == '\\' || c == ':') return false;
+
+	//Neither empty parts, nor hidden files, "." or "..". Windows ignores dots and spaces at the end
+	CString rest = name;
+	while(true)
+	{
+		int slash = rest.inStr('/');
+		CString part = slash < 0 ? rest : rest.mid(0, slash);
+		if(part == "" || part[0] == '.' || part.back() == '.' || part.back() == ' ') return false;
+		if(slash < 0) return true;
+		rest = rest.mid(slash + 1);
+	}
+}
 
 CNetFileControl::CNetFileControl() : CFileControl(false)
 {
@@ -52,6 +81,8 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 	if(m_Network == nullptr)
 		return "";
 
+	if(!isTransferFile(shortName)) return "";
+
 	//File transfer over network
 	int retID = m_Network->sendTextMessage(CString(USNET_GET) + shortName); //requesting the file
 	if(retID > 0) //It has the file
@@ -79,9 +110,23 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 		}
 
 		//File properties
-		unsigned int fileSize = theChunk.m_FileSize;
-		unsigned int numChunks = fileSize / FILECHUNK_SIZE;
-		if(FILECHUNK_SIZE * numChunks < fileSize) numChunks++; //there is a last, smaller chunk
+		const unsigned int fileSize = theChunk.m_FileSize;
+		if(fileSize > MAX_FILE_SIZE)
+		{
+			printf("  Warning: file %s is too big\n", shortName.c_str());
+			return "";
+		}
+		const unsigned int numChunks = (fileSize + FILECHUNK_SIZE - 1) / FILECHUNK_SIZE; //the last one can be smaller
+		auto isValid = [&](const CFileChunk &chunk)
+		{
+			return chunk.m_FileSize == fileSize && chunk.m_ChunkID < numChunks &&
+				chunk.m_Data.size() == std::min<unsigned int>(FILECHUNK_SIZE, fileSize - FILECHUNK_SIZE * chunk.m_ChunkID);
+		};
+		if(!isValid(theChunk))
+		{
+			printf("  Warning: server sent wrong data for file %s\n", shortName.c_str());
+			return "";
+		}
 
 		//The data buffer
 		vector<CBinBuffer> receivedBuffers;
@@ -105,7 +150,7 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 			theChunk.setBuffer(*buf);
 			delete buf;
 
-			if(theChunk.m_Filename != shortName) continue; //not a chunk for this file
+			if(theChunk.m_Filename != shortName || !isValid(theChunk)) continue; //not a chunk for this file
 
 			if(receivedBuffers[theChunk.m_ChunkID].size() == 0) //we receive this chunk for the first time
 			{
