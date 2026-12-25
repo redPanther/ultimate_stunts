@@ -2,11 +2,13 @@
 
 All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
 
-## Unreleased
+## 0.9.0 – 2026-12-25
+
+See also the [release notes](doc/releases/0.9.0.md).
 
 ### Security
 
-Version 0.8.0 and all older ones have these problems, so please update before playing over a network.
+Version 0.8.0 and probably all older ones have these problems, so please update before playing over a network.
 
 - The server of a network game sent any file of the computer to anybody who asked for it. Now it only sends files of the game, and the client only saves such files. (#4)
 - Damaged or malicious messages, models and tracks could crash the server and the clients, or end the game. They are refused now. (#6)
@@ -77,7 +79,165 @@ The first release of the continuation on GitHub, see also the [release notes](do
 - Many memory errors
 - Broken sound files could stop the game
 
-## 0.7.8 and older
+## The original project
 
-The original project by CJP and others, until January 2017: see
-[SourceForge](https://sourceforge.net/projects/ultimatestunts/).
+By CJP and others, first on their own website and on [SourceForge](https://sourceforge.net/projects/ultimatestunts/).
+Put together from the [planning page](https://ultimatestunts.nl/index.php?page=5&lang=en) of the
+[old website](https://ultimatestunts.nl/), in short words. Versions without a date have none there either.
+
+### 0.7.8 – January 2017
+
+The last state of the source code (SVN r300), and the base of this repository. There is no known list of its changes.
+
+### 0.7.7 – 2012-09-07
+
+- Many new cars by Guido Consogno, and a new picture behind the menu
+- Installation on Windows Vista and 7
+
+### 0.7.6 – 2011-02-03
+
+- Collisions between cars are more accurate
+- Track editor: environment, and changing the size of a track
+- Pause, easier setting of keys, better joysticks
+- Music as Ogg files with libvorbisfile; OpenAL on Windows, too
+
+### 0.7.5 – 2008-06-23
+
+- Cars are a bit easier to drive, and the settings easier to understand
+- The track editor finds the route by itself
+- Tracks can use the `.conf` files of tiles directly
+
+### 0.7.4 – 2008-01-29
+
+- Wrecked cars smoke; crashes are also part of replays and network games
+- More settings for the environment, and a better sky
+- Track editor: changing the collection of tiles
+- Better support of Mac OS X
+
+### 0.7.3 – 2007-10-16
+
+- Cars can be wrecked
+- Better sounds of collisions, a new mouse cursor, and finer settings for steering
+- Compass in the track editor
+
+### 0.7.2 – 2007-08-08
+
+- The track editor is a part of the game, and easier to use
+- Online games with a list of servers
+- Subaru Impreza, better tiles, and models from Blender as `.obj`
+
+### 0.7.1 – 2007-05-22
+
+- Map of the track during the race
+- Pictures of the horizon, and a window for choosing files
+- Repairs for the sound with OpenAL
+
+### 0.7.0 – 2007-01-23
+
+- First functions for changing tracks in the track editor
+- Settings can be changed in the game
+- Light that depends on the place, like in tunnels, and tiles that move
+- Ferrari F40
+
+### 0.6.3 – 2006-10-13
+
+- Choice of the car color, with a preview
+- Waves on water, lens flares, and JPEG textures
+- A first simple computer player
+
+### 0.6.2 – 2006-08-25
+
+- Beginning of the track editor, with the import of old Stunts tracks
+- Dashboards and shadows of the cars
+- Porsche 911, new tiles and tracks
+- Windows: the language is chosen automatically
+
+### 0.6.1 – 2006-01-12
+
+- Replays
+- Search for servers in the local network, and smoother network games
+- Jeep, and a page with credits
+
+### 0.6.0 – 2005-12-02
+
+- Network games download missing files, and exchange rules and best times
+- A camera closer behind the car, and exact times at the finish
+- New default track, and LWO models
+
+### 0.5.6 – 2005-09-14
+
+- Best times are shown and saved
+- `make install` works, and files of the user have their own folder
+
+### 0.5.5 – 2005-05-26
+
+- Time penalties, sounds of collisions, light at night, more tiles
+
+### 0.5.4 – 2005-03-31
+
+- Own physics engine instead of ODE
+
+### 0.5.3 – 2005-02-25
+
+- Faster graphics with vertex arrays, the `.glb` format for models, and menus in several languages
+
+### 0.5.2 – 2005-01-28
+
+- First network games in the new structure, typing of texts, downforce, a new car and a new track
+
+### 0.5.1 – 2004-12-23
+
+- Better looking menus, textures on cars, and an easier installation
+
+### 0.5.0 – 2004-11-18
+
+- New user interface with text menus, and 3DS models
+
+### 0.4.x: collisions and physics
+
+- **0.4.7** – 2004-10-13: new renderer with real reflections, split screen, OpenAL
+- **0.4.6** – 2004-09-15: automatic gearbox, several cars, grip depends on the ground, transparency
+- **0.4.5** – 2004-08-23: loopings, sound of sliding tires, a larger track
+- **0.4.4** – 2004-06-14: complete simulation of a car
+- **0.4.3** – 2004-06-02: physics with ODE, beginning of the car simulation
+- **0.4.2** – 2004-03-12: cars rotate, and react better to collisions
+- **0.4.1** – 2003-12-03: collisions with the faces of the models
+- **0.4.0** – 2003-10-21: first simple collisions
+
+### 0.3.x: a new beginning
+
+- **0.3.4** – 2003-09-19: wheels are separate from the car, lists of music
+- **0.3.3** – 2003-07-08: choice of the track, tiles that are larger than one square
+- **0.3.2** – 2003-04-23: new tiles and cameras, and the tile editor is back
+- **0.3.1** – 2003-03-12: sound and joysticks are back, with sound in 3D
+- **0.3.0** – 2003-02-10: written again with SDL, playable without a server; without network and sound at first
+
+### 0.2.x: cars and sound
+
+- **0.2.4** – 2003-01-21: other sizes of tiles and cars
+- **0.2.3** – 2002-11-20: sound with FMOD, and an opponent for tests
+- **0.2.2** – 2002-11-07: view to the back, joysticks on Linux
+- **0.2.1** – 2002-11-01: better cars and places at the start, a picture around the world
+- **0.2.0** – 2002-10-09: first real cars
+
+### 0.1.x: client and server
+
+- **0.1.7** – 2002-10-01: choice of the port, more commands for the server
+- **0.1.6** – 2002-09-17: joysticks, and a change of the resolution on some systems
+- **0.1.5** – 2002-09-04: games with several players work
+- **0.1.4** – 2002-07-23: fog
+- **0.1.3**: repair of a memory error
+- **0.1.2** – 2002-07-10: better light, and repairs
+- **0.1.1** – 2002-07-04: client and server work together
+- **0.1.0**: tile editor, first network code, water and coasts
+
+### 0.0.x: the first steps
+
+- **0.0.9**: picture in the background
+- **0.0.8**: triangle strips
+- **0.0.7** – 2002-06-03: drawing while nothing else happens
+- **0.0.6** – 2002-06-03: file with settings
+- **0.0.5** – 2002-05-30: smaller textures far away
+- **0.0.4** – 2002-05-24: whole tracks from a file
+
+Before that, until June 2001, there were three attempts: with SVGAlib, with Qt, and with GLUT.

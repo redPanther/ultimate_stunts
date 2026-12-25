@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(ultimatestunts VERSION 0.8.0 LANGUAGES C CXX)
+project(ultimatestunts VERSION 0.9.0 LANGUAGES C CXX)
 
 include(GNUInstallDirs)
 file(RELATIVE_PATH data_from_program ${CMAKE_INSTALL_FULL_BINDIR}
