@@ -15,6 +15,9 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <map>
+#include <set>
+
 #include <cstdio> //debugging
 #include <cmath>
 
@@ -260,11 +263,11 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 				to.tile = status.currentTile;
 			}
 
-			float minDistance = getSmallestDistance(status, from, to); //fills in from
+			float minDistance = getSmallestDistance(track.m_Routes, status.lastPosition, from, to); //fills in from
 
 			//Calculate minimum distance following a straight line
 			//printf("Searching path to route %d tile %d\n", to.route, to.tile);
-			float lineDistance = getDirectDistance(from, to);
+			float lineDistance = getDirectDistance(track.m_Routes, from, to);
 
 			//printf("Valid distance: %.1f; Line distance: %.1f\n", minDistance, lineDistance);
 
@@ -276,7 +279,7 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 					addPenaltytime(car, dt);
 			}
 
-			reachRouteRecursive(status, routenr, tilenr);
+			reachRoute(status, routenr, tilenr);
 		}
 		else
 		{
@@ -447,95 +450,71 @@ void CRuleControl::resetCar(unsigned int movObjIndex, CCar *car)
 	theWorld->m_ChatSystem.sendMessage(m);
 }
 
-void CRuleControl::reachRouteRecursive(CCarRuleStatus &status, unsigned int route, unsigned int tile)
+void CRuleControl::reachRoute(CCarRuleStatus &status, unsigned int route, unsigned int tile)
 {
-	if(status.lastPosition[route] < 0)
+	//Routes can start on each other, but this visits each of them only once
+	while(true)
 	{
-		CTrack &track = *(theWorld->getTrack());
-		CTrack::CRoute &r = track.m_Routes[route];
-		reachRouteRecursive(status, r.startRoute, r.startTile);
-	}
-
-	if(status.lastPosition[route] < (int)tile)
-	{
-		status.lastPosition[route] = tile;
+		const bool isNew = status.lastPosition[route] < 0;
+		if(status.lastPosition[route] < (int)tile) status.lastPosition[route] = tile;
+		if(!isNew) return;
+		const CTrack::CRoute &r = theWorld->getTrack()->m_Routes[route];
+		route = r.startRoute;
+		tile = r.startTile;
 	}
 }
 
-float CRuleControl::getSmallestDistance(
-	const CCarRuleStatus &status,
-	SRoutePos &from, SRoutePos to,
-	vector<unsigned int> traversedRoutes)
+//Goes back from a position to the nearest one where the car was legally (Dijkstra's algorithm)
+float CRuleControl::getSmallestDistance(const std::vector<CTrack::CRoute> &routes, const std::vector<int> &lastPosition, SRoutePos &from, SRoutePos to)
 {
-	//End of recursion situation:
-	if(status.lastPosition[to.route] >= (int)(to.tile))
+	typedef std::pair<unsigned int, unsigned int> CPlace; //route, tile
+	std::map<CPlace, float> distances = {{{to.route, to.tile}, 0.0f}};
+	std::set<std::pair<float, CPlace>> open = {{0.0f, {to.route, to.tile}}};
+	while(!open.empty())
 	{
-		//printf("From route %d tile %d\n", to.route, to.tile);
-		from = to;
-		return 0.0;
-	}
-
-	float ret = -1.0;
-
-	CTrack &track = *(theWorld->getTrack());
-
-	if(to.tile > 0)
-	{
-		SRoutePos mid = to;
-		mid.tile--;
-		ret =
-			getSmallestDistance(status, from, mid, traversedRoutes) +
-			getDirectDistance(mid, to);
-	}
-	else //to.tile == 0, follow a split upstream
-	{
-		SRoutePos to2;
-		to2.route = track.m_Routes[to.route].startRoute;
-		to2.tile = track.m_Routes[to.route].startTile;
-		traversedRoutes.push_back(to.route);
-		ret = getSmallestDistance(status, from, to2, traversedRoutes);
-	}
-
-	//Follow joins upstream
-	for(unsigned int i = 0; i < track.m_Routes.size(); i++)
-		if(track.m_Routes[i].finishRoute == to.route && track.m_Routes[i].finishTile == to.tile)
+		const float distance = open.begin()->first;
+		SRoutePos here;
+		here.route = open.begin()->second.first;
+		here.tile = open.begin()->second.second;
+		open.erase(open.begin());
+		if(lastPosition[here.route] >= (int)here.tile)
 		{
-			//First check if we already traversed this route
-			bool alreadyTraversed = false;
-			for(unsigned int j = 0; j < traversedRoutes.size(); j++)
-				if(traversedRoutes[j] == i)
-				{
-					alreadyTraversed = true;
-					break;
-				}
-			if(alreadyTraversed)
-				continue;
-
-			//Traverse the joining route
-			SRoutePos to2, from2;
-			to2.route = i;
-			to2.tile = track.m_Routes[i].size() - 1;
-			float ret2 = getSmallestDistance(status, from2, to2, traversedRoutes);
-
-			if(ret2 < ret)
-			{
-				ret = ret2;
-				from = from2;
-			}
+			from = here;
+			return distance;
 		}
 
-	//printf("  Via route %d tile %d\n", to.route, to.tile);
-
-	return ret;
+		auto visit = [&](unsigned int route, unsigned int tile, float length)
+		{
+			if(route >= routes.size() || tile >= routes[route].size()) return;
+			const CPlace place(route, tile);
+			auto known = distances.find(place);
+			if(known != distances.end())
+			{
+				if(known->second <= length) return;
+				open.erase({known->second, place});
+			}
+			distances[place] = length;
+			open.insert({length, place});
+		};
+		if(here.tile > 0)
+		{
+			SRoutePos previous = here;
+			previous.tile--;
+			visit(previous.route, previous.tile, distance + getDirectDistance(routes, previous, here));
+		}
+		else visit(routes[here.route].startRoute, routes[here.route].startTile, distance); //a split
+		for(unsigned int i = 1; i < routes.size(); i++) //routes that end here
+			if(routes[i].finishRoute == here.route && routes[i].finishTile == here.tile) visit(i, routes[i].size() - 1, distance);
+	}
+	from = to;
+	return 0.0;
 }
 
-float CRuleControl::getDirectDistance(SRoutePos from, SRoutePos to)
+float CRuleControl::getDirectDistance(const std::vector<CTrack::CRoute> &routes, SRoutePos from, SRoutePos to)
 {
-	CTrack &track = *(theWorld->getTrack());
-
 	CTrack::CCheckpoint p1, p2;
-	p1 = track.m_Routes[from.route][from.tile];
-	p2 = track.m_Routes[to.route][to.tile];
+	p1 = routes[from.route][from.tile];
+	p2 = routes[to.route][to.tile];
 
 	float dx = TILESIZE * ((float)p1.x - (float)p2.x);
 	float dy = VERTSIZE * ((float)p1.y - (float)p2.y);

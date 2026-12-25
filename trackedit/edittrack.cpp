@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include "edittrack.h"
 #include "datafile.h"
 
@@ -42,8 +43,13 @@ bool CEditTrack::tileIsUsed(int ID) const
 
 bool CEditTrack::hasFinish() const
 {
-	if(m_Routes.empty() || m_Routes[0].size() < 2) return false;
-	const CCheckpoint &end = m_Routes[0].back();
+	return !m_Routes.empty() && endsAtFinish(m_Routes[0]);
+}
+
+bool CEditTrack::endsAtFinish(const CRoute &route) const
+{
+	if(route.size() < 2) return false;
+	const CCheckpoint &end = route.back();
 	for(int i = 0; i < m_H; i++)
 	{
 		const STile &t = m_Track[i + m_H * (end.z + m_W * end.x)];
@@ -51,6 +57,63 @@ bool CEditTrack::hasFinish() const
 		if(t.m_Z == end.y && model->getParamList().getValue("flags", "").inStr('f') >= 0) return true;
 	}
 	return false;
+}
+
+/*
+At a split, the main route goes on straight. If that way only leads back to the road, but another
+route gets to the finish, then the main route has to follow that one.
+*/
+void CEditTrack::findMainRoute()
+{
+	if(m_Routes.empty() || hasFinish()) return;
+	auto findTile = [](const CRoute &route, const CCheckpoint &tile) -> int
+	{
+		for(unsigned int i = 0; i < route.size(); i++)
+			if(route[i] == tile) return i;
+		return -1;
+	};
+
+	unsigned int last = 1;
+	while(last < m_Routes.size() && !endsAtFinish(m_Routes[last])) last++;
+	if(last >= m_Routes.size()) return;
+
+	//Back to the start: every route begins on an earlier one
+	std::vector<CRoute> others;
+	std::vector<bool> used(m_Routes.size(), false);
+	used[last] = true;
+	CRoute main = m_Routes[last];
+	while(!used[0])
+	{
+		unsigned int parent = 0;
+		int split = -1;
+		for(; parent < last && split < 0; parent++) split = findTile(m_Routes[parent], main[0]);
+		if(split < 0) return;
+		last = parent - 1;
+		used[last] = true;
+		const CRoute &route = m_Routes[last];
+		CRoute rest = route;
+		rest.erase(rest.begin(), rest.begin() + split);
+		if(rest.size() > 1) others.push_back(rest);
+		main.insert(main.begin(), route.begin(), route.begin() + split);
+	}
+	for(unsigned int i = 0; i < m_Routes.size(); i++)
+		if(!used[i] && m_Routes[i].size() > 1) others.push_back(m_Routes[i]);
+
+	//Every other route must begin and end on one that comes before it in the file
+	m_Routes.assign(1, main);
+	auto exists = [&](const CCheckpoint &tile)
+	{ return std::any_of(m_Routes.begin(), m_Routes.end(), [&](const CRoute &r) { return findTile(r, tile) >= 0; }); };
+	for(bool found = true; found;)
+	{
+		found = false;
+		for(unsigned int i = 0; i < others.size() && !found; i++)
+			if(exists(others[i][0]) && exists(others[i].back()))
+			{
+				m_Routes.push_back(others[i]);
+				others.erase(others.begin() + i);
+				found = true;
+			}
+	}
 }
 
 void CEditTrack::deleteUnusedTiles()
@@ -517,6 +580,7 @@ bool CEditTrack::import(const CTRKFile &trk)
 				}
 			}
 
+	findMainRoute();
 	return true;
 }
 

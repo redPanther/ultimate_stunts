@@ -18,14 +18,18 @@ Without files: makes a track and a zip archive, and imports them.
 With files: imports them, and lets a computer player drive there.
 */
 
+#include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <zlib.h>
 
 #include "cfile.h"
 #include "datafile.h"
+#include "rulecontrol.h"
 #include "trackgenerator.h"
 #include "trackimport.h"
 #include "usmisc.h"
+#include "usmacros.h"
 #include "zipfile.h"
 
 static bool failed = false;
@@ -44,7 +48,7 @@ static int importFiles(int argc, char *argv[])
 			CString file = CString("tracks/") + t.name + ".track";
 			bool ok = importStuntsTrack(t.file, file);
 			fprintf(stderr, "%s: %s", t.name.c_str(), ok ? "imported" : "no way to a finish");
-			if(ok) fprintf(stderr, ", computer player %.1f s", CTrackGenerator::test(file, 400.0));
+			if(ok && getenv("NO_DRIVING") == nullptr) fprintf(stderr, ", computer player %.1f s", CTrackGenerator::test(file, 400.0));
 			fprintf(stderr, "\n");
 		}
 	return 0;
@@ -177,6 +181,75 @@ int main(int argc, char *argv[])
 			damaged.resize(i);
 			if(i < zip.size() - 7 && !readZip(damaged, ".trk", 65536).empty()) check(false, "an incomplete archive is recognised");
 		}
+	}
+
+	{
+		//A large collection, with the same name in two folders
+		CBinBuffer other = good;
+		other[0] = 'x'; //of the name of the driver etc., not important here
+		other[1801] ^= 1;
+		std::vector<SZipEntry> entries = {{"a/ONE.TRK", good}, {"b/one.trk", good}, {"c/One.trk", other}};
+		for(int i = 0; i < 2500; i++) entries.push_back({CString("many/T") + i + ".trk", good});
+		tracks = read("many.zip", writeZip(entries));
+		check(tracks.size() == 2502 && tracks[0].name == "ONE" && tracks[1].name == "One_2", "a large collection");
+	}
+
+	{
+		//At the split, straight on leads back to the road, and only the way to the side to the finish
+		CBinBuffer split = makeTrack(true);
+		auto put = [&split](int x, int row, int item)
+		{ split[30 * row + x] = item; };
+		for(int x = 11; x < 20; x++)
+		{
+			put(x, 10, 0);
+			put(x, 13, 0x05);
+		}
+		for(int row = 10; row < 13; row++) put(10, row, 0);
+		put(20, 13, 0x51);
+		put(10, 13, 0x08);
+		put(20, 10, 0x08);
+		for(int x = 21; x < 25; x++) put(x, 10, 0x05);
+		put(25, 10, 0x09);
+		for(int row = 11; row < 25; row++) put(25, row, 0x04);
+		put(25, 25, 0x07);
+		for(int x = 16; x < 25; x++) put(x, 25, 0x05);
+		put(15, 25, 0x06);
+		for(int row = 21; row < 25; row++) put(15, row, 0x04);
+		put(15, 20, 0x50);
+		CTRKFile file;
+		const bool ok = file.load(split) && importStuntsTrack(file, "tracks/split.track");
+		check(ok, "the finish is on a side road");
+		check(ok && CTrackGenerator::test("tracks/split.track", 300.0) > 0.0, "a computer player finds it");
+	}
+	{
+		//Two routes that start on each other, and one that is the way out
+		auto makeRoute = [](int row, int length, int startRoute, int startTile, int finishRoute, int finishTile)
+		{
+			CTrack::CRoute r;
+			for(int i = 0; i < length; i++)
+			{
+				CTrack::CCheckpoint c;
+				c.x = i;
+				c.y = 0;
+				c.z = row;
+				r.push_back(c);
+			}
+			r.startRoute = startRoute;
+			r.startTile = startTile;
+			r.finishRoute = finishRoute;
+			r.finishTile = finishTile;
+			return r;
+		};
+		std::vector<CTrack::CRoute> routes = {makeRoute(0, 9, 0, 0, 0, 0), makeRoute(1, 5, 2, 2, 0, 5), makeRoute(2, 5, 1, 2, 0, 6), makeRoute(3, 4, 0, 1, 1, 1)};
+		CRuleControl::SRoutePos from, to;
+		to.route = 1;
+		to.tile = 3;
+		float d = CRuleControl::getSmallestDistance(routes, {4, -1, -1, -1}, from, to);
+		//Two tiles back on route 1, over the whole route 3, to the main route
+		check(fabsf(d - 5.0 * TILESIZE) < 0.1 && from.route == 0 && from.tile == 1, "the shortest legal way");
+		routes.pop_back();
+		d = CRuleControl::getSmallestDistance(routes, {4, -1, -1}, from, to);
+		check(d == 0.0 && from.route == 1, "routes that only start on each other");
 	}
 
 	deleteDataFile("tracks/broken.track"); //of an earlier test

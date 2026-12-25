@@ -47,6 +47,15 @@ public:
 	//Duration (s) of a game about stunt points
 	static float getStuntTime();
 
+	struct SRoutePos
+	{
+		unsigned int route;
+		unsigned int tile;
+	};
+	//The way back from a position to the nearest one where the car was legally; public for the tests
+	static float getSmallestDistance(const std::vector<CTrack::CRoute> &routes, const std::vector<int> &lastPosition, SRoutePos &from, SRoutePos to);
+	static float getDirectDistance(const std::vector<CTrack::CRoute> &routes, SRoutePos from, SRoutePos to);
+
 protected:
 	bool m_FirstUpdate; //only true on the first iteration
 	bool m_BeforeStart; //true as long as t < 0
@@ -57,17 +66,7 @@ protected:
 	void placeStart();
 	void updateCarRules(unsigned int movObjIndex, CCar *car);
 
-	struct SRoutePos
-	{
-		unsigned int route;
-		unsigned int tile;
-	};
-	float getSmallestDistance(
-		const CCarRuleStatus &status,
-		SRoutePos &from, SRoutePos to,
-		vector<unsigned int> traversedRoutes = vector<unsigned int>());
-	float getDirectDistance(SRoutePos from, SRoutePos to);
-	void reachRouteRecursive(CCarRuleStatus &status, unsigned int route, unsigned int tile);
+	void reachRoute(CCarRuleStatus &status, unsigned int route, unsigned int tile);
 	void addPenaltytime(CCar *car, float t);
 
 	void finish(CCar *car);

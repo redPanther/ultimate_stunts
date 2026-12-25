@@ -63,6 +63,11 @@ protected:
 private:
 	unsigned int m_Shown = 0, m_ChangeTime = 0, m_First = 0; //m_First: the first visible line
 
+	//Typing the beginning of a line
+	std::vector<int> m_Search;
+	unsigned int m_SearchTime = 0;
+	bool search(unsigned int first); //first: how far below the selected line it starts
+
 	struct SArea
 	{
 		float x, y, w, h;

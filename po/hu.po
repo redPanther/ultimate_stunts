@@ -59,6 +59,10 @@ msgid "%.1f s in the air"
 msgstr "%.1f mp a levegőben"
 
 #, c-format
+msgid "%d of these tracks already exist. Overwrite them?"
+msgstr "Ezek közül %d pálya már létezik. Felülírod őket?"
+
+#, c-format
 msgid "%d points"
 msgstr "%d pont"
 
@@ -925,6 +929,10 @@ msgstr "Importált autók: %d"
 #, c-format
 msgid "Imported tracks: %d"
 msgstr "Importált pályák: %d"
+
+#, c-format
+msgid "Importing tracks: %d of %d"
+msgstr "Pályák importálása: %d / %d"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "Százalékban. Nagyobb érték segít, ha az autó magától kanyarodik."

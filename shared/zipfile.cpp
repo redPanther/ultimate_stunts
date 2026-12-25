@@ -17,7 +17,7 @@
 
 #include "zipfile.h"
 
-#define MAX_ENTRIES 2000
+#define MAX_ENTRIES 20000
 
 //Little endian; 0 outside of the archive
 static unsigned int getNumber(const CBinBuffer &b, size_t pos, int bytes)

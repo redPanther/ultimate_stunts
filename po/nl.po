@@ -60,6 +60,10 @@ msgid "%.1f s in the air"
 msgstr "%.1f s in de lucht"
 
 #, c-format
+msgid "%d of these tracks already exist. Overwrite them?"
+msgstr "%d van deze banen bestaan al. Overschrijven?"
+
+#, c-format
 msgid "%d points"
 msgstr "%d punten"
 
@@ -926,6 +930,10 @@ msgstr "Geïmporteerde auto's: %d"
 #, c-format
 msgid "Imported tracks: %d"
 msgstr "Geïmporteerde banen: %d"
+
+#, c-format
+msgid "Importing tracks: %d of %d"
+msgstr "Banen importeren: %d van %d"
 
 msgid "In percent. Higher values help if the car steers by itself."
 msgstr "In procent. Hogere waarden helpen als de auto vanzelf stuurt."

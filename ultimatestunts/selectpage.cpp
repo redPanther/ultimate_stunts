@@ -76,6 +76,25 @@ void CSelectPage::select(int line)
 	m_ChangeTime = SDL_GetTicks();
 }
 
+bool CSelectPage::search(unsigned int first)
+{
+	auto lower = [](int c)
+	{ return c < 128 ? tolower(c) : c; };
+	const unsigned int number = m_Lines.size();
+	for(unsigned int i = 0; i < number; i++)
+	{
+		const unsigned int index = (m_Selected + first + i) % number;
+		const CString &line = m_Lines[index];
+		size_t pos = 0;
+		bool ok = true;
+		for(int c : m_Search) ok = ok && pos < line.length() && lower(utf8Next(line, pos)) == lower(c);
+		if(!ok) continue;
+		select(index);
+		return true;
+	}
+	return false;
+}
+
 int CSelectPage::onKeyPress(int key)
 {
 	const int number = m_Lines.size(), selected = m_Selected;
@@ -92,19 +111,19 @@ int CSelectPage::onKeyPress(int key)
 		case SDLK_LEFT: m_Button = (m_Button + m_Buttons.size() - 1) % m_Buttons.size(); break;
 		case SDLK_RIGHT: m_Button = (m_Button + 1) % m_Buttons.size(); break;
 		default:
-			//The next one with this letter
-			if(key < 128 ? isalnum(key) : key <= 0x10FFFF)
-				for(int i = 1; i <= number; i++)
+			if(key < 128 ? isalnum(key) || (!m_Search.empty() && (key == '-' || key == '_')) : key <= 0x10FFFF)
+			{
+				//Several letters in a short time are the beginning of the name; otherwise, it is the next one with this letter
+				const unsigned int pause = 1200; //ms
+				if(SDL_GetTicks() > m_SearchTime + pause) m_Search.clear();
+				m_SearchTime = SDL_GetTicks();
+				m_Search.push_back(key);
+				if(m_Search.size() == 1 || !search(0))
 				{
-					const CString &line = m_Lines[(selected + i) % number];
-					size_t pos = 0;
-					int first = line == "" ? 0 : utf8Next(line, pos);
-					if(first == key || (first < 128 && key < 128 && tolower(first) == tolower(key)))
-					{
-						select((selected + i) % number);
-						break;
-					}
+					m_Search.assign(1, key);
+					search(1);
 				}
+			}
 	}
 	return WIDGET_REDRAW;
 }
@@ -193,7 +212,7 @@ int CSelectPage::onRedraw()
 	}
 	if(bar)
 	{
-		float h = a.h - 12.0 * u, part = h * visible / m_Lines.size(), y = a.y + 6.0 * u + (h - part) * (1.0 - float(m_First) / (m_Lines.size() - visible));
+		float h = a.h - 12.0 * u, part = std::max(24.0f * u, h * visible / m_Lines.size()), y = a.y + 6.0 * u + (h - part) * (1.0 - float(m_First) / (m_Lines.size() - visible));
 		uiRoundRect(a.x + a.w - 9.0 * u, y, 5.0 * u, part, 5.0 * u, uiDimTextColor);
 	}
 
