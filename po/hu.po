@@ -342,6 +342,9 @@ msgstr "Autó          : "
 msgid "Car color:"
 msgstr "Autó színe:"
 
+msgid "Car radio"
+msgstr "Autórádió"
+
 msgid "Career"
 msgstr "Karrier"
 
@@ -1628,6 +1631,9 @@ msgstr "Mutatja a baleseteket, a cél után pedig a legjobb mutatványt. Csak eg
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
 msgstr "Mutatja a következő kanyart és a sebességét. A piros azt jelzi, hogy túl gyors vagy."
+
+msgid "Shows the title when another song starts."
+msgstr "Új dal kezdetekor megmutatja a címét."
 
 msgid "Silver"
 msgstr "Ezüst"

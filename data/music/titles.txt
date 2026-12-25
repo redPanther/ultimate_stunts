@@ -1,0 +1,5 @@
+#Artist and title for the car radio, for files that don't contain them. There are tabs between the columns.
+lyria-stunts.ogg	redPanther	Lyria Stunts
+pronobozo-ReInvent.ogg	Pronobozo	ReInvent
+so.ogg	Symsonic	So
+yllusion-Stunts-v1.ogg	Yllusion	Stunts

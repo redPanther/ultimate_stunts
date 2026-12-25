@@ -219,35 +219,49 @@ void CSound::unload()
 
 void CSound::playNextSong()
 {
-	if(m_MusicObject != nullptr && m_Music != nullptr)
+	if(m_Music != nullptr) m_Music->setEndCallback(nullptr);
+	delete m_MusicObject;
+	delete m_Music;
+	m_MusicObject = nullptr;
+	m_Music = nullptr;
+
+	//Files that can't be played are left out from now on
+	while(!m_Playlist.empty() && m_Music == nullptr)
 	{
-		m_Music->setEndCallback(nullptr);
-		delete m_MusicObject;
+		m_PlaylistItem++;
+		if(m_PlaylistItem >= m_Playlist.size()) m_PlaylistItem = 0;
+
+		m_Music = new CMusic(nullptr);
+		if(m_Music->load(m_Playlist[m_PlaylistItem], CParamList())) break;
+		printf("The music file %s can't be played\n", m_Playlist[m_PlaylistItem].c_str());
 		delete m_Music;
+		m_Music = nullptr;
+		m_Playlist.erase(m_Playlist.begin() + m_PlaylistItem);
 	}
-
-	if(m_Playlist.size() == 0) return; //just don't play music
-
-	m_Music = new CMusic(nullptr);
+	if(m_Music == nullptr) return; //just don't play music
 	m_MusicObject = new CSoundObj(-1, false); //false = not looping
-
-	m_PlaylistItem++;
-	if(m_PlaylistItem >= m_Playlist.size()) m_PlaylistItem = 0;
-
-	//printf("   Loading music file %s\n\n", m_Playlist[m_PlaylistItem].c_str());
-	m_Music->load(m_Playlist[m_PlaylistItem], CParamList());
 
 	m_MusicObject->setSample(m_Music);
 	m_Music->setEndCallback(musicEndCallback);
 	m_MusicObject->setVolume(m_MusicVolume);
 	m_MusicObject->playOnce();
 	_song_has_ended = false;
+	m_NewSong = true;
+}
+
+bool CSound::isNewSong(SSongInfo &song, unsigned int &number)
+{
+	if(!m_NewSong || m_Music == nullptr || m_MusicVolume <= 0) return false;
+	m_NewSong = false;
+	song = m_Music->getSong();
+	number = m_PlaylistItem + 1;
+	return song.title != "";
 }
 
 void CSound::update()
 {
 	//Music:
-	m_Music->update();
+	if(m_Music != nullptr) m_Music->update();
 	if(_song_has_ended)
 		playNextSong();
 

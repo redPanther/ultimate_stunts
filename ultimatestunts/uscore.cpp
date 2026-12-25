@@ -100,6 +100,8 @@ bool CUSCore::readyAndLoad(LoadStatusCallback callBackFun)
 	}
 
 	m_FPS = 0.0; //to begin with
+	m_ShowSongs = theMainConfig->getValue("sound", "show_song") != "false";
+	m_Radio.hide();
 	theAprilJoke.start(m_Jokes && m_GameType == eLocalGame && !m_Demo && isAprilFoolsDay());
 	return true;
 }
@@ -175,6 +177,10 @@ bool CUSCore::update()
 	//Update the output:
 	m_Renderer->update();
 	if(theAprilJoke.getBorder() > 0.0) drawJokeBorder();
+	SSongInfo song;
+	unsigned int songNumber;
+	if(theWorld->m_LastTime > 0.5 && m_ShowSongs && m_SoundSystem->isNewSong(song, songNumber)) m_Radio.show(song, songNumber);
+	m_Radio.draw(m_WinSys->getHeight());
 	m_Console->draw();
 	m_SoundSystem->update();
 	if(theAprilJoke.hasEnded())

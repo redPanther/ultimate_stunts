@@ -343,6 +343,9 @@ msgstr "Voiture           : "
 msgid "Car color:"
 msgstr "Couleur de la voiture :"
 
+msgid "Car radio"
+msgstr "Autoradio"
+
 msgid "Career"
 msgstr "Carrière"
 
@@ -1629,6 +1632,9 @@ msgstr "Montre les accidents, et la meilleure cascade après l'arrivée. Seuleme
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
 msgstr "Annonce le prochain virage et sa vitesse. Rouge : vous allez trop vite."
+
+msgid "Shows the title when another song starts."
+msgstr "Affiche le titre quand un autre morceau commence."
 
 msgid "Silver"
 msgstr "Argent"

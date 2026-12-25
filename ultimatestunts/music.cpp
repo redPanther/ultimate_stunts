@@ -17,11 +17,29 @@
 
 #include <cstdio>
 
+#include <algorithm>
+
 #include "music.h"
 #include "soundtools.h"
 #include "datafile.h"
 
 void(CALLBACKFUN *_endCallbackFunc)() = nullptr;
+
+void CMusic::findSong(const CString &filename, const vector<std::string> &comments)
+{
+	vector<CString> titles;
+	if(dataFileExists("music/titles.txt"))
+	{
+		CDataFile f("music/titles.txt");
+		const int maxLines = 1000;
+		for(int i = 0; i < maxLines; i++)
+		{
+			titles.push_back(f.readl());
+			if(titles.back() == "\n") break;
+		}
+	}
+	m_Song = SSongInfo::find(filename, comments, titles);
+}
 
 #ifdef HAVE_LIBFMOD
 
@@ -146,6 +164,11 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 		CString realfile = f.useExtern();
 
 		FILE *fp = fopen(realfile.c_str(), "rb");
+		if(fp == nullptr)
+		{
+			m_isLoaded = false;
+			return false;
+		}
 		if(ov_open(fp, &m_VorbisFile, nullptr, 0) < 0)
 		{
 			printf("Input does not appear to be an Ogg bitstream.\n");
@@ -154,12 +177,19 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 			return m_isLoaded;
 		}
 
+		vector<std::string> comments;
+		const vorbis_comment *vc = ov_comment(&m_VorbisFile, -1);
+		for(int i = 0; vc != nullptr && i < vc->comments && i < 100; i++)
+			comments.push_back(std::string(vc->user_comments[i], std::min(vc->comment_lengths[i], 1000)));
+		findSong(filename, comments);
+
 		printf("    Loaded music file with streaming functionality\n");
 		return m_isLoaded;
 	}
 #endif
 
 	m_isStreaming = false;
+	findSong(filename, {});
 	return CSndSample::load(filename, list);
 }
 
@@ -213,13 +243,13 @@ void CMusic::update()
 			}
 			else
 			{
-				//TODO: check for sample rate changes
+				const vorbis_info *info = ov_info(&m_VorbisFile, -1);
 				alGenBuffers(1, &m_Buffer);
 				alBufferData(
 					m_Buffer,
-					AL_FORMAT_STEREO16,
+					info != nullptr && info->channels == 1 ? AL_FORMAT_MONO16 : AL_FORMAT_STEREO16,
 					pcmData, ret,
-					44100);
+					info != nullptr ? info->rate : 44100);
 				alSourceQueueBuffers(m_Source, 1, &m_Buffer);
 				checkForALError("when streaming music data");
 				m_StreamBuffers.push_back(m_Buffer);

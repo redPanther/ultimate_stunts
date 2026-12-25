@@ -26,6 +26,7 @@
 #include "gamerenderer.h"
 #include "gamecamera.h"
 #include "highlights.h"
+#include "carradio.h"
 #include "pausepanel.h"
 #include "raceframes.h"
 #include "scenecamera.h"
@@ -98,6 +99,8 @@ protected:
 
 	//Looking back during a pause
 	CRaceFrames m_Frames;
+	CCarRadio m_Radio;
+	bool m_ShowSongs = true;
 	CPausePanel m_PausePanel;
 	SRaceFrame m_BeforePause;
 	bool m_PanelOpen = false;

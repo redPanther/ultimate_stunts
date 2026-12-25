@@ -343,6 +343,9 @@ msgstr ""
 msgid "Car color:"
 msgstr ""
 
+msgid "Car radio"
+msgstr ""
+
 msgid "Career"
 msgstr ""
 
@@ -1628,6 +1631,9 @@ msgid "Shows crashes, and the best stunt after the finish. Only with one player.
 msgstr ""
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
+msgstr ""
+
+msgid "Shows the title when another song starts."
 msgstr ""
 
 msgid "Silver"

@@ -343,6 +343,9 @@ msgstr "Auto      : "
 msgid "Car color:"
 msgstr "Farbe des Autos:"
 
+msgid "Car radio"
+msgstr "Autoradio"
+
 msgid "Career"
 msgstr "Karriere"
 
@@ -1629,6 +1632,9 @@ msgstr "Zeigt Unfälle und nach dem Ziel den besten Stunt. Nur mit einem Spieler
 
 msgid "Shows the next corner and its speed. Red means that you are too fast."
 msgstr "Zeigt die nächste Kurve und ihr Tempo. Rot heißt, du bist zu schnell."
+
+msgid "Shows the title when another song starts."
+msgstr "Zeigt den Titel, wenn ein anderes Lied beginnt."
 
 msgid "Silver"
 msgstr "Silber"

@@ -258,6 +258,9 @@ soundvolume = 128
 #meta Engine volume [0..255]
 enginevolume = 128
 
+#meta Show the title when another song starts?|YESNO
+show_song = true
+
 #meta Sound style:|SWITCH:graphics;modern;1990
 #graphics: like the style of the graphics
 style = graphics
