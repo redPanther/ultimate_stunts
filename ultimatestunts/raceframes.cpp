@@ -40,6 +40,7 @@ SRaceFrame SRaceFrame::get()
 			s.height[w] = car->m_Wheel[w].m_Height;
 		}
 		s.damage = car->m_RuleStatus.m_Damage;
+		s.brakeLight = car->m_BrakeLight;
 		s.state = car->m_RuleStatus.state;
 		ret.cars.push_back(s);
 	}
@@ -63,6 +64,7 @@ void SRaceFrame::set(const SRaceFrame &a, const SRaceFrame &b, float f)
 			car->m_Wheel[w].m_Height = (1.0 - g) * sa.height[w] + g * sb.height[w];
 		}
 		car->m_RuleStatus.m_Damage = sa.damage;
+		car->m_BrakeLight = sa.brakeLight;
 		car->m_RuleStatus.state = decltype(car->m_RuleStatus.state)(sa.state);
 		car->resetBodyPositions();
 	}

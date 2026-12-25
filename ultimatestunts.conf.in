@@ -244,6 +244,9 @@ musicvolume = 128
 #meta Sound effect volume [0..255]
 soundvolume = 128
 
+#meta Engine volume [0..255]
+enginevolume = 128
+
 [simulation]
 
 #meta Minimum time per simulation step

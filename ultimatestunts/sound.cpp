@@ -160,6 +160,9 @@ bool CSound::reloadConfiguration()
 
 	m_MusicVolume = conf.getValue("sound", "musicvolume").toInt();
 	m_SoundVolume = conf.getValue("sound", "soundvolume").toInt();
+	//Settings of older versions have only one volume for all sounds
+	if(conf.getValue("sound", "enginevolume") == "") conf.setValue("sound", "enginevolume", conf.getValue("sound", "soundvolume"));
+	m_EngineVolume = conf.getValue("sound", "enginevolume").toInt();
 
 	if(m_MusicObject != nullptr) m_MusicObject->setVolume(m_MusicVolume);
 
@@ -364,7 +367,7 @@ void CSound::update()
 					chn->m_SmoothPitch += (1.0 - expf(-dt / (pitch < chn->m_SmoothPitch ? 0.10 : 0.04))) * (pitch - chn->m_SmoothPitch);
 					chn->m_SmoothVolume += (1.0 - expf(-dt / 0.05)) * (vol - chn->m_SmoothVolume);
 					chn->setFrequency(std::max(0.02f, chn->m_SmoothPitch));
-					chn->setVolume(int(chn->m_SmoothVolume * m_SoundVolume));
+					chn->setVolume(int(chn->m_SmoothVolume * m_EngineVolume));
 					break;
 				}
 				case CSoundObj::eWallSkid:

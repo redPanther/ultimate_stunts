@@ -647,6 +647,9 @@ msgstr "Leeg"
 msgid "End the race"
 msgstr "Beëindig de race"
 
+msgid "Engines"
+msgstr "Motoren"
+
 msgid "Enter a name for the server:"
 msgstr "Geef een naam voor de server:"
 

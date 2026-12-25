@@ -21,6 +21,7 @@
 #include <unordered_map>
 
 #include "raceeffects.h"
+#include "rearlights.h"
 #include "signs.h"
 #include "codriver.h"
 #include "renderer.h"
@@ -103,6 +104,8 @@ protected:
 	void updateLamps();
 	static bool hasLight(const CMovingObject *mo); //are the headlights on?
 	void viewLamps();
+	CRearLights m_RearLights;
+	void viewRearLights(); //the glow
 
 	void viewDashboard(unsigned int n);
 	void viewReplayTitle();
