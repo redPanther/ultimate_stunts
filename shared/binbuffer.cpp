@@ -58,8 +58,7 @@ CBinBuffer CBinBuffer::getBuffer(int unsigned &pos, unsigned int maxlen) const
 	ret.resize(maxlen);
 	for(int unsigned i = 0; i < maxlen; i++)
 	{
-		ret[i] = (*this)[pos]; // FIXME: slow
-		pos++;
+		ret[i] = getUint8(pos); // FIXME: slow
 	}
 
 	return ret;
@@ -74,10 +73,9 @@ CBinBuffer &CBinBuffer::operator+=(const Uint8 &i)
 
 Uint8 CBinBuffer::getUint8(int unsigned &pos) const
 {
-	//Removed: there is no exception handling in Ultimate Stunts.
-	//Now the caller is responsible for checking the
-	//length of the binary buffer.
-	//if (pos > this->size()-1) throw(eEndOfBuffer);
+	//A message from the network can be shorter than expected
+	if(pos >= size()) return 0;
+
 	Uint8 ret = (Uint8)(*this)[pos];
 	pos++;
 	return ret;
@@ -130,7 +128,7 @@ CBinBuffer &CBinBuffer::operator+=(const CString &bs)
 CString CBinBuffer::getCString(int unsigned &pos) const
 {
 	CString res;
-	if(pos > this->size() - 1) return ""; //throw(eEndOfBuffer);
+	if(pos >= this->size()) return ""; //throw(eEndOfBuffer);
 	Uint8 ssize = getUint8(pos);
 	if((pos + ssize) > this->size()) return ""; //throw(eEndOfBuffer);
 	for(int i = 0; i < ssize; i++)

@@ -26,6 +26,10 @@
 
 class CClientNet;
 
+//Whether a file may be sent over the network, and saved by the client: only the data that a
+//race needs. All other names are refused, so that nobody can read or write files elsewhere.
+bool isTransferFile(const CString &name);
+
 class CNetFileControl : protected CFileControl
 {
 public:
