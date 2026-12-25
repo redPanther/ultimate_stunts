@@ -364,7 +364,7 @@ void CGameRenderer::updateShadowMaps()
 		}
 
 		m_Signs.draw(center, 1.5 * m_Shader->getShadowRadius());
-		m_Holiday.drawTrees(center, 1.5 * m_Shader->getShadowRadius());
+		m_Holiday.drawPlaces(center, 1.5 * m_Shader->getShadowRadius());
 
 		m_Shader->endShadowMap();
 	}
@@ -632,7 +632,7 @@ void CGameRenderer::renderScene()
 	if(m_UpdateBodyReflection < 0)
 	{
 		m_Signs.draw(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
-		if(!m_Overview) m_Holiday.drawTrees(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
+		if(!m_Overview) m_Holiday.drawPlaces(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
 	}
 
 	if(!m_Settings.m_ReflectionDrawMovingObjects && m_UpdateBodyReflection >= 0)
@@ -677,6 +677,11 @@ void CGameRenderer::renderScene()
 	viewRearLights();
 	if(theWorld->getTrack()->m_Environment.m_Night) viewLamps();
 	if(theWorld->m_Conditions.rain > 0.0) viewRain();
+	if(m_UpdateBodyReflection < 0 && !m_Overview)
+	{
+		m_Holiday.drawBats(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
+		if(!m_InMenu) m_Holiday.updateGoldenEgg();
+	}
 	if(m_UpdateBodyReflection < 0 && !m_Overview && getHoliday() == eNewYear)
 	{
 		//In the menu, and for everybody who has finished

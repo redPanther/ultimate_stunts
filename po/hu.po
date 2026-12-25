@@ -154,6 +154,12 @@ msgstr "Alkalmaz"
 msgid "Applying the new value failed"
 msgstr "Az új érték alkalmazása sikertelen"
 
+msgid "April 1"
+msgstr "Április 1."
+
+msgid "April fool!"
+msgstr "Áprilisi tréfa!"
+
 msgid "Arcade"
 msgstr "Arcade"
 
@@ -658,6 +664,9 @@ msgstr "Vezetési modell"
 msgid "Dust"
 msgstr "Por"
 
+msgid "Easter"
+msgstr "Húsvét"
+
 msgid "Easy"
 msgstr "Könnyű"
 
@@ -873,6 +882,9 @@ msgstr "Grafikai stílus"
 
 msgid "Greek temple"
 msgstr "Görög templom"
+
+msgid "Halloween"
+msgstr "Halloween"
 
 msgid "Handbrake"
 msgstr "Kézifék"
@@ -2128,6 +2140,9 @@ msgstr "Célba értél (várjuk a többi játékost)"
 
 msgid "You have changed single settings."
 msgstr "Egyes beállításokat módosítottál."
+
+msgid "You have found the golden egg!"
+msgstr "Megtaláltad az aranytojást!"
 
 msgid "You need a car first."
 msgstr "Előbb egy autóra van szüksége."

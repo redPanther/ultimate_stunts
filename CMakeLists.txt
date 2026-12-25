@@ -85,7 +85,7 @@ add_library(us_shared STATIC
   shared/binbuffer.cpp shared/bthread.cpp shared/cfile.cpp shared/cstring.cpp
   shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp
   shared/generalmatrix.cpp shared/generalvector.cpp shared/glbfile.cpp
-  shared/hello.cpp shared/holiday.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp shared/stuntsfile.cpp
+  shared/hello.cpp shared/apriljoke.cpp shared/holiday.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp shared/stuntsfile.cpp
   shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/utf8.cpp shared/vector.cpp shared/zipfile.cpp)
 target_include_directories(us_shared PUBLIC shared)
 target_link_libraries(us_shared PUBLIC

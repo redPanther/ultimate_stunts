@@ -686,7 +686,9 @@ void CGameGUI::start()
 		{
 			m_GiveMedals = m_GameType == LocalGame && !m_GameCore->m_StuntMode;
 			m_MedalPanel->m_Times = SMedalTimes();
+			m_GameCore->m_Jokes = true;
 			section = playGame();
+			m_GameCore->m_Jokes = false;
 			m_GiveMedals = false;
 		}
 		else if(section == "hiscore")

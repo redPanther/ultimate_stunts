@@ -16,7 +16,9 @@
  ***************************************************************************/
 
 #include <cstdio>
+#include <utility>
 
+#include "apriljoke.h"
 #include "humanplayer.h"
 
 #include "car.h"
@@ -42,6 +44,8 @@ bool CHumanPlayer::update()
 		float down = m_WinSys->getPlayerControlState(eDown, m_LocalHumanPlayerID);
 		float left = m_WinSys->getPlayerControlState(eLeft, m_LocalHumanPlayerID);
 		float right = m_WinSys->getPlayerControlState(eRight, m_LocalHumanPlayerID);
+
+		if(theAprilJoke.isSwapped()) std::swap(up, down);
 
 		//This is called 'input', as it is the input of the moving object.
 		//But it is the output of the player.
@@ -72,6 +76,7 @@ bool CHumanPlayer::update()
 		if(m_WinSys->playerKeyWasPressed(eShiftDown, m_LocalHumanPlayerID) && carin->m_Gear > (slow ? 0 : 1))
 			carin->m_Gear--;
 
+		//The sound starts when this becomes true
 		carin->m_CarHorn = m_WinSys->playerKeyWasPressed(eHorn, m_LocalHumanPlayerID);
 
 		//Keep it for some time: in a network game, not every state reaches the server

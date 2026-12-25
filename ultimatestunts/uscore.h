@@ -48,6 +48,8 @@ public:
 
 	bool addCamera(unsigned int objid);
 
+	bool m_Jokes = false; //on April 1; only for races where nothing important can be lost
+
 	bool update() override; //true = continue false = leave
 
 	bool readyAndLoad(LoadStatusCallback callBackFun = nullptr) override;
@@ -79,6 +81,7 @@ public:
 	CGraphicWorld *getGraphicWorld();
 
 protected:
+	void drawJokeBorder() const;
 	CGameWinSystem *m_WinSys;
 	CSound *m_SoundSystem;
 	CGameRenderer *m_Renderer;

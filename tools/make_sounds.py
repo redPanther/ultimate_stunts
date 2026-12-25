@@ -157,6 +157,32 @@ def old_impact(seed, length, noise_rate, noise_decay, tones, low=1.0):
 	return fade_out(old_card(drive(sound, 2.5)))
 
 
+def horn():
+	"""Two tones at the same time, like most cars"""
+	t = seconds(0.55)
+	sound = sum(np.sin(2.0 * math.pi * f * n * t + n) / n ** 0.8 for f in (418.0, 522.0) for n in range(1, 9))
+	return fade_out(lowpass(sound, 3500.0) * np.minimum(1.0, t / 0.012), 0.06)
+
+
+def old_horn():
+	t = seconds(0.45)
+	return old_card(fade_out(fm(418.0 * t, 1.0, 2.2) + fm(522.0 * t, 1.0, 2.2), 0.03))
+
+
+def quack():
+	"""A duck: a buzzing tone that goes down, through a mouth that opens and closes"""
+	t = seconds(0.30)
+	pitch = 330.0 - 330.0 * t + 60.0 * np.exp(-t / 0.03)
+	phase = np.cumsum(pitch) / RATE
+	opening = np.sin(math.pi * np.minimum(1.0, t / 0.24)) ** 0.6
+	sound = np.zeros(len(t))
+	for n in range(1, 30):
+		f = n * pitch
+		mouth = np.exp(-((f - 950.0 - 450.0 * opening) / 260.0) ** 2) + 0.8 * np.exp(-((f - 2300.0) / 420.0) ** 2) + 0.05
+		sound += mouth * np.sin(2.0 * math.pi * n * phase)
+	return fade_out(np.tanh(1.5 * sound) * opening * np.minimum(1.0, t / 0.006))
+
+
 def main():
 	os.makedirs(os.path.join(FOLDER, '1990'), exist_ok=True)
 	save('impact_stone', drive(impact_stone(), 3.0), 0.95)
@@ -164,6 +190,9 @@ def main():
 	save('impact_soft', drive(impact_soft(), 2.5), 0.95)
 
 	clang = [(0.0, 620.0, 1.41, 4.0, 0.16, 0.8), (0.05, 910.0, 1.73, 3.0, 0.10, 0.5)]
+	save('horn', horn(), 0.7)
+	save('quack', quack(), 0.85)
+	save('1990/horn', old_horn(), 0.65)
 	save('1990/engine', old_engine(), 0.7)
 	save('1990/skid', old_skid(), 0.65)
 	save('1990/scrape', old_scrape(), 0.65)
