@@ -2,6 +2,12 @@
 
 All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
 
+## Unreleased
+
+### Fixed
+
+- With the manual gearbox, a car that rolled back in the first gear, for example on a slope, had no power at all and couldn't drive on. The LEGO car had this problem with the automatic gearbox too. Versions since 0.9.0 are affected.
+
 ## 1.0.0-rc2 – 2026-12-26
 
 See also the [release notes](doc/releases/1.0.0-rc2.md).
