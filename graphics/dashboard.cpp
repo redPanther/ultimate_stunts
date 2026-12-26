@@ -466,8 +466,8 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	{
 		uiBegin();
 		const bool left = m_GraphicWorld->m_MapLeft;
-		const float width = 0.22 * w, x = left ? 0.01 * w : 0.99 * w, top = h - 10.0 * unit, first = left ? x : x - width;
-		drawTrackMap(x, !left, cockpit ? std::min(top, getFreeTop(w, h, first, first + width)) : top, width, 0.36 * h, theObj);
+		const float width = 0.198 * w, x = left ? 0.01 * w : 0.99 * w, top = h - 10.0 * unit, first = left ? x : x - width;
+		drawTrackMap(x, !left, cockpit ? std::min(top, getFreeTop(w, h, first, first + width)) : top, width, 0.324 * h, theObj);
 		uiEnd();
 		glColor3f(1, 1, 1);
 	}
