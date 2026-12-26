@@ -23,6 +23,16 @@ cmake -S . -B build
 cmake --build build -j
 ```
 
+Or let the script do it, and start the game:
+
+```bash
+./compile.sh run
+```
+
+It works on Linux, FreeBSD, macOS and Windows (MSYS2) and can also run the tests, install the game and
+make packages. `./compile.sh help` shows everything, and the options can be combined, like
+`./compile.sh clean ctest run`.
+
 Without `libvorbis-dev` the game builds as well, but it has no music. `libdbus-1-dev` is only
 needed to show what other music players play.
 
