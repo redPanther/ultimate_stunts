@@ -191,8 +191,8 @@ static void testTimes(const CBinBuffer &track)
 	const CHiscore times = readStuntsTimes(hig);
 	check(times.size() == 3, "times of the original, without the unused ones");
 	if(times.size() != 3) return;
-	check(times[0].name == "Zak McKracken" && times[0].carname == "Porsche/March INDY" && fabsf(times[0].time - 47.55) < 0.001, "driver, car and time");
-	check(times[1].name == "J\xc3\xbcrgen" && fabsf(times[1].time - 65.0) < 0.001, "characters of DOS");
+	check(times[0].name == "Zak McKracken" && times[0].carname == "Porsche/March INDY" && fabs(times[0].time - 47.55) < 0.001, "driver, car and time");
+	check(times[1].name == "J\xc3\xbcrgen" && fabs(times[1].time - 65.0) < 0.001, "characters of DOS");
 	check(times[2].name == "?" && times[2].carname == "no name", "a driver without a name");
 	CBinBuffer wrong = hig;
 	wrong.resize(363);
@@ -223,7 +223,7 @@ static void testTimes(const CBinBuffer &track)
 	importStuntsTimes(times, file);
 	importStuntsTimes(times, file);
 	const CHiscore loaded = CHiscoreFile(file, ORIGINAL_TIMES).getEntries();
-	check(loaded.size() == 3 && loaded[0].name == "Zak McKracken" && fabsf(loaded[1].time - 65.0) < 0.01, "saved once");
+	check(loaded.size() == 3 && loaded[0].name == "Zak McKracken" && fabs(loaded[1].time - 65.0) < 0.01, "saved once");
 	check(CHiscoreFile(file).getEntries().empty(), "separate from the results of this game");
 	deleteDataFile(saved);
 }
@@ -353,7 +353,7 @@ int main(int argc, char *argv[])
 		to.tile = 3;
 		float d = CRuleControl::getSmallestDistance(routes, {4, -1, -1, -1}, from, to);
 		//Two tiles back on route 1, over the whole route 3, to the main route
-		check(fabsf(d - 5.0 * TILESIZE) < 0.1 && from.route == 0 && from.tile == 1, "the shortest legal way");
+		check(fabs(d - 5.0 * TILESIZE) < 0.1 && from.route == 0 && from.tile == 1, "the shortest legal way");
 		routes.pop_back();
 		d = CRuleControl::getSmallestDistance(routes, {4, -1, -1}, from, to);
 		check(d == 0.0 && from.route == 1, "routes that only start on each other");
