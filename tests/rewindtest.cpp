@@ -134,7 +134,7 @@ static void testRewind(const char *track)
 		if(i == 2) race.human.m_TurnFrom = before;
 		const tValues first = record(race, 200);
 		const float time = race.game.goBack(before);
-		if(fabsf(time - before) > 0.12) close = false;
+		if(fabs(time - before) > 0.12) close = false;
 
 		//The saved state can be a bit earlier or later
 		tValues second;
@@ -160,7 +160,7 @@ static void testRewind(const char *track)
 	check(same, "the same happens again");
 
 	const float now = theWorld->m_LastTime;
-	check(fabsf(race.game.goBack(0.0) - std::max(0.0f, now - 20.0f)) < 0.5 || race.game.getOldestTime() > 0.0, "not further than there are states");
+	check(fabs(race.game.goBack(0.0) - std::max(0.0f, now - 20.0f)) < 0.5 || race.game.getOldestTime() > 0.0, "not further than there are states");
 	check(race.game.wasRewound(), "the game knows it");
 }
 
@@ -249,7 +249,7 @@ static void testReplay()
 	}
 	fprintf(stderr, "     %d frames, the last one at %.2f s\n", frames, last);
 	check(ok && frames > 300, "the time only goes forward");
-	check(gap < 0.1 && fabsf(last - 8.0) < 0.1, "without a gap");
+	check(gap < 0.1 && fabs(last - 8.0) < 0.1, "without a gap");
 
 	//Also after it has been read completely, for the time line
 	replayer.rewind();
@@ -314,7 +314,7 @@ static void testSignpost(int number, char *tracks[])
 	check((post.getTarget() - place).dotProduct(direction) > 5.0, "points to where the race goes on");
 	check(post.getMarks().size() > 3, "there are marks on the road");
 	for(const CSignpost::SMark &m : post.getMarks())
-		if(m.direction.abs() < 0.99 || m.direction.abs() > 1.01 || fabsf(m.position.y - place.y) > 3.0) check(false, "with a good position");
+		if(m.direction.abs() < 0.99 || m.direction.abs() > 1.01 || fabs(m.position.y - place.y) > 3.0) check(false, "with a good position");
 	CMatrix right;
 	right.targetZ(-1.0 * direction, true);
 	stand(place, right);
