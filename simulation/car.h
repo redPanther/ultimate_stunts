@@ -116,6 +116,8 @@ public:
 	float getEnginePitch() const;
 	float getEngineSoundBase() const { return m_EngineSoundBaseRPS; }
 	bool isElectric() const { return m_ElectricEngine; }
+	float getEngineVolume() const; //0.0 - 1.0
+	float getGeneratorVolume() const; //0.0 - 1.0; an electric car that brakes with its motor
 
 	CVector m_LampPos; //right headlight, in the coordinates of the body; the left one is mirrored
 	struct

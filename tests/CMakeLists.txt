@@ -358,3 +358,11 @@ add_test_conf(rollback)
 add_test(NAME rollback
   COMMAND rollbacktest --conf=${CMAKE_CURRENT_BINARY_DIR}/rollback/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rollback)
+
+# The sound of electric cars.
+add_executable(electrictest electrictest.cpp)
+target_link_libraries(electrictest PRIVATE us_simulation)
+add_test_conf(electric)
+add_test(NAME electric
+  COMMAND electrictest --conf=${CMAKE_CURRENT_BINARY_DIR}/electric/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/electric)

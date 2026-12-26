@@ -4,6 +4,11 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
+### Added
+
+- **The Blitz GT sounds like an electric car:** a whine that gets higher with the speed, louder with more gas, and a howl while braking. It has only one gear now, and is as fast as before.
+- Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
+
 ### Fixed
 
 - With the manual gearbox, a car that rolled back in the first gear, for example on a slope, had no power at all and couldn't drive on. The LEGO car had this problem with the automatic gearbox too. Versions since 0.9.0 are affected.

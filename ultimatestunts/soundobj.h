@@ -56,6 +56,7 @@ public:
 	enum
 	{
 		eEngine,
+		eGenerator, //an electric car that brakes
 		eSkid,
 		eWallSkid,
 		eCrash,

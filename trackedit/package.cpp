@@ -275,7 +275,7 @@ static CString checkCar(SCarPack &car, const std::vector<SZipEntry> &files, cons
 		const SZipEntry *found = add(file, {".png", ".jpg"});
 		if(found == nullptr || checkImage(*found) != "") return fail(file);
 	}
-	if(const CString file = conf.getValue("sound", "engine"); !isFromGame(file))
+	if(const CString file = conf.getValue("sound", "engine"); !isFromGame(file) && !(file == "" && conf.getValue("sound", "electric") == "true"))
 	{
 		const SZipEntry *found = add(file, {".wav", ".ogg"});
 		if(found == nullptr || found->data.size() < 44) return fail(file);

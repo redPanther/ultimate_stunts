@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Makes the files in data/sounds: impacts on different materials, and the sounds
+Makes the files in data/sounds: impacts on different materials, electric cars, and the sounds
 of the style of 1990. Those of 1990 are made like in the sound cards of that time
 ("AdLib"): two oscillators, of which one changes the phase of the other one, few
 different volumes and a low sample rate.
@@ -183,6 +183,36 @@ def quack():
 	return fade_out(np.tanh(1.5 * sound) * opening * np.minimum(1.0, t / 0.006))
 
 
+def electric_tones(length, tones):
+	"""A sum of tones (frequency, volume) that repeats without a gap: the frequencies are whole numbers"""
+	rng = np.random.default_rng(12)
+	t = seconds(length)
+	return sum(volume * np.sin(2.0 * math.pi * (f * t + rng.random())) for f, volume in tones)
+
+
+def electric_motor():
+	"""
+	An electric motor at 1100 rad/s, or 175 turns per second. The whine is made by the
+	poles of the motor and the teeth of the gear; two almost equal tones make it move.
+	"""
+	r = 175
+	sound = electric_tones(1.0, [(r, 0.18), (2 * r, 0.20), (3 * r, 0.08), (4 * r, 0.20), (6 * r, 0.26),
+		(8 * r, 0.50), (8 * r + 3, 0.24), (7 * r, 0.08), (9 * r, 0.08), (12 * r, 0.20), (12 * r - 4, 0.12),
+		(16 * r, 0.14), (16 * r + 5, 0.08), (24 * r, 0.05)])
+	# The air around it
+	spectrum = np.fft.rfft(np.random.default_rng(13).normal(size=RATE))
+	f = np.fft.rfftfreq(RATE, 1.0 / RATE)
+	air = np.fft.irfft(spectrum * np.exp(-((f - 700.0) / 500.0) ** 2), RATE)
+	return sound + 0.13 * air / np.sqrt(np.mean(air ** 2))
+
+
+def electric_brake():
+	"""The same motor as a generator: a higher and clearer howl"""
+	r = 175
+	return electric_tones(1.0, [(2 * r, 0.12), (6 * r, 0.40), (6 * r + 4, 0.30), (12 * r, 0.32), (12 * r + 7, 0.22),
+		(18 * r, 0.10), (18 * r - 5, 0.08), (5 * r, 0.06), (24 * r, 0.05)])
+
+
 def main():
 	os.makedirs(os.path.join(FOLDER, '1990'), exist_ok=True)
 	save('impact_stone', drive(impact_stone(), 3.0), 0.95)
@@ -192,6 +222,8 @@ def main():
 	clang = [(0.0, 620.0, 1.41, 4.0, 0.16, 0.8), (0.05, 910.0, 1.73, 3.0, 0.10, 0.5)]
 	save('horn', horn(), 0.7)
 	save('quack', quack(), 0.85)
+	save('electric', electric_motor(), 0.8)
+	save('electric_brake', electric_brake(), 0.7)
 	save('1990/horn', old_horn(), 0.65)
 	save('1990/engine', old_engine(), 0.7)
 	save('1990/skid', old_skid(), 0.65)
