@@ -73,6 +73,7 @@ public:
 	float m_BrakeMax;
 
 	CVector m_NeutralPos; //in car coordinates
+	float m_VisibleOffset = 0.0; //m, to the right; where the wheel is drawn, for very narrow cars
 	float m_Mu; //static friction limit on asphalt
 	float m_Roll; //roll friction coefficient on asphalt
 

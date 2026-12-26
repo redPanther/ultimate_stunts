@@ -66,6 +66,8 @@ void CCarWheel::load(CLConfig &cfile, const CString &section)
 	m_cornerStiffness = cfile.getValue(section, "cornerstiffness").toFloat();
 	m_BrakeMax = cfile.getValue(section, "brakemax").toFloat();
 	m_NeutralPos = cfile.getValue(section, "position").toVector();
+	CString visible = cfile.getValue(section, "visible_x"); //only if it is different
+	m_VisibleOffset = visible == "" ? 0.0 : visible.toFloat() - m_NeutralPos.x;
 
 	//This needs a correct m_Radius setting:
 	m_Iinv_eff = 1.0 / (0.5 * cfile.getValue(section, "mass").toFloat() * m_Radius * m_Radius);

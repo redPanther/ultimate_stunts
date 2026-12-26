@@ -127,7 +127,8 @@ static CBinBuffer makeData()
 	return makeFile({{"simd", d}, {"edes", makeText("A test car]4WD")}, {"gnam", makeText("Testcar")}});
 }
 
-static CBinBuffer makeShapes()
+//inside: position of the wheels. With 2 wheels, there are none at the back
+static CBinBuffer makeShapes(int inside = 260, int numWheels = 4)
 {
 	CBinBuffer s;
 	std::vector<std::vector<int>> points;
@@ -135,7 +136,7 @@ static CBinBuffer makeShapes()
 	for(int z : {500, -500})
 		for(int side : {-1, 1})
 		{
-			for(int x : {260, 380})
+			for(int x : {inside, inside + 120})
 			{
 				points.push_back({side * x, 140, z});
 				points.push_back({side * x, 270, z});
@@ -143,13 +144,13 @@ static CBinBuffer makeShapes()
 			}
 		}
 	append(s, points.size(), 1);
-	append(s, 10, 1);
+	append(s, 6 + numWheels, 1);
 	append(s, 2, 1);
 	append(s, 0, 1);
 	for(const std::vector<int> &p : points)
 		for(int c : p) append(s, c & 0xffff, 2);
 	append(s, 0, 4);
-	for(int i = 1; i < 20; i++) append(s, 0, 4);
+	for(int i = 1; i < 2 * (6 + numWheels); i++) append(s, 0, 4);
 	auto part = [&s](int type, std::vector<int> bytes)
 	{
 		append(s, type, 1);
@@ -162,7 +163,7 @@ static CBinBuffer makeShapes()
 	part(4, {52, 48, 1, 3, 7, 5});
 	part(4, {15, 15, 4, 5, 7, 6});
 	part(4, {39, 39, 0, 2, 3, 1});
-	for(int w = 0; w < 4; w++) part(12, {38, 38, 8 + 6 * w, 9 + 6 * w, 10 + 6 * w, 11 + 6 * w, 12 + 6 * w, 13 + 6 * w});
+	for(int w = 0; w < numWheels; w++) part(12, {38, 38, 8 + 6 * w, 9 + 6 * w, 10 + 6 * w, 11 + 6 * w, 12 + 6 * w, 13 + 6 * w});
 	return makeFile({{"car0", s}});
 }
 
@@ -494,6 +495,24 @@ int main(int argc, char *argv[])
 		write("pack.zip", writeZip({{"cars/one.zip", inner}, {"two/CARTWO.RES", data}, {"two/STTWO.P3S", both}, {"readme.txt", data}}));
 		cars = readStuntsCars("pack.zip");
 		check(cars.size() == 2 && cars[0].id == "one" && !cars[0].cockpit.empty() && cars[1].id == "two", "a pack of cars");
+
+		//An older version of a file, in another folder
+		write("versions.zip", writeZip({{"OLD/CARTHREE.RES", shapes}, {"CARTHREE.RES", data}, {"STTHREE.3SH", shapes}, {"SOURCE/STTHREE.3SH", data}}));
+		cars = readStuntsCars("versions.zip");
+		check(cars.size() == 1 && cars[0].data == data && cars[0].shapes == shapes, "the newest version of a car");
+	}
+	{
+		//The physics still needs four wheels, that are not too close to each other
+		SStuntsCar car = {"twowheels", data, makeShapes(260, 2), CBinBuffer(), CBinBuffer()};
+		CString file = importStuntsCar(car);
+		check(file != "" && show(file).time100 > 3.0, "a car with hidden rear wheels");
+		car = {"motorcycle", data, makeShapes(-60), CBinBuffer(), CBinBuffer()};
+		file = importStuntsCar(car);
+		check(file != "" && show(file).time100 > 3.0, "a motorcycle");
+		CDataFile f(file);
+		CLConfig conf(f.useExtern());
+		for(const char *wheels : {"frontwheels", "rearwheels"})
+			check(conf.getValue(wheels, "position").toVector().x > 0.4 && conf.getValue(wheels, "visible_x") != "" && fabs(conf.getValue(wheels, "visible_x").toFloat()) < 0.02, "its wheels");
 	}
 	testCockpit();
 

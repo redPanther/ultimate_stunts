@@ -45,6 +45,9 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ### Fixed
 
+- Imported cars of the original Stunts: cars with hidden rear wheels were rejected, and motorcycles and
+  cars with three wheels fell over.
+- If a car pack also contained older versions of a car, one of these could be imported.
 - The page after a race didn't react to the keyboard or a gamepad, only to the mouse.
 - Replays immediately jumped to their end instead of playing.
 - The game ended on some tracks with crossing side roads, when a car took a wrong way.

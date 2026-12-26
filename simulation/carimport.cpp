@@ -85,11 +85,21 @@ static CString getCarId(const CString &filename, ePart &part)
 std::vector<SStuntsCar> readStuntsCars(const CString &filename)
 {
 	std::map<CString, SStuntsCar> cars;
-	auto add = [&cars](const CString &name, const CBinBuffer &content)
+	std::map<std::pair<CString, ePart>, int> depths;
+	auto add = [&cars, &depths](const CString &name, const CBinBuffer &content)
 	{
 		ePart part = eData;
 		CString id = getCarId(name, part);
 		if(id == "") return;
+
+		//Some packs also contain older versions of a file, in folders such as SOURCE
+		int depth = 0;
+		for(unsigned int i = 0; i < name.length(); i++)
+			if(name[i] == '/' || name[i] == '\\') depth++;
+		auto known = depths.emplace(std::make_pair(id, part), depth);
+		if(!known.second && known.first->second < depth) return;
+		known.first->second = depth;
+
 		SStuntsCar &car = cars[id];
 		car.id = id;
 		(part == eData ? car.data : part == eShapes ? car.shapes : part == eCockpit ? car.cockpit : car.cockpitParts) = content;
@@ -338,8 +348,19 @@ void CModelBuilder::save(const CString &filename) const
 }
 
 //The outside is at the left (-x), like in the other cars
-static void saveWheel(const CString &filename, float radius, float width, const CVector &color)
+struct SAxle
 {
+	float radius = 0.0, width = 0.0;
+	CVector position; //of the right wheel
+	int material = 38;
+	int number = 0;
+	bool hidden = false;
+};
+
+static void saveWheel(const CString &filename, const SAxle &axle)
+{
+	const float radius = axle.radius, width = axle.width;
+	const CVector color = getMaterialColor(axle.material);
 	const int parts = 28, spokes = 5;
 	const float w = 0.5 * width, rim = 0.66 * radius;
 	CModelBuilder model;
@@ -359,6 +380,14 @@ static void saveWheel(const CString &filename, float radius, float width, const 
 			model.polygon(look, {point(x1, r1, a), point(x2, r2, a), point(x2, r2, b), point(x1, r1, b)});
 		}
 	};
+	if(axle.hidden)
+	{
+		//The physics needs the size. A tiny triangle, because a model must not be empty
+		model.polygon(dark, {CVector(0, 0, 0), CVector(0, 0.001, 0), CVector(0, 0, 0.001)});
+		for(float y : {-radius, radius}) model.plane(CVector(-0.1, y, -0.1), CVector(0.1, y, -0.1), CVector(0, y, 0.1), CVector(0, 0, 0));
+		model.save(filename);
+		return;
+	}
 	ring(rubber, -w, rim, -w, 0.90 * radius);
 	ring(rubber, -w, 0.90 * radius, -0.84 * w, radius);
 	ring(rubber, -0.84 * w, radius, 0.84 * w, radius);
@@ -375,14 +404,6 @@ static void saveWheel(const CString &filename, float radius, float width, const 
 	model.plane(CVector(-w, -radius, 0), CVector(-w, radius, 0.3 * radius), CVector(-w, radius, -0.3 * radius), CVector(0, 0, 0));
 	model.save(filename);
 }
-
-struct SAxle
-{
-	float radius = 0.0, width = 0.0;
-	CVector position; //of the right wheel
-	int material = 38;
-	int number = 0;
-};
 
 struct SCarModel
 {
@@ -412,9 +433,26 @@ static bool saveBody(SShape &shape, const CString &folder, SCarModel &car)
 		axle.position += CVector(fabsf(center.x), center.y, center.z);
 		axle.material = p.materials[0];
 	}
+	//Cars with hidden wheels: the others are at the opposite place, but can't be seen
+	if(car.axles[0].number == 0 && car.axles[1].number == 0) return false;
+	for(int i = 0; i < 2; i++)
+	{
+		if(car.axles[i].number > 0) continue;
+		const SAxle &other = car.axles[1 - i];
+		float front = 0.0, back = 0.0;
+		for(const SShape::SPart &p : shape.parts)
+			for(const CVector &v : p.points)
+			{
+				front = std::min(front, v.z);
+				back = std::max(back, v.z);
+			}
+		car.axles[i] = other;
+		car.axles[i].position.z = other.number * (front + back) - other.position.z;
+		car.axles[i].hidden = true;
+	}
 	for(SAxle &axle : car.axles)
 	{
-		if(axle.number == 0 || axle.radius < 0.05) return false;
+		if(axle.radius < 0.05) return false;
 		axle.position = (1.0 / axle.number) * axle.position;
 		axle.width = std::clamp(axle.width, 0.08f, 1.5f);
 	}
@@ -540,8 +578,8 @@ static bool saveBody(SShape &shape, const CString &folder, SCarModel &car)
 	model.plane(CVector(-x, ym, front), CVector(-x, y1, front + slope), CVector(x, ym, front), inside);
 	model.save(folder + "/body.glb");
 
-	saveWheel(folder + "/frontwheel.glb", car.axles[0].radius, car.axles[0].width, getMaterialColor(car.axles[0].material));
-	saveWheel(folder + "/rearwheel.glb", car.axles[1].radius, car.axles[1].width, getMaterialColor(car.axles[1].material));
+	saveWheel(folder + "/frontwheel.glb", car.axles[0]);
+	saveWheel(folder + "/rearwheel.glb", car.axles[1]);
 	return true;
 }
 
@@ -674,7 +712,9 @@ CString importStuntsCar(const SStuntsCar &source)
 		number("mu", i == 0 ? mu : 0.985 * mu);
 		number("roll", 0.01);
 		number("mass", 0.05 * mass);
-		vec("position", axle.position.x, axle.position.y + 0.05, axle.position.z);
+		//Motorcycles and three-wheelers would fall over: this game can't lean into a corner
+		vec("position", std::max(axle.position.x, 0.45f), axle.position.y + 0.05, axle.position.z);
+		if(axle.position.x < 0.45) number("visible_x", axle.position.x);
 		number("suspk", 74.0 * mass);
 		number("suspd", 14.8 * mass);
 		number("tractionstiffness", 25);
