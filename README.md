@@ -46,6 +46,15 @@ cmake --install build --prefix ultimatestunts-windows --strip
 tools/copydlls.sh ultimatestunts-windows
 ```
 
+## Building (FreeBSD)
+
+```sh
+pkg install cmake ninja pkgconf sdl2 sdl2_image openal-soft libvorbis libglvnd dbus gettext-tools
+cmake -S . -B build -G Ninja && cmake --build build
+```
+
+`tools/makefreebsdpackage.sh build ultimatestunts.pkg` makes a package for `pkg add`.
+
 ## Building (macOS)
 
 With [Homebrew](https://brew.sh/):
@@ -75,7 +84,7 @@ GitHub builds the folder for Windows for every new pull request and every change
 [Actions](https://github.com/redPanther/ultimate_stunts/actions) and download the
 artifact `ultimatestunts-...-windows-x64` (you have to be logged in). There are also an installer for
 Windows (`windows-installer`, made with Inno Setup from `desktop/ultimatestunts.iss`), an AppImage for
-Linux (`linux-x86_64`) and disk images for macOS (`macos-Apple`, `macos-Intel`). Settings and
+Linux (`linux-x86_64`), a package for FreeBSD 15 (`freebsd-amd64`) and disk images for macOS (`macos-Apple`, `macos-Intel`). Settings and
 results are in `~/.ultimatestunts`; on Windows in `%APPDATA%\.ultimatestunts`, together with
 the messages of the programs.
 
@@ -109,6 +118,11 @@ that, the installed game keeps its own. `tools/install.sh --uninstall` removes t
 again, but not your results.
 
 For all users: `sudo cmake --install build` (into `/usr/local`).
+
+## Installing (FreeBSD)
+
+`pkg add UltimateStunts-freebsd15-amd64.pkg` installs the game together with its libraries. `pkg delete ultimatestunts`
+removes it, but not your results in `~/.ultimatestunts`.
 
 The icon is `desktop/ultimatestunts.svg`; `tools/makeicon.sh` makes the other pictures
 from it.
