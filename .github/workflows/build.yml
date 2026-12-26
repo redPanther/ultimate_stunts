@@ -1,6 +1,6 @@
 name: Build
 
-# Linux and Windows; macOS is in macos.yml.
+# Linux, FreeBSD and Windows; macOS is in macos.yml.
 # Only when a pull request is opened, and after the merge. To test a branch in between, start
 # this workflow by hand.
 on:
@@ -124,6 +124,62 @@ jobs:
         with:
           name: linux-x86_64
           path: ${{ env.FILE }}
+          compression-level: 0
+
+  freebsd:
+    name: FreeBSD
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      # GitHub has no computers with FreeBSD, so this starts a virtual one
+      - name: Build, test and start the game
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          usesh: true
+          release: "15.2"
+          prepare: |
+            pkg install -y cmake ninja pkgconf sdl2 sdl2_image openal-soft libvorbis libglvnd dbus \
+              gettext-tools git python3 mesa-dri xorg-vfbserver xauth
+          run: |
+            set -e
+            uname -a
+            # The files belong to somebody else here, so git refuses them, and a test needs it
+            git config --global --add safe.directory "$PWD"
+            cmake -S . -B build -G Ninja -DWARNINGS_AS_ERRORS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+            cmake --build build -- -k 0
+            ctest --test-dir build --output-on-failure -j "$(sysctl -n hw.ncpu)"
+            tools/makefreebsdpackage.sh build UltimateStunts-freebsd15-amd64.pkg
+            rm -rf build
+
+            # The installed one, in another folder, like on the computer of a player
+            # The libraries have to come with it
+            pkg delete -fy sdl2 sdl2_image openal-soft libvorbis
+            pkg install -y ./UltimateStunts-freebsd15-amd64.pkg
+            pkg info -d ultimatestunts
+            mkdir /tmp/player && cd /tmp/player
+            export ALSOFT_DRIVERS=null DISPLAY=:9
+            Xvfb :9 -screen 0 1024x768x24 > /dev/null 2>&1 &
+            sleep 3
+            for program in ustunts ustuntstrackedit; do
+              status=0
+              timeout -k 10 20 $program > $program.log 2>&1 || status=$?
+              tail -n 5 $program.log
+              # 124: still running when the time was up, which is what we want
+              if [ $status -ne 124 ]; then
+                echo "::error::$program ended with status $status"
+                cat $program.log
+                exit 1
+              fi
+            done
+            grep "Starting the GUI" ustunts.log
+            echo exit | timeout 20 ustuntsserver
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: freebsd-amd64
+          path: UltimateStunts-freebsd15-amd64.pkg
           compression-level: 0
 
   windows:

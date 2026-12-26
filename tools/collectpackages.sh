@@ -6,7 +6,7 @@ set -e
 shopt -s nullglob
 mkdir -p "$2"
 artifacts="$(cd "$1" && pwd)" output="$(cd "$2" && pwd)" prefix="$3"
-for file in "$artifacts"/linux-x86_64/*.AppImage "$artifacts"/macos-*/*.dmg \
+for file in "$artifacts"/linux-x86_64/*.AppImage "$artifacts"/macos-*/*.dmg "$artifacts"/freebsd-amd64/*.pkg \
   "$artifacts"/windows-installer/*.exe; do
   name=$(basename "$file")
   mv "$file" "$output/$prefix${name#UltimateStunts-}"

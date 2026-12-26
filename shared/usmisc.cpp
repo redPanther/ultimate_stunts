@@ -43,6 +43,10 @@
 #include <climits>
 #include <mach-o/dyld.h>
 #endif
+#ifdef __FreeBSD__
+#include <sys/types.h>
+#include <sys/sysctl.h>
+#endif
 
 
 //The folder that contains the settings and the results of the player
@@ -82,6 +86,11 @@ static CString getProgramDir()
 	static_assert(sizeof(path) >= PATH_MAX);
 	if(_NSGetExecutablePath(link, &size) != 0 || realpath(link, path) == nullptr) return "./";
 	ssize_t length = strlen(path);
+#elif defined(__FreeBSD__)
+	//There usually is no /proc
+	const int name[] = {CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+	size_t size = sizeof(path);
+	ssize_t length = sysctl(name, 4, path, &size, nullptr, 0) == 0 ? strlen(path) : 0;
 #else
 	ssize_t length = readlink("/proc/self/exe", path, sizeof(path) - 1);
 #endif
