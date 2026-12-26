@@ -21,6 +21,11 @@ system+='|libGL|libEGL|libGLX|libGLdispatch|libOpenGL|libGLESv2|libdrm|libgbm|li
 system+='|libasound|libjack|libpipewire-.*|libfontconfig|libfreetype|libharfbuzz|libexpat|libuuid|libz|libcom_err|libgpg-error'
 system+='|libfribidi|libICE|libSM)\.so'
 mkdir -p "$dir/usr/lib"
+# Belongs to the system too, but many don't have it. The game can use libGL instead.
+if ldd "$dir"/usr/bin/* | grep -q libOpenGL; then
+  echo "The programs need libOpenGL, which many computers don't have" >&2
+  exit 1
+fi
 ldd "$dir"/usr/bin/* | sed -n 's|.*=> \(/[^ ]*\) .*|\1|p' | sort -u | while read -r library; do
   if ! [[ "$(basename "$library")" =~ $system ]]; then cp -Lu "$library" "$dir/usr/lib/"; fi
 done
