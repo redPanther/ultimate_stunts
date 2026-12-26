@@ -147,10 +147,9 @@ jobs:
             uname -a
             # The files belong to somebody else here, so git refuses them, and a test needs it
             git config --global --add safe.directory "$PWD"
-            cmake -S . -B build -G Ninja -DWARNINGS_AS_ERRORS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
-            cmake --build build -- -k 0
-            ctest --test-dir build --output-on-failure -j "$(sysctl -n hw.ncpu)"
-            tools/makefreebsdpackage.sh build UltimateStunts-freebsd15-amd64.pkg
+            # This also tests the script
+            ./compile.sh ctest pack
+            mv packages/UltimateStunts-freebsd15-amd64.pkg .
             rm -rf build
 
             # The installed one, in another folder, like on the computer of a player

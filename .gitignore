@@ -1,6 +1,9 @@
 # CMake build directories
 /build*/
 
+# Made by compile.sh pack
+/packages/
+
 # Created when running from the source tree
 /ultimatestunts.conf
 /saveddata/
