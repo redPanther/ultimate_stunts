@@ -31,6 +31,11 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - **Easier steering with the keyboard:** at high speeds, a key only steers as much as the corner needs, and not always as much as possible. When it is held longer, and with the handbrake, it is the full steering. It is on by default, and can be switched off in the game settings.
 - **New track map:** it is at the left side now, or at the right side if you like that more. The road is thicker and has round corners, and your car is an arrow that shows the direction.
 - **FreeBSD:** a package for FreeBSD 15, which is built and tested like the ones for the other systems.
+- Turn back time: hold B (on a gamepad: D-pad down) in a quick race with one player, and the race runs
+  backwards for up to 20 seconds. All cars and the clock go on from there. A race in which you have done
+  this gives no best time, medal or ghost.
+- A signpost: after a spin, next to the road or in the wrong direction, an arrow and marks on the road
+  show where the race goes on. It can be switched off in the settings.
 - Typing the beginning of a name, or of a word in it, finds a track or a car in the list.
 - **Medals:** gold, silver and bronze for good times in a quick race. A computer player sets the times on every track, with the same car as yours; so a jeep can win gold too. They are shown after the race, while loading, and in the list of the tracks. No medals for races for stunt points, or if the computer player doesn't reach the finish.
 - **Car radio:** when another song starts, a radio like in the nineties shows its title for some seconds. It can be switched off in the sound settings. For your own music in the folder `music`, it uses the title and artist in the `.ogg` files.
@@ -40,6 +45,8 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ### Fixed
 
+- The page after a race didn't react to the keyboard or a gamepad, only to the mouse.
+- Replays immediately jumped to their end instead of playing.
 - The game ended on some tracks with crossing side roads, when a car took a wrong way.
 - Music with another sample rate than 44.1 kHz had the wrong speed, and mono files were twice as fast.
 - The game ended if there was no music, or a damaged music file.

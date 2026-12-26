@@ -942,6 +942,10 @@ msgstr "Rodovia, rampa"
 msgid "Hiscore"
 msgstr "Recordes"
 
+#, c-format
+msgid "Hold %s: turn back time"
+msgstr "Segure %s: voltar no tempo"
+
 msgid "Holidays"
 msgstr "Feriados"
 
@@ -1670,6 +1674,12 @@ msgstr "Mostra a próxima curva e a velocidade dela. Vermelho significa que voc�
 msgid "Shows the title when another song starts."
 msgstr "Mostra o título quando outra música começa."
 
+msgid "Shows the way after a spin, or when you have left the road."
+msgstr "Mostra o caminho depois de rodar ou de sair da pista."
+
+msgid "Signpost"
+msgstr "Seta de direção"
+
 msgid "Silver"
 msgstr "Prata"
 
@@ -1911,6 +1921,9 @@ msgstr "Falta uma peça na pista %s: %s"
 msgid "The track must be selected on the server"
 msgstr "A pista deve ser selecionada no servidor"
 
+msgid "There are no best times or medals in this race any more."
+msgstr "Não há mais recordes nem medalhas nesta corrida."
+
 msgid "There are no tiles in this file"
 msgstr "Não há peças neste arquivo"
 
@@ -2033,6 +2046,9 @@ msgstr "Túnel, entrada"
 
 msgid "Tunnel on Surface"
 msgstr "Túnel na superfície"
+
+msgid "Turn back time"
+msgstr "Voltar no tempo"
 
 msgid "Undo"
 msgstr "Desfazer"

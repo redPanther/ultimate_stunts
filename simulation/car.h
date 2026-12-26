@@ -21,6 +21,7 @@
 #include "movingobject.h"
 
 #include "carengine.h"
+#include "carinput.h"
 #include "carwheel.h"
 #include "carrulestatus.h"
 
@@ -184,6 +185,29 @@ public:
 	//Time difference with the ghost at the same place; negative = faster
 	float m_GhostDelta = 0.0;
 	bool m_HasGhostDelta = false;
+
+	/*
+	Everything that changes during a race, for going back in time. A new variable that has an influence on
+	the race also belongs here; the test "rewind" notices if something is missing.
+	*/
+	struct SState
+	{
+		CVector position, velocity, angularVelocity, force, torque;
+		CMatrix orientation;
+		std::vector<CBody> bodies;
+		CCollisionFace ground;
+		CCarInput input;
+		CCarEngine engine;
+		CCarWheel wheels[4];
+		CCarRuleStatus ruleStatus;
+		SRace race;
+		SStunts stunts;
+		int simState;
+		float desiredSteering, slipAngle, landingAngle, flightTime, brakeLight, ghostDelta;
+		bool powerGear, hasLanded, airTrick, hasGhostDelta;
+	};
+	SState getState() const;
+	void setState(const SState &s);
 
 	const CVector &getBodySize() const { return m_BodySize; }
 	float getMaxSteeringAngle() const { return m_FrontSteerMax; }

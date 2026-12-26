@@ -108,6 +108,12 @@ protected:
 	void openPanel(float time);
 	bool updatePanel(); //false = leave the race
 
+	//Going back in time, as long as the key is held
+	bool m_Rewinding = false, m_RewindHint = false;
+	float m_RewindKeyTime = -1.0, m_RewindTime = 0.0, m_RewindFrom = 0.0, m_RewindSpeed = 0.0;
+	bool startRewind(); //if the key is held long enough
+	void updateRewind();
+
 	CHighlights m_Highlights;
 	bool canShowHighlights() const;
 	void updateHighlights();

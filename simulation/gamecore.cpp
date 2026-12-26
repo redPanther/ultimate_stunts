@@ -353,6 +353,7 @@ bool CGameCore::update()
 	}
 	m_RaceStatus.update();
 	if(m_GameType == eLocalGame) m_Stunts.update();
+	if(!theWorld->m_Paused && canRewind()) saveSnapshot();
 	if(m_GameType == eLocalGame && allHumansReady()) retval = false;
 
 	//Do the chatsystem message delivery
@@ -419,6 +420,61 @@ void CGameCore::setPause(bool pause)
 	{
 		m_TimerOffset = m_GlobalTimeAccel * m_Timer.getTime() - theWorld->m_LastTime;
 	}
+}
+
+bool CGameCore::canRewind() const
+{
+	if(m_GameType != eLocalGame || m_Demo || !m_AllowRewind || theWorld->m_LastTime <= 0.0) return false;
+	const CCar *human = nullptr;
+	for(const CPlayer *p : m_Players)
+	{
+		if(!p->isHuman()) continue;
+		if(human != nullptr) return false; //it would not be fair for the others
+		human = (const CCar *)theWorld->getMovingObject(p->m_MovingObjectId);
+	}
+	if(human == nullptr) return false;
+	//Also after a crash, but not after the finish: that is the result
+	return human->m_RuleStatus.state == CCarRuleStatus::eRacing || human->m_RuleStatus.state == CCarRuleStatus::eCrashed;
+}
+
+void CGameCore::saveSnapshot()
+{
+	const float interval = 0.2, duration = 20.0; //s
+	const float now = theWorld->m_LastTime;
+	if(!m_Snapshots.empty() && now < m_Snapshots.back().time + interval) return;
+
+	SSnapshot s;
+	s.time = now;
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+		s.cars.push_back(((const CCar *)theWorld->getMovingObject(i))->getState());
+	for(const CPlayer *p : m_Players) s.players.push_back(p->getState());
+	s.rules = ((const CRuleControl *)m_Simulations[0])->getState();
+	s.raceStatus = m_RaceStatus;
+	s.stunts = m_Stunts;
+	s.recordedSize = m_Recorder != nullptr ? m_Recorder->getRecordedSize() : 0;
+	m_Snapshots.push_back(std::move(s));
+	while(m_Snapshots.front().time < now - duration) m_Snapshots.pop_front();
+}
+
+float CGameCore::goBack(float time)
+{
+	if(m_Snapshots.empty()) return theWorld->m_LastTime;
+	while(m_Snapshots.size() > 1 && 0.5 * (m_Snapshots.back().time + m_Snapshots[m_Snapshots.size() - 2].time) > time) m_Snapshots.pop_back();
+
+	const SSnapshot &s = m_Snapshots.back();
+	theWorld->m_LastTime = s.time;
+	for(unsigned int i = 0; i < s.cars.size(); i++) ((CCar *)theWorld->getMovingObject(i))->setState(s.cars[i]);
+	for(unsigned int i = 0; i < s.players.size(); i++) m_Players[i]->setState(s.players[i]);
+	((CRuleControl *)m_Simulations[0])->setState(s.rules);
+	m_RaceStatus = s.raceStatus;
+	m_Stunts = s.stunts;
+	if(m_Recorder != nullptr) m_Recorder->goBack(s.recordedSize);
+	if(m_Ghost != nullptr) m_Ghost->goBack(s.time);
+	m_WasRewound = true;
+
+	theWorld->m_Paused = false;
+	m_TimerOffset = m_GlobalTimeAccel * m_Timer.getTime() - s.time;
+	return s.time;
 }
 
 void CGameCore::setReplayTime(float t)
@@ -534,6 +590,8 @@ bool CGameCore::loadMovObjData()
 	}
 	m_RaceStatus.reset();
 	m_Stunts.reset();
+	m_Snapshots.clear();
+	m_WasRewound = false;
 	return true;
 }
 
@@ -571,6 +629,7 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 				if(status.state != CCarRuleStatus::eFinished) time = -1.0;
 				if(theWorld->m_StuntMode)
 					time = theWorld->m_LastTime > 0.0 ? theCar->m_Stunts.points : -1.0; //also counts after a crash
+				if(m_WasRewound) time = -1.0;
 
 				SHiscoreEntry e;
 				e.name = m_Players[i]->m_Name;

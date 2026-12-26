@@ -54,7 +54,8 @@ enum eGlobalKey
 {
 	eNextSong = 0,
 	ePause = 1,
-	eQuit = 2 //end the race
+	eQuit = 2, //end the race
+	eRewind = 3 //as long as it is held
 };
 
 /*
@@ -80,6 +81,8 @@ public:
 	float getPlayerControlState(ePlayerControl ctl, unsigned int player);
 	bool playerKeyWasPressed(ePlayerKey key, unsigned int player);
 	bool globalKeyWasPressed(eGlobalKey key);
+	bool globalKeyIsDown(eGlobalKey key);
+	CString getKeyLabel(eGlobalKey key) const; //on the gamepad, if that was used last
 
 	//The gamepad of a player, for rumble; -1 if there is none
 	int getPlayerGamepad(unsigned int player) const;

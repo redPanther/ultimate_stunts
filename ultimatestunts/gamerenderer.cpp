@@ -46,6 +46,7 @@ CGameRenderer::CGameRenderer()
 	m_Shader = nullptr;
 	m_ShowEffects = true;
 	m_ShowCoDriver = theMainConfig->getValue("simulation", "co_driver") != "false";
+	m_UseSignpost = theMainConfig->getValue("simulation", "signpost") != "false";
 	m_ShaderShadowSize = 0;
 	updateShader();
 	updateRetroScreen();
@@ -60,6 +61,7 @@ bool CGameRenderer::reloadConfiguration()
 	if(!m_GraphicWorld->reloadConfiguration()) return false;
 	m_ShowEffects = theMainConfig->getValue("animation", "effects") != "false";
 	m_ShowCoDriver = theMainConfig->getValue("simulation", "co_driver") != "false";
+	m_UseSignpost = theMainConfig->getValue("simulation", "signpost") != "false";
 
 	updateShader();
 	updateRetroScreen();
@@ -170,6 +172,7 @@ bool CGameRenderer::loadObjData()
 	m_Signs.reset();
 	m_Holiday.reset();
 	for(CCoDriver &c : m_CoDrivers) c.reset();
+	for(CSignpost &s : m_Signposts) s.reset();
 	m_RoofHeight.clear();
 	return m_GraphicWorld->loadObjects();
 }
@@ -252,6 +255,7 @@ void CGameRenderer::updateView()
 
 			//3D part
 			selectCamera(i);
+			updateSignpost(i);
 			updateShadowMaps();
 			updateMirrors();
 			const int height = theWinSystem->getHeight();
@@ -268,6 +272,7 @@ void CGameRenderer::updateView()
 				viewMirrors(); //after the names, which would be visible in the glass
 				viewDashboard(m_Cameras[i]->getTrackedObject());
 				if(m_ShowCoDriver) viewCoDriver(i);
+				viewSignpostArrow(m_Signposts[i]);
 				viewPowerGear(m_Cameras[i]->getTrackedObject());
 			}
 			//fprintf(stderr, "Viewport output: %.5f\n\n\n", _DebugTimer.getTime() - tcam);
@@ -760,6 +765,13 @@ void CGameRenderer::renderScene()
 	{
 		if(m_Shader != nullptr) m_Shader->end();
 		return; //don't draw moving objects
+	}
+
+	if(m_UpdateBodyReflection < 0 && m_MirrorObject < 0 && !m_Overview && m_Signposts[m_CurrentCamera].getStrength() > 0.0)
+	{
+		if(m_Shader != nullptr) m_Shader->end();
+		viewSignpostMarks(m_Signposts[m_CurrentCamera]);
+		if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 	}
 
 	if(m_ShowEffects && m_UpdateBodyReflection < 0)
@@ -1489,9 +1501,22 @@ void CGameRenderer::viewReplayTitle()
 	uiBegin();
 	uiRoundRect(0, 0, w, bar, 0, SUIColor(0, 0, 0));
 	uiRoundRect(0, h - bar, w, bar, 0, SUIColor(0, 0, 0));
-	uiText(24.0 * u, h - 0.5 * bar, 20.0 * u, _("Slow motion"), SUIColor(1.0, 0.45, 0.35));
-	uiText(w - 24.0 * u, h - 0.5 * bar, 20.0 * u, m_ReplayTitle, uiHighlightColor, eUIRight);
-	uiText(0.5 * w, 0.5 * bar, 13.0 * u, _("Enter or Esc: skip"), uiDimTextColor, eUICenter);
+	if(m_RewoundTime >= 0.0)
+	{
+		const float y = h - 0.5 * bar, size = 9.0 * u;
+		for(float x : {24.0f * u, 24.0f * u + 1.5f * size}) uiPolygon({x, y, x + 1.5f * size, y + size, x + 1.5f * size, y - size}, SUIColor(0.45, 0.75, 1.0));
+		uiText(64.0 * u, y, 20.0 * u, _("Turn back time"), SUIColor(0.45, 0.75, 1.0));
+		uiText(w - 24.0 * u, y, 20.0 * u, CString().format("-%.1f s", 20, m_RewoundTime), uiHighlightColor, eUIRight);
+		uiTextFit(0.5 * w, 0.5 * bar, 13.0 * u, _("There are no best times or medals in this race any more."), uiDimTextColor, w - 48.0 * u, eUICenter);
+	}
+	else
+	{
+		uiText(24.0 * u, h - 0.5 * bar, 20.0 * u, _("Slow motion"), SUIColor(1.0, 0.45, 0.35));
+		uiText(w - 24.0 * u, h - 0.5 * bar, 20.0 * u, m_ReplayTitle, uiHighlightColor, eUIRight);
+		CString text = _("Enter or Esc: skip");
+		if(m_ReplayHint != "") text += "     " + m_ReplayHint;
+		uiTextFit(0.5 * w, 0.5 * bar, 13.0 * u, text, uiDimTextColor, w - 48.0 * u, eUICenter);
+	}
 	uiEnd();
 
 	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
@@ -1513,6 +1538,91 @@ void CGameRenderer::viewPowerGear(unsigned int n)
 	float u = std::min(m_ViewportW / 800.0, m_ViewportH / 600.0), blink = 0.5 + 0.5 * sinf(12.0 * theWorld->m_LastTime);
 	uiText(0.5 * m_ViewportW, 0.80 * m_ViewportH, 26.0 * u, _("POWER GEAR"),
 		SUIColor(1.0, 0.45 + 0.45 * blink, 0.10), eUICenter);
+	uiEnd();
+
+	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);
+	glEnable(GL_LIGHTING);
+}
+
+void CGameRenderer::updateSignpost(unsigned int n)
+{
+	const CMovingObject *mo = theWorld->getMovingObject(m_Cameras[n]->getTrackedObject());
+	if(m_UseSignpost && m_ShowSignpost && m_ShowDashboards && !m_ShowReplayTitle && !m_Overview && !m_InMenu &&
+		m_Cameras[n]->getTrackedObject() == int(m_Cameras[n]->m_PrimaryTarget) && mo->getType() == CMessageBuffer::car)
+		m_Signposts[n].update(*(const CCar *)mo);
+	else if(m_Signposts[n].getStrength() > 0.0)
+		m_Signposts[n].reset();
+}
+
+//Arrows on the road; the light runs into the right direction
+void CGameRenderer::viewSignpostMarks(const CSignpost &s)
+{
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT | GL_POLYGON_BIT);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_CULL_FACE);
+	glDisable(GL_FOG);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE);
+	glEnable(GL_POLYGON_OFFSET_FILL);
+	glPolygonOffset(-3.0, -6.0);
+	glBindTexture(GL_TEXTURE_2D, 0); //no texture
+
+	const float width = 1.7, length = 3.4, thickness = 1.5; //m; long, because they are seen from a low position
+	glBegin(GL_QUADS);
+	for(unsigned int i = 0; i < s.getMarks().size(); i++)
+	{
+		const CSignpost::SMark &m = s.getMarks()[i];
+		const CVector side = m.direction.crossProduct(m.normal), middle = m.position + 0.03 * m.normal;
+		const float light = 0.5 + 0.5 * cosf(7.0 * theWorld->m_LastTime - 0.9 * i);
+		glColor4f(1.0, 0.62 + 0.30 * light, 0.10 + 0.25 * light, s.getStrength() * (0.45 + 0.45 * light));
+		for(float w : {-width, width})
+			for(const CVector &p : {middle + 0.5 * length * m.direction, middle - 0.5 * length * m.direction + w * side,
+				middle - (0.5 * length + thickness) * m.direction + w * side, middle + (0.5 * length - thickness) * m.direction})
+				glVertex3f(p.x, p.y, p.z);
+	}
+	glEnd();
+	glPopAttrib();
+}
+
+//Like the needle of a compass that lies in front of the driver
+void CGameRenderer::viewSignpostArrow(const CSignpost &s)
+{
+	if(s.getStrength() <= 0.0) return;
+	const CVector way = s.getTarget() - m_Camera->getPosition();
+	const CVector right = m_Camera->getOrientation() * CVector(1, 0, 0);
+	CVector ahead = CVector(0, 1, 0).crossProduct(right);
+	const float angle = atan2f(way.dotProduct(right), way.dotProduct(ahead));
+
+	if(m_Settings.m_ZBuffer) glDisable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glDisable(GL_FOG);
+	glDisable(GL_LIGHTING);
+	glLoadIdentity();
+
+	uiBegin();
+	const float u = std::min(m_ViewportW / 800.0, m_ViewportH / 600.0), size = 36.0 * u;
+	const float x = 0.5 * m_ViewportW, y = 0.79 * m_ViewportH, c = cosf(angle), si = sinf(angle);
+	auto draw = [&](float grow, float shift, const SUIColor &color)
+	{
+		//Convex parts of an arrow that points forwards
+		const std::vector<std::vector<float>> parts = {
+			{0.0f, 1.0f + 1.6f * grow, 0.72f + 1.5f * grow, 0.05f - grow, -0.72f - 1.5f * grow, 0.05f - grow},
+			{0.28f + grow, 0.06f, 0.28f + grow, -0.85f - grow, -0.28f - grow, -0.85f - grow, -0.28f - grow, 0.06f}};
+		for(std::vector<float> p : parts)
+		{
+			for(unsigned int i = 0; i < p.size(); i += 2)
+			{
+				const float px = c * p[i] + si * p[i + 1], py = c * p[i + 1] - si * p[i], scale = 1.0 - 0.22 * py;
+				p[i] = x + size * scale * px;
+				p[i + 1] = y + shift + 0.52 * size * scale * py;
+			}
+			uiPolygon(p, color);
+		}
+	};
+	const float light = 0.5 + 0.5 * sinf(7.0 * theWorld->m_LastTime), alpha = s.getStrength();
+	draw(0.10, -4.0 * u, SUIColor(0.0, 0.0, 0.0, 0.55 * alpha));
+	draw(0.0, 0.0, SUIColor(1.0, 0.66 + 0.22 * light, 0.12 + 0.2 * light, alpha));
 	uiEnd();
 
 	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);

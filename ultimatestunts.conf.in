@@ -295,6 +295,9 @@ key_help = true
 #meta Road signs?|YESNO
 road_signs = true
 
+#meta Signpost (shows the way after a spin)?|YESNO
+signpost = true
+
 #meta Co-driver (shows the next corner and its speed)?|YESNO
 co_driver = true
 
@@ -370,6 +373,10 @@ nextsong = f1
 #meta |KEY
 pause = p
 
+#Turn back time, as long as it is held; only in quick races with one player
+#meta |KEY
+rewind = b
+
 #meta Dead zone of gamepads and joysticks, in percent
 deadzone = 15
 
@@ -403,6 +410,8 @@ pause = joy0button6
 quit = joy0button4
 #meta |KEY
 handbrake = joy0button0
+#meta |KEY
+rewind = joy0button12
 #meta Vibration at collisions?|YESNO
 rumble = true
 

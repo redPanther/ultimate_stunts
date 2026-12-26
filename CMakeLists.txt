@@ -117,7 +117,7 @@ add_library(us_simulation STATIC
   simulation/clientsim.cpp simulation/collisiondata.cpp
   simulation/collisiondetector.cpp simulation/collisionface.cpp
   simulation/championship.cpp simulation/collisionmodel.cpp
-  simulation/conditions.cpp simulation/codriver.cpp simulation/drivingaid.cpp simulation/drivingline.cpp simulation/gamecore.cpp simulation/ghost.cpp
+  simulation/conditions.cpp simulation/codriver.cpp simulation/drivingaid.cpp simulation/drivingline.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/signpost.cpp
   simulation/handling.cpp simulation/hiscore.cpp
   simulation/hiscorefile.cpp simulation/material.cpp simulation/message.cpp
   simulation/messagebuffer.cpp simulation/metaserver.cpp

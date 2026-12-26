@@ -942,6 +942,10 @@ msgstr "Voie rapide, tremplin"
 msgid "Hiscore"
 msgstr "Meilleur score"
 
+#, c-format
+msgid "Hold %s: turn back time"
+msgstr "Maintenir %s : remonter le temps"
+
 msgid "Holidays"
 msgstr "Jours de fête"
 
@@ -1670,6 +1674,12 @@ msgstr "Annonce le prochain virage et sa vitesse. Rouge : vous allez trop vite."
 msgid "Shows the title when another song starts."
 msgstr "Affiche le titre quand un autre morceau commence."
 
+msgid "Shows the way after a spin, or when you have left the road."
+msgstr "Montre le chemin après un tête-à-queue ou hors de la route."
+
+msgid "Signpost"
+msgstr "Flèche de direction"
+
 msgid "Silver"
 msgstr "Argent"
 
@@ -1911,6 +1921,9 @@ msgstr "Il manque une pièce au circuit %s : %s"
 msgid "The track must be selected on the server"
 msgstr "Le circuit doit être sélectionné sur le serveur"
 
+msgid "There are no best times or medals in this race any more."
+msgstr "Plus de meilleurs temps ni de médailles dans cette course."
+
 msgid "There are no tiles in this file"
 msgstr "Il n'y a pas de pièces dans ce fichier"
 
@@ -2033,6 +2046,9 @@ msgstr "Tunnel, entrée"
 
 msgid "Tunnel on Surface"
 msgstr "Tunnel en surface"
+
+msgid "Turn back time"
+msgstr "Remonter le temps"
 
 msgid "Undo"
 msgstr "Annuler"

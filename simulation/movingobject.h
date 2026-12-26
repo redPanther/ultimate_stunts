@@ -105,6 +105,7 @@ public:
 
 	//Timing of network communication
 	float m_LastUpdateTime, m_LastNetworkUpdateTime;
+	bool m_AnyTime = false; //the data comes from a replay, which can also be read again or in advance
 
 protected:
 	CVector m_CameraPos; //the relative position of the inside camera

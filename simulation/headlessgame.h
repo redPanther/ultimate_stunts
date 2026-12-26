@@ -29,6 +29,7 @@ public:
 
 		m_RaceStatus.update();
 		m_Stunts.update();
+		if(!theWorld->m_Paused && canRewind()) saveSnapshot();
 
 		theWorld->m_ChatSystem.loopBack();
 		theWorld->m_ChatSystem.deliverMessages();

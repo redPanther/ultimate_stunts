@@ -15,6 +15,7 @@
 
 
 #include "usgl.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 
@@ -48,6 +49,31 @@ void CRaceEffects::reset()
 	for(int i = 0; i < 4; i++) state.wheels[i].active = false;
 	state.damage = 0.0;
 	m_Cars.assign(theWorld->getNumObjects(CDataObject::eMovingObject), state);
+}
+
+void CRaceEffects::goBack(float time)
+{
+	//In the order of their age, so that the oldest ones are replaced first
+	std::sort(m_Marks.begin(), m_Marks.end(), [](const SMark &a, const SMark &b)
+		{ return a.time < b.time; });
+	while(!m_Marks.empty() && m_Marks.back().time > time) m_Marks.pop_back();
+	m_NextMark = 0;
+	m_Sparks.clear();
+
+	for(unsigned int i = 0; i < m_Cars.size() && i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	{
+		const CMovingObject *mo = theWorld->getMovingObject(i);
+		if(mo->getType() != CMessageBuffer::car) continue;
+		SCarState &state = m_Cars[i];
+		for(SWheelTrack &w : state.wheels) w.active = false;
+		state.damage = ((const CCar *)mo)->m_RuleStatus.m_Damage;
+		for(unsigned int d = state.dents.size(); d-- > 0;)
+		{
+			if(state.dentDamage[d] <= state.damage) continue;
+			state.dents.erase(state.dents.begin() + d);
+			state.dentDamage.erase(state.dentDamage.begin() + d);
+		}
+	}
 }
 
 const std::vector<CSceneShader::SDent> &CRaceEffects::getDents(unsigned int movObj) const
@@ -151,6 +177,7 @@ void CRaceEffects::updateSkidMarks(const CCar *car, SCarState &state)
 			mark.corners[3] = contact - side;
 			mark.strength[0] = track.strength;
 			mark.strength[1] = strength;
+			mark.time = theWorld->m_LastTime;
 			mark.soft = ground->material != nullptr && ground->material->m_Roll > SOFT_ROLL;
 			if(m_Marks.size() < MAX_MARKS)
 				m_Marks.push_back(mark);
@@ -325,10 +352,15 @@ void CRaceEffects::updateDents(const CCar *car, SCarState &state)
 	if(state.dents.size() < CSceneShader::MAX_DENTS)
 	{
 		state.dents.push_back(dent);
+		state.dentDamage.push_back(state.damage);
 		return;
 	}
 	unsigned int smallest = 0;
 	for(unsigned int i = 1; i < state.dents.size(); i++)
 		if(state.dents[i].depth < state.dents[smallest].depth) smallest = i;
-	if(dent.depth > state.dents[smallest].depth) state.dents[smallest] = dent;
+	if(dent.depth > state.dents[smallest].depth)
+	{
+		state.dents[smallest] = dent;
+		state.dentDamage[smallest] = state.damage;
+	}
 }

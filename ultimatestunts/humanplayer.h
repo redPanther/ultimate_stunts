@@ -40,6 +40,7 @@ public:
 	CDrivingAid m_Aid;
 
 	bool update() override;
+	void setState(const std::any & /*state*/) override { m_ResetTime = -1000.0; }
 	bool isHuman() const override { return true; }
 
 protected:

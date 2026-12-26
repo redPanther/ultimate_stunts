@@ -942,6 +942,10 @@ msgstr "Snelweg, schans"
 msgid "Hiscore"
 msgstr "Hiscore"
 
+#, c-format
+msgid "Hold %s: turn back time"
+msgstr "%s vasthouden: tijd terugdraaien"
+
 msgid "Holidays"
 msgstr "Feestdagen"
 
@@ -1670,6 +1674,12 @@ msgstr "Toont de volgende bocht en de snelheid. Rood betekent dat je te snel gaa
 msgid "Shows the title when another song starts."
 msgstr "Toont de titel als een ander nummer begint."
 
+msgid "Shows the way after a spin, or when you have left the road."
+msgstr "Wijst de weg na een spin of naast de weg."
+
+msgid "Signpost"
+msgstr "Wegwijzer"
+
 msgid "Silver"
 msgstr "Zilver"
 
@@ -1911,6 +1921,9 @@ msgstr "De baan %s mist een onderdeel: %s"
 msgid "The track must be selected on the server"
 msgstr "De track moet geselecteerd worden op de server"
 
+msgid "There are no best times or medals in this race any more."
+msgstr "In deze race zijn er geen besttijden en medailles meer."
+
 msgid "There are no tiles in this file"
 msgstr "Er zijn geen onderdelen in dit bestand"
 
@@ -2033,6 +2046,9 @@ msgstr "Tunnel, ingang"
 
 msgid "Tunnel on Surface"
 msgstr "Tunnel aan de oppervlakte"
+
+msgid "Turn back time"
+msgstr "Tijd terugdraaien"
 
 msgid "Undo"
 msgstr "Ongedaan maken"

@@ -43,6 +43,9 @@ public:
 
 	bool update() override;
 
+	//The race goes on at an earlier time. After that, it can't become the best one any more
+	void goBack(float time);
+
 	bool isLoaded() const { return !m_Samples.empty(); }
 	float getTotalTime() const { return m_TotalTime; }
 
@@ -76,6 +79,7 @@ protected:
 		unsigned int nearest; //the ghost was here at this position
 	};
 	std::vector<SRecorder> m_Recorders;
+	bool m_Counts = true;
 
 	bool load();
 	void save(const SRecorder &recorder, float totalTime);

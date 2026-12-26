@@ -35,7 +35,34 @@ using namespace std;
   *@author CJP
   */
 
-class CRuleControl : public CSimulation
+struct SRuleState
+{
+	struct SRoutePos
+	{
+		unsigned int route;
+		unsigned int tile;
+	};
+
+	//Putting cars back on the road
+	struct SCheckpoint
+	{
+		SRoutePos pos;
+		CVector position;
+		CMatrix orientation;
+	};
+	struct SResetState
+	{
+		vector<SCheckpoint> checkpoints; //good places where the car has been
+		unsigned int next; //index of the place for the next reset
+		float lastTime;
+	};
+	vector<SResetState> m_ResetStates; //for every car
+
+	bool m_BeforeStart; //true as long as t < 0
+	vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
+};
+
+class CRuleControl : public CSimulation, public SRuleState
 {
 public:
 	CRuleControl();
@@ -47,18 +74,16 @@ public:
 	//Duration (s) of a game about stunt points
 	static float getStuntTime();
 
-	struct SRoutePos
-	{
-		unsigned int route;
-		unsigned int tile;
-	};
 	//The way back from a position to the nearest one where the car was legally; public for the tests
 	static float getSmallestDistance(const std::vector<CTrack::CRoute> &routes, const std::vector<int> &lastPosition, SRoutePos &from, SRoutePos to);
 	static float getDirectDistance(const std::vector<CTrack::CRoute> &routes, SRoutePos from, SRoutePos to);
 
+	//Everything that changes during a race, for going back in time
+	const SRuleState &getState() const { return *this; }
+	void setState(const SRuleState &s) { static_cast<SRuleState &>(*this) = s; }
+
 protected:
 	bool m_FirstUpdate; //only true on the first iteration
-	bool m_BeforeStart; //true as long as t < 0
 
 	bool findStartFinish();
 
@@ -75,20 +100,6 @@ protected:
 	int m_StartX, m_StartY, m_StartH, m_StartRot, m_StartIndex,
 		m_FinishX, m_FinishY, m_FinishH, m_FinishRot, m_FinishIndex;
 
-	//Putting cars back on the road
-	struct SCheckpoint
-	{
-		SRoutePos pos;
-		CVector position;
-		CMatrix orientation;
-	};
-	struct SResetState
-	{
-		vector<SCheckpoint> checkpoints; //good places where the car has been
-		unsigned int next; //index of the place for the next reset
-		float lastTime;
-	};
-	vector<SResetState> m_ResetStates; //for every car
 	bool m_AllowReset;
 	vector<CDrivingLine> m_Lines; //of every route
 	bool isRightDirection(unsigned int route, const CVector &position, const CVector &forward);
@@ -96,7 +107,6 @@ protected:
 	void updateCheckpoints(unsigned int movObjIndex, CCar *car);
 	void resetCar(unsigned int movObjIndex, CCar *car);
 
-	vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
 };
 
 #endif

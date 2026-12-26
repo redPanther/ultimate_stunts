@@ -35,6 +35,9 @@ public:
 	//Before a new race
 	void reset();
 
+	//The race goes on at an earlier time
+	void goBack(float time);
+
 	//After every update of the simulation. Returns true if something should be played now.
 	bool record(const CCar *driver);
 

@@ -47,6 +47,10 @@ public:
 	long getSize(); //in bytes; doesn't change the position
 	virtual void writeBytes(const CBinBuffer &b);
 
+	//Only when writing: removes everything after a position that getPosition has returned
+	long getPosition() const { return fp == nullptr ? 0 : ftell(fp); }
+	bool cutOff(long position);
+
 	virtual CString getName()
 	{ return m_Filename; }
 

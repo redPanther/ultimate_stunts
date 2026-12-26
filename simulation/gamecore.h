@@ -18,6 +18,8 @@
 #ifndef GAMECORE_H
 #define GAMECORE_H
 
+#include <any>
+#include <deque>
 #include <vector>
 namespace std
 {
@@ -92,6 +94,17 @@ public:
 	virtual bool update(); //true = continue false = leave
 	void setPause(bool pause = true);
 
+	/*
+	Going back in time, only in local games with one human player. The state of the race is saved several
+	times per second, for the last seconds. A race in which this has been used doesn't count: there are no
+	best times, medals or ghosts from it.
+	*/
+	bool m_AllowRewind = false; //for the next games
+	bool canRewind() const;
+	float getOldestTime() const { return m_Snapshots.empty() ? theWorld->m_LastTime : m_Snapshots.front().time; }
+	float goBack(float time); //to the closest saved state; returns its time
+	bool wasRewound() const { return m_WasRewound; } //the current game, or the last one
+
 	//step 6: Get hiscore+replay data and stop game (go back to step 1 or 2)
 	//this does not undo step 1
 	//to stop a network connection, init a local game
@@ -124,6 +137,19 @@ protected:
 	vector<CPlayer *> m_Players;
 	CRaceStatus m_RaceStatus;
 	CStunts m_Stunts;
+	struct SSnapshot
+	{
+		float time;
+		std::vector<CCar::SState> cars;
+		std::vector<std::any> players;
+		SRuleState rules;
+		CRaceStatus raceStatus;
+		CStunts stunts;
+		long recordedSize;
+	};
+	std::deque<SSnapshot> m_Snapshots;
+	bool m_WasRewound = false;
+	void saveSnapshot(); //if it's time for it
 	vector<unsigned int> m_LastPlaces;
 	vector<SResult> m_LastResults;
 	bool allHumansReady() const;

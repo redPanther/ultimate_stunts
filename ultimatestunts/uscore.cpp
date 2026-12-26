@@ -108,6 +108,11 @@ bool CUSCore::readyAndLoad(LoadStatusCallback callBackFun)
 
 bool CUSCore::update()
 {
+	if(m_Rewinding || (!m_PanelOpen && startRewind()))
+	{
+		updateRewind();
+		return true;
+	}
 	if(m_Highlights.isPlaying())
 	{
 		updateHighlights();
@@ -125,6 +130,16 @@ bool CUSCore::update()
 		return true;
 	}
 	if(m_GameType == eLocalGame && theWorld->m_LastTime > 0.0 && !theWorld->m_Paused) m_Frames.add(theWorld->m_LastTime);
+
+	//Only once in a race, or it would become annoying
+	if(!m_RewindHint && canRewind() && ((const CCar *)theWorld->getMovingObject(m_Cameras[0]->m_PrimaryTarget))->m_RuleStatus.state == CCarRuleStatus::eCrashed)
+	{
+		m_RewindHint = true;
+		CChatMessage m;
+		m.m_Message.format(_("Hold %s: turn back time"), 100, m_WinSys->getKeyLabel(eRewind).c_str());
+		m.m_ToMovingObject = m_Cameras[0]->m_PrimaryTarget;
+		theWorld->m_ChatSystem.sendMessage(m);
+	}
 
 	bool retval = true;
 
@@ -175,6 +190,7 @@ bool CUSCore::update()
 	*/
 
 	//Update the output:
+	m_Renderer->m_ShowSignpost = !m_Demo && (m_GameType == eLocalGame || m_GameType == eNetworkGame);
 	m_Renderer->update();
 	if(theAprilJoke.getBorder() > 0.0) drawJokeBorder();
 	SSongInfo song;
@@ -424,6 +440,73 @@ bool CUSCore::getScenePosition(const CVector &pos, float &x, float &y) const
 }
 
 //Only if there is one human player: the others don't want to wait
+//A short press does nothing: it could be a mistake, and the race would not count any more
+bool CUSCore::startRewind()
+{
+	const float now = m_Timer.getTime();
+	if(!m_WinSys->globalKeyIsDown(eRewind))
+	{
+		m_RewindKeyTime = -1.0;
+		return false;
+	}
+	if(m_RewindKeyTime < 0.0) m_RewindKeyTime = now;
+	if(now < m_RewindKeyTime + 0.25) return false;
+
+	if(!canRewind()) return false;
+	if(m_Highlights.isPlaying())
+	{
+		m_Highlights.end();
+		setPause(false);
+	}
+	if(!canRewind()) return false; //while it's shown again, the car hasn't finished yet
+
+	setPause(true);
+	m_Rewinding = true;
+	m_RewindTime = m_RewindFrom = theWorld->m_LastTime;
+	m_RewindSpeed = 1.5;
+	m_PanelTime = now;
+	return true;
+}
+
+void CUSCore::updateRewind()
+{
+	const float now = m_Timer.getTime(), dt = std::min(now - m_PanelTime, 0.1f);
+	m_PanelTime = now;
+	theWorld->m_Lastdt = dt; //for the cameras
+
+	const bool ready = !m_WinSys->globalKeyIsDown(eRewind);
+	if(ready)
+	{
+		m_Rewinding = false;
+		setPause(false);
+		const float time = goBack(m_RewindTime);
+		m_Frames.goBack(time);
+		m_Highlights.goBack(time);
+		m_Renderer->goBack(time);
+		m_RewindKeyTime = -1.0;
+		wasSkipped(); //forget older key presses
+		m_WinSys->playerKeyWasPressed(eReset, 0);
+	}
+	else
+	{
+		m_RewindSpeed = std::min(m_RewindSpeed + 2.5f * dt, 6.0f);
+		m_RewindTime = std::max(getOldestTime(), m_RewindTime - m_RewindSpeed * dt);
+		m_Frames.show(m_RewindTime);
+	}
+
+	for(unsigned int i = 0; i < m_NumCameras; i++)
+	{
+		m_Cameras[i]->jump(); //it can't follow a car that is so fast
+		m_Cameras[i]->update();
+	}
+	m_Renderer->m_ShowReplayTitle = !ready;
+	m_Renderer->m_RewoundTime = m_RewindFrom - m_RewindTime;
+	m_Renderer->update();
+	m_Renderer->m_ShowReplayTitle = false;
+	m_Renderer->m_RewoundTime = -1.0;
+	m_SoundSystem->update();
+}
+
 bool CUSCore::canShowHighlights() const
 {
 	if(m_GameType != eLocalGame || m_NumCameras != 1) return false;
@@ -459,6 +542,7 @@ void CUSCore::updateHighlights()
 	if(m_Highlights.isPlaying()) m_Cameras[0] = m_Highlights.getCamera();
 	m_Renderer->m_ShowReplayTitle = m_Highlights.isPlaying();
 	m_Renderer->m_ReplayTitle = m_Highlights.getTitle();
+	m_Renderer->m_ReplayHint = canRewind() ? CString().format(_("Hold %s: turn back time"), 100, m_WinSys->getKeyLabel(eRewind).c_str()) : CString();
 	m_Renderer->update();
 	m_Renderer->m_ShowReplayTitle = false;
 	m_Cameras[0] = camera;
@@ -479,6 +563,8 @@ bool CUSCore::loadMovObjData()
 	if(!CGameCore::loadMovObjData()) return false;
 
 	m_Highlights.reset();
+	m_Rewinding = m_RewindHint = false;
+	m_RewindKeyTime = -1.0;
 	m_Frames.clear();
 	m_PanelOpen = false;
 

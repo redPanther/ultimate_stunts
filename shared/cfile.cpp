@@ -23,6 +23,9 @@
 #include <sys/stat.h>
 #ifdef _WIN32
 #include <direct.h>
+#include <io.h> //_chsize
+#else
+#include <unistd.h> //ftruncate
 #endif
 
 CFile::CFile(CString filename, bool write)
@@ -130,6 +133,17 @@ CBinBuffer CFile::readBytes(unsigned int maxlen)
 		ret += buffer[i];
 
 	return ret;
+}
+
+bool CFile::cutOff(long position)
+{
+	if(fp == nullptr || !m_Write || position < 0 || fflush(fp) != 0) return false;
+#ifdef _WIN32
+	const bool ok = _chsize(_fileno(fp), position) == 0;
+#else
+	const bool ok = ftruncate(fileno(fp), position) == 0;
+#endif
+	return fseek(fp, position, SEEK_SET) == 0 && ok;
 }
 
 long CFile::getSize()

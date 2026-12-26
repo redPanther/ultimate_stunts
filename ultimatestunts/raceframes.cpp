@@ -87,3 +87,8 @@ void CRaceFrames::show(float time) const
 	const SRaceFrame &a = next == m_Frames.begin() ? m_Frames.front() : *(next - 1);
 	SRaceFrame::set(a, b, b.time > a.time ? std::clamp((time - a.time) / (b.time - a.time), 0.0f, 1.0f) : 0.0f);
 }
+
+void CRaceFrames::goBack(float time)
+{
+	while(!m_Frames.empty() && m_Frames.back().time > time) m_Frames.pop_back();
+}

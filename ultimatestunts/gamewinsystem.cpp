@@ -38,7 +38,8 @@ const SGamepadAction CGameWinSystem::m_GamepadActions[] = {
 	{"reset", "joy0button1"}, //B
 	{"pause", "joy0button6"}, //start
 	{"quit", "joy0button4"}, //back
-	{"handbrake", "joy0button0"} //A
+	{"handbrake", "joy0button0"}, //A
+	{"rewind", "joy0button12"} //D-pad down
 };
 const unsigned int CGameWinSystem::m_NumGamepadActions =
 	sizeof(m_GamepadActions) / sizeof(m_GamepadActions[0]);
@@ -72,6 +73,8 @@ bool CGameWinSystem::reloadConfiguration()
 	m_GlobalKeyCode[eNextSong] = name2key(conf.getValue("input_global", "nextsong"));
 	m_GlobalKeyCode[ePause] = name2key(conf.getValue("input_global", "pause"));
 
+	CString rewind = conf.getValue("input_global", "rewind"); //missing in older configuration files
+	m_GlobalKeyCode[eRewind] = name2key(rewind == "" ? "b" : rewind);
 	m_GlobalKeyCode[eQuit] = SDLK_ESCAPE;
 
 	for(unsigned int i = 0; i < m_NumGamepadActions; i++)
@@ -187,6 +190,23 @@ bool CGameWinSystem::globalKeyWasPressed(eGlobalKey key)
 			if(gamepad >= 0 && keyCodeWasPressed(getGamepadCode(key == ePause ? "pause" : "quit", gamepad)))
 				ret = true;
 		}
+	return ret;
+}
+
+bool CGameWinSystem::globalKeyIsDown(eGlobalKey key)
+{
+	if(getControlCodeState(getGlobalKeyCode(key)) > 0.5) return true;
+	if(key != eRewind) return false;
+	for(unsigned int player = 0; player < m_PlayerGamepad.size(); player++)
+		if(getPlayerGamepad(player) >= 0 && getControlCodeState(getGamepadCode("rewind", getPlayerGamepad(player))) > 0.5) return true;
+	return false;
+}
+
+CString CGameWinSystem::getKeyLabel(eGlobalKey key) const
+{
+	if(m_UsesGamepad && key == eRewind) return CGamepads::getControllerLabel(getGamepadCode("rewind", 0));
+	CString ret = key2name(m_GlobalKeyCode[key]);
+	ret.toUpper();
 	return ret;
 }
 
