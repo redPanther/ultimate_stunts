@@ -53,7 +53,7 @@ pkg install cmake ninja pkgconf sdl2 sdl2_image openal-soft libvorbis libglvnd d
 cmake -S . -B build -G Ninja && cmake --build build
 ```
 
-`tools/makefreebsdpackage.sh build ultimatestunts.pkg` makes a package for `pkg add`.
+`tools/makefreebsdpackage.sh build ultimatestunts.pkg` makes a package.
 
 ## Building (macOS)
 
@@ -121,7 +121,7 @@ For all users: `sudo cmake --install build` (into `/usr/local`).
 
 ## Installing (FreeBSD)
 
-`pkg add UltimateStunts-freebsd15-amd64.pkg` installs the game together with its libraries. `pkg delete ultimatestunts`
+`pkg install ./UltimateStunts-freebsd15-amd64.pkg` installs the game together with its libraries. `pkg delete ultimatestunts`
 removes it, but not your results in `~/.ultimatestunts`.
 
 The icon is `desktop/ultimatestunts.svg`; `tools/makeicon.sh` makes the other pictures

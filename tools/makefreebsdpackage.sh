@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes a package for FreeBSD: "pkg add FILE" installs it together with the libraries.
+# Makes a package for FreeBSD: "pkg install ./FILE" installs it together with the libraries.
 # usage, on FreeBSD: tools/makefreebsdpackage.sh BUILD_FOLDER FILE
 set -e
 build=$1 file=$2

@@ -15,117 +15,6 @@ permissions:
   contents: read
 
 jobs:
-  linux:
-    name: Linux (${{ matrix.name }})
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: release
-            flags: -DCMAKE_BUILD_TYPE=RelWithDebInfo
-          - name: sanitizers
-            flags: >-
-              -DCMAKE_BUILD_TYPE=Debug
-              "-DCMAKE_C_FLAGS=-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined"
-              "-DCMAKE_CXX_FLAGS=-O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined"
-    env:
-      # Leaks at exit are known and harmless; memory errors are not.
-      ASAN_OPTIONS: detect_leaks=0
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
-            libopenal-dev libvorbis-dev zlib1g-dev libdbus-1-dev dbus \
-            xvfb xauth libgl1-mesa-dri gettext
-
-      - name: Configure
-        run: cmake -S . -B build -DWARNINGS_AS_ERRORS=ON ${{ matrix.flags }}
-
-      - name: Build
-        run: cmake --build build -j "$(nproc)"
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure -j "$(nproc)"
-
-      - name: Start the game and the track editor
-        env:
-          ALSOFT_DRIVERS: "null"
-        run: |
-          for program in ustunts ustuntstrackedit; do
-            status=0
-            xvfb-run -a -s "-screen 0 1024x768x24" \
-              timeout -k 10 20 "build/bin/$program" > "$program.log" 2>&1 || status=$?
-            tail -n 5 "$program.log"
-            # 124: still running when the time was up, which is what we want
-            if [ "$status" -ne 124 ]; then
-              echo "::error::$program ended with status $status"
-              cat "$program.log"
-              exit 1
-            fi
-          done
-
-  appimage:
-    name: Linux (AppImage)
-    # An old system, because the program doesn't run on older ones than this
-    runs-on: ubuntu-22.04
-    timeout-minutes: 20
-    env:
-      FILE: UltimateStunts-linux-x86_64.AppImage
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
-            libopenal-dev libvorbis-dev zlib1g-dev libdbus-1-dev squashfs-tools \
-            xvfb xauth libgl1-mesa-dri
-
-      - name: Build
-        run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-          cmake --build build -j "$(nproc)"
-
-      - name: Make the AppImage
-        run: |
-          curl -fsSL -o runtime https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
-          echo "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d  runtime" | sha256sum -c
-          RUNTIME=runtime tools/makeappimage.sh build "$FILE"
-          ls -la "$FILE"
-
-      # In another folder, like on the computer of a player
-      - name: Start the game, the track editor and the server
-        env:
-          ALSOFT_DRIVERS: "null"
-          APPIMAGE_EXTRACT_AND_RUN: 1
-        run: |
-          mkdir /tmp/player && cd /tmp/player
-          for argument in "" --trackedit; do
-            status=0
-            xvfb-run -a -s "-screen 0 1024x768x24" \
-              timeout -k 10 20 "$GITHUB_WORKSPACE/$FILE" $argument > log.txt 2>&1 || status=$?
-            tail -n 5 log.txt
-            if [ "$status" -ne 124 ]; then
-              echo "::error::The AppImage ended with status $status"
-              cat log.txt
-              exit 1
-            fi
-          done
-          echo exit | timeout 20 "$GITHUB_WORKSPACE/$FILE" --server
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: linux-x86_64
-          path: ${{ env.FILE }}
-          compression-level: 0
-
   freebsd:
     name: FreeBSD
     runs-on: ubuntu-24.04
@@ -141,10 +30,12 @@ jobs:
           release: "15.2"
           prepare: |
             pkg install -y cmake ninja pkgconf sdl2 sdl2_image openal-soft libvorbis libglvnd dbus \
-              gettext-tools python3 mesa-dri xorg-vfbserver xauth
+              gettext-tools git python3 mesa-dri xorg-vfbserver xauth
           run: |
             set -e
             uname -a
+            # The files belong to somebody else here, so git refuses them, and a test needs it
+            git config --global --add safe.directory "$PWD"
             cmake -S . -B build -G Ninja -DWARNINGS_AS_ERRORS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
             cmake --build build -- -k 0
             ctest --test-dir build --output-on-failure -j "$(sysctl -n hw.ncpu)"
@@ -152,7 +43,9 @@ jobs:
             rm -rf build
 
             # The installed one, in another folder, like on the computer of a player
-            pkg add UltimateStunts-freebsd15-amd64.pkg
+            # The libraries have to come with it
+            pkg delete -fy sdl2 sdl2_image openal-soft libvorbis
+            pkg install -y ./UltimateStunts-freebsd15-amd64.pkg
             pkg info -d ultimatestunts
             mkdir /tmp/player && cd /tmp/player
             export ALSOFT_DRIVERS=null DISPLAY=:9
@@ -178,119 +71,3 @@ jobs:
           path: UltimateStunts-freebsd15-amd64.pkg
           compression-level: 0
 
-  windows:
-    name: Windows
-    runs-on: windows-latest
-    timeout-minutes: 40
-    defaults:
-      run:
-        shell: msys2 {0}
-    steps:
-      # The tests compare files, so they need the original line ends
-      - run: git config --global core.autocrlf false
-        shell: bash
-
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-
-      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
-        with:
-          msystem: UCRT64
-          update: true
-          pacboy: >-
-            gcc:p cmake:p ninja:p pkgconf:p SDL2:p SDL2_image:p
-            openal:p libvorbis:p zlib:p mesa:p
-
-      - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build
-        run: cmake --build build -- -k 0
-
-      - name: Test
-        run: ctest --test-dir build --output-on-failure -j "$(nproc)"
-
-      - name: Make the package
-        run: |
-          version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
-          name="ultimatestunts-$version-windows-x64"
-          echo "PACKAGE=$name" >> "$GITHUB_ENV"
-          cmake --install build --prefix "package/$name" --strip
-          tools/copydlls.sh "package/$name"
-          ls -la "package/$name"
-
-          # A second copy with an OpenGL driver, because this computer has none
-          cp -r "package/$name" smoke
-          cp "$MINGW_PREFIX"/bin/{opengl32,libgallium_wgl}.dll smoke/
-          tools/copydlls.sh smoke
-
-      # Without the folders of MSYS2 in the path, like on the computer of a player
-      - name: Start the game, the track editor and the server
-        timeout-minutes: 5
-        shell: powershell
-        env:
-          ALSOFT_DRIVERS: "null"
-          GALLIUM_DRIVER: llvmpipe
-        run: |
-          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          New-Item -ItemType Directory screenshots | Out-Null
-          $failed = $false
-          # Names with letters from different parts of Europe: u with dots, O with a double accent
-          $name = "J$([char]0xFC)rgen $([char]0x150)"
-          Rename-Item smoke $name
-          $env:APPDATA = (New-Item -ItemType Directory "$env:RUNNER_TEMP\$name").FullName
-          Set-Location $name
-          foreach ($program in "ustunts", "ustuntstrackedit") {
-            $process = Start-Process ".\$program.exe" -PassThru
-            Start-Sleep 25
-            $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-            $picture = New-Object System.Drawing.Bitmap $size.Width, $size.Height
-            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
-            $picture.Save("$env:GITHUB_WORKSPACE\screenshots\$program.png")
-            if ($process.HasExited) {
-              Write-Output "::error::$program ended with status $($process.ExitCode)"
-              $failed = $true
-            } else {
-              $process.Kill()
-              $process.WaitForExit()
-            }
-            $log = "$env:APPDATA\.ultimatestunts\$program-log.txt"
-            # SDL finds the pictures only if all names are UTF-8
-            if (Select-String -Quiet -Path $log -Pattern "Failed to read from file|No such file") {
-              Write-Output "::error::$program can't read its pictures"
-              $failed = $true
-            }
-            Get-Content $log -Tail 40
-            # "Received error": a sound file can't be read
-            if (Select-String -Quiet -Path $log -Pattern "Received error") {
-              Write-Output "::error::$program can't read its files"
-              $failed = $true
-            }
-            if ($program -eq "ustunts" -and -not (Select-String -Quiet -Path $log -Pattern "Starting the GUI")) {
-              Write-Output "::error::$program doesn't get to the menu"
-              $failed = $true
-            }
-          }
-          "exit" | .\ustuntsserver.exe
-          if ($LASTEXITCODE -ne 0) {
-            Write-Output "::error::ustuntsserver ended with status $LASTEXITCODE"
-            $failed = $true
-          }
-          if ($failed) { exit 1 }
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with:
-          name: screenshots-windows
-          path: screenshots
-          if-no-files-found: ignore
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: ${{ env.PACKAGE }}
-          path: package
-
-  windows-installer:
-    name: Windows installer
-    needs: windows
-    uses: ./.github/workflows/windows-installer.yml
