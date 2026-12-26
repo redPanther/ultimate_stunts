@@ -25,6 +25,8 @@
 #include "usgl.h"
 #include "world.h"
 
+static const SUIColor backgroundColor(0.24, 0.25, 0.27, 0.80);
+
 struct SMapArea
 {
 	float minX = 1e6, maxX = -1e6, minZ = 1e6, maxZ = -1e6; //tiles
@@ -92,7 +94,7 @@ static void drawContents(const SMapArea &map, float middleX, float middleY, floa
 	auto toY = [&](float z)
 	{ return middleY - scale * (z - 0.5f * (map.minZ + map.maxZ)); };
 
-	//A light road with a dark edge; the side routes are thinner. On large tracks, the roads are close together.
+	//The side routes are thinner. On large tracks, the roads are close together.
 	const std::vector<CTrack::CRoute> &routes = theWorld->getTrack()->m_Routes;
 	const float width = std::clamp(0.45f * scale, 2.4f * u, 4.6f * u);
 	std::vector<std::vector<SPoint>> roads;
@@ -103,13 +105,8 @@ static void drawContents(const SMapArea &map, float middleX, float middleY, floa
 		roads.push_back(smooth(points));
 	}
 	glBindTexture(GL_TEXTURE_2D, 0);
-	for(int pass = 0; pass < 2; pass++)
-		for(size_t i = roads.size(); i > 0; i--)
-		{
-			const float w = i == 1 ? width : 0.65f * width;
-			if(pass == 0) drawRoad(roads[i - 1], w + 2.4 * u, SUIColor(0.0, 0.05, 0.06, 1.0));
-			else drawRoad(roads[i - 1], w, i == 1 ? SUIColor(1.0, 1.0, 1.0) : SUIColor(0.78, 0.82, 0.84));
-		}
+	for(size_t i = roads.size(); i > 0; i--)
+		drawRoad(roads[i - 1], i == 1 ? width : 0.7f * width, i == 1 ? SUIColor(1.0, 1.0, 1.0) : SUIColor(0.78, 0.82, 0.84));
 
 	//The start: a bar across the road
 	if(!routes.empty() && routes[0].size() > 1)
@@ -160,8 +157,7 @@ void drawTrackMap(float x, bool fromRight, float top, float w, float h, const CM
 
 	if(fromRight) x -= w;
 	const float y = top - h;
-	uiRoundRect(x - 1.5 * u, y - 1.5 * u, w + 3.0 * u, h + 3.0 * u, 9.5 * u, SUIColor(0.85, 0.90, 0.92, 0.85));
-	uiRoundRect(x, y, w, h, 8.0 * u, SUIColor(0.04, 0.33, 0.36, 0.92));
+	uiRoundRect(x, y, w, h, 8.0 * u, backgroundColor);
 	drawContents(map, x + 0.5 * w, y + 0.5 * h, scale, own);
 }
 
@@ -170,6 +166,6 @@ void drawTrackMapInside(float x, float y, float w, float h, const CMovingObject 
 	const SMapArea map;
 	if(map.isEmpty()) return;
 	const float u = uiUnit();
-	uiRoundRect(x, y, w, h, 6.0 * u, SUIColor(0.04, 0.33, 0.36, 0.95));
+	uiRoundRect(x, y, w, h, 6.0 * u, backgroundColor);
 	drawContents(map, x + 0.5 * w, y + 0.5 * h, map.getScale(w - 18.0 * u, h - 18.0 * u), own);
 }
