@@ -48,20 +48,22 @@
     <thead><tr><th scope="col"></th><th scope="col">Original 0.7.8</th><th scope="col">Heute</th></tr></thead>
     <tbody>
       <tr><th scope="row">Autos und Strecken</th><td>20 Autos, 22 Strecken</td><td>23 Autos, 30 Strecken und beliebig viele Zufallsstrecken</td></tr>
-      <tr><th scope="row">Spielarten</th><td>Einzelrennen, geteilter Bildschirm, Netzwerk</td><td>zusätzlich Schnelles Rennen, Karriere, Meisterschaft, Stunt-Modus auf Zeit</td></tr>
+      <tr><th scope="row">Spielarten</th><td>Einzelrennen, geteilter Bildschirm, Netzwerk</td><td>zusätzlich Schnelles Rennen mit Medaillen, Karriere, Meisterschaft, Stunt-Modus auf Zeit</td></tr>
       <tr><th scope="row">Fahrverhalten</th><td>ein Modell, fast ohne Rutschen</td><td>vier Stufen von Klassisch bis Simulation, mit Handbremse und Drifts</td></tr>
       <tr><th scope="row">Getriebe</th><td>Automatik oder manuell, nach dem Beenden vergessen</td><td>die Wahl wird gespeichert und gilt überall, der Gang steht im Drehzahlmesser</td></tr>
       <tr><th scope="row">Kurven</th><td>kommen ohne Vorwarnung</td><td>Verkehrsschilder mit sicherem Tempo, ein Beifahrer, auf Wunsch Hilfe beim Bremsen und Lenken</td></tr>
       <tr><th scope="row">Menüs</th><td>Textlisten</td><td>Verkehrsschilder neben deinem Auto, Strecken aus der Luft, Autos auf der Drehbühne mit Datenblatt</td></tr>
-      <tr><th scope="row">Pause</th><td>hält das Rennen an</td><td>Rennen zurückspulen, aus jeder Kamera ansehen und weiterfahren</td></tr>
+      <tr><th scope="row">Pause</th><td>hält das Rennen an</td><td>Rennen aus jeder Kamera ansehen, vorwärts und rückwärts, und weiterfahren; oder die Zeit zurückdrehen und einen Unfall ungeschehen machen</td></tr>
       <tr><th scope="row">Schaden</th><td>jeder harte Aufprall beendet das Rennen</td><td>fünf Schwierigkeitsgrade, sichtbare Dellen, Motor verliert Leistung</td></tr>
       <tr><th scope="row">Computergegner</th><td>kommen auf 5 von 22 Strecken ins Ziel</td><td>kommen auf 29 von 30 Strecken ins Ziel, fünf mit eigenem Charakter</td></tr>
       <tr><th scope="row">Licht und Himmel</th><td>feste Beleuchtung, gemalter Himmel</td><td>Shader mit Schatten, ziehende Wolken, Sterne</td></tr>
       <tr><th scope="row">Wetter</th><td>von der Strecke vorgegeben</td><td>Tageszeit frei wählbar, dazu Wolken, Nebel und Regen mit nasser Straße</td></tr>
       <tr><th scope="row">Gamepad</th><td>einfache Joystick-Achsen</td><td>fertige Belegung, Vibration, ganze Menüs bedienbar</td></tr>
       <tr><th scope="row">Streckeneditor</th><td>Tastatur und kleine Symbole</td><td>Setzen per Mausklick, Gamepad, Probefahrt auf Knopfdruck</td></tr>
+      <tr><th scope="row">Vom originalen <i>Stunts</i></th><td>einzelne Strecken</td><td>Strecken, Autos mit ihren Armaturenbrettern, ganze Pakete davon und Bestzeiten; auf Wunsch Grafik und Klang wie 1990</td></tr>
+      <tr><th scope="row">Musik</th><td>läuft im Hintergrund</td><td>Autoradio mit Titelanzeige, eigene Lieder, und was andere Programme spielen</td></tr>
       <tr><th scope="row">Sprachen</th><td>richtet sich nach dem System</td><td>Deutsch, Englisch, Französisch, Ungarisch, Niederländisch und brasilianisches Portugiesisch; Abfrage beim ersten Start, Wechsel im Menü</td></tr>
-      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, über 80 automatische Tests, Pakete für Linux, Windows und macOS</td></tr>
+      <tr><th scope="row">Technik</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, über 100 automatische Tests, Pakete für Linux, Windows, FreeBSD und macOS</td></tr>
     </tbody>
   </table>
   </div>
@@ -83,28 +85,37 @@
     <p>Einlenken, kurz die Handbremse ziehen, gegenlenken. Asphalt, Erde, Eis und Gras fühlen sich jeweils anders an.</p>
     <p>Sprünge, Loopings, Drifts und Fassrollen geben Punkte. Mehrere Stunts kurz hintereinander zählen bis zu fünffach, eine verpatzte Landung zählt gar nichts. Den besten Stunt siehst du nach dem Ziel in Zeitlupe.</p>
   </div>
-  <img src="../img/de/slowmotion.jpg" width="1024" height="768" loading="lazy" alt="Zeitlupe: Ein rotes Auto fliegt nach einer Schanze durch die Luft, 1460 Punkte">
+  <img src="../img/de/slowmotion.jpg" width="1280" height="720" loading="lazy" alt="Zeitlupe: Ein rotes Auto fliegt nach einer Schanze durch die Luft, 1320 Punkte">
 </section>
 
 <section class="wrap feature">
+  <div>
+    <h2>Diesen Unfall gab es nie</h2>
+    <p>Halte B gedrückt, am Gamepad Steuerkreuz runter: Das Rennen läuft bis zu 20 Sekunden rückwärts, und alle Autos fahren von dort weiter.</p>
+    <p>Ganz umsonst ist das nicht: Für so ein Rennen gibt es keine Bestzeit und keine Medaille.</p>
+  </div>
+  <img src="../img/de/rewind.jpg" width="1280" height="720" loading="lazy" alt="Zeit zurückdrehen: Ein rotes Auto überschlägt sich in einer Röhre, oben stehen die Sekunden">
+</section>
+
+<section class="wrap feature flip">
   <div>
     <h2>Kurven kommen mit Ansage</h2>
     <p>Verkehrsschilder warnen vor Kurven und Stunts und nennen ein Tempo, das für die meisten Autos sicher ist. Blaue Schilder zeigen, wie schnell du für Looping, Korkenzieher oder Lücke sein musst. Wer ein Schild rammt, fährt es um.</p>
     <p>Fliegst du trotzdem zu oft raus, schalte die Kurvenhilfe ein: Sie bremst rechtzeitig und lenkt auf Wunsch mit. Im Schwierigkeitsgrad „Leicht“ ist sie von Anfang an aktiv.</p>
   </div>
-  <img src="../img/de/signs.jpg" width="1280" height="700" loading="lazy" alt="Buggy vor einer Rampe. Ein Schild warnt vor einer Rechtskurve, Tempo 120, dahinter stehen rote Pfeiltafeln">
-</section>
-
-<section class="wrap feature flip">
-  <div>
-    <h2>Ein Beifahrer, der mitdenkt</h2>
-    <p>Am oberen Bildrand zeigt der Beifahrer die nächste Kurve oder den nächsten Stunt, die Entfernung und das passende Tempo. Der Rahmen wird gelb, wenn du bremsen solltest, und rot, wenn du zu schnell bist.</p>
-    <p>Auch Abzweigungen kennt er und zeigt dir den anderen Weg. Und wer sich lieber überraschen lässt, schaltet ihn ab.</p>
-  </div>
-  <img src="../img/de/codriver.jpg" width="1280" height="704" loading="lazy" alt="Rotes Sportauto in einer Rechtskurve. Der Beifahrer zeigt eine Kurve, Tempo 60, und in Rot: Bremsen!">
+  <img src="../img/de/signs.jpg" width="1280" height="720" loading="lazy" alt="Buggy hinter zwei anderen Autos. Ein Schild warnt vor einer Rechtskurve, Tempo 120, dahinter stehen rote Pfeiltafeln">
 </section>
 
 <section class="wrap feature">
+  <div>
+    <h2>Ein Beifahrer, der mitdenkt</h2>
+    <p>Am oberen Bildrand zeigt der Beifahrer die nächste Kurve oder den nächsten Stunt, die Entfernung und das passende Tempo. Der Rahmen wird gelb, wenn du bremsen solltest, und rot, wenn du zu schnell bist.</p>
+    <p>Auch Abzweigungen kennt er und zeigt dir den anderen Weg. Landest du nach einem Dreher auf der Wiese, zeigt dir ein Pfeil den Weg zurück. Beides lässt sich abschalten.</p>
+  </div>
+  <img src="../img/de/codriver.jpg" width="1280" height="720" loading="lazy" alt="Rotes Sportauto vor einer Doppelkurve. Der Beifahrer zeigt sie mit Tempo 70 und in Rot: Bremsen!">
+</section>
+
+<section class="wrap feature flip">
   <div>
     <h2>Gegner, die man wiedererkennt</h2>
     <dl>
@@ -116,25 +127,63 @@
     </dl>
     <p>Dazu fährt dein eigenes Geisterauto mit und zeigt dir deine Bestzeit.</p>
   </div>
-  <img src="../img/de/night.jpg" width="1280" height="700" loading="lazy" alt="Nächtliches Rennen im Regen durch eine Stadt. Nina ruft: Entschuldigung, darf ich mal?">
+  <img src="../img/de/opponents.jpg" width="1280" height="720" loading="lazy" alt="Ein gelbes und ein blaues Auto überholen einen Buggy in der Steilkurve. Nina ruft: Entschuldigung, darf ich mal?">
 </section>
 
-<section class="wrap feature flip">
+<section class="wrap feature">
   <div>
     <h2>Zusammen macht’s mehr Spaß</h2>
     <p><b>Splitscreen:</b> bis zu vier Spieler an einem Computer, mit Tastatur oder Gamepads, jeder mit eigener Ansicht, Karte und Instrumenten. Wer will, nimmt noch Computergegner dazu.</p>
     <p><b>Netzwerk:</b> Du startest ein Rennen im Menü, und die anderen finden es im lokalen Netz von selbst oder geben die Adresse deines Computers ein. Fehlt jemandem die Strecke, holt das Spiel sie vom Server.</p>
   </div>
-  <img src="../img/de/multiplayer.jpg" width="1280" height="720" loading="lazy" alt="Geteilter Bildschirm: oben ein rotes Auto, unten ein blaues, beide auf dem Weg in eine Röhre">
+  <img src="../img/de/multiplayer.jpg" width="1280" height="720" loading="lazy" alt="Geteilter Bildschirm: zwei Spieler nebeneinander auf dem Weg in eine Röhre, ein rotes und ein blaues Auto">
+</section>
+
+<section class="wrap">
+  <h2>Wie 1990, wenn du willst</h2>
+  <p>Der Stil „Retro“ bringt die großen Pixel, die einfachen Farben und die Klänge einer alten Soundkarte zurück. Die Instrumente bleiben scharf. Zieh am Regler.</p>
+  <div class="compare wide" style="--pos:50%">
+    <img src="../img/de/modern.jpg" width="1280" height="720" loading="lazy" alt="Rotes Sportauto in einer Kurve auf Erde, mit natürlichem Licht">
+    <img class="old" src="../img/de/retro.jpg" width="1280" height="720" loading="lazy" alt="Dieselbe Szene mit großen Pixeln und einfarbig blauem Himmel">
+    <span class="tag left">Retro</span><span class="tag right">Modern</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Anteil des Retro-Bildes">
+  </div>
+</section>
+
+<section class="wrap feature flip">
+  <div>
+    <h2>Bring deine alten Autos mit</h2>
+    <p>Das Spiel importiert Strecken und Autos des originalen <i>Stunts</i>, einzeln oder zu Tausenden in einer <code>.zip</code>-Datei, zum Beispiel von <a href="https://zak.stunts.hu/">ZakStunts</a>. Zieh sie einfach auf das Fenster.</p>
+    <p>Die Autos bringen ihr eigenes Armaturenbrett mit, und im Spiegel siehst du wirklich, wer hinter dir fährt. Das Originalspiel brauchst du dafür nicht.</p>
+  </div>
+  <img src="../img/de/cockpit.jpg" width="1280" height="720" loading="lazy" alt="Blick aus einem importierten Formel-1-Auto: Im linken Spiegel ist ein grünes Auto zu sehen">
 </section>
 
 <section class="wrap feature">
   <div>
+    <h2>Kassette nicht enthalten</h2>
+    <p>Ein Autoradio wie in den Neunzigern zeigt den Titel, wenn ein neues Lied beginnt. Eigene Musik kannst du als <code>.ogg</code>-Dateien dazulegen.</p>
+    <p>Lieber die eigene Playlist? Unter Windows, Linux und FreeBSD zeigt das Radio auch, was Spotify oder dein Browser spielt, und die Musik des Spiels schweigt solange.</p>
+  </div>
+  <img src="../img/de/radio.jpg" width="1280" height="720" loading="lazy" alt="Rotes Sportauto vor einem Tunnel. Links zeigt ein Autoradio in grüner Schrift den Titel eines Liedes">
+</section>
+
+<section class="wrap feature flip">
+  <div>
     <h2>Was war das denn?</h2>
     <p>Halte das Rennen an und geh zu jedem Moment zurück. Sieh dir das Überholmanöver, den Sprung oder den Unfall aus allen Kameras an, vorwärts und rückwärts.</p>
-    <p>Danach fährst du genau dort weiter, wo du warst.</p>
+    <p>Danach fährst du dort weiter, wo du warst.</p>
   </div>
   <img src="../img/de/pause.jpg" width="1280" height="720" loading="lazy" alt="Angehaltenes Rennen mit Abspielleiste: Karte, Zeitleiste und Knöpfe für Zurückspulen, Kamera und Weiter">
+</section>
+
+<section class="wrap feature">
+  <div>
+    <h2>Für jede Strecke eine Medaille</h2>
+    <p>Gold, Silber und Bronze: Die Zeiten gibt ein Computerfahrer vor, und zwar mit demselben Auto wie deinem. So kannst du auch mit einem Jeep gewinnen.</p>
+    <p>Die Streckenliste zeigt, was du schon gewonnen hast. Favoriten und Streckenpakete liegen in Gruppen, und wer sich nicht entscheiden kann, nimmt den Würfel.</p>
+  </div>
+  <img src="../img/de/tracks.jpg" width="1280" height="720" loading="lazy" alt="Streckenauswahl: eine Liste mit Medaillen und einem Stern für den Favoriten, daneben die Strecke palmbeach aus der Luft">
 </section>
 
 <section class="wrap feature flip">
@@ -157,18 +206,18 @@
 
 <section class="wrap pair">
   <figure>
-    <img src="../img/de/tracks.jpg" width="1280" height="720" loading="lazy" alt="Streckenauswahl: eine Liste und die Strecke palmbeach aus der Luft">
-    <figcaption>Strecken aus der Luft, mit Länge und deiner Bestzeit.</figcaption>
-  </figure>
-  <figure>
     <img src="../img/de/cars.jpg" width="1280" height="720" loading="lazy" alt="Autoauswahl: ein roter Sportwagen auf einer Drehbühne, mit Leistung, Gewicht und Beschleunigungskurve">
     <figcaption>Jedes Auto auf der Drehbühne. Die Kurve ist mit der Physik des Spiels berechnet.</figcaption>
+  </figure>
+  <figure>
+    <img src="../img/de/night.jpg" width="1280" height="720" loading="lazy" alt="Rennen bei Nacht und Regen. Jonas ruft: Bremsen ist was für Feiglinge!">
+    <figcaption>Regen in der Nacht, und Jonas bremst nicht gern.</figcaption>
   </figure>
 </section>
 
 <section class="wrap pair">
-  <img src="../img/de/monster.jpg" width="1280" height="700" loading="lazy" alt="Monstertruck kippt in einer Kurve zur Seite">
-  <img src="../img/de/ice.jpg" width="1280" height="700" loading="lazy" alt="Buggy auf einer vereisten Straße vor einem Tunnel">
+  <img src="../img/de/monster.jpg" width="1280" height="720" loading="lazy" alt="Monstertruck auf einer steilen Rampe">
+  <img src="../img/de/ice.jpg" width="1280" height="720" loading="lazy" alt="Buggy auf einer vereisten Straße vor einem Tunnel">
 </section>
 
 <section class="wrap" id="installieren">
@@ -214,7 +263,7 @@ cmake -S . -B build &amp;&amp; cmake --build build -j
 <footer>
   <div class="wrap">
     <p>Freie Software unter der <a href="https://github.com/redPanther/ultimate_stunts/blob/main/LICENSE">GPL Version 2</a>. Grundlage ist das <a href="https://sourceforge.net/projects/ultimatestunts/">Originalprojekt</a> von CJP und vielen anderen, deren Arbeit hier weiterlebt.</p>
-    <p class="note">Die Zahlen zu den Computergegnern stammen aus automatischen Testfahrten mit demselben Auto; die alte Version hatte bis zu 5 Minuten Zeit, die neue bis zu 20. Alle Bilder stammen aus dem Spiel; das Bild „Original“ zeigt die ursprüngliche Darstellung, nur das Logo des Autoherstellers ist entfernt.</p>
+    <p class="note">Die Zahlen zu den Computergegnern stammen aus automatischen Testfahrten mit demselben Auto; die alte Version hatte bis zu 5 Minuten Zeit, die neue bis zu 20. Alle Bilder stammen aus dem Spiel; das Bild „Original“ zeigt die ursprüngliche Darstellung, nur das Logo des Autoherstellers ist entfernt. Das Formel-1-Auto im Bild mit den Spiegeln stammt aus dem Autopaket 2026 von <a href="https://zak.stunts.hu/cars">ZakStunts</a> und gehört nicht zum Spiel.</p>
   </div>
 </footer>
 
