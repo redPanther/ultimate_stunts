@@ -210,6 +210,7 @@ bool CUSCore::update()
 	if(canShowHighlights() && m_Highlights.record((const CCar *)theWorld->getMovingObject(m_Cameras[0]->m_PrimaryTarget)))
 	{
 		setPause(true);
+		m_RewindInHighlight = canRewind(); //later, the car has the state of an earlier moment
 		m_Highlights.begin();
 		m_HighlightTime = m_Timer.getTime();
 		wasSkipped(); //forget older key presses
@@ -542,7 +543,7 @@ void CUSCore::updateHighlights()
 	if(m_Highlights.isPlaying()) m_Cameras[0] = m_Highlights.getCamera();
 	m_Renderer->m_ShowReplayTitle = m_Highlights.isPlaying();
 	m_Renderer->m_ReplayTitle = m_Highlights.getTitle();
-	m_Renderer->m_ReplayHint = canRewind() ? CString().format(_("Hold %s: turn back time"), 100, m_WinSys->getKeyLabel(eRewind).c_str()) : CString();
+	m_Renderer->m_ReplayHint = m_RewindInHighlight ? CString().format(_("Hold %s: turn back time"), 100, m_WinSys->getKeyLabel(eRewind).c_str()) : CString();
 	m_Renderer->update();
 	m_Renderer->m_ShowReplayTitle = false;
 	m_Cameras[0] = camera;

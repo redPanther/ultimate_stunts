@@ -14,6 +14,9 @@
   #error Give the folder with the programs with /DPackage=...
 #endif
 
+; Windows only knows numbers: 1.0.0 for 1.0.0-rc1
+#define VersionNumbers Copy(Version, 1, Pos("-", Version + "-") - 1)
+
 [Setup]
 ; Never change the AppId: with it, a new version finds and replaces the old one
 AppId={{6F0B7B52-3C1E-4B0E-9E0D-5A7C2D41F8A6}
@@ -24,7 +27,7 @@ AppPublisher=Ultimate Stunts developers
 AppPublisherURL=https://redpanther.github.io/ultimate_stunts/
 AppSupportURL=https://github.com/redPanther/ultimate_stunts/issues
 AppUpdatesURL=https://github.com/redPanther/ultimate_stunts/releases
-VersionInfoVersion={#Version}
+VersionInfoVersion={#VersionNumbers}
 
 ; For all users, or without administrator rights for the current user only
 PrivilegesRequired=admin

@@ -2,7 +2,7 @@
 #pragma once
 
 #define PACKAGE "ultimatestunts"
-#define VERSION "@PROJECT_VERSION@"
+#define VERSION "@PROJECT_VERSION@@VERSION_SUFFIX@"
 #define PACKAGE_NAME "Ultimate Stunts"
 #define PACKAGE_VERSION VERSION
 

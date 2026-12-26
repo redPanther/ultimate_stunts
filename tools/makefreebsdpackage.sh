@@ -8,7 +8,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 DESTDIR="$work/stage" cmake --install "$build" --prefix /usr/local --strip
-version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' "$source/CMakeLists.txt")
+# For pkg, 1.0.0.r1 is older than 1.0.0
+version=$("$source/tools/version.sh" | sed 's/-rc/.r/')
 
 # The versions of this computer, because these are the ones that it has been built with
 {

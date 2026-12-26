@@ -30,7 +30,7 @@ jobs:
 
       - name: Make the installer
         run: |
-          $version = [regex]::Match((Get-Content -Raw CMakeLists.txt), '(?m)^project\(.*VERSION ([0-9.]+)').Groups[1].Value
+          $version = & bash tools/version.sh
           $package = (Resolve-Path "package/ultimatestunts-$version-windows-x64").Path
           "PACKAGE=$package" >> $env:GITHUB_ENV
 

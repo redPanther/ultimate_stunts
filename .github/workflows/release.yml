@@ -2,7 +2,7 @@
 # website (branch gh-pages).
 #
 # To release a version: set it in CMakeLists.txt and commit it. Then push a tag with the same
-# number, for example v0.8.0, or start this workflow by hand and select "publish"; that makes
+# number, for example v0.8.0 or v1.0.0-rc1, or start this workflow by hand and select "publish"; that makes
 # the tag. Without "publish", it only builds everything.
 name: Release
 
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - id: version
         run: |
-          version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          version=$(tools/version.sh)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "::error::The tag is $GITHUB_REF_NAME, but the version in CMakeLists.txt is $version"
@@ -87,7 +87,9 @@ jobs:
           if gh release view "v$VERSION" > /dev/null 2>&1; then # this job was started again
             gh release upload "v$VERSION" ../files/* --clobber
           else
-            gh release create "v$VERSION" ../files/* --target "$GITHUB_SHA" \
+            # Release candidates don't become the latest version
+            case "$VERSION" in *-*) options=(--prerelease --latest=false) ;; *) options=(--latest) ;; esac
+            gh release create "v$VERSION" ../files/* --target "$GITHUB_SHA" "${options[@]}" \
               --title "Ultimate Stunts $VERSION" --notes-file "doc/releases/$VERSION.md"
           fi
 
