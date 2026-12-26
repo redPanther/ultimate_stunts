@@ -48,20 +48,22 @@
     <thead><tr><th scope="col"></th><th scope="col">Original 0.7.8</th><th scope="col">Today</th></tr></thead>
     <tbody>
       <tr><th scope="row">Cars and tracks</th><td>20 cars, 22 tracks</td><td>23 cars, 30 tracks and any number of random ones</td></tr>
-      <tr><th scope="row">Game modes</th><td>single races, split screen, network</td><td>also quick races, a career, championships, and a timed stunt mode</td></tr>
+      <tr><th scope="row">Game modes</th><td>single races, split screen, network</td><td>also quick races with medals, a career, championships, and a timed stunt mode</td></tr>
       <tr><th scope="row">Driving</th><td>one model, the cars hardly ever slide</td><td>four models from classic to simulation, with a handbrake and drifts</td></tr>
       <tr><th scope="row">Gearbox</th><td>automatic or manual, forgotten when the game ends</td><td>your choice is saved and applies everywhere, and the rev counter shows the gear</td></tr>
       <tr><th scope="row">Corners</th><td>no warning</td><td>road signs with a safe speed, a co-driver, and optional help with braking and steering</td></tr>
       <tr><th scope="row">Menus</th><td>text lists</td><td>road signs beside your car, tracks from the air, cars on a turntable with a data sheet</td></tr>
-      <tr><th scope="row">Pause</th><td>stops the race</td><td>rewind the race and look at it from every camera, then drive on</td></tr>
+      <tr><th scope="row">Pause</th><td>stops the race</td><td>look at the race from every camera, forwards and backwards, then drive on; or turn back time and undo a crash</td></tr>
       <tr><th scope="row">Damage</th><td>every hard impact ends the race</td><td>five difficulty levels, visible dents, engines that lose power</td></tr>
       <tr><th scope="row">Computer opponents</th><td>reach the finish on 5 of 22 tracks</td><td>reach the finish on 29 of 30 tracks; five have a character of their own</td></tr>
       <tr><th scope="row">Light and sky</th><td>fixed lighting, painted sky</td><td>shaders with shadows, drifting clouds, stars</td></tr>
       <tr><th scope="row">Weather</th><td>set by the track</td><td>any time of day, plus clouds, fog, and rain on a wet road</td></tr>
       <tr><th scope="row">Gamepad</th><td>plain joystick axes</td><td>ready-made layout, vibration, works in all menus</td></tr>
       <tr><th scope="row">Track editor</th><td>keyboard and small icons</td><td>place tiles with the mouse, gamepad support, test drive at the push of a button</td></tr>
+      <tr><th scope="row">From the original <i>Stunts</i></th><td>single tracks</td><td>tracks, cars with their dashboards, whole packs of them, and best times; graphics and sounds like in 1990, if you like</td></tr>
+      <tr><th scope="row">Music</th><td>plays in the background</td><td>a car radio with the title, your own songs, and what other programs play</td></tr>
       <tr><th scope="row">Languages</th><td>follows the system</td><td>English, German, French, Hungarian, Dutch and Brazilian Portuguese; asks at the first start, and can be switched in the menu</td></tr>
-      <tr><th scope="row">Technology</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, more than 80 automatic tests, packages for Linux, Windows and macOS</td></tr>
+      <tr><th scope="row">Technology</th><td>SDL 1.2, Autotools</td><td>SDL2, CMake, C++20, more than 100 automatic tests, packages for Linux, Windows, FreeBSD and macOS</td></tr>
     </tbody>
   </table>
   </div>
@@ -83,28 +85,37 @@
     <p>Steer in, pull the handbrake for a moment, countersteer. Asphalt, dirt, ice and grass all feel different.</p>
     <p>Jumps, loops, drifts and barrel rolls score points. Stunts in quick succession count up to five times, a botched landing counts for nothing. After the finish, you see your best stunt in slow motion.</p>
   </div>
-  <img src="img/en/slowmotion.jpg" width="1024" height="768" loading="lazy" alt="Slow motion: a red car flies off a ramp, 1300 points">
+  <img src="img/en/slowmotion.jpg" width="1280" height="720" loading="lazy" alt="Slow motion: a red car flies off a ramp, 1320 points">
 </section>
 
 <section class="wrap feature">
+  <div>
+    <h2>Undo that crash</h2>
+    <p>Hold B, or D-pad down on a gamepad, and the race runs backwards for up to 20 seconds. All cars go on from there, as if nothing had happened.</p>
+    <p>It isn’t quite free: such a race gives no best time and no medal.</p>
+  </div>
+  <img src="img/en/rewind.jpg" width="1280" height="720" loading="lazy" alt="Turning back time: a red car rolls through a tube, with the number of seconds at the top">
+</section>
+
+<section class="wrap feature flip">
   <div>
     <h2>See the corner coming</h2>
     <p>Road signs warn of corners and stunts, with a speed that is safe for most cars. Blue signs show how fast you need to be for a loop, a corkscrew or a gap. If you hit a sign, it falls over.</p>
     <p>If you still fly off the road too often, switch on the help in corners: it brakes in time and, if you like, helps with the steering. At the easy level it is on from the start.</p>
   </div>
-  <img src="img/en/signs.jpg" width="1280" height="700" loading="lazy" alt="A buggy in front of a ramp. A road sign warns of a right-hand bend, 120 km/h, with red arrow signs behind it">
-</section>
-
-<section class="wrap feature flip">
-  <div>
-    <h2>A co-driver who thinks ahead</h2>
-    <p>At the top of the screen, the co-driver shows the next corner or stunt, how far it is, and the right speed for it. The frame gets yellow when it is time to brake, and red when you are too fast.</p>
-    <p>At junctions, there is a second, smaller picture for the other way. If you prefer surprises, you can switch the co-driver off.</p>
-  </div>
-  <img src="img/en/codriver.jpg" width="1280" height="704" loading="lazy" alt="A red sports car in a right-hand bend. The co-driver shows a corner, 60 km/h, and in red: Brake!">
+  <img src="img/en/signs.jpg" width="1280" height="720" loading="lazy" alt="A buggy behind two other cars. A road sign warns of a right-hand bend, 120 km/h, with red arrow signs behind it">
 </section>
 
 <section class="wrap feature">
+  <div>
+    <h2>A co-driver who thinks ahead</h2>
+    <p>At the top of the screen, the co-driver shows the next corner or stunt, how far it is, and the right speed for it. The frame gets yellow when it is time to brake, and red when you are too fast.</p>
+    <p>At junctions, there is a second, smaller picture for the other way. And if you end up in a meadow after a spin, an arrow shows the way back. You can switch off both.</p>
+  </div>
+  <img src="img/en/codriver.jpg" width="1280" height="720" loading="lazy" alt="A red sports car in front of a double bend. The co-driver shows it with 70 km/h, and in red: Brake!">
+</section>
+
+<section class="wrap feature flip">
   <div>
     <h2>Opponents you'll recognise</h2>
     <dl>
@@ -116,25 +127,63 @@
     </dl>
     <p>Your own ghost car drives along, too, and shows you your best time.</p>
   </div>
-  <img src="img/en/night.jpg" width="1280" height="700" loading="lazy" alt="Race through a city on a rainy night. Lucia calls: And now you stay behind me.">
+  <img src="img/en/opponents.jpg" width="1280" height="720" loading="lazy" alt="A yellow and a blue car overtake a buggy in a banked corner. Nina calls: Excuse me, may I?">
 </section>
 
-<section class="wrap feature flip">
+<section class="wrap feature">
   <div>
     <h2>Better together</h2>
     <p><b>Split screen:</b> up to four players on one computer, with keys or gamepads, everybody with their own view, map and instruments. If you like, computer opponents join in.</p>
     <p><b>Network:</b> start a race in the menu, and the others find it by themselves in the local network, or enter the address of your computer. If somebody doesn't have the track, the game gets it from the server.</p>
   </div>
-  <img src="img/en/multiplayer.jpg" width="1280" height="720" loading="lazy" alt="Split screen: at the top a red car, at the bottom a blue one, both on the way into a tube">
+  <img src="img/en/multiplayer.jpg" width="1280" height="720" loading="lazy" alt="Split screen: two players side by side on the way into a tube, a red and a blue car">
+</section>
+
+<section class="wrap">
+  <h2>Like 1990, if you like</h2>
+  <p>The style “Retro” brings back the large pixels, plain colors and the sounds of an old sound card. The instruments stay sharp. Drag the slider.</p>
+  <div class="compare wide" style="--pos:50%">
+    <img src="img/en/modern.jpg" width="1280" height="720" loading="lazy" alt="A red sports car in a corner on dirt, with natural light">
+    <img class="old" src="img/en/retro.jpg" width="1280" height="720" loading="lazy" alt="The same scene with large pixels and a plain blue sky">
+    <span class="tag left">Retro</span><span class="tag right">Modern</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Share of the retro picture">
+  </div>
+</section>
+
+<section class="wrap feature flip">
+  <div>
+    <h2>Bring your old cars</h2>
+    <p>The game imports tracks and cars of the original <i>Stunts</i>, one by one or thousands in a <code>.zip</code> file, for example from <a href="https://zak.stunts.hu/">ZakStunts</a>. Just drop them onto the window.</p>
+    <p>The cars bring their own dashboard, and their mirrors really show what is behind you. You don’t need the original game for that.</p>
+  </div>
+  <img src="img/en/cockpit.jpg" width="1280" height="720" loading="lazy" alt="View out of an imported Formula 1 car: a green car can be seen in the left mirror">
 </section>
 
 <section class="wrap feature">
   <div>
+    <h2>Cassette not included</h2>
+    <p>A car radio like in the nineties shows the title of every new song. You can add your own music as <code>.ogg</code> files.</p>
+    <p>Do you prefer your own playlist? On Windows, Linux and FreeBSD, the radio also shows what Spotify or your browser plays, and the music of the game is silent.</p>
+  </div>
+  <img src="img/en/radio.jpg" width="1280" height="720" loading="lazy" alt="A red sports car in front of a tunnel. At the left side, a car radio with green letters shows the title of a song">
+</section>
+
+<section class="wrap feature flip">
+  <div>
     <h2>What happened there?</h2>
     <p>Pause the race and go back to any moment of it. Look at the overtaking, the jump or the crash from all cameras, forwards and backwards.</p>
-    <p>Then you continue where you were, as if nothing had happened.</p>
+    <p>Then you continue where you were.</p>
   </div>
   <img src="img/en/pause.jpg" width="1280" height="720" loading="lazy" alt="Paused race with a player: map, timeline, and buttons to rewind, change the camera and continue">
+</section>
+
+<section class="wrap feature">
+  <div>
+    <h2>A medal for every track</h2>
+    <p>Gold, silver and bronze: a computer player sets the times, with the same car as yours. So you can win with a jeep, too.</p>
+    <p>The track list shows what you have already won. Sort your favorites and track packs into groups, or let the die decide.</p>
+  </div>
+  <img src="img/en/tracks.jpg" width="1280" height="720" loading="lazy" alt="Track selection: a list with medals and a star for the favorite, and the track palmbeach from the air">
 </section>
 
 <section class="wrap feature flip">
@@ -157,18 +206,18 @@
 
 <section class="wrap pair">
   <figure>
-    <img src="img/en/tracks.jpg" width="1280" height="720" loading="lazy" alt="Track selection: a list, and the track palmbeach from the air">
-    <figcaption>Choose a track from the air, with its length and your best time.</figcaption>
-  </figure>
-  <figure>
     <img src="img/en/cars.jpg" width="1280" height="720" loading="lazy" alt="Car selection: a red sports car on a turntable, with its power, weight and an acceleration curve">
     <figcaption>Every car on a turntable. The curve is calculated with the physics of the game.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/en/night.jpg" width="1280" height="720" loading="lazy" alt="Race at night in the rain. Jonas calls: Brakes are for cowards!">
+    <figcaption>Rain at night, and Jonas doesn’t like to brake.</figcaption>
   </figure>
 </section>
 
 <section class="wrap pair">
-  <img src="img/en/monster.jpg" width="1280" height="700" loading="lazy" alt="Monster truck on two wheels in a corner">
-  <img src="img/en/ice.jpg" width="1280" height="700" loading="lazy" alt="Buggy on an icy road in front of a tunnel">
+  <img src="img/en/monster.jpg" width="1280" height="720" loading="lazy" alt="Monster truck on a steep ramp">
+  <img src="img/en/ice.jpg" width="1280" height="720" loading="lazy" alt="Buggy on an icy road in front of a tunnel">
 </section>
 
 <section class="wrap" id="install">
@@ -216,7 +265,7 @@ cmake -S . -B build &amp;&amp; cmake --build build -j
 <footer>
   <div class="wrap">
     <p>Free software under the <a href="https://github.com/redPanther/ultimate_stunts/blob/main/LICENSE">GPL version 2</a>. It is based on the <a href="https://sourceforge.net/projects/ultimatestunts/">original project</a> by CJP and many others, whose work lives on here.</p>
-    <p class="note">The numbers about the computer opponents come from automatic test drives with the same car; the old version had up to 5 minutes, the new one up to 20. All pictures are from the game; the picture “Original” shows the original graphics, only the car maker’s logo has been removed.</p>
+    <p class="note">The numbers about the computer opponents come from automatic test drives with the same car; the old version had up to 5 minutes, the new one up to 20. All pictures are from the game; the picture “Original” shows the original graphics, only the car maker’s logo has been removed. The Formula 1 car in the picture with the mirrors comes from the car pack 2026 of <a href="https://zak.stunts.hu/cars">ZakStunts</a>; it isn’t part of the game.</p>
   </div>
 </footer>
 
