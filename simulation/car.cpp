@@ -240,6 +240,8 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	//Correcting the neutral position
 	m_Wheel[0].m_NeutralPos.x = -m_Wheel[0].m_NeutralPos.x;
 	m_Wheel[2].m_NeutralPos.x = -m_Wheel[2].m_NeutralPos.x;
+	m_Wheel[0].m_VisibleOffset = -m_Wheel[0].m_VisibleOffset;
+	m_Wheel[2].m_VisibleOffset = -m_Wheel[2].m_VisibleOffset;
 
 	for(unsigned int i = 0; i < 4; i++)
 		m_Wheel[i].m_NeutralPos -= m_CenterOfMass; //save as relative to center of mass
@@ -290,7 +292,7 @@ void CCar::placeBodies()
 		r.rotX(rotationAngle);
 
 		//i+1 because body 0 is the car main body
-		m_Bodies[i + 1].m_Position = m_Position + m_OrientationMatrix * (m_Wheel[i].m_NeutralPos + CVector(0, m_Wheel[i].m_Height, 0));
+		m_Bodies[i + 1].m_Position = m_Position + m_OrientationMatrix * (m_Wheel[i].m_NeutralPos + CVector(m_Wheel[i].m_VisibleOffset, m_Wheel[i].m_Height, 0));
 		m_Bodies[i + 1].m_OrientationMatrix = r * s * m_OrientationMatrix;
 	}
 }
