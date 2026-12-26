@@ -35,6 +35,9 @@ public:
 	//To be called when the objects of a new race are loaded
 	void reset();
 
+	//The race goes on at an earlier time; the damage of the cars must already be the one of that time
+	void goBack(float time);
+
 	//To be called once per frame
 	void update();
 
@@ -56,6 +59,7 @@ private:
 		SWheelTrack wheels[4];
 		float damage;
 		std::vector<CSceneShader::SDent> dents;
+		std::vector<float> dentDamage; //of the car, when the dents were made
 	};
 	std::vector<SCarState> m_Cars;
 
@@ -64,6 +68,7 @@ private:
 		CVector corners[4];
 		float strength[2]; //begin, end
 		bool soft; //on grass etc.
+		float time;
 	};
 	std::vector<SMark> m_Marks; //when it's full, the oldest ones are replaced
 	unsigned int m_NextMark;

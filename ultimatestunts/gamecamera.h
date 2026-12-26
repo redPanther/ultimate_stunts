@@ -51,6 +51,9 @@ public:
 
 	void switchTrackedObject();
 
+	//The next update immediately goes to the right place
+	void jump() { m_Reached = m_Jump = true; }
+
 	unsigned int m_PrimaryTarget; //e.g. for the dashboard
 
 	const CVector &getVelocity() const { return m_Velocity; }
@@ -69,6 +72,7 @@ protected:
 	int m_Id;
 
 	bool m_Reached;
+	bool m_Jump = false;
 	bool m_First;
 	float m_SwitchTime;
 

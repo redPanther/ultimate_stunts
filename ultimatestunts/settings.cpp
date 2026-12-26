@@ -169,6 +169,8 @@ void CGameSettings::update()
 		_("They warn of corners and stunts. Blue ones show the speed that you need."));
 	add(SSetting::eSwitch, "simulation", "co_driver", "true", _("Co-driver"),
 		_("Shows the next corner and its speed. Red means that you are too fast."));
+	add(SSetting::eSwitch, "simulation", "signpost", "true", _("Signpost"),
+		_("Shows the way after a spin, or when you have left the road."));
 	add(SSetting::eSwitch, "simulation", "ghost", "true", _("Ghost car"),
 		_("Race against your own best time on every track."));
 	add(SSetting::eSwitch, "simulation", "stunt_points", "true", _("Show stunt points"),
@@ -329,6 +331,7 @@ void CGameSettings::update()
 	{
 		addKey("input_global", "nextsong", "f1", _("Next song"));
 		addKey("input_global", "pause", "p", _("Pause"));
+		addKey("input_global", "rewind", "b", _("Turn back time"));
 	}
 	else
 	{
@@ -419,7 +422,7 @@ void CGameSettings::addGamepadSettings(const CString &section)
 
 	const char *labels[] = {_("Accelerate"), _("Brake / reverse"), _("Left"), _("Right"),
 		_("Gear up"), _("Gear down"), _("Horn"), _("Change the camera"), _("Watch another car"),
-		_("Back to the road"), _("Pause"), _("End the race"), _("Handbrake")};
+		_("Back to the road"), _("Pause"), _("End the race"), _("Handbrake"), _("Turn back time")};
 	for(unsigned int i = 0; i < CGameWinSystem::m_NumGamepadActions; i++)
 	{
 		const SGamepadAction &action = CGameWinSystem::m_GamepadActions[i];
@@ -581,7 +584,7 @@ void CGameSettings::setKey(const SSetting &setting, int key)
 
 	//A key can only do one thing: exchange the keys if it was already in use
 	static const char *fields[] = {"up", "down", "left", "right", "handbrake", "reset", "shiftup",
-		"shiftdown", "horn", "camerachange", "cameratoggle", "nextsong", "pause"};
+		"shiftdown", "horn", "camerachange", "cameratoggle", "nextsong", "pause", "rewind"};
 	for(int set = 0; set <= 4; set++)
 	{
 		CString section = set == 4 ? CString("input_global") : CString("input_player") + CString(set);

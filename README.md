@@ -210,6 +210,10 @@ in the menu, switch them off in the settings.
 - **Ghost car:** your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain).
 
+- **Turn back time:** hold B (on a gamepad: D-pad down) in a quick race with one player, also after a crash.
+  The race runs backwards for up to 20 seconds, and goes on from there. It gives no best time, medal or
+  ghost any more then.
+
 ### Driving physics
 
 There are four levels in "Settings – Game", each with its own best times:
@@ -235,6 +239,9 @@ The co-driver at the top of the screen shows the next corner or stunt, its speed
 distance. The frame gets yellow when it is time to brake, and red when you are too fast.
 Before a junction, there is a second, smaller picture for the other way.
 
+The signpost appears after a spin, next to the road or in the wrong direction: an arrow at the top, and
+marks on the road.
+
 Take the signs before a crest seriously: a car that comes loose from the road can't steer.
 With "Feeling of speed" in the settings, you choose how much the view gets wider at high
 speeds.
@@ -255,6 +262,7 @@ driving physics.
 | Steer | left, right arrow | left stick or D-pad |
 | Handbrake, in the air: turn | space | A |
 | Back to the road | backspace | B |
+| Turn back time (hold it) | B | D-pad down |
 | Gear up, down | `.`, `,` | RB, LB |
 | Change the camera | right shift | Y |
 | Horn | enter | X |

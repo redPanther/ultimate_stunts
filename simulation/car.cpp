@@ -1440,6 +1440,8 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 	m_PowerGear = (flags & 0x10) != 0;
 	if((flags & 0x2) != 0)
 		m_RuleStatus.crash();
+	else if(m_AnyTime && m_RuleStatus.state == CCarRuleStatus::eCrashed)
+		m_RuleStatus.state = CCarRuleStatus::eRacing; //a replay that has been set to an earlier time
 
 	//Collision data
 	if(hasCollisions)
@@ -1468,4 +1470,68 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 	placeBodies();
 
 	return true;
+}
+
+CCar::SState CCar::getState() const
+{
+	SState s;
+	s.position = m_Position;
+	s.velocity = m_Velocity;
+	s.angularVelocity = m_AngularVelocity;
+	s.force = m_Ftot;
+	s.torque = m_Mtot;
+	s.orientation = m_OrientationMatrix;
+	s.bodies = m_Bodies;
+	s.ground = m_Ground;
+	s.input = *(const CCarInput *)m_InputData;
+	s.engine = m_Engine;
+	for(int i = 0; i < 4; i++) s.wheels[i] = m_Wheel[i];
+	s.ruleStatus = m_RuleStatus;
+	s.race = m_Race;
+	s.stunts = m_Stunts;
+	s.simState = m_SimState;
+	s.desiredSteering = m_DesiredSteering;
+	s.slipAngle = m_SlipAngle;
+	s.landingAngle = m_LandingAngle;
+	s.flightTime = m_FlightTime;
+	s.brakeLight = m_BrakeLight;
+	s.ghostDelta = m_GhostDelta;
+	s.powerGear = m_PowerGear;
+	s.hasLanded = m_HasLanded;
+	s.airTrick = m_AirTrick;
+	s.hasGhostDelta = m_HasGhostDelta;
+	return s;
+}
+
+void CCar::setState(const SState &s)
+{
+	m_Position = s.position;
+	m_Velocity = s.velocity;
+	m_AngularVelocity = s.angularVelocity;
+	m_Ftot = s.force;
+	m_Mtot = s.torque;
+	m_OrientationMatrix = s.orientation;
+	m_Bodies = s.bodies;
+	m_Ground = s.ground;
+	*(CCarInput *)m_InputData = s.input;
+	m_Engine = s.engine;
+	for(int i = 0; i < 4; i++) m_Wheel[i] = s.wheels[i];
+	m_RuleStatus = s.ruleStatus;
+	m_Race = s.race;
+	m_Stunts = s.stunts;
+	m_SimState = decltype(m_SimState)(s.simState);
+	m_DesiredSteering = s.desiredSteering;
+	m_SlipAngle = s.slipAngle;
+	m_LandingAngle = s.landingAngle;
+	m_FlightTime = s.flightTime;
+	m_BrakeLight = s.brakeLight;
+	m_GhostDelta = s.ghostDelta;
+	m_PowerGear = s.powerGear;
+	m_HasLanded = s.hasLanded;
+	m_AirTrick = s.airTrick;
+	m_HasGhostDelta = s.hasGhostDelta;
+
+	m_SimCollisions.clear();
+	m_AllCollisions.clear();
+	m_IncomingMessages.clear();
 }

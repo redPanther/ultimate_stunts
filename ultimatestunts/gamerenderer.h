@@ -26,6 +26,7 @@
 #include "holidayscene.h"
 #include "signs.h"
 #include "codriver.h"
+#include "signpost.h"
 #include "renderer.h"
 #include "retro.h"
 #include "gamecamera.h"
@@ -68,7 +69,10 @@ public:
 
 	//Something covers this part of the picture at the lower side, so the middle is higher
 	float m_CoveredPart = 0.0;
-	CString m_ReplayTitle;
+	CString m_ReplayTitle, m_ReplayHint;
+	float m_RewoundTime = -1.0; //s; >= 0.0: show this instead of the title of a replay
+	bool m_ShowSignpost = false; //somebody drives a car now
+	void goBack(float time) { m_Effects.goBack(time); } //the race goes on at an earlier time
 
 	CGraphicWorld *m_GraphicWorld; //TODO: place in CUSCore
 
@@ -125,6 +129,12 @@ protected:
 	void viewPowerGear(unsigned int n);
 	bool m_ShowCoDriver;
 	CCoDriver m_CoDrivers[4]; //one for every camera
+
+	CSignpost m_Signposts[4]; //the same
+	bool m_UseSignpost;
+	void updateSignpost(unsigned int n);
+	void viewSignpostMarks(const CSignpost &s);
+	void viewSignpostArrow(const CSignpost &s);
 	void viewDriverNames();
 	void viewLensFlare();
 

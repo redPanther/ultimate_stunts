@@ -18,6 +18,8 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <any>
+
 #include "world.h"
 #include "message.h"
 #include "cstring.h"
@@ -37,6 +39,10 @@ public:
 
 	virtual bool isHuman() const
 	{ return false; }
+
+	//What a player remembers during a race, for going back in time. Humans remember more than that...
+	virtual std::any getState() const { return std::any(); }
+	virtual void setState(const std::any & /*state*/) {}
 
 	int m_MovingObjectId;
 	int m_PlayerId;

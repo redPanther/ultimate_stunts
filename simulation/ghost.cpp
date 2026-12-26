@@ -220,7 +220,7 @@ void CGhost::record(SRecorder &r)
 	}
 
 	r.ready = true;
-	if(status.state != CCarRuleStatus::eFinished || r.samples.size() < 2) return;
+	if(!m_Counts || status.state != CCarRuleStatus::eFinished || r.samples.size() < 2) return;
 
 	float totalTime = status.finishTime - status.startTime + status.penaltyTime;
 	if(m_TotalTime > 0.0 && totalTime >= m_TotalTime) return;
@@ -311,4 +311,26 @@ void CGhost::updateDelta(SRecorder &r, float time)
 
 	car->m_GhostDelta = time - m_Samples[r.nearest].time;
 	car->m_HasGhostDelta = time > 1.0;
+}
+
+void CGhost::goBack(float time)
+{
+	m_Counts = false;
+	m_Current = 0; //updateCar searches forward
+	for(SRecorder &r : m_Recorders)
+	{
+		const CCar *car = (const CCar *)theWorld->getMovingObject(r.movObjID);
+		const float raceTime = time - car->m_RuleStatus.startTime;
+		while(!r.samples.empty() && r.samples.back().time > raceTime) r.samples.pop_back();
+		r.ready = false;
+
+		float best = 1e9;
+		for(unsigned int i = 0, last = r.nearest; i <= last && i < m_Samples.size(); i++)
+		{
+			const float distance = (m_Samples[i].position - car->m_Position).abs2();
+			if(distance > best) continue;
+			best = distance;
+			r.nearest = i;
+		}
+	}
 }

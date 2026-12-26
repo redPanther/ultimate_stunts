@@ -942,6 +942,10 @@ msgstr "Schnellstraße, Schanze"
 msgid "Hiscore"
 msgstr "Bestenliste"
 
+#, c-format
+msgid "Hold %s: turn back time"
+msgstr "%s halten: Zeit zurückdrehen"
+
 msgid "Holidays"
 msgstr "Feiertage"
 
@@ -1670,6 +1674,12 @@ msgstr "Zeigt die nächste Kurve und ihr Tempo. Rot heißt, du bist zu schnell."
 msgid "Shows the title when another song starts."
 msgstr "Zeigt den Titel, wenn ein anderes Lied beginnt."
 
+msgid "Shows the way after a spin, or when you have left the road."
+msgstr "Zeigt den Weg nach einem Dreher oder neben der Straße."
+
+msgid "Signpost"
+msgstr "Wegweiser"
+
 msgid "Silver"
 msgstr "Silber"
 
@@ -1911,6 +1921,9 @@ msgstr "Der Strecke %s fehlt ein Teil: %s"
 msgid "The track must be selected on the server"
 msgstr "Die Strecke muss auf dem Server gewählt werden"
 
+msgid "There are no best times or medals in this race any more."
+msgstr "In diesem Rennen gibt es keine Bestzeiten und Medaillen mehr."
+
 msgid "There are no tiles in this file"
 msgstr "In dieser Datei sind keine Teile"
 
@@ -2033,6 +2046,9 @@ msgstr "Tunneleinfahrt"
 
 msgid "Tunnel on Surface"
 msgstr "Tunnel an der Oberfläche"
+
+msgid "Turn back time"
+msgstr "Zeit zurückdrehen"
 
 msgid "Undo"
 msgstr "Rückgängig"

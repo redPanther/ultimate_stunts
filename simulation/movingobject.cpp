@@ -171,12 +171,12 @@ bool CMovingObject::setData(const CBinBuffer &b, unsigned int &pos)
 
 	float time = b.getFloat32(pos, 0.005);
 	//printf("Received package: sendTime = %.2f\n", time);
-	if(time < m_LastNetworkUpdateTime)
+	if(!m_AnyTime && time < m_LastNetworkUpdateTime)
 	{
 		printf("Old package: time %.2f < %.2f\n", time, m_LastNetworkUpdateTime);
 		return false; //it was an old package
 	}
-	if(time > theWorld->m_LastTime + 3.0)
+	if(!m_AnyTime && time > theWorld->m_LastTime + 3.0)
 	{
 		printf("Too late package: time %.2f > %.2f + 3.0\n", time, theWorld->m_LastTime);
 		return false; //probably a package from a previous game session

@@ -34,12 +34,28 @@ using namespace std;
   *@author CJP
   */
 
+//What a computer player remembers from one frame to the next
+struct SAIState
+{
+	unsigned int m_LinePos; //index of the point closest to the car
+	float m_LaneOffset; //distance from the driving line, positive = to the right
+	bool m_WasAhead; //of the first human player
+	float m_TalkTime;
+	float m_Roll; //rad, during a jump; < 0.0 = no trick
+	CVector m_PreviousNose;
+	//Getting away after hitting something
+	float m_StuckTime, m_ReverseTime;
+	//Asking to be put back on the road when that doesn't help
+	unsigned int m_BestLinePos;
+	float m_BestLineTime;
+};
+
 /*
 Computer player. At the start of the race, it calculates a driving line over
 the main route of the track and the maximum speed at every point of that line.
 During the race, it steers towards a point ahead on the line.
 */
-class CAIPlayerCar : public CPlayer
+class CAIPlayerCar : public CPlayer, protected SAIState
 {
 public:
 	CAIPlayerCar();
@@ -50,6 +66,8 @@ public:
 	~CAIPlayerCar() override;
 
 	bool update() override;
+	std::any getState() const override { return static_cast<const SAIState &>(*this); }
+	void setState(const std::any &state) override { static_cast<SAIState &>(*this) = std::any_cast<const SAIState &>(state); }
 
 protected:
 	bool m_FirstTime;
@@ -58,31 +76,18 @@ protected:
 	CCarInput *m_Carin;
 
 	CDrivingLine m_Line;
-	unsigned int m_LinePos; //index of the point closest to the car
 	CVector getPointAhead(float distance) const;
 
 	//Controls
 	void steerTowards(const CVector &target);
 
 	//The other cars
-	float m_LaneOffset; //distance from the driving line, positive = to the right
 	void updateLane(float &maxSpeed);
 	CVector getRight(unsigned int linePos) const;
-	bool m_WasAhead; //of the first human player
-	float m_TalkTime;
 	void talk();
 
 	void doTricks();
-	float m_Roll; //rad, during a jump; < 0.0 = no trick
 	void setTargetSpeed(float v, float &gas, float &brake);
-	CVector m_PreviousNose;
-
-	//Getting away after hitting something
-	float m_StuckTime, m_ReverseTime;
-
-	//Asking to be put back on the road when that doesn't help
-	unsigned int m_BestLinePos;
-	float m_BestLineTime;
 };
 
 #endif

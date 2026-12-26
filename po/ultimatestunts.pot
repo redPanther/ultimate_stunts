@@ -942,6 +942,10 @@ msgstr ""
 msgid "Hiscore"
 msgstr ""
 
+#, c-format
+msgid "Hold %s: turn back time"
+msgstr ""
+
 msgid "Holidays"
 msgstr ""
 
@@ -1670,6 +1674,12 @@ msgstr ""
 msgid "Shows the title when another song starts."
 msgstr ""
 
+msgid "Shows the way after a spin, or when you have left the road."
+msgstr ""
+
+msgid "Signpost"
+msgstr ""
+
 msgid "Silver"
 msgstr ""
 
@@ -1911,6 +1921,9 @@ msgstr ""
 msgid "The track must be selected on the server"
 msgstr ""
 
+msgid "There are no best times or medals in this race any more."
+msgstr ""
+
 msgid "There are no tiles in this file"
 msgstr ""
 
@@ -2032,6 +2045,9 @@ msgid "Tunnel entrance"
 msgstr ""
 
 msgid "Tunnel on Surface"
+msgstr ""
+
+msgid "Turn back time"
 msgstr ""
 
 msgid "Undo"

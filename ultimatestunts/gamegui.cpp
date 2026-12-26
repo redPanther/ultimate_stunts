@@ -402,8 +402,8 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	menu = addMenu(m_HiscorePage, new CMenu, 0.0, 0.38, 1.0, 0.62);
 	menu->m_Selectable = false;
 	menu->m_Columns = {0.0, 0.07, 0.32, 0.72};
-	addMenu(m_HiscorePage, new CMenu, 0.0, 0.0, 0.48, 0.36);
 	m_MedalPanel = addWidget(m_HiscorePage, new CMedalPanel, 0.50, 0.0, 0.50, 0.36);
+	addMenu(m_HiscorePage, new CMenu, 0.0, 0.0, 0.48, 0.36); //the last one gets the keys
 
 	updateMenuTexts();
 }
@@ -629,7 +629,7 @@ void CGameGUI::updateMenuTexts()
 
 	//HISCORE MENU
 	m_HiscorePage.m_Title = _("Hiscore");
-	menu = (CMenu *)(m_HiscorePage.m_Widgets[1]);
+	menu = (CMenu *)m_HiscorePage.m_Widgets.back();
 	menu->m_Lines.clear();
 	menu->m_Lines.push_back(_("View replay"));
 	menu->m_Lines.push_back(_("Save replay"));
@@ -694,9 +694,9 @@ void CGameGUI::start()
 		{
 			m_GiveMedals = m_GameType == LocalGame && !m_GameCore->m_StuntMode;
 			m_MedalPanel->m_Times = SMedalTimes();
-			m_GameCore->m_Jokes = true;
+			m_GameCore->m_Jokes = m_GameCore->m_AllowRewind = true;
 			section = playGame();
-			m_GameCore->m_Jokes = false;
+			m_GameCore->m_Jokes = m_GameCore->m_AllowRewind = false;
 			m_GiveMedals = false;
 		}
 		else if(section == "hiscore")
@@ -2378,7 +2378,7 @@ CString CGameGUI::viewHiscore()
 		return "mainmenu";
 
 
-	CMenu *menu = (CMenu *)m_HiscorePage.m_Widgets[1];
+	CMenu *menu = (CMenu *)m_HiscorePage.m_Widgets.back();
 
 	switch(menu->m_Selected)
 	{

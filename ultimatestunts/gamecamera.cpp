@@ -188,8 +188,9 @@ void CGameCamera::update()
 	if(m_Position.abs2() < 0.01)
 		m_Reached = true;
 
-	if(m_Reached)
+	if(m_Reached || m_Jump)
 	{
+		m_Jump = false;
 		m_Position = tp;
 		m_Velocity = tv;
 	}

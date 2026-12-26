@@ -104,6 +104,13 @@ void CReplayer::rewind()
 	m_PreviousTime = -1000.0;
 }
 
+void CReplayer::goBack(long recordedSize)
+{
+	if(!m_Write) return;
+	cutOff(recordedSize);
+	m_PreviousTime = theWorld->m_LastTime;
+}
+
 bool CReplayer::fillHeaderInfo()
 {
 	CTrack *track = theWorld->getTrack();
@@ -233,6 +240,7 @@ bool CReplayer::readData()
 
 		CMovingObject *mo = (CMovingObject *)objs[i];
 		mo->m_AllCollisions.clear();
+		mo->m_AnyTime = true;
 
 		pos = 0;
 		if(!(mo->setData(data, pos)))

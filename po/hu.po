@@ -941,6 +941,10 @@ msgstr "Gyorsforgalmi út, ugrató"
 msgid "Hiscore"
 msgstr "Toplista"
 
+#, c-format
+msgid "Hold %s: turn back time"
+msgstr "%s nyomva tartása: idő visszatekerése"
+
 msgid "Holidays"
 msgstr "Ünnepek"
 
@@ -1669,6 +1673,12 @@ msgstr "Mutatja a következő kanyart és a sebességét. A piros azt jelzi, hog
 msgid "Shows the title when another song starts."
 msgstr "Új dal kezdetekor megmutatja a címét."
 
+msgid "Shows the way after a spin, or when you have left the road."
+msgstr "Megmutatja az utat megpördülés után vagy az út mellett."
+
+msgid "Signpost"
+msgstr "Útjelző"
+
 msgid "Silver"
 msgstr "Ezüst"
 
@@ -1910,6 +1920,9 @@ msgstr "A(z) %s pályának hiányzik egy eleme: %s"
 msgid "The track must be selected on the server"
 msgstr "A pályát a szerveren kell kiválasztani"
 
+msgid "There are no best times or medals in this race any more."
+msgstr "Ebben a versenyben már nincs rekord és érem."
+
 msgid "There are no tiles in this file"
 msgstr "Ebben a fájlban nincsenek elemek"
 
@@ -2032,6 +2045,9 @@ msgstr "Alagút, bejárat"
 
 msgid "Tunnel on Surface"
 msgstr "Felszíni alagút"
+
+msgid "Turn back time"
+msgstr "Idő visszatekerése"
 
 msgid "Undo"
 msgstr "Visszavonás"

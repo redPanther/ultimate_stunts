@@ -54,6 +54,9 @@ public:
 
 	void show(float time) const; //moves the cars
 
+	//Forgets everything after this time
+	void goBack(float time);
+
 private:
 	std::vector<SRaceFrame> m_Frames;
 };

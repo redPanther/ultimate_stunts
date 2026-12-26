@@ -52,6 +52,19 @@ CHighlights::tFrames CHighlights::cut(const tFrames &frames, float from, float t
 	return ret;
 }
 
+void CHighlights::goBack(float time)
+{
+	while(!m_Frames.empty() && m_Frames.back().time > time) m_Frames.pop_back();
+	if(!m_Best.empty() && m_Best.back().time > time)
+	{
+		//This stunt has not happened
+		m_Best.clear();
+		m_BestPoints = 0;
+	}
+	m_NumStunts = ((const CCar *)theWorld->getMovingObject(m_Driver))->m_Stunts.number;
+	m_CrashShown = m_BestShown = false;
+}
+
 bool CHighlights::record(const CCar *driver)
 {
 	float now = theWorld->m_LastTime;

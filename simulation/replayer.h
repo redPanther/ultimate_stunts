@@ -44,6 +44,10 @@ public:
 	bool readFrame(float &time);
 	void rewind(); //to the beginning
 
+	//Only when recording, for going back in time
+	long getRecordedSize() const { return m_Write ? getPosition() : 0; }
+	void goBack(long recordedSize);
+
 	//Header information:
 	CString m_TrackFile;
 	vector<CObjectChoice> m_ObjectList;
