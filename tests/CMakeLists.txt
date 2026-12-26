@@ -350,3 +350,11 @@ add_test_conf(performance)
 add_test(NAME performance
   COMMAND performancetest --conf=${CMAKE_CURRENT_BINARY_DIR}/performance/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/performance)
+
+# Cars that roll back can drive on.
+add_executable(rollbacktest rollbacktest.cpp)
+target_link_libraries(rollbacktest PRIVATE us_simulation)
+add_test_conf(rollback)
+add_test(NAME rollback
+  COMMAND rollbacktest --conf=${CMAKE_CURRENT_BINARY_DIR}/rollback/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rollback)

@@ -96,7 +96,7 @@ float CCarEngine::getGearRatio(int gear) const
 float CCarEngine::getEngineM(float wengine, int gear) const
 {
 	if(gear < 0) gear = m_Gear;
-	if(gear <= 1 && wengine < m_w_Launch) return m_LaunchTorque;
+	if(m_w_Launch > 0.0 && gear <= 1 && wengine < m_w_Launch) return m_LaunchTorque; //also while rolling back
 
 	if(!m_TorqueCurve.empty())
 	{
