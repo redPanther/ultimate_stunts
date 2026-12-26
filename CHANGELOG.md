@@ -4,6 +4,10 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
+### Changed
+
+- The track map during the race is 10% smaller. The road and the cars on it are as easy to see as before.
+
 ### Fixed
 
 - With the manual gearbox, a car that rolled back in the first gear, for example on a slope, had no power at all and couldn't drive on. The LEGO car had this problem with the automatic gearbox too. Versions since 0.9.0 are affected.
