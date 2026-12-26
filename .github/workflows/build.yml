@@ -214,7 +214,7 @@ jobs:
 
       - name: Make the package
         run: |
-          version=$(sed -n 's/^project(.*VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          version=$(tools/version.sh)
           name="ultimatestunts-$version-windows-x64"
           echo "PACKAGE=$name" >> "$GITHUB_ENV"
           cmake --install build --prefix "package/$name" --strip

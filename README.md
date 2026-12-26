@@ -107,7 +107,7 @@ The packages for macOS come from the workflow "macOS" and can be older, because 
 
 The changes since the last version are in [CHANGELOG.md](CHANGELOG.md).
 
-To release a version, set it in `CMakeLists.txt`, describe it in `doc/releases/`, give the section "Unreleased" of
+To release a version, set it in `CMakeLists.txt` (with the suffix `-rc1` etc. for a release candidate), describe it in `doc/releases/`, give the section "Unreleased" of
 `CHANGELOG.md` its number and date, and push that. Then push a tag with the same
 number, like `v0.8.0`, or start the workflow "Release" in
 [Actions](https://github.com/redPanther/ultimate_stunts/actions/workflows/release.yml) with

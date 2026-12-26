@@ -24,10 +24,11 @@ FILES = [
     ("macos-intel.dmg", "macOS (Intel)"),
 ]
 
-# page: decimal point, titles, format of dates, text for the preview, and a hint for every file
+# page: decimal point, titles, text for a release candidate, title of the preview, format of dates, text for the preview, and a hint for every file
 PAGES = {
-    "index.html": (".", "Stable version %s", "Dev preview", "%Y-%m-%d",
-        "The newest state of the development, from {date} (<a href=\"{url}\">{commit}</a>). It is replaced after every change that passes all tests, but nobody has played it for a long time. The versions for macOS come later than the others, and can be older. It uses the same settings and results as the stable version.", [
+    "index.html": (".", "Stable version %s", "Release candidate %s",
+        "It has everything that version {number} will have, and only gets bug fixes until then. Please try it, and tell what goes wrong <a href=\"https://github.com/redPanther/ultimate_stunts/issues\">on GitHub</a>. The last stable version is <a href=\"https://github.com/redPanther/ultimate_stunts/releases/latest\">there</a>, too.", "Dev preview", "%Y-%m-%d",
+        "The newest state of the development, from {date} (<a href=\"{url}\">{commit}</a>). It is replaced after every change that passes all tests, but nobody has played it for a long time. The versions for macOS come later than the others, and can be older. It uses the same settings and results as the other version.", [
         "Make the file executable and start it. For Ubuntu 22.04, Debian 12 and newer systems.",
         "Installs the game with entries in the start menu. For Windows 10 and newer. Windows warns you, because the program has no paid certificate: choose “More info”, “Run anyway”.",
         "Without an installation: unpack it and start <code>ustunts.exe</code>. The same warning appears.",
@@ -35,8 +36,9 @@ PAGES = {
         "For macOS 13.3 or newer. Move the game to Applications. At the first start macOS refuses: allow it in System Settings, “Privacy &amp; Security”.",
         "For Macs with an Intel processor and macOS 13.3 or newer. The first start works like described above.",
     ]),
-    "de/index.html": (",", "Stabile Version %s", "Dev-Preview", "%d.%m.%Y",
-        "Der neueste Stand der Entwicklung, vom {date} (<a href=\"{url}\">{commit}</a>). Er wird nach jeder Änderung ersetzt, die alle Tests besteht, aber noch hat ihn niemand lange gespielt. Die Versionen für macOS kommen später als die anderen und können älter sein. Einstellungen und Ergebnisse sind dieselben wie bei der stabilen Version.", [
+    "de/index.html": (",", "Stabile Version %s", "Release Candidate %s",
+        "Darin ist schon alles, was Version {number} haben wird; bis dahin gibt es nur noch Fehlerkorrekturen. Probier sie aus und melde <a href=\"https://github.com/redPanther/ultimate_stunts/issues\">auf GitHub</a>, was nicht klappt. Dort gibt es auch die <a href=\"https://github.com/redPanther/ultimate_stunts/releases/latest\">letzte stabile Version</a>.", "Dev-Preview", "%d.%m.%Y",
+        "Der neueste Stand der Entwicklung, vom {date} (<a href=\"{url}\">{commit}</a>). Er wird nach jeder Änderung ersetzt, die alle Tests besteht, aber noch hat ihn niemand lange gespielt. Die Versionen für macOS kommen später als die anderen und können älter sein. Einstellungen und Ergebnisse sind dieselben wie bei der anderen Version.", [
         "Datei ausführbar machen und starten. Für Ubuntu 22.04, Debian 12 und neuere Systeme.",
         "Installiert das Spiel mit Einträgen im Startmenü. Ab Windows 10. Windows warnt, weil das Programm kein bezahltes Zertifikat hat: „Weitere Informationen“, „Trotzdem ausführen“.",
         "Ohne Installation: entpacken und <code>ustunts.exe</code> starten. Es kommt dieselbe Warnung.",
@@ -67,8 +69,11 @@ def main():
         if texts[page].count(begin) != 1 or texts[page].count(end) != 1:
             sys.exit(f"{page} has no place for the {mark}")
 
-    for page, (point, title, preview_title, date, preview_text, hints) in PAGES.items():
+    for page, (point, title, candidate_title, candidate_text, preview_title, date, preview_text, hints) in PAGES.items():
+        candidate = not preview and "-" in version
+        if candidate: title = candidate_title
         lines = [begin, f"  <h3>{preview_title if preview else title % version}</h3>"]
+        if candidate: lines.append(f"  <p>{candidate_text.format(number=version.split('-')[0])}</p>")
         if preview:
             text = preview_text.format(date=datetime.date.today().strftime(date), commit=commit[:7],
                                        url="https://github.com/redPanther/ultimate_stunts/commit/" + commit)

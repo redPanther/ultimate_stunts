@@ -2,7 +2,9 @@
 
 All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
 
-## Unreleased
+## 1.0.0-rc1 – 2026-12-26
+
+The release candidate of version 1.0.0. See also the [release notes](doc/releases/1.0.0-rc1.md).
 
 ### Security
 
