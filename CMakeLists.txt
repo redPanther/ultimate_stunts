@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(ultimatestunts VERSION 1.0.0 LANGUAGES C CXX)
-# Like "-rc1" for a release candidate, or "". tools/version.sh reads both lines.
-set(VERSION_SUFFIX "-rc1")
+# Like "-rc2" for a release candidate, or "". tools/version.sh reads both lines.
+set(VERSION_SUFFIX "-rc2")
 
 include(GNUInstallDirs)
 file(RELATIVE_PATH data_from_program ${CMAKE_INSTALL_FULL_BINDIR}
@@ -22,7 +22,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 # ---------------------------------------------------------------- dependencies
-set(OpenGL_GL_PREFERENCE GLVND)
+# libGL, because libOpenGL is missing on many computers of players, for example with Ubuntu
+set(OpenGL_GL_PREFERENCE LEGACY)
 find_package(PkgConfig REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)

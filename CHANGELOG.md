@@ -2,9 +2,17 @@
 
 All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
 
+## 1.0.0-rc2 – 2026-12-26
+
+See also the [release notes](doc/releases/1.0.0-rc2.md).
+
+### Fixed
+
+- The AppImage didn't start on Linux systems without the package `libopengl0`, for example on many computers with Ubuntu. Versions 0.8.0 to 1.0.0-rc1 are affected.
+
 ## 1.0.0-rc1 – 2026-12-26
 
-The release candidate of version 1.0.0. See also the [release notes](doc/releases/1.0.0-rc1.md).
+The first release candidate of version 1.0.0. See also the [release notes](doc/releases/1.0.0-rc1.md).
 
 ### Security
 
