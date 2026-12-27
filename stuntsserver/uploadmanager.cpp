@@ -57,7 +57,15 @@ int CUploadManager::addFileRequest(unsigned int client, const CString &file)
 bool CUploadManager::sendNextChunk()
 {
 	if(m_UploadQueue.empty()) return false;
-	if(m_ClientSchedule >= m_UploadQueue.size()) m_ClientSchedule = 0;
+
+	//One who doesn't answer must not stop the others
+	unsigned int tried = 0;
+	for(;; tried++, m_ClientSchedule++)
+	{
+		if(tried >= m_UploadQueue.size()) return false;
+		if(m_ClientSchedule >= m_UploadQueue.size()) m_ClientSchedule = 0;
+		if(networkthread.canTakeChunk(m_UploadQueue[m_ClientSchedule].client)) break;
+	}
 
 	SFile &f = m_UploadQueue[m_ClientSchedule];
 	CFileChunk c;

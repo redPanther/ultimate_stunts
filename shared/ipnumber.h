@@ -32,7 +32,7 @@ class CIPNumber
 {
 public:
 	Uint8 operator[](const Uint8 ix) const;
-	CIPNumber &operator=(const CString &s);
+	bool resolve(const CString &s); //a host name or an IP number. false: there is no such host
 	CIPNumber &operator=(uint32_t address);
 	bool operator==(const CIPNumber &two) const;
 

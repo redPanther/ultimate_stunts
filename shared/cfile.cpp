@@ -112,6 +112,8 @@ CString CFile::readl()
 
 void CFile::writel(CString l)
 {
+	if(fp == nullptr) return;
+
 	const char *c = l.c_str();
 	fputs(c, fp);
 	fputc('\n', fp);

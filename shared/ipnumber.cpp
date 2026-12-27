@@ -21,28 +21,21 @@
 #include "ipnumber.h"
 
 
-CIPNumber &CIPNumber::operator=(const CString &s)
+bool CIPNumber::resolve(const CString &s)
 {
-	//converts string with hostname or IP address to struct
 	startSockets();
 	struct hostent *h = gethostbyname(s.c_str());
 
-	if(h == nullptr)
+	if(h == nullptr || h->h_addrtype != AF_INET || h->h_addr_list[0] == nullptr)
 	{
-		printf("unknown host '%s' \n", s.c_str());
-		exit(1);
-	}
-
-	if(h->h_addrtype != AF_INET)
-	{
-		printf("Error: only IPv4 is supported\n");
-		exit(1);
+		printf("unknown host '%s', or it has no IPv4 address\n", s.c_str());
+		return false;
 	}
 
 	for(int i = 0; i < 4; i++)
 		m_IP[i] = h->h_addr_list[0][i];
 
-	return (*this);
+	return true;
 }
 
 CIPNumber &CIPNumber::operator=(uint32_t address)

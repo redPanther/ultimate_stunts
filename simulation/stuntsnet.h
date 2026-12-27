@@ -41,8 +41,10 @@ public:
 	virtual bool sendConfirmation(const CMessageBuffer &buf, Uint8 returnValue);
 	void resendUnconfirmed();
 
-	unsigned int getReliableQueueSize()
-	{ return m_UnconfirmedMessages.size(); }
+	//For the server, which doesn't wait for confirmations. They can get lost, or the other side has left.
+	unsigned int getReliableQueueSize(const CIPNumber &ip, int port) const;
+	void forgetUnconfirmed(const CIPNumber &ip, int port);
+	void forgetOldUnconfirmed(float seconds);
 
 	bool receiveData(unsigned int millisec = 1) override; //overload that catches confirmations
 
@@ -51,7 +53,12 @@ public:
 	int sendTextMessage(const CString &msg);
 
 protected:
-	vector<CMessageBuffer> m_UnconfirmedMessages;
+	struct SUnconfirmed
+	{
+		CMessageBuffer message;
+		float time;
+	};
+	vector<SUnconfirmed> m_UnconfirmedMessages;
 
 	//Confirmation return value checking
 	CMessageBuffer m_ReturnCheckMessage; //check for return value of this

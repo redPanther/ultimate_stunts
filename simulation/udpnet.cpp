@@ -23,6 +23,8 @@
 
 #include "udpnet.h"
 
+static const int MAX_MESSAGES = 1000; //at once; the others wait in the buffer of the system
+
 CUDPNet::CUDPNet(unsigned int port)
 {
 	m_SendCounter = 0;
@@ -107,8 +109,8 @@ bool CUDPNet::receiveData(unsigned int millisec)
 	const int len = 4096; //just for testing purposes. TODO: scan for MTU size (man ip(7))
 	Uint8 buffer[len];
 
-	//Receive:
-	while(true)
+	//Receive. Not without a limit: somebody could send faster than we read
+	for(int number = 0; number < MAX_MESSAGES; number++)
 	{
 		// receive message
 		int n = recvfrom(m_Socket, (tSocketData *)buffer, len, 0, (struct sockaddr *)&caddr, &clen);

@@ -36,7 +36,7 @@ public:
 	//client: CClient::number. Result: 1 = the client gets the file
 	int addFileRequest(unsigned int client, const CString &file);
 
-	bool sendNextChunk();
+	bool sendNextChunk(); //to the next client that can take one
 
 	void removeClient(unsigned int client);
 
