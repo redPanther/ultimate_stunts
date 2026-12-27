@@ -164,7 +164,7 @@ bool copyConfiguration(CString &conffile)
 //exceptions for the development environment:
 bool inDevelopmentTree()
 {
-	return fileExists("./execselect.sh");
+	return fileExists("./ultimatestunts.conf.in");
 }
 
 CFileControl *fctl = nullptr;
@@ -239,7 +239,7 @@ void shared_main(int argc, char *argv[])
 		if(inDevelopmentTree())
 		{
 			printf(
-				"execselect.sh detected:\n"
+				"ultimatestunts.conf.in detected:\n"
 				"  We are probably in the Ultimate Stunts SOURCE TREE\n"
 				"EXECUTED FROM THE SOURCE TREE:\n"
 				"  Using the conf file in the source tree\n");
