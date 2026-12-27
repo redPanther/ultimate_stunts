@@ -48,7 +48,7 @@ public:
 
 	vector<vector<STile>> m_Track;
 
-	unsigned char m_Skybox;
+	unsigned char m_Skybox = 0;
 };
 
 #endif

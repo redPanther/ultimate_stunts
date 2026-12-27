@@ -37,17 +37,17 @@ using namespace std;
 //What a computer player remembers from one frame to the next
 struct SAIState
 {
-	unsigned int m_LinePos; //index of the point closest to the car
-	float m_LaneOffset; //distance from the driving line, positive = to the right
-	bool m_WasAhead; //of the first human player
-	float m_TalkTime;
-	float m_Roll; //rad, during a jump; < 0.0 = no trick
+	unsigned int m_LinePos = 0; //index of the point closest to the car
+	float m_LaneOffset = 0.0; //distance from the driving line, positive = to the right
+	bool m_WasAhead = false; //of the first human player
+	float m_TalkTime = 0.0;
+	float m_Roll = 0.0; //rad, during a jump; < 0.0 = no trick
 	CVector m_PreviousNose;
 	//Getting away after hitting something
-	float m_StuckTime, m_ReverseTime;
+	float m_StuckTime = 0.0, m_ReverseTime = 0.0;
 	//Asking to be put back on the road when that doesn't help
-	unsigned int m_BestLinePos;
-	float m_BestLineTime;
+	unsigned int m_BestLinePos = 0;
+	float m_BestLineTime = 0.0;
 };
 
 /*
@@ -72,8 +72,8 @@ public:
 protected:
 	bool m_FirstTime;
 
-	CCar *m_Car;
-	CCarInput *m_Carin;
+	CCar *m_Car = nullptr;
+	CCarInput *m_Carin = nullptr;
 
 	CDrivingLine m_Line;
 	CVector getPointAhead(float distance) const;

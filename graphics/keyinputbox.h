@@ -32,7 +32,7 @@ public:
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onRedraw() override;
 
-	int m_Key;
+	int m_Key = 0;
 	bool m_Cancelled;
 };
 

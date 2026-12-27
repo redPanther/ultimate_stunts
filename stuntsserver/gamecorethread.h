@@ -48,7 +48,7 @@ public:
 	void threadFunc() override;
 
 	//gamecore data:
-	CGameCore *m_GameCore;
+	CGameCore *m_GameCore = nullptr;
 
 	//input
 	bool m_SaveHiscore;

@@ -60,7 +60,7 @@ protected:
 	vector<CGeneralVector> m_Matrix;
 
 	//saved for matrix equation solving:
-	CGeneralVector *m_Vector;
+	CGeneralVector *m_Vector = nullptr;
 
 	unsigned int m_numRows, m_numCols;
 

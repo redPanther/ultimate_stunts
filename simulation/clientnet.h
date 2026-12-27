@@ -53,7 +53,7 @@ public:
 	{
 		CString serverName;
 		CString hostName;
-		int port;
+		int port = 0;
 	};
 
 	static vector<SBroadcastResult> broadcast(int port);

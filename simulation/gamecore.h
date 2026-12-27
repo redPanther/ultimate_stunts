@@ -139,13 +139,13 @@ protected:
 	CStunts m_Stunts;
 	struct SSnapshot
 	{
-		float time;
+		float time = 0.0;
 		std::vector<CCar::SState> cars;
 		std::vector<std::any> players;
 		SRuleState rules;
 		CRaceStatus raceStatus;
 		CStunts stunts;
-		long recordedSize;
+		long recordedSize = 0;
 	};
 	std::deque<SSnapshot> m_Snapshots;
 	bool m_WasRewound = false;
@@ -174,9 +174,9 @@ protected:
 	CHiscore m_LastHiscoresThisGame;
 
 	CTimer m_Timer; //for the FPS counter
-	float m_TimerOffset; //timer offset relative to game time
-	float m_PauseStartTime; //timer time when the last pause started
-	float m_GlobalTimeAccel; //time acceleration (1.0 = normal)
+	float m_TimerOffset = 0.0; //timer offset relative to game time
+	float m_PauseStartTime = 0.0; //timer time when the last pause started
+	float m_GlobalTimeAccel = 0.0; //time acceleration (1.0 = normal)
 	float m_FPS;
 
 	virtual bool loadTrackData();

@@ -39,12 +39,12 @@ struct SLinePoint
 	};
 
 	CVector pos;
-	float mu; //friction of the road surface
-	float maxSpeed; //limit of the track piece; <= 0 if there is none
-	float speed; //planned speed, including braking for what comes next
-	int crest; //how much the slope decreases here: the car can come loose from the road
+	float mu = 0.0; //friction of the road surface
+	float maxSpeed = 0.0; //limit of the track piece; <= 0 if there is none
+	float speed = 0.0; //planned speed, including braking for what comes next
+	int crest = 0; //how much the slope decreases here: the car can come loose from the road
 	ePiece piece;
-	bool roof; //a car that flies could land on top of it
+	bool roof = false; //a car that flies could land on top of it
 };
 
 /*

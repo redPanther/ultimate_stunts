@@ -55,11 +55,11 @@ private:
 
 	tFrames m_Frames, m_Best, m_Show;
 	CString m_BestTitle, m_Title;
-	int m_BestPoints;
-	unsigned int m_NumStunts, m_Driver;
-	bool m_CrashShown, m_BestShown, m_Playing;
+	int m_BestPoints = 0;
+	unsigned int m_NumStunts = 0, m_Driver = 0;
+	bool m_CrashShown = false, m_BestShown = false, m_Playing = false;
 
-	float m_Time, m_Speed;
+	float m_Time = 0.0, m_Speed = 0.0;
 	SRaceFrame m_Backup;
 	CGameCamera m_Camera;
 	CVector m_CameraFrom, m_CameraTo;

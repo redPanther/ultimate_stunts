@@ -75,15 +75,15 @@ private:
 	{
 		std::vector<SPart> parts;
 		std::vector<SRoutePoint> route;
-		int exitX, exitZ, turn; //the first cell after it
-		int before, after; //straight parts that are needed for speed and for landing
+		int exitX = 0, exitZ = 0, turn = 0; //the first cell after it
+		int before = 0, after = 0; //straight parts that are needed for speed and for landing
 	};
 
 	std::mt19937 m_Random;
 	int random(int n) { return int(m_Random() % (unsigned int)n); }
 	float randomFloat() { return (m_Random() % 10000) / 10000.0; }
 
-	int m_Size;
+	int m_Size = 0;
 	SOptions::eTheme m_Theme;
 	std::vector<std::vector<SPlaced>> m_Cells;
 	std::vector<SRoutePoint> m_Route;

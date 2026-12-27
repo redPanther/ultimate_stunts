@@ -36,7 +36,7 @@ public:
 	{ return new CReplaceAction(*this); }
 
 	bool m_ClearTile;
-	STile m_Tile;
+	STile m_Tile{};
 
 protected:
 	void insertTile(CEditTrack *track, unsigned int offset, int h, STile &tile) const;

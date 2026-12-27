@@ -46,19 +46,19 @@ struct SRuleState
 	//Putting cars back on the road
 	struct SCheckpoint
 	{
-		SRoutePos pos;
+		SRoutePos pos{};
 		CVector position;
 		CMatrix orientation;
 	};
 	struct SResetState
 	{
 		vector<SCheckpoint> checkpoints; //good places where the car has been
-		unsigned int next; //index of the place for the next reset
-		float lastTime;
+		unsigned int next = 0; //index of the place for the next reset
+		float lastTime = 0.0;
 	};
 	vector<SResetState> m_ResetStates; //for every car
 
-	bool m_BeforeStart; //true as long as t < 0
+	bool m_BeforeStart = false; //true as long as t < 0
 	vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
 };
 
@@ -97,8 +97,8 @@ protected:
 	void finish(CCar *car);
 	bool checkFinished();
 
-	int m_StartX, m_StartY, m_StartH, m_StartRot, m_StartIndex,
-		m_FinishX, m_FinishY, m_FinishH, m_FinishRot, m_FinishIndex;
+	int m_StartX = 0, m_StartY = 0, m_StartH = 0, m_StartRot = 0, m_StartIndex = 0,
+		m_FinishX = 0, m_FinishY = 0, m_FinishH = 0, m_FinishRot = 0, m_FinishIndex = 0;
 
 	bool m_AllowReset;
 	vector<CDrivingLine> m_Lines; //of every route

@@ -83,8 +83,7 @@ def main():
         for po, folder in CATALOGS.items():
             run('msgmerge', '--quiet', '--update', '--backup=none', '--no-fuzzy-matching', '--no-wrap',
                 '--sort-output', f'po/{po}.po', pot)
-            for mo in (f'po/{po}.gmo', f'data/lang/{folder}/LC_MESSAGES/ultimatestunts.mo'):
-                run('msgfmt', '-o', mo, f'po/{po}.po')
+            run('msgfmt', '-o', f'data/lang/{folder}/LC_MESSAGES/ultimatestunts.mo', f'po/{po}.po')
         for po in CATALOGS:
             for text in missing(f'po/{po}.po'): print(f'no translation in {po}.po:', text)
 

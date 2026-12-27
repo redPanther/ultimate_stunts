@@ -51,8 +51,8 @@ public:
 	//The mirrors that are visible with eFull. The dashboard is transparent there.
 	struct SMirror
 	{
-		int x, y, w, h; //pixels of the viewport, from the lower left corner
-		int side; //see CStuntsCockpit
+		int x = 0, y = 0, w = 0, h = 0; //pixels of the viewport, from the lower left corner
+		int side = 0; //see CStuntsCockpit
 		struct SRow
 		{
 			float x0, x1, y0, y1;

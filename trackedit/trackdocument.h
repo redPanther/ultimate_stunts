@@ -78,7 +78,7 @@ public:
 
 protected:
 	vector<CEditTrack> m_UndoHistory;
-	unsigned int m_UndoIndex;
+	unsigned int m_UndoIndex = 0;
 
 	CEditTrack *m_FutureTrack;
 

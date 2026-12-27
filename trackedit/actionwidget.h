@@ -29,7 +29,7 @@ public:
 	CActionWidget();
 	~CActionWidget() override;
 
-	CAction *m_Action;
+	CAction *m_Action = nullptr;
 };
 
 #endif

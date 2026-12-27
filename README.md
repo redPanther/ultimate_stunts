@@ -315,9 +315,6 @@ with memory checks (ASan/UBSan), and on Windows.
 | `data/` | cars, tracks, textures, sounds, translations |
 | `doc/` | [documentation](doc/README.md): track editor, cars, models, file formats, server, source code |
 
-The old Autotools files (`configure.ac`, `Makefile.am`) are only kept as a reference. They
-don't know SDL2; use CMake to build the game.
-
 ## License
 
 GPL version 2, see [LICENSE](LICENSE). The origin of the game data, as far as it is known,

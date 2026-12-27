@@ -55,9 +55,9 @@ public:
 	{ return m_Filename; }
 
 protected:
-	FILE *fp;
+	FILE *fp = nullptr;
 	CString m_Filename;
-	bool m_Write;
+	bool m_Write = false;
 };
 
 bool fileExists(const CString &filename);

@@ -66,10 +66,10 @@ public:
 	{
 	public:
 		//Point on "parent route" where this route starts (0 for primary route):
-		unsigned int startRoute, startTile;
+		unsigned int startRoute = 0, startTile = 0;
 
 		//Point on "parent route" where this route ends (0 for primary route):
-		unsigned int finishRoute, finishTile;
+		unsigned int finishRoute = 0, finishTile = 0;
 	};
 	vector<CRoute> m_Routes;
 

@@ -29,8 +29,8 @@ struct SRaceFrame
 		CVector position, velocity;
 		CMatrix orientation;
 		float steering[4], rotation[4], height[4];
-		float damage, brakeLight;
-		int state; //CCarRuleStatus::eState
+		float damage = 0.0, brakeLight = 0.0;
+		int state = 0; //CCarRuleStatus::eState
 	};
 	float time = 0.0;
 	std::vector<SCarState> cars;

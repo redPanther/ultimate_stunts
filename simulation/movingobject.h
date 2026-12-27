@@ -104,13 +104,13 @@ public:
 	bool m_Ghost; //only visible: doesn't take part in the race (see ghost.h)
 
 	//Timing of network communication
-	float m_LastUpdateTime, m_LastNetworkUpdateTime;
+	float m_LastUpdateTime = 0.0, m_LastNetworkUpdateTime = 0.0;
 	bool m_AnyTime = false; //the data comes from a replay, which can also be read again or in advance
 
 protected:
 	CVector m_CameraPos; //the relative position of the inside camera
 
-	Uint8 m_MovObjID;
+	Uint8 m_MovObjID = 0;
 
 	//Force accumulation:
 	void addForce(CVector F);

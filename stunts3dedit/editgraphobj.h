@@ -40,7 +40,7 @@ public:
 
 	//old properties (for backward compatibility)
 	CVector col;
-	float opacity, reflectance;
+	float opacity = 0.0, reflectance = 0.0;
 };
 
 class CPrimitive
@@ -79,19 +79,19 @@ public:
 	//Material:
 	struct
 	{
-		int texture;
+		int texture = 0;
 		CString LODs;
 		CVector modulationColor, replacementColor;
-		float opacity, reflectance, emissivity;
+		float opacity = 0.0, reflectance = 0.0, emissivity = 0.0;
 	} m_Material;
 
 	//Animation:
 	struct
 	{
-		bool rotationEnabled;
+		bool rotationEnabled = false;
 		CVector rotationOrigin, rotationVelocity;
-		bool textureEnabled;
-		float texturePeriod;
+		bool textureEnabled = false;
+		float texturePeriod = 0.0;
 		vector<int> textures;
 	} m_Animation;
 };
@@ -126,7 +126,7 @@ public:
 
 	vector<CPrimitive> m_Primitives;
 
-	CLODTexture **m_MatArray;
+	CLODTexture **m_MatArray = nullptr;
 
 protected:
 	unsigned int m_ObjList, m_ObjListRef;
@@ -136,7 +136,7 @@ protected:
 	unsigned int findOrAdd(CPrimitive &pr, const CVertex &v, unsigned int &writeIndex);
 	bool isEqual(const CVertex &v1, const CVertex &v2);
 
-	float m_OpacityState;
+	float m_OpacityState = 0.0;
 	CVector m_ColorState;
 	void setMaterialColor();
 };

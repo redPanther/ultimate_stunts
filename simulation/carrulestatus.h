@@ -67,8 +67,8 @@ public:
 	vector<int> lastPosition; //last legal position on a route
 
 	//tile where the car currently is
-	unsigned int currentTile;
-	unsigned int currentRoute;
+	unsigned int currentTile = 0;
+	unsigned int currentRoute = 0;
 
 	float m_Damage; //0.0 = undamaged, 1.0 = wrecked
 

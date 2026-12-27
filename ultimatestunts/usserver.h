@@ -46,11 +46,11 @@ protected:
 	bool stopServer();
 
 private:
-	int m_ServerFD;
+	int m_ServerFD = -1;
 #ifdef _WIN32
 	void *m_ServerProcess;
 #else
-	int m_ServerPID;
+	int m_ServerPID = -1;
 #endif
 };
 

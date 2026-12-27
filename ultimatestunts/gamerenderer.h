@@ -77,16 +77,16 @@ public:
 	CGraphicWorld *m_GraphicWorld; //TODO: place in CUSCore
 
 protected:
-	CGameCamera **m_Cameras;
+	CGameCamera **m_Cameras = nullptr;
 	unsigned int m_NumCameras;
-	unsigned int m_CurrentCamera;
-	int camx, camy, camz;
+	unsigned int m_CurrentCamera = 0;
+	int camx = 0, camy = 0, camz = 0;
 
 	//Clipping plane of active camera
 	//Used for faster, object-level clipping
 	//(compared to OpenGL face-based clipping)
 	CVector m_CamPlaneNor;
-	float m_CamPlaneDist;
+	float m_CamPlaneDist = 0.0;
 
 	void updateView();
 	void clearScreen();
@@ -152,7 +152,7 @@ protected:
 
 	int m_UpdateBodyReflection;
 
-	int m_ViewportW, m_ViewportH; //pixel size of the current viewport
+	int m_ViewportW = 0, m_ViewportH = 0; //pixel size of the current viewport
 	float m_FieldOfView = 0.25; //of the current viewport, see CGameCamera
 };
 

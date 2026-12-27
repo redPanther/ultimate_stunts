@@ -85,7 +85,7 @@ private:
 	bool setHeader(s_msg_header &);
 
 	CIPNumber m_netIP; // to be set to tranfer messages over network
-	int m_netPort; // this can be either source or destination address
+	int m_netPort = 0; // this can be either source or destination address
 };
 
 

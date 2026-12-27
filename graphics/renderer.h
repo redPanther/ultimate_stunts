@@ -39,15 +39,15 @@ public:
 
 	virtual void update(); //default: set up viewport
 
-	unsigned int m_X, m_Y, m_W, m_H; //to be updated from outside or by updateScreenSize
+	unsigned int m_X = 0, m_Y = 0, m_W = 0, m_H = 0; //to be updated from outside or by updateScreenSize
 protected:
 	virtual void updateScreenSize(); //default: get from winsys
 
-	const CCamera *m_Camera;
+	const CCamera *m_Camera = nullptr;
 
 	float *m_FogColor;
 
-	SGraphicSettings m_Settings;
+	SGraphicSettings m_Settings{};
 };
 
 #endif

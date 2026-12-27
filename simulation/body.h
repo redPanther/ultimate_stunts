@@ -38,7 +38,7 @@ public:
 	CVector m_Position;
 	CMatrix m_OrientationMatrix;
 
-	int m_Body; //refers to geometry model
+	int m_Body = 0; //refers to geometry model
 };
 
 #endif
