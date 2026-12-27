@@ -218,10 +218,10 @@ msgstr ""
 msgid "Banked road"
 msgstr ""
 
-msgid "Banked road entrance(1)"
+msgid "Banked road entrance (1)"
 msgstr ""
 
-msgid "Banked road entrance(2)"
+msgid "Banked road entrance (2)"
 msgstr ""
 
 msgid "Barrel roll"
@@ -421,34 +421,34 @@ msgstr ""
 msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
 msgstr ""
 
-msgid "Cliffroad"
+msgid "Cliff road"
 msgstr ""
 
-msgid "Cliffroad Bottom"
+msgid "Cliff road bottom"
 msgstr ""
 
-msgid "Cliffroad Corner"
+msgid "Cliff road corner"
 msgstr ""
 
-msgid "Cliffroad Corner 2"
+msgid "Cliff road corner 2"
 msgstr ""
 
-msgid "Cliffroad Corner Bottom"
+msgid "Cliff road corner bottom"
 msgstr ""
 
-msgid "Cliffroad Corner Bottom 2"
+msgid "Cliff road corner bottom 2"
 msgstr ""
 
-msgid "Cliffroad Entrance"
+msgid "Cliff road entrance"
 msgstr ""
 
-msgid "Cliffroad Entrance 2"
+msgid "Cliff road entrance 2"
 msgstr ""
 
-msgid "Cliffroad Entrance Bottom"
+msgid "Cliff road entrance bottom"
 msgstr ""
 
-msgid "Cliffroad Entrance Bottom 2"
+msgid "Cliff road entrance bottom 2"
 msgstr ""
 
 msgid "Climb bridge section"
@@ -1021,7 +1021,7 @@ msgstr ""
 msgid "Intel i815 workaround"
 msgstr ""
 
-msgid "Joes restaurant"
+msgid "Joe's restaurant"
 msgstr ""
 
 msgid "Join an existing LAN/network game"
@@ -1080,13 +1080,13 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-msgid "Left-right-corner, entering to the left"
+msgid "Left-right corner, entering to the left"
 msgstr ""
 
-msgid "Left-right-corner, entering to the right"
+msgid "Left-right corner, entering to the right"
 msgstr ""
 
-msgid "Left-right-corner, mid piece"
+msgid "Left-right corner, mid piece"
 msgstr ""
 
 msgid "Length"
@@ -1360,7 +1360,7 @@ msgstr ""
 msgid "POWER GEAR"
 msgstr ""
 
-msgid "Palmtree"
+msgid "Palm tree"
 msgstr ""
 
 msgid "Pause"
@@ -1819,7 +1819,7 @@ msgstr ""
 msgid "Switch this off if the mouse feels slow in the menus."
 msgstr ""
 
-msgid "Synchronises the frame rate with the monitor."
+msgid "Synchronizes the frame rate with the monitor."
 msgstr ""
 
 msgid "System default"
@@ -1871,7 +1871,7 @@ msgid "The gears change by themselves."
 msgstr ""
 
 #, c-format
-msgid "The model %s doesn't fit to its tile"
+msgid "The model %s doesn't fit its tile"
 msgstr ""
 
 msgid "The money is not enough. Friends help you with the most important repairs."
@@ -2237,7 +2237,7 @@ msgstr ""
 msgid "Your car"
 msgstr ""
 
-msgid "Your car is too much damaged. Have it repaired in the garage."
+msgid "Your car is too badly damaged. Have it repaired in the garage."
 msgstr ""
 
 msgid "Your car is too strong for this league."

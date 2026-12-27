@@ -6,7 +6,7 @@ classic *Stunts* (1990).
 This repository continues the original project by CJP and others
 ([SourceForge](https://sourceforge.net/projects/ultimatestunts/), last state
 0.7.8, SVN r300 of January 2017). The goal is to keep the game running on
-today's systems, to modernise it and to develop it further.
+today's systems, to modernize it and to develop it further.
 
 There is also a [website with pictures](https://redpanther.github.io/ultimate_stunts/).
 
@@ -295,7 +295,7 @@ ctest --test-dir build -j
 ```
 
 The code is C++20, and compiles without warnings with GCC and Clang. On GitHub, warnings
-are errors; use `-DWARNINGS_AS_ERRORS=ON` for the same behaviour on your computer.
+are errors; use `-DWARNINGS_AS_ERRORS=ON` for the same behavior on your computer.
 
 `tools/format.sh` formats the code with clang-format, in the style of `.clang-format`:
 tabs, and braces on their own lines.

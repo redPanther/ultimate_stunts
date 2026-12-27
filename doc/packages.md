@@ -113,7 +113,7 @@ The game tells which file it doesn't like:
 | "... has no valid pack.conf" | Check `format` and `id`. |
 | "... needs a newer version of the game" | The package has a newer `format`. |
 | "The tile ... needs a missing file" | Check the names in the `.conf` file, also upper and lower case. |
-| "The model ... doesn't fit to its tile" | It uses more textures than the tile has, or is too large. |
+| "The model ... doesn't fit its tile" | It uses more textures than the tile has, or is too large. |
 | "The road of the tile ... is not valid" | Every route needs at least one `in` and one `out`, and they can't be `0,0,0`. |
 | "The car ... needs a file that is missing or damaged" | Check the paths in its `.conf` file; its own files have to be in the folder with its name. |
 | "The track ... needs a tile that is missing" | Save the track as a package again, with its tiles. |

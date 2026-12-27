@@ -31,7 +31,7 @@ msgstr[1] " [%d Spieler ausgewählt]"
 
 #, c-format
 msgid " [Joining game on server %s]"
-msgstr " [Teilnahme am Server %s]"
+msgstr " [Teilnahme am Spiel auf Server %s]"
 
 msgid " [Local Game]"
 msgstr " [Lokales Spiel]"
@@ -218,10 +218,10 @@ msgstr "Steilkurve, Mittelstück"
 msgid "Banked road"
 msgstr "Geneigte Straße"
 
-msgid "Banked road entrance(1)"
+msgid "Banked road entrance (1)"
 msgstr "Geneigte Straße, Einfahrt (1)"
 
-msgid "Banked road entrance(2)"
+msgid "Banked road entrance (2)"
 msgstr "Geneigte Straße, Einfahrt (2)"
 
 msgid "Barrel roll"
@@ -421,34 +421,34 @@ msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   A: automatisch (aus)   Ta
 msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
 msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   A: automatisch (an)   Tab: anderes Teil   Entf: löschen"
 
-msgid "Cliffroad"
+msgid "Cliff road"
 msgstr "Klippenstraße"
 
-msgid "Cliffroad Bottom"
+msgid "Cliff road bottom"
 msgstr "Klippenstraße, unterer Teil"
 
-msgid "Cliffroad Corner"
+msgid "Cliff road corner"
 msgstr "Klippenstraße, Kurve"
 
-msgid "Cliffroad Corner 2"
+msgid "Cliff road corner 2"
 msgstr "Klippenstraße, Kurve 2"
 
-msgid "Cliffroad Corner Bottom"
+msgid "Cliff road corner bottom"
 msgstr "Klippenstraße, Kurve, unterer Teil"
 
-msgid "Cliffroad Corner Bottom 2"
+msgid "Cliff road corner bottom 2"
 msgstr "Klippenstraße, Kurve, unterer Teil 2"
 
-msgid "Cliffroad Entrance"
+msgid "Cliff road entrance"
 msgstr "Klippenstraße, Einfahrt"
 
-msgid "Cliffroad Entrance 2"
+msgid "Cliff road entrance 2"
 msgstr "Klippenstraße, Einfahrt 2"
 
-msgid "Cliffroad Entrance Bottom"
+msgid "Cliff road entrance bottom"
 msgstr "Klippenstraße, Einfahrt, unterer Teil"
 
-msgid "Cliffroad Entrance Bottom 2"
+msgid "Cliff road entrance bottom 2"
 msgstr "Klippenstraße, Einfahrt, unterer Teil 2"
 
 msgid "Climb bridge section"
@@ -1021,7 +1021,7 @@ msgstr "Unzerstörbar"
 msgid "Intel i815 workaround"
 msgstr "Umgehung für Intel i815"
 
-msgid "Joes restaurant"
+msgid "Joe's restaurant"
 msgstr "Joes Restaurant"
 
 msgid "Join an existing LAN/network game"
@@ -1080,13 +1080,13 @@ msgstr "Große Pixel, einfache Farben und keine Schatten."
 msgid "Left"
 msgstr "Links"
 
-msgid "Left-right-corner, entering to the left"
+msgid "Left-right corner, entering to the left"
 msgstr "S-Kurve, Einfahrt nach links"
 
-msgid "Left-right-corner, entering to the right"
+msgid "Left-right corner, entering to the right"
 msgstr "S-Kurve, Einfahrt nach rechts"
 
-msgid "Left-right-corner, mid piece"
+msgid "Left-right corner, mid piece"
 msgstr "S-Kurve, Mittelstück"
 
 msgid "Length"
@@ -1360,7 +1360,7 @@ msgstr "Eigene Strecken"
 msgid "POWER GEAR"
 msgstr "POWER GEAR"
 
-msgid "Palmtree"
+msgid "Palm tree"
 msgstr "Palme"
 
 msgid "Pause"
@@ -1430,7 +1430,7 @@ msgid "Press Enter or click, then a button of the gamepad. For all players."
 msgstr "Eingabetaste oder Klick, dann Taste am Gamepad. Gilt für alle Spieler."
 
 msgid "Press a key..."
-msgstr "Taste drücken..."
+msgstr "Taste drücken ..."
 
 msgid "Press any key"
 msgstr "Beliebige Taste drücken"
@@ -1819,7 +1819,7 @@ msgstr "Stunts"
 msgid "Switch this off if the mouse feels slow in the menus."
 msgstr "Ausschalten, wenn die Maus im Menü träge reagiert."
 
-msgid "Synchronises the frame rate with the monitor."
+msgid "Synchronizes the frame rate with the monitor."
 msgstr "Gleicht die Bildrate an den Monitor an (VSync)."
 
 msgid "System default"
@@ -1871,7 +1871,7 @@ msgid "The gears change by themselves."
 msgstr "Die Gänge schalten von selbst."
 
 #, c-format
-msgid "The model %s doesn't fit to its tile"
+msgid "The model %s doesn't fit its tile"
 msgstr "Das Modell %s passt nicht zu seinem Teil"
 
 msgid "The money is not enough. Friends help you with the most important repairs."
@@ -1934,7 +1934,7 @@ msgid "There are no times in this file"
 msgstr "In dieser Datei sind keine Zeiten"
 
 msgid "There is no car and no track in this file"
-msgstr "In dieser Datei ist kein Auto und keine Strecke"
+msgstr "In dieser Datei ist weder ein Auto noch eine Strecke"
 
 msgid "There is no track with the name of this file"
 msgstr "Es gibt keine Strecke mit dem Namen dieser Datei"
@@ -2237,7 +2237,7 @@ msgstr "Du beginnst deine Karriere mit %s. Kauf dir zuerst ein Auto!"
 msgid "Your car"
 msgstr "Dein Auto"
 
-msgid "Your car is too much damaged. Have it repaired in the garage."
+msgid "Your car is too badly damaged. Have it repaired in the garage."
 msgstr "Dein Auto ist zu stark beschädigt. Lass es in der Garage reparieren."
 
 msgid "Your car is too strong for this league."
