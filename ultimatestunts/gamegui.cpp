@@ -1709,7 +1709,7 @@ CString CGameGUI::viewCareerRaces()
 	if(!m_Career.canDrive(m_CareerLeague))
 	{
 		bool damaged = m_Career.getCars()[m_Career.getCurrentCar()].damage > 0.6;
-		showMessageBox(damaged ? _("Your car is too much damaged. Have it repaired in the garage.") : _("Your car is too strong for this league."));
+		showMessageBox(damaged ? _("Your car is too badly damaged. Have it repaired in the garage.") : _("Your car is too strong for this league."));
 		return damaged ? "garage" : "careerraces";
 	}
 	driveCareerRace(m_CareerLeague, event);

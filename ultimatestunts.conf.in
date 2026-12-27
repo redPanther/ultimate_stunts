@@ -43,7 +43,7 @@ shadow_map_size = 2048
 #meta Anti-aliasing (after restart):|SWITCH:0;2;4;8
 antialiasing = 4
 
-#meta Synchronise the frame rate with the monitor:|SWITCH:off;on;adaptive
+#meta Synchronize the frame rate with the monitor:|SWITCH:off;on;adaptive
 vsync = on
 
 #meta Shadow size (without shaders):|SWITCH:0;8;16;32;64;128;256;512;1024;2048;4096
@@ -73,8 +73,8 @@ display = window:800x600
 #meta Enable Z-buffering?|YESNO
 #If you are using a software renderer (e.g. with Mesa), saying
 #zbuffer=true will increase your framerate. It causes the game not
-#to use the openGL z-buffer algoritm, but an internal tile-sorting
-#algoritm.
+#to use the openGL z-buffer algorithm, but an internal tile-sorting
+#algorithm.
 zbuffer = true
 
 #meta Transparency mode:|SWITCH:off;blend
@@ -232,13 +232,13 @@ metaserver_filename = /metaserver.php
 
 #FMOD driver to use. Options are:
 # windowsdriver:
-#		directsound -> DirectSound driver (reccommended if you have DirectX)
+#		directsound -> DirectSound driver (recommended if you have DirectX)
 #		winmm       -> Windows MultiMedia driver (if you have nothing else)
 #		a3d         -> A3D driver
 #		nosound     -> No Sound driver (Don't you have a sound card??)
 #linuxdriver:
-#		oss         -> Open Sound System driver (reccommended if you don't know)
-#		alsa        -> Advanced Linux Sound Architecture driver (reccommended if you have ALSA)
+#		oss         -> Open Sound System driver (recommended if you don't know)
+#		alsa        -> Advanced Linux Sound Architecture driver (recommended if you have ALSA)
 #		esd         -> Enlightenment Sound Daemon driver
 #		nosound     -> No Sound driver (Don't you have a sound card??)
 

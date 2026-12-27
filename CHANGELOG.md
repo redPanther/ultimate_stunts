@@ -7,6 +7,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 ### Changed
 
 - The track map during the race is 10% smaller. The road and the cars on it are as easy to see as before.
+- Spelling mistakes are corrected in the French, Hungarian, Dutch and Portuguese translations, and a few in English and German. The same things always have the same name now.
 
 ### Fixed
 

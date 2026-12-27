@@ -252,7 +252,7 @@ void CGameSettings::update()
 	addOption("4", "4x");
 	addOption("8", "8x");
 	add(SSetting::eChoice, "graphics", "vsync", "on", _("Vertical sync"),
-		_("Synchronises the frame rate with the monitor."));
+		_("Synchronizes the frame rate with the monitor."));
 	addOption("off", _("Off"), _("As many frames as possible; the picture can tear."));
 	addOption("on", _("On"));
 	addOption("adaptive", _("Adaptive"), _("Less stutter when the computer is too slow. Not on every graphics card."));
