@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <random>
+#include <vector>
 
 #include "cfile.h"
 #include "datafile.h"
@@ -103,6 +104,31 @@ int main(int argc, char *argv[])
 	check(IMG_SavePNG(high, "high.png") == 0 && GenericImageLoad("high.png") == nullptr, "a PNG file that is too high");
 	SDL_FreeSurface(wide);
 	SDL_FreeSurface(high);
+
+	//The size is known before the picture is unpacked
+	for(const CString name : {"misc/signs.png", "textures/road1.jpg", "cars/generic/license.jpg"})
+	{
+		CBinBuffer data = CDataFile(name).readBytes(1 << 26);
+		unsigned int w = 0, h = 0;
+		RGBImageRec *image = GenericImageLoad(CDataFile(name).useExtern().c_str());
+		check(image != nullptr && getImageSize(data.data(), data.size(), &w, &h) && int(w) == image->sizeX && int(h) == image->sizeY,
+			"the size of " + name);
+		if(image != nullptr) free(image->data);
+		free(image);
+		for(unsigned int size = 0; size < 700 && size < data.size(); size++) //the start isn't complete
+		{
+			const std::vector<Uint8> start(data.begin(), data.begin() + size); //without more memory behind it
+			getImageSize(start.data(), start.size(), &w, &h);
+		}
+	}
+	const std::vector<Uint8> large = {0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 1, 2, 0xFF, 0xFF, 0xC2, 0, 11, 8, 0xFD, 0xE8, 0x56, 0x54, 1, 1, 0x11, 0};
+	unsigned int w = 0, h = 0;
+	check(getImageSize(large.data(), large.size(), &w, &h) && w == 0x5654 && h == 0xFDE8, "the size of a large JPEG file");
+
+	//SDL_image knows many formats, but only for these the size is checked
+	SDL_Surface *other = SDL_CreateRGBSurfaceWithFormat(0, 4, 4, 24, SDL_PIXELFORMAT_RGB24);
+	check(SDL_SaveBMP(other, "other.png") == 0 && GenericImageLoad("other.png") == nullptr, "another format");
+	SDL_FreeSurface(other);
 
 	std::mt19937 generator(1990); //always the same
 	for(const char *name : {"environment/clouds.rgba", "environment/spheremap.rgb"})

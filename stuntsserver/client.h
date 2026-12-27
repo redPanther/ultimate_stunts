@@ -45,7 +45,8 @@ public:
 	bool ignored = false; //nobody waits for it
 };
 
-const unsigned int MAX_CLIENTS = 32, MAX_CLIENTS_PER_ADDRESS = 12, MAX_PLAYERS = 64, MAX_PLAYERS_PER_CLIENT = 8;
+const unsigned int MAX_CLIENTS = 32, MAX_CLIENTS_PER_ADDRESS = 12, MAX_PLAYERS = 64, MAX_PLAYERS_PER_CLIENT = 8,
+				   MAX_PLAYERS_PER_ADDRESS = 16; //so one computer can't take all places
 
 class CClientList : public CCriticalVector<CClient>
 {
@@ -56,11 +57,20 @@ public:
 		minPlayers = 2;
 	}
 
+	//false: this client, or its computer, has enough players
+	bool canHaveMorePlayers_safe(unsigned int ID)
+	{
+		enter();
+		const bool ret = canHaveMorePlayers(ID);
+		leave();
+		return ret;
+	}
+
 	int addRequest_safe(unsigned int ID, const CObjectChoice &oc)
 	{
 		int ret = -1;
 		enter();
-		if(ID < size() && operator[](ID).playerRequests.size() < MAX_PLAYERS_PER_CLIENT)
+		if(canHaveMorePlayers(ID))
 		{
 			if(!m_FreeRequests.empty())
 			{
@@ -132,6 +142,15 @@ public:
 	unsigned int minPlayers;
 
 private:
+	bool canHaveMorePlayers(unsigned int ID) const
+	{
+		if(ID >= size() || operator[](ID).playerRequests.size() >= MAX_PLAYERS_PER_CLIENT) return false;
+		unsigned int same = 0;
+		for(const CClient &c : *this)
+			if(c.ip == operator[](ID).ip) same += c.playerRequests.size();
+		return same < MAX_PLAYERS_PER_ADDRESS;
+	}
+
 	vector<int> m_FreeRequests; //places in playerRequests
 };
 

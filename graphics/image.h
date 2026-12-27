@@ -3,6 +3,8 @@
 #ifndef IMAGE_H
 #define IMAGE_H
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -20,6 +22,9 @@ extern "C"
 	} RGBImageRec;
 
 	extern RGBImageRec *GenericImageLoad(const char *);
+
+	//Reads only the start of a PNG or JPEG file. Returns 0 if it is none
+	extern int getImageSize(const unsigned char *data, size_t size, unsigned int *w, unsigned int *h);
 
 #ifdef __cplusplus
 }

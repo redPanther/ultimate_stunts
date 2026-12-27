@@ -297,7 +297,8 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 			CObjectChoice oc;
 			if(!oc.setBuffer(buffer) || !isAllowed(oc)) return OBJECTCHOICE_REFUSED;
 			int ret = Clients.addRequest_safe(ID, oc);
-			if(ret < 0 && removeSilentClient())
+			//If the server is full. Nobody has to go for one who has enough already
+			if(ret < 0 && Clients.canHaveMorePlayers_safe(ID) && removeSilentClient())
 				ret = Clients.addRequest_safe(identify(buffer.getIP(), buffer.getPort()), oc); //the ID can be another one now
 
 			if(Clients.reachedMinimum_safe())
