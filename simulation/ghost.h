@@ -52,7 +52,7 @@ public:
 protected:
 	struct SSample
 	{
-		float time; //since the start
+		float time = 0.0; //since the start
 		CVector position;
 		CMatrix orientation;
 		float steering[4], height[4];
@@ -72,11 +72,11 @@ protected:
 	//The current race
 	struct SRecorder
 	{
-		unsigned int movObjID;
+		unsigned int movObjID = 0;
 		CObjectChoice choice;
 		std::vector<SSample> samples;
-		bool ready;
-		unsigned int nearest; //the ghost was here at this position
+		bool ready = false;
+		unsigned int nearest = 0; //the ghost was here at this position
 	};
 	std::vector<SRecorder> m_Recorders;
 	bool m_Counts = true;

@@ -47,10 +47,10 @@ public:
 		CString filename;
 		CParamList parameters;
 		CDataObject::eDataType type;
-		int objectID; //updated by reloadData
+		int objectID = 0; //updated by reloadData
 		CVector position;
 		CMatrix orientation;
-		bool reflectInGround;
+		bool reflectInGround = false;
 	};
 	vector<SObject> m_Objects;
 	void addObject(
@@ -60,7 +60,7 @@ public:
 	struct STexture
 	{
 		CString filename;
-		int textureID; //updated by reloadData
+		int textureID = 0; //updated by reloadData
 	};
 	vector<STexture> m_Textures;
 	void addTexture(const CString &filename);

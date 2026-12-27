@@ -49,14 +49,14 @@ public:
 protected:
 	CTimer m_Timer;
 
-	GLuint m_HorizonTex;
+	GLuint m_HorizonTex = 0;
 
-	bool m_ShowTextures, m_ShowGradient;
+	bool m_ShowTextures = false, m_ShowGradient = false;
 	bool m_Retro = false; //one color for the sky, see retro.h
 
 	std::unique_ptr<CSky> m_Sky; //empty if the old sky is used
 
-	float m_HorizonAlpha;
+	float m_HorizonAlpha = 0.0;
 
 	CVector m_SkyColor;
 	CVector m_HorizonSkyColor;

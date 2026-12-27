@@ -50,14 +50,14 @@ public:
 private:
 	struct SWheelTrack
 	{
-		bool active;
+		bool active = false;
 		CVector left, right; //end of the last mark
-		float strength;
+		float strength = 0.0;
 	};
 	struct SCarState
 	{
 		SWheelTrack wheels[4];
-		float damage;
+		float damage = 0.0;
 		std::vector<CSceneShader::SDent> dents;
 		std::vector<float> dentDamage; //of the car, when the dents were made
 	};
@@ -67,8 +67,8 @@ private:
 	{
 		CVector corners[4];
 		float strength[2]; //begin, end
-		bool soft; //on grass etc.
-		float time;
+		bool soft = false; //on grass etc.
+		float time = 0.0;
 	};
 	std::vector<SMark> m_Marks; //when it's full, the oldest ones are replaced
 	unsigned int m_NextMark;
@@ -76,7 +76,7 @@ private:
 	struct SSpark
 	{
 		CVector position, velocity;
-		float age, life;
+		float age = 0.0, life = 0.0;
 	};
 	std::vector<SSpark> m_Sparks;
 

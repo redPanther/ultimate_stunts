@@ -38,14 +38,14 @@ public:
 
 	//Drivetrain settings:
 	vector<float> m_GearRatios;
-	float m_DifferentialRatio;
-	float m_FrontTraction, m_RearTraction;
+	float m_DifferentialRatio = 0.0;
+	float m_FrontTraction = 0.0, m_RearTraction = 0.0;
 
 	//Torque curve settings:
-	float m_M0; //Torque @ 0 RPM
-	float m_Mmax, m_w_Mmax; //Max torque point
-	float m_Pmax, m_w_Pmax; //Max power point
-	float m_w_Zero; //zero-torque point
+	float m_M0 = 0.0; //Torque @ 0 RPM
+	float m_Mmax = 0.0, m_w_Mmax = 0.0; //Max torque point
+	float m_Pmax = 0.0, m_w_Pmax = 0.0; //Max power point
+	float m_w_Zero = 0.0; //zero-torque point
 
 	//Instead of the points above: values with a fixed distance, starting with 0 rad/s
 	vector<float> m_TorqueCurve;

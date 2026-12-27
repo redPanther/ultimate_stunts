@@ -62,8 +62,8 @@ protected:
 
 	//Confirmation return value checking
 	CMessageBuffer m_ReturnCheckMessage; //check for return value of this
-	bool m_ReturnFound;
-	int m_ReturnValue;
+	bool m_ReturnFound = false;
+	int m_ReturnValue = 0;
 
 	void processConfirmations();
 	void sendConfirmations(); //send confirmations for all received reliable messages

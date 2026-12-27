@@ -35,9 +35,9 @@ public:
 
 	struct SSmokePart : public SParticle
 	{
-		float age;
-		float opacity;
-		float density;
+		float age = 0.0;
+		float opacity = 0.0;
+		float density = 0.0;
 	};
 
 protected:

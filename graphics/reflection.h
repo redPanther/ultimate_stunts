@@ -38,9 +38,9 @@ public:
 	void disable();
 
 protected:
-	GLuint m_Texture; //spheremap texture
+	GLuint m_Texture = 0; //spheremap texture
 
-	const SGraphicSettings *m_CurrentSettings;
+	const SGraphicSettings *m_CurrentSettings = nullptr;
 
 	float oldambient[4]; //temporary place to put the ambient color
 };

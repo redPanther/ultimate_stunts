@@ -31,7 +31,7 @@ class CFileChunk : public CMessage
 {
 public:
 	CString m_Filename;
-	Uint32 m_ChunkID, m_FileSize;
+	Uint32 m_ChunkID = 0, m_FileSize = 0;
 	CBinBuffer m_Data;
 
 	bool setData(const CBinBuffer &b, unsigned int &pos) override

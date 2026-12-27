@@ -74,7 +74,7 @@ protected:
 	bool m_Reached;
 	bool m_Jump = false;
 	bool m_First;
-	float m_SwitchTime;
+	float m_SwitchTime = 0.0;
 
 	float m_FieldOfView;
 	float m_SpeedEffect; //0.0 = off

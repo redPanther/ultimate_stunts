@@ -97,14 +97,14 @@ public:
 	vector<SLensFlare> m_LensFlare;
 
 	//Some settings
-	int m_TexMaxSize;
-	int m_BackgroundSize;
-	int m_ReflectionSize;
-	int m_ShadowSize;
-	bool m_TexSmooth;
-	bool m_Flat; //textures of one color, see retro.h
-	bool m_DrawMap;
-	bool m_MapLeft; //otherwise at the right side
+	int m_TexMaxSize = 0;
+	int m_BackgroundSize = 0;
+	int m_ReflectionSize = 0;
+	int m_ShadowSize = 0;
+	bool m_TexSmooth = false;
+	bool m_Flat = false; //textures of one color, see retro.h
+	bool m_DrawMap = false;
+	bool m_MapLeft = false; //otherwise at the right side
 
 protected:
 	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;

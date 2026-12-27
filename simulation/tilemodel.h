@@ -32,8 +32,8 @@ public:
 
 	bool load(const CString &filename, const CParamList &list) override;
 
-	bool m_isStart, m_isFinish;
-	float m_Time;
+	bool m_isStart = false, m_isFinish = false;
+	float m_Time = 0.0;
 };
 
 #endif

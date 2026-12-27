@@ -64,7 +64,7 @@ public:
 protected:
 	unsigned int m_Port;
 	CString m_ServerName;
-	CStuntsNet *m_Net;
+	CStuntsNet *m_Net = nullptr;
 
 	CUploadManager m_UploadManager;
 
@@ -82,7 +82,7 @@ protected:
 	Uint8 processMessage(int ID, const CString &message);
 
 	CTimer m_Timer; //for the FPS counter
-	float m_FPS;
+	float m_FPS = 0.0;
 };
 
 #endif

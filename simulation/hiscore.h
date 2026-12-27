@@ -34,8 +34,8 @@ struct SHiscoreEntry
 {
 	CString name;
 	CString carname;
-	float time;
-	bool isNew; //is it from this race or not? (not saved in file of course)
+	float time = 0.0;
+	bool isNew = false; //is it from this race or not? (not saved in file of course)
 };
 
 class CHiscore : public CMessage, public vector<SHiscoreEntry>

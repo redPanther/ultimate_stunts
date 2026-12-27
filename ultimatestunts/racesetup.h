@@ -25,7 +25,7 @@ class CRaceSetup : public CSettingsMenu
 public:
 	//The choices that are not in the configuration file
 	CString m_TrackFile;
-	unsigned int m_Car;
+	unsigned int m_Car = 0;
 
 	std::vector<CString> m_CarNames;
 
