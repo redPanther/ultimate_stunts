@@ -313,7 +313,7 @@ with memory checks (ASan/UBSan), and on Windows.
 | `graphics/` | OpenGL renderer and menus |
 | `ultimatestunts/`, `trackedit/`, `stunts3dedit/`, `stuntsserver/`, `stuntsai/` | the programs |
 | `data/` | cars, tracks, textures, sounds, translations |
-| `doc/` | original documentation |
+| `doc/` | [documentation](doc/README.md): track editor, cars, models, file formats, server, source code |
 
 The old Autotools files (`configure.ac`, `Makefile.am`) are only kept as a reference. They
 don't know SDL2; use CMake to build the game.
