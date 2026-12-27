@@ -16,6 +16,10 @@ Version 1.0.0-rc2 and all older ones have these problems, so please update befor
 - One computer could take all places for players on a server. Now it can have at most 16 cars.
 - A small file could become a picture that needs more than 1 GB of memory for a moment. Now the size is checked before.
 
+### Added
+
+- Two new backgrounds, mountains with snow and a desert, for imported and random tracks. Before, a desert had a lake behind it. Import tracks again that you already have.
+
 ### Changed
 
 - The track map during the race is 10% smaller. The road and the cars on it are as easy to see as before.

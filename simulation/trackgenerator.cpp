@@ -397,7 +397,7 @@ bool CTrackGenerator::save(const CString &filename) const
 	f.writel("");
 	f.writel("BEGIN");
 	static const std::vector<const char *> environments[SOptions::eNumThemes] = {
-		{"horizon = environment/kyoto-horizon.png", "lightdir = -0.55,-0.75,-0.35", "lightcol = 1.0,0.95,0.85",
+		{"horizon = environment/alpine-horizon.png", "lightdir = -0.55,-0.75,-0.35", "lightcol = 1.0,0.95,0.85",
 			"ambientcol = 0.05,0.05,0.07", "skycol = 0.3,0.4,0.8", "horizonskycol = 0.9,0.9,0.9",
 			"fogcol = 0.55,0.6,0.65", "envcol = 1.0,1.0,1.0"},
 		{"horizon = environment/tropical-horizon.png", "lightdir = -0.8,-0.28,0.45", "lightcol = 1.0,0.72,0.42",
@@ -406,10 +406,10 @@ bool CTrackGenerator::save(const CString &filename) const
 		{"horizon = environment/london-horizon.png", "lightdir = -0.45,-0.6,-0.65", "lightcol = 0.18,0.21,0.33",
 			"ambientcol = 0.04,0.045,0.075", "skycol = 0.0,0.0,0.02", "horizonskycol = 0.12,0.09,0.18",
 			"fogcol = 0.04,0.05,0.08", "envcol = 0.15,0.16,0.26"},
-		{"horizon = environment/kyoto-horizon.png", "lightdir = 0.7,-0.35,-0.5", "lightcol = 0.85,0.92,1.0",
+		{"horizon = environment/alpine-horizon.png", "lightdir = 0.7,-0.35,-0.5", "lightcol = 0.85,0.92,1.0",
 			"ambientcol = 0.12,0.14,0.2", "skycol = 0.45,0.55,0.85", "horizonskycol = 0.92,0.95,1.0",
 			"fogcol = 0.75,0.8,0.88", "envcol = 0.9,0.95,1.0"},
-		{"horizon = environment/balaton-horizon.png", "lightdir = 0.5,-0.7,0.35", "lightcol = 1.0,0.92,0.72",
+		{"horizon = environment/desert-horizon.png", "lightdir = 0.5,-0.7,0.35", "lightcol = 1.0,0.92,0.72",
 			"ambientcol = 0.1,0.09,0.06", "skycol = 0.4,0.5,0.8", "horizonskycol = 1.0,0.9,0.72",
 			"fogcol = 0.7,0.62,0.48", "envcol = 1.0,0.95,0.85"}};
 	f.writel("sky = environment/clouds.rgba");
