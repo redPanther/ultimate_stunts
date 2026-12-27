@@ -341,13 +341,14 @@ bool CMetaServer::httpReadHeaders()
 	{
 		line = httpReadHeaderLine(headername);
 		line.toLower();
+		headername.toLower(); //upper and lower case mean the same
 
 		if(headername == "")
 			break;
 
 		//printf("Header value \"%s\" = \"%s\"\n", headername.c_str(), line.c_str());
 
-		if(headername == "Content-Length")
+		if(headername == "content-length")
 		{
 			if(m_IsChunked)
 			{
@@ -359,7 +360,7 @@ bool CMetaServer::httpReadHeaders()
 				//printf("Data length = %d\n", m_DataLength);
 			}
 		}
-		else if(headername == "Connection")
+		else if(headername == "connection")
 		{
 			if(line != "close")
 			{
@@ -369,7 +370,7 @@ bool CMetaServer::httpReadHeaders()
 				return false;
 			}
 		}
-		else if(headername == "Transfer-Encoding")
+		else if(headername == "transfer-encoding")
 		{
 			if(line == "chunked")
 			{

@@ -4,6 +4,16 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
+### Security
+
+Version 1.0.0-rc2 and all older ones have these problems, so please update before playing over a network.
+
+- A damaged or malicious track could crash the game with impossible numbers. Tracks can also come from a package, or from the server of a network game.
+- A very large picture could write outside of its memory, and maybe run foreign code. Pictures can also come from the server of a network game.
+- Somebody who asked a server for a file and then said nothing stopped all downloads from it, until it was started again.
+- Who joined a server, chose cars and left again used up the places for players.
+- Many messages at once could need very much memory.
+
 ### Changed
 
 - The track map during the race is 10% smaller. The road and the cars on it are as easy to see as before.
@@ -12,6 +22,9 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 ### Fixed
 
 - With the manual gearbox, a car that rolled back in the first gear, for example on a slope, had no power at all and couldn't drive on. The LEGO car had this problem with the automatic gearbox too. Versions since 0.9.0 are affected.
+- The game ended when the name of a server was wrong. Now it shows a message.
+- The game ended when it couldn't save the best times.
+- A server could stop forever when a client asked for the players while a race was starting.
 
 ## 1.0.0-rc2 – 2026-12-26
 

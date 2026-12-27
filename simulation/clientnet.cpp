@@ -26,11 +26,13 @@
 
 CClientNet::CClientNet(CString host, int port) : CStuntsNet(0)
 {
-	m_ServerIP = host;
 	m_ServerPort = port;
 	m_Hostname = host;
 
-	sendTextMessage(USNET_JOIN);
+	if(m_ServerIP.resolve(host))
+		sendTextMessage(USNET_JOIN);
+	else
+		closeConnection(); //then isConnected() is false
 	//startTime = CTimer().getTime();
 
 	m_FileCtl.setNetwork(this);

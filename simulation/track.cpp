@@ -253,7 +253,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 				t.m_R = line.toInt();
 				line = line.mid(line.inStr('/') + 1, line.length());
 				t.m_Z = line.toInt();
-				if(t.m_Model < 0 || t.m_Model >= numModels || t.m_R < 0 || t.m_R > 3 || abs(t.m_Z) > MAX_HEIGHT)
+				if(t.m_Model < 0 || t.m_Model >= numModels || t.m_R < 0 || t.m_R > 3 || t.m_Z < -MAX_HEIGHT || t.m_Z > MAX_HEIGHT)
 				{
 					printf("Error: wrong tile %d/%d/%d at %d,%d,%d\n", t.m_Model, t.m_R, t.m_Z, x, y, z);
 					return false;
@@ -295,16 +295,18 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 
 			bool isEnd = line.mid(pos + 1).toLower().inStr("end") >= 0;
 
+			//Before the conversion, because a float can be too large for an int. NaN fails too
+			if(!(p.x > -0.5 && p.y > -0.5 && p.z > -0.5 && p.x < m_L - 0.5 && p.y < m_W - 0.5 && p.z < m_H - 0.5))
+			{
+				printf("Error: a route leaves the track: %s\n", line.c_str());
+				return false;
+			}
+
 			//New route tracker:
 			CCheckpoint newPoint;
 			newPoint.x = (int)roundf(p.x);
 			newPoint.y = (int)roundf(p.z);
 			newPoint.z = (int)roundf(p.y);
-			if(!(p.x > -0.5 && p.y > -0.5 && p.z > -0.5) || newPoint.x >= m_L || newPoint.y >= m_H || newPoint.z >= m_W)
-			{
-				printf("Error: a route leaves the track: %s\n", line.c_str());
-				return false;
-			}
 
 			STile &t = m_Track[newPoint.y + m_H * (newPoint.z + m_W * newPoint.x)];
 			CDataObject *tmodel = m_DataManager->getObject(CDataObject::eTileModel, t.m_Model);

@@ -27,6 +27,8 @@
 #include "networkthread.h"
 
 static const float CLIENT_TIMEOUT = 30.0; //s; clients of a race send something all the time
+static const float CONFIRMATION_TIMEOUT = 5.0; //s; afterwards, a message is lost
+static const unsigned int MAX_UNCONFIRMED = 128; //for every client
 static const float JOIN_TIMEOUT = 5.0; //s; only used if there is no room for another one
 
 //Only cars of the game. The color is the only setting that is not up to the server
@@ -106,6 +108,22 @@ bool CNetworkThread::sendToClientNumber(const CMessageBuffer &b, unsigned int nu
 	return ID >= 0;
 }
 
+//Also true if the client has left: then sending fails, and the file is removed
+bool CNetworkThread::canTakeChunk(unsigned int number)
+{
+	CIPNumber ip;
+	int port = -1;
+	Clients.enter();
+	for(const CClient &c : Clients)
+		if(c.number == number)
+		{
+			ip = c.ip;
+			port = c.port;
+		}
+	Clients.leave();
+	return m_Net->getReliableQueueSize(ip, port) < MAX_UNCONFIRMED;
+}
+
 void CNetworkThread::sendToPlayer(const CMessageBuffer & /*b*/, unsigned int /*ID*/)
 {
 	//TODO
@@ -168,9 +186,9 @@ void CNetworkThread::threadFunc()
 		m_FPS = 0.9 * m_FPS + 0.1 * fpsnu;
 
 		//File transfer:
-		if(m_Net->getReliableQueueSize() < 128)
-			for(unsigned int i = 0; i < 8; i++)
-				m_UploadManager.sendNextChunk();
+		m_Net->forgetOldUnconfirmed(CONFIRMATION_TIMEOUT);
+		for(unsigned int i = 0; i < 8; i++)
+			m_UploadManager.sendNextChunk();
 
 		//send data
 		m_OutputBuffer.enter();
@@ -279,6 +297,8 @@ Uint8 CNetworkThread::processMessage(const CMessageBuffer &buffer)
 			CObjectChoice oc;
 			if(!oc.setBuffer(buffer) || !isAllowed(oc)) return OBJECTCHOICE_REFUSED;
 			int ret = Clients.addRequest_safe(ID, oc);
+			if(ret < 0 && removeSilentClient())
+				ret = Clients.addRequest_safe(identify(buffer.getIP(), buffer.getPort()), oc); //the ID can be another one now
 
 			if(Clients.reachedMinimum_safe())
 				gamecorethread.GO_minPlayers(); //giving permission to start the game
@@ -373,10 +393,26 @@ Uint8 CNetworkThread::addClient(const CIPNumber &ip, unsigned int port)
 void CNetworkThread::removeClient(unsigned int ID)
 {
 	Clients.enter();
-	unsigned int number = Clients[ID].number;
+	const unsigned int number = Clients[ID].number, port = Clients[ID].port;
+	const CIPNumber ip = Clients[ID].ip;
+	Clients.releaseRequests(ID);
 	Clients.erase(Clients.begin() + ID);
 	Clients.leave();
 	m_UploadManager.removeClient(number);
+	m_Net->forgetUnconfirmed(ip, port);
+}
+
+bool CNetworkThread::removeSilentClient()
+{
+	const float now = CTimer::getTime();
+	int silent = -1;
+	Clients.enter();
+	for(unsigned int i = 0; i < Clients.size(); i++)
+		if(!Clients[i].playerRequests.empty() && now - Clients[i].lastMessage > CLIENT_TIMEOUT) silent = i;
+	Clients.leave();
+	if(silent < 0) return false;
+	removeClient(silent);
+	return true;
 }
 
 Uint8 CNetworkThread::processMessage(int ID, const CString &message)
@@ -400,13 +436,12 @@ Uint8 CNetworkThread::processMessage(int ID, const CString &message)
 	}
 	else if(message == USNET_OBJECTS)
 	{
+		//sendToClient() locks the clients, and that is not allowed while the choices are locked
 		ObjectChoices.enter();
-		for(unsigned int i = 0; i < ObjectChoices.size(); i++)
-		{
-			CMessageBuffer b = ObjectChoices[i].getBuffer();
-			sendToClient(b, ID); //puts on the queue
-		}
+		vector<CObjectChoice> choices = ObjectChoices;
 		ObjectChoices.leave();
+		for(CObjectChoice &choice : choices)
+			sendToClient(choice.getBuffer(), ID); //puts on the queue
 		CObjectChoice ender;
 		ender.m_ObjType = CMessageBuffer::badMessage;
 		CMessageBuffer b = ender.getBuffer();

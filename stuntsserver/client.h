@@ -18,6 +18,7 @@
 #ifndef CLIENT_H
 #define CLIENT_H
 
+#include <algorithm>
 #include <vector>
 namespace std
 {
@@ -59,15 +60,51 @@ public:
 	{
 		int ret = -1;
 		enter();
-		if(ID < size() && operator[](ID).playerRequests.size() < MAX_PLAYERS_PER_CLIENT && playerRequests.size() < MAX_PLAYERS)
+		if(ID < size() && operator[](ID).playerRequests.size() < MAX_PLAYERS_PER_CLIENT)
 		{
-			playerRequests.push_back(oc);
-			ret = playerRequests.size() - 1;
-			operator[](ID).playerRequests.push_back(ret);
+			if(!m_FreeRequests.empty())
+			{
+				ret = m_FreeRequests.back();
+				m_FreeRequests.pop_back();
+				playerRequests[ret] = oc;
+			}
+			else if(playerRequests.size() < MAX_PLAYERS)
+			{
+				playerRequests.push_back(oc);
+				ret = playerRequests.size() - 1;
+			}
+			if(ret >= 0) operator[](ID).playerRequests.push_back(ret);
 		}
 		leave();
 		return ret;
 	}
+
+	//The numbers of the others must not change, so somebody else can have these places. Lock it before.
+	void releaseRequests(unsigned int ID)
+	{
+		vector<int> &requests = operator[](ID).playerRequests;
+		m_FreeRequests.insert(m_FreeRequests.end(), requests.begin(), requests.end());
+		requests.clear();
+
+		//At the end, nobody needs them any more
+		while(!playerRequests.empty())
+		{
+			auto last = std::find(m_FreeRequests.begin(), m_FreeRequests.end(), int(playerRequests.size()) - 1);
+			if(last == m_FreeRequests.end()) break;
+			m_FreeRequests.erase(last);
+			playerRequests.pop_back();
+		}
+	}
+
+	//When the race starts. Lock it before.
+	void clearRequests()
+	{
+		playerRequests.clear();
+		m_FreeRequests.clear();
+	}
+
+	//With AI players, without those who have left. Lock it before.
+	unsigned int countPlayers() const { return playerRequests.size() - m_FreeRequests.size() + AIrequests; }
 
 	//Whether a moving object belongs to a player of this client
 	bool hasPlayer_safe(unsigned int ID, int object)
@@ -85,7 +122,7 @@ public:
 	{
 		bool ret = false;
 		enter();
-		ret = playerRequests.size() + AIrequests >= minPlayers;
+		ret = countPlayers() >= minPlayers;
 		leave();
 		return ret;
 	}
@@ -93,6 +130,9 @@ public:
 	vector<CObjectChoice> playerRequests;
 	unsigned int AIrequests;
 	unsigned int minPlayers;
+
+private:
+	vector<int> m_FreeRequests; //places in playerRequests
 };
 
 #endif

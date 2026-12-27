@@ -23,7 +23,7 @@ can be compressed; then there are tables with the position and the size of every
 The files can come from other people, so nothing in them is trusted.
 */
 #define SGI_HEADER 512
-#define SGI_MAX_SIZE 8192 /* pixels */
+#define MAX_IMAGE_SIZE 8192 /* pixels, for all formats */
 #define SGI_MAX_FILE (256L * 1024 * 1024)
 
 static unsigned int getBigEndian(const unsigned char *p, int bytes)
@@ -89,7 +89,7 @@ static RGBImageRec *RGBImageLoad(const char *fileName)
 	sizeY = ok ? getBigEndian(file + 8, 2) : 0;
 	sizeZ = ok ? getBigEndian(file + 10, 2) : 0;
 	channels = sizeZ == 4 ? 4 : 3;
-	if(sizeX < 1 || sizeY < 1 || sizeX > SGI_MAX_SIZE || sizeY > SGI_MAX_SIZE || (sizeZ != 1 && sizeZ != 3 && sizeZ != 4)) ok = 0;
+	if(sizeX < 1 || sizeY < 1 || sizeX > MAX_IMAGE_SIZE || sizeY > MAX_IMAGE_SIZE || (sizeZ != 1 && sizeZ != 3 && sizeZ != 4)) ok = 0;
 	if(ok && compressed && size - SGI_HEADER < (size_t)8 * sizeY * sizeZ) ok = 0;
 	if(ok && !compressed && size - SGI_HEADER < (size_t)sizeX * sizeY * sizeZ) ok = 0;
 
@@ -152,12 +152,22 @@ static int hasAlpha(SDL_Surface *image)
 
 RGBImageRec *SDL2RGB(SDL_Surface *srcimage)
 {
-	unsigned int y, rowSize;
+	int y, alpha;
+	size_t rowSize;
 	RGBImageRec *ret;
-	int alpha = hasAlpha(srcimage);
+	SDL_Surface *image;
+
+	//Pictures can come from the server of a network game
+	if(srcimage->w < 1 || srcimage->h < 1 || srcimage->w > MAX_IMAGE_SIZE || srcimage->h > MAX_IMAGE_SIZE)
+	{
+		printf("Error: an image can't have the size %d x %d\n", srcimage->w, srcimage->h);
+		SDL_FreeSurface(srcimage);
+		return NULL;
+	}
+	alpha = hasAlpha(srcimage);
 
 	//These formats are in byte order R, G, B(, A) on every platform
-	SDL_Surface *image = SDL_ConvertSurfaceFormat(srcimage,
+	image = SDL_ConvertSurfaceFormat(srcimage,
 		alpha ? SDL_PIXELFORMAT_RGBA32 : SDL_PIXELFORMAT_RGB24, 0);
 	SDL_FreeSurface(srcimage);
 	if(image == NULL)
@@ -166,15 +176,25 @@ RGBImageRec *SDL2RGB(SDL_Surface *srcimage)
 		return NULL;
 	}
 
+	rowSize = (size_t)image->w * (alpha ? 4 : 3);
 	ret = (RGBImageRec *)malloc(sizeof(RGBImageRec));
+	if(ret != NULL && (ret->data = (unsigned char *)malloc(image->h * rowSize)) == NULL)
+	{
+		free(ret);
+		ret = NULL;
+	}
+	if(ret == NULL)
+	{
+		printf("Error: not enough memory for an image\n");
+		SDL_FreeSurface(image);
+		return NULL;
+	}
 	ret->sizeX = image->w;
 	ret->sizeY = image->h;
 	ret->format = alpha;
-	rowSize = ret->sizeX * (alpha ? 4 : 3);
-	ret->data = (unsigned char *)malloc(ret->sizeY * rowSize);
 
 	//OpenGL starts with the bottom row
-	for(y = 0; y < (unsigned int)ret->sizeY; y++)
+	for(y = 0; y < ret->sizeY; y++)
 		memcpy(ret->data + (ret->sizeY - y - 1) * rowSize,
 			(Uint8 *)image->pixels + (size_t)y * image->pitch, rowSize);
 

@@ -18,13 +18,9 @@
 #ifndef bthread_H
 #define bthread_H
 
-// #define _bthread_use_SDL
-
-#ifndef _bthread_use_SDL
-#include <pthread.h>
-#else
-#include "SDL_thread.h"
-#endif
+#include <atomic>
+#include <mutex>
+#include <thread>
 
 class CBThread
 {
@@ -32,7 +28,7 @@ public:
 	CBThread();
 	virtual ~CBThread();
 
-	bool m_terminate; // threadFunc() has to return if this is set to true
+	std::atomic<bool> m_terminate; // threadFunc() has to return if this is set to true
 
 	bool start();
 	bool stop();
@@ -40,18 +36,12 @@ public:
 
 	virtual void threadFunc() = 0;
 
-#ifdef _bthread_use_SDL
-	static int run(void *arg);
-#else
-	static void *run(void *arg);
-#endif
-
 private:
-#ifndef _bthread_use_SDL
-	pthread_t m_tid;
-#else
-	SDL_Thread *m_tid;
-#endif
+	void run();
+
+	std::mutex m_Mutex; // several threads can start and stop this one
+	std::thread m_Thread;
+	std::atomic<bool> m_Running;
 };
 
 
@@ -60,19 +50,12 @@ private:
 //
 class CBCriticalSection
 {
-
-#ifdef _bthread_use_SDL
-	SDL_mutex *m_mutex;
-#else
-	pthread_mutex_t m_mutex;
-#endif
-
 public:
-	CBCriticalSection();
-	~CBCriticalSection();
+	void enter() { m_mutex.lock(); }
+	void leave() { m_mutex.unlock(); }
 
-	void enter();
-	void leave();
+private:
+	std::mutex m_mutex;
 };
 
 #endif

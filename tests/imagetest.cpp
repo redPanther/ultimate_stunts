@@ -8,6 +8,7 @@
 #include "datafile.h"
 #include "image.h"
 #include "usmisc.h"
+#include "SDL_image.h"
 
 static int failures = 0;
 
@@ -94,6 +95,14 @@ int main(int argc, char *argv[])
 	check(load(makeImage(bytes({4, 16, 0}), 0, 1, 3, true)).empty(), "no pixels");
 	check(load(makeImage(bytes({4, 16, 0}), 4, 1, 2, true)).empty(), "two channels");
 	check(load(bytes({1, 0xDA})).empty() && load(bytes({'x'})).empty() && load(CBinBuffer()).empty(), "nearly nothing");
+
+	//65000 x 22100 pixels need more bytes than 32 bits can count. These are only just too large
+	SDL_Surface *wide = SDL_CreateRGBSurfaceWithFormat(0, 8193, 1, 24, SDL_PIXELFORMAT_RGB24);
+	SDL_Surface *high = SDL_CreateRGBSurfaceWithFormat(0, 1, 8193, 24, SDL_PIXELFORMAT_RGB24);
+	check(IMG_SavePNG(wide, "wide.png") == 0 && GenericImageLoad("wide.png") == nullptr, "a PNG file that is too wide");
+	check(IMG_SavePNG(high, "high.png") == 0 && GenericImageLoad("high.png") == nullptr, "a PNG file that is too high");
+	SDL_FreeSurface(wide);
+	SDL_FreeSurface(high);
 
 	std::mt19937 generator(1990); //always the same
 	for(const char *name : {"environment/clouds.rgba", "environment/spheremap.rgb"})

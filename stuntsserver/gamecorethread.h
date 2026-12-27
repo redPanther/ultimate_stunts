@@ -18,6 +18,8 @@
 #ifndef GAMECORETHREAD_H
 #define GAMECORETHREAD_H
 
+#include <atomic>
+
 #include "bthread.h"
 #include "gamecore.h"
 #include "criticalvector.h"
@@ -61,13 +63,15 @@ public:
 	void clearAI();
 
 protected:
-	bool m_GO_minPlayers, m_GO_startCommand;
+	std::atomic<bool> m_GO_minPlayers, m_GO_startCommand;
 
 	//Functions for the loading procedure:
 	void unReadyPlayers();
 	void wait4ReadyPlayers();
 	bool startGame();
 	CString m_GameStatus; //used when thread is running
+	CBCriticalSection m_StatusSection; //clients ask for it at any time
+	void setGameStatus(const CString &status);
 
 	CCriticalVector<CMessageBuffer> m_InputQueue;
 	void processInputQueue();

@@ -37,7 +37,7 @@ CGamecoreThread::CGamecoreThread()
 
 	m_GO_minPlayers = false;
 	m_GO_startCommand = false;
-	m_GameStatus = "Error: uninitialised status"; //should never occur
+	setGameStatus("Error: uninitialised status"); //should never occur
 }
 
 CGamecoreThread::~CGamecoreThread()
@@ -66,7 +66,10 @@ CString CGamecoreThread::getGameStatus()
 {
 	if(isRunning())
 	{
-		return m_GameStatus; //loading, waiting, running etc.
+		m_StatusSection.enter();
+		CString ret = m_GameStatus; //loading, waiting, running etc.
+		m_StatusSection.leave();
+		return ret;
 	}
 	else if(m_GO_minPlayers)
 	{
@@ -75,7 +78,7 @@ CString CGamecoreThread::getGameStatus()
 	else
 	{
 		Clients.enter();
-		unsigned int players = Clients.playerRequests.size() + Clients.AIrequests;
+		unsigned int players = Clients.countPlayers();
 		unsigned int minimum = Clients.minPlayers;
 		Clients.leave();
 
@@ -86,6 +89,13 @@ CString CGamecoreThread::getGameStatus()
 			80, minimum - players);
 		return status;
 	}
+}
+
+void CGamecoreThread::setGameStatus(const CString &status)
+{
+	m_StatusSection.enter();
+	m_GameStatus = status;
+	m_StatusSection.leave();
 }
 
 void CGamecoreThread::processInput(const CMessageBuffer &b)
@@ -105,7 +115,7 @@ void CGamecoreThread::threadFunc()
 		return;
 	}
 
-	m_GameStatus = _("Running a game");
+	setGameStatus(_("Running a game"));
 
 	float t = CTimer().getTime();
 
@@ -145,7 +155,7 @@ void CGamecoreThread::threadFunc()
 		usleep(10000); //< 100 fps
 	}
 
-	m_GameStatus = _("Stopping the game");
+	setGameStatus(_("Stopping the game"));
 
 	m_GameCore->stopGame(m_SaveHiscore);
 
@@ -297,7 +307,7 @@ void CGamecoreThread::addRemotePlayers()
 	}
 
 	//remove player requests:
-	Clients.playerRequests.clear();
+	Clients.clearRequests();
 
 	//Make references in the client info
 	for(unsigned int i = 0; i < Clients.size(); i++)
@@ -361,13 +371,13 @@ bool CGamecoreThread::startGame()
 {
 	consolethread.write(_("Game is being started"));
 
-	m_GameStatus = _("Game is being started");
+	setGameStatus(_("Game is being started"));
 
 	//TODO: super-server setup
 	m_GameCore->initLocalGame(m_Trackfile);
 
 	//wait until all players are ready
-	m_GameStatus = _("Waiting for client processes");
+	setGameStatus(_("Waiting for client processes"));
 	wait4ReadyPlayers();
 	unReadyPlayers();
 	if(m_terminate) return false;
@@ -389,7 +399,7 @@ bool CGamecoreThread::startGame()
 	}
 
 	//wait a second time for a ready signal
-	m_GameStatus = _("Waiting for client processes");
+	setGameStatus(_("Waiting for client processes"));
 	wait4ReadyPlayers();
 	unReadyPlayers();
 	if(m_terminate) return false;
