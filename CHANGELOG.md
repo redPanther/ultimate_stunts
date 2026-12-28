@@ -6,6 +6,10 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 This will be version 1.1.0.
 
+### Added
+
+- Two new backgrounds, mountains with snow and a desert, for imported and random tracks. Before, a desert had a lake behind it. Import tracks again that you already have.
+
 ## 1.0.0 – not released yet
 
 ### Security
@@ -19,10 +23,6 @@ Version 1.0.0-rc2 and all older ones have these problems, so please update befor
 - Many messages at once could need very much memory.
 - One computer could take all places for players on a server. Now it can have at most 16 cars.
 - A small file could become a picture that needs more than 1 GB of memory for a moment. Now the size is checked before.
-
-### Added
-
-- Two new backgrounds, mountains with snow and a desert, for imported and random tracks. Before, a desert had a lake behind it. Import tracks again that you already have.
 
 ### Changed
 
