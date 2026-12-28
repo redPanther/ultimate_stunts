@@ -174,6 +174,7 @@ void CTEGUI::updateMenuTexts()
 	menu->m_Lines.push_back(_("Change the fog color"));
 	menu->m_Lines.push_back(_("Change the light color"));
 	menu->m_Lines.push_back(_("Change the light direction"));
+	menu->m_Lines.push_back(""); //the season, see viewSceneryMenu()
 	menu->m_Lines.push_back(_("Return to main menu"));
 }
 
@@ -601,6 +602,8 @@ CString CTEGUI::viewSceneryMenu()
 
 	bool toMainMenu = false;
 
+	((CMenu *)(m_SceneryPage.m_Widgets[1]))->m_Lines[8] = preview->m_Environment.m_Winter ? _("Season: winter") : _("Season: summer");
+
 	m_ChildWidget = &m_SceneryPage;
 	if(!m_WinSys->runLoop(this))
 		toMainMenu = true;
@@ -687,7 +690,10 @@ CString CTEGUI::viewSceneryMenu()
 				//	);
 			}
 			break;
-			case 8: //main menu
+			case 8: //season
+				preview->m_Environment.m_Winter = !preview->m_Environment.m_Winter;
+				break;
+			case 9: //main menu
 				toMainMenu = true;
 				break;
 		}

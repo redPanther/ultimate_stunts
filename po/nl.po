@@ -1594,6 +1594,12 @@ msgstr "Opslaan van %s is mislukt"
 msgid "Scenery"
 msgstr "Omgeving"
 
+msgid "Season: summer"
+msgstr "Seizoen: zomer"
+
+msgid "Season: winter"
+msgstr "Seizoen: winter"
+
 msgid "Select"
 msgstr "Kiezen"
 

@@ -932,22 +932,23 @@ void CGameRenderer::viewRearLights()
 
 void CGameRenderer::viewRain()
 {
-	const int numDrops = 2200;
+	const int numDrops = 2200, numFlakes = 5000;
 	const float size = 24.0, height = 14.0; //of the box around the camera
 	const float cell = 1.5; //m, for the roofs
 	static std::vector<float> random;
 	if(random.empty())
-		for(int i = 0; i < 3 * numDrops; i++) random.push_back(float(rand() / (1.0 + RAND_MAX)));
+		for(int i = 0; i < 3 * numFlakes; i++) random.push_back(float(rand() / (1.0 + RAND_MAX)));
 
 	//The streaks point in the direction in which the drops move for the viewer
-	const CVector fall(1.0, -11.0, 0.5);
+	const bool snow = theWorld->getTrack()->m_Environment.m_Winter;
+	const CVector fall = snow ? CVector(0.8, -1.9, 0.5) : CVector(1.0, -11.0, 0.5);
 	const CVector &camera = m_Camera->getPosition();
 	const CGameCamera *gcam = getGameCamera();
 	const CMovingObject *mo = theWorld->getMovingObject(gcam != nullptr ? gcam->getTrackedObject() : (m_MirrorObject >= 0 ? m_MirrorObject : m_UpdateBodyReflection));
-	CVector streak = 0.022 * (fall - mo->m_Velocity);
+	CVector streak = (snow ? 0.007 : 0.022) * (fall - mo->m_Velocity);
 	float t = theWorld->m_LastTime;
 
-	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT | GL_POINT_BIT | GL_LINE_BIT);
 	glDisable(GL_LIGHTING);
 	glDisable(GL_FOG);
 	glEnable(GL_BLEND);
@@ -955,30 +956,59 @@ void CGameRenderer::viewRain()
 	glDepthMask(GL_FALSE);
 	glBindTexture(GL_TEXTURE_2D, 0); //no texture
 
-	float light = theWorld->getTrack()->m_Environment.m_Night ? 0.35 : 0.85;
-	glBegin(GL_LINES);
-	for(int i = 0; i < numDrops; i++)
+	float light = (theWorld->getTrack()->m_Environment.m_Night ? 0.35 : 0.85) + (snow ? 0.1 : 0.0);
+	GLint viewport[4];
+	glGetIntegerv(GL_VIEWPORT, viewport);
+	if(snow)
 	{
-		CVector p(size * random[3 * i], height * random[3 * i + 1], size * random[3 * i + 2]);
-		p += t * fall - camera;
-		p.x -= size * (floorf(p.x / size) + 0.5);
-		p.y -= height * (floorf(p.y / height) + 0.5);
-		p.z -= size * (floorf(p.z / size) + 0.5);
-		p += camera;
-
-		//Not in a tunnel or below a bridge
-		int x = int(floorf(p.x / cell)), z = int(floorf(p.z / cell)), key = 16384 * (x + 1024) + (z + 1024);
-		auto roof = m_RoofHeight.find(key);
-		if(roof == m_RoofHeight.end())
-			roof = m_RoofHeight.emplace(key, theWorld->m_Detector.getRoofHeight(cell * (x + 0.5), cell * (z + 0.5))).first;
-		if(p.y < roof->second - 0.8) continue;
-
-		glColor4f(light, light, 1.05 * light, 0.05);
-		glVertex3f(p.x, p.y, p.z);
-		glColor4f(light, light, 1.05 * light, 0.50);
-		glVertex3f(p.x + streak.x, p.y + streak.y, p.z + streak.z);
+		glEnable(GL_POINT_SMOOTH);
+		glEnable(GL_LINE_SMOOTH);
 	}
-	glEnd();
+	//A flake looks round, until the car is so fast that it becomes a line
+	const bool points = snow && streak.abs() < 0.05;
+
+	//The size of points and lines is the same for all of them that are drawn together, but near flakes are larger
+	static const float distances[] = {0.0, 3.5, 6.0, 10.0, 100.0};
+	for(int group = 0; group < (snow ? 4 : 1); group++)
+	{
+		if(snow)
+		{
+			float flake = 0.026 * viewport[3] / (distances[group] + 1.5);
+			if(flake < 2.0) flake = 2.0;
+			if(flake > 0.009 * viewport[3]) flake = 0.009 * viewport[3] + 1.0;
+			glPointSize(flake);
+			glLineWidth(0.6 * flake < 1.0 ? 1.0 : 0.6 * flake);
+		}
+		glBegin(points ? GL_POINTS : GL_LINES);
+		for(int i = 0; i < (snow ? numFlakes : numDrops); i++)
+		{
+			CVector p(size * random[3 * i], height * random[3 * i + 1], size * random[3 * i + 2]);
+			p += t * fall - camera;
+			p.x -= size * (floorf(p.x / size) + 0.5);
+			p.y -= height * (floorf(p.y / height) + 0.5);
+			p.z -= size * (floorf(p.z / size) + 0.5);
+			if(snow)
+			{
+				float distance = p.abs();
+				if(distance < distances[group] || distance >= distances[group + 1]) continue;
+			}
+			p += camera;
+
+			//Not in a tunnel or below a bridge
+			int x = int(floorf(p.x / cell)), z = int(floorf(p.z / cell)), key = 16384 * (x + 1024) + (z + 1024);
+			auto roof = m_RoofHeight.find(key);
+			if(roof == m_RoofHeight.end())
+				roof = m_RoofHeight.emplace(key, theWorld->m_Detector.getRoofHeight(cell * (x + 0.5), cell * (z + 0.5))).first;
+			if(p.y < roof->second - 0.8) continue;
+
+			glColor4f(light, light, 1.05 * light, snow ? 0.80 : 0.05);
+			glVertex3f(p.x, p.y, p.z);
+			if(points) continue;
+			glColor4f(light, light, 1.05 * light, snow ? 0.80 : 0.50);
+			glVertex3f(p.x + streak.x, p.y + streak.y, p.z + streak.z);
+		}
+		glEnd();
+	}
 	glPopAttrib();
 }
 

@@ -86,6 +86,7 @@ void CTrackDocument::applyAction()
 
 	//Take current track as starting point
 	*m_FutureTrack = *getCurrentTrack();
+	m_DataManager->setWinter(m_FutureTrack->m_Environment.m_Winter);
 
 	if(m_Action == nullptr) return;
 	m_Action->doAction(m_FutureTrack);

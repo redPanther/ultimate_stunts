@@ -21,6 +21,7 @@
 #include "usgl.h"
 
 #include "scenerypreview.h"
+#include "season.h"
 
 CSceneryPreview::CSceneryPreview() :
 	m_SkyTexture(nullptr),
@@ -95,10 +96,11 @@ int CSceneryPreview::onRedraw()
 	glEnd();
 
 	//The background image:
-	if(m_BackgroundTexture.getFilename() != m_Environment.m_HorizonFilename)
+	const CString horizon = m_Environment.m_Winter ? getWinterPicture(m_Environment.m_HorizonFilename) : m_Environment.m_HorizonFilename;
+	if(m_BackgroundTexture.getFilename() != horizon)
 	{
 		//TODO: set resolution properly
-		m_BackgroundTexture.load(m_Environment.m_HorizonFilename, CParamList());
+		m_BackgroundTexture.load(horizon, CParamList());
 	}
 	m_BackgroundTexture.draw();
 	glBegin(GL_QUADS);
@@ -119,9 +121,9 @@ int CSceneryPreview::onRedraw()
 		m_Environment.m_LightColor *
 			-m_Environment.m_LightDirection.normal().y +
 		m_Environment.m_AmbientColor;
-	groundColor.x *= 0.4;
-	groundColor.y *= 0.5;
-	groundColor.z *= 0.3;
+	groundColor.x *= m_Environment.m_Winter ? 0.88 : 0.4;
+	groundColor.y *= m_Environment.m_Winter ? 0.91 : 0.5;
+	groundColor.z *= m_Environment.m_Winter ? 0.96 : 0.3;
 	setColor(groundColor);
 	glVertex2f(1, 1);
 	glVertex2f(m_W - 1, 1);

@@ -19,6 +19,7 @@
 #include "image.h"
 #include "retro.h"
 #include "datafile.h"
+#include "season.h"
 
 #include "usgl.h"
 #include <cstdlib>
@@ -39,6 +40,30 @@ CTexture::~CTexture()
 	unload();
 }
 
+static void addSnow(RGBImageRec &image, eSnow where)
+{
+	const float trees[] = {238.0, 243.0, 250.0}, ground[] = {170.0, 180.0, 199.0}; //like snow1.jpg
+	const float *white = where == eSnowOnGrass ? ground : trees;
+	const int bytes = image.format == 1 ? 4 : 3;
+	const long pixels = long(image.sizeX) * image.sizeY;
+	for(long i = 0; i < pixels; i++)
+	{
+		unsigned char *p = image.data + bytes * i;
+		float snow;
+		if(where == eSnowOnGrass)
+			snow = p[1] > p[2] + 6 ? (p[1] - p[0] + 4) / 10.0 : 0.0; //gravel and earth are more red than green
+		else
+			snow = (0.30 * p[0] + 0.59 * p[1] + 0.11 * p[2] - 70.0) / 75.0;
+		snow = snow < 0.0 ? 0.0 : (snow > 1.0 ? 1.0 : snow);
+		for(int c = 0; c < 3; c++) p[c] = (unsigned char)(p[c] + 0.95 * snow * (white[c] - p[c]));
+	}
+}
+
+bool CTexture::isWinter() const
+{
+	return m_ParamList.getValue("winter", "false") == "true";
+}
+
 bool CTexture::load(const CString &filename, const CParamList &list)
 {
 	CDataObject::load(filename, list);
@@ -48,10 +73,12 @@ bool CTexture::load(const CString &filename, const CParamList &list)
 	m_TextureSmooth = m_ParamList.getValue("smooth", "true") == "true";
 	m_Flat = m_ParamList.getValue("flat", "false") == "true";
 
-	CDataFile f(m_Filename);
+	const bool winter = isWinter();
+	CDataFile f(winter ? getWinterPicture(m_Filename) : m_Filename);
 
 	RGBImageRec *in_image = loadImage(f.useExtern());
 	if(in_image == nullptr) return false;
+	if(winter && getSnow(m_Filename) != eNoSnow) addSnow(*in_image, getSnow(m_Filename));
 	in_image = loadFromImage(in_image, m_Sizex, m_Sizey);
 	freeImage(in_image);
 

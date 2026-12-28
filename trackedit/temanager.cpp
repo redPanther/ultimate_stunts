@@ -23,6 +23,18 @@
 #include "lodtexture.h"
 #include "graphobj.h"
 
+class CTETexture : public CLODTexture
+{
+public:
+	explicit CTETexture(CTEManager *manager) : CLODTexture(manager), m_Manager(manager) {}
+
+protected:
+	bool isWinter() const override { return m_Manager->isWinter(); }
+
+private:
+	const CTEManager *m_Manager;
+};
+
 CTEManager::CTEManager()
 {
 }
@@ -36,7 +48,7 @@ CDataObject *CTEManager::createObject(const CString &filename, const CParamList 
 	if(obj != nullptr) return obj;
 
 	if(type == CDataObject::eMaterial)
-		return new CLODTexture(this);
+		return new CTETexture(this);
 
 	if(type == CDataObject::eTileModel)
 		return new CTETile(this);
@@ -48,6 +60,22 @@ CDataObject *CTEManager::createObject(const CString &filename, const CParamList 
 		return new CEditTrack(this);
 
 	return nullptr;
+}
+
+void CTEManager::setWinter(bool winter)
+{
+	if(winter == m_Winter) return;
+	m_Winter = winter;
+
+	//The tiles have the numbers of the textures in the graphics card, so they have to be loaded again too
+	for(CDataObject::eDataType type : {CDataObject::eMaterial, CDataObject::eTileModel})
+		for(CDataObject *o : getObjectArray(type))
+		{
+			const CString filename = o->getFilename();
+			const CParamList plist = o->getParamList();
+			o->unload();
+			if(!o->load(filename, plist)) printf("Error: could not load %s again\n", filename.c_str());
+		}
 }
 
 CString CTEManager::getTextureSubset(const CString &textureString)

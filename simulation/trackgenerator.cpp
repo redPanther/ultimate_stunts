@@ -408,7 +408,7 @@ bool CTrackGenerator::save(const CString &filename) const
 			"fogcol = 0.04,0.05,0.08", "envcol = 0.15,0.16,0.26"},
 		{"horizon = environment/alpine-horizon.png", "lightdir = 0.7,-0.35,-0.5", "lightcol = 0.85,0.92,1.0",
 			"ambientcol = 0.12,0.14,0.2", "skycol = 0.45,0.55,0.85", "horizonskycol = 0.92,0.95,1.0",
-			"fogcol = 0.75,0.8,0.88", "envcol = 0.9,0.95,1.0"},
+			"fogcol = 0.75,0.8,0.88", "envcol = 0.9,0.95,1.0", "season = winter"},
 		{"horizon = environment/desert-horizon.png", "lightdir = 0.5,-0.7,0.35", "lightcol = 1.0,0.92,0.72",
 			"ambientcol = 0.1,0.09,0.06", "skycol = 0.4,0.5,0.8", "horizonskycol = 1.0,0.9,0.72",
 			"fogcol = 0.7,0.62,0.48", "envcol = 1.0,0.95,0.85"}};

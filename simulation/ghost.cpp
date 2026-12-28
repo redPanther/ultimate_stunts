@@ -20,6 +20,7 @@
 
 #include "datafile.h"
 #include "ghost.h"
+#include "season.h"
 #include "lconfig.h"
 #include "world.h"
 
@@ -40,14 +41,8 @@ CGhost::CGhost(const CString &trackfile)
 	m_TrackChecksum = 2166136261u; //FNV hash
 	if(trackfile != "" && dataFileExists(trackfile))
 	{
-		CDataFile f(trackfile);
-		while(true)
-		{
-			CBinBuffer data = f.readBytes(4096);
-			for(unsigned int i = 0; i < data.size(); i++)
-				m_TrackChecksum = (m_TrackChecksum ^ data[i]) * 16777619u;
-			if(data.size() < 4096) break;
-		}
+		for(Uint8 byte : readTrackWithoutSeason(trackfile))
+			m_TrackChecksum = (m_TrackChecksum ^ byte) * 16777619u;
 	}
 }
 

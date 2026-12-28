@@ -41,6 +41,7 @@ public:
 	void draw() const;
 	static void setMipmapFilter(); //for the texture that was just loaded
 protected:
+	virtual bool isWinter() const; //see season.h
 	RGBImageRec *loadImage(CString filename);
 	virtual RGBImageRec *loadFromImage(RGBImageRec *in_image, int xs, int ys);
 	void freeImage(RGBImageRec *image);

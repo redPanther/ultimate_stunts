@@ -269,6 +269,7 @@ bool CEditTrack::save(const CString &filename) const
 	tfile.writel(CString("horizonskycol = ") + m_Environment.m_HorizonSkyColor);
 	tfile.writel(CString("fogcol = ") + m_Environment.m_FogColor);
 	tfile.writel(CString("envcol = ") + m_Environment.m_EnvironmentColor);
+	if(m_Environment.m_Winter) tfile.writel("season = winter");
 	tfile.writel("END");
 	tfile.writel("");
 

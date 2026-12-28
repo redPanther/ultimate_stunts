@@ -89,6 +89,8 @@ public:
 		CVector m_FogColor;
 		CVector m_EnvironmentColor;
 
+		bool m_Winter = false; //see season.h
+
 		//Not in the track file, see conditions.h
 		bool m_Night = false;
 		float m_CloudCover = 0.0; //0.0 = some clouds, 1.0 = overcast

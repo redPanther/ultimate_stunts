@@ -38,7 +38,8 @@ ones, remove tiles that are not used, or save the track together with its tiles 
 
 ## Scenery and size
 
-"Scenery" changes the clouds, the background, the colors and the direction of the light. The player can
+"Scenery" changes the clouds, the background, the colors, the direction of the light, and the season. In winter, there is
+snow instead of grass, also on hills, next to the roads and on the pine trees. Every track can be a winter track, and drives as before. The player can
 still choose another time of day and weather for a race.
 
 "Size" asks for every side how many rows are added. A negative number removes rows.

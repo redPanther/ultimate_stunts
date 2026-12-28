@@ -20,6 +20,7 @@
 #include "conditions.h"
 #include "datafile.h"
 #include "medals.h"
+#include "season.h"
 #include "trackgenerator.h"
 
 #define HEADER "MEDALS 1"
@@ -87,8 +88,7 @@ static CString getVariant(const CString &handling, const CString &conditions)
 static unsigned int getChecksum(const CString &track)
 {
 	if(!dataFileExists(track)) return 0;
-	CDataFile f(track);
-	const CBinBuffer data = f.readBytes(10 * 1024 * 1024);
+	const CBinBuffer data = readTrackWithoutSeason(track);
 	return crc32(0, data.data(), data.size());
 }
 

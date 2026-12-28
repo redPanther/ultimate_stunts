@@ -162,6 +162,13 @@ add_test(NAME medals
   COMMAND medaltest --conf=${CMAKE_CURRENT_BINARY_DIR}/medals/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/medals)
 
+add_executable(seasontest seasontest.cpp)
+target_link_libraries(seasontest PRIVATE us_simulation)
+add_test_conf(season)
+add_test(NAME season
+  COMMAND seasontest --conf=${CMAKE_CURRENT_BINARY_DIR}/season/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/season)
+
 add_executable(trackgroupstest trackgroupstest.cpp)
 target_link_libraries(trackgroupstest PRIVATE us_simulation)
 add_test_conf(trackgroups)

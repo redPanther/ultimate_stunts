@@ -21,6 +21,7 @@
 #include "bound.h"
 #include "graphicworld.h"
 #include "retro.h"
+#include "season.h"
 #include "datafile.h"
 #include "world.h"
 
@@ -247,6 +248,9 @@ bool CGraphicWorld::loadWorld()
 		p.name = "flat";
 		p.value = m_Flat;
 		plist.push_back(p);
+		p.name = "winter";
+		p.value = CString(m_World->getTrack()->m_Environment.m_Winter);
+		plist.push_back(p);
 
 		int texID = loadObject(m_World->getMaterial(i)->getFilename(), plist, CDataObject::eMaterial);
 		if(texID < 0)
@@ -300,7 +304,10 @@ bool CGraphicWorld::loadWorld()
 
 	//Extra parameters for background object
 	p.name = "horizon";
-	p.value = m_World->getTrack()->m_Environment.m_HorizonFilename;
+	{
+		const CTrack::SEnv &env = m_World->getTrack()->m_Environment;
+		p.value = env.m_Winter ? getWinterPicture(env.m_HorizonFilename) : env.m_HorizonFilename;
+	}
 	plist.push_back(p);
 	p.name = "skycol";
 	p.value = m_World->getTrack()->m_Environment.m_SkyColor;
@@ -373,6 +380,9 @@ bool CGraphicWorld::loadObjects()
 		plist.push_back(p);
 		p.name = "flat";
 		p.value = m_Flat;
+		plist.push_back(p);
+		p.name = "winter";
+		p.value = CString(m_World->getTrack()->m_Environment.m_Winter);
 		plist.push_back(p);
 
 		int texID = loadObject(m_World->getMaterial(i)->getFilename(), plist, CDataObject::eMaterial);
