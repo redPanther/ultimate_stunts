@@ -425,9 +425,11 @@ void CSound::update()
 					break;
 				}
 				case CSoundObj::eEngine:
+				case CSoundObj::eGenerator:
 				{
 					//The wheels can stop suddenly, but an engine needs some time
-					float pitch = theCar->getEnginePitch(), vol = 0.2 + 0.4 * theCar->m_Engine.m_Gas, dt = theWorld->m_Lastdt;
+					float pitch = theCar->getEnginePitch(), dt = theWorld->m_Lastdt;
+					float vol = chn->m_SoundType == CSoundObj::eEngine ? theCar->getEngineVolume() : theCar->getGeneratorVolume();
 					if(theCar->m_RuleStatus.state == CCarRuleStatus::eCrashed) vol = 0.0;
 					chn->m_SmoothPitch += (1.0 - expf(-dt / (pitch < chn->m_SmoothPitch ? 0.10 : 0.04))) * (pitch - chn->m_SmoothPitch);
 					chn->m_SmoothVolume += (1.0 - expf(-dt / 0.05)) * (vol - chn->m_SmoothVolume);

@@ -40,6 +40,9 @@ another name; change the paths in the `.conf` file too, such as `cars/mycar/body
 - The files are either in the folder of the car, or files that the game already has, such as
   `cars/generic/engine2.wav`. Models are `.glb` files of this game, pictures `.png` or `.jpg`, and
   sounds `.wav` or `.ogg`. Only files that the `.conf` file uses are installed.
+- An electric car has `electric = true` in the section `[sound]`, and no `engine` there: it gets the
+  sound of an electric motor. With `enginerps`, the speed of the engine in rad/s (normally 1100), the
+  sound becomes higher or lower.
 - What the player sees is `fullname` in the section `[description]`.
 
 ## Making tiles
