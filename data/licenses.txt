@@ -1420,7 +1420,10 @@ Original license:
 ------------------------
 
 alpine-horizon.png
+balaton-horizon.png
 desert-horizon.png
+london-horizon.png
+tropical-horizon.png
 winter-horizon.png
 ------------------------
 Original author:
@@ -1429,18 +1432,6 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
-------------------------
-
-balaton-horizon.png
-london-horizon.png
-tropical-horizon.png
-------------------------
-Original author:
-	??
-Original project:
-	?? (part of Ultimate Stunts 0.7.8, without an entry in this file)
-Original license:
-	??
 ------------------------
 
 kyoto-horizon.png

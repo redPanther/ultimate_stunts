@@ -14,6 +14,10 @@ This will be version 1.1.0.
 - **The Blitz GT sounds like an electric car:** a whine that gets higher with the speed, louder with more gas, and a howl while braking. It has only one gear now, and is as fast as before.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
 
+### Changed
+
+- New pictures for three backgrounds: the lake, the city, and the bay with palm beaches. Nobody knew who had made the old ones, and under which license.
+
 ### Fixed
 
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
