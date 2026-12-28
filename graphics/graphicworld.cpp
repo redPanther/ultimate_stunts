@@ -334,7 +334,12 @@ bool CGraphicWorld::loadWorld()
 	p.value = m_World->getTrack()->m_Environment.m_EnvironmentColor;
 	plist.push_back(p);
 
-	if(!m_Background->load(m_World->getTrack()->m_Environment.m_SkyFilename, plist)) return false;
+	if(!m_Background->load(m_World->getTrack()->m_Environment.m_SkyFilename, plist))
+	{
+		//Old tracks can use a picture which the game no longer has
+		m_Background->unload();
+		if(!m_Background->load("environment/clouds.rgba", plist)) return false;
+	}
 
 	printf("  Loading track map\n");
 

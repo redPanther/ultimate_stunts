@@ -17,9 +17,11 @@ This will be version 1.1.0.
 ### Changed
 
 - New pictures for three backgrounds: the lake, the city, and the bay with palm beaches. Nobody knew who had made the old ones, and under which license.
+- New pictures for the grass, the pine trees, the clouds of the simple sky, and what cars reflect in the menu, for the same reason. The cars reflected the inside of a café.
 
 ### Fixed
 
+- A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 
 ## 1.0.0-rc3 – 2026-12-28
