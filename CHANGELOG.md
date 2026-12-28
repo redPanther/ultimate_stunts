@@ -12,7 +12,9 @@ This will be version 1.1.0.
 - **The Blitz GT sounds like an electric car:** a whine that gets higher with the speed, louder with more gas, and a howl while braking. It has only one gear now, and is as fast as before.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
 
-## 1.0.0 – not released yet
+## 1.0.0-rc3 – 2026-12-28
+
+See also the [release notes](doc/releases/1.0.0-rc3.md).
 
 ### Security
 
