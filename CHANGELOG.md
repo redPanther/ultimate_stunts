@@ -8,6 +8,7 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 - The AppImage had no sound on systems with PipeWire that also have its JACK library.
 - Below the horizon there was sky instead of land, for example on the track "downhill" and in jumps. Now it has the color of the ground of the track.
+- Tunnels on flat land had holes: there was no ground beside them, they were invisible from outside, and the slopes of the entrance had no walls.
 
 ## 1.0.0-rc3 – 2026-12-28
 

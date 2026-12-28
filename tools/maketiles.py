@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes the models of the tiles that the original Stunts has, but the old Ultimate Stunts didn't:
-ramps of bridges, wide corners with a split, cactuses and the gas station.
+ramps of bridges, wide corners with a split, cactuses and the gas station. Also completes the old tunnels.
 
 usage: python3 tools/maketiles.py
 The road of the ramps is exactly the one of jump1, and the corners are made of the pieces of
@@ -356,7 +356,54 @@ def make_gas_station():
          [grass, yard, shop, roof, red, posts, islands, pumps, screens, hoses, sign, white, windows, door])
 
 
+# ---------------------------------------- Tunnels
+
+def add_parts(name, parts, textures):
+    """To a tile that wasn't made by this script. The names of our parts begin with '+', so they are replaced the next time."""
+    path = os.path.join(TILES, name)
+    with open(path + '.glb', 'rb') as f: old = f.read()
+    data, pos = old[:4], 4
+    while pos < len(old):
+        length = struct.unpack('>I', old[pos + 4:pos + 8])[0]
+        end = pos + 12 + length + struct.unpack('>I', old[pos + 8 + length:pos + 12 + length])[0]
+        if old[pos + 8:pos + 9] != b'+': data += old[pos:end]
+        pos = end
+    with open(path + '.glb', 'wb') as f: f.write(data + b''.join(p.data() for p in parts))
+    with open(path + '.conf', encoding='utf-8') as f: lines = f.read().split('\n')
+    lines = ['textures = ' + ';'.join(textures) if line.startswith('textures') else line for line in lines]
+    with open(path + '.conf', 'w', encoding='utf-8') as f: f.write('\n'.join(lines))
+
+
+def make_tunnels():
+    """The old tunnels were only made for the inside of a hill. On flat land they need more: the ground beside
+    the tunnel, its outside, and the walls below the slopes of the entrance. In a hill, all this is hidden."""
+    road, bricks, concrete = 'textures/road1.jpg mu=1 roll=1', 'textures/bricks2.jpg scale=2', 'textures/concrete1.jpg'
+    wall, top = 8.3, 9.8
+
+    grass = Part('+Grass', 3, SURFACE)
+    for x0, x1 in ((-HALF, -ROAD), (ROAD, HALF)): grass.box(x0, x1, 0, 0, -HALF, HALF, 60, 'Y')
+    outside = Part('+Outside', 1, SOLID)
+    outside.box(-wall, wall, 0, top, -HALF, HALF, 8, 'xX')
+    roof = Part('+Roof', 2, SURFACE)
+    roof.box(-wall, wall, 0, top, -HALF, HALF, 8, 'Y')
+    ends = Part('+Ends', 1, NEAR)  # without an entrance
+    for x0, x1, y0 in ((-wall, -ROAD, 0), (ROAD, wall, 0), (-ROAD, ROAD, 9)): ends.box(x0, x1, y0, top, -HALF, HALF, 8, 'zZ')
+    add_parts('tunnelhoriz', [grass, outside, roof, ends], [road, bricks, concrete, GRASS])
+
+    # The solid walls are lower than the visible ones, so a car that drives over the edge of a hill doesn't hit them
+    parts = []
+    for name, lods, lower in (('+Walls', 15, 0.0), ('+Solid walls', 16, 1.5)):
+        walls = Part(name, 2, lods)
+        front, high = HALF - 2 * HALF * lower / LEVEL, LEVEL - lower
+        walls.add(*[(HALF, y, z, z / 8, -y / 8) for y, z in ((0, front), (0, -HALF), (high, -HALF))])
+        walls.add(*[(-HALF, y, z, z / 8, -y / 8) for y, z in ((high, -HALF), (0, -HALF), (0, front))])
+        for x0, x1, y0 in ((-HALF, -ROAD, 0), (ROAD, HALF, 0), (-ROAD, ROAD, 9)): walls.box(x0, x1, y0, high, -HALF, HALF, 8, 'z')
+        parts.append(walls)
+    add_parts('tunnelin1', parts, [GRASS, road, bricks, concrete])
+
+
 if __name__ == '__main__':
+    make_tunnels()
     make_ramps()
     make_splits()
     make_cactuses()
