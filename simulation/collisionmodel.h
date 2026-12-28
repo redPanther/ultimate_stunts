@@ -41,7 +41,7 @@ public:
 	CString getConfFilename() const;
 
 	//Bounded volume data:
-	float m_BSphere_r; //Bounding sphere
+	float m_BSphere_r = 0.0; //Bounding sphere
 	CVector m_OBB_min, m_OBB_max; //Oriented bounding box
 
 	//The shape itself

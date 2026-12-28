@@ -46,11 +46,11 @@ protected:
 	CString m_Hostname, m_URI;
 	unsigned int m_Port;
 
-	int m_SockFD;
+	int m_SockFD = -1;
 	bool m_Connected;
 
-	bool m_IsChunked;
-	unsigned int m_DataLength;
+	bool m_IsChunked = false;
+	unsigned int m_DataLength = 0;
 
 	CString getLineFromStr(CString &buffer);
 	void urlEncode(CString &str);

@@ -45,8 +45,8 @@ struct SRoadSign
 
 	CVector position; //on the ground
 	CVector facing; //towards the driver, horizontal
-	int speed; //km/h, 0 = none
-	bool recommended; //go at least this fast, instead of at most
+	int speed = 0; //km/h, 0 = none
+	bool recommended = false; //go at least this fast, instead of at most
 
 	bool isChevron() const { return type == eChevronLeft || type == eChevronRight; }
 };

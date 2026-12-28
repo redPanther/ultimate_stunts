@@ -81,7 +81,7 @@ protected:
 	int m_HostPort;
 	int m_MinPlayers;
 	CString m_ServerName;
-	bool m_OnlineServer;
+	bool m_OnlineServer = false;
 	vector<CClientNet::SBroadcastResult> m_ServerList;
 	CString m_TrackFile;
 	CString m_ReplayFile;
@@ -90,10 +90,10 @@ protected:
 	struct SPlayerDescr
 	{
 		CString name;
-		bool isHuman;
-		unsigned int carIndex; //refers to m_CarFile
+		bool isHuman = false;
+		unsigned int carIndex = 0; //refers to m_CarFile
 		CVector carColor;
-		bool automaticGearbox;
+		bool automaticGearbox = false;
 
 		//For races of the career
 		float skill = -1.0; //of a computer player; negative = like in the settings

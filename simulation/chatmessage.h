@@ -39,7 +39,7 @@ public:
 	{ return CMessageBuffer::chat; }
 
 	float m_SendTime; //moment of creation (relative to start of the game)
-	int m_ToMovingObject; //who should receive it, -1 = all
+	int m_ToMovingObject = 0; //who should receive it, -1 = all
 };
 
 #endif

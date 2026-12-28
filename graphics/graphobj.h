@@ -44,38 +44,38 @@ public:
 
 protected:
 	//Rendering settings
-	const SGraphicSettings *m_CurrentSettings;
-	CReflection *m_CurrentReflection;
-	unsigned int m_CurrentLOD;
+	const SGraphicSettings *m_CurrentSettings = nullptr;
+	CReflection *m_CurrentReflection = nullptr;
+	unsigned int m_CurrentLOD = 0;
 	float m_CurrentTime;
-	bool m_UseMaterials;
+	bool m_UseMaterials = false;
 
 	//Primitive data
 	struct SPrimitive
 	{
-		unsigned int LODs;
+		unsigned int LODs = 0;
 
 		unsigned int texture[4];
 		CVector color[4];
-		float opacity, reflectance, emissivity;
+		float opacity = 0.0, reflectance = 0.0, emissivity = 0.0;
 
 		//Original position+normal, for animation purposes
 		vector<CVector> originalPos, originalNor;
 
-		void *vertex;
-		unsigned int vertexBuffer, indexBuffer; //0 = not used
-		unsigned int numVertices;
+		void *vertex = nullptr;
+		unsigned int vertexBuffer = 0, indexBuffer = 0; //0 = not used
+		unsigned int numVertices = 0;
 
-		void *index;
-		unsigned int numIndices;
+		void *index = nullptr;
+		unsigned int numIndices = 0;
 
 		//Animation
 		struct
 		{
-			bool rotationEnabled;
+			bool rotationEnabled = false;
 			CVector rotationOrigin, rotationVelocity;
-			bool textureEnabled;
-			float texturePeriod;
+			bool textureEnabled = false;
+			float texturePeriod = 0.0;
 			vector<CLODTexture *> textures;
 		} animation;
 	};
@@ -93,7 +93,7 @@ protected:
 	virtual void animate(float t);
 
 	void animateWater(SPrimitive &pr, float t);
-	float m_WaterLevel;
+	float m_WaterLevel = 0.0;
 
 	void animateRotation(SPrimitive &pr, float t);
 	void animateTexture(SPrimitive &pr, float t);

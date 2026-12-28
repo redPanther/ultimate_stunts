@@ -72,7 +72,7 @@ public:
 protected:
 	CVector m_Pos;
 	CVector m_Vel;
-	int m_Volume;
+	int m_Volume = 0;
 	int m_MovingObjectID;
 	bool m_Looping;
 
@@ -89,7 +89,7 @@ protected:
 #ifdef HAVE_LIBOPENAL
 	bool m_WorkaroundPitchBug;
 
-	unsigned int m_Source;
+	unsigned int m_Source = 0;
 #endif
 };
 

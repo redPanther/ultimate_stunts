@@ -43,13 +43,13 @@ public:
 	struct SParticle
 	{
 		CVector pos, vel;
-		float rotation, size;
+		float rotation = 0.0, size = 0.0;
 
 		virtual ~SParticle() {} //derived particles are deleted through this type
 	};
 
-	bool m_Enabled;
-	CTexture *m_Texture;
+	bool m_Enabled = false;
+	CTexture *m_Texture = nullptr;
 
 protected:
 	vector<SParticle *> m_Particles;

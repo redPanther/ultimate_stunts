@@ -46,8 +46,8 @@ private:
 	{
 		CVector position;
 		CVector back; //against the driving direction, so where the cars come from
-		float size, angle; //both are random; size is 0.0 .. 1.0
-		unsigned int number;
+		float size = 0.0, angle = 0.0; //both are random; size is 0.0 .. 1.0
+		unsigned int number = 0;
 	};
 	std::vector<SPlace> m_Places;
 	EHoliday m_PlacesFor = eNoHoliday;
@@ -65,8 +65,8 @@ private:
 	{
 		CVector place; //where it explodes
 		CVector color, color2;
-		float start; //s
-		float size; //m
+		float start = 0.0; //s
+		float size = 0.0; //m
 		std::vector<CVector> directions; //of the sparks
 	};
 	std::vector<SRocket> m_Rockets;

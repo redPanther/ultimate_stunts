@@ -21,7 +21,7 @@ msgid "  (this race)"
 msgstr " (esta corrida)"
 
 msgid "  Please visit www.ultimatestunts.nl"
-msgstr "  Por favor visite www.ultimatestunts.nl"
+msgstr "  Por favor, visite www.ultimatestunts.nl"
 
 #, c-format
 msgid " [%d player selected]"
@@ -34,7 +34,7 @@ msgid " [Joining game on server %s]"
 msgstr " [Juntando-se ao jogo no servidor %s]"
 
 msgid " [Local Game]"
-msgstr " [Jogo Local]"
+msgstr " [Jogo local]"
 
 #, c-format
 msgid " [Running server %s]"
@@ -123,7 +123,7 @@ msgid "Adaptive"
 msgstr "Adaptativa"
 
 msgid "Add a new tile"
-msgstr "Adicionar um novo tile"
+msgstr "Adicionar uma nova peça"
 
 msgid "Add a player"
 msgstr "Adicionar um jogador"
@@ -159,7 +159,7 @@ msgid "Apply"
 msgstr "Aplicar"
 
 msgid "Applying the new value failed"
-msgstr "Aplicação do novo valor falhou"
+msgstr "Falha ao aplicar o novo valor"
 
 msgid "April 1"
 msgstr "1º de abril"
@@ -218,10 +218,10 @@ msgstr "Curva inclinada, parte central"
 msgid "Banked road"
 msgstr "Pista inclinada"
 
-msgid "Banked road entrance(1)"
+msgid "Banked road entrance (1)"
 msgstr "Pista inclinada, entrada (1)"
 
-msgid "Banked road entrance(2)"
+msgid "Banked road entrance (2)"
 msgstr "Pista inclinada, entrada (2)"
 
 msgid "Barrel roll"
@@ -389,10 +389,10 @@ msgid "Change the sky color"
 msgstr "Mudar cor do céu"
 
 msgid "Change the tile model"
-msgstr "Mudar o modelo do tile"
+msgstr "Mudar o modelo da peça"
 
 msgid "Change tiles collection"
-msgstr "Mudar coleção de tiles"
+msgstr "Mudar a coleção de peças"
 
 msgid "Changes the pitch of passing cars."
 msgstr "Altera o tom dos carros que passam."
@@ -421,34 +421,34 @@ msgstr "Clique: mover   De novo: colocar   R: girar   A: automático (não)   Ta
 msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
 msgstr "Clique: mover   De novo: colocar   R: girar   A: automático (sim)   Tab: outra peça   Del: apagar"
 
-msgid "Cliffroad"
+msgid "Cliff road"
 msgstr "Pista do penhasco"
 
-msgid "Cliffroad Bottom"
+msgid "Cliff road bottom"
 msgstr "Pista do penhasco, base"
 
-msgid "Cliffroad Corner"
+msgid "Cliff road corner"
 msgstr "Pista do penhasco, curva"
 
-msgid "Cliffroad Corner 2"
+msgid "Cliff road corner 2"
 msgstr "Pista do penhasco, curva 2"
 
-msgid "Cliffroad Corner Bottom"
+msgid "Cliff road corner bottom"
 msgstr "Pista do penhasco, curva, base"
 
-msgid "Cliffroad Corner Bottom 2"
+msgid "Cliff road corner bottom 2"
 msgstr "Pista do penhasco, curva, base 2"
 
-msgid "Cliffroad Entrance"
+msgid "Cliff road entrance"
 msgstr "Pista do penhasco, entrada"
 
-msgid "Cliffroad Entrance 2"
+msgid "Cliff road entrance 2"
 msgstr "Pista do penhasco, entrada 2"
 
-msgid "Cliffroad Entrance Bottom"
+msgid "Cliff road entrance bottom"
 msgstr "Pista do penhasco, entrada, base"
 
-msgid "Cliffroad Entrance Bottom 2"
+msgid "Cliff road entrance bottom 2"
 msgstr "Pista do penhasco, entrada, base 2"
 
 msgid "Climb bridge section"
@@ -504,7 +504,7 @@ msgid "Computer"
 msgstr "Computador"
 
 msgid "Configure Player:"
-msgstr "Configure o Jogador:"
+msgstr "Configurar jogador:"
 
 #, c-format
 msgid "Congratulations! You have been promoted: %s."
@@ -522,7 +522,7 @@ msgid "Connected to server \"%s\""
 msgstr "Conectado ao servidor \"%s\""
 
 msgid "Connecting to the server failed"
-msgstr "Conexão com o servidor falhou"
+msgstr "Falha ao conectar ao servidor"
 
 msgid "Continue"
 msgstr "Continuar"
@@ -567,13 +567,13 @@ msgid "Create a new track"
 msgstr "Criar uma nova pista"
 
 msgid "Creating a track failed"
-msgstr "A criação da pista falhou"
+msgstr "Falha ao criar a pista"
 
 msgid "Credits"
 msgstr "Créditos"
 
 msgid "Credits and License"
-msgstr "Créditos e Licença"
+msgstr "Créditos e licença"
 
 msgid "Crenellation"
 msgstr "Ameias"
@@ -615,7 +615,7 @@ msgid "Delete this player?"
 msgstr "Apagar este jogador?"
 
 msgid "Delete this tile"
-msgstr "Apagar este tile"
+msgstr "Apagar esta peça"
 
 msgid "Demo race"
 msgstr "Corrida de demonstração"
@@ -684,7 +684,7 @@ msgid "Easy steering with keys"
 msgstr "Direção fácil com teclas"
 
 msgid "Edit this tile"
-msgstr "Editar este tile"
+msgstr "Editar esta peça"
 
 msgid "Edit track"
 msgstr "Editar pista"
@@ -822,7 +822,7 @@ msgstr "Para computadores lentos."
 
 #, c-format
 msgid "Frame rate: %.1f FPS"
-msgstr "Taxa de quadros por segundo: %.1f QPS"
+msgstr "Taxa de quadros: %.1f QPS"
 
 msgid "Front wheels"
 msgstr "Dianteira"
@@ -1013,7 +1013,7 @@ msgid "In the dashboards of cars of the original Stunts."
 msgstr "Nos painéis dos carros do Stunts original."
 
 msgid "In track tiles. Lower values are faster."
-msgstr "Em tiles da pista. Valores menores são mais rápidos."
+msgstr "Em casas da pista. Valores menores são mais rápidos."
 
 msgid "Indestructible"
 msgstr "Indestrutível"
@@ -1021,7 +1021,7 @@ msgstr "Indestrutível"
 msgid "Intel i815 workaround"
 msgstr "Correção para Intel i815"
 
-msgid "Joes restaurant"
+msgid "Joe's restaurant"
 msgstr "Restaurante do Joe"
 
 msgid "Join an existing LAN/network game"
@@ -1080,13 +1080,13 @@ msgstr "Pixels grandes, cores simples e sem sombras."
 msgid "Left"
 msgstr "Esquerda"
 
-msgid "Left-right-corner, entering to the left"
+msgid "Left-right corner, entering to the left"
 msgstr "Curva em S, entrada à esquerda"
 
-msgid "Left-right-corner, entering to the right"
+msgid "Left-right corner, entering to the right"
 msgstr "Curva em S, entrada à direita"
 
-msgid "Left-right-corner, mid piece"
+msgid "Left-right corner, mid piece"
 msgstr "Curva em S, parte central"
 
 msgid "Length"
@@ -1112,7 +1112,7 @@ msgid "Light color:"
 msgstr "Cor da luz:"
 
 msgid "Light compass direction (degrees):"
-msgstr "Direção da luz conforme bússola (graus):"
+msgstr "Direção da luz na bússola (graus):"
 
 msgid "Like in older versions: the cars almost never slide."
 msgstr "Como nas versões antigas: os carros quase nunca derrapam."
@@ -1291,16 +1291,16 @@ msgid "Now"
 msgstr "Agora"
 
 msgid "Number of tiles to add on the east side (negative = remove tiles): "
-msgstr "Número de tiles a serem adicionados no lado leste (negativo = remover tiles): "
+msgstr "Número de casas a adicionar no lado leste (negativo = remover casas): "
 
 msgid "Number of tiles to add on the north side (negative = remove tiles): "
-msgstr "Número de tiles a serem adicionados no lado norte (negativo = remover tiles): "
+msgstr "Número de casas a adicionar no lado norte (negativo = remover casas): "
 
 msgid "Number of tiles to add on the south side (negative = remove tiles): "
-msgstr "Número de tiles a serem adicionados no lado sul (negativo = remover tiles): "
+msgstr "Número de casas a adicionar no lado sul (negativo = remover casas): "
 
 msgid "Number of tiles to add on the west side (negative = remove tiles): "
-msgstr "Número de tiles a serem adicionados no lado oeste (negativo = remover tiles): "
+msgstr "Número de casas a adicionar no lado oeste (negativo = remover casas): "
 
 msgid "OK"
 msgstr "OK"
@@ -1360,7 +1360,7 @@ msgstr "Minhas pistas"
 msgid "POWER GEAR"
 msgstr "POWER GEAR"
 
-msgid "Palmtree"
+msgid "Palm tree"
 msgstr "Palmeira"
 
 msgid "Pause"
@@ -1403,7 +1403,7 @@ msgid "Player %s was refused"
 msgstr "Jogador %s foi recusado"
 
 msgid "Player type: "
-msgstr "Tipo de Jogador: "
+msgstr "Tipo de jogador: "
 
 msgid "Players"
 msgstr "Jogadores"
@@ -1520,7 +1520,7 @@ msgid "Reflections: all sides"
 msgstr "Reflexos: todos os lados"
 
 msgid "Remove unused tiles"
-msgstr "Remover tiles não utilizados"
+msgstr "Remover peças não utilizadas"
 
 #, c-format
 msgid "Repair (%d%% damage)"
@@ -1585,11 +1585,11 @@ msgid "Save track"
 msgstr "Salvar pista"
 
 msgid "Saving failed"
-msgstr "Salvamento falhou"
+msgstr "Falha ao salvar"
 
 #, c-format
 msgid "Saving of %s failed"
-msgstr "Salvamento de %s falhou"
+msgstr "Falha ao salvar %s"
 
 msgid "Scenery"
 msgstr "Cenário"
@@ -1819,7 +1819,7 @@ msgstr "Manobras"
 msgid "Switch this off if the mouse feels slow in the menus."
 msgstr "Desligue se o mouse parecer lento nos menus."
 
-msgid "Synchronises the frame rate with the monitor."
+msgid "Synchronizes the frame rate with the monitor."
 msgstr "Sincroniza os quadros com o monitor."
 
 msgid "System default"
@@ -1871,7 +1871,7 @@ msgid "The gears change by themselves."
 msgstr "As marchas trocam sozinhas."
 
 #, c-format
-msgid "The model %s doesn't fit to its tile"
+msgid "The model %s doesn't fit its tile"
 msgstr "O modelo %s não combina com sua peça"
 
 msgid "The money is not enough. Friends help you with the most important repairs."
@@ -1963,10 +1963,10 @@ msgid "This name is not possible"
 msgstr "Este nome não é possível"
 
 msgid "This tile is in use in the track. Do you really want to change it?"
-msgstr "Este tile está em uso na pista. Você realmente deseja mudá-lo?"
+msgstr "Esta peça está em uso na pista. Você realmente deseja mudá-la?"
 
 msgid "This tile is in use in the track. Do you really want to delete it?"
-msgstr "Este tile está em uso na pista. Você realmente deseja apagá-lo?"
+msgstr "Esta peça está em uso na pista. Você realmente deseja apagá-la?"
 
 msgid "This tile package has no valid pack.conf"
 msgstr "Este pacote não tem um pack.conf válido"
@@ -1975,10 +1975,10 @@ msgid "This tile package needs a newer version of the game"
 msgstr "Este pacote precisa de uma versão mais nova do jogo"
 
 msgid "Tiles"
-msgstr "Tiles"
+msgstr "Peças"
 
 msgid "Tiles:"
-msgstr "Tiles:"
+msgstr "Peças:"
 
 #, c-format
 msgid "Time is up: %d points"
@@ -2237,7 +2237,7 @@ msgstr "Você começa sua carreira com %s. Primeiro, compre um carro!"
 msgid "Your car"
 msgstr "Seu carro"
 
-msgid "Your car is too much damaged. Have it repaired in the garage."
+msgid "Your car is too badly damaged. Have it repaired in the garage."
 msgstr "Seu carro está danificado demais. Mande consertá-lo na garagem."
 
 msgid "Your car is too strong for this league."

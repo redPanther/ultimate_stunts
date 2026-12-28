@@ -91,8 +91,8 @@ struct t3DObject
 // We use STL's (Standard Template Library) vector class to ease our link list burdens. :)
 struct t3DModel
 {
-	int numOfObjects; // The number of objects in the model
-	int numOfMaterials; // The number of materials for the model
+	int numOfObjects = 0; // The number of objects in the model
+	int numOfMaterials = 0; // The number of materials for the model
 	vector<tMaterialInfo> pMaterials; // The list of material information (Textures and colors)
 	vector<t3DObject> pObject; // The object list for our model
 };
@@ -198,7 +198,7 @@ private:
 	void CleanUp();
 
 	// The file pointer
-	FILE *m_FilePointer;
+	FILE *m_FilePointer = nullptr;
 
 	// These are used through the loading process to hold the chunk information
 	tChunk *m_CurrentChunk;

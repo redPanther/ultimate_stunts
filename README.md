@@ -6,7 +6,7 @@ classic *Stunts* (1990).
 This repository continues the original project by CJP and others
 ([SourceForge](https://sourceforge.net/projects/ultimatestunts/), last state
 0.7.8, SVN r300 of January 2017). The goal is to keep the game running on
-today's systems, to modernise it and to develop it further.
+today's systems, to modernize it and to develop it further.
 
 There is also a [website with pictures](https://redpanther.github.io/ultimate_stunts/).
 
@@ -107,13 +107,7 @@ The packages for macOS come from the workflow "macOS" and can be older, because 
 
 The changes since the last version are in [CHANGELOG.md](CHANGELOG.md).
 
-To release a version, set it in `CMakeLists.txt` (with the suffix `-rc1` etc. for a release candidate), describe it in `doc/releases/`, give the section "Unreleased" of
-`CHANGELOG.md` its number and date, and push that. Then push a tag with the same
-number, like `v0.8.0`, or start the workflow "Release" in
-[Actions](https://github.com/redPanther/ultimate_stunts/actions/workflows/release.yml) with
-"publish". It builds all packages, makes a
-[release](https://github.com/redPanther/ultimate_stunts/releases) with them, and puts the links
-on the website. Without "publish", it is only a rehearsal.
+How to make a release is in [doc/releasing.md](doc/releasing.md).
 
 ## Installing (Linux)
 
@@ -295,7 +289,7 @@ ctest --test-dir build -j
 ```
 
 The code is C++20, and compiles without warnings with GCC and Clang. On GitHub, warnings
-are errors; use `-DWARNINGS_AS_ERRORS=ON` for the same behaviour on your computer.
+are errors; use `-DWARNINGS_AS_ERRORS=ON` for the same behavior on your computer.
 
 `tools/format.sh` formats the code with clang-format, in the style of `.clang-format`:
 tabs, and braces on their own lines.
@@ -313,10 +307,7 @@ with memory checks (ASan/UBSan), and on Windows.
 | `graphics/` | OpenGL renderer and menus |
 | `ultimatestunts/`, `trackedit/`, `stunts3dedit/`, `stuntsserver/`, `stuntsai/` | the programs |
 | `data/` | cars, tracks, textures, sounds, translations |
-| `doc/` | original documentation |
-
-The old Autotools files (`configure.ac`, `Makefile.am`) are only kept as a reference. They
-don't know SDL2; use CMake to build the game.
+| `doc/` | [documentation](doc/README.md): track editor, cars, models, file formats, server, source code |
 
 ## License
 

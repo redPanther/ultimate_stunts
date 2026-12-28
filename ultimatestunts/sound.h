@@ -79,7 +79,7 @@ protected:
 
 	CSoundWorld *m_SoundWorld;
 
-	int m_MusicVolume, m_SoundVolume, m_EngineVolume;
+	int m_MusicVolume = 0, m_SoundVolume = 0, m_EngineVolume = 0;
 };
 
 #endif

@@ -57,18 +57,18 @@ public:
 		//Material data
 		struct
 		{
-			int Texture;
-			unsigned int LODs;
+			int Texture = 0;
+			unsigned int LODs = 0;
 			CVector ModulationColor, ReplacementColor;
-			float Opacity, Reflectance, Emissivity;
+			float Opacity = 0.0, Reflectance = 0.0, Emissivity = 0.0;
 		} material;
 
 		//Animation data
 		struct
 		{
-			unsigned int AnimationFlags;
+			unsigned int AnimationFlags = 0;
 			CVector rotationOrigin, rotationVelocity;
-			float texturePeriod;
+			float texturePeriod = 0.0;
 			vector<int> textures;
 		} animation;
 	};

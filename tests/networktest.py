@@ -132,6 +132,39 @@ def attack(port):
     other.text("LEAVE")
     peer.text("LEAVE")
 
+    # One who asks for a large file and never confirms it must not stop the downloads of others
+    silent = Peer(port)
+    silent.text("JOIN")
+    silent.text("GETtextures/rock1.jpg")
+    time.sleep(1.0)
+    other = Peer(port)
+    other.text("JOIN")
+    check((other.download("tracks/only-here.track") or b"").startswith(b"TRACKFILE"), "somebody silent doesn't stop downloads")
+    for p in (silent, other): p.text("LEAVE")
+
+    # Who leaves gives the places for players back
+    car = bytes([CAR]) + text("cars/diablo.conf") + text("x") + b"\0"
+    for _ in range(9):
+        guest = Peer(port)
+        guest.text("JOIN")
+        results = [guest.result(guest.send(CHOICE, car)) for _ in range(9)]
+        guest.text("LEAVE")
+        if results != list(results[:8]) + [255] or 255 in results[:8] or len(set(results)) != 9: break
+    else: results = None
+    check(results is None, "places for players are free again")
+
+    # The clients of one computer can't take all places for players
+    group = [Peer(port) for _ in range(3)]
+    for p in group: p.text("JOIN")
+    results = [p.result(p.send(CHOICE, car)) for p in group for _ in range(8)]
+    check(255 not in results[:16] and results[16:] == [255] * 8, "at most 16 players of one address")
+    if sys.platform == "linux":
+        other = Peer(port, "127.0.0.2")
+        other.text("JOIN")
+        check(other.result(other.send(CHOICE, car)) != 255, "somebody else can still play")
+        other.text("LEAVE")
+    for p in group: p.text("LEAVE")
+
     # Joining again and again doesn't use up the places for others
     greedy = Peer(port)
     for _ in range(100): greedy.text("JOIN")

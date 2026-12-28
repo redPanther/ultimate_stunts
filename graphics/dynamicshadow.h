@@ -59,7 +59,7 @@ protected:
 	CVector m_ShadowColor;
 
 	unsigned int m_Size;
-	GLuint m_Texture;
+	GLuint m_Texture = 0;
 	float m_PhysicalSize;
 
 	CGraphicWorld *m_GraphicWorld;

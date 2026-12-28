@@ -5,7 +5,9 @@ usage: damagedtest --conf=FILE [NUMBER]
 */
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <random>
+#include <string>
 #include <vector>
 
 #include "carinput.h"
@@ -142,6 +144,59 @@ static void testTracks(unsigned int rounds)
 	}
 }
 
+//Numbers that the random damage doesn't find
+static void testTrackNumbers()
+{
+	const CString name = "tracks/small.track";
+	const CBinBuffer good = readFile(name);
+	const std::string text(good.begin(), good.end());
+	const std::pair<const char *, const char *> changes[] = {
+		{"\n2,1,0:", "\n3e9,1,0:"}, {"\n2,1,0:", "\n2,3e9,0:"}, {"\n2,1,0:", "\n2,1,3e9:"}, {"\n2,1,0:", "\ninf,1,0:"},
+		{"\n2,1,0:", "\nnan,1,0:"}, {"\n2,1,0:", "\n-3e9,1,0:"}, {"\n2,1,0:", "\n5,1,0:"}, {"\t1/0/0", "\t1/0/-2147483648"}};
+	for(const auto &change : changes)
+	{
+		std::string bad = text;
+		const size_t pos = bad.rfind(change.first);
+		if(pos == std::string::npos)
+		{
+			fprintf(stderr, "FAIL the track has changed, so this test needs other numbers\n");
+			exit(1);
+		}
+		bad.replace(pos, strlen(change.first), change.second);
+		CBinBuffer data;
+		data.insert(data.end(), bad.begin(), bad.end());
+		writeFile(name, data);
+		CHeadlessGame game;
+		game.initLocalGame(name);
+		CPlayer player;
+		CObjectChoice choice;
+		choice.m_Filename = "cars/ferrarispider.conf";
+		if(game.addPlayer(&player, choice) && game.readyAndLoad())
+		{
+			fprintf(stderr, "FAIL accepts a track with %s\n", change.second);
+			exit(1);
+		}
+	}
+	deleteDataFile(name);
+	fprintf(stderr, "ok   numbers in tracks\n");
+}
+
+//A folder that can't be written, and a server that doesn't exist, are no reasons to end the game
+static void testMissing()
+{
+	{
+		CFile f;
+		f.writel("nothing");
+	}
+	CHeadlessGame game;
+	if(game.initClientGame("missing.invalid", 1500, true))
+	{
+		fprintf(stderr, "FAIL is connected with a server that doesn't exist\n");
+		exit(1);
+	}
+	fprintf(stderr, "ok   missing files and servers\n");
+}
+
 static void testReplays(unsigned int rounds)
 {
 	//A short one
@@ -197,5 +252,7 @@ int main(int argc, char *argv[])
 	testModels(rounds);
 	testReplays(rounds);
 	testTracks(rounds);
+	testTrackNumbers();
+	testMissing();
 	return 0;
 }

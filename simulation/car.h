@@ -34,44 +34,44 @@ struct SCarDashboardInfo
 	CString cockpit; //of the original Stunts: name.vsh, nameparts.vsh and name.res
 
 	CString background_tex;
-	float background_hth;
+	float background_hth = 0.0;
 
 	CString crash_background_tex;
 	CString crash_tex;
 
 	CString steer_tex;
 	CVector steer_pos;
-	float steer_rad;
-	float steer_ang;
+	float steer_rad = 0.0;
+	float steer_ang = 0.0;
 
 	//The gear, relative to the middle of its meter; 1.0 = the edge of the meter
 	CVector gear_pos;
 
 	CString analog_vel_tex;
 	CVector analog_vel_pos;
-	float analog_vel_rad;
-	float analog_vel_an0;
-	float analog_vel_an1;
-	float analog_vel_max;
+	float analog_vel_rad = 0.0;
+	float analog_vel_an0 = 0.0;
+	float analog_vel_an1 = 0.0;
+	float analog_vel_max = 0.0;
 
 	CString analog_rpm_tex;
 	CVector analog_rpm_pos;
-	float analog_rpm_rad;
-	float analog_rpm_an0;
-	float analog_rpm_an1;
-	float analog_rpm_max;
+	float analog_rpm_rad = 0.0;
+	float analog_rpm_an0 = 0.0;
+	float analog_rpm_an1 = 0.0;
+	float analog_rpm_max = 0.0;
 
 	CVector digital_vel_pos;
-	float digital_vel_hth;
-	float digital_vel_wth;
+	float digital_vel_hth = 0.0;
+	float digital_vel_wth = 0.0;
 
 	CVector digital_rpm_pos;
-	float digital_rpm_hth;
-	float digital_rpm_wth;
+	float digital_rpm_hth = 0.0;
+	float digital_rpm_wth = 0.0;
 
 	CVector songtitle_pos;
-	float songtitle_hth;
-	float songtitle_wth;
+	float songtitle_hth = 0.0;
+	float songtitle_wth = 0.0;
 };
 
 class CCar : public CMovingObject
@@ -104,7 +104,7 @@ public:
 	CString m_CarName; //is loaded from car file
 	CString m_DriverName;
 	bool m_HumanDriver = false;
-	float m_EngineSoundBaseRPS; //base engine rad/s of the engine sound
+	float m_EngineSoundBaseRPS = 0.0; //base engine rad/s of the engine sound
 	bool m_ElectricEngine = false; //silent when it stands still
 
 	//sub objects:
@@ -131,7 +131,7 @@ public:
 
 
 	//State variables:
-	float m_DesiredSteering;
+	float m_DesiredSteering = 0.0;
 	enum
 	{
 		eRiding,
@@ -204,9 +204,9 @@ public:
 		CCarRuleStatus ruleStatus;
 		SRace race;
 		SStunts stunts;
-		int simState;
-		float desiredSteering, slipAngle, landingAngle, flightTime, brakeLight, ghostDelta;
-		bool powerGear, hasLanded, airTrick, hasGhostDelta;
+		int simState = 0;
+		float desiredSteering = 0.0, slipAngle = 0.0, landingAngle = 0.0, flightTime = 0.0, brakeLight = 0.0, ghostDelta = 0.0;
+		bool powerGear = false, hasLanded = false, airTrick = false, hasGhostDelta = false;
 	};
 	SState getState() const;
 	void setState(const SState &s);
@@ -255,18 +255,18 @@ protected:
 	void placeBodies() override;
 
 	//car specific settings:
-	float m_SteerSpeedOut, m_SteerSpeedIn;
-	float m_SteerSpeed_v_factor;
+	float m_SteerSpeedOut = 0.0, m_SteerSpeedIn = 0.0;
+	float m_SteerSpeed_v_factor = 0.0;
 
 	//body
 	CVector m_BodySize;
-	float m_cwA, m_RotationDamping;
-	float m_PositionAboveGround;
+	float m_cwA = 0.0, m_RotationDamping = 0.0;
+	float m_PositionAboveGround = 0.0;
 	CVector m_CenterOfMass; //relative to body model
 
 	//wheels
-	float m_FrontSteerMax, m_RearSteerMax;
-	float m_FrontDownforce, m_RearDownforce;
+	float m_FrontSteerMax = 0.0, m_RearSteerMax = 0.0;
+	float m_FrontDownforce = 0.0, m_RearDownforce = 0.0;
 };
 
 #endif

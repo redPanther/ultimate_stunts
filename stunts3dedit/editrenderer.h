@@ -38,7 +38,7 @@ public:
 	void update() override;
 
 protected:
-	const CEditGraphObj *m_GraphObj;
+	const CEditGraphObj *m_GraphObj = nullptr;
 
 	CTexture *m_EnvMap;
 };

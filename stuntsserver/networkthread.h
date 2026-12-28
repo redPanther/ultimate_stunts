@@ -52,6 +52,7 @@ public:
 	//thrrad-safe sending of messages:
 	void sendToClient(const CMessageBuffer &b, unsigned int ID);
 	bool sendToClientNumber(const CMessageBuffer &b, unsigned int number); //false: it has left
+	bool canTakeChunk(unsigned int number); //only for the upload manager, in this thread
 	void sendToPlayer(const CMessageBuffer &b, unsigned int ID);
 	void sendToAll(const CMessageBuffer &b);
 	void sendToClient(const CString &s, unsigned int ID);
@@ -63,7 +64,7 @@ public:
 protected:
 	unsigned int m_Port;
 	CString m_ServerName;
-	CStuntsNet *m_Net;
+	CStuntsNet *m_Net = nullptr;
 
 	CUploadManager m_UploadManager;
 
@@ -73,6 +74,7 @@ protected:
 	int identify(const CIPNumber &ip, unsigned int port);
 	Uint8 addClient(const CIPNumber &ip, unsigned int port);
 	void removeClient(unsigned int ID);
+	bool removeSilentClient(); //one who keeps places for players
 	unsigned int m_NextClientNumber = 1;
 	float m_LastReply = 0.0; //to somebody who is looking for servers
 
@@ -80,7 +82,7 @@ protected:
 	Uint8 processMessage(int ID, const CString &message);
 
 	CTimer m_Timer; //for the FPS counter
-	float m_FPS;
+	float m_FPS = 0.0;
 };
 
 #endif

@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 #include <unistd.h>
 
@@ -41,7 +42,7 @@ int CStuntsNet::sendDataReliable(CMessageBuffer &data, bool wait)
 	//send it
 	if(!sendData(data)) return -1;
 
-	m_UnconfirmedMessages.push_back(data);
+	m_UnconfirmedMessages.push_back({data, CTimer::getTime()});
 
 	//if(!wait)
 	//	printf("Reliable transmission started of type=%d counter=%d\n", data.getType(), data.getCounter());
@@ -104,6 +105,31 @@ void CStuntsNet::resendUnconfirmed()
 	//TODO
 }
 
+static bool isFor(const CMessageBuffer &b, const CIPNumber &ip, int port)
+{
+	return b.getIP() == ip && b.getPort() == port;
+}
+
+unsigned int CStuntsNet::getReliableQueueSize(const CIPNumber &ip, int port) const
+{
+	return std::count_if(m_UnconfirmedMessages.begin(), m_UnconfirmedMessages.end(),
+		[&](const SUnconfirmed &u)
+		{ return isFor(u.message, ip, port); });
+}
+
+void CStuntsNet::forgetUnconfirmed(const CIPNumber &ip, int port)
+{
+	std::erase_if(m_UnconfirmedMessages, [&](const SUnconfirmed &u)
+		{ return isFor(u.message, ip, port); });
+}
+
+void CStuntsNet::forgetOldUnconfirmed(float seconds)
+{
+	const float now = CTimer::getTime();
+	std::erase_if(m_UnconfirmedMessages, [&](const SUnconfirmed &u)
+		{ return now - u.time > seconds; });
+}
+
 bool CStuntsNet::receiveData(unsigned int millisec)
 {
 	processConfirmations(); //to make sure that we can compare sizes without problems
@@ -160,7 +186,7 @@ void CStuntsNet::processConfirmations()
 			bool recognised = false;
 			for(unsigned int j = 0; j < m_UnconfirmedMessages.size(); j++)
 			{
-				CMessageBuffer b = m_UnconfirmedMessages[j];
+				const CMessageBuffer &b = m_UnconfirmedMessages[j].message;
 				if(c.m_Counter == b.getCounter() && c.m_MessageType == b.getType()) //the right confirmation
 				{
 					//printf("Received a confirmation for type=%d counter=%d\n", c.m_MessageType, c.m_Counter);

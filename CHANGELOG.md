@@ -4,14 +4,39 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
+This will be version 1.1.0.
+
 ### Added
 
 - **The Blitz GT sounds like an electric car:** a whine that gets higher with the speed, louder with more gas, and a howl while braking. It has only one gear now, and is as fast as before.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
 
+## 1.0.0 – not released yet
+
+### Security
+
+Version 1.0.0-rc2 and all older ones have these problems, so please update before playing over a network.
+
+- A damaged or malicious track could crash the game with impossible numbers. Tracks can also come from a package, or from the server of a network game.
+- A very large picture could write outside of its memory, and maybe run foreign code. Pictures can also come from the server of a network game.
+- Somebody who asked a server for a file and then said nothing stopped all downloads from it, until it was started again.
+- Who joined a server, chose cars and left again used up the places for players.
+- Many messages at once could need very much memory.
+- One computer could take all places for players on a server. Now it can have at most 16 cars.
+- A small file could become a picture that needs more than 1 GB of memory for a moment. Now the size is checked before.
+
+### Changed
+
+- The track map during the race is 10% smaller. The road and the cars on it are as easy to see as before.
+- Spelling mistakes are corrected in the French, Hungarian, Dutch and Portuguese translations, and a few in English and German. The same things always have the same name now.
+- Pictures of cars, tiles and tracks have to be PNG, JPEG or SGI files. Others, for example BMP, did work before, but nothing in the game uses them.
+
 ### Fixed
 
 - With the manual gearbox, a car that rolled back in the first gear, for example on a slope, had no power at all and couldn't drive on. The LEGO car had this problem with the automatic gearbox too. Versions since 0.9.0 are affected.
+- The game ended when the name of a server was wrong. Now it shows a message.
+- The game ended when it couldn't save the best times.
+- A server could stop forever when a client asked for the players while a race was starting.
 
 ## 1.0.0-rc2 – 2026-12-26
 

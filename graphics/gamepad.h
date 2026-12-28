@@ -99,8 +99,8 @@ public:
 private:
 	struct SDevice
 	{
-		SDL_Joystick *joystick; //nullptr if disconnected
-		SDL_GameController *controller; //nullptr if unknown to SDL
+		SDL_Joystick *joystick = nullptr; //nullptr if disconnected
+		SDL_GameController *controller = nullptr; //nullptr if unknown to SDL
 		std::vector<float> restValue; //of the axes; not 0 for e.g. pedals
 		bool down[JOY_NUMCODES];
 		bool wasPressed[JOY_NUMCODES];

@@ -28,8 +28,8 @@ class CConfirmation : public CMessage
 {
 public:
 	CMessageBuffer::eMessageType m_MessageType;
-	Uint16 m_Counter;
-	Uint8 m_ReturnValue;
+	Uint16 m_Counter = 0;
+	Uint8 m_ReturnValue = 0;
 
 	bool setData(const CBinBuffer &b, unsigned int &pos) override
 	{

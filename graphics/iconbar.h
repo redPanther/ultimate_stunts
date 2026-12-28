@@ -42,7 +42,7 @@ public:
 	struct SIcon
 	{
 		CIconList::eIconID ID;
-		float xpos;
+		float xpos = 0.0;
 		CString description, label;
 	};
 

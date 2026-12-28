@@ -73,15 +73,15 @@ protected:
 #endif
 
 #ifdef HAVE_LIBOPENAL
-	unsigned int m_Buffer;
+	unsigned int m_Buffer = 0;
 	unsigned int m_Source; //only used when streaming
 	bool m_isLoaded;
 	bool m_isStreaming;
-	bool m_streamIsFinished;
+	bool m_streamIsFinished = false;
 	vector<unsigned int> m_StreamBuffers;
 
 #ifdef HAVE_VORBISFILE
-	OggVorbis_File m_VorbisFile;
+	OggVorbis_File m_VorbisFile{};
 #endif
 
 #endif

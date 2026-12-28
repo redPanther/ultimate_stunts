@@ -44,9 +44,9 @@ protected:
 	GLuint m_Texture3;
 	GLuint m_Texture4;
 
-	int sizex2, sizey2,
-		sizex3, sizey3,
-		sizex4, sizey4;
+	int sizex2 = 0, sizey2 = 0,
+		sizex3 = 0, sizey3 = 0,
+		sizex4 = 0, sizey4 = 0;
 
 	RGBImageRec *loadFromImage(RGBImageRec *in_image, int xs, int ys) override;
 };

@@ -91,7 +91,7 @@ public:
 	struct SDent
 	{
 		CVector position, direction; //direction: inwards
-		float radius, depth;
+		float radius = 0.0, depth = 0.0;
 	};
 	void setDents(const std::vector<SDent> &dents);
 
@@ -106,13 +106,13 @@ private:
 		GLuint id;
 		GLint textured, reflection;
 	};
-	SProgram m_Scene, m_Depth;
+	SProgram m_Scene{}, m_Depth{};
 	SProgram *m_Current;
 
-	GLint m_LocEyeToShadow, m_LocTexelSize, m_LocWorldUp, m_LocFogMode, m_LocShadows, m_LocGhost, m_LocNumLamps, m_LocWet, m_LocFlat;
+	GLint m_LocEyeToShadow = 0, m_LocTexelSize = 0, m_LocWorldUp = 0, m_LocFogMode = 0, m_LocShadows = 0, m_LocGhost = 0, m_LocNumLamps = 0, m_LocWet = 0, m_LocFlat = 0;
 	GLint m_LocLampPos[MAX_LAMPS], m_LocLampDir[MAX_LAMPS];
 	std::vector<SLamp> m_Lamps;
-	GLint m_LocNumDents, m_LocDentPos[MAX_DENTS], m_LocDentDir[MAX_DENTS], m_LocDentSize[MAX_DENTS];
+	GLint m_LocNumDents = 0, m_LocDentPos[MAX_DENTS], m_LocDentDir[MAX_DENTS], m_LocDentSize[MAX_DENTS];
 	float m_Wetness = 0.0;
 	bool m_Flat = false;
 

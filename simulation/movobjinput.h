@@ -35,7 +35,7 @@ public:
 	bool setData(const CBinBuffer &, unsigned int &pos) override;
 	CBinBuffer &getData(CBinBuffer &) const override;
 
-	Uint8 m_MovObjID;
+	Uint8 m_MovObjID = 0;
 
 	CMessageBuffer::eMessageType getType() const override { return CMessageBuffer::movObjInput; }
 };

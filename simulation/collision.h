@@ -20,21 +20,21 @@
 class CCollision
 {
 public:
-	float t; //0 <= t <= 1
+	float t = 0.0; //0 <= t <= 1
 
 	//position in world coordinates
 	//normal pointing from object1.body1 to object2.body2
 	CVector pos, nor;
 
-	float p; //impulse transfer parallel to normal for non-resting contact (no friction included)
+	float p = 0.0; //impulse transfer parallel to normal for non-resting contact (no friction included)
 	//float penetrationDepth;
-	bool isResting;
+	bool isResting = false;
 
 
 	//objects & materials. 1 = the object itself 2 = the other object
-	int object1, object2; //the object that collided
-	int body1, body2; //the bodies that collided
-	int mat1, mat2; //The two materials
+	int object1 = 0, object2 = 0; //the object that collided
+	int body1 = 0, body2 = 0; //the bodies that collided
+	int mat1 = 0, mat2 = 0; //The two materials
 };
 
 #endif

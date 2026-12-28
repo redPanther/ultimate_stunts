@@ -35,7 +35,7 @@ public:
 	vector<CVector> m_Points;
 
 	//More detailed description for wheels
-	float m_CylinderRadius;
+	float m_CylinderRadius = 0.0;
 };
 
 #endif

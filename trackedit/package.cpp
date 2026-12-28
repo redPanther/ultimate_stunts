@@ -139,7 +139,7 @@ static CString checkModel(const SZipEntry &file, int numTextures)
 		if((p.animation.AnimationFlags & 2) != 0 && (p.animation.textures.empty() || !(p.animation.texturePeriod > 0.001))) ok = false;
 		for(const CGLBFile::SVertex &v : p.vertex)
 			if(!(v.pos.abs() < MAX_DISTANCE * TILESIZE)) ok = false;
-		if(!ok) return CString().format(_("The model %s doesn't fit to its tile"), 300, file.name.c_str());
+		if(!ok) return CString().format(_("The model %s doesn't fit its tile"), 300, file.name.c_str());
 	}
 	return "";
 }
