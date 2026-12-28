@@ -43,6 +43,9 @@ public:
 
 	CVector getClearColor() const;
 
+	//The land below the horizon, with its light. Without a call after load, it is like the lower edge of the picture
+	void setGroundColor(const CVector &color) { m_GroundColor = color; }
+
 
 	void draw() const;
 
@@ -57,6 +60,7 @@ protected:
 	std::unique_ptr<CSky> m_Sky; //empty if the old sky is used
 
 	float m_HorizonAlpha = 0.0;
+	CVector m_GroundColor;
 
 	CVector m_SkyColor;
 	CVector m_HorizonSkyColor;
@@ -65,6 +69,7 @@ protected:
 
 	void drawSkybox() const;
 	void drawClouds() const;
+	void drawGround() const;
 	void drawHorizon() const;
 };
 

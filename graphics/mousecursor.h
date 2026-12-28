@@ -28,6 +28,10 @@ public:
 	CMouseCursor();
 	~CMouseCursor() override;
 
+	//The texture is a square of this size; the arrow has a height of 20
+	static constexpr float UNITS = 24.0;
+	static constexpr float MARGIN = 2.0; //from the corner of the texture to the tip
+
 	void draw() const
 	{ CTexture::draw(); }
 };

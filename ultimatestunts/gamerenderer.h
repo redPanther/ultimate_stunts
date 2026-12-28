@@ -139,6 +139,8 @@ protected:
 	void viewLensFlare();
 
 	void viewTrack_normal();
+	int findGroundTile(bool &plain) const;
+	void setGroundColor(const CVector &ambient, const CVector &light);
 	void viewSurroundings(); //the land outside the track
 	void viewRetroGround(); //up to the horizon
 	void viewTrack_displaylist();
