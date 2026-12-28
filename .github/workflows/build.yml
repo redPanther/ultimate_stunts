@@ -1,11 +1,11 @@
 name: Build
 
 # Linux, FreeBSD and Windows; macOS is in macos.yml.
-# Only when a pull request is opened, and after the merge. To test a branch in between, start
+# Only when a pull request is opened, and after the merge into main or a release branch. To test a branch in between, start
 # this workflow by hand.
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
   pull_request:
     types: [opened, reopened, ready_for_review]
   workflow_call: # by release.yml

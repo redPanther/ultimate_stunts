@@ -11,6 +11,7 @@ How to install, build and play the game is in the [README](../README.md) of the 
 | [File formats](file-formats.md) | Tracks, tiles, models and replays, for writing tools |
 | [Network games](network.md) | The server, and the list of online servers |
 | [Source code](architecture.md) | How the program works |
+| [Making a release](releasing.md) | Branches, versions and the workflow "Release" |
 
 [AGENTS.md](../AGENTS.md) is a short introduction for AI agents that work on the source code. It is
 useful for people too.
