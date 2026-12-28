@@ -171,6 +171,11 @@ protected:
 	void deleteTrackFiles(const CString &trackFile);
 	CString viewReplayMenu();
 	CString viewReplay();
+	bool continueReplay(); //after viewReplay, if the user wants it; false if not
+	bool addContinuedPlayers();
+	CPlayer *createComputerPlayer(const CString &name, float skill) const;
+	float m_ContinueTime = -1.0; //< 0.0: this isn't a race that began as a replay
+	unsigned int m_ContinueCar = 0;
 	CString viewPlayersMenu();
 	CString viewPlayerMenu();
 	CString viewCarMenu();

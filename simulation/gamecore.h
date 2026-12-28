@@ -105,6 +105,16 @@ public:
 	float goBack(float time); //to the closest saved state; returns its time
 	bool wasRewound() const { return m_WasRewound; } //the current game, or the last one
 
+	/*
+	Driving on from a moment of a replay. This starts a local game, instead of step 1; step 2 is for the cars in
+	getContinuedCars(), in this order, and one of them is human. After setStartTime(), continueReplay() goes through the replay, so
+	that the rules, the times and the new recording are like in a race that has been driven until then. If the human
+	car has already crashed or finished, it goes back to some seconds before that. Such a race doesn't count, like a rewound one.
+	*/
+	bool initContinuedGame(const CString &replayfile);
+	const vector<CObjectChoice> &getContinuedCars() const { return m_ContinuedCars; }
+	bool continueReplay(float time); //false if it isn't possible
+
 	//step 6: Get hiscore+replay data and stop game (go back to step 1 or 2)
 	//this does not undo step 1
 	//to stop a network connection, init a local game
@@ -125,6 +135,7 @@ public:
 
 	CHiscore getHiscore(bool onlyThisGame = false);
 	CString getReplayFile() { return m_ReplayFile; }
+	CString getTrackFile() const { return m_TrackFile; }
 
 	//some tools
 	//TODO: place these e.g. in CWorld
@@ -148,6 +159,8 @@ protected:
 		long recordedSize = 0;
 	};
 	std::deque<SSnapshot> m_Snapshots;
+	vector<CObjectChoice> m_ContinuedCars;
+	virtual void onContinuedFrame() {} //for every moment of the replay before the race goes on
 	bool m_WasRewound = false;
 	void saveSnapshot(); //if it's time for it
 	vector<unsigned int> m_LastPlaces;

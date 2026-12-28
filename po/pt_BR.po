@@ -662,6 +662,9 @@ msgstr "Drift"
 msgid "Drive"
 msgstr "Tração"
 
+msgid "Drive on"
+msgstr "Dirigir daqui"
+
 msgid "Drive on this track now (key T)"
 msgstr "Dirigir nesta pista agora (tecla T)"
 
@@ -1020,6 +1023,9 @@ msgstr "Indestrutível"
 
 msgid "Intel i815 workaround"
 msgstr "Correção para Intel i815"
+
+msgid "It is not possible to drive on from here"
+msgstr "Não é possível continuar dirigindo a partir daqui"
 
 msgid "Joe's restaurant"
 msgstr "Restaurante do Joe"

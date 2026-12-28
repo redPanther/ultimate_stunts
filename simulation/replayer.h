@@ -40,8 +40,12 @@ public:
 
 	bool update() override;
 
-	//Only when playing: reads one step, and puts the cars there. False at the end of the file
-	bool readFrame(float &time);
+	/*
+	Only when playing: reads one step, and puts the cars there. False at the end of the file
+	exact: for looking at single moments. While playing, it is smoother without it.
+	*/
+	bool readFrame(float &time, bool exact = false);
+	bool isStuntRace() const; //false for replays of older versions
 	void rewind(); //to the beginning
 
 	//Only when recording, for going back in time
@@ -57,7 +61,7 @@ protected:
 	void writeHeader();
 	bool readHeader();
 	void writeData();
-	bool readData();
+	bool readData(bool exact);
 
 	//Recording data
 	const CPlayerControl *m_PlayerControl;

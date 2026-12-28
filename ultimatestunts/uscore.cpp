@@ -94,12 +94,13 @@ bool CUSCore::readyAndLoad(LoadStatusCallback callBackFun)
 	if(m_GameType == eReplayGame)
 	{
 		float time;
-		while(m_Recorder->readFrame(time))
+		while(m_Recorder->readFrame(time, true))
 			if(time > 0.0) m_Frames.add(time);
 		m_Recorder->rewind();
 	}
 
 	m_FPS = 0.0; //to begin with
+	m_ContinueTime = m_CountdownEnd = -1.0;
 	m_ShowSongs = theMainConfig->getValue("sound", "show_song") != "false";
 	m_Radio.hide();
 	theAprilJoke.start(m_Jokes && m_GameType == eLocalGame && !m_Demo && isAprilFoolsDay());
@@ -108,7 +109,7 @@ bool CUSCore::readyAndLoad(LoadStatusCallback callBackFun)
 
 bool CUSCore::update()
 {
-	if(m_Rewinding || (!m_PanelOpen && startRewind()))
+	if(m_Rewinding || (!m_PanelOpen && m_CountdownEnd < 0.0 && startRewind()))
 	{
 		updateRewind();
 		return true;
@@ -119,6 +120,7 @@ bool CUSCore::update()
 		return true;
 	}
 	if(m_PanelOpen) return updatePanel();
+	if(m_CountdownEnd >= 0.0) return updateCountdown();
 
 	theAprilJoke.update(theWorld->m_LastTime);
 
@@ -275,6 +277,12 @@ bool CUSCore::updatePanel()
 	if(pause) action = CPausePanel::eContinue;
 	float time = m_PausePanel.getTime();
 
+	if(action == CPausePanel::eDrive)
+	{
+		m_ContinueTime = time;
+		m_ContinueCar = m_Cameras[0]->getTrackedObject();
+		action = CPausePanel::eStop;
+	}
 	if(action == CPausePanel::eStop || action == CPausePanel::eContinue)
 	{
 		SRaceFrame::set(m_BeforePause, m_BeforePause, 0.0);
@@ -309,6 +317,65 @@ bool CUSCore::updatePanel()
 	m_Renderer->m_ShowDashboards = true;
 	m_PausePanel.draw((const CCar *)theWorld->getMovingObject(m_Cameras[0]->getTrackedObject()));
 	m_WinSys->drawCursor();
+	m_SoundSystem->update();
+	return true;
+}
+
+/*
+----------------------------------------
+   DRIVING ON FROM A REPLAY
+----------------------------------------
+*/
+
+bool CUSCore::wantsToContinue(float &time, unsigned int &car) const
+{
+	time = m_ContinueTime;
+	car = m_ContinueCar;
+	return m_ContinueTime >= 0.0;
+}
+
+void CUSCore::onContinuedFrame()
+{
+	m_Frames.add(theWorld->m_LastTime); //for looking back during a pause
+}
+
+bool CUSCore::startContinued(float time)
+{
+	setStartTime();
+	if(!continueReplay(time)) return false;
+	m_Frames.goBack(theWorld->m_LastTime);
+	setPause(true);
+	m_PanelTime = m_Timer.getTime();
+	m_CountdownEnd = m_PanelTime + 3.0;
+	return true;
+}
+
+//The car is already moving, so the driver needs some time to look
+bool CUSCore::updateCountdown()
+{
+	const float now = m_Timer.getTime();
+	theWorld->m_Lastdt = std::min(now - m_PanelTime, 0.1f); //for the cameras
+	m_PanelTime = now;
+	if(m_WinSys->globalKeyWasPressed(eQuit)) return false;
+	if(now >= m_CountdownEnd)
+	{
+		m_CountdownEnd = -1.0;
+		wasSkipped(); //forget older key presses
+		setPause(false);
+		return true;
+	}
+
+	for(unsigned int i = 0; i < m_NumCameras; i++)
+	{
+		if(m_WinSys->playerKeyWasPressed(eCameraChange, i)) m_Cameras[i]->swithCameraMode();
+		m_Cameras[i]->jump();
+		m_Cameras[i]->update();
+	}
+	m_Renderer->update();
+	const float left = m_CountdownEnd - now, u = uiUnit();
+	uiBeginOverlay();
+	uiText(0.5 * m_WinSys->getWidth(), 0.42 * m_WinSys->getHeight(), (110.0 + 40.0 * (left - floorf(left))) * u, CString(int(ceilf(left))), uiHighlightColor, eUICenter);
+	uiEndOverlay();
 	m_SoundSystem->update();
 	return true;
 }

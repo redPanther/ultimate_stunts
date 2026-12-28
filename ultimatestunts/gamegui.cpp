@@ -2492,15 +2492,77 @@ CString CGameGUI::viewReplay()
 {
 	eGameType oldType = m_GameType;
 
+	const bool oldStuntMode = m_GameCore->m_StuntMode;
+
 	m_GameType = ViewReplay;
 	initGameType(true, true);
 
 	playGame(); //ignore its return value: we need to return here
+	const bool continued = continueReplay();
+	const bool showTimes = continued && m_GameCore->m_StuntMode == oldStuntMode;
+	if(showTimes) m_TrackFile = m_GameCore->getTrackFile(); //for "Play again"
 
+	m_GameCore->m_StuntMode = oldStuntMode;
 	m_GameType = oldType;
 	initGameType(true, true);
 
-	return "mainmenu";
+	return showTimes ? "hiscore" : "mainmenu";
+}
+
+//Such a race doesn't count, but there is a new replay of it
+bool CGameGUI::continueReplay()
+{
+	if(!m_GameCore->wantsToContinue(m_ContinueTime, m_ContinueCar)) return false;
+	bool ret = false;
+	m_GameType = LocalGame;
+	if(m_GameCore->initContinuedGame(m_ReplayFile))
+	{
+		m_GameCore->m_AllowRewind = true;
+		ret = playGame() == "hiscore";
+		m_GameCore->m_AllowRewind = false;
+	}
+	else showMessageBox(_("It is not possible to drive on from here"));
+	m_ContinueTime = -1.0;
+	return ret;
+}
+
+//The user drives the car that was in the picture. The others are driven by the computer from now on.
+bool CGameGUI::addContinuedPlayers()
+{
+	const vector<CObjectChoice> cars = m_GameCore->getContinuedCars();
+	if(m_ContinueCar >= cars.size()) return false;
+	for(unsigned int i = 0; i < cars.size(); i++)
+	{
+		CPlayer *p;
+		if(i == m_ContinueCar)
+		{
+			CHumanPlayer *hp = new CHumanPlayer((CGameWinSystem *)m_WinSys, 0);
+			for(const SPlayerDescr &d : m_PlayerDescr)
+				if(d.isHuman)
+				{
+					hp->m_AutomaticGear = d.automaticGearbox;
+					break;
+				}
+			p = hp;
+		}
+		else p = createComputerPlayer(cars[i].m_PlayerName, -1.0);
+		m_Players.push_back(p);
+		if(!m_GameCore->addPlayer(p, cars[i])) return false;
+	}
+	m_GameCore->addCamera(m_ContinueCar);
+	return true;
+}
+
+//skill < 0.0: like in the settings
+CPlayer *CGameGUI::createComputerPlayer(const CString &name, float skill) const
+{
+	CAIPlayerCar *ai = new CAIPlayerCar();
+	CString strength = theMainConfig->getValue("simulation", "opponent_strength");
+	ai->m_Skill = strength == "easy" ? 0.65 : (strength == "hard" ? 1.0 : 0.83);
+	if(skill > 0.0) ai->m_Skill = skill;
+	const SCharacter *character = findCharacter(name);
+	if(character != nullptr) ai->m_Character = *character;
+	return ai;
 }
 
 CString CGameGUI::playGame()
@@ -2536,7 +2598,7 @@ bool CGameGUI::load()
 	//Introduce the opponents
 	CMenu *loadingMenu = (CMenu *)m_LoadingPage.m_Widgets[0];
 	loadingMenu->m_Lines.assign(1, "...");
-	if(m_GameType == LocalGame)
+	if(m_GameType == LocalGame && m_ContinueTime < 0.0)
 		for(const SPlayerDescr &p : m_PlayerDescr)
 		{
 			const SCharacter *character = p.isHuman ? nullptr : findCharacter(p.name);
@@ -2548,7 +2610,11 @@ bool CGameGUI::load()
 	if(m_GiveMedals) prepareMedals(loadingMenu);
 
 	loadGearbox();
-	if(m_GameType != ViewReplay) //don't add players for a replay
+	if(m_ContinueTime >= 0.0)
+	{
+		if(!addContinuedPlayers()) return false;
+	}
+	else if(m_GameType != ViewReplay) //don't add players for a replay
 	{
 		//add players
 		unsigned int numHumanPlayers = 0;
@@ -2586,15 +2652,7 @@ bool CGameGUI::load()
 				p = hp;
 			}
 			else
-			{
-				CAIPlayerCar *ai = new CAIPlayerCar();
-				CString strength = theMainConfig->getValue("simulation", "opponent_strength");
-				ai->m_Skill = strength == "easy" ? 0.65 : (strength == "hard" ? 1.0 : 0.83);
-				if(m_PlayerDescr[i].skill > 0.0) ai->m_Skill = m_PlayerDescr[i].skill;
-				const SCharacter *character = findCharacter(m_PlayerDescr[i].name);
-				if(character != nullptr) ai->m_Character = *character;
-				p = ai;
-			}
+				p = createComputerPlayer(m_PlayerDescr[i].name, m_PlayerDescr[i].skill);
 
 			if(!m_GameCore->addPlayer(p, choice))
 			{
@@ -2652,6 +2710,12 @@ bool CGameGUI::load()
 	if(!m_GameCore->readyAndLoad(loadingCallback))
 		return false; //Loading failed, or was cancelled
 
+	if(m_ContinueTime >= 0.0)
+	{
+		if(m_GameCore->startContinued(m_ContinueTime)) return true;
+		showMessageBox(_("It is not possible to drive on from here"));
+		return false;
+	}
 	m_GameCore->setStartTime();
 	return true;
 }

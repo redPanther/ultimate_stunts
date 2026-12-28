@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <unistd.h>
@@ -31,6 +32,7 @@
 #include "ghost.h"
 
 #include "car.h"
+#include "carinput.h"
 
 #include "gamecore.h"
 
@@ -124,6 +126,30 @@ bool CGameCore::initReplayGame(const CString &replayfile)
 	m_GameType = eReplayGame;
 
 	resetGame();
+	return true;
+}
+
+//A copy, because the new race is recorded in the file that is often the one to be continued
+#define CONTINUED_REPLAY "continued_race.repl"
+
+bool CGameCore::initContinuedGame(const CString &replayfile)
+{
+	if(!dataFileExists(replayfile) || !copyDataFile(replayfile, CONTINUED_REPLAY)) return false;
+	CString track;
+	SConditions conditions;
+	bool stunts = false;
+	{
+		CReplayer replay(nullptr);
+		if(!replay.open(CONTINUED_REPLAY, false) || replay.m_ObjectList.empty()) return false;
+		track = replay.m_TrackFile;
+		m_ContinuedCars = replay.m_ObjectList;
+		conditions.readFrom(m_ContinuedCars[0].m_Parameters);
+		stunts = replay.isStuntRace();
+	}
+	if(!dataFileExists(track)) return false;
+	initLocalGame(track);
+	m_NextConditions = conditions;
+	m_StuntMode = stunts;
 	return true;
 }
 
@@ -475,6 +501,79 @@ float CGameCore::goBack(float time)
 	theWorld->m_Paused = false;
 	m_TimerOffset = m_GlobalTimeAccel * m_Timer.getTime() - s.time;
 	return s.time;
+}
+
+bool CGameCore::continueReplay(float time)
+{
+	const float beforeEnd = 3.0; //s, if there is a crash or the finish at the wanted time
+	if(m_GameType != eLocalGame) return false;
+
+	vector<CCar *> cars;
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
+	{
+		CMovingObject *mo = theWorld->getMovingObject(i);
+		if(!mo->m_Ghost && mo->getType() == CMessageBuffer::car) cars.push_back((CCar *)mo);
+	}
+	const CCar *human = nullptr;
+	for(const CPlayer *p : m_Players)
+		if(p->isHuman()) human = (const CCar *)theWorld->getMovingObject(p->m_MovingObjectId);
+
+	CReplayer replay(nullptr);
+	if(human == nullptr || !replay.open(CONTINUED_REPLAY, false) || replay.m_ObjectList.size() != cars.size()) return false;
+
+	CSimulation *rules = m_Simulations[0];
+	theWorld->m_Lastdt = 0.01;
+	if(!rules->update()) return false; //puts the cars at the start
+
+	float t = 0.0;
+	bool ended = false;
+	while(!ended && replay.readFrame(t, true))
+	{
+		if(!(t > theWorld->m_LastTime) || t > 1e5) continue; //a damaged file
+		theWorld->m_Lastdt = t - theWorld->m_LastTime;
+		theWorld->m_LastTime = t;
+
+		vector<float> damages;
+		for(CCar *car : cars)
+		{
+			car->completeState(theWorld->m_Lastdt);
+			damages.push_back(car->m_RuleStatus.m_Damage);
+		}
+		for(CPlayer *p : m_Players)
+		{
+			if(p->isHuman()) continue;
+			p->update(); //only so that it knows where it is
+			((CCarInput *)theWorld->getMovingObject(p->m_MovingObjectId)->m_InputData)->m_Reset = false;
+		}
+
+		//Everything but the physics, because the movement is already known
+		for(CSimulation *s : m_Simulations)
+			if(dynamic_cast<CPhysics *>(s) == nullptr) s->update();
+		for(unsigned int i = 0; i < cars.size(); i++) cars[i]->m_RuleStatus.m_Damage = damages[i]; //the collisions are already included
+		m_RaceStatus.update();
+		m_Stunts.update();
+		theWorld->m_ChatSystem.m_OutQueue.clear();
+		if(t <= 0.0) continue;
+
+		if(human->m_RuleStatus.state != CCarRuleStatus::eRacing)
+		{
+			time = std::min(time, t - beforeEnd);
+			ended = true;
+		}
+		else
+		{
+			saveSnapshot();
+			onContinuedFrame();
+			ended = t >= time;
+		}
+	}
+	replay.close();
+	deleteDataFile(CONTINUED_REPLAY);
+	for(CCar *car : cars) car->m_AnyTime = car->m_ExactData = false;
+	if(m_Snapshots.empty()) return false;
+
+	goBack(time);
+	return true;
 }
 
 void CGameCore::setReplayTime(float t)

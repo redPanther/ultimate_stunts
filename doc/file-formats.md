@@ -118,7 +118,7 @@ change.
 
 1. Text lines: the version (`MAGICHEADER` in `simulation/replayer.cpp`), the track, and the number of cars
 2. For every car: a line with a length, and that many bytes with the car, player and settings
-   (`CObjectChoice::getData`)
+   (`CObjectChoice::getData`). The first car also has the weather, and `stunt_race`.
 3. Up to 100 times per second: a line with the time, and the state of every car as in network games
    (`CCar::getData`), with its length before it
 
