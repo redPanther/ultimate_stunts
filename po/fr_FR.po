@@ -1594,6 +1594,12 @@ msgstr "L'enregistrement de %s a échoué"
 msgid "Scenery"
 msgstr "Décor"
 
+msgid "Season: summer"
+msgstr "Saison : été"
+
+msgid "Season: winter"
+msgstr "Saison : hiver"
+
 msgid "Select"
 msgstr "Sélectionner"
 

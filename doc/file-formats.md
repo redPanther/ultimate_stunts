@@ -28,6 +28,7 @@ the number of layers.
 | `skycol`, `horizonskycol` | the sky above, and at the horizon |
 | `fogcol` | fog |
 | `envcol` | color of the pictures of the clouds and the background |
+| `season` | `winter` for snow; summer if it isn't there. It only changes the look, and best times stay valid. |
 
 **4. Tiles:** one `.conf` file per line. The first one has to be `tiles/empty.conf`.
 

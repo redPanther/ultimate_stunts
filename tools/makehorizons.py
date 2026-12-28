@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the backgrounds of a desert and of the Alps: data/environment/{desert,alpine}-horizon.png.
+"""Makes the backgrounds of a desert, and of the Alps in summer and in winter: data/environment/{desert,alpine,winter}-horizon.png.
 
 The game shows a picture eight times around the track, so its left and right sides fit together, and
 it is 45 degrees wide. The middle is at the height of the eyes. Both are landscapes of random
@@ -105,7 +105,7 @@ def draw(name, height, paint, sun, haze, hazeDistance):
     print(filename, os.path.getsize(filename) // 1024, 'kB, highest point', round(float(seen.max() / TOP), 2))
 
 
-def alps():
+def alps(winter=False):
     mountains = layers(3, 9, 40, ridges=True, gain=0.52)
     hills = layers(4, 6, 60)
     near, far = smooth(1400, 3200, R), smooth(3500, 9000, R)
@@ -125,10 +125,15 @@ def alps():
         ground = mix(ground, rock, smooth(0.0145, 0.0205, level + 0.006 * grain)[..., None])
         cover = smooth(0.0205, 0.0285, level + 0.007 * grain) * smooth(0.62, 0.80, up + 0.14 * grain)
         ground = mix(ground, snow, cover[..., None])
+        if winter:
+            # Snow on the meadows, between the trees and on everything that isn't too steep
+            lying = np.clip(1.0 - 0.62 * wood * smooth(-0.5, 0.5, trees), 0, 1) * smooth(0.45, 0.66, up + 0.14 * grain)
+            field = mix(color(222, 230, 242), color(243, 247, 252), smooth(-0.6, 0.6, layers(10, 5, 100))[..., None])
+            ground = mix(ground, field, lying[..., None])
         shadow = mix(color(105, 125, 165), color(255, 250, 240), smooth(0.0, 0.85, light)[..., None])
         return ground * shadow * 1.06
 
-    draw('alpine', height, paint, (-0.65, 0.55, -0.50), color(172, 194, 222), 26000.0)
+    draw('winter' if winter else 'alpine', height, paint, (-0.65, 0.55, -0.50), color(172, 194, 222), 26000.0)
 
 
 def desert():
@@ -161,4 +166,5 @@ def desert():
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     alps()
+    alps(winter=True)
     desert()

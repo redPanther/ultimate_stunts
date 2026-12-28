@@ -1594,6 +1594,12 @@ msgstr ""
 msgid "Scenery"
 msgstr ""
 
+msgid "Season: summer"
+msgstr ""
+
+msgid "Season: winter"
+msgstr ""
+
 msgid "Select"
 msgstr ""
 

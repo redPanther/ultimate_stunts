@@ -1421,6 +1421,7 @@ Original license:
 
 alpine-horizon.png
 desert-horizon.png
+winter-horizon.png
 ------------------------
 Original author:
 	The Ultimate Stunts developers, made with tools/makehorizons.py
@@ -2064,6 +2065,16 @@ UStunts author:
 UStunts modifications:
 	Fileformat conversion
 	Image resolution change
+------------------------
+
+snow1.jpg
+------------------------
+Original author:
+	The Ultimate Stunts developers, made with tools/makesnow.py
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
 ------------------------
 
 grass2.jpg

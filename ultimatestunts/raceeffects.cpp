@@ -208,6 +208,7 @@ void CRaceEffects::drawSkidMarks(const CVector &camera, float maxDistance) const
 	glPolygonOffset(-2.0, -4.0);
 	glBindTexture(GL_TEXTURE_2D, 0); //no texture
 
+	const bool winter = theWorld->getTrack()->m_Environment.m_Winter;
 	if(maxDistance > 150.0) maxDistance = 150.0;
 	glBegin(GL_QUADS);
 	for(const SMark &mark : m_Marks)
@@ -216,8 +217,9 @@ void CRaceEffects::drawSkidMarks(const CVector &camera, float maxDistance) const
 		if(distance > maxDistance) continue;
 		float visible = 1.0 - distance / maxDistance;
 
-		//Earth on grass, rubber on the road
-		float r = mark.soft ? 0.09 : 0.02, g = mark.soft ? 0.07 : 0.02, b = mark.soft ? 0.04 : 0.02;
+		//Earth on grass, pressed snow in winter, rubber on the road
+		const CVector color = !mark.soft ? CVector(0.02, 0.02, 0.02) : (winter ? CVector(0.42, 0.47, 0.56) : CVector(0.09, 0.07, 0.04));
+		const float r = color.x, g = color.y, b = color.z;
 		glColor4f(r, g, b, visible * mark.strength[0]);
 		glVertex3f(mark.corners[0].x, mark.corners[0].y, mark.corners[0].z);
 		glVertex3f(mark.corners[1].x, mark.corners[1].y, mark.corners[1].z);

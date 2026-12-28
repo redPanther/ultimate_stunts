@@ -1594,6 +1594,12 @@ msgstr "Falha ao salvar %s"
 msgid "Scenery"
 msgstr "Cenário"
 
+msgid "Season: summer"
+msgstr "Estação: verão"
+
+msgid "Season: winter"
+msgstr "Estação: inverno"
+
 msgid "Select"
 msgstr "Selecionar"
 

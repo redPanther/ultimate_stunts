@@ -129,7 +129,7 @@ add_library(us_simulation STATIC
   simulation/stuntscockpit.cpp
   simulation/medals.cpp simulation/physics.cpp simulation/player.cpp simulation/playercontrol.cpp simulation/playerlist.cpp
   simulation/racestatus.cpp
-  simulation/replayer.cpp simulation/roadsigns.cpp simulation/routefinder.cpp simulation/rulecontrol.cpp simulation/simulation.cpp
+  simulation/replayer.cpp simulation/roadsigns.cpp simulation/routefinder.cpp simulation/rulecontrol.cpp simulation/season.cpp simulation/simulation.cpp
   simulation/stunts.cpp
   simulation/stuntsnet.cpp simulation/textmessage.cpp simulation/tilemodel.cpp
   simulation/track.cpp simulation/trackgenerator.cpp simulation/trackgroups.cpp simulation/keysteering.cpp simulation/udpnet.cpp simulation/world.cpp)

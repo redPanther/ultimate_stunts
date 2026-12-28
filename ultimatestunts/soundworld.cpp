@@ -61,7 +61,7 @@ bool CSoundWorld::loadObjects()
 	unsigned int generatorsoundID = loadObject("sounds/electric_brake.wav", CParamList(), CDataObject::eSample);
 	unsigned int retroEngineID = m_Retro ? loadObject("sounds/1990/engine.wav", CParamList(), CDataObject::eSample) : 0;
 
-	if(theWorld->m_Conditions.rain > 0.0)
+	if(theWorld->m_Conditions.rain > 0.0 && !theWorld->getTrack()->m_Environment.m_Winter) //snow is silent
 	{
 		int rain = loadObject("environment/rain.wav", CParamList(), CDataObject::eSample);
 		CSoundObj *so = new CSoundObj(0);

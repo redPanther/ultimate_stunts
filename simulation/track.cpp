@@ -161,6 +161,10 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		{
 			m_Environment.m_EnvironmentColor = value.toVector();
 		}
+		else if(name == "season")
+		{
+			m_Environment.m_Winter = value == "winter";
+		}
 	}
 
 	//Second: loading collision (and graphics) data

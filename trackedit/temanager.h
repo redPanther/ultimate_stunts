@@ -43,8 +43,15 @@ public:
 
 	void removeUnusedTextures();
 
+	//Shows the tiles with or without snow. The names of the pictures stay the same, because they are saved.
+	void setWinter(bool winter);
+	bool isWinter() const { return m_Winter; }
+
 	//This function loads new textures if necessary:
 	CString getTextureSubset(const CString &textureString);
+
+private:
+	bool m_Winter = false;
 
 protected:
 	CDataObject *createObject(const CString &filename, const CParamList &plist, CDataObject::eDataType type) override;

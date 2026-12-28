@@ -1593,6 +1593,12 @@ msgstr "%s mentése sikertelen"
 msgid "Scenery"
 msgstr "Környezet"
 
+msgid "Season: summer"
+msgstr "Évszak: nyár"
+
+msgid "Season: winter"
+msgstr "Évszak: tél"
+
 msgid "Select"
 msgstr "Kiválasztás"
 
