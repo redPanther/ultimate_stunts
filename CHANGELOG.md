@@ -8,6 +8,7 @@ This will be version 1.1.0.
 
 ### Added
 
+- Two new backgrounds, mountains with snow and a desert, for imported and random tracks. Before, a desert had a lake behind it. Import tracks again that you already have.
 - **The Blitz GT sounds like an electric car:** a whine that gets higher with the speed, louder with more gas, and a howl while braking. It has only one gear now, and is as fast as before.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
 
