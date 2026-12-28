@@ -58,6 +58,7 @@ bool CSoundWorld::loadObjects()
 	unsigned int skidsoundID = load("cars/generic/skid.wav", "sounds/1990/skid.wav");
 	unsigned int metalskidsoundID = load("cars/generic/skid_metal.wav", "sounds/1990/scrape.wav");
 	unsigned int hornsoundID = isAprilFoolsDay() ? loadObject("sounds/quack.wav", CParamList(), CDataObject::eSample) : load("sounds/horn.wav", "sounds/1990/horn.wav");
+	unsigned int generatorsoundID = loadObject("sounds/electric_brake.wav", CParamList(), CDataObject::eSample);
 	unsigned int retroEngineID = m_Retro ? loadObject("sounds/1990/engine.wav", CParamList(), CDataObject::eSample) : 0;
 
 	if(theWorld->m_Conditions.rain > 0.0)
@@ -90,6 +91,15 @@ bool CSoundWorld::loadObjects()
 			so->setSample((CSndSample *)getObject(CDataObject::eSample, retro ? retroEngineID : mo->m_Sounds[0]));
 			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eEngine;
+			m_Channels.push_back(so);
+		}
+		if(mo->getType() == CMessageBuffer::car && ((const CCar *)mo)->isElectric())
+		{ //the motor as a generator
+			CSoundObj *so = new CSoundObj(i);
+			so->setSample((CSndSample *)getObject(CDataObject::eSample, generatorsoundID));
+			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
+			so->setVolume(0);
+			so->m_SoundType = CSoundObj::eGenerator;
 			m_Channels.push_back(so);
 		}
 		{ //skid sound

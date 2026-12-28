@@ -118,13 +118,20 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	m_Engine.m_DifferentialRatio = cfile.getValue("engine", "differentialratio").toFloat();
 
 	//The sounds:
-	m_Sounds.push_back(theWorld->loadObject(cfile.getValue("sound", "engine"), CParamList(), CDataObject::eSample));
 	{
-		CString baseRPS = cfile.getValue("sound", "enginerps");
+		m_ElectricEngine = cfile.getValue("sound", "electric") == "true";
+		CString sound = cfile.getValue("sound", "engine");
 		m_EngineSoundBaseRPS = 388.0;
+		if(m_ElectricEngine && sound == "")
+		{
+			sound = "sounds/electric.wav";
+			m_EngineSoundBaseRPS = 1100.0; //see tools/make_sounds.py
+		}
+		m_Sounds.push_back(theWorld->loadObject(sound, CParamList(), CDataObject::eSample));
+
+		CString baseRPS = cfile.getValue("sound", "enginerps");
 		if(baseRPS != "")
 			m_EngineSoundBaseRPS = baseRPS.toFloat();
-		m_ElectricEngine = cfile.getValue("sound", "electric") == "true";
 	}
 
 	//One texture:
@@ -1184,6 +1191,23 @@ float CCar::getEnginePitch() const
 	const float idle = m_ElectricEngine ? 0.0 : 0.25 + 0.10 * m_Engine.m_Gas; //lower ones can't be heard
 	float pitch = m_Engine.m_MainAxisW * m_Engine.getGearRatio() / m_EngineSoundBaseRPS;
 	return sqrtf(pitch * pitch + idle * idle);
+}
+
+//An electric motor is silent when it stands still, and gets louder until about 40 km/h
+static float getElectricVolume(float pitch)
+{
+	return std::min(1.0f, pitch / 0.15f);
+}
+
+float CCar::getEngineVolume() const
+{
+	if(!m_ElectricEngine) return 0.2 + 0.4 * m_Engine.m_Gas;
+	return getElectricVolume(getEnginePitch()) * (0.10 + 0.38 * m_Engine.m_Gas);
+}
+
+float CCar::getGeneratorVolume() const
+{
+	return m_ElectricEngine ? 0.38 * m_BrakeLight * getElectricVolume(getEnginePitch()) : 0.0;
 }
 
 //Part of the grip that the brakes can use: steering has priority, so that the car still turns
