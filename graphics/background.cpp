@@ -35,6 +35,19 @@ CBackground::~CBackground()
 {
 }
 
+//The average color of the lowest row
+static CVector getGroundColor(const RGBImageRec &image)
+{
+	const int size = image.format == 1 ? 4 : 3;
+	CVector ret(0, 0, 0);
+	for(int x = 0; x < image.sizeX; x++)
+	{
+		const unsigned char *c = image.data + x * size;
+		ret += CVector(c[0], c[1], c[2]);
+	}
+	return ret / (255.0 * image.sizeX);
+}
+
 bool CBackground::load(const CString &filename, const CParamList &list)
 {
 	if(!CTexture::load(filename, list)) return false;
@@ -90,6 +103,8 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 			freeImage(in_image); //no longer used because we have image
 		}
 		if(m_Retro) flattenImage(*image, 25.0);
+		const CVector c = getGroundColor(*image), &e = m_EnvironmentColor;
+		m_GroundColor = CVector(c.x * e.x, c.y * e.y, c.z * e.z);
 	}
 
 	glGenTextures(1, &m_HorizonTex);
@@ -105,7 +120,7 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	}
 
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
+	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
 	if(m_TextureSmooth)
 	{
@@ -168,6 +183,7 @@ void CBackground::draw() const
 		glColor3f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z);
 
 		if(!m_Sky && !m_Retro) drawClouds();
+		drawGround();
 		glColor4f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z, m_HorizonAlpha);
 		drawHorizon();
 
@@ -252,6 +268,46 @@ void CBackground::drawClouds() const
 	glTexCoord2f(drift, -tiling + drift);
 	glVertex3f(0.0, vmax, -hmax);
 
+	glEnd();
+}
+
+//Below the picture: high above the ground, on a slope or at the edge of the track, there would be sky
+void CBackground::drawGround() const
+{
+	const float vmax = 10.0, top = -0.05 * vmax, fade = -0.085 * vmax, row = 0.12;
+	static const float corners[4][2] = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+	const CVector &e = m_EnvironmentColor;
+
+	glBindTexture(GL_TEXTURE_2D, 0);
+	glColor4f(m_GroundColor.x, m_GroundColor.y, m_GroundColor.z, m_HorizonAlpha);
+	glBegin(GL_TRIANGLES);
+	for(int i = 0; i < 4; i++)
+	{
+		const float *a = corners[i], *b = corners[(i + 1) % 4];
+		glVertex3f(vmax * a[0], top, vmax * a[1]);
+		glVertex3f(vmax * b[0], top, vmax * b[1]);
+		glVertex3f(0.0, -vmax, 0.0);
+	}
+	glEnd();
+	if(m_Retro) return;
+
+	//The lowest rows of the picture, upside down, change into that color, or there would be an edge
+	glBindTexture(GL_TEXTURE_2D, m_HorizonTex);
+	glBegin(GL_QUADS);
+	for(int i = 0; i < 4; i++)
+	{
+		const float *a = corners[i], *b = corners[(i + 1) % 4];
+		glColor4f(e.x, e.y, e.z, m_HorizonAlpha);
+		glTexCoord2f(0, 0);
+		glVertex3f(vmax * a[0], top, vmax * a[1]);
+		glTexCoord2f(2, 0);
+		glVertex3f(vmax * b[0], top, vmax * b[1]);
+		glColor4f(e.x, e.y, e.z, 0.0);
+		glTexCoord2f(2, row);
+		glVertex3f(vmax * b[0], fade, vmax * b[1]);
+		glTexCoord2f(0, row);
+		glVertex3f(vmax * a[0], fade, vmax * a[1]);
+	}
 	glEnd();
 }
 
