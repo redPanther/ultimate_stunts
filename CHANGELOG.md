@@ -2,6 +2,12 @@
 
 All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
 
+## Unreleased
+
+### Fixed
+
+- The AppImage had no sound on systems with PipeWire that also have its JACK library.
+
 ## 1.0.0-rc3 – 2026-12-28
 
 See also the [release notes](doc/releases/1.0.0-rc3.md).
