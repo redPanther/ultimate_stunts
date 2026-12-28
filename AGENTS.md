@@ -73,8 +73,10 @@ small window.
 ## Git and GitHub
 
 - Work on a branch, and open a pull request for `main`. One subject for each, and not one on top of another.
+- Bug fixes for a version that is about to be released go to its branch instead, such as `release/1.0.0`. It gets no new
+  features.
 - The CI runs when a pull request is opened and after the merge, but **not** for later pushes. Start the workflow
   "Build" by hand then: `gh workflow run build.yml --ref BRANCH`.
 - Don't wait for the workflow "macOS": there are very few computers for it.
-- The version is in `CMakeLists.txt`. How to make a release is in the [README](README.md#packages).
+- The version is in `CMakeLists.txt`. How to make a release is in [doc/releasing.md](doc/releasing.md).
 - The website is the branch `gh-pages`. The workflows change its download links themselves.
