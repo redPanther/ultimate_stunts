@@ -45,9 +45,16 @@ public:
 	bool update() override
 	{
 		const bool ret = CAIPlayerCar::update();
-		if(m_LinePos < 5 && theWorld->m_LastTime > 3.0) //a human sees where the car is, but this one has to search
-			for(unsigned int i = 0; i < m_Line.size(); i++)
-				if((m_Line[i].pos - m_Car->m_Position).abs2() < (m_Line[m_LinePos].pos - m_Car->m_Position).abs2()) m_LinePos = i;
+		//A human sees where the car is, but this one has to search. The first place, because the start and the finish
+		//are on the same road.
+		if(m_LinePos < 5 && theWorld->m_LastTime > 3.0)
+		{
+			auto distance = [this](unsigned int i) { return (m_Line[i].pos - m_Car->m_Position).abs2(); };
+			unsigned int i = 0;
+			while(i + 1 < m_Line.size() && distance(i) > 10.0 * 10.0) i++;
+			while(i + 1 < m_Line.size() && distance(i + 1) < distance(i)) i++;
+			m_LinePos = i;
+		}
 		if(m_Crash)
 		{
 			CCarInput *input = (CCarInput *)theWorld->getMovingObject(m_MovingObjectId)->m_InputData;
