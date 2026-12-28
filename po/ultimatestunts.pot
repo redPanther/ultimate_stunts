@@ -662,6 +662,9 @@ msgstr ""
 msgid "Drive"
 msgstr ""
 
+msgid "Drive on"
+msgstr ""
+
 msgid "Drive on this track now (key T)"
 msgstr ""
 
@@ -1019,6 +1022,9 @@ msgid "Indestructible"
 msgstr ""
 
 msgid "Intel i815 workaround"
+msgstr ""
+
+msgid "It is not possible to drive on from here"
 msgstr ""
 
 msgid "Joe's restaurant"

@@ -168,7 +168,8 @@ with the physics of the game.
 
 **Pause** (P, or Start on a gamepad) stops the race and opens a player: go back to every
 moment of the race, watch it from all cameras, and continue where you were. In a replay, you
-continue from the moment that you have chosen. If you don't want the demo or the 3D pictures
+continue from the moment that you have chosen, or press "Drive on" to take over the car that you see. The
+other cars are driven by the computer then. Such a race doesn't count, but you can save its replay. If you don't want the demo or the 3D pictures
 in the menu, switch them off in the settings.
 
 - **Quick race:** choose the track, car, opponents, time of day and weather, and drive,

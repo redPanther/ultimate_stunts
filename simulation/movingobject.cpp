@@ -208,7 +208,7 @@ bool CMovingObject::setData(const CBinBuffer &b, unsigned int &pos)
 	dampFactor *= 10.0 / (10.0 + vdif2);
 
 	if(dampFactor > 0.95) dampFactor = 0.95; //not too much damping
-	if(!(dampFactor >= 0.0 && dampFactor <= 1.0)) dampFactor = 0.0; //you never know
+	if(m_ExactData || !(dampFactor >= 0.0 && dampFactor <= 1.0)) dampFactor = 0.0; //you never know
 	//printf("dampFactor = %s\n", CString(dampFactor).c_str());
 
 	//some damping to correct for "synchronisation noise"

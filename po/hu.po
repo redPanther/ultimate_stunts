@@ -661,6 +661,9 @@ msgstr "Drift"
 msgid "Drive"
 msgstr "Hajtás"
 
+msgid "Drive on"
+msgstr "Vezetés innen"
+
 msgid "Drive on this track now (key T)"
 msgstr "Vezetés ezen a pályán most (T gomb)"
 
@@ -1019,6 +1022,9 @@ msgstr "Elpusztíthatatlan"
 
 msgid "Intel i815 workaround"
 msgstr "Intel i815 hibakerülés"
+
+msgid "It is not possible to drive on from here"
+msgstr "Innen nem lehet továbbvezetni"
 
 msgid "Joe's restaurant"
 msgstr "Joe étterme"

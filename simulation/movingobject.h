@@ -105,6 +105,7 @@ public:
 
 	//Timing of network communication
 	float m_LastUpdateTime = 0.0, m_LastNetworkUpdateTime = 0.0;
+	bool m_ExactData = false; //setData() doesn't smooth the movement
 	bool m_AnyTime = false; //the data comes from a replay, which can also be read again or in advance
 
 protected:

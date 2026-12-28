@@ -211,6 +211,9 @@ public:
 	SState getState() const;
 	void setState(const SState &s);
 
+	//After setData(): finds out the part of the state that a replay doesn't contain
+	void completeState(float dt);
+
 	const CVector &getBodySize() const { return m_BodySize; }
 	float getMaxSteeringAngle() const { return m_FrontSteerMax; }
 	float getMaxBrakeDeceleration() const; //the grip of the wheels is not included

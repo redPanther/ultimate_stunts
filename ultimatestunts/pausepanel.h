@@ -29,7 +29,8 @@ public:
 		eNothing,
 		eContinue,
 		eCamera,
-		eStop //leave the race
+		eStop, //leave the race
+		eDrive //on from the moment that is shown, only in a replay
 	};
 
 	//replay: it is only being watched
@@ -57,12 +58,14 @@ private:
 		eChangeCamera,
 		eGoOn,
 		eLeave,
+		eDriveOn, //only in a replay
 		eNumButtons,
 		eTimeLine = eNumButtons
 	};
 
 	float m_Time = 0.0, m_End = 0.0, m_Speed = 0.0;
 	bool m_Moved = false, m_Replay = false, m_Dragging = false, m_WasDown = false;
+	int getNumButtons() const { return m_Replay ? eNumButtons : eDriveOn; }
 	int m_Selected = eGoOn, m_MouseX = 0, m_MouseY = 0;
 
 	struct SArea

@@ -90,10 +90,15 @@ bool CReplayer::update()
 	return true;
 }
 
-bool CReplayer::readFrame(float &time)
+bool CReplayer::readFrame(float &time, bool exact)
 {
 	time = readl().toFloat();
-	return readData();
+	return readData(exact);
+}
+
+bool CReplayer::isStuntRace() const
+{
+	return !m_ObjectList.empty() && m_ObjectList[0].m_Parameters.getValue("stunt_race", "") == "true";
 }
 
 void CReplayer::rewind()
@@ -121,7 +126,11 @@ bool CReplayer::fillHeaderInfo()
 	m_ObjectList = m_PlayerControl->getChoiceList();
 
 	//The first car also gets the weather; older versions ignore this
-	if(!m_ObjectList.empty()) theWorld->m_Conditions.addTo(m_ObjectList[0].m_Parameters);
+	if(!m_ObjectList.empty())
+	{
+		theWorld->m_Conditions.addTo(m_ObjectList[0].m_Parameters);
+		if(theWorld->m_StuntMode) m_ObjectList[0].m_Parameters.setValue("stunt_race", "true");
+	}
 
 	return true;
 }
@@ -221,13 +230,14 @@ void CReplayer::writeData()
 	}
 }
 
-bool CReplayer::readData()
+bool CReplayer::readData(bool exact)
 {
 	//the moving objects:
 	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
 	for(unsigned int i = 0; i < objs.size(); i++)
 	{
+		if(((const CMovingObject *)objs[i])->m_Ghost) continue; //not recorded, see writeData()
 		unsigned int pos = 0;
 
 		CBinBuffer header = readBytes(2); //16 bits
@@ -241,6 +251,7 @@ bool CReplayer::readData()
 		CMovingObject *mo = (CMovingObject *)objs[i];
 		mo->m_AllCollisions.clear();
 		mo->m_AnyTime = true;
+		mo->m_ExactData = exact;
 
 		pos = 0;
 		if(!(mo->setData(data, pos)))

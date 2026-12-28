@@ -8,10 +8,15 @@ This will be version 1.1.0.
 
 ### Added
 
+- **Drive on from a replay**, like in the original Stunts: pause a replay at any moment, and choose "Drive on". You get the car in the picture, and the computer drives the others. If it has already crashed there, you start some seconds earlier. Such a race gives no best time, but its replay can be saved.
 - **Winter:** any track can be covered with snow. Switch it on in the track editor, "Scenery", "Season". When it rains there, snow falls. The track "icerun" and random tracks with the landscape "Ice" are in winter now. They drive as before, so best times, ghosts and medals stay.
 - Two new backgrounds, mountains with snow and a desert, for imported and random tracks. Before, a desert had a lake behind it. Import tracks again that you already have.
 - **The Blitz GT sounds like an electric car:** a whine that gets higher with the speed, louder with more gas, and a howl while braking. It has only one gear now, and is as fast as before.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
+
+### Fixed
+
+- When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 
 ## 1.0.0-rc3 – 2026-12-28
 

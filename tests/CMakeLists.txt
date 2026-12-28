@@ -77,6 +77,13 @@ add_test(NAME rewind
   COMMAND rewindtest --conf=${CMAKE_CURRENT_BINARY_DIR}/rewind/test.conf tracks/default.track tracks/andr1.track tracks/andr2.track tracks/acropolis.track tracks/corners.track tracks/pinewood.track tracks/ustunts.track
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rewind)
 
+add_executable(continuetest continuetest.cpp)
+target_link_libraries(continuetest PRIVATE us_simulation)
+add_test_conf(continue)
+add_test(NAME continue
+  COMMAND continuetest --conf=${CMAKE_CURRENT_BINARY_DIR}/continue/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/continue)
+
 add_test_conf(reset)
 add_test(NAME reset
   COMMAND resettest --conf=${CMAKE_CURRENT_BINARY_DIR}/reset/test.conf

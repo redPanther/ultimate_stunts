@@ -45,7 +45,7 @@ void CPausePanel::open(float time, float end, bool replay)
 
 CPausePanel::SArea CPausePanel::getPanel() const
 {
-	float u = uiUnit(), w = 760.0 * u, h = 142.0 * u;
+	float u = uiUnit(), w = (m_Replay ? 880.0 : 760.0) * u, h = 142.0 * u;
 	return {0.5f * (theWinSystem->getWidth() - w), 14.0f * u, w, h};
 }
 
@@ -63,7 +63,7 @@ CPausePanel::SArea CPausePanel::getArea(int button) const
 	if(button <= eToEnd) return {left + button * (small + gap), y, small, h};
 
 	//The rest of the row
-	float x = left + 5.0 * (small + gap) + 8.0 * u, w = (right - x - 2.0 * gap) / 3.0;
+	float x = left + 5.0 * (small + gap) + 8.0 * u, w = (right - x + gap) / (getNumButtons() - eChangeCamera) - gap;
 	return {x + (button - eChangeCamera) * (w + gap), y, w, h};
 }
 
@@ -94,6 +94,7 @@ CPausePanel::eAction CPausePanel::press(int button)
 		case eChangeCamera: return eCamera;
 		case eGoOn: return eContinue;
 		case eLeave: return eStop;
+		case eDriveOn: return eDrive;
 	}
 	return eNothing;
 }
@@ -117,8 +118,8 @@ CPausePanel::eAction CPausePanel::update(CWinSystem &winsys, float dt)
 	}
 	else
 	{
-		if(left) m_Selected = (m_Selected + eNumButtons - 1) % eNumButtons;
-		if(right) m_Selected = (m_Selected + 1) % eNumButtons;
+		if(left) m_Selected = (m_Selected + getNumButtons() - 1) % getNumButtons();
+		if(right) m_Selected = (m_Selected + 1) % getNumButtons();
 	}
 	if(winsys.menuKeyWasPressed(SDLK_PAGEUP)) setTime(m_Time - 5.0);
 	if(winsys.menuKeyWasPressed(SDLK_PAGEDOWN)) setTime(m_Time + 5.0);
@@ -133,7 +134,7 @@ CPausePanel::eAction CPausePanel::update(CWinSystem &winsys, float dt)
 	bool clicked = winsys.mouseWasClicked();
 	if(x != m_MouseX || y != m_MouseY || clicked)
 		for(int i = 0; i <= eTimeLine; i++)
-			if(getArea(i).contains(x, y)) m_Selected = i;
+			if((i < getNumButtons() || i == eTimeLine) && getArea(i).contains(x, y)) m_Selected = i;
 	m_MouseX = x;
 	m_MouseY = y;
 
@@ -150,7 +151,7 @@ CPausePanel::eAction CPausePanel::update(CWinSystem &winsys, float dt)
 		m_Speed = 0.0;
 	}
 	else if(clicked && !m_Dragging)
-		for(int i = 0; i < eNumButtons; i++)
+		for(int i = 0; i < getNumButtons(); i++)
 			if(getArea(i).contains(x, y)) ret = press(i);
 	if(!down) m_Dragging = false;
 	m_WasDown = down;
@@ -223,7 +224,7 @@ void CPausePanel::draw(const CCar *car) const
 	uiRoundRect(line.x, y - 0.5 * bar, std::max(bar, part * line.w), bar, bar, uiAccentColor);
 	uiRoundRect(line.x + part * line.w - 0.5 * knob, y - 0.5 * knob, knob, knob, knob, m_Selected == eTimeLine ? uiHighlightColor : uiTextColor);
 
-	for(int i = 0; i < eNumButtons; i++)
+	for(int i = 0; i < getNumButtons(); i++)
 	{
 		SArea a = getArea(i);
 		bool active = (i == eRewind && m_Speed < 0.0) || (i == ePlay && m_Speed == 1.0) || (i == eForward && m_Speed > 1.0);
@@ -232,7 +233,7 @@ void CPausePanel::draw(const CCar *car) const
 			drawSymbol(i, a.x + 0.5 * a.w, a.y + 0.5 * a.h, 15.0 * u, m_Speed == 1.0, active ? uiHighlightColor : uiTextColor);
 		else
 		{
-			CString label = i == eChangeCamera ? _("Camera") : (i == eGoOn ? _("Continue") : (m_Replay ? _("Close") : _("End the race")));
+			CString label = i == eChangeCamera ? _("Camera") : (i == eGoOn ? _("Continue") : (i == eDriveOn ? _("Drive on") : (m_Replay ? _("Close") : _("End the race"))));
 			uiTextFit(a.x + 0.5 * a.w, a.y + 0.5 * a.h, 13.0 * u, label, uiTextColor, a.w - 10.0 * u, eUICenter);
 		}
 	}

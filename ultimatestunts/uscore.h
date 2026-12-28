@@ -81,7 +81,20 @@ public:
 
 	CGraphicWorld *getGraphicWorld();
 
+	/*
+	The user can drive on from a moment of a replay. After such a replay has ended, this returns true. Then prepare the
+	race like it's described at initContinuedGame, and start it with startContinued instead of setStartTime.
+	*/
+	bool wantsToContinue(float &time, unsigned int &car) const;
+	bool startContinued(float time);
+
 protected:
+	float m_ContinueTime = -1.0;
+	unsigned int m_ContinueCar = 0;
+	float m_CountdownEnd = -1.0; //real time; the race stands still until then
+	bool updateCountdown(); //false = leave the race
+	void onContinuedFrame() override;
+
 	void drawJokeBorder() const;
 	CGameWinSystem *m_WinSys;
 	CSound *m_SoundSystem;

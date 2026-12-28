@@ -1498,6 +1498,25 @@ bool CCar::setData(const CBinBuffer &b, unsigned int &pos)
 	return true;
 }
 
+void CCar::completeState(float dt)
+{
+	determineGroundPlane(nullptr);
+
+	//Wheels only have a height if they touch something, see simulateAir()
+	bool flying = true;
+	for(const CCarWheel &w : m_Wheel)
+		if(w.m_Height > 0.001) flying = false;
+	if(!flying && m_FlightTime > 0.3)
+	{
+		m_HasLanded = true;
+		const float c = (m_OrientationMatrix * CVector(0, 1, 0)).dotProduct(m_Ground.nor);
+		m_LandingAngle = acosf(max(-1.0f, min(1.0f, c)));
+	}
+	m_FlightTime = flying ? m_FlightTime + dt : 0.0;
+	m_SimState = flying ? eFlying : eRiding;
+	updateSlipAngle();
+}
+
 CCar::SState CCar::getState() const
 {
 	SState s;
