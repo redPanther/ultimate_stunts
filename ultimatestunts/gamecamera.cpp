@@ -220,20 +220,20 @@ void CGameCamera::update()
 		//spring oscillation frequency is sqrt(SPRC) / (2*M_PI)
 		//critical damping occurs at DAMPC = sqrt(4*SPRC)
 #define SPRC 15.7 //frequency is 2.5 Hz
-#define DAMPC (sqrt(4 * SPRC)) //critical damping
+#define DAMPC (std::sqrt(4 * SPRC)) //critical damping
 
 		//we use the analytical solution to compensate for low framerates
 		//find the 3D solution x(t) = A * exp(-lambda*t) * cos(omega*t + phi)
 		//where A and phi can be different per coordinate
-		float omega = sqrt(SPRC);
+		float omega = std::sqrt(SPRC);
 		float lambda = DAMPC / 2;
 
 		CVector Acosphi = prel;
 		CVector Asinphi = -(lambda * prel + vrel) / omega;
 		CVector A(
-			sqrt(Acosphi.x * Acosphi.x + Asinphi.x * Asinphi.x),
-			sqrt(Acosphi.y * Acosphi.y + Asinphi.y * Asinphi.y),
-			sqrt(Acosphi.z * Acosphi.z + Asinphi.z * Asinphi.z));
+			std::sqrt(Acosphi.x * Acosphi.x + Asinphi.x * Asinphi.x),
+			std::sqrt(Acosphi.y * Acosphi.y + Asinphi.y * Asinphi.y),
+			std::sqrt(Acosphi.z * Acosphi.z + Asinphi.z * Asinphi.z));
 		CVector phi(
 			atan2f(Asinphi.x / A.x, Acosphi.x / A.x),
 			atan2f(Asinphi.y / A.y, Acosphi.y / A.y),
@@ -245,14 +245,14 @@ void CGameCamera::update()
 		if(fabsf(A.z) < 0.001) phi.z = 0.0;
 
 		CVector prelnew(
-			A.x * exp(-lambda * dt) * cos(omega * dt + phi.x),
-			A.y * exp(-lambda * dt) * cos(omega * dt + phi.y),
-			A.z * exp(-lambda * dt) * cos(omega * dt + phi.z));
+			A.x * exp(-lambda * dt) * std::cos(omega * dt + phi.x),
+			A.y * exp(-lambda * dt) * std::cos(omega * dt + phi.y),
+			A.z * exp(-lambda * dt) * std::cos(omega * dt + phi.z));
 
 		CVector vrelnew(
-			A.x * exp(-lambda * dt) * (-lambda * cos(omega * dt + phi.x) - omega * sin(omega * dt + phi.x)),
-			A.y * exp(-lambda * dt) * (-lambda * cos(omega * dt + phi.y) - omega * sin(omega * dt + phi.y)),
-			A.z * exp(-lambda * dt) * (-lambda * cos(omega * dt + phi.z) - omega * sin(omega * dt + phi.z)));
+			A.x * exp(-lambda * dt) * (-lambda * std::cos(omega * dt + phi.x) - omega * std::sin(omega * dt + phi.x)),
+			A.y * exp(-lambda * dt) * (-lambda * std::cos(omega * dt + phi.y) - omega * std::sin(omega * dt + phi.y)),
+			A.z * exp(-lambda * dt) * (-lambda * std::cos(omega * dt + phi.z) - omega * std::sin(omega * dt + phi.z)));
 
 		//fprintf(stderr, "prel = %s phi = %s\n", CString(prel).c_str(), CString(phi).c_str());
 		//CVector a = -DAMPC*vrel - SPRC*prel;

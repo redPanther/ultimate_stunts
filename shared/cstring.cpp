@@ -21,7 +21,6 @@
 
 #include "cstring.h"
 
-using namespace std;
 
 /*
 	Some code comes from cstring.h, originally written by bones

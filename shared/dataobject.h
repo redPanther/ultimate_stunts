@@ -19,10 +19,6 @@
 #define DATAOBJECT_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "cstring.h"
 
@@ -37,7 +33,7 @@ struct SParameter
 	CString name, value;
 };
 
-class CParamList : public vector<SParameter>
+class CParamList : public std::vector<SParameter>
 {
 public:
 	CParamList();

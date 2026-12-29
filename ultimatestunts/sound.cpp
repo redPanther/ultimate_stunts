@@ -177,9 +177,9 @@ bool CSound::reloadConfiguration()
 
 	//Re-checking music playlist
 	//Defining the playlist
-	vector<CString> wavfiles = getDataDirContents("music", ".wav");
-	vector<CString> mp3files = getDataDirContents("music", ".mp3");
-	vector<CString> oggfiles = getDataDirContents("music", ".ogg");
+	std::vector<CString> wavfiles = getDataDirContents("music", ".wav");
+	std::vector<CString> mp3files = getDataDirContents("music", ".mp3");
+	std::vector<CString> oggfiles = getDataDirContents("music", ".ogg");
 	m_Playlist = wavfiles;
 	for(unsigned int i = 0; i < mp3files.size(); i++)
 		m_Playlist.push_back(mp3files[i]);

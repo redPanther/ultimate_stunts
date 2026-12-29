@@ -175,9 +175,9 @@ bool copyDataFile(const CString &source, const CString &destination, bool srcIsD
 	return copyFile(src, dst);
 }
 
-vector<CString> getDataDirContents(const CString &dir, const CString &ext)
+std::vector<CString> getDataDirContents(const CString &dir, const CString &ext)
 {
-	vector<CString> ret, ret2;
+	std::vector<CString> ret, ret2;
 
 	//TODO: get contents of server directory
 

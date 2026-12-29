@@ -19,10 +19,6 @@
 #define MENU_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "widget.h"
 #include "cstring.h"
@@ -47,8 +43,8 @@ public:
 	A tab character splits a line into columns: the second one is at the right side
 	(or at the positions in m_Columns, relative to the width)
 	*/
-	vector<CString> m_Lines;
-	vector<float> m_Columns;
+	std::vector<CString> m_Lines;
+	std::vector<float> m_Columns;
 	bool m_AlignLeft;
 	bool m_Selectable; //false: only shows information
 

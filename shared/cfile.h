@@ -21,10 +21,6 @@
 #include <cstdio> //for the type FILE
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "cstring.h"
 #include "binbuffer.h"
@@ -62,7 +58,7 @@ protected:
 
 bool fileExists(const CString &filename);
 bool dirExists(const CString &dirname);
-vector<CString> getDirContents(const CString &dir, const CString &ext = "", bool sort = true);
+std::vector<CString> getDirContents(const CString &dir, const CString &ext = "", bool sort = true);
 CString getAbsDir(const CString &dir);
 bool makeDir(const CString &dirname);
 bool makeFile(const CString &filename); //also makes top directories

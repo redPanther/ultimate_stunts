@@ -14,7 +14,6 @@ Included main.h file here
 
 #include <string>
 #include <vector>
-using namespace std;
 
 typedef unsigned char BYTE;
 
@@ -93,8 +92,8 @@ struct t3DModel
 {
 	int numOfObjects = 0; // The number of objects in the model
 	int numOfMaterials = 0; // The number of materials for the model
-	vector<tMaterialInfo> pMaterials; // The list of material information (Textures and colors)
-	vector<t3DObject> pObject; // The object list for our model
+	std::vector<tMaterialInfo> pMaterials; // The list of material information (Textures and colors)
+	std::vector<t3DObject> pObject; // The object list for our model
 };
 
 /*

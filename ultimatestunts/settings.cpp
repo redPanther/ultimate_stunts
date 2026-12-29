@@ -227,7 +227,7 @@ void CGameSettings::update()
 	{
 		m_Tabs.back().settings.back().defaultValue = "desktop";
 		addOption("desktop", _("Like the desktop"));
-		vector<CString> modes = m_WinSys->getFullscreenModes();
+		std::vector<CString> modes = m_WinSys->getFullscreenModes();
 		for(unsigned int i = modes.size(); i > 0; i--) //smallest first
 			addOption(modes[i - 1], modes[i - 1]);
 	}

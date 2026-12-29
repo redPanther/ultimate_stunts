@@ -81,7 +81,7 @@ void CFileSelect::updateDirListing()
 	m_Menu.m_Lines.clear();
 	m_Menu.m_Selected = 0;
 
-	vector<CString> files = getDirContents(m_Directory);
+	std::vector<CString> files = getDirContents(m_Directory);
 	for(unsigned int i = 0; i < files.size(); i++)
 	{
 		if(files[i][0] == '.' && files[i] != "..") continue; //hidden

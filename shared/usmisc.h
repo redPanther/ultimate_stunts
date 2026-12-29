@@ -22,10 +22,6 @@
 #endif
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "cstring.h"
 
@@ -46,6 +42,6 @@ CString expandDir(const CString &dir);
 
 bool inDevelopmentTree();
 
-vector<CString> getCredits();
+std::vector<CString> getCredits();
 
 #endif

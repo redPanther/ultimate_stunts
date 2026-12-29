@@ -126,7 +126,7 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 		}
 
 		//The data buffer
-		vector<CBinBuffer> receivedBuffers;
+		std::vector<CBinBuffer> receivedBuffers;
 		receivedBuffers.resize(numChunks);
 		receivedBuffers[theChunk.m_ChunkID] = theChunk.m_Data;
 		unsigned int numReceived = 1;

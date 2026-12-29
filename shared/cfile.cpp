@@ -186,9 +186,9 @@ bool dirExists(const CString &dirname)
 	return true;
 }
 
-vector<CString> getDirContents(const CString &dir, const CString &ext, bool sort)
+std::vector<CString> getDirContents(const CString &dir, const CString &ext, bool sort)
 {
-	vector<CString> ret;
+	std::vector<CString> ret;
 
 	DIR *dir1 = opendir(dir.c_str());
 

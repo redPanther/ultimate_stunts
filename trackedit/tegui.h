@@ -18,6 +18,8 @@
 #ifndef TEGUI_H
 #define TEGUI_H
 
+#include <vector>
+
 #include "gui.h"
 
 #include "guipage.h"
@@ -75,7 +77,7 @@ protected:
 		CString textures;
 		CString flags;
 	};
-	vector<STileDescr> m_TileFiles;
+	std::vector<STileDescr> m_TileFiles;
 	void loadTileFiles();
 	void newTrack();
 };

@@ -109,9 +109,9 @@ bool CClientNet::wait4Ready()
 	return false;
 }
 
-vector<CClientNet::SBroadcastResult> CClientNet::broadcast(int port)
+std::vector<CClientNet::SBroadcastResult> CClientNet::broadcast(int port)
 {
-	vector<CClientNet::SBroadcastResult> ret;
+	std::vector<CClientNet::SBroadcastResult> ret;
 
 	CTextMessage tm;
 	tm.m_Message = USNET_SEARCHFORSTUNTS_VERSION;

@@ -18,6 +18,8 @@
 #ifndef COLLISIONMODEL_H
 #define COLLISIONMODEL_H
 
+#include <vector>
+
 #include "dataobject.h"
 #include "collisionface.h"
 #include "material.h"
@@ -45,7 +47,7 @@ public:
 	CVector m_OBB_min, m_OBB_max; //Oriented bounding box
 
 	//The shape itself
-	vector<CCollisionFace> m_Faces;
+	std::vector<CCollisionFace> m_Faces;
 
 protected:
 	CString m_ConfFilename;

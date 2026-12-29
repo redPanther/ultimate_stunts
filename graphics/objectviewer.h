@@ -19,10 +19,6 @@
 #define OBJECTVIEWER_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "renderer.h"
 #include "datamanager.h"
@@ -52,7 +48,7 @@ public:
 		CMatrix orientation;
 		bool reflectInGround = false;
 	};
-	vector<SObject> m_Objects;
+	std::vector<SObject> m_Objects;
 	void addObject(
 		const CString &filename, CParamList list, CVector pos,
 		CMatrix ori, bool reflect, CDataObject::eDataType type, int replace = -1);
@@ -62,7 +58,7 @@ public:
 		CString filename;
 		int textureID = 0; //updated by reloadData
 	};
-	vector<STexture> m_Textures;
+	std::vector<STexture> m_Textures;
 	void addTexture(const CString &filename);
 
 	void setReflection(const CString &filename);

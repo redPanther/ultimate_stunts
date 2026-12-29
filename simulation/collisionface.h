@@ -19,10 +19,6 @@
 #define COLLISIONFACE_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "vector.h"
 #include "matrix.h"
@@ -32,7 +28,7 @@ using namespace std;
   *@author CJP
   */
 
-class CCollisionFace : public vector<CVector>
+class CCollisionFace : public std::vector<CVector>
 {
 public:
 	CVector nor;

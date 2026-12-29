@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 #include <cmath>
 
@@ -102,7 +103,7 @@ bool CAIPlayerCar::update()
 	updateLane(maxSpeed);
 	steerTowards(getPointAhead(ahead));
 	if(horizontalDistance(m_Car->m_Position, m_Line[m_LinePos].pos) > OFFROAD_DISTANCE)
-		maxSpeed = min(maxSpeed, (float)OFFROAD_SPEED);
+		maxSpeed = std::min(maxSpeed, (float)OFFROAD_SPEED);
 	setTargetSpeed(maxSpeed, m_Carin->m_Forward, m_Carin->m_Backward);
 
 	//Reset the car if there is no progress for a long time

@@ -18,6 +18,8 @@
 #ifndef DATAMANAGER_H
 #define DATAMANAGER_H
 
+#include <vector>
+
 #include "dataobject.h"
 
 /**
@@ -45,11 +47,11 @@ public:
 	unsigned int getNumObjects(CDataObject::eDataType type) const
 	{ return m_Objects[type].size(); }
 
-	vector<CDataObject *> getObjectArray(CDataObject::eDataType type);
-	vector<const CDataObject *> getObjectArray(CDataObject::eDataType type) const;
+	std::vector<CDataObject *> getObjectArray(CDataObject::eDataType type);
+	std::vector<const CDataObject *> getObjectArray(CDataObject::eDataType type) const;
 
 	//Get array of objects from string containing integer IDs
-	vector<CDataObject *> getSubset(CDataObject::eDataType type, const CString &subset);
+	std::vector<CDataObject *> getSubset(CDataObject::eDataType type, const CString &subset);
 
 	//Input: string with filenames and parameters
 	//Output: string with integers that can be given to getSubset
@@ -65,7 +67,7 @@ protected:
 
 	int findObject(const CString &filename, const CParamList plist, CDataObject::eDataType type);
 
-	vector<vector<CDataObject *>> m_Objects; //two dimensional array
+	std::vector<std::vector<CDataObject *>> m_Objects; //two dimensional array
 };
 
 #endif

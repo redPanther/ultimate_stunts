@@ -512,7 +512,7 @@ int main(int argc, char *argv[])
 		CDataFile f(file);
 		CLConfig conf(f.useExtern());
 		for(const char *wheels : {"frontwheels", "rearwheels"})
-			check(conf.getValue(wheels, "position").toVector().x > 0.4 && conf.getValue(wheels, "visible_x") != "" && fabs(conf.getValue(wheels, "visible_x").toFloat()) < 0.02, "its wheels");
+			check(conf.getValue(wheels, "position").toVector().x > 0.4 && conf.getValue(wheels, "visible_x") != "" && std::fabs(conf.getValue(wheels, "visible_x").toFloat()) < 0.02, "its wheels");
 	}
 	testCockpit();
 

@@ -20,10 +20,6 @@
 
 #include <algorithm>
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "criticalvector.h"
 
@@ -39,8 +35,8 @@ public:
 	bool active = false; //has sent something after joining. The address of a JOIN can be wrong
 	CIPNumber ip;
 	unsigned int port = 0;
-	vector<int> players;
-	vector<int> playerRequests;
+	std::vector<int> players;
+	std::vector<int> playerRequests;
 	bool ready = false;
 	bool ignored = false; //nobody waits for it
 };
@@ -92,7 +88,7 @@ public:
 	//The numbers of the others must not change, so somebody else can have these places. Lock it before.
 	void releaseRequests(unsigned int ID)
 	{
-		vector<int> &requests = operator[](ID).playerRequests;
+		std::vector<int> &requests = operator[](ID).playerRequests;
 		m_FreeRequests.insert(m_FreeRequests.end(), requests.begin(), requests.end());
 		requests.clear();
 
@@ -137,7 +133,7 @@ public:
 		return ret;
 	}
 
-	vector<CObjectChoice> playerRequests;
+	std::vector<CObjectChoice> playerRequests;
 	unsigned int AIrequests;
 	unsigned int minPlayers;
 
@@ -151,7 +147,7 @@ private:
 		return same < MAX_PLAYERS_PER_ADDRESS;
 	}
 
-	vector<int> m_FreeRequests; //places in playerRequests
+	std::vector<int> m_FreeRequests; //places in playerRequests
 };
 
 #endif

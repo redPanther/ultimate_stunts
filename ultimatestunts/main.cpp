@@ -27,10 +27,6 @@
 #include <cstdlib>
 #include <cstdio>
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "cstring.h"
 #include "usmisc.h"

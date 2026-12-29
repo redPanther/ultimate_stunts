@@ -19,10 +19,6 @@
 #define SOUNDWORLD_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "sndsample.h"
 #include "soundobj.h"
@@ -42,7 +38,7 @@ public:
 	bool loadObjects();
 	void unloadObjects();
 
-	vector<CSoundObj *> m_Channels;
+	std::vector<CSoundObj *> m_Channels;
 
 	bool m_Retro = false; //sounds like in 1990
 	CSndSample *m_Impacts[4] = {}; //for every CCollisionData::eSurface

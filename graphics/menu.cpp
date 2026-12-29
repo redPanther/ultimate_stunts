@@ -117,7 +117,7 @@ void CMenu::drawLine(const CString &line, float middle, float height, float widt
 	if(selected)
 		uiRoundRect(3.0 * u, middle - 0.5 * height + 1.0 * u, width - 6.0 * u, height - 2.0 * u, 6.0 * u, uiAccentColor);
 
-	vector<CString> parts;
+	std::vector<CString> parts;
 	CString rest = line;
 	for(int pos = rest.inStr('\t'); pos >= 0; pos = rest.inStr('\t'))
 	{

@@ -25,9 +25,9 @@
 
 void(CALLBACKFUN *_endCallbackFunc)() = nullptr;
 
-void CMusic::findSong(const CString &filename, const vector<std::string> &comments)
+void CMusic::findSong(const CString &filename, const std::vector<std::string> &comments)
 {
-	vector<CString> titles;
+	std::vector<CString> titles;
 	if(dataFileExists("music/titles.txt"))
 	{
 		CDataFile f("music/titles.txt");
@@ -177,7 +177,7 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 			return m_isLoaded;
 		}
 
-		vector<std::string> comments;
+		std::vector<std::string> comments;
 		const vorbis_comment *vc = ov_comment(&m_VorbisFile, -1);
 		for(int i = 0; vc != nullptr && i < vc->comments && i < 100; i++)
 			comments.push_back(std::string(vc->user_comments[i], std::min(vc->comment_lengths[i], 1000)));

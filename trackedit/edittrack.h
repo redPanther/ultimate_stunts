@@ -18,6 +18,8 @@
 #ifndef EDITTRACK_H
 #define EDITTRACK_H
 
+#include <vector>
+
 #include "track.h"
 #include "trkfile.h"
 
@@ -51,21 +53,21 @@ public:
 		CTrack::CCheckpoint pos;
 		//enum {eRouteError} type;
 	};
-	vector<SMarker> m_Markers;
+	std::vector<SMarker> m_Markers;
 
 protected:
 	void placeItem(unsigned int offset, const CString &item);
 	bool endsAtFinish(const CRoute &route) const;
 	void findMainRoute();
 	void followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start, int dir);
-	bool undoRoutingFromSplit(vector<CTrack::CCheckpoint> &splitpoints);
+	bool undoRoutingFromSplit(std::vector<CTrack::CCheckpoint> &splitpoints);
 	void trackTRKCorners(unsigned char terrain, unsigned char item,
 		int &dir, int &height, int &altdir);
 
 	CString hexStr(unsigned char x);
 
 	//Check whether we need a textures section in the saved file
-	static bool needsTextureSection(const vector<CDataObject *> &tiles);
+	static bool needsTextureSection(const std::vector<CDataObject *> &tiles);
 };
 
 #endif

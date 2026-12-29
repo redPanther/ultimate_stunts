@@ -143,7 +143,7 @@ void uiRoundRect(float x, float y, float w, float h, float radius, const SUIColo
 		for(int i = 0; i <= steps; i++)
 		{
 			float angle = 0.5 * M_PI * (corner + float(i) / steps);
-			float nx = cos(angle), ny = sin(angle);
+			float nx = std::cos(angle), ny = std::sin(angle);
 			points.push_back(cx + radius * nx);
 			points.push_back(cy + radius * ny);
 			normals.push_back(nx);

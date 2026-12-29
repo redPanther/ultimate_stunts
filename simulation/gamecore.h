@@ -21,10 +21,6 @@
 #include <any>
 #include <deque>
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 //Frequently used
 #include "cstring.h"
@@ -112,7 +108,7 @@ public:
 	car has already crashed or finished, it goes back to some seconds before that. Such a race doesn't count, like a rewound one.
 	*/
 	bool initContinuedGame(const CString &replayfile);
-	const vector<CObjectChoice> &getContinuedCars() const { return m_ContinuedCars; }
+	const std::vector<CObjectChoice> &getContinuedCars() const { return m_ContinuedCars; }
 	bool continueReplay(float time); //false if it isn't possible
 
 	//step 6: Get hiscore+replay data and stop game (go back to step 1 or 2)
@@ -122,7 +118,7 @@ public:
 
 	//step 7: Get result information of last game (hiscore, replay)
 	//The places of the players in the last local game; empty if it hasn't really started
-	const vector<unsigned int> &getPlaces() const { return m_LastPlaces; }
+	const std::vector<unsigned int> &getPlaces() const { return m_LastPlaces; }
 
 	//More about the cars of the players, in the same order
 	struct SResult
@@ -131,7 +127,7 @@ public:
 		float damage;
 		int stuntPoints;
 	};
-	const vector<SResult> &getResults() const { return m_LastResults; }
+	const std::vector<SResult> &getResults() const { return m_LastResults; }
 
 	CHiscore getHiscore(bool onlyThisGame = false);
 	CString getReplayFile() { return m_ReplayFile; }
@@ -145,7 +141,7 @@ public:
 
 protected:
 	CWorld *m_World;
-	vector<CPlayer *> m_Players;
+	std::vector<CPlayer *> m_Players;
 	CRaceStatus m_RaceStatus;
 	CStunts m_Stunts;
 	struct SSnapshot
@@ -159,16 +155,16 @@ protected:
 		long recordedSize = 0;
 	};
 	std::deque<SSnapshot> m_Snapshots;
-	vector<CObjectChoice> m_ContinuedCars;
+	std::vector<CObjectChoice> m_ContinuedCars;
 	virtual void onContinuedFrame() {} //for every moment of the replay before the race goes on
 	bool m_WasRewound = false;
 	void saveSnapshot(); //if it's time for it
-	vector<unsigned int> m_LastPlaces;
-	vector<SResult> m_LastResults;
+	std::vector<unsigned int> m_LastPlaces;
+	std::vector<SResult> m_LastResults;
 	bool allHumansReady() const;
 	CGhost *m_Ghost; //one of the simulations; nullptr if this isn't a local game
 	CPlayerControl *m_PCtrl;
-	vector<CSimulation *> m_Simulations;
+	std::vector<CSimulation *> m_Simulations;
 	CReplayer *m_Recorder = nullptr; //one of the simulations; nullptr if nothing is recorded or played
 	CClientNet *m_ClientNet;
 	CString m_TrackFile;

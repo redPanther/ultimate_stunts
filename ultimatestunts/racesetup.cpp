@@ -47,7 +47,7 @@ void CRaceSetup::update()
 	m_Tabs.assign(1, SSettingsTab());
 
 	SSetting *s = &add(SSetting::eChoice, "", "track", m_TrackFile, _("Track"));
-	vector<CString> tracks = getDataDirContents("tracks", ".track");
+	std::vector<CString> tracks = getDataDirContents("tracks", ".track");
 	for(const CString &t : tracks)
 		s->options.push_back(SSettingOption("tracks/" + t, t.mid(0, t.length() - 6)));
 

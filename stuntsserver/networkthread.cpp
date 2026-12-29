@@ -439,7 +439,7 @@ Uint8 CNetworkThread::processMessage(int ID, const CString &message)
 	{
 		//sendToClient() locks the clients, and that is not allowed while the choices are locked
 		ObjectChoices.enter();
-		vector<CObjectChoice> choices = ObjectChoices;
+		std::vector<CObjectChoice> choices = ObjectChoices;
 		ObjectChoices.leave();
 		for(CObjectChoice &choice : choices)
 			sendToClient(choice.getBuffer(), ID); //puts on the queue

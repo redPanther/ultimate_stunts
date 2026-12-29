@@ -18,10 +18,6 @@
 #define GRAPHOBJ_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "cstring.h"
 #include "vector.h"
@@ -60,7 +56,7 @@ protected:
 		float opacity = 0.0, reflectance = 0.0, emissivity = 0.0;
 
 		//Original position+normal, for animation purposes
-		vector<CVector> originalPos, originalNor;
+		std::vector<CVector> originalPos, originalNor;
 
 		void *vertex = nullptr;
 		unsigned int vertexBuffer = 0, indexBuffer = 0; //0 = not used
@@ -76,10 +72,10 @@ protected:
 			CVector rotationOrigin, rotationVelocity;
 			bool textureEnabled = false;
 			float texturePeriod = 0.0;
-			vector<CLODTexture *> textures;
+			std::vector<CLODTexture *> textures;
 		} animation;
 	};
-	vector<SPrimitive> m_Primitives;
+	std::vector<SPrimitive> m_Primitives;
 
 	void unloadPrimitive(SPrimitive &pr);
 

@@ -228,7 +228,7 @@ bool CGraphicWorld::loadWorld()
 	//TODO: replace this by removing unused textures afterwards
 	unloadAll(CDataObject::eMaterial);
 
-	vector<int> trackTextures;
+	std::vector<int> trackTextures;
 	for(unsigned int i = 0; i < m_World->getNumObjects(CDataObject::eMaterial); i++)
 	{
 		int mul = m_World->getMaterial(i)->m_Mul;
@@ -366,7 +366,7 @@ bool CGraphicWorld::loadObjects()
 	printf("Loading moving object graphics:\n");
 
 	//Load the rest of the textures
-	vector<int> objectTextures;
+	std::vector<int> objectTextures;
 	for(unsigned int i = 0; i < m_World->getNumObjects(CDataObject::eMaterial); i++)
 	{
 		int mul = m_World->getMaterial(i)->m_Mul;
@@ -402,7 +402,7 @@ bool CGraphicWorld::loadObjects()
 	//Body graphics
 	//First unload all currently loaded models to get the IDs right
 	unloadAll(CDataObject::eBound);
-	vector<const CDataObject *> bounds = m_World->getObjectArray(CDataObject::eBound);
+	std::vector<const CDataObject *> bounds = m_World->getObjectArray(CDataObject::eBound);
 	for(unsigned int i = 0; i < bounds.size(); i++)
 	{
 		CParamList plist = bounds[i]->getParamList(); //parameters like "subset"

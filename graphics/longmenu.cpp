@@ -131,7 +131,7 @@ int CLongMenu::onRedraw()
 	}
 
 	//Backup
-	vector<CString> lines_bak = m_Lines;
+	std::vector<CString> lines_bak = m_Lines;
 	unsigned int selected_bak = m_Selected;
 
 	//Modify

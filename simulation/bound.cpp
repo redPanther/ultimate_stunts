@@ -76,7 +76,7 @@ bool CBound::load(const CString &filename, const CParamList &list)
 		}
 
 	//set cylinder parameters
-	m_CylinderRadius = 0.5 * fabs(m_OBB_max.y - m_OBB_min.y);
+	m_CylinderRadius = 0.5 * std::fabs(m_OBB_max.y - m_OBB_min.y);
 	//m_CylinderWidth = fabs(m_OBB_max.x - m_OBB_min.x);
 
 	return true;

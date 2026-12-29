@@ -19,10 +19,6 @@
 #define GAMEWINSYSTEM_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "winsystem.h"
 #include "cstring.h"
@@ -122,16 +118,16 @@ private:
 		int key;
 		CString name;
 	};
-	static vector<SKeyName> m_KeyNames;
+	static std::vector<SKeyName> m_KeyNames;
 
 	//user-defined key codes
-	typedef vector<unsigned int> tCodeArray;
-	vector<tCodeArray> m_PlayerKeyCode;
-	vector<tCodeArray> m_PlayerControlCode;
+	typedef std::vector<unsigned int> tCodeArray;
+	std::vector<tCodeArray> m_PlayerKeyCode;
+	std::vector<tCodeArray> m_PlayerControlCode;
 	tCodeArray m_GlobalKeyCode;
 
 	tCodeArray m_GamepadCode; //same order as m_GamepadActions; for the first gamepad
-	vector<int> m_PlayerGamepad; //-1: none
+	std::vector<int> m_PlayerGamepad; //-1: none
 	bool m_Rumble;
 	unsigned int getGamepadCode(const char *field, unsigned int gamepad) const;
 

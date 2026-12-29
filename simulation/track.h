@@ -19,10 +19,6 @@
 #define TRACK_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "dataobject.h"
 #include "datafile.h"
@@ -47,7 +43,7 @@ public:
 	bool load(const CString &filename, const CParamList &list) override;
 	void unload() override;
 
-	vector<STile> m_Track; //refer to tile model elements in the manager object
+	std::vector<STile> m_Track; //refer to tile model elements in the manager object
 	int m_L, m_W, m_H;
 
 	//New rule data format:
@@ -62,7 +58,7 @@ public:
 		inline bool operator!=(const CCheckpoint &val) const
 		{ return x != val.x || y != val.y || z != val.z; }
 	};
-	class CRoute : public vector<CCheckpoint>
+	class CRoute : public std::vector<CCheckpoint>
 	{
 	public:
 		//Point on "parent route" where this route starts (0 for primary route):
@@ -71,7 +67,7 @@ public:
 		//Point on "parent route" where this route ends (0 for primary route):
 		unsigned int finishRoute = 0, finishTile = 0;
 	};
-	vector<CRoute> m_Routes;
+	std::vector<CRoute> m_Routes;
 
 	//Environment
 	struct SEnv
@@ -98,7 +94,7 @@ public:
 	} m_Environment;
 
 	//Translates indices according to a lookup table
-	static CString translateTextureIndices(const CString &original, const vector<int> &table);
+	static CString translateTextureIndices(const CString &original, const std::vector<int> &table);
 
 private:
 	bool findBeginTag(CDataFile &f);

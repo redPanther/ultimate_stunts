@@ -24,10 +24,6 @@
   */
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "message.h"
 #include "movobjinput.h"
@@ -76,20 +72,20 @@ public:
 	{ return m_CameraPos; }
 
 	//static data:
-	vector<unsigned int> m_Sounds; //The object sounds
-	vector<unsigned int> m_Textures; //The object textures
+	std::vector<unsigned int> m_Sounds; //The object sounds
+	std::vector<unsigned int> m_Textures; //The object textures
 
 	//dynamic data:
-	vector<CBody> m_Bodies; //The object bodies
+	std::vector<CBody> m_Bodies; //The object bodies
 	CMovObjInput *m_InputData;
 
 	//Messages to player:
-	vector<CChatMessage> m_IncomingMessages;
+	std::vector<CChatMessage> m_IncomingMessages;
 
 	//This one is used in correctCollisions(). Only the collisions of one simulation step.
-	vector<CCollisionData> m_SimCollisions;
+	std::vector<CCollisionData> m_SimCollisions;
 	//This is used in e.g. the sound subsystem
-	vector<CCollisionData> m_AllCollisions;
+	std::vector<CCollisionData> m_AllCollisions;
 
 
 	//State variables:

@@ -18,6 +18,8 @@
 #ifndef BOUND_H
 #define BOUND_H
 
+#include <vector>
+
 #include "collisionmodel.h"
 
 /**
@@ -32,7 +34,7 @@ public:
 
 	bool load(const CString &filename, const CParamList &list) override;
 
-	vector<CVector> m_Points;
+	std::vector<CVector> m_Points;
 
 	//More detailed description for wheels
 	float m_CylinderRadius = 0.0;

@@ -13,6 +13,8 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <cmath>
+
 #include "menuroad.h"
 #include "car.h"
 #include "graphicworld.h"
@@ -65,7 +67,7 @@ void CMenuRoad::place(const CCar &car, int radius)
 
 	const CVector direction = car.m_OrientationMatrix * CVector(0, 0, -1);
 	int rotation;
-	if(fabs(direction.x) > fabs(direction.z)) rotation = direction.x > 0.0 ? 1 : 3;
+	if(std::fabs(direction.x) > std::fabs(direction.z)) rotation = direction.x > 0.0 ? 1 : 3;
 	else rotation = direction.z > 0.0 ? 0 : 2;
 	const CVector forward[] = {CVector(0, 0, 1), CVector(1, 0, 0), CVector(0, 0, -1), CVector(-1, 0, 0)};
 	const CVector ahead = forward[rotation], right = ahead.crossProduct(CVector(0, 1, 0));

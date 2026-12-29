@@ -18,6 +18,8 @@
 #ifndef REPLAYER_H
 #define REPLAYER_H
 
+#include <vector>
+
 #include "simulation.h"
 #include "datafile.h"
 
@@ -54,7 +56,7 @@ public:
 
 	//Header information:
 	CString m_TrackFile;
-	vector<CObjectChoice> m_ObjectList;
+	std::vector<CObjectChoice> m_ObjectList;
 
 protected:
 	bool fillHeaderInfo();

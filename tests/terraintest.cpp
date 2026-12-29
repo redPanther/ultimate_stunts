@@ -82,7 +82,7 @@ static SHeights getModelHeights(const CString &conf)
 		if(p.material.Opacity < 0.9) continue;
 		for(const CGLBFile::SVertex &v : p.vertex)
 			for(int i = 0; i < numCorners; i++)
-				if(fabs(v.pos.x - 0.5 * TILESIZE * cornerX[i]) < 0.1 && fabs(v.pos.z - 0.5 * TILESIZE * cornerZ[i]) < 0.1)
+				if(std::fabs(v.pos.x - 0.5 * TILESIZE * cornerX[i]) < 0.1 && std::fabs(v.pos.z - 0.5 * TILESIZE * cornerZ[i]) < 0.1)
 					ret.h[i] = std::max(ret.h[i], v.pos.y);
 	}
 	known[conf] = ret;
@@ -119,7 +119,7 @@ static int getNumGaps(CEditTrack &track, CDataManager &manager)
 				const std::pair<int, int> corner(x + (cornerX[k] + 1) / 2, z + (cornerZ[k] + 1) / 2);
 				const auto known = heights.find(corner);
 				if(known == heights.end()) heights[corner] = h.h[k];
-				else if(fabs(known->second - h.h[k]) > 0.1) ret++;
+				else if(std::fabs(known->second - h.h[k]) > 0.1) ret++;
 			}
 		}
 	return ret;
@@ -141,7 +141,7 @@ static int getNumWalls(CEditTrack &track, CDataManager &manager)
 				{
 					const std::pair<int, int> corner(x + (cornerX[k] + 1) / 2, z + (cornerZ[k] + 1) / 2);
 					const float ground = VERTSIZE * tile.m_Z;
-					if(!dry && fabs(h.h[k] - ground) < 0.1) water[corner] = ground;
+					if(!dry && std::fabs(h.h[k] - ground) < 0.1) water[corner] = ground;
 					if(dry && water.count(corner) > 0 && h.h[k] < water[corner] + 0.1) ret++;
 				}
 			}

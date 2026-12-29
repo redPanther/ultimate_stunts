@@ -342,8 +342,8 @@ void CGameRenderer::updateShadowMaps()
 
 		const bool menuRoad = isMenuRoadVisible();
 		if(menuRoad) m_MenuRoad.draw(*m_GraphicWorld, m_Settings, nullptr, center, range, cascade == 0 ? 1 : 3);
-		for(int x = max(0, cx - tiles); !menuRoad && x <= min(track->m_L - 1, cx + tiles); x++)
-			for(int z = max(0, cz - tiles); z <= min(track->m_W - 1, cz + tiles); z++)
+		for(int x = std::max(0, cx - tiles); !menuRoad && x <= std::min(track->m_L - 1, cx + tiles); x++)
+			for(int z = std::max(0, cz - tiles); z <= std::min(track->m_W - 1, cz + tiles); z++)
 				for(int h = 0; h < track->m_H; h++)
 				{
 					const STile &tile = track->m_Track[h + track->m_H * (z + track->m_W * x)];
@@ -1041,10 +1041,10 @@ void CGameRenderer::viewBackground()
 
 void CGameRenderer::viewTrack_displaylist()
 {
-	static vector<int> x;
-	static vector<int> y;
-	static vector<int> z;
-	static vector<unsigned int> dispList;
+	static std::vector<int> x;
+	static std::vector<int> y;
+	static std::vector<int> z;
+	static std::vector<unsigned int> dispList;
 
 	while(m_CurrentCamera >= x.size())
 	{
@@ -1260,8 +1260,8 @@ void CGameRenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 	glPushMatrix();
 
 	int lod;
-	int dx = abs(camx - x);
-	int dy = abs(camz - y); //This (camz) is not a typo!!!
+	int dx = std::abs(camx - x);
+	int dy = std::abs(camz - y); //This (camz) is not a typo!!!
 
 	int d = dx;
 	if(dy > d) d = dy; //d is the largest of the 2
@@ -1277,7 +1277,7 @@ void CGameRenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 
 	if(m_Overview) lod = 3;
 
-	float dist = TILESIZE * sqrt((double)(dx * dx + dy * dy));
+	float dist = TILESIZE * std::sqrt((double)(dx * dx + dy * dy));
 	CReflection *refl = nullptr;
 	if(dist < m_Settings.m_ReflectionDist)
 		refl = m_GraphicWorld->m_EnvMap;

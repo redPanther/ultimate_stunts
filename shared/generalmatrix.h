@@ -23,6 +23,8 @@
   *@author CJP
   */
 
+#include <vector>
+
 #include "generalvector.h"
 
 #define GM_GAUSS 1
@@ -57,7 +59,7 @@ public:
 	bool m_debug;
 
 protected:
-	vector<CGeneralVector> m_Matrix;
+	std::vector<CGeneralVector> m_Matrix;
 
 	//saved for matrix equation solving:
 	CGeneralVector *m_Vector = nullptr;

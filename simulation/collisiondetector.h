@@ -19,10 +19,6 @@
 #define COLLISIONDETECTOR_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "material.h"
 #include "vector.h"
@@ -42,7 +38,7 @@ public:
 	~CCollisionDetector();
 	void reset();
 
-	vector<CCollisionData> getCollisions(const CMovingObject *obj);
+	std::vector<CCollisionData> getCollisions(const CMovingObject *obj);
 
 	//Distance to the first tile in this direction (a unit vector), up to 100 m. Negative = nothing found.
 	float getLineDistance(const CVector &pos, const CVector &dir);
@@ -62,12 +58,12 @@ protected:
 	CCollisionData ObjObjTest(const CBody &body1, const CBody &body2, CVector vdiff, CVector vmean);
 
 	//Object <-> tile collisions
-	vector<CCollisionData> ObjTileTest(const CMovingObject *theObj, int xtile, int ztile, int htile);
+	std::vector<CCollisionData> ObjTileTest(const CMovingObject *theObj, int xtile, int ztile, int htile);
 	void tileRotate(CVector &v, int rot);
 
 	//Object <-> track bound collisions
 	void calculateTrackBounds();
-	vector<CCollisionData> ObjTrackBoundTest(const CBody &body, CVector vdiff);
+	std::vector<CCollisionData> ObjTrackBoundTest(const CBody &body, CVector vdiff);
 
 	//Ground face tests
 	const CCollisionFace *getTileGround(int xtile, int ztile, int htile, const CVector &pos, float &dmax);

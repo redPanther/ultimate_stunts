@@ -124,7 +124,7 @@ void CEditTrack::deleteUnusedTiles()
 	if(numTiles <= 1) return;
 
 	//Find out which tiles are used
-	vector<bool> isUsed(numTiles, false);
+	std::vector<bool> isUsed(numTiles, false);
 	for(int i = 0; i < m_L * m_W * m_H; i++)
 	{
 		STile &t = m_Track[i];
@@ -143,7 +143,7 @@ void CEditTrack::deleteUnusedTiles()
 
 	//Now make the ID translation table
 	int decrease = 0;
-	vector<int> newID(numTiles, 0);
+	std::vector<int> newID(numTiles, 0);
 	for(unsigned int i = 0; i < numTiles; i++)
 	{
 		if(!isUsed[i]) decrease++;
@@ -162,7 +162,7 @@ void CEditTrack::setHeight(unsigned int newHeight)
 {
 	if(newHeight == (unsigned int)m_H) return;
 
-	vector<STile> oldTrack = m_Track;
+	std::vector<STile> oldTrack = m_Track;
 	unsigned int oldHeight = (unsigned int)m_H;
 
 	unsigned int lowestHeight = oldHeight < newHeight ? oldHeight : newHeight;
@@ -217,9 +217,9 @@ void CEditTrack::minimizeHeight()
 bool CEditTrack::save(const CString &filename) const
 {
 	//The track editor knows all tiles, but the file only gets those that are used, and the empty one
-	const vector<CDataObject *> allTiles = m_DataManager->getObjectArray(CDataObject::eTileModel);
-	vector<CDataObject *> tiles;
-	vector<int> newID(allTiles.size(), 0);
+	const std::vector<CDataObject *> allTiles = m_DataManager->getObjectArray(CDataObject::eTileModel);
+	std::vector<CDataObject *> tiles;
+	std::vector<int> newID(allTiles.size(), 0);
 	for(unsigned int i = 0; i < allTiles.size(); i++)
 	{
 		if(i > 0 && !tileIsUsed(i)) continue;
@@ -249,7 +249,7 @@ bool CEditTrack::save(const CString &filename) const
 	tfile.writel("BEGIN");
 	if(needsTextureSection(tiles))
 	{
-		vector<CDataObject *> materials = m_DataManager->getObjectArray(CDataObject::eMaterial);
+		std::vector<CDataObject *> materials = m_DataManager->getObjectArray(CDataObject::eMaterial);
 		for(unsigned int i = 0; i < materials.size(); i++)
 		{
 			const CDataObject *o = materials[i];
@@ -374,7 +374,7 @@ bool CEditTrack::save(const CString &filename) const
 	return true;
 }
 
-bool CEditTrack::needsTextureSection(const vector<CDataObject *> &tiles)
+bool CEditTrack::needsTextureSection(const std::vector<CDataObject *> &tiles)
 {
 	for(unsigned int i = 0; i < tiles.size(); i++)
 	{
@@ -598,8 +598,8 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 {
 	if(m_Routes.size() >= 30 * 30) return;
 
-	vector<CTrack::CCheckpoint> splitPoints;
-	vector<int> splitDirs;
+	std::vector<CTrack::CCheckpoint> splitPoints;
+	std::vector<int> splitDirs;
 
 	auto getItem = [&file](int z, int x) -> unsigned char
 	{ return z < 0 || x < 0 ? 0 : file.m_Track[z][x].item; };
@@ -759,7 +759,7 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 	}
 }
 
-bool CEditTrack::undoRoutingFromSplit(vector<CTrack::CCheckpoint> &splitpoints)
+bool CEditTrack::undoRoutingFromSplit(std::vector<CTrack::CCheckpoint> &splitpoints)
 {
 	if(m_Routes.size() < 2 && splitpoints.empty()) return false;
 

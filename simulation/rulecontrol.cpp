@@ -102,7 +102,7 @@ bool CRuleControl::update()
 	else if(!theWorld->m_Paused)
 	{
 		//Normal racing rule update
-		vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+		std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 		for(unsigned int i = 0; i < objs.size(); i++)
 		{
 			CMovingObject *theObj = (CMovingObject *)objs[i];
@@ -421,7 +421,7 @@ void CRuleControl::resetCar(unsigned int movObjIndex, CCar *car)
 
 	//Don't put it on top of another car
 	unsigned int index = state.next;
-	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+	std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 	for(; index > 0; index--)
 	{
 		bool free = true;
@@ -520,7 +520,7 @@ float CRuleControl::getDirectDistance(const std::vector<CTrack::CRoute> &routes,
 	float dy = VERTSIZE * ((float)p1.y - (float)p2.y);
 	float dz = TILESIZE * ((float)p1.z - (float)p2.z);
 
-	return sqrt(dx * dx + dy * dy + dz * dz);
+	return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 void CRuleControl::addPenaltytime(CCar *car, float t)
@@ -663,7 +663,7 @@ bool CRuleControl::checkFinished()
 {
 	bool ret = true; //default: assume that everybody wants to stop
 
-	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+	std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 	for(unsigned int i = 0; i < objs.size(); i++)
 	{
 		CMovingObject *theObj = (CMovingObject *)objs[i];

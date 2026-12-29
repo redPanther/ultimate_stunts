@@ -298,7 +298,7 @@ void update_shared_configuration()
 	printf("Language: %s\n", getCurrentLanguage().c_str());
 }
 
-vector<CString> getCredits()
+std::vector<CString> getCredits()
 {
 #include "credits.h"
 }

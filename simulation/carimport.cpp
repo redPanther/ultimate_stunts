@@ -676,7 +676,7 @@ CString importStuntsCar(const SStuntsCar &source)
 		}
 	}
 	if(maxPower <= 0.0) return "";
-	const float mu = std::clamp(1.7 * pow(std::max(grip, 1.0f) / 211.0, 0.38), 1.0, 3.0);
+	const float mu = std::clamp(1.7 * std::pow(std::max(grip, 1.0f) / 211.0, 0.38), 1.0, 3.0);
 	const float brakeForce = mass * std::clamp(12.0 * brake / 256.0, 3.0, 28.0);
 
 	if(name == "") name = source.id;

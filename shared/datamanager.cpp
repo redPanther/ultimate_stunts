@@ -24,7 +24,7 @@ CDataManager::CDataManager()
 {
 	//initialise array
 	for(unsigned int i = 0; i < CDataObject::eEnumTop; i++)
-		m_Objects.push_back(vector<CDataObject *>());
+		m_Objects.push_back(std::vector<CDataObject *>());
 }
 
 CDataManager::~CDataManager()
@@ -123,24 +123,24 @@ void CDataManager::unloadAll(CDataObject::eDataType type)
 		unloadObject(type, 0);
 }
 
-vector<CDataObject *> CDataManager::getObjectArray(CDataObject::eDataType type)
+std::vector<CDataObject *> CDataManager::getObjectArray(CDataObject::eDataType type)
 {
 	return m_Objects[type];
 }
 
-vector<const CDataObject *> CDataManager::getObjectArray(CDataObject::eDataType type) const
+std::vector<const CDataObject *> CDataManager::getObjectArray(CDataObject::eDataType type) const
 {
-	vector<const CDataObject *> ret;
+	std::vector<const CDataObject *> ret;
 	for(unsigned int i = 0; i < m_Objects[type].size(); i++)
 		ret.push_back(m_Objects[type][i]);
 
 	return ret;
 }
 
-vector<CDataObject *> CDataManager::getSubset(CDataObject::eDataType type, const CString &subset)
+std::vector<CDataObject *> CDataManager::getSubset(CDataObject::eDataType type, const CString &subset)
 {
 	//printf("Indices: \"%s\"\n", subset.c_str());
-	vector<CDataObject *> ret;
+	std::vector<CDataObject *> ret;
 
 	CString indices = subset;
 	while(true)

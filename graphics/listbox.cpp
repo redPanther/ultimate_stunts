@@ -41,7 +41,7 @@ void CListBox::setTitle(const CString &title)
 	m_Title = title;
 }
 
-void CListBox::setOptions(const vector<CString> &options)
+void CListBox::setOptions(const std::vector<CString> &options)
 {
 	m_Menu.m_Lines = options;
 }

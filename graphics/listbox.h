@@ -18,10 +18,6 @@
 #define LISTBOX_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "widget.h"
 #include "longmenu.h"
@@ -43,7 +39,7 @@ public:
 	int onRedraw() override;
 	int onResize(int x, int y, int w, int h) override;
 
-	void setOptions(const vector<CString> &options);
+	void setOptions(const std::vector<CString> &options);
 
 	void setSelected(unsigned int sel);
 	unsigned int getSelected() const;

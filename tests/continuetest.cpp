@@ -108,7 +108,7 @@ struct SRace
 	{
 		game.m_AllowRewind = true;
 		if(!game.initContinuedGame(replay)) return false;
-		const vector<CObjectChoice> cars = game.getContinuedCars();
+		const std::vector<CObjectChoice> cars = game.getContinuedCars();
 		for(int i = 0; i < int(cars.size()); i++)
 			if(!game.addPlayer(i == humanCar ? static_cast<CPlayer *>(&human) : &computer, cars[i])) return false;
 		if(!game.readyAndLoad()) return false;
@@ -173,7 +173,7 @@ int main(int argc, char *argv[])
 					check(false, "it is possible");
 					continue;
 				}
-				check(fabs(theWorld->m_LastTime - times[k]) < 0.25 && !theWorld->m_Paused, "at the right time");
+				check(std::fabs(theWorld->m_LastTime - times[k]) < 0.25 && !theWorld->m_Paused, "at the right time");
 				const float diff = theWorld->m_LastTime - times[k];
 				for(int i = 0; i < 2; i++)
 				{
@@ -182,10 +182,10 @@ int main(int argc, char *argv[])
 					fprintf(stderr, "     %.2f m and %.2f m/s at %.1f m/s, %.2f s\n", (b.position - expected).abs(), (b.velocity - a.velocity).abs(), a.velocity.abs(), diff);
 					check((b.position - expected).abs() < 0.6 && (b.velocity - a.velocity).abs() < 3.0, "position and speed");
 					check((a.orientation * CVector(0, 0, 1) - b.orientation * CVector(0, 0, 1)).abs() < 0.3, "direction");
-					check(fabs(a.progress - b.progress) < 0.02 && a.place == b.place && abs(a.tile - b.tile) <= 1, "place in the race");
-					check(fabs(a.damage - b.damage) < 0.01 && fabs(a.penalty - b.penalty) < 0.01 && fabs(a.startTime - b.startTime) < 0.05, "damage and penalty");
-					check(abs(a.gear - b.gear) <= 1 && abs(a.points - b.points) <= 200, "gear and stunts");
-					if(abs(a.points - b.points) > 0) fprintf(stderr, "     %d stunt points, not %d\n", b.points, a.points);
+					check(std::fabs(a.progress - b.progress) < 0.02 && a.place == b.place && std::abs(a.tile - b.tile) <= 1, "place in the race");
+					check(std::fabs(a.damage - b.damage) < 0.01 && std::fabs(a.penalty - b.penalty) < 0.01 && std::fabs(a.startTime - b.startTime) < 0.05, "damage and penalty");
+					check(std::abs(a.gear - b.gear) <= 1 && std::abs(a.points - b.points) <= 200, "gear and stunts");
+					if(std::abs(a.points - b.points) > 0) fprintf(stderr, "     %d stunt points, not %d\n", b.points, a.points);
 				}
 				check(race.game.canRewind(), "turning back time is possible");
 
@@ -238,7 +238,7 @@ int main(int argc, char *argv[])
 			race.game.stopGame(false);
 		}
 		SRace race;
-		check(race.driveOn(file, 0, crashTime + 1.0) && fabs(theWorld->m_LastTime - crashTime + 3.0) < 0.3, "it goes back to some seconds before it");
+		check(race.driveOn(file, 0, crashTime + 1.0) && std::fabs(theWorld->m_LastTime - crashTime + 3.0) < 0.3, "it goes back to some seconds before it");
 		race.finish(0);
 		check(getCar(0)->m_RuleStatus.state == CCarRuleStatus::eFinished, "now it reaches the finish");
 	}

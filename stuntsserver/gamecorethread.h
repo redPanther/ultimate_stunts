@@ -19,6 +19,7 @@
 #define GAMECORETHREAD_H
 
 #include <atomic>
+#include <vector>
 
 #include "bthread.h"
 #include "gamecore.h"
@@ -79,10 +80,10 @@ protected:
 	void clearPlayerLists();
 	void addRemotePlayers();
 	void addAIPlayers();
-	vector<CPlayer *> m_RemotePlayers;
-	vector<CAIPlayerCar *> m_AIPlayers;
+	std::vector<CPlayer *> m_RemotePlayers;
+	std::vector<CAIPlayerCar *> m_AIPlayers;
 
-	vector<SAIDescr> m_AIDescriptions;
+	std::vector<SAIDescr> m_AIDescriptions;
 };
 
 #endif

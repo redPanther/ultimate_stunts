@@ -26,6 +26,8 @@ Before you finish: all tests pass, and for changes in C++ also the tests with `a
 - Simple English in names, comments, commits and documents.
 - Tabs, and braces on their own lines; see `.clang-format`. All files are UTF-8.
 - Classes begin with `C`, structs with `S`, enums with `e`, members with `m_`. One class per file, without the `C`.
+- No `using namespace std`: write `std::`. Without it, `abs(x)` and `sqrt(x)` of a `float` can be other functions, and the
+  cars drive a bit differently.
 - Use what is there: `CString`, `CVector`, `CMatrix`, `CDataFile`, `CLConfig`, and `uidraw.h` for 2D drawing.
 - New source files begin with the license header of the other files, and have to be added to `CMakeLists.txt`.
 - Comments explain why, and only where it isn't clear from the code.

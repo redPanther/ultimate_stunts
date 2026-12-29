@@ -18,10 +18,6 @@
 #define TETILE_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "graphobj.h"
 
@@ -46,10 +42,10 @@ public:
 
 	struct SRoute
 	{
-		vector<SIntVector> inPos, outPos;
+		std::vector<SIntVector> inPos, outPos;
 	};
 
-	vector<SRoute> m_Routes;
+	std::vector<SRoute> m_Routes;
 	enum eRouteType
 	{
 		eCross,

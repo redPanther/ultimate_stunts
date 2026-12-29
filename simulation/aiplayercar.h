@@ -19,10 +19,6 @@
 #define AIPLAYERCAR_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "player.h"
 #include "car.h"

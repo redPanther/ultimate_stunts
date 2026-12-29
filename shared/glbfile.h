@@ -19,10 +19,6 @@
 #define GLBFILE_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "vector.h"
 #include "cstring.h"
@@ -49,8 +45,8 @@ public:
 	};
 	struct SPrimitive
 	{
-		vector<SVertex> vertex;
-		vector<unsigned int> index;
+		std::vector<SVertex> vertex;
+		std::vector<unsigned int> index;
 
 		CString Name;
 
@@ -69,10 +65,10 @@ public:
 			unsigned int AnimationFlags = 0;
 			CVector rotationOrigin, rotationVelocity;
 			float texturePeriod = 0.0;
-			vector<int> textures;
+			std::vector<int> textures;
 		} animation;
 	};
-	vector<SPrimitive> m_Primitives;
+	std::vector<SPrimitive> m_Primitives;
 
 protected:
 	bool processObject(unsigned int type, const CString &name, CBinBuffer &data);

@@ -19,10 +19,6 @@
 #define HISCORE_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "message.h"
 
@@ -38,7 +34,7 @@ struct SHiscoreEntry
 	bool isNew = false; //is it from this race or not? (not saved in file of course)
 };
 
-class CHiscore : public CMessage, public vector<SHiscoreEntry>
+class CHiscore : public CMessage, public std::vector<SHiscoreEntry>
 {
 public:
 	CHiscore();

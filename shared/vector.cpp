@@ -157,7 +157,7 @@ CVector CVector::crossProduct(CVector const &val) const
 }
 
 float CVector::abs() const
-{ return sqrt(abs2()); }
+{ return std::sqrt(abs2()); }
 
 float CVector::abs2() const
 { return x * x + y * y + z * z; }
