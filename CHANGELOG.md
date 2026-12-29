@@ -2,6 +2,12 @@
 
 All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
 
+## Unreleased
+
+### Fixed
+
+- Road signs at the entrance of a tunnel and between cliffs stood half inside the wall. Now they are in front of the tunnel, or behind it.
+
 ## 1.0.0-rc4 – 2026-12-29
 
 See also the [release notes](doc/releases/1.0.0-rc4.md).
