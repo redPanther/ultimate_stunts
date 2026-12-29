@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(ultimatestunts VERSION 1.0.0 LANGUAGES C CXX)
 # Like "-rc2" for a release candidate, or "". tools/version.sh reads both lines.
-set(VERSION_SUFFIX "-rc3")
+set(VERSION_SUFFIX "-rc4")
 
 include(GNUInstallDirs)
 file(RELATIVE_PATH data_from_program ${CMAKE_INSTALL_FULL_BINDIR}
