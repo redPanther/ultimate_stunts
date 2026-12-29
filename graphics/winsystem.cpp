@@ -29,6 +29,7 @@
 #include "timer.h"
 
 #include "mousecursor.h"
+#include "uidraw.h"
 
 #include "utf8.h"
 #include "winsystem.h"
@@ -512,7 +513,12 @@ void CWinSystem::drawCursor()
 	int x, y;
 	SDL_GetMouseState(&x, &y);
 
-	glLoadIdentity();
+	//On a large screen, it would be hard to find with a fixed size
+	const float unit = std::max(1.1f, 1.1f * uiUnit());
+	const float low = -CMouseCursor::MARGIN * unit, high = low + CMouseCursor::UNITS * unit;
+
+	uiBeginOverlay(); //in the pause, there is still the light of the race
+	glPushMatrix();
 	glTranslatef(x, m_H - y, 0);
 
 	glScissor(0, 0, m_W, m_H);
@@ -522,14 +528,16 @@ void CWinSystem::drawCursor()
 	cursor.draw();
 	glBegin(GL_QUADS);
 	glTexCoord2f(0, 1);
-	glVertex2f(0, -31);
+	glVertex2f(low, -high);
 	glTexCoord2f(1, 1);
-	glVertex2f(31, -31);
+	glVertex2f(high, -high);
 	glTexCoord2f(1, 0);
-	glVertex2f(31, 0);
+	glVertex2f(high, -low);
 	glTexCoord2f(0, 0);
-	glVertex2f(0, 0);
+	glVertex2f(low, -low);
 	glEnd();
+	glPopMatrix();
+	uiEndOverlay();
 }
 
 bool CWinSystem::getKeyState(int c) const
