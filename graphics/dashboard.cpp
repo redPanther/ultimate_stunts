@@ -154,7 +154,12 @@ float CDashboard::getVisiblePart(unsigned int w, unsigned int h)
 std::vector<CDashboard::SMirror> CDashboard::getMirrors(unsigned int w, unsigned int h)
 {
 	std::vector<SMirror> ret;
-	if(theWorld->getMovingObject(m_MovObjID)->getType() != CMessageBuffer::car || !hasCockpit(w, h)) return ret;
+	if(theWorld->getMovingObject(m_MovObjID)->getType() != CMessageBuffer::car) return ret;
+	if(!hasCockpit(w, h))
+	{
+		if(theMainConfig->getValue("graphics", "mirrors") != "false") ret.push_back(getFloatingMirror(w, h));
+		return ret;
+	}
 	const float part = getVisiblePart(w, h), scaleX = w / (part * CStuntsCockpit::eFullWidth), scaleY = float(h) / CStuntsCockpit::eHeight;
 	for(const CStuntsCockpit::SMirror &m : m_Cockpit->getMirrors())
 	{
@@ -175,6 +180,28 @@ std::vector<CDashboard::SMirror> CDashboard::getMirrors(unsigned int w, unsigned
 		ret.push_back(r);
 	}
 	return ret;
+}
+
+//For cars without a dashboard, or if there is no space for it: in the middle of the upper edge
+CDashboard::SMirror CDashboard::getFloatingMirror(unsigned int w, unsigned int h) const
+{
+	const float unit = getUnit(w, h);
+	const int step = isRetroStyle() ? std::max(2, getRetroPixelSize(theWinSystem->getHeight())) : 1; //the corners have large pixels too
+	SMirror r;
+	r.frame = std::max(step, int(3.0 * unit));
+	r.w = std::min(250.0f * unit, 0.25f * w);
+	r.h = 0.28 * r.w;
+	r.x = (int(w) - r.w) / 2;
+	r.y = int(h) - r.h - r.frame - int(6.0 * unit);
+	const float radius = 0.3 * r.h;
+	for(int y = 0; y < r.h; y += step)
+	{
+		const int y1 = std::min(y + step, r.h);
+		const float middle = 0.5 * (y + y1), d = std::max(0.0f, radius - std::min(middle, r.h - middle));
+		const float inset = step * std::round((radius - sqrtf(radius * radius - d * d)) / step);
+		r.rows.push_back({r.x + inset, r.x + r.w - inset, float(r.y + y), float(r.y + y1)});
+	}
+	return r;
 }
 
 float CDashboard::getFreeTop(unsigned int w, unsigned int h, float x0, float x1)
@@ -295,14 +322,15 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	//Place, progress and points are where the map is not
 	const float statusWidth = 96.0 * getUnit(w, h);
 	m_StatusX = m_GraphicWorld->m_MapLeft ? w - statusWidth - 8.0 * getUnit(w, h) : 14.0 * getUnit(w, h);
-	m_StatusTop = cockpit ? getFreeTop(w, h, m_StatusX, m_StatusX + statusWidth) : h;
+	const bool full = mode == eFull;
+	m_StatusTop = full ? getFreeTop(w, h, m_StatusX, m_StatusX + statusWidth) : h;
 
 	//To the left of a mirror
 	m_ClockX = 0.5 * w;
 	const float clockWidth = 75.0 * getUnit(w, h);
-	if(cockpit)
+	if(full)
 		for(const SMirror &m : getMirrors(w, h))
-			if(m.side == 0 && m.x < m_ClockX + clockWidth && m.x + m.w > m_ClockX - clockWidth) m_ClockX = std::max(0.3f * w, m.x - clockWidth);
+			if(m.side == 0 && m.x < m_ClockX + clockWidth && m.x + m.w > m_ClockX - clockWidth) m_ClockX = std::max((m.frame > 0 ? 0.29f : 0.3f) * w, m.x - clockWidth);
 
 	if(mode == eFull && crashed && m_CrashTexture != nullptr)
 	{
@@ -467,7 +495,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		uiBegin();
 		const bool left = m_GraphicWorld->m_MapLeft;
 		const float width = 0.198 * w, x = left ? 0.01 * w : 0.99 * w, top = h - 10.0 * unit, first = left ? x : x - width;
-		drawTrackMap(x, !left, cockpit ? std::min(top, getFreeTop(w, h, first, first + width)) : top, width, 0.324 * h, theObj);
+		drawTrackMap(x, !left, full ? std::min(top, getFreeTop(w, h, first, first + width)) : top, width, 0.324 * h, theObj);
 		uiEnd();
 		glColor3f(1, 1, 1);
 	}
@@ -614,6 +642,11 @@ void CDashboard::drawGhostDelta(unsigned int w, unsigned int h, float delta)
 	//To the left of the time
 	float size = 15.0 * unit, width = uiTextWidth(text, size) + 16.0 * unit;
 	float x = std::max(m_ClockX - 90.0f * unit - width, m_GraphicWorld->m_MapLeft ? 0.235f * w : 0.0f), y = h - 24.0 * unit;
+	if(x + width > m_ClockX - 60.0f * unit) //no space there next to a mirror, so below the damage
+	{
+		x = m_ClockX - 0.5 * width;
+		y = h - 86.0 * unit;
+	}
 	uiBegin();
 	uiRoundRect(x, y - 0.8 * size, width, 1.6 * size, 5.0 * unit, SUIColor(0.0, 0.0, 0.0, 0.45));
 	uiText(x + 0.5 * width, y, size, text, color, eUICenter);

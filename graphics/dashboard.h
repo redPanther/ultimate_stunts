@@ -58,6 +58,7 @@ public:
 			float x0, x1, y0, y1;
 		};
 		std::vector<SRow> rows; //the shape of the glass, and a bit of what is behind its frame
+		int frame = 0; //width of the frame that has to be drawn, 0: it is in the picture of the dashboard
 	};
 	std::vector<SMirror> getMirrors(unsigned int w, unsigned int h);
 
@@ -81,6 +82,7 @@ protected:
 	int m_CockpitScale = 0;
 	bool hasCockpit(unsigned int w, unsigned int h);
 	static float getVisiblePart(unsigned int w, unsigned int h); //of the width of the picture
+	SMirror getFloatingMirror(unsigned int w, unsigned int h) const;
 	void drawCockpit(unsigned int w, unsigned int h, const CCar *car);
 
 	struct SGauge

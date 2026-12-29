@@ -1033,9 +1033,6 @@ msgstr "In seconden."
 msgid "In seconds. Smaller steps are more accurate, but slower."
 msgstr "In seconden. Kleinere stappen zijn nauwkeuriger, maar langzamer."
 
-msgid "In the dashboards of cars of the original Stunts."
-msgstr "In de dashboards van auto's uit het originele Stunts."
-
 msgid "In track tiles. Lower values are faster."
 msgstr "In vakken van de baan. Lagere waarden zijn sneller."
 
@@ -2196,6 +2193,9 @@ msgstr "Goed gereden!"
 
 msgid "What is your name?"
 msgstr "Hoe heet u?"
+
+msgid "When you see the road from inside the car."
+msgstr "Als je de weg vanuit de auto ziet."
 
 msgid "Which gamepad this player uses."
 msgstr "Welke gamepad deze speler gebruikt."
