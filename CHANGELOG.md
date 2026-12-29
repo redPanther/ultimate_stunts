@@ -16,7 +16,6 @@ This will be version 1.1.0.
 
 ### Changed
 
-- In the main menu, the road ends in a wide corner with red and white curbs, on every track. Before, it could stop at the horizon, for example on "downhill".
 - New pictures for three backgrounds: the lake, the city, and the bay with palm beaches. Nobody knew who had made the old ones, and under which license.
 - New pictures for the grass, the pine trees, the clouds of the simple sky, and what cars reflect in the menu, for the same reason. The cars reflected the inside of a café.
 
@@ -26,6 +25,10 @@ This will be version 1.1.0.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 
 ## 1.0.0 – not released yet
+
+### Changed
+
+- In the main menu, the road ends in a wide corner with red and white curbs, on every track. Before, it could stop at the horizon, for example on "downhill".
 
 ### Fixed
 
