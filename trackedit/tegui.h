@@ -77,6 +77,7 @@ protected:
 	};
 	vector<STileDescr> m_TileFiles;
 	void loadTileFiles();
+	void newTrack();
 };
 
 #endif

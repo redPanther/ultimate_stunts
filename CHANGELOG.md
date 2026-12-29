@@ -24,7 +24,14 @@ This will be version 1.1.0.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 
-## 1.0.0 – not released yet
+## 1.0.0-rc4 – 2026-12-29
+
+See also the [release notes](doc/releases/1.0.0-rc4.md).
+
+### Added
+
+- **Track editor:** the button "New" starts an empty track.
+- **Track editor:** all tiles are always there, sorted by groups. Before, only those of the loaded track could be seen. Point at one to see its name. A saved track only contains the tiles that it uses.
 
 ### Changed
 

@@ -121,9 +121,6 @@ msgstr "Gáz"
 msgid "Adaptive"
 msgstr "Adaptív"
 
-msgid "Add a new tile"
-msgstr "Új pályadarab hozzáadása"
-
 msgid "Add a player"
 msgstr "Játékos hozzáadása"
 
@@ -296,8 +293,14 @@ msgstr "Hídkanyar, bejárat jobbra"
 msgid "Bridge road corner, mid piece"
 msgstr "Hídkanyar, középső rész"
 
+msgid "Bridges and tunnels"
+msgstr "Hidak és alagutak"
+
 msgid "Bronze"
 msgstr "Bronz"
+
+msgid "Buildings and plants"
+msgstr "Épületek és növények"
 
 msgid "But my jumps are nicer."
 msgstr "De az én ugrásaim szebbek."
@@ -393,6 +396,9 @@ msgstr "Pályadarabmodell változtatása"
 msgid "Change tiles collection"
 msgstr "Pályadarabgyűjtemény változtatása"
 
+msgid "Changes that you haven't saved will be lost. Start a new track?"
+msgstr "A nem mentett változtatások elvesznek. Új pálya kezdése?"
+
 msgid "Changes the pitch of passing cars."
 msgstr "Módosítja az elhaladó autók hangmagasságát."
 
@@ -449,6 +455,9 @@ msgstr "Sziklaút, bejárat, alsó rész"
 
 msgid "Cliff road entrance bottom 2"
 msgstr "Sziklaút, bejárat, alsó rész 2"
+
+msgid "Cliffs, canyon, pyramid"
+msgstr "Sziklák, kanyon, piramis"
 
 msgid "Climb bridge section"
 msgstr "Emelkedő hídszakasz"
@@ -558,6 +567,9 @@ msgstr "Csigahíd jobb 3"
 
 msgid "Corkscrew bridge right 4"
 msgstr "Csigahíd jobb 4"
+
+msgid "Corners"
+msgstr "Kanyarok"
 
 msgid "Could not find a server. Do you want to set it manually?"
 msgstr "Nem találtam szervert. Kívánja manuálisan megkeresni?"
@@ -826,6 +838,9 @@ msgstr "Lassú számítógépekhez."
 msgid "Frame rate: %.1f FPS"
 msgstr "Képkocka/másodperc: %.1f FPS"
 
+msgid "From packages"
+msgstr "Csomagokból"
+
 msgid "Front wheels"
 msgstr "Első kerék"
 
@@ -901,6 +916,9 @@ msgstr "Grafikai stílus"
 msgid "Greek temple"
 msgstr "Görög templom"
 
+msgid "Ground and water"
+msgstr "Talaj és víz"
+
 msgid "Halloween"
 msgstr "Halloween"
 
@@ -931,6 +949,9 @@ msgstr "A nagyobb értékek élesebbek, de több memória kell hozzájuk."
 
 msgid "Higher values are slower."
 msgstr "A nagyobb értékek lassabbak."
+
+msgid "Highway and banked corners"
+msgstr "Autópálya és döntött kanyarok"
 
 msgid "Highway road"
 msgstr "Gyorsforgalmi út"
@@ -1252,6 +1273,9 @@ msgstr "Éles kanyar (jég)"
 msgid "Network game"
 msgstr "Hálózati játék"
 
+msgid "New"
+msgstr "Új"
+
 msgid "New Year"
 msgstr "Újév"
 
@@ -1261,6 +1285,9 @@ msgstr "Új egyéni csúcs!"
 #, c-format
 msgid "New tiles: %d (%s)"
 msgstr "Új elemek: %d (%s)"
+
+msgid "New track"
+msgstr "Új pálya"
 
 msgid "Next race"
 msgstr "Következő verseny"
@@ -1524,9 +1551,6 @@ msgstr "Tükröződés: minden autó"
 msgid "Reflections: all sides"
 msgstr "Tükröződés: minden oldal"
 
-msgid "Remove unused tiles"
-msgstr "Használaton kívüli pályadarabok eltávolítása"
-
 #, c-format
 msgid "Repair (%d%% damage)"
 msgstr "Javítás (%d%% sérülés)"
@@ -1554,6 +1578,9 @@ msgstr "Vissza a főmenübe"
 
 msgid "Right"
 msgstr "Jobbra"
+
+msgid "Road"
+msgstr "Út"
 
 msgid "Road on a hill slope"
 msgstr "Út lejtőn"
@@ -2305,6 +2332,9 @@ msgstr "az útvonal nem teljes"
 #~ msgid "%d tracks have been imported"
 #~ msgstr "%d pálya importálva"
 
+#~ msgid "Add a new tile"
+#~ msgstr "Új pályadarab hozzáadása"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automata sebességváltó"
 
@@ -2373,6 +2403,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Please edit ultimatestunts.conf manually"
 #~ msgstr "Kérem, szerkessze kézzel az ultimatestunts.conf fájlt"
+
+#~ msgid "Remove unused tiles"
+#~ msgstr "Használaton kívüli pályadarabok eltávolítása"
 
 #~ msgid "Select a screen resolution:"
 #~ msgstr "Válasszon képernyőfelbontást:"

@@ -319,6 +319,14 @@ add_test(NAME autorotate
     tracks/mountain.track tracks/downhill.track tracks/corners.track tracks/icerun.track
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/autorotate)
 
+# All tiles in the track editor, and new tracks.
+add_executable(tilelisttest tilelisttest.cpp)
+target_link_libraries(tilelisttest PRIVATE us_trackedit)
+add_test_conf(tilelist)
+add_test(NAME tilelist
+  COMMAND tilelisttest --conf=${CMAKE_CURRENT_BINARY_DIR}/tilelist/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tilelist)
+
 # Packages with tiles and tracks: import, export and wrong ones.
 add_executable(packagetest packagetest.cpp)
 target_link_libraries(packagetest PRIVATE us_trackedit)

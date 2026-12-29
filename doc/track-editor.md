@@ -5,10 +5,11 @@ can also drive on the track right away.
 
 ## The window
 
-- **Top:** load, import, save, exit, undo, redo, tiles, scenery, size, and "Test drive" if the editor
+- **Top:** new, load, import, save, exit, undo, redo, tiles, scenery, size, and "Test drive" if the editor
   was started from the game.
-- **Left:** the tiles, and the buttons for placing, turning and removing them. The compass is below.
+- **Left:** all tiles in groups, and the buttons for placing, turning and removing them. The compass is below.
 - **Middle:** the track. The blinking tile is what you get if you place it now.
+- **Below the track:** hints, or the name of the tile under the mouse.
 - **Below the bar:** the name of the track, the route and the position. "The route is not complete" means
   that the road doesn't lead from the start to the finish yet.
 
@@ -32,9 +33,15 @@ can also drive on the track right away.
 
 ## Tiles
 
-A track has its own list of tiles. "Tiles" changes it: add tiles of the game, import a package with new
-ones, remove tiles that are not used, or save the track together with its tiles as a package
-(see [Packages](packages.md)). A track without unused tiles loads faster.
+All tiles of the game and of your packages can be used in every track. The file of a track only contains the ones
+that are used. With "Tiles", you can import a package with new ones, or save the track together with its tiles as a
+package (see [Packages](packages.md)). There you can also replace a tile everywhere in the track: click on it, and
+choose another model.
+
+## A new track
+
+"New" makes an empty track with a start, which is also the finish. Place the road from there, until it comes back
+to the start.
 
 ## Scenery and size
 

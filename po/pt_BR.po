@@ -122,9 +122,6 @@ msgstr "Acelerar"
 msgid "Adaptive"
 msgstr "Adaptativa"
 
-msgid "Add a new tile"
-msgstr "Adicionar uma nova peça"
-
 msgid "Add a player"
 msgstr "Adicionar um jogador"
 
@@ -297,8 +294,14 @@ msgstr "Curva da ponte, entrada à direita"
 msgid "Bridge road corner, mid piece"
 msgstr "Curva da ponte, parte central"
 
+msgid "Bridges and tunnels"
+msgstr "Pontes e túneis"
+
 msgid "Bronze"
 msgstr "Bronze"
+
+msgid "Buildings and plants"
+msgstr "Edifícios e plantas"
 
 msgid "But my jumps are nicer."
 msgstr "Mas os meus saltos são mais bonitos."
@@ -394,6 +397,9 @@ msgstr "Mudar o modelo da peça"
 msgid "Change tiles collection"
 msgstr "Mudar a coleção de peças"
 
+msgid "Changes that you haven't saved will be lost. Start a new track?"
+msgstr "As alterações não salvas serão perdidas. Começar uma nova pista?"
+
 msgid "Changes the pitch of passing cars."
 msgstr "Altera o tom dos carros que passam."
 
@@ -450,6 +456,9 @@ msgstr "Pista do penhasco, entrada, base"
 
 msgid "Cliff road entrance bottom 2"
 msgstr "Pista do penhasco, entrada, base 2"
+
+msgid "Cliffs, canyon, pyramid"
+msgstr "Penhascos, cânion, pirâmide"
 
 msgid "Climb bridge section"
 msgstr "Trecho de ponte em subida"
@@ -559,6 +568,9 @@ msgstr "Ponte espiral direita 3"
 
 msgid "Corkscrew bridge right 4"
 msgstr "Ponte espiral direita 4"
+
+msgid "Corners"
+msgstr "Curvas"
 
 msgid "Could not find a server. Do you want to set it manually?"
 msgstr "Não foi encontrado servidor. Quer configurar manualmente?"
@@ -827,6 +839,9 @@ msgstr "Para computadores lentos."
 msgid "Frame rate: %.1f FPS"
 msgstr "Taxa de quadros: %.1f QPS"
 
+msgid "From packages"
+msgstr "De pacotes"
+
 msgid "Front wheels"
 msgstr "Dianteira"
 
@@ -902,6 +917,9 @@ msgstr "Estilo gráfico"
 msgid "Greek temple"
 msgstr "Templo grego"
 
+msgid "Ground and water"
+msgstr "Terreno e água"
+
 msgid "Halloween"
 msgstr "Halloween"
 
@@ -932,6 +950,9 @@ msgstr "Valores maiores são mais nítidos, mas usam mais memória."
 
 msgid "Higher values are slower."
 msgstr "Valores maiores são mais lentos."
+
+msgid "Highway and banked corners"
+msgstr "Rodovia e curvas inclinadas"
 
 msgid "Highway road"
 msgstr "Rodovia"
@@ -1253,6 +1274,9 @@ msgstr "Curva fechada (gelo)"
 msgid "Network game"
 msgstr "Jogo em rede"
 
+msgid "New"
+msgstr "Nova"
+
 msgid "New Year"
 msgstr "Ano Novo"
 
@@ -1262,6 +1286,9 @@ msgstr "Novo recorde pessoal!"
 #, c-format
 msgid "New tiles: %d (%s)"
 msgstr "Peças novas: %d (%s)"
+
+msgid "New track"
+msgstr "Nova pista"
 
 msgid "Next race"
 msgstr "Próxima corrida"
@@ -1525,9 +1552,6 @@ msgstr "Reflexos: todos os carros"
 msgid "Reflections: all sides"
 msgstr "Reflexos: todos os lados"
 
-msgid "Remove unused tiles"
-msgstr "Remover peças não utilizadas"
-
 #, c-format
 msgid "Repair (%d%% damage)"
 msgstr "Consertar (%d%% de dano)"
@@ -1555,6 +1579,9 @@ msgstr "Retornar ao menu principal"
 
 msgid "Right"
 msgstr "Direita"
+
+msgid "Road"
+msgstr "Estrada"
 
 msgid "Road on a hill slope"
 msgstr "Pista em encosta"
@@ -2307,6 +2334,9 @@ msgstr "o caminho não está completo"
 #~ msgid "%d tracks have been imported"
 #~ msgstr "%d pistas foram importadas"
 
+#~ msgid "Add a new tile"
+#~ msgstr "Adicionar uma nova peça"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Câmbio automático"
 
@@ -2378,6 +2408,9 @@ msgstr "o caminho não está completo"
 
 #~ msgid "Please edit ultimatestunts.conf manually"
 #~ msgstr "Por favor, edite ultimatestunts.conf manualmente"
+
+#~ msgid "Remove unused tiles"
+#~ msgstr "Remover peças não utilizadas"
 
 #~ msgid "Select a screen resolution:"
 #~ msgstr "Selecione uma resolução de tela:"
