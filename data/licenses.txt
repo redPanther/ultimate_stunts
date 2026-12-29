@@ -2384,6 +2384,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Smoother road, made by tools/maketiles.py
 ------------------------
 
 bankedcorner_inright.glb
@@ -2394,6 +2396,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Smoother road, made by tools/maketiles.py
 ------------------------
 
 bankedcorner_mid.glb
@@ -2404,6 +2408,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Smoother road, made by tools/maketiles.py
 ------------------------
 
 bankedroad1.glb
@@ -2424,6 +2430,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Smoother road, made by tools/maketiles.py
 ------------------------
 
 bankedroad_in2.glb
@@ -2434,6 +2442,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Smoother road, made by tools/maketiles.py
 ------------------------
 
 bridgediag1.glb

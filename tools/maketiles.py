@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the models of the tiles that the original Stunts has, but the old Ultimate Stunts didn't:
 ramps of bridges, wide corners with a split, cactuses and the gas station. Also completes the old tunnels, and
-makes the old spirals smooth.
+makes the old spirals and banked corners smooth.
 
 usage: python3 tools/maketiles.py
 The road of the ramps is exactly the one of jump1, and the corners are made of the pieces of
@@ -443,9 +443,95 @@ def make_spirals():
                 f.write(b'\0GLB' + b''.join(p.data() for p in parts))
 
 
+def make_banked():
+    """The old corners had 16 large plates for a quarter of a circle, with a sharp bend in the middle, and the road
+    before them is twisted, but only had 8 triangles. Fast cars were shaken there."""
+    steps, strips, high = 32, 8, 5.25  # steps for each half of the corner; with fewer strips, the wheels rattle
+    gray, brown, green = (75, 75, 75), (140, 86, 65), (94, 129, 69)
+
+    def write(name, parts):
+        """Also the mirrored one, if there are two names"""
+        for i, n in enumerate(name):
+            if i == 1: parts = [p.copy(lambda x, y, z, *uv: (-x, y, z, *uv), reverse=True) for p in parts]
+            with open(os.path.join(TILES, n + '.glb'), 'wb') as f:
+                f.write(b'\0GLB' + b''.join(p.data() for p in parts))
+
+    def make_parts():
+        return [Part('Grass', 0, SURFACE, untextured=green), Part('Road', 1, SURFACE, untextured=gray),
+                Part('Wall', 2, SOLID, untextured=brown)]
+
+    # From a flat road in the south to a banked one in the north
+    grass, road, wall = parts = make_parts()
+    for side in (-1, 1):
+        x = sorted((side * ROAD, side * HALF))
+        grass.add(*[(a, 0.0, z, a / HALF, z / HALF) for a, z in ((x[0], HALF), (x[1], HALF), (x[1], -HALF), (x[0], -HALF))])
+
+    def rise(i):
+        # Round at both ends, so that fast cars don't take off
+        t, low, top = i / steps, 0.1, 0.2
+        slope = 1 / (1 - 0.5 * (low + top))
+        if t < low: return high * slope * t * t / (2 * low)
+        if t > 1 - top: return high * (1 - slope * (1 - t) ** 2 / (2 * top))
+        return high * slope * (t - 0.5 * low)
+
+    def point(i, j):
+        x, z = ROAD - 2 * ROAD * j / strips, HALF - 2 * HALF * i / steps
+        return x, rise(i) * j / strips, z, 1.0 - j / strips, 4.0 * (1 - i / steps)
+    for i in range(steps):
+        for j in range(strips):
+            road.add(point(i, j), point(i + 1, j), point(i + 1, j + 1))
+            road.add(point(i, j), point(i + 1, j + 1), point(i, j + 1))
+        z0, z1 = [HALF - 2 * HALF * k / steps for k in (i, i + 1)]
+        wall.add(*[(-ROAD, y, z, 13.2 * (HALF - z) / (2 * HALF), y / 4.5) for y, z in
+                   ((0.0, z1), (0.0, z0), (rise(i), z0), (rise(i + 1), z1))])
+    write(('bankedroad_in1', 'bankedroad_in2'), parts)
+
+    # The corner starts in the north of the first tile, and ends in the east of the last one. Its middle is a bit
+    # further away than on a circle, so that the inner edge goes through the corner of the tile there
+    bulge = HALF * math.sqrt(8) - (3 * HALF - ROAD)
+
+    def edge(i, outer, y=0.0):
+        a = 0.25 * math.pi * i / steps
+        r = 3 * HALF + (ROAD if outer else -ROAD) + bulge * math.sin(2 * a) ** 2
+        return 3 * HALF - r * math.cos(a), y, r * math.sin(a) - HALF
+
+    # The second tile is south of the first one
+    for name, first, last, second in ((('bankedcorner_inleft', 'bankedcorner_inright'), 0, steps, False),
+                                      (('bankedcorner_mid',), steps // 2, 3 * steps // 2, True)):
+        grass, road, wall = parts = make_parts()
+        inside = []
+        for i in range(first, last):
+            v0, v1 = [25.0 - 6.0 * k / steps for k in (i, i + 1)]
+            # The first edge has the same corners as the twisted road, else there would be gaps of one pixel
+            n = strips if i == 0 else 1
+            start, end = (*edge(i, False), 1.0, v0), (*edge(i, True, high), 0.0, v0)
+            road.add((*edge(i + 1, False), 1.0, v1), *[tuple(a + (b - a) * j / n for a, b in zip(start, end)) for j in range(n + 1)],
+                     (*edge(i + 1, True, high), 0.0, v1))
+            u0, u1 = [100.0 - 25.0 * k / steps for k in (i, i + 1)]
+            wall.add((*edge(i, True), u0, 0.0), (*edge(i + 1, True), u1, 0.0),
+                     (*edge(i + 1, True, high), u1, -2.1), (*edge(i, True, high), u0, -2.1))
+            inside.append([edge(i, False)[::2], edge(i + 1, False)[::2]])
+        for p in (road, wall): p.clip(2, HALF, second).clip(0, HALF, False)
+        north, south = (HALF, 3 * HALF) if second else (-HALF, HALF)
+
+        # The grass has the same corners as the road, so there are no holes
+        def fan(x, z, line, reverse=False):
+            for a, b in line:
+                triangle = [(px, 0.0, pz, px / HALF, pz / HALF) for px, pz in (a, (x, z), b)]
+                grass.add(*(triangle[::-1] if reverse else triangle))
+        outside = [[(c[0], c[2]) for c in p if c[1] == 0.0] for p in wall.polygons]
+        outside = sorted(sorted(line) for line in outside)  # from the north
+        fan(-HALF, south, [[(-HALF, north), outside[0][0]], *outside])
+        if second: fan(-HALF, south, [[outside[-1][1], (HALF, south)]])
+        else: fan(HALF, north, inside, True)
+        if second: parts = [p.copy(lambda x, y, z, *uv: (x, y, z - 2 * HALF, *uv)) for p in parts]
+        write(name, parts)
+
+
 if __name__ == '__main__':
     make_tunnels()
     make_spirals()
+    make_banked()
     make_ramps()
     make_splits()
     make_cactuses()
