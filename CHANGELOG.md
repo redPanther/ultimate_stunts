@@ -4,6 +4,10 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
+### Added
+
+- Two new songs, "Horizon" and "Turbo Circuit". The intro always has "Horizon", and the menu has "Stunts" by Yllusion. In a race and in the track editor, the radio plays all songs. F1 starts another one, also in the menu.
+
 ### Fixed
 
 - Road signs at the entrance of a tunnel and between cliffs stood half inside the wall. Now they are in front of the tunnel, or behind it.
