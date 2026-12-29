@@ -26,6 +26,12 @@ This will be version 1.1.0.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 
+## 1.0.0 – not released yet
+
+### Fixed
+
+- Road signs at the entrance of a tunnel and between cliffs stood half inside the wall. Now they are in front of the tunnel, or behind it.
+
 ## 1.0.0-rc4 – 2026-12-29
 
 See also the [release notes](doc/releases/1.0.0-rc4.md).

@@ -145,6 +145,24 @@ static bool load(CHeadlessGame &game, CPlayer &player, const char *car, const ch
 	return false;
 }
 
+//Is there a wall in the picture of a sign? Its size is in ultimatestunts/signs.cpp. The railing of a bridge is lower
+static bool isInWall(const SRoadSign &s)
+{
+	const CVector side = 1.25 * s.facing.crossProduct(CVector(0, 1, 0)).normal();
+	for(float height : {2.3, 3.3, 4.2, 5.0})
+	{
+		if(s.isChevron() ? height != 3.3f : (height < 3.0 && s.speed == 0)) continue;
+		const CVector a = s.position + CVector(0, height, 0) - side, b = a + 2.0 * side;
+		//Faces can only be seen from one side
+		for(const auto &[from, to] : {std::make_pair(a, b), std::make_pair(b, a)})
+		{
+			const float distance = theWorld->m_Detector.getLineDistance(from, (to - from).normal());
+			if(distance >= 0.0 && distance < (to - from).abs()) return true;
+		}
+	}
+	return false;
+}
+
 static void testSigns(const char *track)
 {
 	CHeadlessGame game;
@@ -153,6 +171,7 @@ static void testSigns(const char *track)
 
 	std::vector<SRoadSign> signs = createRoadSigns();
 	int boards = 0, corners = 0;
+	int inWalls = 0;
 	bool valid = true, clear = true;
 	CDrivingLine line;
 	line.create();
@@ -160,6 +179,11 @@ static void testSigns(const char *track)
 	{
 		if(s.isChevron()) boards++;
 		if(s.type <= SRoadSign::eDoubleRight) corners++;
+		if(isInWall(s))
+		{
+			inWalls++;
+			fprintf(stderr, "     in a wall: type %d at %.2f %.2f\n", s.type, s.position.x / TILESIZE, s.position.z / TILESIZE);
+		}
 		valid = valid && std::isfinite(s.position.abs2()) && std::abs(s.facing.abs() - 1.0) < 0.01;
 		for(const SLinePoint &p : line)
 			if((p.pos - s.position).abs() < 4.0) clear = false;
@@ -213,6 +237,7 @@ static void testSigns(const char *track)
 	}
 	check(valid, "all positions are valid");
 	check(clear, "no sign is on the road");
+	check(inWalls == 0, "no sign is in a wall");
 	game.stopGame(false);
 }
 
