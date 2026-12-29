@@ -18,6 +18,7 @@ This will be version 1.1.0.
 ### Changed
 
 - The road signs that warn of corners and stunts are yellow diamonds now, as in the original Stunts. Before, they were red triangles.
+- The car radio comes up at the lower edge, between the gauges. Before, it was at the left side, and hid the road in left corners.
 - New pictures for three backgrounds: the lake, the city, and the bay with palm beaches. Nobody knew who had made the old ones, and under which license.
 - New pictures for the grass, the pine trees, the clouds of the simple sky, and what cars reflect in the menu, for the same reason. The cars reflected the inside of a café.
 

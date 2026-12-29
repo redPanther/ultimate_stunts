@@ -95,6 +95,7 @@ protected:
 	bool updateCountdown(); //false = leave the race
 	void onContinuedFrame() override;
 
+	void drawRadio();
 	void drawJokeBorder() const;
 	CGameWinSystem *m_WinSys;
 	CSound *m_SoundSystem;

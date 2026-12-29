@@ -198,7 +198,7 @@ bool CUSCore::update()
 	SSongInfo song;
 	CString source;
 	if(theWorld->m_LastTime > 0.5 && m_ShowSongs && m_SoundSystem->isNewSong(song, source)) m_Radio.show(song, source);
-	m_Radio.draw(m_WinSys->getHeight());
+	drawRadio();
 	m_Console->draw();
 	m_SoundSystem->update();
 	if(theAprilJoke.hasEnded())
@@ -219,6 +219,15 @@ bool CUSCore::update()
 	}
 
 	return retval;
+}
+
+//At the lower edge, where it doesn't hide the gauges; see CDashboard::draw
+void CUSCore::drawRadio()
+{
+	const float w = m_WinSys->getWidth(), h = m_WinSys->getHeight();
+	if(m_NumCameras == 3) m_Radio.draw(0.75 * w, 0.0); //nobody uses this part of the screen
+	else if(m_NumCameras == 4 && h < 0.6 * w) m_Radio.draw(0.5 * w, 0.5 * 0.17 * w); //above those in the middle
+	else m_Radio.draw(0.5 * w, 0.0);
 }
 
 //Crooked, and in all colors
