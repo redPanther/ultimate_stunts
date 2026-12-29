@@ -83,6 +83,10 @@ msgid "%s is not a track of this game"
 msgstr "A(z) %s nem ennek a játéknak a pályája"
 
 #, c-format
+msgid "%s: %.2f s missing"
+msgstr "%s: még %.2f s hiányzik"
+
+#, c-format
 msgid "%s: %s or faster"
 msgstr "%s: %s vagy gyorsabb"
 
@@ -230,11 +234,18 @@ msgid "Beginner's cup"
 msgstr "Kezdők kupája"
 
 #, c-format
+msgid "Best medal of all cars: %s"
+msgstr "Legjobb érem, minden autó: %s"
+
+#, c-format
 msgid "Best place: %d"
 msgstr "Legjobb helyezés: %d"
 
 msgid "Best result: "
 msgstr "Legjobb eredmény: "
+
+msgid "Best time of all cars: "
+msgstr "Legjobb idő, minden autó: "
 
 msgid "Best time replay"
 msgstr "Legjobb idő visszajátszása"
@@ -962,8 +973,8 @@ msgstr "Gyorsforgalmi út, bejárat"
 msgid "Highway road, jump"
 msgstr "Gyorsforgalmi út, ugrató"
 
-msgid "Hiscore"
-msgstr "Toplista"
+msgid "Hiscore: all cars"
+msgstr "Toplista: minden autó"
 
 #, c-format
 msgid "Hold %s: turn back time"
@@ -1215,6 +1226,10 @@ msgstr "Érem: %s"
 
 msgid "Medals"
 msgstr "Érmek"
+
+#, c-format
+msgid "Medals with this car: %s"
+msgstr "Érmek ezzel az autóval: %s"
 
 msgid "Medium"
 msgstr "Közepes"
@@ -2397,6 +2412,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Gearbox    : "
 #~ msgstr "Sebességváltó : "
+
+#~ msgid "Hiscore"
+#~ msgstr "Toplista"
 
 #~ msgid "Import cars of the original Stunts (.zip, .res)"
 #~ msgstr "Az eredeti Stunts autóinak importálása (.zip, .res)"

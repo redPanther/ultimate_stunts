@@ -84,6 +84,10 @@ msgid "%s is not a track of this game"
 msgstr ""
 
 #, c-format
+msgid "%s: %.2f s missing"
+msgstr ""
+
+#, c-format
 msgid "%s: %s or faster"
 msgstr ""
 
@@ -231,10 +235,17 @@ msgid "Beginner's cup"
 msgstr ""
 
 #, c-format
+msgid "Best medal of all cars: %s"
+msgstr ""
+
+#, c-format
 msgid "Best place: %d"
 msgstr ""
 
 msgid "Best result: "
+msgstr ""
+
+msgid "Best time of all cars: "
 msgstr ""
 
 msgid "Best time replay"
@@ -963,7 +974,7 @@ msgstr ""
 msgid "Highway road, jump"
 msgstr ""
 
-msgid "Hiscore"
+msgid "Hiscore: all cars"
 msgstr ""
 
 #, c-format
@@ -1215,6 +1226,10 @@ msgid "Medal: %s"
 msgstr ""
 
 msgid "Medals"
+msgstr ""
+
+#, c-format
+msgid "Medals with this car: %s"
 msgstr ""
 
 msgid "Medium"

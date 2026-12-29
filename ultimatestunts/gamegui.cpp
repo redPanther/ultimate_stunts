@@ -628,7 +628,7 @@ void CGameGUI::updateMenuTexts()
 	m_LoadingPage.m_Title = _("Loading");
 
 	//HISCORE MENU
-	m_HiscorePage.m_Title = _("Hiscore");
+	m_HiscorePage.m_Title = _("Hiscore: all cars");
 	menu = (CMenu *)m_HiscorePage.m_Widgets.back();
 	menu->m_Lines.clear();
 	menu->m_Lines.push_back(_("View replay"));
@@ -1916,8 +1916,10 @@ void CGameGUI::updateTrackSelect()
 		if(!p.isHuman) continue;
 		//Of the car that is chosen now, if somebody has driven there with it
 		const CString &car = m_CarFiles[p.carIndex].filename, handling = SHandling::fromConfig().getFileSuffix();
+		m_TrackSelect->m_Info.medalCar = m_CarFiles[p.carIndex].fullname;
 		m_TrackSelect->m_Info.medalTimes = m_Medals.getKnownTimes(m_TrackFile, car, handling, "");
 		m_TrackSelect->m_Info.medal = m_Medals.getMedal(m_TrackFile, car, handling, "");
+		m_TrackSelect->m_Info.bestMedal = m_Medals.getBestMedal(m_TrackFile, handling);
 		break;
 	}
 }
@@ -2739,12 +2741,20 @@ void CGameGUI::prepareMedals(CMenu *loadingMenu)
 		const SMedalTimes times = m_Medals.getTimes(m_TrackFile, m_CarFiles[p.carIndex].filename, handling, m_MedalConditions);
 		if(first && times.exist())
 		{
-			CString line = CString(_("Medals")) + ":";
-			for(EMedal m : {eGoldMedal, eSilverMedal, eBronzeMedal}) line += CString("  ") + getMedalName(m) + " " + getMedalTime(times, m);
-			loadingMenu->m_Lines.insert(loadingMenu->m_Lines.begin() + 1, {"", line});
+			CString line = CString().format(_("Medals with this car: %s"), 250, m_CarFiles[p.carIndex].fullname.c_str());
+			CString goals;
+			for(EMedal m : {eGoldMedal, eSilverMedal, eBronzeMedal}) goals += CString(goals == "" ? "" : "   ") + getMedalName(m) + " " + getMedalTime(times, m);
+			loadingMenu->m_Lines.insert(loadingMenu->m_Lines.begin() + 1, {"", line, goals});
 		}
 		first = false;
 	}
+}
+
+CString CGameGUI::getCarName(const CString &file) const
+{
+	for(const SCarFile &c : m_CarFiles)
+		if(c.filename == file) return c.fullname;
+	return file;
 }
 
 void CGameGUI::giveMedals()
@@ -2763,7 +2773,8 @@ void CGameGUI::giveMedals()
 			m_MedalPanel->m_Times = m_Medals.getKnownTimes(m_TrackFile, car, handling, m_MedalConditions);
 			m_MedalPanel->m_Medal = medal;
 			m_MedalPanel->m_Best = m_Medals.getMedal(m_TrackFile, car, handling, m_MedalConditions);
-			m_MedalPanel->m_Finished = times[i].time >= 0.0;
+			m_MedalPanel->m_Time = times[i].time;
+			m_MedalPanel->m_Car = getCarName(car);
 		}
 		first = false;
 	}

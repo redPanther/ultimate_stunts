@@ -84,6 +84,10 @@ msgid "%s is not a track of this game"
 msgstr "%s ist keine Strecke dieses Spiels"
 
 #, c-format
+msgid "%s: %.2f s missing"
+msgstr "Für %s fehlen %.2f s"
+
+#, c-format
 msgid "%s: %s or faster"
 msgstr "%s: %s oder schneller"
 
@@ -231,11 +235,18 @@ msgid "Beginner's cup"
 msgstr "Anfängerpokal"
 
 #, c-format
+msgid "Best medal of all cars: %s"
+msgstr "Beste Medaille aller Autos: %s"
+
+#, c-format
 msgid "Best place: %d"
 msgstr "Bester Platz: %d"
 
 msgid "Best result: "
 msgstr "Bestes Ergebnis: "
+
+msgid "Best time of all cars: "
+msgstr "Bestzeit aller Autos: "
 
 msgid "Best time replay"
 msgstr "Bestzeit ansehen"
@@ -963,8 +974,8 @@ msgstr "Schnellstraße, Einfahrt"
 msgid "Highway road, jump"
 msgstr "Schnellstraße, Schanze"
 
-msgid "Hiscore"
-msgstr "Bestenliste"
+msgid "Hiscore: all cars"
+msgstr "Bestenliste – alle Autos"
 
 #, c-format
 msgid "Hold %s: turn back time"
@@ -1216,6 +1227,10 @@ msgstr "Medaille: %s"
 
 msgid "Medals"
 msgstr "Medaillen"
+
+#, c-format
+msgid "Medals with this car: %s"
+msgstr "Medaillen mit: %s"
 
 msgid "Medium"
 msgstr "Mittel"
@@ -2399,6 +2414,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Gearbox    : "
 #~ msgstr "Getriebe  : "
+
+#~ msgid "Hiscore"
+#~ msgstr "Bestenliste"
 
 #~ msgid "How braking and steering influence each other."
 #~ msgstr "Wie sich Bremsen und Lenken beeinflussen."

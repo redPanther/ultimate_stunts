@@ -22,6 +22,7 @@
 
 CString getMedalName(EMedal medal); //in the language of the user
 CString getMedalTime(const SMedalTimes &times, EMedal medal);
+SUIColor getMedalColor(EMedal medal, float alpha = 1.0);
 void drawMedal(float x, float y, float size, EMedal medal, float alpha = 1.0);
 
 //All three with their times, in one line around x,y. The ones that have not been won are dark.
@@ -33,7 +34,8 @@ class CMedalPanel : public CWidget
 public:
 	SMedalTimes m_Times;
 	EMedal m_Medal = eNoMedal, m_Best = eNoMedal; //of this race, and of all races with this car
-	bool m_Finished = false;
+	float m_Time = -1.0; //of this race, negative: not finished
+	CString m_Car; //the medals are only for this one
 
 	int onRedraw() override;
 };
