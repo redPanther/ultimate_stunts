@@ -67,6 +67,9 @@ public:
 	void redo();
 
 	bool load();
+	void create(); //a new track: only grass and a start
+	bool hasChanges() const { return m_SavedIndex != int(m_UndoIndex); } //that are not in a file
+	void loadAllTiles(); //so that they can be chosen; behind those of the track
 	bool import(const CString &filename);
 	bool save();
 
@@ -74,11 +77,13 @@ public:
 	bool saveCopy(const CString &filename);
 
 	bool deleteTile(int ID);
-	bool deleteUnusedTiles();
 
 protected:
+	bool loadFile(const CString &filename);
+	bool deleteUnusedTiles();
 	vector<CEditTrack> m_UndoHistory;
 	unsigned int m_UndoIndex = 0;
+	int m_SavedIndex = 0; //-1: not in the history
 
 	CEditTrack *m_FutureTrack;
 

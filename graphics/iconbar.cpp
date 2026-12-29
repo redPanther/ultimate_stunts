@@ -74,6 +74,14 @@ int CIconBar::onRedraw()
 		float cx = x + 0.5 * w, cy = y + labelH + 0.5 * (h - labelH);
 		if(m_Icons[i].ID == CIconList::eTestDrive)
 			uiArrow(cx, cy, 0.55 * size, SUIColor(0.35, 0.95, 0.45));
+		else if(m_Icons[i].ID == CIconList::eNew)
+		{
+			//An empty sheet with a plus
+			const float s = 0.9 * size, thick = 0.14 * s, length = 0.5 * s;
+			uiRoundRect(cx - 0.39 * s, cy - 0.5 * s, 0.78 * s, s, 0.1 * s, SUIColor(0.94, 0.96, 1.0));
+			uiRoundRect(cx - 0.5 * length, cy - 0.5 * thick, length, thick, 0.0, SUIColor(0.05, 0.60, 0.20));
+			uiRoundRect(cx - 0.5 * thick, cy - 0.5 * length, thick, length, 0.0, SUIColor(0.05, 0.60, 0.20));
+		}
 		else
 		{
 			glPushMatrix();

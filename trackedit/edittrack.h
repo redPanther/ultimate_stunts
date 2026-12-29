@@ -65,7 +65,7 @@ protected:
 	CString hexStr(unsigned char x);
 
 	//Check whether we need a textures section in the saved file
-	bool needsTextureSection() const;
+	static bool needsTextureSection(const vector<CDataObject *> &tiles);
 };
 
 #endif

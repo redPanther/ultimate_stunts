@@ -103,7 +103,7 @@ void CWidget::drawBackground()
 	glEnd();
 }
 
-bool CWidget::isInWidget(int x, int y)
+bool CWidget::isInWidget(int x, int y) const
 {
 	return x >= m_X && x < m_X + m_W && y >= m_Y && y < m_Y + m_H;
 }
@@ -133,7 +133,7 @@ void CWidget::drawScrollbar()
 	uiEnd();
 }
 
-bool CWidget::isInScrollbar(int x, int /*y*/)
+bool CWidget::isInScrollbar(int x, int /*y*/) const
 {
 	if(m_RequestH < m_H) return false; //no scrollbar
 

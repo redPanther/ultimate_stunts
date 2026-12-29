@@ -12,6 +12,11 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - The Jeep, the monster truck and the old Ford rolled over in fast corners. Now they stay on their wheels, and are faster on most tracks. Their old best times can be beaten more easily.
 - The mouse pointer was small and hard to see, above all on large screens. Now it is white with a dark border, and grows with the window.
 
+### Added
+
+- **Track editor:** the button "New" starts an empty track.
+- **Track editor:** all tiles are always there, sorted by groups. Before, only those of the loaded track could be seen. Point at one to see its name. A saved track only contains the tiles that it uses.
+
 ## 1.0.0-rc3 – 2026-12-28
 
 See also the [release notes](doc/releases/1.0.0-rc3.md).

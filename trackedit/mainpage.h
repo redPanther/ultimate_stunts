@@ -54,7 +54,7 @@ public:
 
 	void enableTestDrive(); //adds an icon for it
 
-	void resetCameraPosition();
+	void beginTrack(); //after another one has been loaded
 	void updateDocInfo(); //e.g. filename
 
 	//in case it is disabled by someone else,

@@ -122,9 +122,6 @@ msgstr ""
 msgid "Adaptive"
 msgstr ""
 
-msgid "Add a new tile"
-msgstr ""
-
 msgid "Add a player"
 msgstr ""
 
@@ -297,7 +294,13 @@ msgstr ""
 msgid "Bridge road corner, mid piece"
 msgstr ""
 
+msgid "Bridges and tunnels"
+msgstr ""
+
 msgid "Bronze"
+msgstr ""
+
+msgid "Buildings and plants"
 msgstr ""
 
 msgid "But my jumps are nicer."
@@ -394,6 +397,9 @@ msgstr ""
 msgid "Change tiles collection"
 msgstr ""
 
+msgid "Changes that you haven't saved will be lost. Start a new track?"
+msgstr ""
+
 msgid "Changes the pitch of passing cars."
 msgstr ""
 
@@ -449,6 +455,9 @@ msgid "Cliff road entrance bottom"
 msgstr ""
 
 msgid "Cliff road entrance bottom 2"
+msgstr ""
+
+msgid "Cliffs, canyon, pyramid"
 msgstr ""
 
 msgid "Climb bridge section"
@@ -558,6 +567,9 @@ msgid "Corkscrew bridge right 3"
 msgstr ""
 
 msgid "Corkscrew bridge right 4"
+msgstr ""
+
+msgid "Corners"
 msgstr ""
 
 msgid "Could not find a server. Do you want to set it manually?"
@@ -824,6 +836,9 @@ msgstr ""
 msgid "Frame rate: %.1f FPS"
 msgstr ""
 
+msgid "From packages"
+msgstr ""
+
 msgid "Front wheels"
 msgstr ""
 
@@ -899,6 +914,9 @@ msgstr ""
 msgid "Greek temple"
 msgstr ""
 
+msgid "Ground and water"
+msgstr ""
+
 msgid "Halloween"
 msgstr ""
 
@@ -928,6 +946,9 @@ msgid "Higher values are sharper, but need more memory."
 msgstr ""
 
 msgid "Higher values are slower."
+msgstr ""
+
+msgid "Highway and banked corners"
 msgstr ""
 
 msgid "Highway road"
@@ -1247,6 +1268,9 @@ msgstr ""
 msgid "Network game"
 msgstr ""
 
+msgid "New"
+msgstr ""
+
 msgid "New Year"
 msgstr ""
 
@@ -1255,6 +1279,9 @@ msgstr ""
 
 #, c-format
 msgid "New tiles: %d (%s)"
+msgstr ""
+
+msgid "New track"
 msgstr ""
 
 msgid "Next race"
@@ -1519,9 +1546,6 @@ msgstr ""
 msgid "Reflections: all sides"
 msgstr ""
 
-msgid "Remove unused tiles"
-msgstr ""
-
 #, c-format
 msgid "Repair (%d%% damage)"
 msgstr ""
@@ -1548,6 +1572,9 @@ msgid "Return to main menu"
 msgstr ""
 
 msgid "Right"
+msgstr ""
+
+msgid "Road"
 msgstr ""
 
 msgid "Road on a hill slope"

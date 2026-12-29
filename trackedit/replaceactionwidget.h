@@ -37,10 +37,12 @@ public:
 	//Turns the tile so that it continues the road, if that is switched on.
 	//To be called when the cursor has moved.
 	void autoRotate();
+
+	void selectTile(const CString &file);
 	bool m_AutoRotate = true;
 
-	//What the icon under the mouse does, or the name of the selected tile
-	CString getDescription() const;
+	//What the icon under the mouse does, or the name of the tile there
+	CString getDescription(int x, int y) const;
 
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onMouseMove(int x, int y, unsigned int buttons) override;
