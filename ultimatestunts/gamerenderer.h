@@ -24,6 +24,7 @@
 #include "raceeffects.h"
 #include "rearlights.h"
 #include "holidayscene.h"
+#include "menuroad.h"
 #include "signs.h"
 #include "codriver.h"
 #include "signpost.h"
@@ -66,6 +67,10 @@ public:
 
 	//The whole track is seen from far away
 	bool m_Overview = false;
+
+	//This road is shown instead of the track
+	CMenuRoad m_MenuRoad;
+	bool m_ShowMenuRoad = false;
 
 	//Something covers this part of the picture at the lower side, so the middle is higher
 	float m_CoveredPart = 0.0;
@@ -141,6 +146,7 @@ protected:
 	void viewTrack_normal();
 	int findGroundTile(bool &plain) const;
 	void setGroundColor(const CVector &ambient, const CVector &light);
+	bool isMenuRoadVisible() const { return m_ShowMenuRoad && m_MenuRoad.isPlaced(); }
 	void viewSurroundings(); //the land outside the track
 	void viewRetroGround(); //up to the horizon
 	void viewTrack_displaylist();
