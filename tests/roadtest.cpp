@@ -145,13 +145,14 @@ static bool load(CHeadlessGame &game, CPlayer &player, const char *car, const ch
 	return false;
 }
 
-//Is there a wall in the picture of a sign? Its size is in ultimatestunts/signs.cpp. The railing of a bridge is lower
+//Is there a wall in the picture of a sign? Its size is in ultimatestunts/signs.cpp
 static bool isInWall(const SRoadSign &s)
 {
 	const CVector side = 1.25 * s.facing.crossProduct(CVector(0, 1, 0)).normal();
-	for(float height : {2.3, 3.3, 4.2, 5.0})
+	const std::vector<float> board = {s.height, s.height + 0.8f, s.height + 1.6f, s.height + 2.4f}, sign = {2.3, 3.3, 4.2, 5.0};
+	for(float height : s.isChevron() ? board : sign)
 	{
-		if(s.isChevron() ? height != 3.3f : (height < 3.0 && s.speed == 0)) continue;
+		if(!s.isChevron() && height < 3.0 && s.speed == 0) continue;
 		const CVector a = s.position + CVector(0, height, 0) - side, b = a + 2.0 * side;
 		//Faces can only be seen from one side
 		for(const auto &[from, to] : {std::make_pair(a, b), std::make_pair(b, a)})
@@ -188,7 +189,7 @@ static void testSigns(const char *track)
 		for(const SLinePoint &p : line)
 			if((p.pos - s.position).abs() < 4.0) clear = false;
 		if(getenv("ROADTEST_VERBOSE") != nullptr)
-			fprintf(stderr, "     type %2d speed %3d at %.2f %.2f %.2f\n", s.type, s.speed, s.position.x / TILESIZE, s.position.y, s.position.z / TILESIZE);
+			fprintf(stderr, "     type %2d speed %3d height %.1f at %.2f %.2f %.2f\n", s.type, s.speed, s.height, s.position.x / TILESIZE, s.position.y, s.position.z / TILESIZE);
 	}
 	//A car flies after a crest, so a corner behind it needs a warning with a low speed
 	int crests = 0, warned = 0;

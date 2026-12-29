@@ -45,6 +45,7 @@ struct SRoadSign
 
 	CVector position; //on the ground
 	CVector facing; //towards the driver, horizontal
+	float height = 0.0; //m, of the lower edge; only for boards, which are higher behind walls
 	int speed = 0; //km/h, 0 = none
 	bool recommended = false; //go at least this fast, instead of at most
 
