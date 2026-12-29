@@ -327,6 +327,14 @@ add_test(NAME tilelist
   COMMAND tilelisttest --conf=${CMAKE_CURRENT_BINARY_DIR}/tilelist/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tilelist)
 
+# The track editor raises and lowers the land.
+add_executable(terraintest terraintest.cpp)
+target_link_libraries(terraintest PRIVATE us_trackedit)
+add_test_conf(terrain)
+add_test(NAME terrain
+  COMMAND terraintest --conf=${CMAKE_CURRENT_BINARY_DIR}/terrain/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/terrain)
+
 # Packages with tiles and tracks: import, export and wrong ones.
 add_executable(packagetest packagetest.cpp)
 target_link_libraries(packagetest PRIVATE us_trackedit)

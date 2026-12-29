@@ -1192,6 +1192,12 @@ msgstr "Looping, oben"
 msgid "Low"
 msgstr "Niedrig"
 
+msgid "Lower"
+msgstr "Senken"
+
+msgid "Lower the land (Shift + Page down)"
+msgstr "Das Land senken (Umschalt + Bild ab)"
+
 msgid "Manual"
 msgstr "Manuell"
 
@@ -1319,6 +1325,12 @@ msgstr "Keins"
 
 msgid "Normal"
 msgstr "Normal"
+
+msgid "Not possible: only grass, shores and straight roads can become slopes"
+msgstr "Geht nicht: Nur Wiese, Ufer und gerade Straßen können zum Hang werden"
+
+msgid "Not possible: this would be deeper than the water"
+msgstr "Geht nicht: Das wäre tiefer als das Wasser"
 
 msgid "Now"
 msgstr "Jetzt"
@@ -1503,6 +1515,12 @@ msgstr "Rennen"
 
 msgid "Rain"
 msgstr "Regen"
+
+msgid "Raise"
+msgstr "Heben"
+
+msgid "Raise the land (Shift + Page up)"
+msgstr "Das Land heben (Umschalt + Bild auf)"
 
 msgid "Ramp of a bridge"
 msgstr "Brückenrampe"

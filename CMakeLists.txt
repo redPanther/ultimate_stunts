@@ -160,7 +160,7 @@ add_library(us_trackedit STATIC
   trackedit/replaceaction.cpp trackedit/replaceactionwidget.cpp
   trackedit/resizeaction.cpp trackedit/routetracker.cpp
   trackedit/scenerypreview.cpp trackedit/tecamera.cpp trackedit/tegui.cpp
-  trackedit/temanager.cpp trackedit/terenderer.cpp trackedit/tetile.cpp
+  trackedit/temanager.cpp trackedit/terenderer.cpp trackedit/terrain.cpp trackedit/tetile.cpp
   trackedit/tilegroups.cpp trackedit/tileselect.cpp trackedit/trackdocument.cpp
   trackedit/trackimport.cpp trackedit/trkfile.cpp)
 target_include_directories(us_trackedit PUBLIC trackedit)

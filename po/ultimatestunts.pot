@@ -1192,6 +1192,12 @@ msgstr ""
 msgid "Low"
 msgstr ""
 
+msgid "Lower"
+msgstr ""
+
+msgid "Lower the land (Shift + Page down)"
+msgstr ""
+
 msgid "Manual"
 msgstr ""
 
@@ -1318,6 +1324,12 @@ msgid "None"
 msgstr ""
 
 msgid "Normal"
+msgstr ""
+
+msgid "Not possible: only grass, shores and straight roads can become slopes"
+msgstr ""
+
+msgid "Not possible: this would be deeper than the water"
 msgstr ""
 
 msgid "Now"
@@ -1502,6 +1514,12 @@ msgid "Races"
 msgstr ""
 
 msgid "Rain"
+msgstr ""
+
+msgid "Raise"
+msgstr ""
+
+msgid "Raise the land (Shift + Page up)"
 msgstr ""
 
 msgid "Ramp of a bridge"

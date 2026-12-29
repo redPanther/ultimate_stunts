@@ -44,6 +44,9 @@ public:
 	//What the icon under the mouse does, or the name of the tile there
 	CString getDescription(int x, int y) const;
 
+	//Why the last action did nothing, or an empty string
+	const CString &getMessage() const { return m_Message; }
+
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 	int onMouseMove(int x, int y, unsigned int buttons) override;
 	int onResize(int x, int y, int w, int h) override;
@@ -52,7 +55,10 @@ public:
 
 protected:
 	CTileSelect m_TileSelect;
-	CIconBar m_IconBar;
+	CIconBar m_IconBar, m_LandBar;
+	CString m_Message;
+
+	void changeLand(int step); //1 = higher, -1 = lower
 
 	void rotate();
 	void insert();

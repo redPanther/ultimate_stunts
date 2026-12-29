@@ -137,7 +137,9 @@ void CMainPage::updateDocInfo()
 void CMainPage::updateHint()
 {
 	CString text;
-	if(m_IconBar->m_Selected != CIconList::eNone && m_IconBar->isInWidget(m_MouseX, m_MouseY))
+	if(m_ActionWidget->getMessage() != "")
+		text = m_ActionWidget->getMessage();
+	else if(m_IconBar->m_Selected != CIconList::eNone && m_IconBar->isInWidget(m_MouseX, m_MouseY))
 		text = m_IconBar->m_Description;
 	else if(m_ActionWidget->isInWidget(m_MouseX, m_MouseY))
 		text = m_ActionWidget->getDescription(m_MouseX, m_MouseY);
@@ -249,6 +251,7 @@ int CMainPage::onKeyPress(int key)
 
 		//Action-based key handling
 		int action_ret = m_ActionWidget->onKeyPress(key);
+		m_Camera->setTargetPos(theTrackDocument->getCursorPos()); //the land could be higher or lower now
 		if(action_ret != 0) return action_ret;
 
 		//Otherwise, default key handling
@@ -361,7 +364,11 @@ int CMainPage::onMouseClick(int x, int y, unsigned int buttons)
 	}
 
 	if(m_ActionWidget->isInWidget(x, y))
-		return m_ActionWidget->onMouseClick(x, y, buttons);
+	{
+		const int ret = m_ActionWidget->onMouseClick(x, y, buttons);
+		m_Camera->setTargetPos(theTrackDocument->getCursorPos());
+		return ret;
+	}
 
 	if(m_Compass->isInWidget(x, y))
 		if(m_Compass->onMouseClick(x, y, buttons) & WIDGET_QUIT)
