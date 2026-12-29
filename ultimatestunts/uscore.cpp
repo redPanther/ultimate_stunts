@@ -402,6 +402,7 @@ bool CUSCore::loadScene(const CString &trackfile, const CObjectChoice &car)
 	//In the middle of the road instead of on its lane, so that the picture is symmetric.
 	//A bit further, so that the gate of the start is behind the camera
 	CCar *own = (CCar *)theWorld->getMovingObject(0);
+	m_Renderer->m_MenuRoad.place(*own, 12);
 	const CVector right = own->m_OrientationMatrix * CVector(1, 0, 0);
 	const CVector tile(TILESIZE * roundf(own->m_Position.x / TILESIZE), 0, TILESIZE * roundf(own->m_Position.z / TILESIZE));
 	own->m_Position += (tile - own->m_Position).dotProduct(CVector(right.x, 0, right.z)) * CVector(right.x, 0, right.z);
@@ -425,8 +426,9 @@ void CUSCore::drawScene(eSceneView view, float shiftX, float shiftY)
 
 	m_Renderer->m_ShowNames = false;
 	m_Renderer->m_Overview = view == eWholeTrack;
+	m_Renderer->m_ShowMenuRoad = view == eBehindCar;
 	renderWith(m_SceneCamera);
-	m_Renderer->m_Overview = false;
+	m_Renderer->m_Overview = m_Renderer->m_ShowMenuRoad = false;
 	m_Renderer->m_ShowNames = true;
 }
 
@@ -554,6 +556,7 @@ bool CUSCore::loadTrackData()
 {
 	if(!CGameCore::loadTrackData()) return false;
 
+	if(m_LoadingScene) m_Renderer->m_MenuRoad.loadTiles();
 	printf("---Graphics track data\n");
 	m_Renderer->loadTrackData();
 	return true;

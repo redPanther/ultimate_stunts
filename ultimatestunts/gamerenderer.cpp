@@ -34,6 +34,7 @@
 
 #include "timer.h"
 
+#define MENU_PLACES 75.0f //m; the holiday decoration at the start also fits to the road of the menu
 
 //TODO: remove this when not debugging
 CTimer _DebugTimer;
@@ -164,6 +165,7 @@ bool CGameRenderer::loadTrackData()
 
 void CGameRenderer::unloadTrackData()
 {
+	m_MenuRoad.clear();
 	m_GraphicWorld->unloadWorld();
 }
 
@@ -338,7 +340,9 @@ void CGameRenderer::updateShadowMaps()
 		int tiles = 1 + int((range + 2 * TILESIZE) / TILESIZE);
 		int cx = int(0.5 + center.x / TILESIZE), cz = int(0.5 + center.z / TILESIZE);
 
-		for(int x = max(0, cx - tiles); x <= min(track->m_L - 1, cx + tiles); x++)
+		const bool menuRoad = isMenuRoadVisible();
+		if(menuRoad) m_MenuRoad.draw(*m_GraphicWorld, m_Settings, nullptr, center, range, cascade == 0 ? 1 : 3);
+		for(int x = max(0, cx - tiles); !menuRoad && x <= min(track->m_L - 1, cx + tiles); x++)
 			for(int z = max(0, cz - tiles); z <= min(track->m_W - 1, cz + tiles); z++)
 				for(int h = 0; h < track->m_H; h++)
 				{
@@ -375,8 +379,9 @@ void CGameRenderer::updateShadowMaps()
 			}
 		}
 
-		m_Signs.draw(center, 1.5 * m_Shader->getShadowRadius());
-		m_Holiday.drawPlaces(center, 1.5 * m_Shader->getShadowRadius());
+		const float places = 1.5 * m_Shader->getShadowRadius();
+		if(!menuRoad) m_Signs.draw(center, places);
+		m_Holiday.drawPlaces(center, menuRoad ? std::min(places, MENU_PLACES) : places);
 
 		m_Shader->endShadowMap();
 	}
@@ -747,7 +752,13 @@ void CGameRenderer::renderScene()
 
 	//Draw the track
 	if(m_Overview && m_UpdateBodyReflection < 0) viewSurroundings();
-	if(m_Settings.m_TrackDisplayList)
+	const float range = TILESIZE * m_Settings.m_VisibleTiles;
+	const bool menuRoad = isMenuRoadVisible();
+	if(menuRoad)
+	{
+		m_MenuRoad.draw(*m_GraphicWorld, m_Settings, m_GraphicWorld->m_EnvMap, camera, range, 0);
+	}
+	else if(m_Settings.m_TrackDisplayList)
 	{
 		viewTrack_displaylist();
 	}
@@ -758,8 +769,8 @@ void CGameRenderer::renderScene()
 
 	if(m_UpdateBodyReflection < 0)
 	{
-		m_Signs.draw(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
-		if(!m_Overview) m_Holiday.drawPlaces(m_Camera->getPosition(), TILESIZE * m_Settings.m_VisibleTiles);
+		if(!menuRoad) m_Signs.draw(camera, range);
+		if(!m_Overview) m_Holiday.drawPlaces(camera, menuRoad ? MENU_PLACES : range);
 	}
 
 	if(!m_Settings.m_ReflectionDrawMovingObjects && m_UpdateBodyReflection >= 0)
@@ -1085,12 +1096,13 @@ void CGameRenderer::viewSurroundings()
 {
 	const CTrack *track = theWorld->getTrack();
 	bool plain;
-	const int model = findGroundTile(plain);
+	const bool menu = isMenuRoadVisible();
+	const int model = menu ? m_MenuRoad.getGroundModel() : findGroundTile(plain);
 	if(model == 0) return;
 
 	const float scale = 200.0;
 	glPushMatrix();
-	glTranslatef(0.5 * TILESIZE * track->m_L, -1.0, 0.5 * TILESIZE * track->m_W);
+	glTranslatef(0.5 * TILESIZE * track->m_L, (menu ? m_MenuRoad.getHeight() : 0.0) - 1.0, 0.5 * TILESIZE * track->m_W);
 	glScalef(scale, 1.0, scale);
 	m_GraphicWorld->getTile(model)->draw(&m_Settings, nullptr, 4, theWorld->m_LastTime);
 	glPopMatrix();
