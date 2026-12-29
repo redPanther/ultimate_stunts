@@ -23,15 +23,15 @@
 #include "songinfo.h"
 
 /*
-The front of a car radio, like in the nineties. It comes in from the left side when another song starts,
-and leaves when the title could be read.
+The front of a car radio, like in the nineties. It comes up at the lower edge when another song
+starts, between the gauges, and leaves when the title could be read.
 */
 class CCarRadio
 {
 public:
 	void show(const SSongInfo &song, const CString &source); //source: like "CD  TR 03"
 	void hide() { m_Visible = false; }
-	void draw(float height); //of the window
+	void draw(float middle, float bottom); //its place in the window
 
 private:
 	bool m_Visible = false;

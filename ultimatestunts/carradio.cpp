@@ -44,7 +44,7 @@ float CCarRadio::getScrollTime() const
 	return m_Dots.size() > COLUMNS ? (m_Dots.size() - COLUMNS) / SPEED : 0.0;
 }
 
-void CCarRadio::draw(float height)
+void CCarRadio::draw(float middle, float bottom)
 {
 	if(!m_Visible) return;
 	const float time = 0.001 * (SDL_GetTicks() - m_StartTime), leave = SLIDE_TIME + WAIT_TIME + getScrollTime() + READ_TIME;
@@ -57,7 +57,7 @@ void CCarRadio::draw(float height)
 	in = in * in * (3.0 - 2.0 * in);
 
 	const float u = uiUnit(), w = 288.0 * u, h = 64.0 * u;
-	const float x = 12.0 * u - (1.0 - in) * (w + 14.0 * u), y = 0.50 * height; //below the track map
+	const float x = middle - 0.5 * w, y = bottom + 10.0 * u - (1.0 - in) * (bottom + h + 14.0 * u);
 	const SUIColor light(0.42, 1.0, 0.72), off(0.09, 0.20, 0.17), label(0.62, 0.65, 0.68);
 	uiBeginOverlay();
 
