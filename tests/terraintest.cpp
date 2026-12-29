@@ -1,8 +1,8 @@
 //The track editor raises and lowers the land. The real models of the tiles must fit together afterwards.
 #include <cmath>
 #include <cstdio>
-#include <cstdlib>
 #include <map>
+#include <random>
 
 #include "edittrack.h"
 #include "glbfile.h"
@@ -39,6 +39,13 @@ protected:
 };
 
 static int numErrors = 0;
+
+//rand() is different on every system
+static std::mt19937 generator(1);
+static int getRandom()
+{
+	return generator() >> 1;
+}
 
 static void check(bool ok, const char *what)
 {
@@ -141,7 +148,7 @@ static int getNumWalls(CEditTrack &track, CDataManager &manager)
 	return ret;
 }
 
-static void set(CEditTrack &track, CDataManager &manager, int x, int z, const char *file, int rotation = 0, int height = 0)
+static void setTile(CEditTrack &track, CDataManager &manager, int x, int z, const char *file, int rotation = 0, int height = 0)
 {
 	STile tile;
 	tile.m_Model = manager.loadObject(file, CParamList(), CDataObject::eTileModel);
@@ -189,9 +196,9 @@ int main(int argc, char *argv[])
 
 	//A road
 	track = flat;
-	set(track, manager, 5, 5, "tiles/roadhoriz.conf");
-	set(track, manager, 5, 6, "tiles/roadhoriz.conf", 2);
-	set(track, manager, 5, 4, "tiles/roadhoriz.conf");
+	setTile(track, manager, 5, 5, "tiles/roadhoriz.conf");
+	setTile(track, manager, 5, 6, "tiles/roadhoriz.conf", 2);
+	setTile(track, manager, 5, 4, "tiles/roadhoriz.conf");
 	check(change(5, 5, 1) && at(5, 5) == "roadhoriz/0/1" && at(5, 6) == "roaddiag/0/0" && at(5, 4) == "roaddiag/2/0", "a road goes over the hill");
 	check(change(5, 5, -1) && at(5, 5) == "roadhoriz/0/0" && at(5, 6) == "roadhoriz/0/0" && at(5, 4) == "roadhoriz/2/0", "and is flat again");
 	const CString before = at(4, 5);
@@ -199,14 +206,14 @@ int main(int argc, char *argv[])
 
 	//A building
 	track = flat;
-	set(track, manager, 5, 5, "tiles/church.conf", 1);
+	setTile(track, manager, 5, 5, "tiles/church.conf", 1);
 	check(change(5, 5, 1) && at(5, 5) == "church/1/1", "a building is raised with the land");
 	check(!change(5, 4, -1), "a building can't become a slope");
 
 	//Water, as deep as in other tracks
 	track = flat;
 	check(change(10, 10, -1) && height == -1, "a hollow");
-	set(track, manager, 10, 10, "tiles/water1.conf", 0, -1);
+	setTile(track, manager, 10, 10, "tiles/water1.conf", 0, -1);
 	check(change(11, 10, -1) && at(11, 10) == "water1/0/-1" && at(12, 10) == "wateredge3/3/-1", "water flows into lower land");
 	check(at(10, 10) == "water1/0/-1" && getNumGaps(track, manager) == 0, "the lake has no gaps");
 	check(at(10, 9).mid(0, 9) == "wateredge", "also into the old shore");
@@ -220,13 +227,13 @@ int main(int argc, char *argv[])
 	change(10, 10, -1);
 	change(11, 10, -1);
 	change(12, 10, -1);
-	set(track, manager, 10, 10, "tiles/water1.conf", 0, -1);
+	setTile(track, manager, 10, 10, "tiles/water1.conf", 0, -1);
 	check(change(12, 10, -1) && height == -1 && at(11, 10) == "water1/0/-1" && at(12, 10) == "water1/0/-1" && getNumWalls(track, manager) == 0,
 		"lowering land lets the water in");
 	check(!change(12, 10, -1), "but only once");
 	track = flat;
 	change(10, 10, -1);
-	set(track, manager, 10, 10, "tiles/water1.conf", 0, -1);
+	setTile(track, manager, 10, 10, "tiles/water1.conf", 0, -1);
 	check(change(10, 10, -1) && at(9, 10).mid(0, 10) == "wateredge3" && at(9, 9).mid(0, 9) == "wateredge" && getNumWalls(track, manager) == 0,
 		"lowering the water makes its shores");
 
@@ -238,11 +245,12 @@ int main(int argc, char *argv[])
 	//At random, but always the same
 	track = flat;
 	track.m_Track[track.m_H * (15 + track.m_W * 15)] = track.m_Track[0]; //without the start
-	srand(1);
 	int changed = 0, gaps = 0;
 	for(int i = 0; i < 400; i++)
 	{
-		if(change(rand() % track.m_L, rand() % track.m_W, rand() % 3 == 0 ? -1 : 1)) changed++;
+		//One after the other, because the order of arguments is different in every compiler
+		const int x = getRandom() % track.m_L, z = getRandom() % track.m_W;
+		if(change(x, z, getRandom() % 3 == 0 ? -1 : 1)) changed++;
 		gaps += getNumGaps(track, manager);
 	}
 	printf("%d changes, %d layers\n", changed, track.m_H);
@@ -276,10 +284,16 @@ int main(int argc, char *argv[])
 		else if(hollowX >= 0)
 		{
 			const CEditTrack old = track;
-			set(track, manager, hollowX, hollowZ, "tiles/water1.conf", 0, hollow);
+			setTile(track, manager, hollowX, hollowZ, "tiles/water1.conf", 0, hollow);
 			if(!change(hollowX, hollowZ, -1)) track = old; //beside a deeper place
 		}
-		if(!change(6 + rand() % 9, 6 + rand() % 9, rand() % 5 < 3 ? -1 : 1)) refused++;
+		else
+		{
+			track = flat;
+			change(10, 10, -1);
+		}
+		const int x = 6 + getRandom() % 9, z = 6 + getRandom() % 9;
+		if(!change(x, z, getRandom() % 5 < 3 ? -1 : 1)) refused++;
 		gaps += getNumGaps(track, manager);
 		walls += getNumWalls(track, manager);
 	}
