@@ -157,6 +157,7 @@ bool CGameRenderer::loadTrackData()
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, light_color);
 	glLightfv(GL_LIGHT0, GL_SPECULAR, specular_color);
 	glLightfv(GL_LIGHT1, GL_AMBIENT, ambient_color);
+	setGroundColor(ambCol, lightCol);
 
 	return true;
 }
@@ -1065,10 +1066,10 @@ void CGameRenderer::viewTrack_displaylist()
 	//TODO: find some way to delete unused lists
 }
 
-void CGameRenderer::viewSurroundings()
+//The most common tile on the ground, or 0. It is seen from far away or very large, and trees and roads
+//would be very large too, so it should be flat, with only one material.
+int CGameRenderer::findGroundTile(bool &plain) const
 {
-	//The most common tile on the ground, very large. Trees and roads would be very large too, so it
-	//should be flat, with only one material.
 	auto isPlain = [](const CTileModel &tile)
 	{
 		if(tile.m_Faces.empty() || tile.m_OBB_max.y - tile.m_OBB_min.y > 0.1) return false;
@@ -1080,7 +1081,7 @@ void CGameRenderer::viewSurroundings()
 	for(int i = 0; i < track->m_L * track->m_W; i++)
 		if(track->m_Track[i * track->m_H].m_Model > 0) number[track->m_Track[i * track->m_H].m_Model]++;
 	int model = 0;
-	bool plain = false;
+	plain = false;
 	for(const auto &n : number)
 	{
 		const bool p = isPlain(*theWorld->getTileModel(n.first));
@@ -1088,6 +1089,33 @@ void CGameRenderer::viewSurroundings()
 		model = n.first;
 		plain = p;
 	}
+	return model;
+}
+
+//The land below the horizon looks like the ground of the track
+void CGameRenderer::setGroundColor(const CVector &ambient, const CVector &light)
+{
+	bool plain;
+	const int model = findGroundTile(plain);
+	if(!plain) return; //then it has the color of the picture
+
+	const CMaterial *material = theWorld->getTileModel(model)->m_Faces.front().material;
+	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMaterial); i++)
+		if(theWorld->getMaterial(i) == material)
+		{
+			const CVector c = ((const CTexture *)m_GraphicWorld->getObject(CDataObject::eMaterial, i))->getColor();
+			const float height = std::max(0.0f, -theWorld->getTrack()->m_Environment.m_LightDirection.normal().y);
+			const CVector l = 1.1 * (ambient + CVector(0.2, 0.2, 0.2)) + height * light; //like in the shader; 0.2 is the default of OpenGL
+			m_GraphicWorld->m_Background->setGroundColor(CVector(c.x * l.x, c.y * l.y, c.z * l.z));
+			return;
+		}
+}
+
+void CGameRenderer::viewSurroundings()
+{
+	const CTrack *track = theWorld->getTrack();
+	bool plain;
+	const int model = findGroundTile(plain);
 	if(model == 0) return;
 
 	const float scale = 200.0;

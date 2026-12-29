@@ -36,6 +36,8 @@ cat >"$dir/AppRun" <<'EOF'
 here="$(dirname "$(readlink -f "$0")")"
 export LD_LIBRARY_PATH="$here/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PATH="$here/usr/bin:$PATH"
+# OpenAL would take JACK first. PipeWire offers that too, but then the sound is not connected to any loudspeaker.
+export ALSOFT_DRIVERS="${ALSOFT_DRIVERS:-pulse,alsa,}"
 program=ustunts
 case "$1" in
   --trackedit) program=ustuntstrackedit; shift ;;

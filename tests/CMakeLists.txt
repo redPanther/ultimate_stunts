@@ -51,6 +51,14 @@ add_test(NAME handling
   COMMAND handlingtest --conf=${CMAKE_CURRENT_BINARY_DIR}/handling/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/handling)
 
+# High cars stay on their wheels.
+add_executable(rollovertest rollovertest.cpp)
+target_link_libraries(rollovertest PRIVATE us_simulation)
+add_test_conf(rollover)
+add_test(NAME rollover
+  COMMAND rollovertest --conf=${CMAKE_CURRENT_BINARY_DIR}/rollover/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rollover)
+
 # Points for jumps, rolls, loopings and drifts.
 add_executable(stunttest stunttest.cpp)
 target_link_libraries(stunttest PRIVATE us_simulation)

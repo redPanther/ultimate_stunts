@@ -24,6 +24,16 @@ This will be version 1.1.0.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 
+## 1.0.0 – not released yet
+
+### Fixed
+
+- The AppImage had no sound on systems with PipeWire that also have its JACK library.
+- Below the horizon there was sky instead of land, for example on the track "downhill" and in jumps. Now it has the color of the ground of the track.
+- Tunnels on flat land had holes: there was no ground beside them, they were invisible from outside, and the slopes of the entrance had no walls.
+- The Jeep, the monster truck and the old Ford rolled over in fast corners. Now they stay on their wheels, and are faster on most tracks. Their old best times can be beaten more easily.
+- The mouse pointer was small and hard to see, above all on large screens. Now it is white with a dark border, and grows with the window.
+
 ## 1.0.0-rc3 – 2026-12-28
 
 See also the [release notes](doc/releases/1.0.0-rc3.md).
