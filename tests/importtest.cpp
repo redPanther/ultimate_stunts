@@ -18,16 +18,20 @@ Without files: makes a track and a zip archive, and imports them.
 With files: imports them, and lets a computer player drive there.
 */
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <zlib.h>
 
+#include "aiplayercar.h"
+#include "car.h"
 #include "cfile.h"
 #include "collisionface.h"
 #include "datafile.h"
 #include "edittrack.h"
+#include "headlessgame.h"
 #include "hiscorefile.h"
 #include "lconfig.h"
 #include "material.h"
@@ -228,6 +232,45 @@ static void testTimes(const CBinBuffer &track)
 	deleteDataFile(saved);
 }
 
+//How much the nose of a car moves up and down while it drives up a spiral, in degrees; negative if it never gets there
+static float getSpiralRocking()
+{
+	CBinBuffer data = makeTrack(true);
+	data[30 * 15 + 10] = 0xb3; //the start in the other direction, so that the spiral comes before the ramp
+	const std::array<int, 3> items[] = {{20, 15, 0x75}, {21, 15, 0xff}, {20, 14, 0xfe}, {21, 14, 0xfd}, {20, 16, 0x3b}};
+	for(const std::array<int, 3> &i : items) data[30 * i[1] + i[0]] = i[2];
+	CTRKFile file;
+	if(!file.load(data) || !importStuntsTrack(file, "tracks/spiral.track")) return -1.0;
+
+	CWorld *oldWorld = theWorld;
+	float lowest = 90.0, highest = -90.0;
+	{
+		CHeadlessGame game;
+		game.m_Demo = true;
+		game.initLocalGame("tracks/spiral.track");
+		CAIPlayerCar player;
+		CObjectChoice choice;
+		choice.m_Filename = "cars/ferrarispider.conf";
+		choice.m_PlayerName = "test";
+		if(game.addPlayer(&player, choice) && game.readyAndLoad())
+		{
+			game.setStartTime();
+			const CCar *car = (const CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
+			while(theWorld->m_LastTime < 100.0 && car->m_Position.y < 0.9 * VERTSIZE && game.step(0.02))
+			{
+				if(car->m_Position.y < 0.2 * VERTSIZE) continue;
+				const float pitch = 57.2958 * asinf((car->m_OrientationMatrix * CVector(0, 0, -1)).y);
+				lowest = std::min(lowest, pitch);
+				highest = std::max(highest, pitch);
+			}
+			game.stopGame(false);
+		}
+	}
+	theWorld = oldWorld;
+	printf("Pitch in the spiral: %.1f to %.1f degrees\n", lowest, highest);
+	return highest - lowest;
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
@@ -312,6 +355,8 @@ int main(int argc, char *argv[])
 		};
 		drive({{14, 10, 0x41}, {15, 10, 0xff}}, "a computer player drives through a looping");
 		drive({{20, 15, 0x75}, {21, 15, 0xff}, {20, 14, 0xfe}, {21, 14, 0xfd}, {20, 16, 0x3b}}, "up a spiral, and down a ramp");
+		const float rocking = getSpiralRocking();
+		check(rocking >= 0.0 && rocking < 1.0, "a car doesn't rock in a spiral");
 		drive({{14, 10, 0x70}, {15, 10, 0x72}}, "past an obstacle that ends directly after its beginning");
 	}
 	{
