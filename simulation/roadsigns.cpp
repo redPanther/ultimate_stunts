@@ -23,6 +23,8 @@
 
 #define SIGN_DISTANCE 115.0 //m before a corner, if there is enough room
 #define MIN_DISTANCE 25.0
+#define GOOD_DISTANCE 70.0 //if there is no place this far before a corner, look further away
+#define MORE_DISTANCE 90.0 //for example in front of a tunnel
 #define MIN_CURVATURE (1.0 / 160.0)
 #define MIN_ANGLE 0.45 //rad; less is not a corner
 #define DOUBLE_DISTANCE 25.0 //between two corners with one sign
@@ -51,8 +53,21 @@ static bool isVisible(const CVector &from, const CVector &to)
 	return hit < 0.0 || hit > distance - 0.5;
 }
 
+//Are there no walls where the picture of a sign will be? side: to its edge. low: of the lowest part
+static bool hasRoom(const CVector &pos, const CVector &side, float low)
+{
+	for(float height : {low, 3.3f, 4.2f, 5.4f})
+		for(float sign : {1.0, -1.0}) //walls can only be seen from one side
+		{
+			const float distance = theWorld->m_Detector.getLineDistance(pos + CVector(0, height, 0) - sign * side, sign * side.normal());
+			if(distance >= 0.0 && distance < 2.0 * side.abs()) return false;
+		}
+	return true;
+}
+
 //Next to the road at a point of the line. side: 1.0 = right, -1.0 = left
-static bool findRoadside(const std::vector<CDrivingLine> &all, const CDrivingLine &line, unsigned int i, float side, CVector &result)
+//wall: only for signs, not for boards. It becomes true if there is a place, but with a wall or a ceiling
+static bool findRoadside(const std::vector<CDrivingLine> &all, const CDrivingLine &line, unsigned int i, float side, CVector &result, bool *wall = nullptr)
 {
 	CVector center = line[i].pos;
 	CVector right = side * line.getDirection(i).crossProduct(CVector(0, 1, 0));
@@ -94,9 +109,14 @@ static bool findRoadside(const std::vector<CDrivingLine> &all, const CDrivingLin
 	}
 	if(!found) return false;
 
-	//Not in a tunnel, and not on another part of the road
+	//Not in a tunnel, and not on another part of the road. Below 2.3 m, there can be the railing of a bridge.
+	//Boards can also stand behind the higher one of a corkscrew
 	float ceiling = theWorld->m_Detector.getLineDistance(result + CVector(0, 1.0, 0), CVector(0, 1, 0));
-	if(ceiling >= 0.0 && ceiling < 14.0) return false;
+	if((ceiling >= 0.0 && ceiling < 14.0) || !hasRoom(result, 1.6 * right, wall != nullptr ? 2.3 : 3.3))
+	{
+		if(wall != nullptr) *wall = true;
+		return false;
+	}
 	for(const CDrivingLine &other : all)
 		for(const SLinePoint &p : other)
 		{
@@ -296,10 +316,10 @@ static void addSigns(const std::vector<CDrivingLine> &all, const CDrivingLine &l
 			distance += (line[first].pos - line[first - 1].pos).abs();
 			first--;
 		}
-		for(int i = first; i < last && !e.isWide(); i += 2)
+		bool wall = false;
+		auto place = [&](int i)
 		{
-			if(getLineLength(line, i, last) < MIN_DISTANCE) break;
-			if(line[i].piece != SLinePoint::eNormal || fabsf(line.getCurvature(i)) > MIN_CURVATURE) continue;
+			if(line[i].piece != SLinePoint::eNormal || fabsf(line.getCurvature(i)) > MIN_CURVATURE) return false;
 			SRoadSign s;
 			s.type = e.type;
 			s.speed = e.speed;
@@ -309,12 +329,18 @@ static void addSigns(const std::vector<CDrivingLine> &all, const CDrivingLine &l
 			bool found = false;
 			for(float side : {1.0, -1.0})
 			{
-				if((found && !slow) || !findRoadside(all, line, i, side, s.position) || !isVisible(line[before].pos, s.position)) continue;
+				if((found && !slow) || !findRoadside(all, line, i, side, s.position, &wall) || !isVisible(line[before].pos, s.position)) continue;
 				addSign(s, ret);
 				found = true;
 			}
-			if(found) break;
-		}
+			return found;
+		};
+		bool found = e.isWide();
+		int i = first;
+		for(; i < last && !found && getLineLength(line, i, last) >= GOOD_DISTANCE; i += 2) found = place(i);
+		for(int j = first - 2; wall && j >= int(free) && !found && getLineLength(line, j, first) < MORE_DISTANCE; j -= 2) found = place(j);
+		for(; i < last && !found && getLineLength(line, i, last) >= MIN_DISTANCE; i += 2) found = place(i);
+		for(; wall && i < last && !found; i += 2) found = place(i); //a tunnel that ends just before the corner
 		free = std::max(free, end + 2);
 	}
 }
