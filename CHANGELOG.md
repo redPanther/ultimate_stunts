@@ -29,6 +29,7 @@ This will be version 1.1.0.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 - Cars rocked all the time in the spirals that go up like in a parking garage. Their road is smooth now.
+- Banked corners shook fast cars, because they consisted of a few large plates with a sharp bend in the middle. They are round and smooth now, and so is the road before and after them.
 
 ## 1.0.0 – 2026-12-29
 

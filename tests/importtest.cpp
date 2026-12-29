@@ -271,6 +271,57 @@ static float getSpiralRocking()
 	return highest - lowest;
 }
 
+//How fast the nose of a car moves up and down in a banked corner, in degrees/s; negative if it never gets there
+static float getBankedShaking()
+{
+	CWorld *oldWorld = theWorld;
+	double sum = 0.0;
+	int number = 0;
+	{
+		const float dt = 0.02;
+		CHeadlessGame game;
+		game.m_Demo = true;
+		game.initLocalGame("tracks/stuntpark.track");
+		CAIPlayerCar player;
+		CObjectChoice choice;
+		choice.m_Filename = "cars/f1.conf";
+		choice.m_PlayerName = "test";
+		if(game.addPlayer(&player, choice) && game.readyAndLoad())
+		{
+			game.setStartTime();
+			const CTrack *track = theWorld->getTrack();
+			const CCar *car = (const CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
+			float last = 0.0;
+			bool wasThere = false;
+			while(theWorld->m_LastTime < 60.0 && game.step(dt))
+			{
+				const int x = int(floorf(car->m_Position.x / TILESIZE + 0.5)), z = int(floorf(car->m_Position.z / TILESIZE + 0.5));
+				bool there = false;
+				if(x >= 0 && z >= 0 && x < track->m_L && z < track->m_W)
+					for(int h = 0; h < track->m_H; h++)
+					{
+						const STile &tile = track->m_Track[h + track->m_H * (z + track->m_W * x)];
+						if(tile.m_Model > 0 && theWorld->getTileModel(tile.m_Model)->getFilename().inStr("bankedcorner") >= 0) there = true;
+					}
+				const float pitch = 57.2958 * asinf((car->m_OrientationMatrix * CVector(0, 0, -1)).y);
+				if(there && wasThere)
+				{
+					sum += (pitch - last) * (pitch - last) / (dt * dt);
+					number++;
+				}
+				last = pitch;
+				wasThere = there;
+			}
+			game.stopGame(false);
+		}
+	}
+	theWorld = oldWorld;
+	if(number == 0) return -1.0;
+	const float ret = sqrt(sum / number);
+	printf("Shaking in the banked corner: %.1f degrees/s\n", ret);
+	return ret;
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
@@ -357,6 +408,8 @@ int main(int argc, char *argv[])
 		drive({{20, 15, 0x75}, {21, 15, 0xff}, {20, 14, 0xfe}, {21, 14, 0xfd}, {20, 16, 0x3b}}, "up a spiral, and down a ramp");
 		const float rocking = getSpiralRocking();
 		check(rocking >= 0.0 && rocking < 1.0, "a car doesn't rock in a spiral");
+		const float shaking = getBankedShaking();
+		check(shaking >= 0.0 && shaking < 5.0, "a car isn't shaken in a banked corner");
 		drive({{14, 10, 0x70}, {15, 10, 0x72}}, "past an obstacle that ends directly after its beginning");
 	}
 	{
