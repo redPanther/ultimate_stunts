@@ -46,6 +46,8 @@ public:
 		eResizeTrack = 13,
 		eTestDrive = 14, //not in the image
 		eNew = 15, //the same
+		eRaise = 16,
+		eLower = 17,
 		eNone
 	};
 

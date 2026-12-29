@@ -74,6 +74,25 @@ int CIconBar::onRedraw()
 		float cx = x + 0.5 * w, cy = y + labelH + 0.5 * (h - labelH);
 		if(m_Icons[i].ID == CIconList::eTestDrive)
 			uiArrow(cx, cy, 0.55 * size, SUIColor(0.35, 0.95, 0.45));
+		else if(m_Icons[i].ID == CIconList::eRaise || m_Icons[i].ID == CIconList::eLower)
+		{
+			//A hill or a hollow, and an arrow
+			const bool raise = m_Icons[i].ID == CIconList::eRaise;
+			const float s = 0.5 * size, up = raise ? 1.0 : -1.0, ay = cy + (raise ? 0.55 : 0.35) * s;
+			const SUIColor grass(0.35, 0.68, 0.22), yellow(1.0, 0.82, 0.20);
+			if(raise)
+				uiPolygon({cx - s, cy - 0.9f * s, cx + s, cy - 0.9f * s, cx + 0.45f * s, cy - 0.15f * s, cx - 0.45f * s, cy - 0.15f * s}, grass);
+			else
+			{
+				uiPolygon({cx - s, cy - 0.9f * s, cx - 0.4f * s, cy - 0.9f * s, cx - 0.4f * s, cy - 0.7f * s, cx - s, cy - 0.15f * s}, grass);
+				uiPolygon({cx + 0.4f * s, cy - 0.9f * s, cx + s, cy - 0.9f * s, cx + s, cy - 0.15f * s, cx + 0.4f * s, cy - 0.7f * s}, grass);
+				uiRoundRect(cx - 0.45 * s, cy - 0.9 * s, 0.9 * s, 0.2 * s, 0.0, grass);
+			}
+			uiRoundRect(cx - 0.13 * s, ay - 0.45 * s, 0.26 * s, 0.6 * s, 0.0, yellow);
+			const float tip = ay + up * 0.45f * s, base = ay + up * 0.02f * s;
+			if(raise) uiPolygon({cx - 0.4f * s, base, cx + 0.4f * s, base, cx, tip}, yellow);
+			else uiPolygon({cx + 0.4f * s, base - 0.2f * s, cx - 0.4f * s, base - 0.2f * s, cx, tip - 0.2f * s}, yellow);
+		}
 		else if(m_Icons[i].ID == CIconList::eNew)
 		{
 			//An empty sheet with a plus

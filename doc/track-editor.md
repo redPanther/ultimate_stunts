@@ -18,7 +18,8 @@ can also drive on the track right away.
 | Key | Mouse | Gamepad | |
 |---|---|---|---|
 | arrows | click | D-pad, left stick | move the cursor |
-| page up, page down | | LB, RB | higher, lower |
+| page up, page down | | LB, RB | move the cursor higher, lower |
+| shift + page up, shift + page down | "Raise", "Lower" | | raise, lower the land |
 | enter | click again | A | place the tile instead of the old one |
 | insert | | | add the tile to the old one |
 | delete | | left stick button | remove the tile |
@@ -42,6 +43,16 @@ choose another model.
 
 "New" makes an empty track with a start, which is also the finish. Place the road from there, until it comes back
 to the start.
+
+## Hills, valleys and lakes
+
+"Raise" and "Lower" change the land at the cursor by one level. The tiles around it become slopes, so there are no
+holes. A slope becomes flat first.
+
+- Straight roads go up and down with the land, but not to the side. Corners, stunts and buildings can't become slopes; they
+  only move as a whole, when the place where they are is raised or lowered.
+- For a lake, lower the land and place "Water" in the hollow. Then press "Lower" again: the water fills the hollow, up to
+  the shores. If you lower the land beside it, the water flows there too. It can't get deeper. Raised land becomes an island.
 
 ## Scenery and size
 

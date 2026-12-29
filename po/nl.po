@@ -1192,6 +1192,12 @@ msgstr "Looping, bovenkant"
 msgid "Low"
 msgstr "Laag"
 
+msgid "Lower"
+msgstr "Omlaag"
+
+msgid "Lower the land (Shift + Page down)"
+msgstr "Het land verlagen (Shift + Page Down)"
+
 msgid "Manual"
 msgstr "Handmatig"
 
@@ -1319,6 +1325,12 @@ msgstr "Geen"
 
 msgid "Normal"
 msgstr "Normaal"
+
+msgid "Not possible: only grass, shores and straight roads can become slopes"
+msgstr "Niet mogelijk: alleen gras, oevers en rechte wegen kunnen een helling worden"
+
+msgid "Not possible: this would be deeper than the water"
+msgstr "Niet mogelijk: dit zou dieper zijn dan het water"
 
 msgid "Now"
 msgstr "Nu"
@@ -1503,6 +1515,12 @@ msgstr "Races"
 
 msgid "Rain"
 msgstr "Regen"
+
+msgid "Raise"
+msgstr "Omhoog"
+
+msgid "Raise the land (Shift + Page up)"
+msgstr "Het land verhogen (Shift + Page Up)"
 
 msgid "Ramp of a bridge"
 msgstr "Oprit van een brug"

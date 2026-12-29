@@ -1191,6 +1191,12 @@ msgstr "Hurok, felső rész"
 msgid "Low"
 msgstr "Alacsony"
 
+msgid "Lower"
+msgstr "Süllyesztés"
+
+msgid "Lower the land (Shift + Page down)"
+msgstr "A talaj süllyesztése (Shift + Page Down)"
+
 msgid "Manual"
 msgstr "Kézi"
 
@@ -1318,6 +1324,12 @@ msgstr "Nincs"
 
 msgid "Normal"
 msgstr "Normál"
+
+msgid "Not possible: only grass, shores and straight roads can become slopes"
+msgstr "Nem lehetséges: csak fű, vízpart és egyenes út lehet lejtő"
+
+msgid "Not possible: this would be deeper than the water"
+msgstr "Nem lehetséges: mélyebb lenne, mint a víz"
 
 msgid "Now"
 msgstr "Most"
@@ -1502,6 +1514,12 @@ msgstr "Versenyek"
 
 msgid "Rain"
 msgstr "Eső"
+
+msgid "Raise"
+msgstr "Emelés"
+
+msgid "Raise the land (Shift + Page up)"
+msgstr "A talaj emelése (Shift + Page Up)"
 
 msgid "Ramp of a bridge"
 msgstr "Híd rámpája"
