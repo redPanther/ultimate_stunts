@@ -26,6 +26,7 @@ This will be version 1.1.0.
 
 ### Fixed
 
+- The red boards in corners stand higher behind walls, for example on bridges. Before, the wall hid a part of them.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 - Cars rocked all the time in the spirals that go up like in a parking garage. Their road is smooth now.

@@ -33,6 +33,7 @@
 #define CREST_DISTANCE 100.0 //m between a crest and a corner that belong together
 #define CREST_FLIGHT 12.0 //m; the car can fly this far into a corner without leaving the road
 #define MIN_CREST_SPEED 40 //km/h
+#define BOARD_HEIGHT 0.7 //m, of the lower edge
 
 //Height of the ground at the place of a position, close to its own height
 static const CCollisionFace *findGround(const CVector &pos, float &height)
@@ -240,6 +241,34 @@ static void addSign(const SRoadSign &sign, std::vector<SRoadSign> &signs)
 	signs.push_back(sign);
 }
 
+//Is there something in the picture of a board at this height, or directly in front of it?
+static bool isBoardHidden(const SRoadSign &s, float height)
+{
+	const CVector middle = s.position + CVector(0, height, 0), side = 1.3 * s.facing.crossProduct(CVector(0, 1, 0)).normal();
+	auto isWall = [](const CVector &a, const CVector &b)
+	{
+		for(const auto &[from, to] : {std::make_pair(a, b), std::make_pair(b, a)}) //walls can only be seen from one side
+		{
+			const float distance = theWorld->m_Detector.getLineDistance(from, (to - from).normal());
+			if(distance >= 0.0 && distance < (to - from).abs()) return true;
+		}
+		return false;
+	};
+	if(isWall(middle - side, middle + side)) return true;
+	for(float x : {-1.0, 0.0, 1.0})
+		if(isWall(middle + x * side, middle + x * side + 3.0 * s.facing)) return true;
+	return false;
+}
+
+static float getBoardHeight(const SRoadSign &s)
+{
+	const float step = 0.1, highest = 3.3; //there is always room above this, see findRoadside
+	if(!isBoardHidden(s, BOARD_HEIGHT)) return BOARD_HEIGHT;
+	float ret = BOARD_HEIGHT + step;
+	while(ret < highest && isBoardHidden(s, ret)) ret += step;
+	return ret + step;
+}
+
 //The boards at the outside of a corner
 static void addChevrons(const std::vector<CDrivingLine> &all, const CDrivingLine &line, const SPaceNote &e, std::vector<SRoadSign> &signs)
 {
@@ -261,6 +290,7 @@ static void addChevrons(const std::vector<CDrivingLine> &all, const CDrivingLine
 		CVector view = line[before].pos - s.position;
 		view.y = 0.0;
 		s.facing = view.normal();
+		s.height = getBoardHeight(s);
 		addSign(s, signs);
 	}
 }

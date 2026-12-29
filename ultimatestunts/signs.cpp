@@ -28,7 +28,6 @@
 #define PLATE_SIZE 1.9
 #define SIGN_HEIGHT 2.7 //of the lower edge
 #define BOARD_SIZE 2.6
-#define BOARD_HEIGHT 0.7
 #define POST_SIZE 0.09
 #define MAX_FALL_ANGLE 1.45 //rad
 
@@ -177,8 +176,8 @@ void CSigns::drawSign(const SState &s) const
 	float height = SIGN_HEIGHT + 0.86 * SIGN_SIZE;
 	if(sign.isChevron())
 	{
-		height = BOARD_HEIGHT + 0.95 * BOARD_SIZE;
-		plate(sign.type, BACK_BOARD, BOARD_HEIGHT, BOARD_SIZE);
+		height = sign.height + 0.95 * BOARD_SIZE;
+		plate(sign.type, BACK_BOARD, sign.height, BOARD_SIZE);
 	}
 	else
 	{
