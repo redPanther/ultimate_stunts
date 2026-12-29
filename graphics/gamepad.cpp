@@ -18,6 +18,7 @@
 #include <cstring>
 
 #include "gamepad.h"
+#include "debug.h"
 
 //An axis counts as a pressed button above PRESS, until it is below RELEASE
 #define PRESS_LEVEL 0.6
@@ -94,7 +95,7 @@ void CGamepads::open(int deviceIndex)
 	if(i == m_Devices.size()) m_Devices.push_back(d);
 	else m_Devices[i] = d;
 
-	printf("   Opened %s %u: %s\n", d.controller != nullptr ? "gamepad" : "joystick",
+	debugPrint("   Opened %s %u: %s\n", d.controller != nullptr ? "gamepad" : "joystick",
 		i, getDeviceName(i).c_str());
 }
 
@@ -110,7 +111,7 @@ void CGamepads::close(SDL_JoystickID id)
 	d.joystick = nullptr;
 	memset(d.down, 0, sizeof(d.down));
 	memset(d.wasPressed, 0, sizeof(d.wasPressed));
-	printf("   Joystick %d was disconnected\n", i);
+	debugPrint("   Joystick %d was disconnected\n", i);
 }
 
 int CGamepads::find(SDL_JoystickID id) const

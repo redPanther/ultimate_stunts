@@ -21,6 +21,7 @@
 #include <cmath>
 
 #include "translate.h"
+#include "debug.h"
 
 #include "apriljoke.h"
 #include "holiday.h"
@@ -37,7 +38,7 @@ CUSCore::CUSCore(CGameWinSystem *winsys, CSound *soundsys)
 	m_WinSys = winsys;
 	m_SoundSystem = soundsys;
 
-	printf("---Renderer\n");
+	debugPrint("---Renderer\n");
 	m_Renderer = new CGameRenderer;
 	m_Console = new CConsole(winsys);
 
@@ -59,7 +60,7 @@ bool CUSCore::reloadConfiguration()
 
 CUSCore::~CUSCore()
 {
-	printf("---Renderer\n");
+	debugPrint("---Renderer\n");
 	delete m_Renderer;
 	delete m_Console;
 }
@@ -86,7 +87,7 @@ bool CUSCore::readyAndLoad(LoadStatusCallback callBackFun)
 {
 	if(!CGameCore::readyAndLoad(callBackFun)) return false;
 
-	printf("Setting cameras\n");
+	debugPrint("Setting cameras\n");
 	m_Renderer->setCameras(m_Cameras, m_NumCameras);
 	m_SoundSystem->setCamera(m_Cameras[0]); //first camera
 
@@ -633,7 +634,7 @@ bool CUSCore::loadTrackData()
 	if(!CGameCore::loadTrackData()) return false;
 
 	if(m_LoadingScene) m_Renderer->m_MenuRoad.loadTiles();
-	printf("---Graphics track data\n");
+	debugPrint("---Graphics track data\n");
 	m_Renderer->loadTrackData();
 	return true;
 }
@@ -648,14 +649,14 @@ bool CUSCore::loadMovObjData()
 	m_Frames.clear();
 	m_PanelOpen = false;
 
-	printf("---Graphics object data\n");
+	debugPrint("---Graphics object data\n");
 	if(!m_Renderer->loadObjData())
 	{
 		printf("Error while loading object graphics\n");
 	}
 
 	if(m_LoadingScene) return true; //without sound
-	printf("---Sound data\n");
+	debugPrint("---Sound data\n");
 	m_SoundSystem->load();
 	return true;
 }
@@ -665,14 +666,14 @@ void CUSCore::unloadData()
 	m_HasScene = false;
 	CGameCore::unloadData();
 
-	printf("---Graphics data\n");
+	debugPrint("---Graphics data\n");
 	m_Renderer->unloadTrackData();
 	m_Renderer->unloadObjData();
 
-	printf("---Sound data\n");
+	debugPrint("---Sound data\n");
 	m_SoundSystem->unload();
 
-	printf("---Cameras\n");
+	debugPrint("---Cameras\n");
 	for(unsigned int i = 0; i < m_NumCameras; i++)
 		delete *(m_Cameras + i);
 	m_NumCameras = 0;

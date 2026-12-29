@@ -18,6 +18,7 @@
 #include <cstdio>
 
 #include "datafile.h"
+#include "debug.h"
 #include "hiscorefile.h"
 
 CHiscoreFile::CHiscoreFile(const CString &trackfile, const CString &suffix, bool stuntPoints)
@@ -28,7 +29,7 @@ CHiscoreFile::CHiscoreFile(const CString &trackfile, const CString &suffix, bool
 	int extpos = trackfile.inStr(".track");
 	m_HiscoreFile = trackfile.mid(0, extpos) + suffix + (stuntPoints ? "-stunts.high" : ".high");
 
-	printf("Using hiscore file %s\n", m_HiscoreFile.c_str());
+	debugPrint("Using hiscore file %s\n", m_HiscoreFile.c_str());
 
 	load();
 }

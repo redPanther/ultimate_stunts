@@ -33,6 +33,10 @@ It works on Linux, FreeBSD, macOS and Windows (MSYS2) and can also run the tests
 make packages. `./compile.sh help` shows everything, and the options can be combined, like
 `./compile.sh clean ctest run`.
 
+The programs only write errors to the console. Start them with `--debug` to see what they are doing, for example
+`./compile.sh run --debug`. On Windows, the game and the track editor
+write everything into the files `*-log.txt` in `%APPDATA%\.ultimatestunts`.
+
 Without `libvorbis-dev` the game builds as well, but it has no music. `libdbus-1-dev` is only
 needed to show what other music players play.
 

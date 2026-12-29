@@ -21,6 +21,7 @@
 #include <unistd.h>
 
 #include "translate.h"
+#include "debug.h"
 
 #include "usmacros.h"
 #include "lconfig.h"
@@ -222,7 +223,7 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 			for(unsigned int i = 0; i < replayer->m_ObjectList.size(); i++)
 			{
 				CObjectChoice &oc = replayer->m_ObjectList[i];
-				printf("Loading player %d: %s, %s\n", i, oc.m_Filename.c_str(), oc.m_PlayerName.c_str());
+				debugPrint("Loading player %d: %s, %s\n", i, oc.m_Filename.c_str(), oc.m_PlayerName.c_str());
 				if(m_PCtrl->addPlayer(oc) < 0)
 				{
 					printf("Error: player was refused!\n");
@@ -236,7 +237,7 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 			break;
 	}
 
-	printf(
+	debugPrint(
 		"\n"
 		"--------------------\n"
 		"Some important data:\n"
@@ -277,10 +278,10 @@ bool CGameCore::readyAndLoad(LoadStatusCallback callBackFun)
 		break;
 		case eNetworkGame:
 		{
-			printf("Telling the server that we're ready\n");
+			debugPrint("Telling the server that we're ready\n");
 			m_ClientNet->sendReady();
 
-			printf("Wait until everybody is ready\n");
+			debugPrint("Wait until everybody is ready\n");
 			m_ClientNet->wait4Ready();
 		}
 		break;
@@ -655,7 +656,7 @@ void CGameCore::unloadGame()
 
 bool CGameCore::loadTrackData()
 {
-	printf("---World track data\n");
+	debugPrint("---World track data\n");
 	int ret = m_World->loadObject(m_TrackFile, CParamList(), CDataObject::eTrack);
 
 	if(ret < 0)
@@ -673,7 +674,7 @@ bool CGameCore::loadTrackData()
 
 bool CGameCore::loadMovObjData()
 {
-	printf("---World object data\n");
+	debugPrint("---World object data\n");
 	if(!m_PCtrl->loadObjects()) //loads them into the world
 	{
 		printf("Error while loading moving objects\n");
@@ -696,7 +697,7 @@ bool CGameCore::loadMovObjData()
 
 void CGameCore::unloadData()
 {
-	printf("---World data\n");
+	debugPrint("---World data\n");
 	m_World->unloadAll();
 }
 

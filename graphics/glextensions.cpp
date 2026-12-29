@@ -21,6 +21,7 @@
 #include "SDL.h"
 
 #include "lconfig.h"
+#include "debug.h"
 #include "glextensions.h"
 
 bool _GLExtensionsScanned = false;
@@ -125,7 +126,7 @@ void CGLExtensions::scan()
 	if(SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic"))
 		glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &maxAnisotropy);
 
-	printf("OpenGL %s: shaders %s, framebuffers %s, vertex buffers %s\n",
+	debugPrint("OpenGL %s: shaders %s, framebuffers %s, vertex buffers %s\n",
 		version == nullptr ? "?" : version, hasShaders ? "yes" : "no",
 		hasFramebuffers ? "yes" : "no", hasVertexBuffers ? "yes" : "no");
 }
@@ -148,20 +149,20 @@ CGLExtensions::CGLExtensions()
 	if(glLockArrays == nullptr || glUnlockArrays == nullptr)
 	{
 		hasCompiledVertexArray = false;
-		printf("Compiled vertex array functions NOT found in openGL driver\n");
+		debugPrint("Compiled vertex array functions NOT found in openGL driver\n");
 	}
 	else
 	{
-		printf("Compiled vertex array functions found in openGL driver\n");
+		debugPrint("Compiled vertex array functions found in openGL driver\n");
 
 		if(theMainConfig->getValue("graphics", "compiledvertexarray") == "false")
 		{
-			printf("...NOT using it because this option is disabled\n");
+			debugPrint("...NOT using it because this option is disabled\n");
 			hasCompiledVertexArray = false;
 		}
 		else
 		{
-			printf("..and we'll be using it!\n");
+			debugPrint("..and we'll be using it!\n");
 			hasCompiledVertexArray = true;
 		}
 	}

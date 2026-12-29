@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include "usgl.h"
+#include "debug.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -156,7 +157,7 @@ CWinSystem::CWinSystem(const CString &caption, const char *desktopEntry)
 	//virtual, but the derived version isn't available yet in the constructor
 	CWinSystem::reloadConfiguration();
 
-	printf("   Found %d joysticks\n", SDL_NumJoysticks());
+	debugPrint("   Found %d joysticks\n", SDL_NumJoysticks());
 	m_Gamepads.openAll();
 
 	setTextInput(true);
@@ -170,7 +171,7 @@ bool CWinSystem::reloadConfiguration()
 	CLConfig &conf = *theMainConfig;
 
 	CString cnf = conf.getValue("graphics", "display");
-	printf("   Display variable: \"%s\"\n", cnf.c_str());
+	debugPrint("   Display variable: \"%s\"\n", cnf.c_str());
 
 	if(m_W == 0 || cnf != m_Display)
 	{
@@ -186,7 +187,7 @@ bool CWinSystem::reloadConfiguration()
 		m_Display = cnf;
 	}
 	updateSize();
-	printf("   ...Now working at %dx%d\n", m_W, m_H);
+	debugPrint("   ...Now working at %dx%d\n", m_W, m_H);
 
 	applyVSync();
 
@@ -222,7 +223,7 @@ void CWinSystem::applyVSync()
 
 	//The driver can have its own opinion
 	if(SDL_GL_GetSwapInterval() != interval)
-		printf("   The driver doesn't support this VSync setting\n");
+		debugPrint("   The driver doesn't support this VSync setting\n");
 }
 
 //setting: window[:WxH] or fullscreen[:WxH]

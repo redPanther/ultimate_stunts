@@ -22,6 +22,7 @@
 #include <cmath>
 
 #include "pi.h"
+#include "debug.h"
 
 #include "translate.h"
 
@@ -283,7 +284,7 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 		}
 		else
 		{
-			printf("You are not supposed to be on route %d tile %d\n", routenr, tilenr);
+			debugPrint("You are not supposed to be on route %d tile %d\n", routenr, tilenr);
 		}
 
 		if(status.lastPosition[routenr] >= tilenr) //we are legally on this position

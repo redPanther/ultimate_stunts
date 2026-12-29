@@ -18,6 +18,7 @@
 #include <cstdio>
 
 #include "lconfig.h"
+#include "debug.h"
 
 #include "carrulestatus.h"
 #include "world.h"
@@ -109,7 +110,7 @@ bool CCarRuleStatus::finish()
 		finishTime = theWorld->m_LastTime; //time when it finished racing
 		state = eFinished;
 
-		printf(
+		debugPrint(
 			"YOU FINISHED!\n"
 			"Driving time: %s\n"
 			"Penalty time: %s\n"
@@ -192,7 +193,7 @@ bool CCarRuleStatus::addPenalty(float time)
 {
 	if(state == eRacing)
 	{
-		printf("PENALTY TIME: %.2f s\n", time);
+		debugPrint("PENALTY TIME: %.2f s\n", time);
 		penaltyTime += time; //penalty time accumulated while playing
 		return true;
 	}

@@ -24,6 +24,7 @@
 
 //internationalisation:
 #include "translate.h"
+#include "debug.h"
 
 #include "SDL.h"
 
@@ -114,10 +115,10 @@ CString expandDir(const CString &dir)
 
 bool copyConfiguration(CString &conffile)
 {
-	printf("File %s not found. Searching on alternative locations...\n", conffile.c_str());
+	debugPrint("File %s not found. Searching on alternative locations...\n", conffile.c_str());
 
 	CString sysconfdir = SYSCONFDIR;
-	printf("sysconfdir = %s\n", sysconfdir.c_str());
+	debugPrint("sysconfdir = %s\n", sysconfdir.c_str());
 
 	std::vector<CString> locations;
 	locations.push_back(sysconfdir + "/ultimatestunts.conf");
@@ -132,16 +133,16 @@ bool copyConfiguration(CString &conffile)
 	{
 		CString &loc = locations[i];
 
-		printf("Trying %s...", loc.c_str());
+		debugPrint("Trying %s...", loc.c_str());
 		if(fileExists(loc))
 		{
-			printf("found\n");
+			debugPrint("found\n");
 			sourceConffile = loc;
 			break;
 		}
 		else
 		{
-			printf("not found\n");
+			debugPrint("not found\n");
 		}
 	}
 
@@ -151,7 +152,7 @@ bool copyConfiguration(CString &conffile)
 		return false;
 	}
 
-	printf("Copying %s to %s\n", sourceConffile.c_str(), conffile.c_str());
+	debugPrint("Copying %s to %s\n", sourceConffile.c_str(), conffile.c_str());
 	if(!copyFile(sourceConffile, conffile))
 	{
 		printf("  copying FAILED! (maybe we don't have the right permissions)\n");
@@ -182,6 +183,7 @@ static void openLogFile()
 	if(!makeDir(dir)) return;
 	CString file = dir + name.mid(0, name.length() - 4) + "-log.txt"; //without ".exe"
 	if(freopen(file.c_str(), "w", stdout) == nullptr) return;
+	setDebug(true); //nobody is disturbed by a file, and it helps when something goes wrong
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	if(freopen(file.c_str(), "a", stderr) != nullptr) setvbuf(stderr, nullptr, _IONBF, 0);
 }
@@ -207,16 +209,19 @@ void shared_main(int argc, char *argv[])
 		if(arg == "--help")
 		{
 			printf(
-				"Usage: %s [--help] [--conf=conffile] [SECTION:OPTION=VALUE]...\n"
+				"Usage: %s [--help] [--debug] [--conf=conffile] [SECTION:OPTION=VALUE]...\n"
 				"Starts the Ultimate Stunts program %s\n"
 				"\n"
 				"  --help                Show this help and exit\n"
+				"  --debug               Show messages that help to find problems\n"
 				"  --conf=conffile       Load settings from conffile\n"
 				"  SECTION:OPTION=VALUE  Override a conffile setting (NYI!)\n"
 				"\n",
 				argv[0], argv[0]);
 			exit(EXIT_SUCCESS);
 		}
+
+		if(arg == "--debug") setDebug(true);
 
 		if(arg.mid(0, 7) == "--conf=")
 		{
@@ -238,7 +243,7 @@ void shared_main(int argc, char *argv[])
 
 		if(inDevelopmentTree())
 		{
-			printf(
+			debugPrint(
 				"ultimatestunts.conf.in detected:\n"
 				"  We are probably in the Ultimate Stunts SOURCE TREE\n"
 				"EXECUTED FROM THE SOURCE TREE:\n"
@@ -255,7 +260,7 @@ void shared_main(int argc, char *argv[])
 			copyConfiguration(conffile);
 	}
 
-	printf("Using configuration file %s\n", conffile.c_str());
+	debugPrint("Using configuration file %s\n", conffile.c_str());
 
 	theMainConfig = new CLConfig(argc, argv);
 	if(!theMainConfig->setFilename(conffile))
@@ -281,21 +286,21 @@ void update_shared_configuration()
 
 	if(inDevelopmentTree())
 	{
-		printf("EXECUTED FROM THE SOURCE TREE:\n  Using the data dirs in the source tree\n");
+		debugPrint("EXECUTED FROM THE SOURCE TREE:\n  Using the data dirs in the source tree\n");
 		DataDir = "./data/";
 		SaveDir = "./saveddata/";
 	}
 
-	printf("DataDir is \"%s\"\n", DataDir.c_str());
-	printf("SaveDir is \"%s\"\n", SaveDir.c_str());
+	debugPrint("DataDir is \"%s\"\n", DataDir.c_str());
+	debugPrint("SaveDir is \"%s\"\n", SaveDir.c_str());
 	if(fctl == nullptr) fctl = new CFileControl; //TODO: find a way to delete this object
 	fctl->setDataDir(DataDir);
 	fctl->setSaveDir(SaveDir);
 
-	printf("Enabling localisation\n");
+	debugPrint("Enabling localisation\n");
 
 	setLanguage(theMainConfig->getValue("user_interface", "language"), getAbsDir(DataDir) + "lang");
-	printf("Language: %s\n", getCurrentLanguage().c_str());
+	debugPrint("Language: %s\n", getCurrentLanguage().c_str());
 }
 
 std::vector<CString> getCredits()

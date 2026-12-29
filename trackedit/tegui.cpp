@@ -21,6 +21,7 @@
 #include <unistd.h>
 
 #include "translate.h"
+#include "debug.h"
 
 #include "pi.h"
 #include "lconfig.h"
@@ -392,12 +393,12 @@ CString CTEGUI::viewTilesMenu()
 	if(m_TilesPage.m_EventWidget == 0) //tile-triggered
 	{
 		CTileSelect *tselect = (CTileSelect *)(m_TilesPage.m_Widgets[0]);
-		printf("Edit tile %d\n", tselect->getSelection());
+		debugPrint("Edit tile %d\n", tselect->getSelection());
 		m_CurrentTile = tselect->getSelection();
 
 		if(theTrackDocument->getCurrentTrack()->tileIsUsed(m_CurrentTile))
 		{
-			printf("Tile is used\n");
+			debugPrint("Tile is used\n");
 
 			bool cancelled = false;
 			if(showYNMessageBox(

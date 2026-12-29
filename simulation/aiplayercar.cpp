@@ -20,6 +20,7 @@
 #include <cmath>
 
 #include "aiplayercar.h"
+#include "debug.h"
 #include "tilemodel.h"
 #include "world.h"
 #include "pi.h"
@@ -71,7 +72,7 @@ bool CAIPlayerCar::update()
 
 	if(m_FirstTime)
 	{
-		printf("AI Player %d is setting input of object %d\n", m_PlayerId, m_MovingObjectId);
+		debugPrint("AI Player %d is setting input of object %d\n", m_PlayerId, m_MovingObjectId);
 
 		//Computers can't feel how a car starts to slide
 		m_Car->m_Handling.abs = m_Car->m_Handling.tractionControl = true;

@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <cmath>
 #include "pi.h"
+#include "debug.h"
 
 #include "usgl.h"
 
@@ -78,7 +79,7 @@ bool CGraphObj::load(const CString &filename, const CParamList &list)
 		//Process the user-defined color
 		if(pr1.material.Opacity < 0.01 && pr1.material.ModulationColor.z > 0.99)
 		{
-			printf("Changing to user-defined color\n");
+			debugPrint("Changing to user-defined color\n");
 			pr2.opacity = 1.0;
 			pr2.color[0] = pr2.color[1] = pr2.color[2] = pr2.color[3] =
 				list.getValue("color", "1,1,1").toVector();
