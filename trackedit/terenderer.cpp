@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "usgl.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -105,7 +106,7 @@ void CTERenderer::update()
 	glDisableClientState(GL_VERTEX_ARRAY);
 
 	//Draw the markers:
-	vector<CEditTrack::SMarker> &markers = m_TrackCache->m_Markers;
+	std::vector<CEditTrack::SMarker> &markers = m_TrackCache->m_Markers;
 	for(unsigned int i = 0; i < markers.size(); i++)
 	{
 		glPushMatrix();
@@ -128,7 +129,7 @@ void CTERenderer::update()
 	//The routes; also visible behind hills
 	glDisable(GL_DEPTH_TEST);
 	glLineWidth(2.5);
-	vector<CTrack::CRoute> &routes = m_TrackCache->m_Routes;
+	std::vector<CTrack::CRoute> &routes = m_TrackCache->m_Routes;
 	for(unsigned int r = 0; r < routes.size(); r++)
 	{
 		if(routes[r].size() < 2) continue;
@@ -301,8 +302,8 @@ void CTERenderer::updateShadowMaps()
 		CVector center = m_Shader->getShadowCenter();
 		int tiles = 2 + int(1.5 * m_Shader->getShadowRadius() / TILESIZE);
 		int cx = int(0.5 + center.x / TILESIZE), cz = int(0.5 + center.z / TILESIZE);
-		for(int x = max(0, cx - tiles); x <= min(m_TrackCache->m_L - 1, cx + tiles); x++)
-			for(int z = max(0, cz - tiles); z <= min(m_TrackCache->m_W - 1, cz + tiles); z++)
+		for(int x = std::max(0, cx - tiles); x <= std::min(m_TrackCache->m_L - 1, cx + tiles); x++)
+			for(int z = std::max(0, cz - tiles); z <= std::min(m_TrackCache->m_W - 1, cz + tiles); z++)
 				for(int h = 0; h < m_TrackCache->m_H; h++)
 				{
 					const STile &tile = m_TrackCache->m_Track[h + m_TrackCache->m_H * (z + m_TrackCache->m_W * x)];
@@ -420,8 +421,8 @@ void CTERenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 	glPushMatrix();
 
 	int lod;
-	int d = abs(camx - x);
-	int dy = abs(camz - y); //This (camz) is not a typing error!
+	int d = std::abs(camx - x);
+	int dy = std::abs(camz - y); //This (camz) is not a typing error!
 	if(dy > d) d = dy; //d is the larger one of the two
 
 	if(d > 7)

@@ -1,4 +1,4 @@
-vector<CString> ret;
+std::vector<CString> ret;
 
 ret.push_back(PACKAGE " " VERSION);
 ret.push_back("");

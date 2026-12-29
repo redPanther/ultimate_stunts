@@ -34,7 +34,7 @@ CSoundWorld::~CSoundWorld()
 
 bool CSoundWorld::loadObjects()
 {
-	vector<CDataObject *> sounds = theWorld->getObjectArray(CDataObject::eSample);
+	std::vector<CDataObject *> sounds = theWorld->getObjectArray(CDataObject::eSample);
 	for(unsigned int i = 0; i < sounds.size(); i++)
 	{
 		//TODO: check ID

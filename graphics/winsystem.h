@@ -19,10 +19,6 @@
 #define WINSYSTEM_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "SDL.h"
 
@@ -74,7 +70,7 @@ public:
 	void setTextInput(bool enable);
 
 	//Resolutions for full screen mode, formatted as WxH, largest first
-	vector<CString> getFullscreenModes() const;
+	std::vector<CString> getFullscreenModes() const;
 
 	/*
 	Processes window and joystick events that must not get lost.

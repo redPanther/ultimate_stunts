@@ -19,10 +19,6 @@
 #define MESSAGEBOX_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "widget.h"
 #include "cstring.h"

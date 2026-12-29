@@ -33,7 +33,7 @@ float CGeneralVector::norm() const
 	float norm = 0.0;
 	for(unsigned int i = 0; i < size(); i++)
 	{
-		float n = fabs((*this)[i]);
+		float n = std::fabs((*this)[i]);
 		if(n > norm) norm = n;
 	}
 	return norm;
@@ -60,7 +60,7 @@ float CGeneralVector::abs2() const
 
 float CGeneralVector::abs() const
 {
-	return sqrt(abs2());
+	return std::sqrt(abs2());
 }
 
 void CGeneralVector::normalise()

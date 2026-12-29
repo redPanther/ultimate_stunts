@@ -146,7 +146,7 @@ void CSmoke::updateParticle(SParticle *p, float dt)
 	s->pos += dt * s->vel;
 	s->size += 1.0 * dt;
 	s->age += dt;
-	s->opacity = s->density * exp(-1.0 * s->age);
+	s->opacity = s->density * std::exp(-1.0 * s->age);
 }
 
 float CSmoke::getRandom()

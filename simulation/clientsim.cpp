@@ -80,7 +80,7 @@ CString CClientSim::getTrackname(CGameCore::LoadStatusCallback callBackFun)
 bool CClientSim::update()
 {
 	//the moving objects:
-	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+	std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
 	float now = theWorld->m_LastTime;
 

@@ -23,10 +23,6 @@
   */
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "udpnet.h"
 
@@ -58,7 +54,7 @@ protected:
 		CMessageBuffer message;
 		float time;
 	};
-	vector<SUnconfirmed> m_UnconfirmedMessages;
+	std::vector<SUnconfirmed> m_UnconfirmedMessages;
 
 	//Confirmation return value checking
 	CMessageBuffer m_ReturnCheckMessage; //check for return value of this

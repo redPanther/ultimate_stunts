@@ -18,6 +18,8 @@
 #ifndef GAMEGUI_H
 #define GAMEGUI_H
 
+#include <vector>
+
 #include "playerlist.h"
 #include "gamewinsystem.h"
 #include "gui.h"
@@ -64,7 +66,7 @@ protected:
 	//Core things that are to be managed
 	CUSCore *m_GameCore;
 	CSound *m_SoundSystem;
-	vector<CPlayer *> m_Players;
+	std::vector<CPlayer *> m_Players;
 	CUSServer *m_Server;
 
 	//all data of the last times the menus were passed
@@ -82,7 +84,7 @@ protected:
 	int m_MinPlayers;
 	CString m_ServerName;
 	bool m_OnlineServer = false;
-	vector<CClientNet::SBroadcastResult> m_ServerList;
+	std::vector<CClientNet::SBroadcastResult> m_ServerList;
 	CString m_TrackFile;
 	CString m_ReplayFile;
 	CTrackGenerator::SOptions m_RandomTrack;
@@ -99,7 +101,7 @@ protected:
 		float skill = -1.0; //of a computer player; negative = like in the settings
 		float power = 1.0, grip = 1.0, damage = 0.0;
 	};
-	vector<SPlayerDescr> m_PlayerDescr;
+	std::vector<SPlayerDescr> m_PlayerDescr;
 
 	//The players and the track are still there after the next start
 	CPlayerList m_SavedPlayers;
@@ -118,7 +120,7 @@ protected:
 		CString fullname;
 		CVector defaultColor;
 	};
-	vector<SCarFile> m_CarFiles;
+	std::vector<SCarFile> m_CarFiles;
 	unsigned int addCarFile(const CString &filename); //or reads it again; returns its index
 	void showProgress(const CString &text);
 	struct SImported
@@ -216,7 +218,7 @@ protected:
 	CMedals m_Medals;
 	bool m_GiveMedals = false;
 	CString m_MedalConditions;
-	vector<CString> m_MedalCars; //for every one in m_Players; "" if he can't win any
+	std::vector<CString> m_MedalCars; //for every one in m_Players; "" if he can't win any
 	CMedalPanel *m_MedalPanel;
 	void prepareMedals(CMenu *loadingMenu);
 	void giveMedals();
@@ -232,13 +234,13 @@ protected:
 	CCareer m_Career;
 	unsigned int m_CareerLeague;
 	int m_ChampionshipLine = 0; //selected at the start
-	vector<int> m_CareerCars; //the car for every line of the menu; -1 = none
+	std::vector<int> m_CareerCars; //the car for every line of the menu; -1 = none
 	void saveCareer();
 	int findCar(const CString &name) const; //"cars/name.conf"; -1 = not found
 	//Returns the selected line, or -1. Shows a car beside the menu.
-	int runCareerMenu(const CString &title, const vector<CString> &lines, const vector<int> &cars, unsigned int selected = 0);
+	int runCareerMenu(const CString &title, const std::vector<CString> &lines, const std::vector<int> &cars, unsigned int selected = 0);
 	CString getMoneyText(int money) const;
-	bool playSingleRace(const vector<SPlayerDescr> &players, const CString &track, bool stunts);
+	bool playSingleRace(const std::vector<SPlayerDescr> &players, const CString &track, bool stunts);
 
 	//Keeps the human players
 	void setOpponents(unsigned int number);

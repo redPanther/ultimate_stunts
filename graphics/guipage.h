@@ -19,10 +19,6 @@
 #define GUIPAGE_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "widget.h"
 #include "cstring.h"
@@ -47,7 +43,7 @@ public:
 	int onRedraw() override;
 	int onIdle() override;
 
-	vector<CWidget *> m_Widgets;
+	std::vector<CWidget *> m_Widgets;
 	CString m_Title;
 
 	unsigned int m_EventWidget; //widget that triggered the last event (e.g. WIDGET_QUIT)

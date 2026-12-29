@@ -19,10 +19,6 @@
 #define BODY_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "vector.h"
 #include "matrix.h"

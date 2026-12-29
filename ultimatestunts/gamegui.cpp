@@ -250,7 +250,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	m_ChildWidget = &m_MainPage;
 
 	//Car file cache:
-	vector<CString> theCarFiles = getDataDirContents("cars", ".conf");
+	std::vector<CString> theCarFiles = getDataDirContents("cars", ".conf");
 	for(unsigned int i = 0; i < theCarFiles.size(); i++)
 		addCarFile("cars/" + theCarFiles[i]);
 
@@ -1316,7 +1316,7 @@ CString CGameGUI::viewCupMenu()
 	if(!m_WinSys->runLoop(this)) return "mainmenu";
 
 	setOpponents(5);
-	vector<CChampionship::SDriver> drivers;
+	std::vector<CChampionship::SDriver> drivers;
 	for(const SPlayerDescr &p : m_PlayerDescr)
 	{
 		CChampionship::SDriver d;
@@ -1331,7 +1331,7 @@ CString CGameGUI::viewCupMenu()
 
 CString CGameGUI::viewChampionship()
 {
-	const vector<CChampionship::SDriver> &drivers = m_Championship.getDrivers();
+	const std::vector<CChampionship::SDriver> &drivers = m_Championship.getDrivers();
 	bool finished = m_Championship.isFinished();
 
 	CString cup = _(m_Championship.getCup().name);
@@ -1343,7 +1343,7 @@ CString CGameGUI::viewChampionship()
 
 	CMenu *table = (CMenu *)m_ChampionshipPage.m_Widgets[0];
 	table->m_Lines.clear();
-	vector<unsigned int> ranking = m_Championship.getRanking();
+	std::vector<unsigned int> ranking = m_Championship.getRanking();
 	for(unsigned int i = 0; i < ranking.size(); i++)
 	{
 		const CChampionship::SDriver &d = drivers[ranking[i]];
@@ -1421,8 +1421,8 @@ void CGameGUI::saveChampionship()
 //They could have been changed in the meantime, or the game has been started again
 void CGameGUI::restoreChampionshipPlayers()
 {
-	const vector<CChampionship::SDriver> &drivers = m_Championship.getDrivers();
-	vector<SPlayerDescr> players;
+	const std::vector<CChampionship::SDriver> &drivers = m_Championship.getDrivers();
+	std::vector<SPlayerDescr> players;
 	for(unsigned int i = 0; i < drivers.size(); i++)
 	{
 		//The first one is the human player
@@ -1474,7 +1474,7 @@ int CGameGUI::findCar(const CString &name) const
 	return -1;
 }
 
-int CGameGUI::runCareerMenu(const CString &title, const vector<CString> &lines, const vector<int> &cars, unsigned int selected)
+int CGameGUI::runCareerMenu(const CString &title, const std::vector<CString> &lines, const std::vector<int> &cars, unsigned int selected)
 {
 	m_CareerPage.m_Title = title;
 	m_CareerCars = cars;
@@ -1516,10 +1516,10 @@ CString CGameGUI::viewCareer()
 	}
 	CString title = CString(_("Career")) + ": " + getMoneyText(m_Career.getMoney());
 	loadGearbox();
-	vector<CString> lines = {_("Races"), withInfo(_("Garage"), garage), _("Buy a car"),
+	std::vector<CString> lines = {_("Races"), withInfo(_("Garage"), garage), _("Buy a car"),
 		getGearboxText(m_PlayerDescr[0].automaticGearbox), _("Start a new career"), _("Return to main menu")};
 	static int first = 0;
-	int selected = runCareerMenu(title, lines, vector<int>(lines.size(), car), first > 0 ? first : (car < 0 ? 2 : 0));
+	int selected = runCareerMenu(title, lines, std::vector<int>(lines.size(), car), first > 0 ? first : (car < 0 ? 2 : 0));
 	first = 0;
 	switch(selected)
 	{
@@ -1544,9 +1544,9 @@ CString CGameGUI::viewCareer()
 
 CString CGameGUI::viewCarDealer()
 {
-	vector<CString> lines;
-	vector<int> cars;
-	vector<const CCareer::SCarType *> types;
+	std::vector<CString> lines;
+	std::vector<int> cars;
+	std::vector<const CCareer::SCarType *> types;
 	for(const CCareer::SCarType &t : CCareer::getCarTypes())
 	{
 		int car = findCar(t.file);
@@ -1582,8 +1582,8 @@ CString CGameGUI::viewGarage()
 		return "career";
 	}
 
-	vector<CString> lines;
-	vector<int> cars;
+	std::vector<CString> lines;
+	std::vector<int> cars;
 	for(unsigned int i = 0; i < m_Career.getCars().size(); i++)
 	{
 		const CCareer::SCar &c = m_Career.getCars()[i];
@@ -1619,13 +1619,13 @@ void CGameGUI::viewWorkshop(unsigned int car)
 			CString text = CString(label) + " (" + CString(level) + "/" + CString(CCareer::maxLevel) + ")";
 			return withInfo(text, level < CCareer::maxLevel ? getMoneyText(m_Career.getTuningPrice(car, level)) : CString(_("complete")));
 		};
-		vector<CString> lines = {
+		std::vector<CString> lines = {
 			withInfo(CString().format(_("Repair (%d%% damage)"), 80, int(100.0 * c.damage + 0.5)),
 				c.damage > 0.0 ? getMoneyText(m_Career.getRepairPrice(car)) : CString("-")),
 			tuning(_("Tune the engine"), c.engine), tuning(_("Better tires"), c.tires),
 			withInfo(_("Sell this car"), getMoneyText(m_Career.getSellPrice(car))), _("Ready")};
 		selected = runCareerMenu(name + ": " + getMoneyText(m_Career.getMoney()), lines,
-			vector<int>(lines.size(), file), selected);
+			std::vector<int>(lines.size(), file), selected);
 
 		bool ok = true;
 		switch(selected)
@@ -1656,7 +1656,7 @@ void CGameGUI::viewWorkshop(unsigned int car)
 
 CString CGameGUI::viewCareerRaces()
 {
-	const vector<CCareer::SLeague> &leagues = CCareer::getLeagues();
+	const std::vector<CCareer::SLeague> &leagues = CCareer::getLeagues();
 	const CCareer::SLeague &league = leagues[m_CareerLeague];
 	bool open = m_Career.isOpen(m_CareerLeague);
 
@@ -1724,7 +1724,7 @@ void CGameGUI::driveCareerRace(unsigned int leagueNr, unsigned int eventNr)
 	const CCareer::SEvent &event = league.events[eventNr];
 	const CCareer::SCar car = m_Career.getCars()[m_Career.getCurrentCar()];
 
-	vector<SPlayerDescr> players(1, m_PlayerDescr[0]);
+	std::vector<SPlayerDescr> players(1, m_PlayerDescr[0]);
 	SPlayerDescr &human = players[0];
 	human.isHuman = true;
 	human.carIndex = findCar(car.file) >= 0 ? findCar(car.file) : 0;
@@ -1734,7 +1734,7 @@ void CGameGUI::driveCareerRace(unsigned int leagueNr, unsigned int eventNr)
 	human.damage = car.damage;
 
 	//All cars of the league that the computer players can handle; preferably their favourites
-	vector<CString> cars;
+	std::vector<CString> cars;
 	for(const CCareer::SCarType &t : CCareer::getCarTypes())
 	{
 		CString file = t.file;
@@ -2011,7 +2011,7 @@ CString CGameGUI::editTrack()
 }
 
 //Drives a race that has nothing to do with the settings of the main menu
-bool CGameGUI::playSingleRace(const vector<SPlayerDescr> &players, const CString &track, bool stunts)
+bool CGameGUI::playSingleRace(const std::vector<SPlayerDescr> &players, const CString &track, bool stunts)
 {
 	CString oldTrack = m_TrackFile;
 	eGameType oldType = m_GameType;
@@ -2533,7 +2533,7 @@ bool CGameGUI::continueReplay()
 //The user drives the car that was in the picture. The others are driven by the computer from now on.
 bool CGameGUI::addContinuedPlayers()
 {
-	const vector<CObjectChoice> cars = m_GameCore->getContinuedCars();
+	const std::vector<CObjectChoice> cars = m_GameCore->getContinuedCars();
 	if(m_ContinueCar >= cars.size()) return false;
 	for(unsigned int i = 0; i < cars.size(); i++)
 	{

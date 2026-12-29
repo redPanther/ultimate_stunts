@@ -18,10 +18,6 @@
 #define PARTICLESYSTEM_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "vector.h"
 #include "matrix.h"
@@ -52,7 +48,7 @@ public:
 	CTexture *m_Texture = nullptr;
 
 protected:
-	vector<SParticle *> m_Particles;
+	std::vector<SParticle *> m_Particles;
 	unsigned int m_OldestParticle;
 
 	virtual SParticle *createParticle();

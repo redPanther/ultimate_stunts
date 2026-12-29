@@ -19,10 +19,6 @@
 #define SOUND_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "gamecamera.h"
 #include "usmacros.h"
@@ -85,7 +81,7 @@ protected:
 
 	CMusic *m_Music;
 	CSoundObj *m_MusicObject;
-	vector<CString> m_Playlist;
+	std::vector<CString> m_Playlist;
 	unsigned int m_PlaylistItem;
 
 	ePlace m_Place = eMenu;

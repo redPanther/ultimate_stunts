@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include <cstdio>
+#include <vector>
 
 #include "datafile.h"
 
@@ -27,10 +28,10 @@ bool loadOBJ(const CString &filename, CEditGraphObj &obj)
 
 	obj.clear();
 
-	vector<CVector> v_arr, vn_arr, vt_arr;
+	std::vector<CVector> v_arr, vn_arr, vt_arr;
 
 	//describes per-vertex which v[n|t]_arr element it uses
-	vector<unsigned int> v_index, vn_index, vt_index;
+	std::vector<unsigned int> v_index, vn_index, vt_index;
 
 	while(true)
 	{

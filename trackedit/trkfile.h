@@ -19,10 +19,6 @@
 #define TRKFILE_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "binbuffer.h"
 #include "cstring.h"
@@ -46,7 +42,7 @@ public:
 		unsigned char item;
 	};
 
-	vector<vector<STile>> m_Track;
+	std::vector<std::vector<STile>> m_Track;
 
 	unsigned char m_Skybox = 0;
 };

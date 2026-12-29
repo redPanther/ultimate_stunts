@@ -19,10 +19,6 @@
 #define RULECONTROL_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "simulation.h"
 #include "car.h"
@@ -52,14 +48,14 @@ struct SRuleState
 	};
 	struct SResetState
 	{
-		vector<SCheckpoint> checkpoints; //good places where the car has been
+		std::vector<SCheckpoint> checkpoints; //good places where the car has been
 		unsigned int next = 0; //index of the place for the next reset
 		float lastTime = 0.0;
 	};
-	vector<SResetState> m_ResetStates; //for every car
+	std::vector<SResetState> m_ResetStates; //for every car
 
 	bool m_BeforeStart = false; //true as long as t < 0
-	vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
+	std::vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
 };
 
 class CRuleControl : public CSimulation, public SRuleState
@@ -101,7 +97,7 @@ protected:
 		m_FinishX = 0, m_FinishY = 0, m_FinishH = 0, m_FinishRot = 0, m_FinishIndex = 0;
 
 	bool m_AllowReset;
-	vector<CDrivingLine> m_Lines; //of every route
+	std::vector<CDrivingLine> m_Lines; //of every route
 	bool isRightDirection(unsigned int route, const CVector &position, const CVector &forward);
 	float m_StuntTime;
 	void updateCheckpoints(unsigned int movObjIndex, CCar *car);

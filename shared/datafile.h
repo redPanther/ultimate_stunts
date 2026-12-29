@@ -18,6 +18,8 @@
 #ifndef DATAFILE_H
 #define DATAFILE_H
 
+#include <vector>
+
 #include "cfile.h"
 
 /**
@@ -38,7 +40,7 @@ public:
 
 CString getShortName(const CString &longname);
 
-vector<CString> getDataDirContents(const CString &dir, const CString &ext = "");
+std::vector<CString> getDataDirContents(const CString &dir, const CString &ext = "");
 
 bool dataFileExists(const CString &filename, bool onlyLocal = false); //may cause automatic download from server
 bool isSavedDataFile(const CString &filename); //in the save directory, so it doesn't belong to the game itself

@@ -44,7 +44,7 @@ const SGamepadAction CGameWinSystem::m_GamepadActions[] = {
 const unsigned int CGameWinSystem::m_NumGamepadActions =
 	sizeof(m_GamepadActions) / sizeof(m_GamepadActions[0]);
 
-vector<CGameWinSystem::SKeyName> CGameWinSystem::m_KeyNames;
+std::vector<CGameWinSystem::SKeyName> CGameWinSystem::m_KeyNames;
 
 CGameWinSystem::CGameWinSystem(const CString &caption) : CWinSystem(caption)
 {

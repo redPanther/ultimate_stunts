@@ -367,7 +367,7 @@ void CStuntsCockpit::drawNeedle(const SMeter &meter, int number, const SPoint &p
 	const SPoint tip = meter.tips[std::clamp(number, 0, int(meter.tips.size()) - 1)];
 	if(tip == hidden || (meter.center.x & 255) == 255) return;
 
-	const int dx = tip.x - meter.center.x, dy = tip.y - meter.center.y, steps = std::max(abs(dx), abs(dy));
+	const int dx = tip.x - meter.center.x, dy = tip.y - meter.center.y, steps = std::max(std::abs(dx), std::abs(dy));
 	if(steps > eWidth) return; //damaged
 	for(int i = 0; i <= steps; i++)
 		setPixel(pos.x + meter.center.x + (steps == 0 ? 0 : int(roundf(float(dx * i) / steps))),

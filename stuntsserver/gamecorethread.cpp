@@ -131,7 +131,7 @@ void CGamecoreThread::threadFunc()
 		{
 			t = tnow;
 
-			vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+			std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 			for(unsigned int i = 0; i < objs.size(); i++)
 			{
 				//send object state
@@ -175,7 +175,7 @@ void CGamecoreThread::processInputQueue()
 	if(m_InputQueue.size() > 0)
 	{
 		//the moving objects:
-		vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+		std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
 		for(unsigned int i = 0; i < m_InputQueue.size(); i++)
 		{

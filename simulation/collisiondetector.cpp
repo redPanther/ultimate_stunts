@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 #include <cmath>
 #include "usmacros.h"
@@ -84,7 +85,7 @@ float CCollisionDetector::getLineCollision(const CVector &pos, const CVector &di
 	return -1.0; //negative = no collision
 }
 
-vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *obj)
+std::vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *obj)
 {
 	if(m_FirstUpdate)
 	{
@@ -92,10 +93,10 @@ vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *ob
 		calculateTrackBounds();
 	}
 
-	vector<CCollisionData> ret;
+	std::vector<CCollisionData> ret;
 
 	//The objects:
-	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+	std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
 	//Collision with track bounds
 	ret = ObjTrackBoundTest(obj->m_Bodies[0], -obj->m_Velocity);
@@ -119,7 +120,7 @@ vector<CCollisionData> CCollisionDetector::getCollisions(const CMovingObject *ob
 			for(z = zmin; z <= zmax; z++)
 				for(int h = 0; h < height; h++)
 				{
-					vector<CCollisionData> tcolls = ObjTileTest(obj, x, z, h);
+					std::vector<CCollisionData> tcolls = ObjTileTest(obj, x, z, h);
 					for(unsigned int c = 0; c < tcolls.size(); c++)
 						ret.push_back(tcolls[c]);
 				}
@@ -184,8 +185,8 @@ float CCollisionDetector::getLineDistance(const CVector &pos, const CVector &dir
 	const CTrack *track = theWorld->getTrack();
 	int x0 = int(0.5 + pos.x / TILESIZE), z0 = int(0.5 + pos.z / TILESIZE);
 	float ret = -1.0;
-	for(int x = max(0, x0 - 3); x <= min(track->m_L - 1, x0 + 3); x++)
-		for(int z = max(0, z0 - 3); z <= min(track->m_W - 1, z0 + 3); z++)
+	for(int x = std::max(0, x0 - 3); x <= std::min(track->m_L - 1, x0 + 3); x++)
+		for(int z = std::max(0, z0 - 3); z <= std::min(track->m_W - 1, z0 + 3); z++)
 			for(int h = 0; h < track->m_H; h++)
 			{
 				if(track->m_Track[h + track->m_H * (z + track->m_W * x)].m_Model == 0 && h > 0) break;
@@ -201,13 +202,13 @@ float CCollisionDetector::getRoofHeight(float x, float z)
 	int x0 = int(0.5 + x / TILESIZE), z0 = int(0.5 + z / TILESIZE);
 	const CVector pos(x, 1000.0, z), down(0, -1, 0);
 	float ret = -1000.0;
-	for(int i = max(0, x0 - 1); i <= min(track->m_L - 1, x0 + 1); i++)
-		for(int j = max(0, z0 - 1); j <= min(track->m_W - 1, z0 + 1); j++)
+	for(int i = std::max(0, x0 - 1); i <= std::min(track->m_L - 1, x0 + 1); i++)
+		for(int j = std::max(0, z0 - 1); j <= std::min(track->m_W - 1, z0 + 1); j++)
 			for(int h = 0; h < track->m_H; h++)
 			{
 				if(track->m_Track[h + track->m_H * (j + track->m_W * i)].m_Model == 0 && h > 0) break;
 				float distance = LineTileTest(pos, down, i, j, h, true); //some tunnels only have a ceiling
-				if(distance >= 0.0) ret = max(ret, pos.y - distance);
+				if(distance >= 0.0) ret = std::max(ret, pos.y - distance);
 			}
 	return ret;
 }
@@ -356,9 +357,9 @@ void CCollisionDetector::calculateTrackBounds()
 		((float)wth - 0.5) * TILESIZE);
 }
 
-vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, CVector vdiff)
+std::vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &body, CVector vdiff)
 {
-	vector<CCollisionData> ret;
+	std::vector<CCollisionData> ret;
 
 	CVector p = body.m_Position;
 	//CVector v = body.getVelocity();
@@ -527,9 +528,9 @@ CCollisionData CCollisionDetector::ObjObjTest(const CBody &body1, const CBody &b
 	return ret;
 }
 
-vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theObj, int xtile, int ztile, int htile)
+std::vector<CCollisionData> CCollisionDetector::ObjTileTest(const CMovingObject *theObj, int xtile, int ztile, int htile)
 {
-	vector<CCollisionData> ret;
+	std::vector<CCollisionData> ret;
 
 	//Tile data
 	const STile &theTile = theWorld->getTrack()->m_Track[htile + theWorld->getTrack()->m_H * (ztile + theWorld->getTrack()->m_W * xtile)];

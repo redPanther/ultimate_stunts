@@ -24,7 +24,7 @@
 
 CTRKFile::CTRKFile()
 {
-	vector<STile> tmp;
+	std::vector<STile> tmp;
 	tmp.resize(30);
 	m_Track.resize(30);
 	for(unsigned int i = 0; i < 30; i++)

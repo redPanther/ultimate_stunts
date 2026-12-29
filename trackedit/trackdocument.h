@@ -19,10 +19,6 @@
 #define TRACKDOCUMENT_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "edittrack.h"
 #include "action.h"
@@ -81,7 +77,7 @@ public:
 protected:
 	bool loadFile(const CString &filename);
 	bool deleteUnusedTiles();
-	vector<CEditTrack> m_UndoHistory;
+	std::vector<CEditTrack> m_UndoHistory;
 	unsigned int m_UndoIndex = 0;
 	int m_SavedIndex = 0; //-1: not in the history
 

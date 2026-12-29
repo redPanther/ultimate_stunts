@@ -58,7 +58,7 @@ void CCarEngine::loadTorque(CLConfig &conf, float factor)
 void CCarEngine::update(float dt, float w1, float w2, float w3, float w4)
 {
 	float currentW = 0.5 * m_FrontTraction * (w1 + w2) + 0.5 * m_RearTraction * (w3 + w4);
-	float factor = exp(-100.0 * dt);
+	float factor = std::exp(-100.0 * dt);
 	m_MainAxisW = factor * m_MainAxisW + (1.0 - factor) * currentW;
 
 	float MEngine = getEngineM(m_MainAxisW * getGearRatio());

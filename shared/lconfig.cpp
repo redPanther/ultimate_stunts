@@ -183,17 +183,17 @@ CString CLConfig::getMetaData(const CString &section, const CString &field) cons
 	return m_data.findMeta(section, field);
 }
 
-vector<CString> CLConfig::getSections() const
+std::vector<CString> CLConfig::getSections() const
 {
 	return (m_data.findAllSections());
 }
 
-vector<CString> CLConfig::getSection(CString sec) const
+std::vector<CString> CLConfig::getSection(CString sec) const
 {
 	return (m_data.findAll(sec));
 }
 
-vector<CString> CLConfig::getFieldsInSection(CString sec) const
+std::vector<CString> CLConfig::getFieldsInSection(CString sec) const
 {
 	return (m_data.findAllFields(sec));
 }
@@ -279,7 +279,7 @@ bool CLConfig::readFile(void)
 bool CLConfig::writeFile()
 {
 	//First read the entire file
-	vector<CString> fileContent;
+	std::vector<CString> fileContent;
 	{
 		char buffer[4096];
 
@@ -300,12 +300,12 @@ bool CLConfig::writeFile()
 
 
 	//List of all variables in this object
-	vector<CString> section, field;
+	std::vector<CString> section, field;
 	{
-		vector<CString> sections = getSections();
+		std::vector<CString> sections = getSections();
 		for(unsigned int i = 0; i < sections.size(); i++)
 		{
-			vector<CString> fields = getFieldsInSection(sections[i]);
+			std::vector<CString> fields = getFieldsInSection(sections[i]);
 			for(unsigned int j = 0; j < fields.size(); j++)
 			{
 				section.push_back(sections[i]);

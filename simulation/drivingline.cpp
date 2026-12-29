@@ -104,7 +104,7 @@ struct SSpiral
 static SSpiral findSpiral(const CTrack &track, const CTrack::CRoute &route, unsigned int i)
 {
 	SSpiral ret;
-	if(i + 1 >= route.size() || abs(route[i].x - route[i + 1].x) + abs(route[i].z - route[i + 1].z) != 1) return ret;
+	if(i + 1 >= route.size() || std::abs(route[i].x - route[i + 1].x) + std::abs(route[i].z - route[i + 1].z) != 1) return ret;
 	for(const char *name : {"crkbridgeright", "crkbridgeleft"})
 	{
 		const CString first = CString(name) + "1.", last = CString(name) + "4.";
@@ -133,7 +133,7 @@ static void completeRoute(const CTrack &track, CTrack::CRoute &route)
 	for(unsigned int i = 0; i + 1 < route.size(); i++)
 	{
 		CTrack::CCheckpoint a = route[i], b = route[i + 1];
-		if(a.y == b.y && abs(a.x - b.x) + abs(a.z - b.z) == 1 &&
+		if(a.y == b.y && std::abs(a.x - b.x) + std::abs(a.z - b.z) == 1 &&
 			isTile(findTile(track, a), "looping-bottom") && isTile(findTile(track, b), "looping-bottom"))
 		{
 			a.y += 2;
@@ -171,7 +171,7 @@ static float getSideOffset(const STile *tile)
 //The same for the place where two tiles meet
 static float getSideOffset(const STile *tile, const STile *next, const CVector &dir)
 {
-	const float ret = max(getSideOffset(tile), getSideOffset(next));
+	const float ret = std::max(getSideOffset(tile), getSideOffset(next));
 	if(ret > 0.1 || !isTile(tile, "roade.") || !isTile(next, "roade.")) return ret;
 
 	//The end of the obstacle can also follow directly after its beginning; it goes in the -z direction if it's not rotated
@@ -260,7 +260,7 @@ static CTrack::CRoute getCompleteRoute(const CTrack &track, unsigned int number)
 	const CTrack::CRoute &start = track.m_Routes[ret.startRoute], &finish = track.m_Routes[ret.finishRoute];
 	bool toFinish = ret.finishRoute == 0 && ret.finishTile == 0; //it has its own finish
 	unsigned int from = ret.startTile > TILES_BEFORE_ROUTE ? ret.startTile - TILES_BEFORE_ROUTE : 0;
-	vector<CTrack::CCheckpoint> after;
+	std::vector<CTrack::CCheckpoint> after;
 	if(!toFinish) after.assign(finish.begin() + ret.finishTile + 1, finish.end());
 	ret.insert(ret.begin(), start.begin() + from, start.begin() + ret.startTile);
 	ret.insert(ret.end(), after.begin(), after.end());
@@ -275,7 +275,7 @@ void CDrivingLine::create(unsigned int routeNumber)
 	for(unsigned int i = 1; i + 1 < route.size(); i++)
 	{
 		const CTrack::CCheckpoint &a = route[i - 1], &b = route[i + 1];
-		if(abs(a.x - b.x) == 1 && abs(a.z - b.z) == 1 && isTile(findTile(track, route[i]), "corner2x2_midsplit"))
+		if(std::abs(a.x - b.x) == 1 && std::abs(a.z - b.z) == 1 && isTile(findTile(track, route[i]), "corner2x2_midsplit"))
 			route.erase(route.begin() + i);
 	}
 	completeRoute(track, route);
@@ -303,7 +303,7 @@ void CDrivingLine::create(unsigned int routeNumber)
 	while(i < route.size())
 	{
 		//(a gap has a fixed speed)
-		if(i > 0 && abs(route[i].x - route[i - 1].x) + abs(route[i].z - route[i - 1].z) == 1)
+		if(i > 0 && std::abs(route[i].x - route[i - 1].x) + std::abs(route[i].z - route[i - 1].z) == 1)
 			back().crest = getSlope(track, route, i - 1) - getSlope(track, route, i);
 
 		CVector center = gridToWorld(route[i]);
@@ -559,15 +559,15 @@ void CDrivingLine::planSpeed(const CCar &car, const std::function<float(unsigned
 
 		float skill = getSkill(i);
 		float grip = skill * skill * CORNER_GRIP * GRAVITY * carMu * p.mu;
-		if(curvature > 1e-5) p.speed = min(p.speed, sqrtf(grip / curvature));
+		if(curvature > 1e-5) p.speed = std::min(p.speed, sqrtf(grip / curvature));
 
 		//The car must be able to steer sharply enough
 		float wheelBase = fabsf(car.m_Wheel[0].m_NeutralPos.z - car.m_Wheel[2].m_NeutralPos.z);
 		float needed = atanf(wheelBase * curvature) / car.getMaxSteeringAngle();
-		if(needed > 0.5) p.speed = min(p.speed, 12.0f / needed);
+		if(needed > 0.5) p.speed = std::min(p.speed, 12.0f / needed);
 	}
 
-	vector<float> cornerSpeed(size());
+	std::vector<float> cornerSpeed(size());
 	for(unsigned int i = 0; i < size(); i++) cornerSpeed[i] = (*this)[i].speed;
 
 	//Backward, because the speed at every point depends on what comes after it
@@ -578,14 +578,14 @@ void CDrivingLine::planSpeed(const CCar &car, const std::function<float(unsigned
 		//Brake in time
 		float distance = ((*this)[i + 1].pos - p.pos).abs();
 		float grip = BRAKE_GRIP * GRAVITY * carMu * p.mu;
-		grip = min(grip, 0.8f * car.getMaxBrakeDeceleration());
+		grip = std::min(grip, 0.8f * car.getMaxBrakeDeceleration());
 		float next = (*this)[i + 1].speed;
-		p.speed = min(p.speed, sqrtf(next * next + 2.0f * grip * distance));
+		p.speed = std::min(p.speed, sqrtf(next * next + 2.0f * grip * distance));
 
 		if(p.crest <= 0) continue;
 
 		//Find the highest speed for which the car lands before it has to steer or brake
-		float v = cornersOnly ? p.speed : min(p.speed, (float)CREST_SPEED);
+		float v = cornersOnly ? p.speed : std::min(p.speed, (float)CREST_SPEED);
 		for(; v > MIN_CREST_SPEED; v -= 1.0)
 		{
 			float flight = getFlight(p.crest, v);
@@ -600,7 +600,7 @@ void CDrivingLine::planSpeed(const CCar &car, const std::function<float(unsigned
 			}
 			if(ok && (j >= size() || (*this)[j].speed >= v)) break;
 		}
-		p.speed = min(p.speed, v);
+		p.speed = std::min(p.speed, v);
 	}
 }
 

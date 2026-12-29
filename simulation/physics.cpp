@@ -14,6 +14,7 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
+#include <algorithm>
 #include <cstdio>
 #include <cmath>
 
@@ -46,7 +47,7 @@ CPhysics::~CPhysics()
 bool CPhysics::update()
 {
 	float dt = theWorld->m_Lastdt;
-	vector<CDataObject *> objs;
+	std::vector<CDataObject *> objs;
 	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 		if(!theWorld->getMovingObject(i)->m_Ghost) objs.push_back(theWorld->getMovingObject(i));
 
@@ -61,7 +62,7 @@ bool CPhysics::update()
 
 	//Steps of at most m_dtMin that fill the whole time. The race clock doesn't wait, so nothing may be left
 	//over: the cars would be slower or faster than they should be, depending on the frame rate.
-	unsigned int N = (unsigned int)max(1.0f, ceilf(dt / m_dtMin - 0.01f));
+	unsigned int N = (unsigned int)std::max(1.0f, ceilf(dt / m_dtMin - 0.01f));
 	if(N > m_NMax) N = m_NMax; //a slow computer needs larger steps
 	dt /= N;
 

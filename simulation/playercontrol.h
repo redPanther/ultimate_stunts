@@ -19,10 +19,6 @@
 #define PLAYERCONTROL_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "world.h"
 #include "objectchoice.h"
@@ -41,11 +37,11 @@ public:
 	virtual bool loadObjects();
 	virtual void clearPlayerList();
 
-	const vector<CObjectChoice> &getChoiceList() const
+	const std::vector<CObjectChoice> &getChoiceList() const
 	{ return m_LocalChoices; }
 
 protected:
-	vector<CObjectChoice> m_LocalChoices;
+	std::vector<CObjectChoice> m_LocalChoices;
 
 	//every player's vehicle is a unique object, even if
 	//they are loaded from the same file. That's why we

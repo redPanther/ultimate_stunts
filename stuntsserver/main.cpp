@@ -23,10 +23,6 @@
 #include <cstdio>
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #undef USE_SDL
 #ifdef HAVE_SDL

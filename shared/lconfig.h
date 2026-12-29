@@ -6,10 +6,6 @@
 #define _LCONFIG_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include <cstdio>
 #include "cstring.h"
@@ -31,9 +27,9 @@ private:
 		CString metadata;
 	} d_data;
 
-	typedef vector<CString> CStringArray;
+	typedef std::vector<CString> CStringArray;
 
-	vector<d_data> m_Data;
+	std::vector<d_data> m_Data;
 
 	void clear();
 
@@ -78,9 +74,9 @@ public:
 
 	CString getValue(const CString &section, const CString &field) const;
 	CString getMetaData(const CString &section, const CString &field) const;
-	vector<CString> getSections() const;
-	vector<CString> getSection(CString) const;
-	vector<CString> getFieldsInSection(CString) const;
+	std::vector<CString> getSections() const;
+	std::vector<CString> getSection(CString) const;
+	std::vector<CString> getFieldsInSection(CString) const;
 	bool setFilename(CString);
 	bool setArgs(int argc, char *argv[]);
 

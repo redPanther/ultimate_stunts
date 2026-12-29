@@ -18,10 +18,6 @@
 #define METASERVER_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "cstring.h"
 
@@ -38,7 +34,7 @@ public:
 	~CMetaServer();
 
 	//Public API:
-	vector<CClientNet::SBroadcastResult> getServerList();
+	std::vector<CClientNet::SBroadcastResult> getServerList();
 	bool setServer(const CString &name, unsigned int port); //add or change
 	void removeServer(unsigned int port);
 

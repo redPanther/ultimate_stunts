@@ -14,7 +14,7 @@
 //***********************************************************************//
 
 #include <string.h>
-#include <math.h>
+#include <cmath>
 #include "3ds.h"
 
 // This file handles all of the code needed to load a .3DS file.
@@ -53,7 +53,7 @@ bool CLoad3DS::Import3DS(t3DModel *pModel, const char *strFileName)
 	if(!m_FilePointer)
 	{
 		snprintf(strMessage, sizeof(strMessage), "Unable to find the file: %s!", strFileName);
-		cout << strMessage << endl;
+		std::cout << strMessage << std::endl;
 		return false;
 	}
 
@@ -68,7 +68,7 @@ bool CLoad3DS::Import3DS(t3DModel *pModel, const char *strFileName)
 	if(m_CurrentChunk->ID != PRIMARY)
 	{
 		snprintf(strMessage, sizeof(strMessage), "Unable to load PRIMARY chuck from file: %s!", strFileName);
-		cout << strMessage << endl;
+		std::cout << strMessage << std::endl;
 		return false;
 	}
 
@@ -145,7 +145,7 @@ void CLoad3DS::ProcessNextChunk(t3DModel *pModel, tChunk *pPreviousChunk)
 
 				// If the file version is over 3, give a warning that there could be a problem
 				if(version > 0x03)
-					cout << "This 3DS file is over version 3 so it may load incorrectly" << endl;
+					std::cout << "This 3DS file is over version 3 so it may load incorrectly" << std::endl;
 				break;
 
 			case OBJECTINFO: // This holds the version of the mesh
@@ -646,7 +646,7 @@ void CLoad3DS::ReadObjectMaterial(t3DModel *pModel, t3DObject *pObject, tChunk *
 //////////////////////////////  Math Functions  ////////////////////////////////*
 
 // This computes the magnitude of a normal.   (magnitude = sqrt(x^2 + y^2 + z^2)
-#define Mag(Normal) (sqrt(Normal.x * Normal.x + Normal.y * Normal.y + Normal.z * Normal.z))
+#define Mag(Normal) (std::sqrt(Normal.x * Normal.x + Normal.y * Normal.y + Normal.z * Normal.z))
 
 // This calculates a vector between 2 points and returns the result
 CVector3 Vector(CVector3 vPoint1, CVector3 vPoint2)

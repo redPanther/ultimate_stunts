@@ -19,10 +19,6 @@
 #define CHATSYSTEM_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "chatmessage.h"
 #include "clientnet.h"
@@ -42,7 +38,7 @@ public:
 	void loopBack(); //only for local delivery
 	void deliverMessages(); //delivers inqueue to moving objects
 
-	vector<CChatMessage> m_InQueue, m_OutQueue; //public access for network code
+	std::vector<CChatMessage> m_InQueue, m_OutQueue; //public access for network code
 };
 
 #endif

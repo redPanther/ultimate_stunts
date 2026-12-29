@@ -430,7 +430,7 @@ int CMainPage::onMouseMove(int x, int y, unsigned int buttons)
 
 			int dx = x - m_PrevMouseX;
 			int dy = y - m_PrevMouseY;
-			m_DragDistance += abs(dx) + abs(dy);
+			m_DragDistance += std::abs(dx) + std::abs(dy);
 			if(dx > 10) dx = 10;
 			if(dx < -10) dx = -10;
 			if(dy > 10) dy = 10;

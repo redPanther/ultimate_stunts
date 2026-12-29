@@ -20,6 +20,8 @@
 
 class CGraphicWorld;
 
+#include <vector>
+
 #include "lconfig.h"
 
 #include "lodtexture.h"
@@ -48,7 +50,7 @@ public:
 	bool load(const CString &filename, const CParamList &list) override;
 	void unload() override;
 
-	vector<CDynamicReflection> m_Reflections;
+	std::vector<CDynamicReflection> m_Reflections;
 	CDynamicShadow *m_Shadow;
 	CDashboard *m_Dashboard;
 
@@ -94,7 +96,7 @@ public:
 		float size;
 		float distance;
 	};
-	vector<SLensFlare> m_LensFlare;
+	std::vector<SLensFlare> m_LensFlare;
 
 	//Some settings
 	int m_TexMaxSize = 0;

@@ -458,7 +458,7 @@ bool CRouteTracker::findNextTile(CTrack::CCheckpoint &pos, unsigned int &route, 
 	CTETile::SRoute theTileRoute = currentModel->m_Routes[currentRoute];
 
 	//Exit points of current tile route:
-	vector<CTETile::SIntVector> exitPoints =
+	std::vector<CTETile::SIntVector> exitPoints =
 		currentForward ? theTileRoute.outPos : theTileRoute.inPos;
 
 	//Extended positions are useful for jumps, ramps etc.
@@ -572,7 +572,7 @@ unsigned int CRouteTracker::backtrackScore(
 int CRouteTracker::findRotation(const STile &tile, int x, int z) const
 {
 	if(tile.m_Model <= 0 || tile.m_Model >= int(m_DataManager->getNumObjects(CDataObject::eTileModel))) return tile.m_R;
-	const vector<CTETile::SRoute> &routes = getModel(tile)->m_Routes;
+	const std::vector<CTETile::SRoute> &routes = getModel(tile)->m_Routes;
 
 	CTrack::CCheckpoint here;
 	here.x = x;
@@ -700,7 +700,7 @@ STile CRouteTracker::getTile(const CTrack::CCheckpoint &pos) const
 {
 	unsigned int n = m_Track->m_H * (pos.z + m_Track->m_W * pos.x);
 
-	vector<STile> candidates;
+	std::vector<STile> candidates;
 	for(int i = 0; i < m_Track->m_H; i++)
 	{
 		STile &t = m_Track->m_Track[n + i];

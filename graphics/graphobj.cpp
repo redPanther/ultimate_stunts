@@ -50,7 +50,7 @@ bool CGraphObj::load(const CString &filename, const CParamList &list)
 	CDataObject::load(filename, list);
 
 	CString subset = m_ParamList.getValue("subset", "");
-	vector<CDataObject *> matarray;
+	std::vector<CDataObject *> matarray;
 	if(m_DataManager != nullptr)
 		matarray = m_DataManager->getSubset(CDataObject::eMaterial, subset);
 
@@ -426,15 +426,15 @@ void CGraphObj::animateWater(SPrimitive &pr, float t)
 		float x = *(offset + 5);
 		float z = *(offset + 7);
 		float wave = 0.4 *
-				(sin((x + z) * 2 * M_PI / TILESIZE + 2.0 * t) +
-					sin((x - z) * 2 * M_PI / TILESIZE + 2.0 * t) +
-					sin((-x + z) * 2 * M_PI / TILESIZE + 2.0 * t) +
-					sin((-x - z) * 2 * M_PI / TILESIZE + 2.0 * t)) +
+				(std::sin((x + z) * 2 * M_PI / TILESIZE + 2.0 * t) +
+					std::sin((x - z) * 2 * M_PI / TILESIZE + 2.0 * t) +
+					std::sin((-x + z) * 2 * M_PI / TILESIZE + 2.0 * t) +
+					std::sin((-x - z) * 2 * M_PI / TILESIZE + 2.0 * t)) +
 			0.25 *
-				(sin((2 * x + z) * 2 * M_PI / TILESIZE + 5.11 * t) +
-					sin((x - 2 * z) * 2 * M_PI / TILESIZE + 5.11 * t) +
-					sin((-x + 2 * z) * 2 * M_PI / TILESIZE + 5.11 * t) +
-					sin((-2 * x - z) * 2 * M_PI / TILESIZE + 5.11 * t));
+				(std::sin((2 * x + z) * 2 * M_PI / TILESIZE + 5.11 * t) +
+					std::sin((x - 2 * z) * 2 * M_PI / TILESIZE + 5.11 * t) +
+					std::sin((-x + 2 * z) * 2 * M_PI / TILESIZE + 5.11 * t) +
+					std::sin((-2 * x - z) * 2 * M_PI / TILESIZE + 5.11 * t));
 		*(offset + 6) = m_WaterLevel + wave;
 	}
 

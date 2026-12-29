@@ -48,7 +48,7 @@ void CSignpost::update(const CCar &car)
 	const CRouteFinder::SRoute &r = m_Routes.getRoute();
 	const CVector nose = car.m_OrientationMatrix * CVector(0, 0, -1), up = car.m_OrientationMatrix * CVector(0, 1, 0);
 	CVector away = car.m_Position - r.line[r.pos].pos;
-	const bool special = r.line[r.pos].piece != SLinePoint::eNormal || up.y < 0.6 || fabs(away.y) > 4.0; //loopings, jumps etc.
+	const bool special = r.line[r.pos].piece != SLinePoint::eNormal || up.y < 0.6 || std::fabs(away.y) > 4.0; //loopings, jumps etc.
 	away.y = 0.0;
 	const float right = nose.dotProduct(r.line.getDirection(r.pos));
 
@@ -87,7 +87,7 @@ void CSignpost::findWay(const CCar &car)
 		m.normal = ground->nor;
 		m.position = r.line[pos].pos;
 		m.position.y = (ground->d - ground->nor.x * m.position.x - ground->nor.z * m.position.z) / ground->nor.y;
-		if(fabs(m.position.y - r.line[pos].pos.y) > 2.0) continue;
+		if(std::fabs(m.position.y - r.line[pos].pos.y) > 2.0) continue;
 		m.direction = r.line.getDirection(pos);
 		m.direction -= m.direction.dotProduct(m.normal) * m.normal;
 		m.direction = m.direction.normal();

@@ -19,10 +19,6 @@
 #define CARRULESTATUS_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 
 /**
@@ -64,7 +60,7 @@ public:
 	} state;
 
 
-	vector<int> lastPosition; //last legal position on a route
+	std::vector<int> lastPosition; //last legal position on a route
 
 	//tile where the car currently is
 	unsigned int currentTile = 0;

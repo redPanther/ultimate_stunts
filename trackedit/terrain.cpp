@@ -414,7 +414,7 @@ bool CTerrain::change(int x, int z, int step, int &height)
 	}
 	int target = step > 0 ? high : low;
 	if(low == high) target += step;
-	if(abs(target) > MAX_LEVEL) return false;
+	if(std::abs(target) > MAX_LEVEL) return false;
 	for(int i = 0; i < 4; i++) move(index, i, target);
 	while(!m_Queue.empty())
 	{

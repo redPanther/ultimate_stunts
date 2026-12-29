@@ -23,10 +23,6 @@
   *@author CJP
   */
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 #include "track.h"
 #include "tilemodel.h"
@@ -70,7 +66,7 @@ public:
 
 	//Collision data
 	CCollisionDetector m_Detector;
-	vector<CCollision> m_Collisions; //is re-filled by the simulation on every frame
+	std::vector<CCollision> m_Collisions; //is re-filled by the simulation on every frame
 
 	SConditions m_Conditions; //weather
 	bool m_StuntMode = false; //stunt points count, for a limited time, and there is no finish

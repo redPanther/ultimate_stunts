@@ -19,10 +19,6 @@
 #define CONSOLE_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "cstring.h"
 #include "winsystem.h"
@@ -43,7 +39,7 @@ public:
 
 protected:
 	CWinSystem *m_WinSystem;
-	vector<CString> m_ScreenContent;
+	std::vector<CString> m_ScreenContent;
 };
 
 #endif

@@ -49,7 +49,7 @@ int CObjectViewWidget::onIdle()
 	CTimer t;
 	float time = t.getTime();
 
-	CVector pos(HORDST * sin(0.5 * time), VERDST, HORDST * cos(0.5 * time));
+	CVector pos(HORDST * std::sin(0.5 * time), VERDST, HORDST * std::cos(0.5 * time));
 	CMatrix ori;
 	ori.targetZ(pos, true);
 

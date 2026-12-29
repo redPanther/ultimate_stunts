@@ -19,10 +19,6 @@
 #define UDPNET_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "messagebuffer.h"
 #include "usmacros.h"
@@ -42,7 +38,7 @@ public:
 	virtual bool isConnected();
 
 	virtual bool receiveData(unsigned int millisec = 1); //returns true if new data has arrived
-	vector<CMessageBuffer> m_ReceiveBuffer;
+	std::vector<CMessageBuffer> m_ReceiveBuffer;
 
 	virtual bool sendData(CMessageBuffer &data);
 

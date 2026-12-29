@@ -18,6 +18,8 @@
 #ifndef CLIENTNET_H
 #define CLIENTNET_H
 
+#include <vector>
+
 #include "usmacros.h"
 
 #include "cstring.h"
@@ -56,7 +58,7 @@ public:
 		int port = 0;
 	};
 
-	static vector<SBroadcastResult> broadcast(int port);
+	static std::vector<SBroadcastResult> broadcast(int port);
 
 protected:
 	CString m_Hostname;

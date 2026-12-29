@@ -56,7 +56,7 @@ void CRaceStatus::update()
 
 void CRaceStatus::updateProgress(CCar *car, STracker &t)
 {
-	const vector<CTrack::CRoute> &routes = theWorld->getTrack()->m_Routes;
+	const std::vector<CTrack::CRoute> &routes = theWorld->getTrack()->m_Routes;
 	const CVector &pos = car->m_Position;
 
 	CTrack::CCheckpoint here;

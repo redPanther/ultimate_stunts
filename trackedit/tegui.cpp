@@ -615,7 +615,7 @@ CString CTEGUI::viewSceneryMenu()
 				break;
 			case 7: //light direction
 			{
-				float lightY = asin(
+				float lightY = std::asin(
 					-preview->m_Environment.m_LightDirection.normal().y);
 				float lightX = atan2f(
 					-preview->m_Environment.m_LightDirection.x,
@@ -646,9 +646,9 @@ CString CTEGUI::viewSceneryMenu()
 
 				preview->m_Environment.m_LightDirection =
 					CVector(
-						-cos(lightY) * sin(lightX),
-						-sin(lightY),
-						cos(lightY) * cos(lightX));
+						-std::cos(lightY) * std::sin(lightX),
+						-std::sin(lightY),
+						std::cos(lightY) * std::cos(lightX));
 
 				//printf("%s\n", CString(
 				//	preview->m_Environment.m_LightDirection).c_str()

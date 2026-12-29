@@ -58,11 +58,11 @@ CMetaServer::~CMetaServer()
 
 
 //Public API:
-vector<CClientNet::SBroadcastResult> CMetaServer::getServerList()
+std::vector<CClientNet::SBroadcastResult> CMetaServer::getServerList()
 {
 	printf("getServerList()\n");
 
-	vector<CClientNet::SBroadcastResult> ret;
+	std::vector<CClientNet::SBroadcastResult> ret;
 
 	if(!tcpConnect()) return ret; //TODO: show error message
 	if(!httpGet("")) return ret; //TODO: show error message

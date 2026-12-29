@@ -150,7 +150,7 @@ int CGUI::onIdle()
 	return m_ChildWidget->onIdle();
 }
 
-CString CGUI::showChoiceBox(const CString &title, const vector<CString> &options, const CString &deflt, bool *cancelled)
+CString CGUI::showChoiceBox(const CString &title, const std::vector<CString> &options, const CString &deflt, bool *cancelled)
 {
 	CListBox *listbox = new CListBox;
 	listbox->setTitle(title);

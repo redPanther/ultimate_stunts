@@ -193,7 +193,7 @@ CVector CCarWheel::getGroundForce(
 
 			//Longitudinal
 			//assumes slip_lat <= contactMu
-			float longMu = sqrt(contactMu * contactMu - 0.99 * slip_lat * slip_lat);
+			float longMu = std::sqrt(contactMu * contactMu - 0.99 * slip_lat * slip_lat);
 			Slip = CVector(0.0, 0.0, slip_long);
 			staticlimit(longMu, Slip, m_SkidVolume);
 			slip_long = Slip.z;
@@ -224,7 +224,7 @@ CVector CCarWheel::getGroundForce(
 
 	//Correct skid volume for velocity difference
 	// (low relative velocity = no skid sound)
-	float v_rel = sqrt(vlong_rel * vlong_rel + vlat * vlat);
+	float v_rel = std::sqrt(vlong_rel * vlong_rel + vlat * vlat);
 	float volume_mult = v_rel / 10.0;
 	if(volume_mult > 1.0) volume_mult = 1.0;
 	m_SkidVolume *= volume_mult;

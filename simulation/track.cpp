@@ -65,7 +65,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		printf("Error: could not find the textures section in the track file\n");
 		return false;
 	}
-	vector<int> textureIDs;
+	std::vector<int> textureIDs;
 	while(true)
 	{
 		line = tfile.readl();
@@ -444,7 +444,7 @@ bool CTrack::findBeginTag(CDataFile &f)
 	}
 }
 
-CString CTrack::translateTextureIndices(const CString &original, const vector<int> &table)
+CString CTrack::translateTextureIndices(const CString &original, const std::vector<int> &table)
 {
 	CString src = original;
 	CString ret;

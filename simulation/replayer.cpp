@@ -213,7 +213,7 @@ bool CReplayer::readHeader()
 void CReplayer::writeData()
 {
 	//the moving objects:
-	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+	std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
 	for(unsigned int i = 0; i < objs.size(); i++)
 	{
@@ -233,7 +233,7 @@ void CReplayer::writeData()
 bool CReplayer::readData(bool exact)
 {
 	//the moving objects:
-	vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
+	std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
 
 	for(unsigned int i = 0; i < objs.size(); i++)
 	{

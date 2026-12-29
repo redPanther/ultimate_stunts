@@ -277,9 +277,9 @@ void CWinSystem::updateSize()
 	m_H = h;
 }
 
-vector<CString> CWinSystem::getFullscreenModes() const
+std::vector<CString> CWinSystem::getFullscreenModes() const
 {
-	vector<CString> ret;
+	std::vector<CString> ret;
 	int display = SDL_GetWindowDisplayIndex(m_Window);
 	for(int i = 0; i < SDL_GetNumDisplayModes(display); i++)
 	{

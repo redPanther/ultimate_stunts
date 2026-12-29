@@ -306,8 +306,8 @@ void CCar::placeBodies()
 
 void CCar::determineGroundPlane(CPhysics * /*simulator*/)
 {
-	vector<CCollisionFace> wheelGround;
-	vector<CVector> contactPoint;
+	std::vector<CCollisionFace> wheelGround;
+	std::vector<CVector> contactPoint;
 
 	//Debugging:
 	//m_Ground.nor = CVector(0,1,0);
@@ -412,7 +412,7 @@ void CCar::determineGroundPlane(CPhysics * /*simulator*/)
 				m_Ground.d += weight[i] * planes[i].d;
 			}
 			float weightsum = weight[0] + weight[1] + weight[2] + weight[3];
-			if(fabs(weightsum) > 0.01)
+			if(std::fabs(weightsum) > 0.01)
 			{
 				m_Ground.d /= weightsum;
 			}
@@ -588,7 +588,7 @@ void CCar::landOnGround()
 	CVector cp = ystr.crossProduct(ynu);
 
 	float abscp = cp.abs();
-	if(abscp > 0.001) cp *= (asin(abscp < 1.0 ? abscp : 1.0) / abscp); //can be > 1 by rounding
+	if(abscp > 0.001) cp *= (std::asin(abscp < 1.0 ? abscp : 1.0) / abscp); //can be > 1 by rounding
 
 	CMatrix rotate;
 	rotate.setRotation(cp);
@@ -839,7 +839,7 @@ void CCar::correctCollisions()
 			CVector newcolnor = (col.nor - col.nor.component(m_Ground.nor)).normal();
 
 			float dotpr = newcolnor.dotProduct(col.nor);
-			if(fabs(dotpr) < 0.001) continue;
+			if(std::fabs(dotpr) < 0.001) continue;
 
 			dr = newcolnor * (col.depth / dotpr);
 		}
@@ -918,7 +918,7 @@ void CCar::simulateGround(CPhysics * /*simulator*/, float dt)
 	if(m_SimState == eFlying)
 	{
 		float c = (m_OrientationMatrix * CVector(0, 1, 0)).dotProduct(m_Ground.nor);
-		m_LandingAngle = acosf(max(-1.0f, min(1.0f, c)));
+		m_LandingAngle = acosf(std::max(-1.0f, std::min(1.0f, c)));
 		landOnGround();
 	}
 	if(m_FlightTime > 0.3) m_HasLanded = true;
@@ -1025,7 +1025,7 @@ void CCar::doSteering(float dt)
 		if(m_DesiredSteering < -1.0) m_DesiredSteering = -1.0;
 		if(m_DesiredSteering > 1.0) m_DesiredSteering = 1.0;
 		float angle = getSteerAngle(m_DesiredSteering);
-		setWheelAngles(angle, m_RearSteerMax * max(-1.0f, min(1.0f, angle / m_FrontSteerMax)));
+		setWheelAngles(angle, m_RearSteerMax * std::max(-1.0f, std::min(1.0f, angle / m_FrontSteerMax)));
 		return;
 	}
 
@@ -1040,7 +1040,7 @@ void CCar::doSteering(float dt)
 
 
 	//linear function:
-	float steerchange = copysign(steerspeed * dt, steer - m_DesiredSteering);
+	float steerchange = std::copysign(steerspeed * dt, steer - m_DesiredSteering);
 	m_DesiredSteering += steerchange;
 	if(m_DesiredSteering < -1.0) m_DesiredSteering = -1.0;
 	if(m_DesiredSteering > 1.0) m_DesiredSteering = 1.0;
@@ -1084,7 +1084,7 @@ float CCar::getSteerAngle(float input) const
 	if(limit > lock) limit = lock;
 
 	float angle = input * limit + m_Handling.counterSteer * m_SlipAngle;
-	return max(-lock, min(lock, angle));
+	return std::max(-lock, std::min(lock, angle));
 }
 
 float CCar::getSteerInput(float angle) const
@@ -1136,7 +1136,7 @@ void CCar::setWheelAngles(float desiredfront, float desiredrear)
 	for(unsigned int i = 0; i < 4; i++)
 		m_Wheel[i].m_DesiredSt = 0.0;
 
-	if(fabs(desiredfront) > 0.0001 || fabs(desiredrear) > 0.0001)
+	if(std::fabs(desiredfront) > 0.0001 || std::fabs(desiredrear) > 0.0001)
 	{
 		//This correction is actually better than that
 		//is possible in a real car
@@ -1148,7 +1148,7 @@ void CCar::setWheelAngles(float desiredfront, float desiredrear)
 		float yf = lth * tanaf / (tanar + tanaf);
 		float yr = lth - yf;
 		float radius = 0.0;
-		if(fabs(tanaf) > 0.0001)
+		if(std::fabs(tanaf) > 0.0001)
 		{
 			radius = 0.5 * lth / tanaf;
 		} //yf / tanaf}
@@ -1167,10 +1167,10 @@ void CCar::setWheelAngles(float desiredfront, float desiredrear)
 void CCar::updateWheelOrientation()
 {
 	CVector
-		z1(-sin(m_Wheel[0].m_DesiredSt), 0.0, cos(m_Wheel[0].m_DesiredSt)),
-		z2(-sin(m_Wheel[1].m_DesiredSt), 0.0, cos(m_Wheel[1].m_DesiredSt)),
-		z3(-sin(m_Wheel[2].m_DesiredSt), 0.0, cos(m_Wheel[2].m_DesiredSt)),
-		z4(-sin(m_Wheel[3].m_DesiredSt), 0.0, cos(m_Wheel[3].m_DesiredSt));
+		z1(-std::sin(m_Wheel[0].m_DesiredSt), 0.0, std::cos(m_Wheel[0].m_DesiredSt)),
+		z2(-std::sin(m_Wheel[1].m_DesiredSt), 0.0, std::cos(m_Wheel[1].m_DesiredSt)),
+		z3(-std::sin(m_Wheel[2].m_DesiredSt), 0.0, std::cos(m_Wheel[2].m_DesiredSt)),
+		z4(-std::sin(m_Wheel[3].m_DesiredSt), 0.0, std::cos(m_Wheel[3].m_DesiredSt));
 
 	m_Wheel[0].m_Z = m_OrientationMatrix * z1;
 	m_Wheel[1].m_Z = m_OrientationMatrix * z2;
@@ -1220,7 +1220,7 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 
 	if(!m_Handling.classic)
 	{
-		float share = BRAKE_SHARE - (BRAKE_SHARE - BRAKE_SHARE_STEERING) * min(1.0f, fabsf(m_DesiredSteering));
+		float share = BRAKE_SHARE - (BRAKE_SHARE - BRAKE_SHARE_STEERING) * std::min(1.0f, fabsf(m_DesiredSteering));
 		for(unsigned int i = 0; i < 4; i++)
 		{
 			CCarWheel &w = m_Wheel[i];
@@ -1231,7 +1231,7 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 			if(w.m_Ground.material != nullptr)
 				limit *= w.m_Ground.material->m_Mu * m_Handling.getSurfaceGrip(w.m_Ground.material->m_Surface);
 			if(m_Handling.abs && fabsf(brake) > share * limit) brake = copysignf(share * limit, brake);
-			float traction = 0.95 * limit * max(0.3f, 1.0f - fabsf(m_SlipAngle)); //less while drifting
+			float traction = 0.95 * limit * std::max(0.3f, 1.0f - fabsf(m_SlipAngle)); //less while drifting
 			if(m_Handling.tractionControl && fabsf(engine) > traction) engine = copysignf(traction, engine);
 
 			w.m_M += engine - brake;
@@ -1510,7 +1510,7 @@ void CCar::completeState(float dt)
 	{
 		m_HasLanded = true;
 		const float c = (m_OrientationMatrix * CVector(0, 1, 0)).dotProduct(m_Ground.nor);
-		m_LandingAngle = acosf(max(-1.0f, min(1.0f, c)));
+		m_LandingAngle = acosf(std::max(-1.0f, std::min(1.0f, c)));
 	}
 	m_FlightTime = flying ? m_FlightTime + dt : 0.0;
 	m_SimState = flying ? eFlying : eRiding;

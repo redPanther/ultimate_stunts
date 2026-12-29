@@ -18,10 +18,6 @@
 #define _CBinBuffer_H_
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "cstring.h"
 #include "usmacros.h"
@@ -31,7 +27,7 @@ using namespace std;
 #include "matrix.h"
 
 
-class CBinBuffer : public vector<Uint8>
+class CBinBuffer : public std::vector<Uint8>
 {
 public:
 	//	CBinBuffer & operator += (const char unsigned & c); //better use Uint8 ??

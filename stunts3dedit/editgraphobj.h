@@ -21,10 +21,6 @@
 #include "usgl.h"
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 //#include "graphobj.h"
 #include "lodtexture.h"
@@ -72,9 +68,9 @@ public:
 	} m_Type;
 
 	CString m_Name;
-	vector<CVertex> m_Vertex;
+	std::vector<CVertex> m_Vertex;
 	//For vertex array objects:
-	vector<unsigned int> m_Index;
+	std::vector<unsigned int> m_Index;
 
 	//Material:
 	struct
@@ -92,7 +88,7 @@ public:
 		CVector rotationOrigin, rotationVelocity;
 		bool textureEnabled = false;
 		float texturePeriod = 0.0;
-		vector<int> textures;
+		std::vector<int> textures;
 	} m_Animation;
 };
 
@@ -124,7 +120,7 @@ public:
 	void saveGLTFile(const CString &filename);
 	void saveGLBFile(const CString &filename);
 
-	vector<CPrimitive> m_Primitives;
+	std::vector<CPrimitive> m_Primitives;
 
 	CLODTexture **m_MatArray = nullptr;
 

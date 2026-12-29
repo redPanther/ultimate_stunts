@@ -91,7 +91,7 @@ bool CCollisionModel::loadGLB(const CString &filename, const CParamList & /*list
 	CGLBFile f;
 	if(!f.load(filename)) return false;
 
-	vector<CDataObject *> matarray;
+	std::vector<CDataObject *> matarray;
 	if(m_Subset != "")
 		matarray = m_DataManager->getSubset(CDataObject::eMaterial, m_Subset);
 

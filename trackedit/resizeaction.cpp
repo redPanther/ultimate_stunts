@@ -35,8 +35,8 @@ bool CResizeAction::doAction(CEditTrack *track) const
 	if(m_dxmin + m_dxmax + track->m_L <= 0) return false;
 	if(m_dzmin + m_dzmax + track->m_W <= 0) return false;
 
-	vector<STile> oldTrack = track->m_Track;
-	vector<STile> &newTrack = track->m_Track;
+	std::vector<STile> oldTrack = track->m_Track;
+	std::vector<STile> &newTrack = track->m_Track;
 	int oldL = track->m_L;
 	int oldW = track->m_W;
 

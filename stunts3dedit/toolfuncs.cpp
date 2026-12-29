@@ -336,12 +336,12 @@ void clampFunc()
 		{
 			CVector p = pr.m_Vertex[j].pos;
 
-			if(fabs(p.x) > in - 0.01 && fabs(p.x) < in + 0.01)
-				p.x = copysign(out, p.x);
-			if(fabs(p.y) > in - 0.01 && fabs(p.y) < in + 0.01)
-				p.y = copysign(out, p.y);
-			if(fabs(p.z) > in - 0.01 && fabs(p.z) < in + 0.01)
-				p.z = copysign(out, p.z);
+			if(std::fabs(p.x) > in - 0.01 && std::fabs(p.x) < in + 0.01)
+				p.x = std::copysign(out, p.x);
+			if(std::fabs(p.y) > in - 0.01 && std::fabs(p.y) < in + 0.01)
+				p.y = std::copysign(out, p.y);
+			if(std::fabs(p.z) > in - 0.01 && std::fabs(p.z) < in + 0.01)
+				p.z = std::copysign(out, p.z);
 
 			pr.m_Vertex[j].pos = p;
 		}
@@ -358,7 +358,7 @@ void generateFunc()
 		//for every vertex
 		for(unsigned int v = 0; v < pr.m_Vertex.size(); v++)
 		{
-			vector<CVector> foundNormals;
+			std::vector<CVector> foundNormals;
 
 			//for every triangle
 			for(unsigned int i = 0; i < pr.m_Index.size(); i += 3)

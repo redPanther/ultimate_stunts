@@ -88,9 +88,9 @@ void CTEManager::removeUnusedTextures()
 	unsigned int numTextures = getNumObjects(CDataObject::eMaterial);
 	if(numTextures == 0) return;
 
-	vector<bool> isUsed(numTextures, false);
+	std::vector<bool> isUsed(numTextures, false);
 
-	vector<CDataObject *> tiles = getObjectArray(CDataObject::eTileModel);
+	std::vector<CDataObject *> tiles = getObjectArray(CDataObject::eTileModel);
 	for(unsigned int i = 0; i < tiles.size(); i++)
 	{
 		const CParamList &plist = tiles[i]->getParamList();
@@ -126,7 +126,7 @@ void CTEManager::removeUnusedTextures()
 
 	//Now make the ID translation table
 	int decrease = 0;
-	vector<int> newID(numTextures, 0);
+	std::vector<int> newID(numTextures, 0);
 	for(unsigned int i = 0; i < numTextures; i++)
 	{
 		if(!isUsed[i]) decrease++;

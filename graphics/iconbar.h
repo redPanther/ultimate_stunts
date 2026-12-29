@@ -18,10 +18,6 @@
 #define ICONBAR_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #include "iconlist.h"
 #include "widget.h"
@@ -46,7 +42,7 @@ public:
 		CString description, label;
 	};
 
-	vector<SIcon> m_Icons;
+	std::vector<SIcon> m_Icons;
 	void addIcon(CIconList::eIconID ID, float xpos, const CString &descr, const CString &label = "")
 	{
 		SIcon icon;

@@ -19,10 +19,6 @@
 #define CARENGINE_H
 
 #include <vector> //STL vector template
-namespace std
-{
-}
-using namespace std;
 
 class CLConfig;
 
@@ -37,7 +33,7 @@ public:
 	~CCarEngine();
 
 	//Drivetrain settings:
-	vector<float> m_GearRatios;
+	std::vector<float> m_GearRatios;
 	float m_DifferentialRatio = 0.0;
 	float m_FrontTraction = 0.0, m_RearTraction = 0.0;
 
@@ -48,7 +44,7 @@ public:
 	float m_w_Zero = 0.0; //zero-torque point
 
 	//Instead of the points above: values with a fixed distance, starting with 0 rad/s
-	vector<float> m_TorqueCurve;
+	std::vector<float> m_TorqueCurve;
 	float m_TorqueStep = 0.0;
 	float m_LaunchTorque = 0.0, m_w_Launch = 0.0; //only in the first gear, up to this speed
 

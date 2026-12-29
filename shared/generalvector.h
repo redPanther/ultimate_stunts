@@ -19,16 +19,12 @@
 #define GENERALVECTOR_H
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 /**
   *@author CJP
   */
 
-class CGeneralVector : public vector<float>
+class CGeneralVector : public std::vector<float>
 {
 public:
 	CGeneralVector();

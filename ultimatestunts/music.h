@@ -23,10 +23,6 @@
   */
 
 #include <vector>
-namespace std
-{
-}
-using namespace std;
 
 #ifdef HAVE_CONFIG_H
 #include <config.h>
@@ -66,7 +62,7 @@ public:
 
 protected:
 	SSongInfo m_Song;
-	void findSong(const CString &filename, const vector<std::string> &comments);
+	void findSong(const CString &filename, const std::vector<std::string> &comments);
 
 #ifdef HAVE_LIBFMOD
 	FSOUND_STREAM *m_Stream;
@@ -78,7 +74,7 @@ protected:
 	bool m_isLoaded;
 	bool m_isStreaming;
 	bool m_streamIsFinished = false;
-	vector<unsigned int> m_StreamBuffers;
+	std::vector<unsigned int> m_StreamBuffers;
 
 #ifdef HAVE_VORBISFILE
 	OggVorbis_File m_VorbisFile{};

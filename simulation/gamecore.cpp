@@ -508,7 +508,7 @@ bool CGameCore::continueReplay(float time)
 	const float beforeEnd = 3.0; //s, if there is a crash or the finish at the wanted time
 	if(m_GameType != eLocalGame) return false;
 
-	vector<CCar *> cars;
+	std::vector<CCar *> cars;
 	for(unsigned int i = 0; i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
 		CMovingObject *mo = theWorld->getMovingObject(i);
@@ -533,7 +533,7 @@ bool CGameCore::continueReplay(float time)
 		theWorld->m_Lastdt = t - theWorld->m_LastTime;
 		theWorld->m_LastTime = t;
 
-		vector<float> damages;
+		std::vector<float> damages;
 		for(CCar *car : cars)
 		{
 			car->completeState(theWorld->m_Lastdt);
