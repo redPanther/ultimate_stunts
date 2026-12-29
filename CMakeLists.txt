@@ -172,7 +172,7 @@ add_executable(ustunts
   ultimatestunts/carviewer.cpp ultimatestunts/gamecamera.cpp
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
-  ultimatestunts/highlights.cpp ultimatestunts/holidayscene.cpp ultimatestunts/pausepanel.cpp ultimatestunts/raceframes.cpp
+  ultimatestunts/highlights.cpp ultimatestunts/holidayscene.cpp ultimatestunts/menuroad.cpp ultimatestunts/pausepanel.cpp ultimatestunts/raceframes.cpp
   ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp ultimatestunts/rearlights.cpp

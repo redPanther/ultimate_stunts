@@ -77,7 +77,7 @@ server. It always writes into the folder of the player. `CLConfig` reads `.conf`
 | Drawing a race | `ultimatestunts/gamerenderer.cpp`; light and shadows in `graphics/sceneshader.cpp`; "Retro" in `retro.cpp` |
 | Gauges, map, messages | `graphics/dashboard.cpp`, `trackmap.cpp` |
 | 2D shapes and text | `graphics/uidraw.h` |
-| Menu pages | `ultimatestunts/gamegui.cpp`, `selectpage.cpp`, `scenemenu.cpp`, `settings.cpp` |
+| Menu pages | `ultimatestunts/gamegui.cpp`, `selectpage.cpp`, `scenemenu.cpp`, `menuroad.cpp`, `settings.cpp` |
 | Sound, music, radio | `ultimatestunts/sound.cpp`, `soundworld.cpp`, `music.cpp`, `mediaplayer.cpp`, `carradio.cpp` |
 
 ## Coordinates and units

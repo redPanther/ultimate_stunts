@@ -4,6 +4,10 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
+### Changed
+
+- In the main menu, the road ends in a wide corner with red and white curbs, on every track. Before, it could stop at the horizon, for example on "downhill".
+
 ### Fixed
 
 - The AppImage had no sound on systems with PipeWire that also have its JACK library.
