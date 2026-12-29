@@ -1789,6 +1789,18 @@ Original license:
 
 
 ./music:
+horizon.ogg
+------------------------
+Original author:
+	redPanther, made with the music generator Google Lyria
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+UStunts modifications:
+	Louder (8 dB), like the other songs
+------------------------
+
 lyria-stunts.ogg
 ------------------------
 Original author:
@@ -1841,6 +1853,16 @@ UStunts author:
 	CJP
 UStunts modifications:
 	Fileformat conversion
+------------------------
+
+turbo_circuit.ogg
+------------------------
+Original author:
+	redPanther, made with the music generator Google Lyria
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
 ------------------------
 
 yllusion-Stunts-v1.ogg

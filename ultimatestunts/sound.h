@@ -47,6 +47,16 @@ public:
 	void setCamera(const CCamera *cam)
 	{ m_Camera = (CGameCamera *)cam; }
 
+	//The intro and the menu have their own song, again and again. In a race, all songs are played.
+	enum ePlace
+	{
+		eMenu,
+		eIntro,
+		eRace
+	};
+	void setPlace(ePlace place);
+	ePlace getPlace() const { return m_Place; }
+
 	void nextSong(); //for the user: of the game, or of another program
 
 	//Returns true once for every song that can be heard. source: where it comes from, for the radio
@@ -70,12 +80,18 @@ protected:
 	unsigned int m_OtherTime = 0; //ms, when it played for the last time
 	void updateMusic();
 	void playNextSong();
+	bool playFile(const CString &file);
 	void stopMusic();
 
 	CMusic *m_Music;
 	CSoundObj *m_MusicObject;
 	vector<CString> m_Playlist;
 	unsigned int m_PlaylistItem;
+
+	ePlace m_Place = eMenu;
+	bool m_PlaceChanged = true;
+	CString m_PlaceSong; //empty: play the list
+	CString m_HeardSong; //of the last place, so that the list doesn't begin with the same one
 
 	CSoundWorld *m_SoundWorld;
 
