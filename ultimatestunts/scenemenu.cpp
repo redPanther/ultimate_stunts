@@ -172,18 +172,18 @@ static void regular(int corners, float x, float y, float r, float angle, const S
 	uiPolygon(p, color);
 }
 
-//A triangle with round corners
-static void triangle(float x, float y, float r, float round, const SUIColor &color)
+//With round corners
+static void diamond(float x, float y, float r, float round, const SUIColor &color)
 {
 	std::vector<float> p;
-	for(int corner = 0; corner < 3; corner++)
+	for(int corner = 0; corner < 4; corner++)
 	{
-		float direction = M_PI * (0.5 + 2.0 * corner / 3.0);
+		float direction = 0.5 * M_PI * corner;
 		for(int i = -3; i <= 3; i++)
 		{
-			float angle = direction + i * M_PI / 9.0;
-			p.push_back(x + (r - 2.0 * round) * cosf(direction) + round * cosf(angle));
-			p.push_back(y + (r - 2.0 * round) * sinf(direction) + round * sinf(angle));
+			float angle = direction + i * M_PI / 12.0;
+			p.push_back(x + (r - M_SQRT2 * round) * cosf(direction) + round * cosf(angle));
+			p.push_back(y + (r - M_SQRT2 * round) * sinf(direction) + round * sinf(angle));
 		}
 	}
 	uiPolygon(p, color);
@@ -319,17 +319,20 @@ void CSceneMenu::drawRoadSign(int item) const
 	switch(item)
 	{
 		case eTrack:
-			if(selected) triangle(x, y - 0.12 * r, 1.36 * r, 0.16 * r, signYellow);
-			triangle(x, y - 0.12 * r, 1.22 * r, 0.14 * r, signRed);
-			triangle(x, y - 0.12 * r, 0.90 * r, 0.09 * r, white);
+			//Like the warning signs in the race
+			if(selected) diamond(x, y, 1.36 * r, 0.16 * r, white);
+			diamond(x, y, 1.20 * r, 0.13 * r, dark);
+			diamond(x, y, 1.16 * r, 0.12 * r, signYellow);
+			diamond(x, y, 1.04 * r, 0.09 * r, dark);
+			diamond(x, y, 0.98 * r, 0.08 * r, signYellow);
 			//A looping
 			for(int i = 0; i < 20; i++)
 			{
-				float a0 = -0.5 * M_PI + 2.0 * M_PI * i / 20, a1 = -0.5 * M_PI + 2.0 * M_PI * (i + 1) / 20, q = 0.20 * r;
-				line(x + q * cosf(a0), y - 0.12 * r + q * sinf(a0), x + q * cosf(a1), y - 0.12 * r + q * sinf(a1), 0.085 * r, dark);
+				float a0 = -0.5 * M_PI + 2.0 * M_PI * i / 20, a1 = -0.5 * M_PI + 2.0 * M_PI * (i + 1) / 20, q = 0.24 * r;
+				line(x + q * cosf(a0), y + 0.10 * r + q * sinf(a0), x + q * cosf(a1), y + 0.10 * r + q * sinf(a1), 0.085 * r, dark);
 			}
-			line(x - 0.36 * r, y - 0.32 * r, x + 0.30 * r, y - 0.32 * r, 0.085 * r, dark);
-			uiArrow(x + 0.38 * r, y - 0.32 * r, 0.22 * r, dark);
+			line(x - 0.52 * r, y - 0.14 * r, x + 0.42 * r, y - 0.14 * r, 0.085 * r, dark);
+			uiArrow(x + 0.48 * r, y - 0.14 * r, 0.22 * r, dark);
 			break;
 		case ePlayers:
 			if(selected) regular(8, x, y, 1.08 * halo, M_PI / 8.0, signYellow);
@@ -378,7 +381,7 @@ void CSceneMenu::drawRoadSign(int item) const
 	const float size = (k > 0.9 ? 15.0 : 14.0) * u, room = (k > 0.9 ? 116.0 : 106.0) * u, h = (t.info == "" ? 24.0 : 39.0) * u;
 	float w = std::max(uiTextWidth(t.label, size), uiTextWidth(t.info, 0.74 * size)) + 16.0 * u;
 	w = std::clamp(w, 80.0f * u, room);
-	const float top = y - (item == eTrack ? 0.86 : 1.06) * 0.5 * a.h - 4.0 * u;
+	const float top = y - (item == eTrack ? 1.20 : 1.06) * 0.5 * a.h - 4.0 * u;
 	uiRoundRect(x - 0.5 * w - 2.0 * u, top - h - 2.0 * u, w + 4.0 * u, h + 4.0 * u, 6.0 * u, selected ? signYellow : dark);
 	uiRoundRect(x - 0.5 * w, top - h, w, h, 4.5 * u, white);
 	uiTextFit(x, top - 12.5 * u, size, t.label, dark, w - 10.0 * u, eUICenter);

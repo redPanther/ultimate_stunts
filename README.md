@@ -235,7 +235,7 @@ have their own grip.
 
 ### Corners
 
-Road signs warn of corners and stunts, with a speed that is safe for most cars. Blue signs
+Yellow road signs warn of corners and stunts, with a speed that is safe for most cars. Blue signs
 show the speed that a looping, a corkscrew or a gap needs. "Help in corners" in the same
 settings brakes for you, or also helps you to steer. With the difficulty "Easy" it is on
 from the start.

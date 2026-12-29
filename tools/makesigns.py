@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 CELL, SCALE = 256, 4
 N = CELL * SCALE
 FONT = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf'
-RED, WHITE, BLACK, BLUE, GRAY = (205, 22, 28), (250, 250, 246), (18, 18, 20), (18, 82, 170), (120, 124, 128)
+RED, WHITE, BLACK, BLUE, GRAY, YELLOW = (205, 22, 28), (250, 250, 246), (18, 18, 20), (18, 82, 170), (120, 124, 128), (255, 200, 20)
 
 
 def font(size): return ImageFont.truetype(FONT, int(size * N))
@@ -51,17 +51,21 @@ def arc(cx, cy, r, a0, a1, n=40):
              cy + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
 
-def triangle(symbol):
+def diamond(symbol):
+    """Yellow with a black line, like in the original Stunts"""
     im = Image.new('RGBA', (N, N))
     draw = ImageDraw.Draw(im)
-    rounded(draw, [(0.5, 0.085), (0.955, 0.875), (0.045, 0.875)], 0.035, WHITE)
-    rounded(draw, [(0.5, 0.10), (0.94, 0.865), (0.06, 0.865)], 0.03, RED)
-    rounded(draw, [(0.5, 0.235), (0.825, 0.80), (0.175, 0.80)], 0.02, WHITE)
-    # The symbol, larger than it was drawn
+    for size, r, color in ((0.455, 0.035, BLACK), (0.448, 0.03, YELLOW), (0.415, 0.022, BLACK), (0.393, 0.018, YELLOW)):
+        rounded(draw, [(0.5, 0.5 - size), (0.5 + size, 0.5), (0.5, 0.5 + size), (0.5 - size, 0.5)], r, color)
+    # The symbol, in the middle and as large as possible
     layer = Image.new('RGBA', (N, N))
     symbol(ImageDraw.Draw(layer))
-    zoom, cx, cy = 1.22, 0.5, 0.70
-    layer = layer.transform((N, N), Image.AFFINE, (1 / zoom, 0, N * cx * (1 - 1 / zoom), 0, 1 / zoom, N * cy * (1 - 1 / zoom)), Image.BICUBIC)
+    x0, y0, x1, y1 = layer.getbbox()
+    cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+    alpha = layer.getchannel('A').load()
+    reach = max(abs(x - cx) + abs(y - cy) for y in range(y0, y1, 4) for x in range(x0, x1, 4) if alpha[x, y] > 128)
+    zoom = min(0.365 * N / reach, 1.9)
+    layer = layer.transform((N, N), Image.AFFINE, (1 / zoom, 0, cx - 0.5 * N / zoom, 0, 1 / zoom, cy - 0.5 * N / zoom), Image.BICUBIC)
     im.alpha_composite(layer)
     return im
 
@@ -143,9 +147,9 @@ def speed(value, limit):
 def main():
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     pictures = []
-    for symbol in (corner, sharp, double): pictures += [triangle(symbol), mirrored(triangle(symbol))]
-    pictures += [triangle(s) for s in (looping, jump, corkscrew, slalom, danger, slippery)]
-    pictures += [chevron(), mirrored(chevron()), back(triangle(danger)), back()]
+    for symbol in (corner, sharp, double): pictures += [diamond(symbol), mirrored(diamond(symbol))]
+    pictures += [diamond(s) for s in (looping, jump, corkscrew, slalom, danger, slippery)]
+    pictures += [chevron(), mirrored(chevron()), back(diamond(danger)), back()]
     pictures += [speed(v, True) for v in range(30, 150, 10)] + [speed(v, False) for v in (110, 130, 170)]
     pictures += [back(speed(30, True))]
     atlas = Image.new('RGBA', (8 * CELL, 4 * CELL))
