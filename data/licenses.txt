@@ -1797,6 +1797,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Louder (8 dB), like the other songs
 ------------------------
 
 lyria-stunts.ogg
