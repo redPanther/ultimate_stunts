@@ -18,7 +18,9 @@
 #include "usmacros.h"
 #include "timer.h"
 
+#include "datafile.h"
 #include "routetracker.h"
+#include "tilegroups.h"
 
 #include "trackdocument.h"
 
@@ -98,6 +100,7 @@ void CTrackDocument::commitAction()
 	//Delete future undo history
 	while(m_UndoHistory.size() > m_UndoIndex + 1)
 		m_UndoHistory.pop_back();
+	if(m_SavedIndex > int(m_UndoIndex)) m_SavedIndex = -1;
 
 	m_UndoHistory.push_back(*m_FutureTrack);
 	m_UndoIndex++;
@@ -126,6 +129,44 @@ void CTrackDocument::redo()
 
 bool CTrackDocument::load()
 {
+	return loadFile(m_Trackname);
+}
+
+void CTrackDocument::create()
+{
+	const CString file = "misc/newtrack.template";
+	if(!loadFile(file))
+	{
+		printf("Error: %s could not be loaded\n", file.c_str());
+		exit(1);
+	}
+
+	//The start is in the middle, and the first tile of the road comes behind it
+	const CEditTrack *track = getCurrentTrack();
+	m_CursorX = track->m_L / 2;
+	m_CursorZ = track->m_W / 2 - 1;
+	applyAction();
+
+	for(int i = 1;; i++)
+	{
+		m_Trackname = CString("tracks/newtrack") + i + ".track";
+		if(!dataFileExists(m_Trackname, true)) break;
+	}
+}
+
+void CTrackDocument::loadAllTiles()
+{
+	for(const CString &file : getAllTileFiles())
+	{
+		bool found = false;
+		const int number = m_DataManager->getNumObjects(CDataObject::eTileModel);
+		for(int i = 0; i < number && !found; i++) found = m_DataManager->getTile(i)->getFilename() == file;
+		if(!found) m_DataManager->loadObject(file, CParamList(), CDataObject::eTileModel);
+	}
+}
+
+bool CTrackDocument::loadFile(const CString &filename)
+{
 	m_DataManager->unloadAll();
 
 	/*
@@ -137,8 +178,9 @@ bool CTrackDocument::load()
 	*/
 
 	CEditTrack track(m_DataManager);
-	if(!track.load(m_Trackname, CParamList()))
+	if(!track.load(filename, CParamList()))
 		return false; //loading failed
+	loadAllTiles();
 
 	track.sortPillars();
 
@@ -149,7 +191,7 @@ bool CTrackDocument::load()
 
 	m_UndoHistory.clear();
 	m_UndoHistory.push_back(track);
-	m_UndoIndex = 0;
+	m_UndoIndex = m_SavedIndex = 0;
 
 	//Begin at the start of the track
 	m_CursorX = m_CursorY = m_CursorZ = 0;
@@ -185,6 +227,8 @@ bool CTrackDocument::import(const CString &filename)
 
 	if(ret)
 		deleteUnusedTiles();
+	loadAllTiles();
+	m_SavedIndex = -1; //it is only in the file of the original game
 
 	return ret;
 }
@@ -196,7 +240,9 @@ bool CTrackDocument::save()
 
 	track->minimizeHeight();
 
-	return track->save(m_Trackname);
+	if(!track->save(m_Trackname)) return false;
+	m_SavedIndex = m_UndoIndex;
+	return true;
 }
 
 bool CTrackDocument::saveCopy(const CString &filename)
@@ -237,10 +283,12 @@ bool CTrackDocument::deleteTile(int ID)
 	m_UndoHistory.clear();
 	m_UndoHistory.push_back(track);
 	m_UndoIndex = 0;
+	m_SavedIndex = -1;
 	applyAction();
 
 	//Remove unused textures
 	m_DataManager->removeUnusedTextures();
+	loadAllTiles();
 
 	return true;
 }

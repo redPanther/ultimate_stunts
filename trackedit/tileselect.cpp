@@ -14,7 +14,8 @@
  *   (at your option) any later version.                                   *
  *                                                                         *
  ***************************************************************************/
-#include <cstdio>
+#include <algorithm>
+#include <set>
 #include "usgl.h"
 #include "SDL.h"
 
@@ -24,7 +25,10 @@
 #include "replaceaction.h"
 
 #include "tileselect.h"
+#include "tilegroups.h"
 #include "uidraw.h"
+
+#define SCROLLBAR_WIDTH 20
 
 CTileSelect::CTileSelect()
 {
@@ -38,41 +42,97 @@ CTileSelect::~CTileSelect()
 	delete m_RenderWidget;
 }
 
-void CTileSelect::setSelection(unsigned int sel)
+//The numbers of the tiles depend on the track, so they are sorted by their files
+void CTileSelect::updateCells()
 {
-	m_Selection = sel;
-	if(m_Selection == 0) //0 = delete
-		m_Selection =
-			theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel) - 1;
+	const CTEManager *manager = theTrackDocument->m_DataManager;
+	struct STile
+	{
+		STilePlace place;
+		CString file;
+		unsigned int id;
+	};
+	std::vector<STile> tiles;
+	std::set<CString> known;
+	for(unsigned int i = 1; i < manager->getNumObjects(CDataObject::eTileModel); i++) //0 = delete
+	{
+		//Some tracks have the same tile twice
+		const CString file = manager->getTile(i)->getFilename();
+		if(file.right(5) == ".conf" && !known.insert(file).second) continue;
+		tiles.push_back({getTilePlace(file), file, i});
+	}
+	std::sort(tiles.begin(), tiles.end(), [](const STile &a, const STile &b)
+		{
+			if(a.place < b.place) return true;
+			if(b.place < a.place) return false;
+			//Without the extension, "corner" comes before "corner-dirt"
+			const CString nameA = a.file.mid(0, a.file.length() - 5), nameB = b.file.mid(0, b.file.length() - 5);
+			return nameA == nameB ? a.id < b.id : nameA < nameB;
+		});
 
-	if(m_Selection >=
-		theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel))
-		m_Selection = 1; //0 = delete
+	m_Cells.clear();
+	m_Headings.clear();
+	const int size = getCellSize(), cols = getColumns();
+	int y = 0, col = 0;
+	for(const STile &t : tiles)
+	{
+		if(m_Headings.empty() || m_Headings.back().group != t.place.group)
+		{
+			if(col > 0) y += size;
+			col = 0;
+			m_Headings.push_back({t.place.group, y});
+			y += getHeadingHeight();
+		}
+		m_Cells.push_back({t.id, col * size, y});
+		col++;
+		if(col < cols) continue;
+		col = 0;
+		y += size;
+	}
+	m_RequestH = col > 0 ? y + size : y;
+}
+
+void CTileSelect::selectFile(const CString &file)
+{
+	const CTEManager *manager = theTrackDocument->m_DataManager;
+	for(unsigned int i = 1; i < manager->getNumObjects(CDataObject::eTileModel); i++)
+	{
+		if(manager->getTile(i)->getFilename() != file) continue;
+		m_Selection = i;
+		updateCells();
+		showSelection();
+		return;
+	}
+}
+
+void CTileSelect::selectNext(int step)
+{
+	updateCells();
+	if(m_Cells.empty()) return;
+	const int number = m_Cells.size();
+	int current = 0;
+	for(int i = 0; i < number; i++)
+		if(m_Cells[i].tile == m_Selection) current = i;
+	m_Selection = m_Cells[(current + step + number) % number].tile;
 	showSelection();
+}
+
+unsigned int CTileSelect::getTileAt(int x, int y) const
+{
+	if(!isInWidget(x, y) || isInScrollbar(x, y)) return 0;
+	x -= m_X;
+	y = m_H - (y - m_Y) + m_ScrollPosition;
+	const int size = getCellSize();
+	for(const SCell &c : m_Cells)
+		if(x >= c.x && x < c.x + size && y >= c.y && y < c.y + size) return c.tile;
+	return 0;
 }
 
 int CTileSelect::onMouseClick(int x, int y, unsigned int /*buttons*/)
 {
-	if(isInScrollbar(x, y))
-		return 0;
-
-	x -= m_X;
-	y -= m_Y;
-	y = m_H - y;
-	y += m_ScrollPosition;
-
-	int size = getCellSize(), cols = getColumns();
-	if(x >= cols * size) return 0;
-	int index = 1 + cols * (y / size) + (x / size);
-
-	const CTEManager *manager = theTrackDocument->m_DataManager;
-	int numTiles = manager->getNumObjects(CDataObject::eTileModel);
-
-	if(index < 0) index = 0;
-	if(index >= numTiles) index = numTiles - 1;
-
-	m_Selection = index;
-
+	const unsigned int tile = getTileAt(x, y);
+	if(tile == 0) return 0;
+	m_Selection = tile;
 	return WIDGET_REDRAW | WIDGET_QUIT;
 }
 
@@ -97,64 +157,42 @@ int CTileSelect::onIdle()
 
 int CTileSelect::onRedraw()
 {
+	updateCells();
+	m_ScrollPosition = std::max(0, std::min(int(m_ScrollPosition), m_RequestH - m_H));
+
+	const float u = uiUnit();
 	enterArea();
 	uiBegin();
 	uiRoundRect(0, 0, m_W, m_H, 0, SUIColor(0.02, 0.04, 0.08));
+	for(const SHeading &heading : m_Headings)
+	{
+		const int h = getHeadingHeight(), y = m_H - (heading.y - m_ScrollPosition) - h;
+		if(y > m_H || y < -h) continue;
+		uiRoundRect(0, y, m_W - SCROLLBAR_WIDTH, h, 0, uiControlColor);
+		uiTextFit(6.0 * u, y + 0.5 * h, 11.0 * u, getTileGroupName(heading.group), uiTextColor, m_W - SCROLLBAR_WIDTH - 12.0 * u);
+	}
 	uiEnd();
 
 	const CTEManager *manager = theTrackDocument->m_DataManager;
-	vector<const CDataObject *> tiles = manager->getObjectArray(CDataObject::eTileModel);
-
-	if(tiles.size() < 2)
-	{
-		m_RequestH = -1;
-		return 0;
-	}
-
-	int size = getCellSize(), cols = getColumns();
-	m_RequestH = size * (1 + ((int(tiles.size()) - 2) / cols));
-
-	if(m_RequestH < m_H)
-	{
-		m_ScrollPosition = 0;
-	}
-	else if(m_ScrollPosition > m_RequestH - m_H)
-	{
-		m_ScrollPosition = m_RequestH - m_H;
-	}
+	if(m_Selection >= manager->getNumObjects(CDataObject::eTileModel)) m_Selection = 1;
 
 	int ret = 0;
-
-	if(m_Selection >= tiles.size())
+	const int size = getCellSize();
+	for(const SCell &cell : m_Cells)
 	{
-		m_Selection = tiles.size() - 1;
-	}
-
-	for(unsigned int i = 1; i < tiles.size(); i++)
-	{
-		int x = (i - 1) % cols;
-		int y = (i - 1) / cols;
-
-		x = size * x;
-		y = size * y;
-		y -= m_ScrollPosition;
-
-		if(y < -size) continue;
-		if(y > m_H) break;
-
-		int h = size;
-
+		const int x = cell.x;
+		int y = cell.y - m_ScrollPosition, h = size;
+		if(y <= -size || y >= m_H) continue;
 		if(y < 0)
 		{
 			h = size + y;
 			y = 0;
 		}
-
 		if(y + h > m_H) h = m_H - y;
 
 		m_RenderWidget->onResize(m_X + x, m_Y + m_H - y - h, size, h);
 
-		const CDataObject *tile = (const CDataObject *)(tiles[i]);
+		const CDataObject *tile = manager->getTile(cell.tile);
 		m_RenderWidget->m_ObjectViewer.m_Objects.clear();
 		m_RenderWidget->m_ObjectViewer.addObject(tile->getFilename(), tile->getParamList(),
 			CVector(0, 0, 0), CMatrix(), false, CDataObject::eTileModel);
@@ -163,7 +201,7 @@ int CTileSelect::onRedraw()
 		ret |= m_RenderWidget->onRedraw();
 		glPopMatrix();
 
-		if(i == m_Selection)
+		if(cell.tile == m_Selection)
 		{
 			//Selection rectangle
 			glColor3f(uiHighlightColor.r, uiHighlightColor.g, uiHighlightColor.b);
@@ -187,12 +225,14 @@ int CTileSelect::onRedraw()
 	return ret;
 }
 
-
-#define SCROLLBAR_WIDTH 20
-
 int CTileSelect::getCellSize() const
 {
 	return int(54.0 * uiUnit());
+}
+
+int CTileSelect::getHeadingHeight() const
+{
+	return int(20.0 * uiUnit());
 }
 
 int CTileSelect::getColumns() const
@@ -211,7 +251,12 @@ int CTileSelect::onMouseWheel(int dy)
 
 void CTileSelect::showSelection()
 {
-	int size = getCellSize(), y = size * ((int(m_Selection) - 1) / getColumns());
-	if(y < m_ScrollPosition) m_ScrollPosition = y;
-	if(y + size > m_ScrollPosition + m_H) m_ScrollPosition = y + size - m_H;
+	if(m_H <= 0) return; //not on the screen yet
+	const int size = getCellSize();
+	for(const SCell &c : m_Cells)
+	{
+		if(c.tile != m_Selection) continue;
+		if(c.y < m_ScrollPosition) m_ScrollPosition = std::max(0, c.y - getHeadingHeight());
+		if(c.y + size > m_ScrollPosition + m_H) m_ScrollPosition = c.y + size - m_H;
+	}
 }

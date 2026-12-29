@@ -83,6 +83,14 @@ void CReplaceActionWidget::autoRotate()
 	theTrackDocument->setNewAction(ra);
 }
 
+void CReplaceActionWidget::selectTile(const CString &file)
+{
+	m_TileSelect.selectFile(file);
+	((CReplaceAction *)m_Action)->m_Tile.m_Model = m_TileSelect.getSelection();
+	theTrackDocument->setNewAction(m_Action);
+	autoRotate();
+}
+
 void CReplaceActionWidget::insert()
 {
 	CReplaceAction *ra = (CReplaceAction *)m_Action;
@@ -138,19 +146,8 @@ int CReplaceActionWidget::onKeyPress(int key)
 			return WIDGET_REDRAW;
 		case SDLK_TAB:
 			//Change tile model
-			if(modState & KMOD_SHIFT)
-			{
-				ra->m_Tile.m_Model--;
-				if(ra->m_Tile.m_Model == 0) //0 = delete
-					ra->m_Tile.m_Model = int(theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel)) - 1;
-			}
-			else
-			{
-				ra->m_Tile.m_Model++;
-				if(ra->m_Tile.m_Model >= int(theTrackDocument->m_DataManager->getNumObjects(CDataObject::eTileModel)))
-					ra->m_Tile.m_Model = 1; //0 = delete
-			}
-			m_TileSelect.setSelection(ra->m_Tile.m_Model);
+			m_TileSelect.selectNext(modState & KMOD_SHIFT ? -1 : 1);
+			ra->m_Tile.m_Model = m_TileSelect.getSelection();
 			theTrackDocument->setNewAction(ra);
 			autoRotate();
 			return WIDGET_REDRAW;
@@ -262,11 +259,12 @@ int CReplaceActionWidget::onRedraw()
 }
 
 
-CString CReplaceActionWidget::getDescription() const
+CString CReplaceActionWidget::getDescription(int x, int y) const
 {
-	if(m_IconBar.m_Selected != CIconList::eNone) return m_IconBar.m_Description;
+	if(m_IconBar.isInWidget(x, y) && m_IconBar.m_Selected != CIconList::eNone) return m_IconBar.m_Description;
 
-	unsigned int tile = m_TileSelect.getSelection();
+	unsigned int tile = m_TileSelect.getTileAt(x, y);
+	if(tile == 0) tile = m_TileSelect.getSelection();
 	const CTEManager *manager = theTrackDocument->m_DataManager;
 	if(tile >= manager->getNumObjects(CDataObject::eTileModel)) return "";
 	CDataFile file(manager->getTile(tile)->getFilename());

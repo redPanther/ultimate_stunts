@@ -17,6 +17,8 @@
 #ifndef TILESELECT_H
 #define TILESELECT_H
 
+#include <vector>
+
 #include "objectviewwidget.h"
 
 #include "actionwidget.h"
@@ -38,13 +40,33 @@ public:
 	int onIdle() override;
 	int onRedraw() override;
 
-	void setSelection(unsigned int sel);
+	void selectFile(const CString &file);
+	void selectNext(int step); //in the order of the screen
 	unsigned int getSelection() const
 	{ return m_Selection; }
+
+	//The one under the mouse, or 0
+	unsigned int getTileAt(int x, int y) const;
 
 protected:
 	CObjectViewWidget *m_RenderWidget;
 	int getCellSize() const;
+	int getHeadingHeight() const;
+
+	//All tiles in groups. The y coordinates go down from the top of the list
+	struct SCell
+	{
+		unsigned int tile;
+		int x, y;
+	};
+	struct SHeading
+	{
+		int group, y;
+	};
+	std::vector<SCell> m_Cells;
+	std::vector<SHeading> m_Headings;
+	void updateCells();
+
 	int getColumns() const;
 	void showSelection(); //scrolls to it
 
