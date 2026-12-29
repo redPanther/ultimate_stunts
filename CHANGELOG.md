@@ -28,7 +28,14 @@ This will be version 1.1.0.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 - Cars rocked all the time in the spirals that go up like in a parking garage. Their road is smooth now.
 
-## 1.0.0 – not released yet
+## 1.0.0 – 2026-12-29
+
+See also the [release notes](doc/releases/1.0.0.md). This is what has changed since 1.0.0-rc4. Everything else that is new since 0.9.0
+is in the sections of the release candidates below.
+
+### Added
+
+- Two new songs, "Horizon" and "Turbo Circuit". The intro always has "Horizon", and the menu has "Stunts" by Yllusion. In a race and in the track editor, the radio plays all songs. F1 starts another one, also in the menu.
 
 ### Fixed
 

@@ -924,7 +924,9 @@ CString CGameGUI::viewDemo()
 	{
 		m_GameCore->startDemo();
 		_USGameCore = m_GameCore;
+		m_SoundSystem->setPlace(CSound::eIntro);
 		closed = m_WinSys->runLoop(demo_mainloop, true);
+		m_SoundSystem->setPlace(CSound::eMenu);
 	}
 
 	m_GameCore->m_Demo = false;
@@ -1993,7 +1995,9 @@ CString CGameGUI::editTrack()
 		{ testDrive(file); });
 
 	leave2DMode();
+	m_SoundSystem->setPlace(CSound::eRace); //one short song would be boring during a long work
 	gui->start();
+	m_SoundSystem->setPlace(CSound::eMenu);
 	enter2DMode();
 
 	if(dataFileExists(theTrackDocument->m_Trackname))
@@ -2578,7 +2582,10 @@ CString CGameGUI::playGame()
 	leave2DMode();
 
 	_USGameCore = m_GameCore;
+	const CSound::ePlace place = m_SoundSystem->getPlace(); //the menu, or the track editor
+	m_SoundSystem->setPlace(CSound::eRace);
 	m_WinSys->runLoop(game_mainloop, true); //true: swap buffers
+	m_SoundSystem->setPlace(place);
 
 	enter2DMode();
 	m_WinSys->showMouseCursor(true);

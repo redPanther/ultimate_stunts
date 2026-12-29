@@ -234,36 +234,58 @@ void CSound::stopMusic()
 
 void CSound::nextSong()
 {
-	if(m_OtherPlays) m_OtherPlayer.next();
-	else playNextSong();
+	if(m_OtherPlays)
+	{
+		m_OtherPlayer.next();
+		return;
+	}
+	m_PlaceSong = ""; //the user wants to hear something else
+	playNextSong();
+}
+
+void CSound::setPlace(ePlace place)
+{
+	if(place == m_Place) return;
+	m_Place = place;
+	m_PlaceChanged = true;
+}
+
+bool CSound::playFile(const CString &file)
+{
+	stopMusic();
+	m_Music = new CMusic(nullptr);
+	if(!m_Music->load(file, CParamList()))
+	{
+		printf("The music file %s can't be played\n", file.c_str());
+		delete m_Music;
+		m_Music = nullptr;
+		return false;
+	}
+
+	m_MusicObject = new CSoundObj(-1, false); //false = not looping
+	m_MusicObject->setSample(m_Music);
+	m_Music->setEndCallback(musicEndCallback);
+	m_MusicObject->setVolume(m_MusicVolume);
+	m_MusicObject->playOnce();
+	m_NewSong = true;
+	return true;
 }
 
 void CSound::playNextSong()
 {
 	stopMusic();
 
-	//Files that can't be played are left out from now on
-	while(!m_Playlist.empty() && m_Music == nullptr)
+	const CString heard = m_HeardSong;
+	m_HeardSong = "";
+	while(!m_Playlist.empty())
 	{
 		m_PlaylistItem++;
 		if(m_PlaylistItem >= m_Playlist.size()) m_PlaylistItem = 0;
+		if(m_Playlist[m_PlaylistItem] == heard && m_Playlist.size() > 1) m_PlaylistItem = (m_PlaylistItem + 1) % m_Playlist.size();
 
-		m_Music = new CMusic(nullptr);
-		if(m_Music->load(m_Playlist[m_PlaylistItem], CParamList())) break;
-		printf("The music file %s can't be played\n", m_Playlist[m_PlaylistItem].c_str());
-		delete m_Music;
-		m_Music = nullptr;
-		m_Playlist.erase(m_Playlist.begin() + m_PlaylistItem);
+		if(playFile(m_Playlist[m_PlaylistItem])) return;
+		m_Playlist.erase(m_Playlist.begin() + m_PlaylistItem); //left out from now on
 	}
-	if(m_Music == nullptr) return; //just don't play music
-	m_MusicObject = new CSoundObj(-1, false); //false = not looping
-
-	m_MusicObject->setSample(m_Music);
-	m_Music->setEndCallback(musicEndCallback);
-	m_MusicObject->setVolume(m_MusicVolume);
-	m_MusicObject->playOnce();
-	_song_has_ended = false;
-	m_NewSong = true;
 }
 
 bool CSound::isNewSong(SSongInfo &song, CString &source)
@@ -304,8 +326,24 @@ void CSound::updateMusic()
 	}
 	m_OtherPlays = false;
 
+	if(m_PlaceChanged)
+	{
+		m_PlaceChanged = false;
+		const CString old = m_PlaceSong;
+		m_PlaceSong = m_Place == eIntro ? "music/horizon.ogg" : (m_Place == eMenu ? "music/yllusion-Stunts-v1.ogg" : "");
+		if(m_PlaceSong != "" && !dataFileExists(m_PlaceSong)) m_PlaceSong = "";
+		if(old != "") m_HeardSong = old;
+		if(old != "" || m_PlaceSong != "") stopMusic(); //otherwise, the song of the list goes on
+	}
+
 	if(m_Music != nullptr) m_Music->update();
-	if(_song_has_ended || (m_Music == nullptr && !m_Playlist.empty())) playNextSong();
+	if(!_song_has_ended && m_Music != nullptr) return;
+	if(m_PlaceSong != "")
+	{
+		if(playFile(m_PlaceSong)) return;
+		m_PlaceSong = "";
+	}
+	playNextSong();
 }
 
 void CSound::update()
