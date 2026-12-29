@@ -3100,6 +3100,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Round, made by tools/maketiles.py
 ------------------------
 
 looping-mid.glb
@@ -3110,6 +3112,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Round, made by tools/maketiles.py
 ------------------------
 
 looping-top.glb
@@ -3120,6 +3124,8 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+UStunts modifications:
+	Round, made by tools/maketiles.py
 ------------------------
 
 mill.glb
