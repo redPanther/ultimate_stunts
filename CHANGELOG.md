@@ -4,6 +4,11 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
+### Added
+
+- **Track editor:** the button "New" starts an empty track.
+- **Track editor:** all tiles are always there, sorted by groups. Before, only those of the loaded track could be seen. Point at one to see its name. A saved track only contains the tiles that it uses.
+
 ### Fixed
 
 - The AppImage had no sound on systems with PipeWire that also have its JACK library.

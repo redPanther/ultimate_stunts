@@ -33,6 +33,7 @@
 
 #include "longmenu.h"
 #include "package.h"
+#include "tilegroups.h"
 #include "tileselect.h"
 #include "objectviewwidget.h"
 #include "scenerypreview.h"
@@ -108,7 +109,7 @@ CTEGUI::CTEGUI(CWinSystem *winsys) : CGUI(winsys)
 	menu->m_AlignLeft = true;
 	m_SceneryPage.m_Widgets.push_back(menu);
 
-	m_MainPage.resetCameraPosition();
+	m_MainPage.beginTrack();
 	m_ChildWidget = &m_MainPage;
 }
 
@@ -118,16 +119,8 @@ CTEGUI::~CTEGUI()
 
 void CTEGUI::loadTileFiles()
 {
-	//The tiles of the game, and then those of packages in their own folders
-	vector<CString> conffiles;
-	for(const CString &file : getDataDirContents("tiles", ".conf")) conffiles.push_back("tiles/" + file);
-	for(const CString &folder : getDataDirContents("tiles"))
-		if(folder[0] != '.' && dataFileExists("tiles/" + folder + "/pack.conf"))
-			for(const CString &file : getDataDirContents("tiles/" + folder, ".conf"))
-				if(file != "pack.conf") conffiles.push_back("tiles/" + folder + "/" + file);
-
 	m_TileFiles.clear();
-	for(const CString &file : conffiles)
+	for(const CString &file : getAllTileFiles())
 	{
 		CDataFile dfile(file);
 		CLConfig conf(dfile.useExtern());
@@ -152,8 +145,6 @@ void CTEGUI::updateMenuTexts()
 
 	menu = (CMenu *)(m_TilesPage.m_Widgets[1]);
 	menu->m_Lines.clear();
-	menu->m_Lines.push_back(_("Add a new tile"));
-	menu->m_Lines.push_back(_("Remove unused tiles"));
 	menu->m_Lines.push_back(_("Import a tile package (.zip)"));
 	menu->m_Lines.push_back(_("Save this track with its tiles as a package"));
 	menu->m_Lines.push_back(_("Return to main menu"));
@@ -231,6 +222,9 @@ CString CTEGUI::viewMainMenu()
 
 	switch(m_MainPage.getSelection())
 	{
+		case CIconList::eNew:
+			newTrack();
+			return "mainmenu";
 		case CIconList::eLoad:
 			return "loadmenu";
 		case CIconList::eSave:
@@ -263,6 +257,13 @@ CString CTEGUI::viewMainMenu()
 	return "";
 }
 
+void CTEGUI::newTrack()
+{
+	if(theTrackDocument->hasChanges() && !showYNMessageBox(_("Changes that you haven't saved will be lost. Start a new track?"))) return;
+	theTrackDocument->create();
+	m_MainPage.beginTrack();
+}
+
 CString CTEGUI::viewLoadMenu()
 {
 	m_LoadPage.m_Title = _("Select a track");
@@ -281,7 +282,7 @@ CString CTEGUI::viewLoadMenu()
 		exit(1);
 	}
 
-	m_MainPage.resetCameraPosition();
+	m_MainPage.beginTrack();
 
 	return "mainmenu";
 }
@@ -315,7 +316,7 @@ CString CTEGUI::viewImportMenu()
 		exit(1);
 	}
 
-	m_MainPage.resetCameraPosition();
+	m_MainPage.beginTrack();
 
 	return "mainmenu";
 }
@@ -415,20 +416,13 @@ CString CTEGUI::viewTilesMenu()
 		CMenu *menu = (CMenu *)(m_TilesPage.m_Widgets[1]);
 		switch(menu->m_Selected)
 		{
-			case 0: //New tile
-				printf("New tile\n");
-				m_CurrentTile = -1;
-				return "loadtilemenu";
-			case 1: //Delete unused tiles
-				theTrackDocument->deleteUnusedTiles();
-				return "tilesmenu";
-			case 2:
+			case 0:
 				importTiles();
 				return "tilesmenu";
-			case 3:
+			case 1:
 				exportTrackPackage();
 				return "tilesmenu";
-			case 4: //Return to main menu
+			case 2: //Return to main menu
 			default:
 				break;
 		}
@@ -456,10 +450,10 @@ void CTEGUI::importTiles()
 	loadTileFiles();
 
 	//They can be used immediately
-	int number = 0;
-	for(const STilePack &pack : package.packs)
-		for(const CString &tile : pack.getTiles())
-			if(theTrackDocument->m_DataManager->loadObject(tile, CParamList(), CDataObject::eTileModel) >= 0) number++;
+	const CTEManager *manager = theTrackDocument->m_DataManager;
+	const int before = manager->getNumObjects(CDataObject::eTileModel);
+	theTrackDocument->loadAllTiles();
+	const int number = int(manager->getNumObjects(CDataObject::eTileModel)) - before;
 	CString names;
 	for(const STilePack &pack : package.packs)
 	{
@@ -547,43 +541,14 @@ CString CTEGUI::viewLoadTileMenu()
 
 	m_ChildWidget = &m_LoadPage;
 	if(!m_WinSys->runLoop(this))
-	{
-		if(m_CurrentTile >= 0)
-			return "tilemenu";
-
-		return "tilesmenu";
-	}
+		return "tilemenu";
 
 	CTEManager *manager = theTrackDocument->m_DataManager;
 
 	const STileDescr &td = m_TileFiles[menu->m_Selected];
 	CString newfile = td.conffile;
-	/*
-	CString texSubset = manager->getTextureSubset(td.textures);
-
-	printf("Textures: \"%s\"\n", td.textures.c_str());
-	printf("Subset: \"%s\"\n", texSubset.c_str());
-
-	CParamList plist;
-	SParameter p;
-	p.name = "subset";
-	p.value = texSubset;
-	plist.push_back(p);
-	p.name = "flags";
-	p.value = td.flags;
-	plist.push_back(p);
-	*/
-
-	if(m_CurrentTile >= 0)
-	{
-		CDataObject *tile = manager->getTile(m_CurrentTile);
-		tile->load(newfile, CParamList());
-	}
-	else
-	{
-		m_CurrentTile = manager->loadObject(newfile, CParamList(), CDataObject::eTileModel);
-		if(m_CurrentTile < 0) return "tilesmenu"; //TODO: error message
-	}
+	manager->getTile(m_CurrentTile)->load(newfile, CParamList());
+	theTrackDocument->loadAllTiles(); //the old one can still be chosen
 
 	return "tilemenu";
 }

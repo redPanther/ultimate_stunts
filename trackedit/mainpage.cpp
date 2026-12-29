@@ -65,7 +65,8 @@ CMainPage::CMainPage() : CGUIPage()
 
 	m_IconBar = new CIconBar;
 	m_IconBar->m_ShowLabels = true;
-	m_IconBar->addIcon(CIconList::eLoad, 0.1, _("Load track"), _("Load"));
+	m_IconBar->addIcon(CIconList::eNew, 0.1, _("New track"), _("New"));
+	m_IconBar->addIcon(CIconList::eLoad, 1.1, _("Load track"), _("Load"));
 	m_IconBar->addIcon(CIconList::eImport, 1.1, _("Import Stunts track"), _("Import"));
 	m_IconBar->addIcon(CIconList::eSave, 1.1, _("Save track"), _("Save"));
 	m_IconBar->addIcon(CIconList::eQuit, 1.1, _("Exit"), _("Exit"));
@@ -103,8 +104,9 @@ CIconList::eIconID CMainPage::getSelection()
 	return m_IconBar->m_Selected;
 }
 
-void CMainPage::resetCameraPosition()
+void CMainPage::beginTrack()
 {
+	m_ActionWidget->selectTile("tiles/roadhoriz.conf"); //the numbers of the tiles are different now
 	m_Camera->setTargetPos(theTrackDocument->getCursorPos());
 	m_Clicked = false;
 }
@@ -138,7 +140,7 @@ void CMainPage::updateHint()
 	if(m_IconBar->m_Selected != CIconList::eNone && m_IconBar->isInWidget(m_MouseX, m_MouseY))
 		text = m_IconBar->m_Description;
 	else if(m_ActionWidget->isInWidget(m_MouseX, m_MouseY))
-		text = m_ActionWidget->getDescription();
+		text = m_ActionWidget->getDescription(m_MouseX, m_MouseY);
 	else
 		text = m_ActionWidget->m_AutoRotate ?
 			_("Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete") :

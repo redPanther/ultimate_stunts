@@ -122,9 +122,6 @@ msgstr "Gas"
 msgid "Adaptive"
 msgstr "Adaptiv"
 
-msgid "Add a new tile"
-msgstr "Neues Teil hinzufügen"
-
 msgid "Add a player"
 msgstr "Spieler hinzufügen"
 
@@ -297,8 +294,14 @@ msgstr "Brückenkurve, Einfahrt nach rechts"
 msgid "Bridge road corner, mid piece"
 msgstr "Brückenkurve, Mittelstück"
 
+msgid "Bridges and tunnels"
+msgstr "Brücken und Tunnel"
+
 msgid "Bronze"
 msgstr "Bronze"
+
+msgid "Buildings and plants"
+msgstr "Gebäude und Pflanzen"
 
 msgid "But my jumps are nicer."
 msgstr "Meine Sprünge sind trotzdem schöner."
@@ -394,6 +397,9 @@ msgstr "Modell des Teils ändern"
 msgid "Change tiles collection"
 msgstr "Sammlung der Teile ändern"
 
+msgid "Changes that you haven't saved will be lost. Start a new track?"
+msgstr "Nicht gespeicherte Änderungen gehen verloren. Neue Strecke beginnen?"
+
 msgid "Changes the pitch of passing cars."
 msgstr "Ändert die Tonhöhe vorbeifahrender Autos."
 
@@ -450,6 +456,9 @@ msgstr "Klippenstraße, Einfahrt, unterer Teil"
 
 msgid "Cliff road entrance bottom 2"
 msgstr "Klippenstraße, Einfahrt, unterer Teil 2"
+
+msgid "Cliffs, canyon, pyramid"
+msgstr "Klippen, Schlucht, Pyramide"
 
 msgid "Climb bridge section"
 msgstr "Ansteigendes Brückenstück"
@@ -559,6 +568,9 @@ msgstr "Wendelbrücke rechts 3"
 
 msgid "Corkscrew bridge right 4"
 msgstr "Wendelbrücke rechts 4"
+
+msgid "Corners"
+msgstr "Kurven"
 
 msgid "Could not find a server. Do you want to set it manually?"
 msgstr "Es wurde kein Server gefunden. Willst du ihn selbst eingeben?"
@@ -824,6 +836,9 @@ msgstr "Für langsame Computer."
 msgid "Frame rate: %.1f FPS"
 msgstr "Bildrate: %.1f FPS"
 
+msgid "From packages"
+msgstr "Aus Paketen"
+
 msgid "Front wheels"
 msgstr "Vorderräder"
 
@@ -899,6 +914,9 @@ msgstr "Grafikstil"
 msgid "Greek temple"
 msgstr "Griechischer Tempel"
 
+msgid "Ground and water"
+msgstr "Boden und Wasser"
+
 msgid "Halloween"
 msgstr "Halloween"
 
@@ -929,6 +947,9 @@ msgstr "Höhere Werte sind schärfer, brauchen aber mehr Speicher."
 
 msgid "Higher values are slower."
 msgstr "Höhere Werte sind langsamer."
+
+msgid "Highway and banked corners"
+msgstr "Schnellstraße und Steilkurven"
 
 msgid "Highway road"
 msgstr "Schnellstraße"
@@ -1247,6 +1268,9 @@ msgstr "Enge Kurve (Eis)"
 msgid "Network game"
 msgstr "Netzwerkspiel"
 
+msgid "New"
+msgstr "Neu"
+
 msgid "New Year"
 msgstr "Neujahr"
 
@@ -1256,6 +1280,9 @@ msgstr "Neue persönliche Bestzeit!"
 #, c-format
 msgid "New tiles: %d (%s)"
 msgstr "Neue Teile: %d (%s)"
+
+msgid "New track"
+msgstr "Neue Strecke"
 
 msgid "Next race"
 msgstr "Nächstes Rennen"
@@ -1519,9 +1546,6 @@ msgstr "Spiegelung: alle Autos"
 msgid "Reflections: all sides"
 msgstr "Spiegelung: alle Seiten"
 
-msgid "Remove unused tiles"
-msgstr "Unbenutzte Teile entfernen"
-
 #, c-format
 msgid "Repair (%d%% damage)"
 msgstr "Reparieren (%d%% Schaden)"
@@ -1549,6 +1573,9 @@ msgstr "Zurück zum Hauptmenü"
 
 msgid "Right"
 msgstr "Rechts"
+
+msgid "Road"
+msgstr "Straße"
 
 msgid "Road on a hill slope"
 msgstr "Straße am Hang"
@@ -2298,6 +2325,9 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "A part of the texts is only available in English."
 #~ msgstr "Ein Teil der Texte ist nur auf Englisch verfügbar."
 
+#~ msgid "Add a new tile"
+#~ msgstr "Neues Teil hinzufügen"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automatikgetriebe"
 
@@ -2372,6 +2402,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Press Enter or click, and then press a button of the gamepad. Esc cancels."
 #~ msgstr "Eingabetaste oder Klick, dann Taste am Gamepad drücken. Esc bricht ab."
+
+#~ msgid "Remove unused tiles"
+#~ msgstr "Unbenutzte Teile entfernen"
 
 #~ msgid "Select a screen resolution:"
 #~ msgstr "Eine Auflösung auswählen:"

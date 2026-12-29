@@ -216,6 +216,17 @@ void CEditTrack::minimizeHeight()
 
 bool CEditTrack::save(const CString &filename) const
 {
+	//The track editor knows all tiles, but the file only gets those that are used, and the empty one
+	const vector<CDataObject *> allTiles = m_DataManager->getObjectArray(CDataObject::eTileModel);
+	vector<CDataObject *> tiles;
+	vector<int> newID(allTiles.size(), 0);
+	for(unsigned int i = 0; i < allTiles.size(); i++)
+	{
+		if(i > 0 && !tileIsUsed(i)) continue;
+		newID[i] = tiles.size();
+		tiles.push_back(allTiles[i]);
+	}
+
 	//Open the track file
 	CDataFile tfile;
 	if(!tfile.open(filename, true)) return false; //error on opening the file
@@ -236,7 +247,7 @@ bool CEditTrack::save(const CString &filename) const
 
 	//Write the materials section
 	tfile.writel("BEGIN");
-	if(needsTextureSection())
+	if(needsTextureSection(tiles))
 	{
 		vector<CDataObject *> materials = m_DataManager->getObjectArray(CDataObject::eMaterial);
 		for(unsigned int i = 0; i < materials.size(); i++)
@@ -274,7 +285,6 @@ bool CEditTrack::save(const CString &filename) const
 
 	//Write the tiles section
 	tfile.writel("BEGIN");
-	vector<CDataObject *> tiles = m_DataManager->getObjectArray(CDataObject::eTileModel);
 	for(unsigned int i = 0; i < tiles.size(); i++)
 	{
 		const CDataObject *o = tiles[i];
@@ -312,7 +322,7 @@ bool CEditTrack::save(const CString &filename) const
 			{
 				int n = y + m_H * (z + m_W * x);
 				const STile &t = m_Track[n];
-				line += CString("\t") + t.m_Model + "/" + t.m_R + "/" + t.m_Z;
+				line += CString("\t") + newID[t.m_Model] + "/" + t.m_R + "/" + t.m_Z;
 			}
 
 			tfile.writel(line);
@@ -363,9 +373,8 @@ bool CEditTrack::save(const CString &filename) const
 	return true;
 }
 
-bool CEditTrack::needsTextureSection() const
+bool CEditTrack::needsTextureSection(const vector<CDataObject *> &tiles)
 {
-	vector<CDataObject *> tiles = m_DataManager->getObjectArray(CDataObject::eTileModel);
 	for(unsigned int i = 0; i < tiles.size(); i++)
 	{
 		//If the tile doesn't have a known conf file:

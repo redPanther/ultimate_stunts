@@ -42,7 +42,7 @@ public:
 	virtual int onRedraw();
 	virtual int onIdle();
 
-	bool isInWidget(int x, int y);
+	bool isInWidget(int x, int y) const;
 
 	int getX() { return m_X; }
 	int getY() { return m_Y; }
@@ -64,7 +64,7 @@ protected:
 	float m_ScrollDistance;
 
 	void drawScrollbar();
-	bool isInScrollbar(int x, int y);
+	bool isInScrollbar(int x, int y) const;
 	bool handleScrollbarMove(int x, int y, unsigned int buttons);
 };
 
