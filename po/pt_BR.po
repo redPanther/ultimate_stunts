@@ -1033,9 +1033,6 @@ msgstr "Em segundos."
 msgid "In seconds. Smaller steps are more accurate, but slower."
 msgstr "Em segundos. Passos menores são mais precisos, mas mais lentos."
 
-msgid "In the dashboards of cars of the original Stunts."
-msgstr "Nos painéis dos carros do Stunts original."
-
 msgid "In track tiles. Lower values are faster."
 msgstr "Em casas da pista. Valores menores são mais rápidos."
 
@@ -2196,6 +2193,9 @@ msgstr "Boa direção!"
 
 msgid "What is your name?"
 msgstr "Qual é o seu nome?"
+
+msgid "When you see the road from inside the car."
+msgstr "Quando você vê a estrada de dentro do carro."
 
 msgid "Which gamepad this player uses."
 msgstr "Qual gamepad este jogador usa."

@@ -675,6 +675,26 @@ void CGameRenderer::updateMirrors()
 void CGameRenderer::viewMirrors()
 {
 	if(m_Mirrors.empty()) return;
+
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_FOG);
+	glLoadIdentity();
+	uiBegin();
+	for(const CDashboard::SMirror &m : m_Mirrors)
+	{
+		if(m.frame <= 0) continue;
+		const SUIColor color(0.13, 0.14, 0.16);
+		if(m_Settings.m_Retro) //the same steps as the glass
+			for(const CDashboard::SMirror::SRow &r : m.rows)
+				uiPolygon({r.x0 - m.frame, r.y0 - m.frame, r.x1 + m.frame, r.y0 - m.frame, r.x1 + m.frame, r.y1 + m.frame, r.x0 - m.frame, r.y1 + m.frame}, color);
+		else
+			uiRoundRect(m.x - m.frame, m.y - m.frame, m.w + 2 * m.frame, m.h + 2 * m.frame, 0.3 * m.h + m.frame, color);
+	}
+	uiEnd();
+	glPopAttrib();
+
 	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
 	glDisable(GL_DEPTH_TEST);
 	glDisable(GL_LIGHTING);
