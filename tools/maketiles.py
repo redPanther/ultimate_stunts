@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Makes the models of the tiles that the original Stunts has, but the old Ultimate Stunts didn't:
-ramps of bridges, wide corners with a split, cactuses and the gas station. Also completes the old tunnels.
+ramps of bridges, wide corners with a split, cactuses and the gas station. Also completes the old tunnels, and
+makes the old spirals smooth.
 
 usage: python3 tools/maketiles.py
 The road of the ramps is exactly the one of jump1, and the corners are made of the pieces of
@@ -23,8 +24,9 @@ def number(value, unit):
 class Part:
     """Polygons with corners (x, y, z, u, v), counterclockwise when seen from outside"""
 
-    def __init__(self, name, texture, lods, color=(255, 255, 255)):
+    def __init__(self, name, texture, lods, color=(255, 255, 255), untextured=(128, 128, 128)):
         self.name, self.texture, self.lods, self.color, self.polygons = name, texture, lods, color, []
+        self.untextured = untextured  # the color without textures
 
     def add(self, *corners):
         self.polygons.append([tuple(c) + (0.0,) * (5 - len(c)) for c in corners])
@@ -75,7 +77,7 @@ class Part:
         return self
 
     def copy(self, change=None, reverse=False):
-        ret = Part(self.name, self.texture, self.lods, self.color)
+        ret = Part(self.name, self.texture, self.lods, self.color, self.untextured)
         for p in self.polygons:
             q = [change(*c) if change else c for c in p]
             ret.polygons.append(q[::-1] if reverse else q)
@@ -98,7 +100,7 @@ class Part:
                 for x in corner[3:]: vertices += number(x, 1 / 65536)
             for t in triangles: indices += struct.pack('>3I', *[count + i for i in t])
             count += len(p)
-        material = bytes([*self.color, 255, 128, 128, 128, 255, self.lods, 0, 0, 0, 0, 0, 0, 0])
+        material = bytes([*self.color, 255, *self.untextured, 255, self.lods, 0, 0, 0, 0, 0, 0, 0])
         material += str(self.texture).encode().ljust(4, b'\0')
         data = struct.pack('>3I', len(material), count, len(indices) // 4) + material + vertices + indices
         name = self.name.encode() + b'\0' * (4 - len(self.name) % 4)
@@ -402,8 +404,48 @@ def make_tunnels():
     add_parts('tunnelin1', parts, [GRASS, road, bricks, concrete])
 
 
+# ---------------------------------------- Spirals
+
+def make_spirals():
+    """The road goes up in a circle, so it is twisted. The old models had 16 large triangles for each quarter, and every
+    second one was much steeper, so the cars rocked. Small ones are almost as smooth as a real road."""
+    steps, strips = 16, 4  # along and across the road
+    inner, outer, rise, wall = HALF - ROAD, HALF + ROAD, LEVEL / 4, 3.0
+    # The upper end of a quarter is in the north. The last one belongs to the next level
+    for quarter, bottom in enumerate((0, rise, 2 * rise, -rise), 1):
+        def point(i, radius, high=0.0):
+            a = 0.5 * math.pi * i / steps
+            return HALF - radius * math.cos(a), bottom + rise * (1 - i / steps) + high, -HALF + radius * math.sin(a)
+
+        gray, brown = (75, 75, 75), (140, 86, 65)
+        road = Part('Road', 0, SURFACE, untextured=gray)
+        walls = [Part('Wall %s %s' % (w, side), 1, NEAR + 16, untextured=brown) for w in ('in', 'out') for side in ('inside', 'outside')]
+        for i in range(steps):
+            v0, v1 = [4.0 * k / steps - 3.0 for k in (i, i + 1)]
+            for j in range(strips):
+                r0, r1 = [outer + (inner - outer) * k / strips for k in (j, j + 1)]
+                u0, u1 = j / strips, (j + 1) / strips
+                road.add((*point(i, r0), u0, v0), (*point(i + 1, r0), u0, v1), (*point(i + 1, r1), u1, v1))
+                road.add((*point(i, r0), u0, v0), (*point(i + 1, r1), u1, v1), (*point(i, r1), u1, v0))
+            u0, u1 = 16.0 * i / steps, 16.0 * (i + 1) / steps
+            for radius, parts in ((inner, walls[:2][::-1]), (outer, walls[2:])):
+                corners = [(*point(i, radius), u0, 2.0), (*point(i + 1, radius), u1, 2.0),
+                           (*point(i + 1, radius, wall), u1, 0.0), (*point(i, radius, wall), u0, 0.0)]
+                parts[0].add(*corners[::-1])
+                parts[1].add(*corners)
+        below = road.copy(reverse=True)
+        below.name, below.texture, below.lods, below.untextured = 'Bottom', 2, SOLID, (146, 146, 146)
+        parts = [road, *walls, below]
+        for side in ('right', 'left'):
+            # The same corner, but going up in the other direction
+            if side == 'left': parts = [p.copy(lambda x, y, z, *uv: (-z, y, -x, *uv), reverse=True) for p in parts]
+            with open(os.path.join(TILES, 'crkbridge%s%d.glb' % (side, quarter)), 'wb') as f:
+                f.write(b'\0GLB' + b''.join(p.data() for p in parts))
+
+
 if __name__ == '__main__':
     make_tunnels()
+    make_spirals()
     make_ramps()
     make_splits()
     make_cactuses()
