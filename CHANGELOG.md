@@ -4,11 +4,6 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
-### Added
-
-- **Track editor:** the button "New" starts an empty track.
-- **Track editor:** all tiles are always there, sorted by groups. Before, only those of the loaded track could be seen. Point at one to see its name. A saved track only contains the tiles that it uses.
-
 ### Fixed
 
 - The AppImage had no sound on systems with PipeWire that also have its JACK library.
@@ -16,6 +11,11 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 - Tunnels on flat land had holes: there was no ground beside them, they were invisible from outside, and the slopes of the entrance had no walls.
 - The Jeep, the monster truck and the old Ford rolled over in fast corners. Now they stay on their wheels, and are faster on most tracks. Their old best times can be beaten more easily.
 - The mouse pointer was small and hard to see, above all on large screens. Now it is white with a dark border, and grows with the window.
+
+### Added
+
+- **Track editor:** the button "New" starts an empty track.
+- **Track editor:** all tiles are always there, sorted by groups. Before, only those of the loaded track could be seen. Point at one to see its name. A saved track only contains the tiles that it uses.
 
 ## 1.0.0-rc3 – 2026-12-28
 
