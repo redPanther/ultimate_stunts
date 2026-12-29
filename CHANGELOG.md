@@ -18,6 +18,7 @@ This will be version 1.1.0.
 
 ### Changed
 
+- Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - The road signs that warn of corners and stunts are yellow diamonds now, as in the original Stunts. Before, they were red triangles.
 - The car radio comes up at the lower edge, between the gauges. Before, it was at the left side, and hid the road in left corners.
 - New pictures for three backgrounds: the lake, the city, and the bay with palm beaches. Nobody knew who had made the old ones, and under which license.

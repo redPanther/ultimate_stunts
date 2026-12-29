@@ -508,7 +508,7 @@ void CTrackSelect::drawInfo(float x, float y, float w, float h)
 		uiTextFit(middle, top - 66.0 * u, 15.0 * u, _("No best time available"), uiDimTextColor, w, eUICenter);
 	else
 	{
-		uiTextFit(middle, top - 68.0 * u, 22.0 * u, CString(_("Best time: ")) + m_Info.time, uiHighlightColor, w, eUICenter);
+		uiTextFit(middle, top - 68.0 * u, 22.0 * u, CString(_("Best time of all cars: ")) + m_Info.time, uiHighlightColor, w, eUICenter);
 		uiTextFit(middle, top - 92.0 * u, 14.0 * u, m_Info.driver, uiTextColor, w, eUICenter);
 	}
 	float lines = m_Info.time == "" ? 90.0 : 118.0;
@@ -517,7 +517,18 @@ void CTrackSelect::drawInfo(float x, float y, float w, float h)
 		uiTextFit(middle, top - (lines - 1.0) * u, 13.0 * u, CString().format(_("Original: %s"), 250, m_Info.originalTime.c_str()), uiTextColor, w, eUICenter);
 		lines += 23.0;
 	}
-	drawMedalTimes(middle, top - lines * u, w, 14.0 * u, m_Info.medalTimes, m_Info.medal);
+	if(m_Info.bestMedal != eNoMedal) //the one in the list
+	{
+		uiTextFit(middle, top - (lines - 4.0) * u, 14.0 * u, CString().format(_("Best medal of all cars: %s"), 120, getMedalName(m_Info.bestMedal).c_str()), uiTextColor, w, eUICenter);
+		lines += 23.0;
+	}
+	if(m_Info.medalTimes.exist())
+	{
+		const float boxW = std::min(w, 300.0f * u), boxH = 48.0 * u, boxY = top - (lines - 6.0) * u - boxH;
+		uiRoundRect(middle - 0.5 * boxW, boxY, boxW, boxH, 6.0 * u, uiPanelColor);
+		uiTextFit(middle, boxY + 35.0 * u, 13.0 * u, CString().format(_("Medals with this car: %s"), 250, m_Info.medalCar.c_str()), uiTextColor, boxW - 16.0 * u, eUICenter);
+		drawMedalTimes(middle, boxY + 14.0 * u, boxW - 16.0 * u, 14.0 * u, m_Info.medalTimes, m_Info.medal);
+	}
 
 	//At the lower edge
 	float size = 14.0 * u, tw = uiTextWidth(m_Info.length, size), tx = x + w;

@@ -222,6 +222,7 @@ protected:
 	CMedalPanel *m_MedalPanel;
 	void prepareMedals(CMenu *loadingMenu);
 	void giveMedals();
+	CString getCarName(const CString &file) const; //the file if it isn't known
 	void updateTrackSelect();
 	CCarSelect *m_CarSelect; //owned by m_CarPage
 	CString m_AfterCarMenu; //name of the menu where the user came from

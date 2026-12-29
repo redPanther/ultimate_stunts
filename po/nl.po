@@ -84,6 +84,10 @@ msgid "%s is not a track of this game"
 msgstr "%s is geen baan van dit spel"
 
 #, c-format
+msgid "%s: %.2f s missing"
+msgstr "%s: nog %.2f s te langzaam"
+
+#, c-format
 msgid "%s: %s or faster"
 msgstr "%s: %s of sneller"
 
@@ -231,11 +235,18 @@ msgid "Beginner's cup"
 msgstr "Beginnersbeker"
 
 #, c-format
+msgid "Best medal of all cars: %s"
+msgstr "Beste medaille van alle auto's: %s"
+
+#, c-format
 msgid "Best place: %d"
 msgstr "Beste plaats: %d"
 
 msgid "Best result: "
 msgstr "Beste resultaat: "
+
+msgid "Best time of all cars: "
+msgstr "Beste tijd van alle auto's: "
 
 msgid "Best time replay"
 msgstr "Beste tijd bekijken"
@@ -963,8 +974,8 @@ msgstr "Snelweg, ingang"
 msgid "Highway road, jump"
 msgstr "Snelweg, schans"
 
-msgid "Hiscore"
-msgstr "Hiscore"
+msgid "Hiscore: all cars"
+msgstr "Hiscore: alle auto's"
 
 #, c-format
 msgid "Hold %s: turn back time"
@@ -1216,6 +1227,10 @@ msgstr "Medaille: %s"
 
 msgid "Medals"
 msgstr "Medailles"
+
+#, c-format
+msgid "Medals with this car: %s"
+msgstr "Medailles met: %s"
 
 msgid "Medium"
 msgstr "Gemiddeld"
@@ -2387,6 +2402,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Gearbox    : "
 #~ msgstr "Versnelling: "
+
+#~ msgid "Hiscore"
+#~ msgstr "Hiscore"
 
 #~ msgid "Import cars of the original Stunts (.zip, .res)"
 #~ msgstr "Auto's van het originele Stunts importeren (.zip, .res)"
