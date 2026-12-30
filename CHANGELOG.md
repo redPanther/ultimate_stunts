@@ -24,7 +24,7 @@ This will be version 1.1.0.
 - A click in the track editor doesn't move the view any more. So you can really click at the same place again to put the tile there.
 - Three computer drivers have the names of opponents in the original Stunts: Skid, Helen and Bernie. Before, they were Nina, Marek and Lucia. They drive as before.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
-- The windscreen gets cracks that grow with the damage. When the car is wrecked, they cover all of it in a moment, as in the original Stunts. They are different every time; before, it was always the same picture.
+- The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.
 - With the "Retro" graphics, roads have a yellow line in the middle and no white lines at the sides, as in the original Stunts.
 - The small bar that showed the way to the finish is gone. The track map shows it anyway.
 - The road signs that warn of corners and stunts are yellow diamonds now, as in the original Stunts. Before, they were red triangles.

@@ -108,6 +108,7 @@ protected:
 	const CGameCamera *getGameCamera() const; //nullptr while drawing a reflection or a mirror
 	void renderScene();
 	void updateMirrors(); //of the current camera
+	void viewWindscreen(unsigned int n);
 	void viewMirrors();
 	std::vector<CDashboard::SMirror> m_Mirrors;
 	std::vector<GLuint> m_MirrorTextures;
