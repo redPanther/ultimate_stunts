@@ -2320,6 +2320,9 @@ msgstr "Dafür reicht dein Geld nicht."
 msgid "You finished (waiting for other players)"
 msgstr "Im Ziel! Die anderen fahren noch."
 
+msgid "You finished!"
+msgstr "Im Ziel!"
+
 msgid "You have changed single settings."
 msgstr "Du hast einzelne Einstellungen geändert."
 

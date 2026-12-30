@@ -7,6 +7,7 @@ usage: ghosttest --conf=FILE
 #include <cstdio>
 #include <vector>
 
+#include "translate.h"
 #include "aiplayercar.h"
 #include "datafile.h"
 #include "headlessgame.h"
@@ -24,8 +25,9 @@ static void check(bool ok, const char *what)
 class CTestPlayer : public CAIPlayerCar
 {
 public:
-	bool m_Human = true;
+	bool m_Human = true, m_Waits = false;
 	bool isHuman() const override { return m_Human; }
+	bool update() override { return m_Waits || CAIPlayerCar::update(); }
 };
 
 struct SRace
@@ -36,9 +38,10 @@ struct SRace
 	bool hasDelta = false, wrongWay = false;
 	unsigned int splits = 0;
 	float progress = 0.0;
+	CString message; //the last one
 };
 
-static SRace drive(const char *track, bool human)
+static SRace drive(const char *track, bool human, bool withOther = false)
 {
 	SRace ret;
 	CHeadlessGame game;
@@ -48,7 +51,10 @@ static SRace drive(const char *track, bool human)
 	CObjectChoice choice;
 	choice.m_Filename = "cars/ferrarispider.conf";
 	choice.m_PlayerName = "ghosttest";
-	if(!game.addPlayer(&player, choice) || !game.readyAndLoad())
+	CTestPlayer other; //stays at the start
+	other.m_Human = false;
+	other.m_Waits = true;
+	if(!game.addPlayer(&player, choice) || (withOther && !game.addPlayer(&other, choice)) || !game.readyAndLoad())
 	{
 		check(false, "loads the game");
 		return ret;
@@ -73,6 +79,9 @@ static SRace drive(const char *track, bool human)
 	}
 	if(car->m_RuleStatus.state == CCarRuleStatus::eFinished)
 		ret.time = car->m_RuleStatus.finishTime - car->m_RuleStatus.startTime;
+	theWorld->m_ChatSystem.loopBack();
+	theWorld->m_ChatSystem.deliverMessages();
+	if(!car->m_IncomingMessages.empty()) ret.message = car->m_IncomingMessages.back().m_Message;
 	game.stopGame(false);
 	return ret;
 }
@@ -96,6 +105,10 @@ int main(int argc, char *argv[])
 	SRace second = drive(track, true);
 	check(second.numObjects == 2, "the second race has a ghost");
 	check(second.time > 0.0 && second.time == first.time, "the ghost doesn't influence the race");
+
+	const CString alone = _("You finished!"), others = _("You finished (waiting for other players)");
+	check(race.message == alone && second.message == alone, "alone, or only with a ghost, nobody has to wait");
+	check(drive(track, false, true).message == others, "somebody else is still driving");
 
 	float maxDistance = 0.0;
 	for(unsigned int i = 0; i < second.ghostPath.size() && i < first.path.size(); i++)

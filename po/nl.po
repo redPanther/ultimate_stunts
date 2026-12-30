@@ -2320,6 +2320,9 @@ msgstr "U hebt hier niet genoeg geld voor."
 msgid "You finished (waiting for other players)"
 msgstr "U bent gefinisht (wachten op andere spelers)"
 
+msgid "You finished!"
+msgstr "U bent gefinisht!"
+
 msgid "You have changed single settings."
 msgstr "U hebt losse instellingen gewijzigd."
 

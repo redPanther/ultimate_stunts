@@ -539,10 +539,19 @@ void CRuleControl::finish(CCar *car)
 {
 	if(car->m_RuleStatus.finish())
 	{
+		bool othersRace = false;
+		for(CDataObject *obj : theWorld->getObjectArray(CDataObject::eMovingObject))
+		{
+			const CMovingObject *mo = (const CMovingObject *)obj;
+			if(mo->m_Ghost || mo->getType() != CMessageBuffer::car) continue;
+			const CCarRuleStatus &status = ((const CCar *)mo)->m_RuleStatus;
+			if(status.state == CCarRuleStatus::eNotStarted || status.state == CCarRuleStatus::eRacing) othersRace = true;
+		}
+
 		CChatMessage m;
 		m.m_Message = theWorld->m_StuntMode ?
 			CString().format(_("Time is up: %d points"), 80, car->m_Stunts.points) :
-			CString(_("You finished (waiting for other players)"));
+			CString(othersRace ? _("You finished (waiting for other players)") : _("You finished!"));
 		m.m_ToMovingObject = car->getMovObjID();
 		theWorld->m_ChatSystem.sendMessage(m);
 	}
