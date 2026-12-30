@@ -40,6 +40,7 @@ int main(int argc, char *argv[])
 	const CString handling = get("simulation", "handling"), difficulty = get("simulation", "difficulty"), antialiasing = get("graphics", "antialiasing");
 	setGameStyle("classic");
 	check(getGameStyle() == "classic" && get("graphics", "style") == "1990" && get("graphics", "mirrors") == "false" && get("simulation", "co_driver") == "false", "as in 1990");
+	check(get("simulation", "signpost") == "true", "the original had an arrow to the road too");
 	check(get("simulation", "handling") == handling && get("simulation", "difficulty") == difficulty, "the cars drive the same");
 	check(get("graphics", "antialiasing") == antialiasing, "the quality stays");
 	setGameStyle("retro");

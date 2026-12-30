@@ -178,7 +178,7 @@ void main()
 		vec4 base = gl_FrontMaterial.diffuse;
 		if(textured)
 		{
-			vec4 t = texture2D(tex, texCoord);
+			vec4 t = texture2D(tex, texCoord, flatShading ? -1.0 : 0.0); //sharp edges, also far away
 			if(flatShading)
 			{
 				//Fine grids are half transparent from far away. Every second pixel is visible then, as in 1990

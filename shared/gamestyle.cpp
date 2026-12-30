@@ -41,7 +41,7 @@ static const SStyleSetting settings[] = {
 	{"sound", "show_song", {"true", "true", "false"}},
 	{"simulation", "road_signs", {"true", "true", "false"}},
 	{"simulation", "co_driver", {"true", "true", "false"}},
-	{"simulation", "signpost", {"true", "true", "false"}},
+	{"simulation", "signpost", {"true", "true", "true"}}, //an arrow in 1990
 	{"simulation", "corner_help", {"auto", "auto", "off"}},
 	{"simulation", "ghost", {"true", "true", "false"}},
 	{"simulation", "stunt_points", {"true", "true", "false"}},
