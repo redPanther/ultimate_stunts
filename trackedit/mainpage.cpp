@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 #include <cmath>
 #include <cstdlib>
@@ -28,6 +29,7 @@
 #include "trackdocument.h"
 #include "replaceaction.h"
 
+#include "usmacros.h"
 #include "winsystem.h"
 
 CMainPage::CMainPage() : CGUIPage()
@@ -76,6 +78,8 @@ CMainPage::CMainPage() : CGUIPage()
 	m_IconBar->addIcon(CIconList::eTiles, 2.1, _("Change tiles collection"), _("Tiles"));
 	m_IconBar->addIcon(CIconList::eScenery, 1.1, _("Change scenery settings"), _("Scenery"));
 	m_IconBar->addIcon(CIconList::eResizeTrack, 1.1, _("Resize the track"), _("Size"));
+	m_IconBar->addIcon(CIconList::eTopView, 2.1, _("Switch between the view from above and the 3D view (key V)"), "2D");
+	m_IconBar->addIcon(CIconList::eGrid, 1.1, _("Show or hide the grid (key G)"), _("Grid"));
 	add(m_IconBar, 0.0, top, 1.0, 1.0 - top);
 
 	m_NormalNumWidgets = m_Widgets.size();
@@ -108,7 +112,10 @@ CIconList::eIconID CMainPage::getSelection()
 void CMainPage::beginTrack()
 {
 	m_ActionWidget->selectTile("tiles/roadhoriz.conf"); //the numbers of the tiles are different now
+	m_Follow = true;
+	m_TopViewUsed = m_Camera->isTopView();
 	m_Camera->setTargetPos(theTrackDocument->getCursorPos());
+	if(m_TopViewUsed) showWholeTrack();
 	m_Clicked = false;
 }
 
@@ -158,7 +165,7 @@ int CMainPage::onRedraw()
 	return CGUIPage::onRedraw();
 }
 
-void CMainPage::moveCursor(int dx, int dy, int dz)
+void CMainPage::moveCursor(int dx, int dy, int dz, bool byMouse)
 {
 	m_Clicked = false;
 	theTrackDocument->moveCursor(
@@ -167,7 +174,54 @@ void CMainPage::moveCursor(int dx, int dy, int dz)
 		theTrackDocument->getCursorZ() + dz);
 	theTrackDocument->applyAction(); //action could be changed
 	m_ActionWidget->autoRotate();
-	m_Camera->setTargetPos(theTrackDocument->getCursorPos());
+	updateTarget(!byMouse);
+}
+
+float CMainPage::getAspect() const
+{
+	return m_RenderWidget->getH() > 0 ? float(m_RenderWidget->getW()) / m_RenderWidget->getH() : 1.0;
+}
+
+void CMainPage::updateTarget(bool showCursor)
+{
+	const CVector cursor = theTrackDocument->getCursorPos();
+	CVector target = m_Camera->getTargetPos();
+	target.y = cursor.y; //the land could be higher or lower now
+	m_Camera->setTargetPos(m_Follow ? cursor : target);
+	if(showCursor && !m_Camera->isVisible(cursor, getAspect(), 0.85)) m_Camera->setTargetPos(cursor);
+}
+
+void CMainPage::pan(float dx, float dy)
+{
+	m_Follow = false;
+	const float height = std::max(1, int(m_RenderWidget->getH()));
+	m_Camera->pan(dx / height, dy / height);
+
+	//The track can't get lost
+	const CTrack *track = theTrackDocument->getCurrentTrack();
+	CVector target = m_Camera->getTargetPos();
+	target.x = std::clamp(target.x, 0.0f, float(TILESIZE * (track->m_L - 1)));
+	target.z = std::clamp(target.z, 0.0f, float(TILESIZE * (track->m_W - 1)));
+	m_Camera->setTargetPos(target);
+}
+
+void CMainPage::showWholeTrack()
+{
+	const CTrack *track = theTrackDocument->getCurrentTrack();
+	const CVector center(0.5 * TILESIZE * (track->m_L - 1), VERTSIZE * theTrackDocument->getCursorY(), 0.5 * TILESIZE * (track->m_W - 1));
+	m_Camera->showArea(center, TILESIZE * (track->m_L + 1), TILESIZE * (track->m_W + 1), getAspect());
+	m_Follow = false;
+}
+
+void CMainPage::toggleTopView()
+{
+	const bool top = !m_Camera->isTopView();
+	m_Camera->setTopView(top);
+	if(top && !m_TopViewUsed) showWholeTrack();
+	else updateTarget(true);
+	m_TopViewUsed = true;
+	for(CIconBar::SIcon &icon : m_IconBar->m_Icons)
+		if(icon.ID == CIconList::eTopView) icon.label = top ? "3D" : "2D";
 }
 
 int CMainPage::onMouseWheel(int dy)
@@ -229,7 +283,8 @@ int CMainPage::moveCamera()
 		float x = axis(SDL_CONTROLLER_AXIS_RIGHTX), y = axis(SDL_CONTROLLER_AXIS_RIGHTY);
 		float zoom = axis(SDL_CONTROLLER_AXIS_TRIGGERLEFT) - axis(SDL_CONTROLLER_AXIS_TRIGGERRIGHT);
 		if(fabsf(x) + fabsf(y) + fabsf(zoom) < 0.02) continue;
-		m_Camera->turnRight(1.8 * x * dt);
+		if(m_Camera->isTopView()) pan(-m_RenderWidget->getH() * x * dt, m_RenderWidget->getH() * y * dt);
+		else m_Camera->turnRight(1.8 * x * dt);
 		m_Camera->turnUp(1.2 * y * dt);
 		m_Camera->zoomOut(1.0 + 1.2 * zoom * dt);
 		moved = true;
@@ -252,7 +307,7 @@ int CMainPage::onKeyPress(int key)
 
 		//Action-based key handling
 		int action_ret = m_ActionWidget->onKeyPress(key);
-		m_Camera->setTargetPos(theTrackDocument->getCursorPos()); //the land could be higher or lower now
+		updateTarget(false);
 		if(action_ret != 0) return action_ret;
 
 		//Otherwise, default key handling
@@ -280,6 +335,12 @@ int CMainPage::onKeyPress(int key)
 				break;
 			case 't':
 				return startTestDrive();
+			case 'v':
+				toggleTopView();
+				return WIDGET_REDRAW;
+			case 'g':
+				m_Renderer->m_ShowGrid = !m_Renderer->m_ShowGrid;
+				return WIDGET_REDRAW;
 			case 'q':
 				m_Camera->turnRight(-0.15);
 				return WIDGET_REDRAW;
@@ -349,17 +410,20 @@ int CMainPage::onMouseClick(int x, int y, unsigned int buttons)
 	m_DragDistance = 0;
 	if(m_Widgets.size() != m_NormalNumWidgets) return CGUIPage::onMouseClick(x, y, buttons);
 
+	if(dragged) return 0; //it only ended here
+
 	//Choose a tile in the view; a second click places something there
 	if(m_RenderWidget->isInWidget(x, y))
 	{
 		int tileX = 0, tileZ = 0;
-		if(dragged || buttons != SDL_BUTTON_LEFT ||
+		if(buttons != SDL_BUTTON_LEFT ||
 			!m_Renderer->getTileAt(x - m_RenderWidget->getX(), y - m_RenderWidget->getY(), tileX, tileZ))
 			return 0;
 		int dx = tileX - theTrackDocument->getCursorX(), dz = tileZ - theTrackDocument->getCursorZ();
 		//The first click never changes anything, also not at the place where the cursor already is
 		if(dx == 0 && dz == 0 && m_Clicked) return m_ActionWidget->onKeyPress(SDLK_RETURN);
-		moveCursor(dx, 0, dz);
+		m_Follow = false; //so that the second click is at the same place
+		moveCursor(dx, 0, dz, true);
 		m_Clicked = true;
 		return WIDGET_REDRAW;
 	}
@@ -367,7 +431,7 @@ int CMainPage::onMouseClick(int x, int y, unsigned int buttons)
 	if(m_ActionWidget->isInWidget(x, y))
 	{
 		const int ret = m_ActionWidget->onMouseClick(x, y, buttons);
-		m_Camera->setTargetPos(theTrackDocument->getCursorPos());
+		updateTarget(false);
 		return ret;
 	}
 
@@ -405,6 +469,14 @@ int CMainPage::onMouseClick(int x, int y, unsigned int buttons)
 			return WIDGET_REDRAW;
 		}
 
+	//Icons that only change the view
+	if(m_IconBar->isInWidget(x, y))
+	{
+		m_IconBar->onMouseMove(x, y, buttons);
+		if(m_IconBar->m_Selected == CIconList::eTopView) return onKeyPress('v');
+		if(m_IconBar->m_Selected == CIconList::eGrid) return onKeyPress('g');
+	}
+
 	return CGUIPage::onMouseClick(x, y, buttons);
 }
 
@@ -412,6 +484,7 @@ int CMainPage::onMouseMove(int x, int y, unsigned int buttons)
 {
 	m_MouseX = x;
 	m_MouseY = y;
+	if(buttons == 0) m_DragDistance = 0;
 
 	if(m_Widgets.size() == m_NormalNumWidgets) //otherwise, maybe there is e.g. a messagebox.
 	{
@@ -432,6 +505,16 @@ int CMainPage::onMouseMove(int x, int y, unsigned int buttons)
 			int dx = x - m_PrevMouseX;
 			int dy = y - m_PrevMouseY;
 			m_DragDistance += std::abs(dx) + std::abs(dy);
+
+			//The middle button moves the land; on the map also the left one, because it can't be tilted
+			if((buttons & SDL_BUTTON(2)) || (m_Camera->isTopView() && (buttons & SDL_BUTTON(1))))
+			{
+				if(m_DragDistance > 4) pan(dx, dy); //a click with a shaking hand is still a click
+				m_PrevMouseX = x;
+				m_PrevMouseY = y;
+				return WIDGET_REDRAW;
+			}
+
 			if(dx > 10) dx = 10;
 			if(dx < -10) dx = -10;
 			if(dy > 10) dy = 10;

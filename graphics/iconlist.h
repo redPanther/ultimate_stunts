@@ -48,6 +48,8 @@ public:
 		eNew = 15, //the same
 		eRaise = 16,
 		eLower = 17,
+		eTopView = 18,
+		eGrid = 19,
 		eNone
 	};
 

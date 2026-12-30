@@ -93,6 +93,20 @@ int CIconBar::onRedraw()
 			if(raise) uiPolygon({cx - 0.4f * s, base, cx + 0.4f * s, base, cx, tip}, yellow);
 			else uiPolygon({cx + 0.4f * s, base - 0.2f * s, cx - 0.4f * s, base - 0.2f * s, cx, tip - 0.2f * s}, yellow);
 		}
+		else if(m_Icons[i].ID == CIconList::eGrid || m_Icons[i].ID == CIconList::eTopView)
+		{
+			//A piece of land with lines, or a map with a road
+			const float s = 0.42 * size;
+			const bool grid = m_Icons[i].ID == CIconList::eGrid;
+			uiRoundRect(cx - s, cy - s, 2.0 * s, 2.0 * s, 0.1 * s, SUIColor(0.30, 0.60, 0.22));
+			const SUIColor color = grid ? SUIColor(0.92, 0.96, 1.0) : SUIColor(0.25, 0.27, 0.30);
+			const float thick = (grid ? 0.12 : 0.42) * s;
+			for(float pos : grid ? std::vector<float>{-0.34, 0.34} : std::vector<float>{-0.3})
+			{
+				uiRoundRect(cx - s, cy + pos * s - 0.5 * thick, 2.0 * s, thick, 0.0, color);
+				uiRoundRect(cx + (grid ? pos : -pos) * s - 0.5 * thick, cy - s, thick, 2.0 * s, 0.0, color);
+			}
+		}
 		else if(m_Icons[i].ID == CIconList::eNew)
 		{
 			//An empty sheet with a plus
@@ -113,7 +127,7 @@ int CIconBar::onRedraw()
 			glPopMatrix();
 		}
 		if(m_ShowLabels)
-			uiText(cx, y + 10.0 * u, 9.5 * u, m_Icons[i].label, uiTextColor, eUICenter);
+			uiTextFit(cx, y + 10.0 * u, 9.5 * u, m_Icons[i].label, uiTextColor, w - 4.0 * u, eUICenter);
 	}
 	uiEnd();
 	return 0;

@@ -928,6 +928,9 @@ msgstr "Estilo gráfico"
 msgid "Greek temple"
 msgstr "Templo grego"
 
+msgid "Grid"
+msgstr "Grade"
+
 msgid "Ground and water"
 msgstr "Terreno e água"
 
@@ -1731,6 +1734,9 @@ msgstr "Navio"
 msgid "Short"
 msgstr "Curto"
 
+msgid "Show or hide the grid (key G)"
+msgstr "Mostrar ou ocultar a grade (tecla G)"
+
 msgid "Show stunt points"
 msgstr "Mostrar pontos de manobra"
 
@@ -1884,6 +1890,9 @@ msgstr "Pontos de manobra"
 
 msgid "Stunts"
 msgstr "Manobras"
+
+msgid "Switch between the view from above and the 3D view (key V)"
+msgstr "Alternar entre a vista de cima e a vista 3D (tecla V)"
 
 msgid "Switch this off if the mouse feels slow in the menus."
 msgstr "Desligue se o mouse parecer lento nos menus."

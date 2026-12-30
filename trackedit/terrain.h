@@ -16,6 +16,8 @@
 #ifndef TERRAIN_H
 #define TERRAIN_H
 
+#include <vector>
+
 #include "action.h"
 
 /*
@@ -30,6 +32,18 @@ Returns false, and changes nothing, if something is in the way. If that is becau
 beside it, "tooDeep" is true.
 */
 bool changeTerrain(CEditTrack &track, CDataManager &manager, int x, int z, int step, int &height, bool *tooDeep = nullptr);
+
+/*
+The height of the land, or of the water, at the corners of a tile, in meters. The corners are, seen from above with
+the north (-z) at the top: 0 = left top, 1 = right top, 2 = right bottom, 3 = left bottom
+*/
+struct SLandHeights
+{
+	bool empty = true; //there is no tile
+	float corners[4] = {0.0, 0.0, 0.0, 0.0};
+};
+//The tile at x, z has the number z + width * x
+std::vector<SLandHeights> getLandHeights(CEditTrack &track, CDataManager &manager);
 
 class CTerrainAction : public CAction
 {

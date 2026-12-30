@@ -76,6 +76,9 @@ protected:
 	unsigned int m_NormalNumWidgets;
 	CEditTrack *m_TrackCache;
 
+	bool m_Follow = true; //the cursor is always in the middle; false after the view was moved with the mouse
+	bool m_TopViewUsed = false; //for this track
+
 	int m_PrevMouseX, m_PrevMouseY;
 	int m_MouseX, m_MouseY;
 	int m_DragDistance; //since the last click, in pixels
@@ -83,7 +86,12 @@ protected:
 	unsigned int m_IdleTime;
 
 	void updateHint();
-	void moveCursor(int dx, int dy, int dz);
+	void moveCursor(int dx, int dy, int dz, bool byMouse = false);
+	void updateTarget(bool showCursor); //of the camera
+	void pan(float dx, float dy); //in pixels
+	void showWholeTrack();
+	void toggleTopView();
+	float getAspect() const;
 	int moveCamera(); //with the gamepad
 	int startTestDrive();
 };

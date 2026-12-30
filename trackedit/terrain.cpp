@@ -19,8 +19,10 @@
 
 #include "terrain.h"
 #include "trackdocument.h"
+#include "usmacros.h"
 
 #define MAX_LEVEL 100
+#define WATER_HEIGHT 15.0 //of the surface above the ground, in the models of the water
 
 /*
 The corners of a tile are numbered like this:
@@ -77,6 +79,7 @@ class CTerrain
 public:
 	CTerrain(CEditTrack &track, CDataManager &manager) : m_Track(track), m_Manager(manager) {}
 	bool change(int x, int z, int step, int &height);
+	std::vector<SLandHeights> getHeights();
 	bool m_TooDeep = false;
 
 private:
@@ -431,6 +434,24 @@ bool CTerrain::change(int x, int z, int step, int &height)
 	return true;
 }
 
+std::vector<SLandHeights> CTerrain::getHeights()
+{
+	m_Places.assign(m_Track.m_L * m_Track.m_W, SPlace());
+	std::vector<SLandHeights> ret(m_Places.size());
+	for(unsigned int i = 0; i < m_Places.size(); i++)
+	{
+		read(i);
+		const SPlace &place = m_Places[i];
+		ret[i].empty = place.empty;
+		for(int k = 0; k < 4; k++)
+		{
+			ret[i].corners[k] = VERTSIZE * place.corners[k];
+			if(place.wet) ret[i].corners[k] = std::max(ret[i].corners[k], float(VERTSIZE * place.water + WATER_HEIGHT));
+		}
+	}
+	return ret;
+}
+
 //Puts the tiles into the track
 bool CTerrain::apply()
 {
@@ -463,6 +484,11 @@ bool changeTerrain(CEditTrack &track, CDataManager &manager, int x, int z, int s
 	const bool ret = terrain.change(x, z, step, height);
 	if(tooDeep != nullptr) *tooDeep = terrain.m_TooDeep;
 	return ret;
+}
+
+std::vector<SLandHeights> getLandHeights(CEditTrack &track, CDataManager &manager)
+{
+	return CTerrain(track, manager).getHeights();
 }
 
 bool CTerrainAction::doAction(CEditTrack *track) const
