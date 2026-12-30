@@ -203,9 +203,6 @@ msgstr "Újra az úton"
 msgid "Back to the road"
 msgstr "Vissza az útra"
 
-msgid "Background image file:"
-msgstr "A háttér képfájlja:"
-
 msgid "Background size"
 msgstr "Háttér mérete"
 
@@ -419,11 +416,20 @@ msgstr "Módosítja az elhaladó autók hangmagasságát."
 msgid "Choose a car color"
 msgstr "Válasszon színt"
 
+msgid "Choose the background"
+msgstr "Háttér kiválasztása"
+
+msgid "Choose the clouds"
+msgstr "Felhők kiválasztása"
+
 msgid "Christmas"
 msgstr "Karácsony"
 
 msgid "Church"
 msgstr "Templom"
+
+msgid "City"
+msgstr "Város"
 
 msgid "City at night"
 msgstr "Város éjjel"
@@ -482,8 +488,8 @@ msgstr "Bezárás"
 msgid "Cloud and background color:"
 msgstr "Felhő- és háttérszín:"
 
-msgid "Cloud image file:"
-msgstr "A felhők képfájlja:"
+msgid "Clouds"
+msgstr "Felhők"
 
 msgid "Cloudy"
 msgstr "Felhős"
@@ -647,6 +653,9 @@ msgstr "Bemutató verseny"
 
 msgid "Dents need modern lighting."
 msgstr "A horpadásokhoz modern világítás kell."
+
+msgid "Desert"
+msgstr "Sivatag"
 
 msgid "Device"
 msgstr "Eszköz"
@@ -851,6 +860,9 @@ msgstr "Köd színe:"
 msgid "For slow computers."
 msgstr "Lassú számítógépekhez."
 
+msgid "Forest lake"
+msgstr "Erdei tó"
+
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Képkocka/másodperc: %.1f FPS"
@@ -984,6 +996,9 @@ msgstr "Gyorsforgalmi út, bejárat"
 
 msgid "Highway road, jump"
 msgstr "Gyorsforgalmi út, ugrató"
+
+msgid "Hills and a lake"
+msgstr "Dombok és egy tó"
 
 msgid "Hiscore: all cars"
 msgstr "Toplista: minden autó"
@@ -1272,6 +1287,9 @@ msgstr "Reggel"
 
 msgid "Mountain cup"
 msgstr "Hegyi kupa"
+
+msgid "Mountains"
+msgstr "Hegyek"
 
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr "Mozgó felhők, nap és csillagok. Modern világítás kell hozzá."
@@ -1829,6 +1847,9 @@ msgstr "Sima árnyalás"
 msgid "Smooth textures"
 msgstr "Sima textúrák"
 
+msgid "Snowy mountains"
+msgstr "Havas hegyek"
+
 msgid "Soft"
 msgstr "Lágy"
 
@@ -2136,6 +2157,9 @@ msgstr "Árok 3, fedett"
 msgid "Trench entrance"
 msgstr "Árok, bejárat"
 
+msgid "Tropical coast"
+msgstr "Trópusi tengerpart"
+
 msgid "Tune the engine"
 msgstr "Motor tuningolása"
 
@@ -2413,6 +2437,9 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automata sebességváltó"
 
+#~ msgid "Background image file:"
+#~ msgstr "A háttér képfájlja:"
+
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Jármű %d sebesség %.1f km/h sebességváltó állás %d fordulatszám %.1f RPM"
 
@@ -2421,6 +2448,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Kattintás: mozgatás   Újra: lerakás   R: forgatás   Tab: másik elem   Del: törlés   Görgő: nagyítás"
+
+#~ msgid "Cloud image file:"
+#~ msgstr "A felhők képfájlja:"
 
 #~ msgid "Create a random track"
 #~ msgstr "Véletlen pálya készítése"

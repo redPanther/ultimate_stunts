@@ -204,9 +204,6 @@ msgstr ""
 msgid "Back to the road"
 msgstr ""
 
-msgid "Background image file:"
-msgstr ""
-
 msgid "Background size"
 msgstr ""
 
@@ -420,10 +417,19 @@ msgstr ""
 msgid "Choose a car color"
 msgstr ""
 
+msgid "Choose the background"
+msgstr ""
+
+msgid "Choose the clouds"
+msgstr ""
+
 msgid "Christmas"
 msgstr ""
 
 msgid "Church"
+msgstr ""
+
+msgid "City"
 msgstr ""
 
 msgid "City at night"
@@ -483,7 +489,7 @@ msgstr ""
 msgid "Cloud and background color:"
 msgstr ""
 
-msgid "Cloud image file:"
+msgid "Clouds"
 msgstr ""
 
 msgid "Cloudy"
@@ -647,6 +653,9 @@ msgid "Demo race"
 msgstr ""
 
 msgid "Dents need modern lighting."
+msgstr ""
+
+msgid "Desert"
 msgstr ""
 
 msgid "Device"
@@ -852,6 +861,9 @@ msgstr ""
 msgid "For slow computers."
 msgstr ""
 
+msgid "Forest lake"
+msgstr ""
+
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr ""
@@ -984,6 +996,9 @@ msgid "Highway road, entrance"
 msgstr ""
 
 msgid "Highway road, jump"
+msgstr ""
+
+msgid "Hills and a lake"
 msgstr ""
 
 msgid "Hiscore: all cars"
@@ -1272,6 +1287,9 @@ msgid "Morning"
 msgstr ""
 
 msgid "Mountain cup"
+msgstr ""
+
+msgid "Mountains"
 msgstr ""
 
 msgid "Moving clouds, sun and stars. Needs modern lighting."
@@ -1830,6 +1848,9 @@ msgstr ""
 msgid "Smooth textures"
 msgstr ""
 
+msgid "Snowy mountains"
+msgstr ""
+
 msgid "Soft"
 msgstr ""
 
@@ -2135,6 +2156,9 @@ msgid "Trench 3 covered"
 msgstr ""
 
 msgid "Trench entrance"
+msgstr ""
+
+msgid "Tropical coast"
 msgstr ""
 
 msgid "Tune the engine"
