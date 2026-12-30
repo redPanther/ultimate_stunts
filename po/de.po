@@ -1118,8 +1118,8 @@ msgstr "Sprache"
 msgid "Large"
 msgstr "Groß"
 
-msgid "Large pixels, and no map, signs, mirrors, ghost car or other help."
-msgstr "Große Pixel, ohne Karte, Schilder, Spiegel, Geisterauto und andere Hilfen."
+msgid "Large pixels, always a clear day, and no map, mirrors, ghost car or other help."
+msgstr "Große Pixel, immer ein klarer Tag, ohne Karte, Spiegel, Geisterauto und andere Hilfen."
 
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Große Pixel, einfache Farben und keine Schatten."

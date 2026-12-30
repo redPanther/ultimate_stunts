@@ -1118,7 +1118,7 @@ msgstr ""
 msgid "Large"
 msgstr ""
 
-msgid "Large pixels, and no map, signs, mirrors, ghost car or other help."
+msgid "Large pixels, always a clear day, and no map, mirrors, ghost car or other help."
 msgstr ""
 
 msgid "Large pixels, plain colors and no shadows."

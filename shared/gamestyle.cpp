@@ -26,20 +26,23 @@ static const char *styles[] = {"modern", "retro", "classic"};
 struct SStyleSetting
 {
 	const char *section, *field;
-	const char *values[3]; //nullptr: it doesn't matter there
+	const char *values[3]; //nullptr: the player can choose it there
+	const char *normal = nullptr; //for a player who hasn't chosen anything
 };
 
 //The first values are the defaults
 static const SStyleSetting settings[] = {
 	{"graphics", "style", {"modern", "1990", "1990"}},
-	{"graphics", "retro_pixels", {nullptr, "medium", "large"}},
+	{"graphics", "retro_pixels", {nullptr, "medium", "large"}, "medium"},
 	{"sound", "style", {"graphics", "graphics", "graphics"}},
 	{"graphics", "mirrors", {"true", "true", "false"}},
 	{"graphics", "draw_map", {"true", "true", "false"}},
 	{"graphics", "speed_effect", {"normal", "normal", "off"}},
 	{"graphics", "driver_names", {"true", "true", "false"}},
 	{"sound", "show_song", {"true", "true", "false"}},
-	{"simulation", "road_signs", {"true", "true", "false"}},
+	{"simulation", "road_signs", {"true", "true", "true"}}, //the original had some
+	{"simulation", "weather", {nullptr, nullptr, "clear"}, "track"},
+	{"simulation", "time_of_day", {nullptr, nullptr, "day"}, "track"},
 	{"simulation", "co_driver", {"true", "true", "false"}},
 	{"simulation", "signpost", {"true", "true", "true"}}, //an arrow in 1990
 	{"simulation", "corner_help", {"auto", "auto", "off"}},
@@ -57,7 +60,7 @@ static CString getValue(const SStyleSetting &s)
 {
 	const CString value = theMainConfig->getValue(s.section, s.field);
 	if(value != "") return value;
-	return s.values[0] != nullptr ? s.values[0] : s.values[1]; //missing in older configuration files
+	return s.values[0] != nullptr ? s.values[0] : s.normal; //missing in older configuration files
 }
 
 CString getGameStyle()
@@ -92,13 +95,29 @@ void setGameStyle(const CString &style)
 		return;
 	}
 
+	int before = -1; //custom
+	for(unsigned int i = 0; i < std::size(styles); i++)
+		if(old == styles[i]) before = i;
 	for(unsigned int i = 0; i < std::size(styles); i++)
 	{
 		if(style != styles[i]) continue;
 		for(const SStyleSetting &s : settings)
 		{
-			if(old == "custom") theMainConfig->setValue(CUSTOM_SECTION, getCustomField(s), getValue(s));
-			if(s.values[i] != nullptr) theMainConfig->setValue(s.section, s.field, s.values[i]);
+			if(before < 0) theMainConfig->setValue(CUSTOM_SECTION, getCustomField(s), getValue(s));
+
+			//What the player has chosen comes back after a style that needs something else
+			const CString chosen = getCustomField(s) + "_chosen";
+			const bool wasFree = before < 0 || s.values[before] == nullptr;
+			if(s.values[i] != nullptr)
+			{
+				if(wasFree && s.normal != nullptr) theMainConfig->setValue(CUSTOM_SECTION, chosen, getValue(s));
+				theMainConfig->setValue(s.section, s.field, s.values[i]);
+			}
+			else if(!wasFree)
+			{
+				const CString value = theMainConfig->getValue(CUSTOM_SECTION, chosen);
+				theMainConfig->setValue(s.section, s.field, value != "" ? value : CString(s.normal));
+			}
 		}
 	}
 }

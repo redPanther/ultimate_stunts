@@ -75,5 +75,20 @@ int main(int argc, char *argv[])
 	check(getGameStyle() == "modern", "there and back without values");
 
 	printf(failures == 0 ? "All tests passed\n" : "%d tests failed\n", failures);
+
+	//The weather doesn't belong to the other styles
+	*theMainConfig = CLConfig();
+	theMainConfig->setValue("simulation", "weather", "rain");
+	check(getGameStyle() == "modern", "modern with any weather");
+	setGameStyle("retro");
+	check(get("simulation", "weather") == "rain", "retro with any weather");
+	setGameStyle("classic");
+	check(get("simulation", "weather") == "clear" && get("simulation", "time_of_day") == "day" && get("simulation", "road_signs") == "true", "1990 always had a clear day, and signs");
+	setGameStyle("modern");
+	check(getGameStyle() == "modern" && get("simulation", "weather") == "rain" && get("simulation", "time_of_day") == "track", "the weather of the player comes back");
+	setGameStyle("classic");
+	theMainConfig->setValue("simulation", "weather", "fog");
+	check(getGameStyle() == "custom", "another weather in 1990");
+
 	return failures == 0 ? 0 : 1;
 }

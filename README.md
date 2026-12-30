@@ -203,8 +203,8 @@ in the menu, switch them off in the settings.
   converted, but the cars don't drive exactly like in the original. The dashboard is
   the original one too, if `STDA....VSH` and `STDB....VSH` are there as well, but with real mirrors.
 - **Game styles:** "Modern", "Retro" or "Pure 1990", at the top of the game settings or with F2 in the
-  main menu. They set many settings at once, but not how the cars drive. "Pure 1990" has large pixels, and no
-  map, signs, mirrors, ghost car or other help. Your own settings are kept as "Custom".
+  main menu. They set many settings at once, but not how the cars drive. "Pure 1990" has large pixels,
+  always a clear day, and no map, mirrors, ghost car or other help. Your own settings are kept as "Custom".
 - **Retro graphics:** in the graphics settings, choose this style for large pixels, plain colors and
   no shadows, as in the original. The instruments and menus stay sharp. The sounds are like on an
   old sound card then; "Sound style" in the sound settings changes that.
