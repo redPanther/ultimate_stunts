@@ -102,7 +102,8 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 		{
 			freeImage(in_image); //no longer used because we have image
 		}
-		if(m_Retro) flattenImage(*image, 25.0);
+		//It is visible 8 times around the world
+		if(m_Retro) pixelateImage(*image, theMainConfig->getValue("graphics", "retro_pixels") == "large" ? 256 : 512);
 		const CVector c = getGroundColor(*image), &e = m_EnvironmentColor;
 		m_GroundColor = CVector(c.x * e.x, c.y * e.y, c.z * e.z);
 	}
@@ -122,7 +123,7 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-	if(m_TextureSmooth)
+	if(m_TextureSmooth && !m_Retro)
 	{
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
