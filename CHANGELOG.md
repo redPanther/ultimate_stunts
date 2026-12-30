@@ -16,6 +16,7 @@ This will be version 1.1.0.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
 - **A rear mirror in every car:** when you see the road from inside the car, it hangs at the upper edge. Before, only imported cars had mirrors, and they lost them when the window was too wide or too narrow for their dashboard. You can switch it off in the graphics settings, "Rear mirrors".
 - **A better view in the track editor:** a map from above (key V), thin lines between the tiles (key G), and the middle mouse button moves the view. On the map, the left button does that too.
+- **Game styles:** "Modern", "Retro", or "Pure 1990" without map, signs, mirrors, ghost car and other help. One setting at the top of the game settings, or F2 in the main menu, changes everything at once. Your own settings are kept as "Custom". The cars always drive the same, so best times and medals stay.
 
 ### Changed
 

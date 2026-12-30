@@ -373,6 +373,14 @@ add_test(NAME language
   COMMAND languagetest --conf=${CMAKE_CURRENT_BINARY_DIR}/language/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/language)
 
+# Changing many settings at once.
+add_executable(gamestyletest gamestyletest.cpp)
+target_link_libraries(gamestyletest PRIVATE us_shared)
+add_test_conf(gamestyle)
+add_test(NAME gamestyle
+  COMMAND gamestyletest --conf=${CMAKE_CURRENT_BINARY_DIR}/gamestyle/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/gamestyle)
+
 # Every text of the game is translated into all languages.
 find_program(XGETTEXT xgettext)
 find_package(Python3 COMPONENTS Interpreter)

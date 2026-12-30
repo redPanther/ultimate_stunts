@@ -31,6 +31,7 @@ static const SUIColor white(0.97, 0.98, 1.0), dark(0.07, 0.08, 0.10), steel(0.52
 void CSceneMenu::open()
 {
 	m_DroppedFile = "";
+	m_StyleKey = false;
 	m_OpenTime = m_LastInput = SDL_GetTicks();
 	if(m_Selected >= eNumItems) m_Selected = eDrive;
 }
@@ -114,6 +115,11 @@ int CSceneMenu::onKeyPress(int key)
 	m_LastInput = SDL_GetTicks();
 	if(key == SDLK_RETURN || key == ' ') return WIDGET_QUIT;
 	if(key == SDLK_ESCAPE) return WIDGET_QUIT | WIDGET_CANCELLED;
+	if(key == SDLK_F2)
+	{
+		m_StyleKey = true;
+		return WIDGET_QUIT;
+	}
 
 	//What is next to the current one, in every direction: up, down, left, right
 	static const int next[eNumItems][4] = {

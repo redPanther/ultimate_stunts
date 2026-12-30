@@ -22,6 +22,7 @@
 
 #include "SDL.h"
 
+#include "gamestyle.h"
 #include "lconfig.h"
 #include "mediaplayer.h"
 #include "settings.h"
@@ -86,6 +87,11 @@ std::vector<SSettingOption> getGearboxes()
 		{"manual", _("Manual"), _("You change the gears. Reverse is below the first gear.")}};
 }
 
+CString getGameStyleName(const CString &style)
+{
+	return style == "modern" ? _("Modern") : (style == "retro" ? _("Retro") : (style == "classic" ? _("Pure 1990") : _("Custom")));
+}
+
 void CGameSettings::addSizes(int from, int to)
 {
 	addOption("0", _("Off"));
@@ -120,6 +126,12 @@ void CGameSettings::update()
 
 	//GAME
 	addTab(_("Game"));
+	add(SSetting::eChoice, "", "gamestyle", "modern", _("Game style"),
+		_("Sets many settings at once, but not how the cars drive. F2 in the main menu changes it too."));
+	addOption("modern", getGameStyleName("modern"), _("Everything that this game can do."));
+	addOption("retro", getGameStyleName("retro"), _("The look and sound of 1990, with all help."));
+	addOption("classic", getGameStyleName("classic"), _("Large pixels, and no map, signs, mirrors, ghost car or other help."));
+	if(hasCustomGameStyle()) addOption("custom", getGameStyleName("custom"), _("Your own settings. They are kept when you choose another style."));
 	add(SSetting::eChoice, "user_interface", "language", "system", _("Language"));
 	addOption("system", _("System default"));
 	for(const SSettingOption &language : getLanguages())
@@ -493,6 +505,7 @@ CString CGameSettings::getQuality()
 		for(const SQualitySetting &s : qualitySettings)
 		{
 			CString value = theMainConfig->getValue(s.section, s.field);
+			if(CString("mirrors") == s.field) continue; //the game style changes them too
 			if(value == "") value = s.values[DEFAULT_QUALITY]; //missing in older configuration files
 			if(!isSameValue(value, s.values[level])) same = false;
 		}
@@ -507,8 +520,9 @@ void CGameSettings::setQuality(const CString &quality)
 	{
 		if(quality != qualityLevels[level]) continue;
 		CString samples = theMainConfig->getValue("graphics", "antialiasing");
+		const bool classic = getGameStyle() == "classic"; //has no mirrors at any quality
 		for(const SQualitySetting &s : qualitySettings)
-			theMainConfig->setValue(s.section, s.field, s.values[level]);
+			if(!classic || CString("mirrors") != s.field) theMainConfig->setValue(s.section, s.field, s.values[level]);
 		if(!isSameValue(samples, theMainConfig->getValue("graphics", "antialiasing")))
 			m_Notice = _("Smooth edges change after restarting the game.");
 	}
@@ -517,6 +531,7 @@ void CGameSettings::setQuality(const CString &quality)
 CString CGameSettings::getValue(const SSetting &setting) const
 {
 	if(setting.field == "quality") return getQuality();
+	if(setting.field == "gamestyle") return getGameStyle();
 	if(setting.field == "keyset") return m_KeySet;
 	if(setting.field == "device") return m_ShowGamepad;
 
@@ -556,6 +571,10 @@ void CGameSettings::setValue(const SSetting &setting, const CString &value)
 	else if(setting.field == "quality")
 	{
 		setQuality(value);
+	}
+	else if(setting.field == "gamestyle")
+	{
+		setGameStyle(value);
 	}
 	else if(setting.field == "fullscreen")
 	{

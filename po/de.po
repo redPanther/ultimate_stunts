@@ -790,6 +790,9 @@ msgstr "Alle"
 msgid "Everything at full quality, for fast graphics cards."
 msgstr "Volle Qualität, für schnelle Grafikkarten."
 
+msgid "Everything that this game can do."
+msgstr "Alles, was dieses Spiel kann."
+
 msgid "Excuse me, may I?"
 msgstr "Entschuldigung, darf ich mal?"
 
@@ -882,6 +885,9 @@ msgstr "Spiel pausiert"
 
 msgid "Game speed"
 msgstr "Spieltempo"
+
+msgid "Game style"
+msgstr "Spielstil"
 
 msgid "Gamepad"
 msgstr "Gamepad"
@@ -1111,6 +1117,9 @@ msgstr "Sprache"
 
 msgid "Large"
 msgstr "Groß"
+
+msgid "Large pixels, and no map, signs, mirrors, ghost car or other help."
+msgstr "Große Pixel, ohne Karte, Schilder, Spiegel, Geisterauto und andere Hilfen."
 
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Große Pixel, einfache Farben und keine Schatten."
@@ -1504,6 +1513,9 @@ msgstr "Profiliga"
 msgid "Programmers:"
 msgstr "Programmierung:"
 
+msgid "Pure 1990"
+msgstr "Puristisch 1990"
+
 msgid "Pyramid entrance"
 msgstr "Pyramide, Eingang"
 
@@ -1703,6 +1715,9 @@ msgstr "Auto verkaufen"
 
 msgid "Sets many of the graphics settings and effects at once."
 msgstr "Stellt viele Grafikeinstellungen und Effekte auf einmal ein."
+
+msgid "Sets many settings at once, but not how the cars drive. F2 in the main menu changes it too."
+msgstr "Ändert viele Einstellungen auf einmal, aber nicht das Fahrverhalten. Geht auch mit F2 im Hauptmenü."
 
 msgid "Settings"
 msgstr "Einstellungen"
@@ -1947,6 +1962,9 @@ msgstr "Vom Spiel"
 
 msgid "The gears change by themselves."
 msgstr "Die Gänge schalten von selbst."
+
+msgid "The look and sound of 1990, with all help."
+msgstr "Aussehen und Klang von 1990, mit allen Hilfen."
 
 #, c-format
 msgid "The model %s doesn't fit its tile"
@@ -2326,6 +2344,9 @@ msgstr "Dein Auto ist zu stark für diese Liga."
 
 msgid "Your money and all cars will be lost. Do you really want to start a new career?"
 msgstr "Dein Geld und alle Autos gehen verloren. Willst du wirklich eine neue Karriere beginnen?"
+
+msgid "Your own settings. They are kept when you choose another style."
+msgstr "Deine eigenen Einstellungen. Sie bleiben erhalten, wenn du einen anderen Stil wählst."
 
 msgid "Z-buffer"
 msgstr "Z-Puffer"
