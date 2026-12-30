@@ -109,7 +109,7 @@ bool CGraphicWorld::reloadConfiguration()
 	m_Flat = isRetroStyle();
 	if(m_Flat)
 	{
-		if(m_TexMaxSize > 256) m_TexMaxSize = 256; //there are no details
+		if(m_TexMaxSize > 1024) m_TexMaxSize = 1024; //more takes long to load, and only the edges get sharper
 		m_TexSmooth = true;
 	}
 

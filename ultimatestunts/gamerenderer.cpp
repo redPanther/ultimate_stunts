@@ -815,7 +815,7 @@ void CGameRenderer::renderScene()
 		return; //don't draw moving objects
 	}
 
-	if(m_UpdateBodyReflection < 0 && m_MirrorObject < 0 && !m_Overview && m_Signposts[m_CurrentCamera].getStrength() > 0.0)
+	if(m_UpdateBodyReflection < 0 && m_MirrorObject < 0 && !m_Overview && !m_Settings.m_Retro && m_Signposts[m_CurrentCamera].getStrength() > 0.0) //1990: only the arrow
 	{
 		if(m_Shader != nullptr) m_Shader->end();
 		viewSignpostMarks(m_Signposts[m_CurrentCamera]);
@@ -1692,6 +1692,33 @@ void CGameRenderer::viewSignpostMarks(const CSignpost &s)
 	glPopAttrib();
 }
 
+//White with a black edge, to the left, to the right or forwards, as in the original
+static void drawRetroArrow(float x, float y, float size, float angle)
+{
+	const float ahead = 0.35; //radians; the driver only needs a direction for larger ones
+	const bool forwards = std::fabs(angle) < ahead;
+	const float side = angle < 0.0 ? -1.0 : 1.0;
+	auto draw = [&](float edge, const SUIColor &color)
+	{
+		//Convex parts: along the arrow, across it
+		const std::vector<std::vector<float>> parts = {
+			{-0.5f - edge, -0.16f - edge, 0.1f, -0.16f - edge, 0.1f, 0.16f + edge, -0.5f - edge, 0.16f + edge},
+			{0.1f - edge, -0.32f - 2.0f * edge, 0.5f + 1.5f * edge, 0.0f, 0.1f - edge, 0.32f + 2.0f * edge}};
+		for(std::vector<float> p : parts)
+		{
+			for(unsigned int i = 0; i < p.size(); i += 2)
+			{
+				const float along = size * p[i], across = size * p[i + 1];
+				p[i] = forwards ? x - across : x + side * along;
+				p[i + 1] = forwards ? y + along : y + side * across;
+			}
+			uiPolygon(p, color);
+		}
+	};
+	draw(0.05, SUIColor(0.0, 0.0, 0.0));
+	draw(0.0, SUIColor(1.0, 1.0, 1.0));
+}
+
 //Like the needle of a compass that lies in front of the driver
 void CGameRenderer::viewSignpostArrow(const CSignpost &s)
 {
@@ -1708,27 +1735,31 @@ void CGameRenderer::viewSignpostArrow(const CSignpost &s)
 
 	uiBegin();
 	const float u = std::min(m_ViewportW / 800.0, m_ViewportH / 600.0), size = 36.0 * u;
-	const float x = 0.5 * m_ViewportW, y = 0.79 * m_ViewportH, c = cosf(angle), si = sinf(angle);
-	auto draw = [&](float grow, float shift, const SUIColor &color)
+	if(m_Settings.m_Retro) drawRetroArrow(0.5 * m_ViewportW, 0.62 * m_ViewportH, 60.0 * u, angle);
+	else
 	{
-		//Convex parts of an arrow that points forwards
-		const std::vector<std::vector<float>> parts = {
-			{0.0f, 1.0f + 1.6f * grow, 0.72f + 1.5f * grow, 0.05f - grow, -0.72f - 1.5f * grow, 0.05f - grow},
-			{0.28f + grow, 0.06f, 0.28f + grow, -0.85f - grow, -0.28f - grow, -0.85f - grow, -0.28f - grow, 0.06f}};
-		for(std::vector<float> p : parts)
+		const float x = 0.5 * m_ViewportW, y = 0.79 * m_ViewportH, c = cosf(angle), si = sinf(angle);
+		auto draw = [&](float grow, float shift, const SUIColor &color)
 		{
-			for(unsigned int i = 0; i < p.size(); i += 2)
+			//Convex parts of an arrow that points forwards
+			const std::vector<std::vector<float>> parts = {
+				{0.0f, 1.0f + 1.6f * grow, 0.72f + 1.5f * grow, 0.05f - grow, -0.72f - 1.5f * grow, 0.05f - grow},
+				{0.28f + grow, 0.06f, 0.28f + grow, -0.85f - grow, -0.28f - grow, -0.85f - grow, -0.28f - grow, 0.06f}};
+			for(std::vector<float> p : parts)
 			{
-				const float px = c * p[i] + si * p[i + 1], py = c * p[i + 1] - si * p[i], scale = 1.0 - 0.22 * py;
-				p[i] = x + size * scale * px;
-				p[i + 1] = y + shift + 0.52 * size * scale * py;
+				for(unsigned int i = 0; i < p.size(); i += 2)
+				{
+					const float px = c * p[i] + si * p[i + 1], py = c * p[i + 1] - si * p[i], scale = 1.0 - 0.22 * py;
+					p[i] = x + size * scale * px;
+					p[i + 1] = y + shift + 0.52 * size * scale * py;
+				}
+				uiPolygon(p, color);
 			}
-			uiPolygon(p, color);
-		}
-	};
-	const float light = 0.5 + 0.5 * sinf(7.0 * theWorld->m_LastTime), alpha = s.getStrength();
-	draw(0.10, -4.0 * u, SUIColor(0.0, 0.0, 0.0, 0.55 * alpha));
-	draw(0.0, 0.0, SUIColor(1.0, 0.66 + 0.22 * light, 0.12 + 0.2 * light, alpha));
+		};
+		const float light = 0.5 + 0.5 * sinf(7.0 * theWorld->m_LastTime), alpha = s.getStrength();
+		draw(0.10, -4.0 * u, SUIColor(0.0, 0.0, 0.0, 0.55 * alpha));
+		draw(0.0, 0.0, SUIColor(1.0, 0.66 + 0.22 * light, 0.12 + 0.2 * light, alpha));
+	}
 	uiEnd();
 
 	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);

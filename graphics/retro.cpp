@@ -35,7 +35,7 @@ int getRetroPixelSize(int screenHeight)
 	const CString pixels = theMainConfig->getValue("graphics", "retro_pixels");
 	if(pixels == "large") return std::max(1, screenHeight / 200); //the original had 200 lines
 	if(pixels == "small") return std::max(1, screenHeight / 720);
-	return std::max(2, screenHeight / 400);
+	return std::max(2, screenHeight / 540);
 }
 
 bool hasOldCockpit()

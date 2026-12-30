@@ -27,6 +27,8 @@ This will be version 1.1.0.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.
 - With the "Retro" graphics, roads have a yellow line in the middle and no white lines at the sides, as in the original Stunts.
+- The "Retro" graphics are sharper: finer edges on roads, curbs and lines, also far away, and smaller pixels in large windows with the size "medium".
+- With the "Retro" graphics, a white arrow shows the way back to the road, as in the original Stunts. "Pure 1990" has it too.
 - The small bar that showed the way to the finish is gone. The track map shows it anyway.
 - The road signs that warn of corners and stunts are yellow diamonds now, as in the original Stunts. Before, they were red triangles.
 - The car radio comes up at the lower edge, between the gauges. Before, it was at the left side, and hid the road in left corners.
