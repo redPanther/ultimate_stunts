@@ -279,15 +279,12 @@ void flattenRoad(RGBImageRec &image)
 	//Gravel and snow have more color than the lines
 	auto isGray = [&](const unsigned char *p)
 	{ return std::max({p[0], p[1], p[2]}) - std::min({p[0], p[1], p[2]}) < 25; };
-	std::vector<bool> white(w * h);
 	float road[3] = {0.0, 0.0, 0.0};
 	int numRoad = 0;
 	for(int i = 0; i < w * h; i++)
 	{
 		const unsigned char *p = image.data + size * i;
-		if(!isGray(p)) continue;
-		white[i] = p[0] > 200;
-		if(p[0] > 100) continue;
+		if(!isGray(p) || p[0] > 100) continue;
 		for(int c = 0; c < 3; c++) road[c] += p[c];
 		numRoad++;
 	}
@@ -297,28 +294,42 @@ void flattenRoad(RGBImageRec &image)
 		return;
 	}
 
-	const int border = 2; //the lines have soft edges
-	for(int y = 0; y < h; y++)
-		for(int x = 0; x < w; x++)
-		{
-			unsigned char *p = image.data + size * (x + w * y);
-			bool nearLine = false;
-			for(int dy = -border; dy <= border && !nearLine; dy++)
-				for(int dx = -border; dx <= border && !nearLine; dx++)
-				{
-					const int x2 = x + dx, y2 = y + dy;
-					nearLine = x2 >= 0 && x2 < w && y2 >= 0 && y2 < h && white[x2 + w * y2];
-				}
-			if(!nearLine || (!white[x + w * y] && !isGray(p))) continue;
-			for(int c = 0; c < 3; c++) p[c] = (unsigned char)(road[c] / numRoad);
-		}
-	flattenImage(image);
-
-	//Not earlier, because the line is so small that it would be joined with other colors
-	const float yellow[3] = {255.0, 240.0, 70.0};
+	//The grass begins at the asphalt, without gravel between them
+	const unsigned char yellow[3] = {255, 240, 70};
 	for(int i = 0; i < w * h; i++)
-		if(white[i] && std::abs(i % w - w / 2) < 0.04 * w)
-			for(int c = 0; c < 3; c++) image.data[size * i + c] = (unsigned char)yellow[c];
+	{
+		unsigned char *p = image.data + size * i;
+		const bool line = isGray(p) && p[0] > 200 && std::abs(i % w - w / 2) < 0.04 * w;
+		for(int c = 0; c < 3; c++) p[c] = line ? yellow[c] : (unsigned char)(road[c] / numRoad);
+		if(size == 4) p[3] = p[3] >= 128 ? 255 : 0;
+	}
+}
+
+bool flattenSpecial(RGBImageRec &image, const CString &filename)
+{
+	struct SPlain
+	{
+		const char *filename;
+		unsigned char left[3], right[3];
+	};
+	static const SPlain plain[] = {
+		{"textures/grass2.jpg", {47, 93, 46}, {47, 93, 46}}, //the scene shader looks for this color, and makes it light on hills
+		{"textures/bricks1.jpg", {226, 194, 158}, {226, 194, 158}},
+		{"textures/cornerblocks.jpg", {226, 72, 66}, {236, 234, 226}}};
+	if(isPavedRoad(filename))
+	{
+		flattenRoad(image);
+		return true;
+	}
+	for(const SPlain &p : plain)
+	{
+		if(filename != p.filename) continue;
+		const int w = image.sizeX, size = image.format == 1 ? 4 : 3;
+		for(int i = 0; i < w * image.sizeY; i++)
+			for(int c = 0; c < 3; c++) image.data[size * i + c] = i % w < w / 2 ? p.left[c] : p.right[c];
+		return true;
+	}
+	return false;
 }
 
 /*

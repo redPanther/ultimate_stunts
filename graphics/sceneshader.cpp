@@ -82,6 +82,7 @@ uniform bool ghost;
 uniform bool flatShading;
 
 uniform vec3 worldUp; //in eye coordinates
+uniform float eyeHeight;
 uniform int fogMode;  //0: off, 1: linear, 2: exp, 3: exp2
 
 uniform int numLamps;
@@ -185,6 +186,10 @@ void main()
 				float pattern = mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0);
 				if(t.a < 0.4 + 0.2 * pattern) discard;
 				t.a = 1.0;
+
+				//The grass of 1990: dark on the low land, light on hills and their slopes. See flattenSpecial()
+				bool grass = distance(t.rgb, vec3(47.0, 93.0, 46.0) / 255.0) < 0.004;
+				if(grass && eyeHeight + dot(eyePos, worldUp) > 0.3) t.rgb = vec3(0.60, 0.86, 0.56);
 			}
 			base *= t;
 		}
@@ -201,7 +206,9 @@ void main()
 
 		float highlight = pow(max(dot(n, normalize(toLight + toEye)), 0.0), 60.0);
 
-		color.rgb = base.rgb * (ambient + sun * ndotl * gl_LightSource[0].diffuse.rgb + lampLight(n) + gl_FrontMaterial.emission.rgb);
+		//In 1990, no side was really dark
+		float direct = flatShading ? 0.30 + 0.57 * ndotl : sun * ndotl;
+		color.rgb = base.rgb * (ambient + direct * gl_LightSource[0].diffuse.rgb + lampLight(n) + gl_FrontMaterial.emission.rgb);
 		if(!flatShading) color.rgb += 0.5 * sun * highlight * gl_FrontMaterial.specular.rgb * gl_LightSource[0].diffuse.rgb;
 		color.a = base.a;
 
@@ -305,6 +312,7 @@ bool CSceneShader::init(unsigned int shadowMapSize)
 	m_LocEyeToShadow = ext.glGetUniformLocation(m_Scene.id, "eyeToShadow");
 	m_LocTexelSize = ext.glGetUniformLocation(m_Scene.id, "texelSize");
 	m_LocWorldUp = ext.glGetUniformLocation(m_Scene.id, "worldUp");
+	m_LocEyeHeight = ext.glGetUniformLocation(m_Scene.id, "eyeHeight");
 	m_LocFogMode = ext.glGetUniformLocation(m_Scene.id, "fogMode");
 	m_LocNumLamps = ext.glGetUniformLocation(m_Scene.id, "numLamps");
 	m_LocWet = ext.glGetUniformLocation(m_Scene.id, "wet");
@@ -536,6 +544,7 @@ void CSceneShader::begin(const CCamera &camera)
 	CVector ey = orientation * CVector(0, 1, 0);
 	CVector ez = orientation * CVector(0, 0, 1);
 	ext.glUniform3f(m_LocWorldUp, ex.y, ey.y, ez.y);
+	ext.glUniform1f(m_LocEyeHeight, camera.getPosition().y);
 
 	int numLamps = m_Lamps.size();
 	if(numLamps > MAX_LAMPS) numLamps = MAX_LAMPS;
