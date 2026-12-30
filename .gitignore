@@ -7,3 +7,6 @@
 # Created when running from the source tree
 /ultimatestunts.conf
 /saveddata/
+
+# Made by the CI
+/.ccache/

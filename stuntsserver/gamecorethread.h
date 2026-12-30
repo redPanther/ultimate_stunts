@@ -53,6 +53,7 @@ public:
 
 	//input
 	bool m_SaveHiscore;
+	std::atomic<int> m_ReadyTimeout; //s without any message before a race, then the others start without this client
 	CString m_Trackfile;
 
 	struct SAIDescr

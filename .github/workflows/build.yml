@@ -14,6 +14,16 @@ on:
 permissions:
   contents: read
 
+# ccache only compiles what has changed since the last build of main. Pull requests read its files, but don't save own ones,
+# because GitHub only has room for 10 GB.
+env:
+  CMAKE_C_COMPILER_LAUNCHER: ccache
+  CMAKE_CXX_COMPILER_LAUNCHER: ccache
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 100M
+  CCACHE_COMPILERCHECK: content
+  SAVE_CCACHE: ${{ github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
+
 jobs:
   linux:
     name: Linux (${{ matrix.name }})
@@ -40,35 +50,33 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
+            cmake ninja-build ccache pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
             libopenal-dev libvorbis-dev zlib1g-dev libdbus-1-dev dbus \
             xvfb xauth libgl1-mesa-dri gettext
 
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .ccache
+          key: ccache-linux-${{ matrix.name }}-${{ github.sha }}
+          restore-keys: ccache-linux-${{ matrix.name }}-
+
       - name: Configure
-        run: cmake -S . -B build -DWARNINGS_AS_ERRORS=ON ${{ matrix.flags }}
+        run: cmake -S . -B build -G Ninja -DWARNINGS_AS_ERRORS=ON ${{ matrix.flags }}
 
       - name: Build
-        run: cmake --build build -j "$(nproc)"
+        run: cmake --build build && ccache --show-stats
+
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: env.SAVE_CCACHE == 'true'
+        with:
+          path: .ccache
+          key: ccache-linux-${{ matrix.name }}-${{ github.sha }}
 
       - name: Test
         run: ctest --test-dir build --output-on-failure -j "$(nproc)"
 
       - name: Start the game and the track editor
-        env:
-          ALSOFT_DRIVERS: "null"
-        run: |
-          for program in ustunts ustuntstrackedit; do
-            status=0
-            xvfb-run -a -s "-screen 0 1024x768x24" \
-              timeout -k 10 20 "build/bin/$program" --debug > "$program.log" 2>&1 || status=$?
-            tail -n 5 "$program.log"
-            # 124: still running when the time was up, which is what we want
-            if [ "$status" -ne 124 ]; then
-              echo "::error::$program ended with status $status"
-              cat "$program.log"
-              exit 1
-            fi
-          done
+        run: tools/smoketest.sh "build/bin/ustunts --debug" "build/bin/ustuntstrackedit --debug"
 
   appimage:
     name: Linux (AppImage)
@@ -84,14 +92,27 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            cmake pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
+            cmake ninja-build ccache pkg-config libsdl2-dev libsdl2-image-dev libgl-dev \
             libopenal-dev libvorbis-dev zlib1g-dev libdbus-1-dev squashfs-tools \
             xvfb xauth libgl1-mesa-dri
 
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .ccache
+          key: ccache-appimage-${{ github.sha }}
+          restore-keys: ccache-appimage-
+
       - name: Build
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-          cmake --build build -j "$(nproc)"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+          cmake --build build
+          ccache --show-stats
+
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: env.SAVE_CCACHE == 'true'
+        with:
+          path: .ccache
+          key: ccache-appimage-${{ github.sha }}
 
       - name: Make the AppImage
         run: |
@@ -107,17 +128,7 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: 1
         run: |
           mkdir /tmp/player && cd /tmp/player
-          for argument in "" --trackedit; do
-            status=0
-            xvfb-run -a -s "-screen 0 1024x768x24" \
-              timeout -k 10 20 "$GITHUB_WORKSPACE/$FILE" $argument --debug > log.txt 2>&1 || status=$?
-            tail -n 5 log.txt
-            if [ "$status" -ne 124 ]; then
-              echo "::error::The AppImage ended with status $status"
-              cat log.txt
-              exit 1
-            fi
-          done
+          "$GITHUB_WORKSPACE/tools/smoketest.sh" "$GITHUB_WORKSPACE/$FILE --debug" "$GITHUB_WORKSPACE/$FILE --trackedit --debug"
           echo exit | timeout 20 "$GITHUB_WORKSPACE/$FILE" --server
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -200,14 +211,26 @@ jobs:
           msystem: UCRT64
           update: true
           pacboy: >-
-            gcc:p cmake:p ninja:p pkgconf:p SDL2:p SDL2_image:p
+            gcc:p cmake:p ninja:p ccache:p pkgconf:p SDL2:p SDL2_image:p
             openal:p libvorbis:p zlib:p mesa:p
+
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: .ccache
+          key: ccache-windows-${{ github.sha }}
+          restore-keys: ccache-windows-
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build -- -k 0
+        run: cmake --build build -- -k 0 && ccache --show-stats
+
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: env.SAVE_CCACHE == 'true'
+        with:
+          path: .ccache
+          key: ccache-windows-${{ github.sha }}
 
       - name: Test
         run: ctest --test-dir build --output-on-failure -j "$(nproc)"

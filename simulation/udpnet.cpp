@@ -84,6 +84,15 @@ bool CUDPNet::isConnected()
 	return m_Socket >= 0;
 }
 
+unsigned int CUDPNet::getPort() const
+{
+	if(m_Socket < 0) return 0;
+	struct sockaddr_in address;
+	socklen_t length = sizeof(address);
+	if(getsockname(m_Socket, (struct sockaddr *)&address, &length) != 0) return 0;
+	return ntohs(address.sin_port);
+}
+
 bool CUDPNet::receiveData(unsigned int millisec)
 {
 	if(m_Socket < 0) return false;

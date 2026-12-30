@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A network game with the real server: first with somebody who sends wrong messages, then a race.
+"""The real server: with somebody who sends wrong messages, or in a race.
 
-usage: networktest.py SERVER CLIENT CONFIGURATION_TEMPLATE DATA_FOLDER
+usage: networktest.py attack|race SERVER CLIENT CONFIGURATION_TEMPLATE DATA_FOLDER
 Runs in the current folder.
 """
 import os
@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-server_program, client_program, template, data = sys.argv[1:5]
+mode, server_program, client_program, template, data = sys.argv[1:6]
 TEXT, CHOICE, CAR, INPUT, CHAT, CONFIRMATION, CHUNK = 8, 2, 5, 4, 7, 9, 10
 failures = 0
 
@@ -85,13 +85,13 @@ def main():
     open(here + "/save/tracks/empty.track", "w").close()
     with open(here + "/secret.txt", "w") as f: f.write("secret")
     log = open("server.log", "w")
-    server = subprocess.Popen([server_program, f"--conf={here}/test.conf", f"port={port}", "minPlayers=1",
+    server = subprocess.Popen([server_program, f"--conf={here}/test.conf", f"port={port}", "minPlayers=1", "readyTimeout=12",
                                "track=tracks/only-here.track"], stdin=subprocess.PIPE, stdout=log, stderr=log)
     try:
         time.sleep(1.0)
-        attack(port)
+        if mode == "attack": attack(port)
+        else: race(server, port)
         check(server.poll() is None, "the server is still running")
-        race(server, port)
     finally:
         if server.poll() is None:
             try: server.communicate(b"exit\n", timeout=15)
@@ -198,11 +198,10 @@ def attack(port):
     check(answer is not None and len(answer) < 70, "answers to a search")
     check(peer.result(peer.text("JOIN")) == 0 and time.time() - start < 2.0, "goes on immediately")
     peer.text("LEAVE")
-    # One who joins and is never ready must not stop the race: see race()
 
 
 def race(server, port):
-    Peer(port).text("JOIN")  # never says anything again
+    Peer(port).text("JOIN")  # is never ready, and must not stop the race
     folder = configuration("client")
     client = subprocess.Popen([client_program, f"--conf={folder}/test.conf", str(port), "8"],
                               stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)

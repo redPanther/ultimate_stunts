@@ -28,11 +28,11 @@
 #include "netmessages.h"
 
 static const unsigned int MAX_INPUTS = 1000;
-static const float READY_TIMEOUT = 30.0; //s without any message
 
 CGamecoreThread::CGamecoreThread()
 {
 	m_SaveHiscore = true;
+	m_ReadyTimeout = 30;
 	m_Trackfile = "tracks/default.track";
 
 	m_GO_minPlayers = false;
@@ -240,7 +240,7 @@ void CGamecoreThread::wait4ReadyPlayers()
 		{
 			//Somebody who has gone, or just doesn't answer, must not stop all others
 			CClient &c = Clients[i];
-			if(!c.ready && !c.ignored && CTimer::getTime() - std::max(start, c.lastMessage) > READY_TIMEOUT)
+			if(!c.ready && !c.ignored && CTimer::getTime() - std::max(start, c.lastMessage) > m_ReadyTimeout)
 			{
 				printf("Not waiting for client %u any more\n", c.number);
 				c.ignored = true;
