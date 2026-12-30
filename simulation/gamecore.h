@@ -65,6 +65,7 @@ public:
 	bool initReplayGame(const CString &replayfile);
 
 	//The next local games are about stunt points instead of time
+	bool m_TrackFailed = false; //the last one could not be loaded, for example because it is not finished
 	bool m_StuntMode;
 
 	//The next local games are only to look at: they leave no replay, ghost or results

@@ -775,7 +775,7 @@ void CGameGUI::askName()
 	if(!m_AskName) return;
 	m_AskName = false;
 	updateMenuTexts();
-	prepareScene();
+	prepareScene(true);
 	m_SceneMenu->open();
 	m_ChildWidget = &m_MainPage;
 	bool cancelled = false;
@@ -810,7 +810,7 @@ void CGameGUI::askLanguage()
 
 CString CGameGUI::viewMainMenu()
 {
-	prepareScene();
+	prepareScene(true);
 	m_SceneMenu->m_DemoEnabled = sceneAllowed() && theMainConfig->getValue("user_interface", "demo") != "false";
 	m_SceneMenu->open();
 	m_ChildWidget = &m_MainPage;
@@ -953,15 +953,27 @@ bool CGameGUI::sceneAllowed() const
 	return m_GameType == LocalGame && theMainConfig->getValue("graphics", "car_preview") != "false";
 }
 
-bool CGameGUI::prepareScene()
+bool CGameGUI::prepareScene(bool background)
 {
-	if(!sceneAllowed() || !dataFileExists(m_TrackFile)) return false;
+	if(!sceneAllowed()) return false;
 
 	const SPlayerDescr &player = m_PlayerDescr[0];
 	CString name = m_TrackFile + " " + CString(player.carIndex) + " " + CString(player.carColor) + " " +
 		theMainConfig->getValue("simulation", "time_of_day") + " " + theMainConfig->getValue("simulation", "weather");
-	if(m_GameCore->hasScene() && name == m_SceneName) return true;
+	const CString substitute = "substitute " + name;
+	if(m_GameCore->hasScene() && (name == m_SceneName || (background && substitute == m_SceneName))) return true;
 
+	m_SceneName = name;
+	if(loadScene(m_TrackFile)) return true;
+	m_SceneName = substitute;
+	return background && loadScene("tracks/default.track");
+}
+
+bool CGameGUI::loadScene(const CString &trackfile)
+{
+	if(!dataFileExists(trackfile)) return false;
+
+	const SPlayerDescr &player = m_PlayerDescr[0];
 	CObjectChoice choice;
 	choice.m_Filename = m_CarFiles[player.carIndex].filename;
 	SParameter p;
@@ -970,10 +982,9 @@ bool CGameGUI::prepareScene()
 	choice.m_Parameters.push_back(p);
 
 	leave2DMode();
-	bool ok = m_GameCore->loadScene(m_TrackFile, choice);
+	bool ok = m_GameCore->loadScene(trackfile, choice);
 	enter2DMode();
 	if(!ok) m_GameCore->initLocalGame(m_TrackFile);
-	m_SceneName = name;
 	return ok;
 }
 
@@ -2577,7 +2588,10 @@ CString CGameGUI::playGame()
 	if(m_GameCore->hasScene()) m_GameCore->initLocalGame(m_TrackFile);
 	if(!load())
 	{
+		const bool trackFailed = m_GameCore->m_TrackFailed && m_GameType == LocalGame;
 		unload();
+		if(trackFailed)
+			showMessageBox(CString().format(_("There is no way from the start to the finish: %s"), 300, m_TrackFile.mid(7, m_TrackFile.length() - 13).c_str()));
 		return "mainmenu";
 	}
 

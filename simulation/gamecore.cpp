@@ -659,7 +659,8 @@ bool CGameCore::loadTrackData()
 	debugPrint("---World track data\n");
 	int ret = m_World->loadObject(m_TrackFile, CParamList(), CDataObject::eTrack);
 
-	if(ret < 0)
+	m_TrackFailed = ret < 0;
+	if(m_TrackFailed)
 	{
 		printf("Loading the track failed\n");
 		return false;
