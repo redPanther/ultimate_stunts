@@ -50,7 +50,7 @@ bool CSoundWorld::loadObjects()
 	//In the order of CCollisionData::eSurface
 	const int impactIDs[] = {
 		load("sounds/impact_stone.wav", "sounds/1990/impact_stone.wav"),
-		load("cars/generic/crash_nonfatal.wav", "sounds/1990/impact_metal.wav"),
+		load("sounds/impact_metal.wav", "sounds/1990/impact_metal.wav"),
 		load("sounds/impact_wood.wav", "sounds/1990/impact_wood.wav"),
 		load("sounds/impact_soft.wav", "sounds/1990/impact_soft.wav")};
 	for(int i = 0; i < 4; i++) m_Impacts[i] = (CSndSample *)getObject(CDataObject::eSample, impactIDs[i]);

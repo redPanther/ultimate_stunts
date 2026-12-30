@@ -103,6 +103,26 @@ def impact_soft():
 	return fade_out(boom(t, 150.0, 62.0, 0.11) + 1.6 * earth * np.exp(-t / 0.09))
 
 
+def impact_metal():
+	"""
+	The body of a car: a dull thump, and sheet metal that gets a dent. The tones don't change their height and are
+	damped quickly; otherwise it sounds like a bell, or a weapon in a space film.
+	"""
+	rng, t = np.random.default_rng(14), seconds(0.5)
+	ret = 0.9 * np.sin(2.0 * math.pi * 82.0 * t) * np.exp(-t / 0.070)
+	for start, volume in ((0.0, 1.0), (0.028, 0.45), (0.071, 0.28), (0.13, 0.12)): # it gives way in some steps
+		s = t - start
+		on = s >= 0.0
+		for frequency, decay, part in ((118, 0.055, 0.7), (187, 0.055, 0.9), (263, 0.050, 1.0), (344, 0.046, 0.95),
+			(471, 0.040, 0.8), (622, 0.034, 0.65), (853, 0.027, 0.5), (1240, 0.018, 0.35)):
+			phase = rng.uniform(0.0, 2.0 * math.pi)
+			ret[on] += volume * part * np.sin(2.0 * math.pi * frequency * rng.uniform(0.95, 1.05) * s[on] + phase) * np.exp(-s[on] / decay)
+		crunch = lowpass(rng.normal(size=len(t)), 1900.0)
+		ret[on] += 2.6 * volume * crunch[on] * np.exp(-s[on] / 0.022)
+	attack = np.minimum(1.0, t / 0.002)
+	return fade_out(lowpass(ret * attack, 3000.0), 0.05)
+
+
 """
 1990
 """
@@ -217,6 +237,7 @@ def main():
 	os.makedirs(os.path.join(FOLDER, '1990'), exist_ok=True)
 	save('impact_stone', drive(impact_stone(), 3.0), 0.95)
 	save('impact_wood', drive(impact_wood(), 3.0), 0.95)
+	save('impact_metal', drive(impact_metal(), 2.0), 0.95)
 	save('impact_soft', drive(impact_soft(), 2.5), 0.95)
 
 	clang = [(0.0, 620.0, 1.41, 4.0, 0.16, 0.8), (0.05, 910.0, 1.73, 3.0, 0.10, 0.5)]
@@ -229,7 +250,9 @@ def main():
 	save('1990/skid', old_skid(), 0.65)
 	save('1990/scrape', old_scrape(), 0.65)
 	save('1990/impact_stone', old_impact(6, 0.45, 6000.0, 0.09, []), 0.85)
-	save('1990/impact_metal', old_impact(7, 0.6, 9000.0, 0.05, clang, 0.6), 0.85)
+	# Low and short tones: higher ones that fade slowly sound like a laser
+	thud = [(0.0, 173.0, 1.41, 2.2, 0.07, 1.2), (0.03, 291.0, 1.73, 1.8, 0.05, 0.8)]
+	save('1990/impact_metal', old_impact(7, 0.4, 3200.0, 0.035, thud, 0.7), 0.85)
 	save('1990/impact_wood', old_impact(8, 0.35, 3000.0, 0.02, [(0.0, 300.0, 0.5, 2.0, 0.035, 1.0), (0.06, 390.0, 0.5, 2.0, 0.03, 0.6)], 0.4), 0.85)
 	save('1990/impact_soft', old_impact(9, 0.35, 900.0, 0.05, [], 1.5), 0.85)
 	save('1990/crash', old_impact(10, 1.6, 7000.0, 0.32, clang + [(0.16, 520.0, 1.41, 4.0, 0.25, 0.7), (0.34, 760.0, 1.73, 3.0, 0.2, 0.5)], 1.2), 0.9)

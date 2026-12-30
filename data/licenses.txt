@@ -988,20 +988,6 @@ UStunts modifications:
 	None, or very small ones
 ------------------------
 
-crash_nonfatal.wav
-------------------------
-Original author:
-	??
-Original project:
-	?? (Search And Rescue?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	None, or very small ones
-------------------------
-
 engine.wav
 ------------------------
 Original author:
