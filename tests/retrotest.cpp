@@ -67,7 +67,9 @@ int main(int argc, char *argv[])
 	for(const char *file : {"textures/road1.jpg", "textures/road2.jpg", "textures/splits1.jpg"})
 	{
 		int yellow = 0, whitePixels = 0, all = 0;
-		for(const auto &c : flatten(file, true))
+		const std::map<int, int> colors = flatten(file, true);
+		check(colors.size() == 2, "only asphalt and a line, no gravel");
+		for(const auto &c : colors)
 		{
 			const int r = c.first >> 16, g = (c.first >> 8) & 255, b = c.first & 255;
 			if(r > 200 && g > 180 && b < 120) yellow += c.second;
@@ -77,6 +79,18 @@ int main(int argc, char *argv[])
 		check(isPavedRoad(file) && yellow > 0.005 * all && yellow < 0.03 * all && whitePixels == 0, "a yellow line in the middle, and no white ones");
 	}
 	check(!isPavedRoad("textures/dirtroad1.jpg") && !isPavedRoad("textures/iceroad1.jpg"), "other roads stay");
+
+	//The colors of 1990
+	auto special = [](const char *file, unsigned int format)
+	{
+		std::vector<unsigned char> pixels(4 * 8 * 4, 255);
+		RGBImageRec image = {8, 4, pixels.data(), format};
+		const bool ok = flattenSpecial(image, file);
+		return ok ? getColors(image).size() : 0;
+	};
+	for(unsigned int format = 0; format < 2; format++)
+		check(special("textures/grass2.jpg", format) == 1 && special("textures/bricks1.jpg", format) == 1 && special("textures/cornerblocks.jpg", format) == 2 &&
+				special("textures/wood.jpg", format) == 0, "grass, walls and curbs have their own colors");
 
 	std::map<int, int> tree = flatten("textures/pine.png");
 	check(tree.count(-1) == 1 && tree.count(-2) == 0 && tree.size() <= 4, "a tree has holes, but nothing is half transparent");

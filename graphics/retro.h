@@ -52,6 +52,9 @@ void pixelateImage(RGBImageRec &image, int width);
 bool isPavedRoad(const CString &filename); //has such lines
 void flattenRoad(RGBImageRec &image); //instead of flattenImage()
 
+//Grass, walls and curbs have the colors of 1990 too. false: use flattenImage()
+bool flattenSpecial(RGBImageRec &image, const CString &filename);
+
 //Draws the 3D scene with large pixels, in the current viewport
 class CRetroScreen
 {

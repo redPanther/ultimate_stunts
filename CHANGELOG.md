@@ -30,6 +30,7 @@ This will be version 1.1.0.
 - With the "Retro" graphics, the landscape at the horizon has many small spots of color, like the painted one of the original Stunts. Before, it consisted of a few plain areas.
 - With the "Retro" graphics, roads have a yellow line in the middle and no white lines at the sides, as in the original Stunts.
 - The "Retro" graphics are sharper: finer edges on roads, curbs and lines, also far away, and smaller pixels in large windows with the size "medium".
+- The colors of the "Retro" graphics are closer to the original Stunts: dark green grass, light green hills, beige walls, and no gravel beside the road. Curbs have clean edges, and nothing is almost black any more, such as the masts of bridges.
 - With the "Retro" graphics, a clear day has the turquoise sky and the white clouds of the original Stunts.
 - With the "Retro" graphics, a white arrow shows the way back to the road, as in the original Stunts. "Pure 1990" has it too.
 - The small bar that showed the way to the finish is gone. The track map shows it anyway.
