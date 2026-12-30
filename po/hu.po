@@ -1117,8 +1117,8 @@ msgstr "Nyelv"
 msgid "Large"
 msgstr "Nagy"
 
-msgid "Large pixels, and no map, signs, mirrors, ghost car or other help."
-msgstr "Nagy képpontok, térkép, táblák, tükrök, szellemautó és más segítség nélkül."
+msgid "Large pixels, always a clear day, and no map, mirrors, ghost car or other help."
+msgstr "Nagy képpontok, mindig derült nappal, térkép, tükrök, szellemautó és más segítség nélkül."
 
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Nagy képpontok, egyszerű színek, árnyékok nélkül."

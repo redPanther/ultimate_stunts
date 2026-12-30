@@ -1118,8 +1118,8 @@ msgstr "Taal"
 msgid "Large"
 msgstr "Groot"
 
-msgid "Large pixels, and no map, signs, mirrors, ghost car or other help."
-msgstr "Grote pixels, zonder kaart, borden, spiegels, spookauto of andere hulp."
+msgid "Large pixels, always a clear day, and no map, mirrors, ghost car or other help."
+msgstr "Grote pixels, altijd een heldere dag, zonder kaart, spiegels, spookauto of andere hulp."
 
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Grote pixels, effen kleuren en geen schaduwen."

@@ -130,7 +130,7 @@ void CGameSettings::update()
 		_("Sets many settings at once, but not how the cars drive. F2 in the main menu changes it too."));
 	addOption("modern", getGameStyleName("modern"), _("Everything that this game can do."));
 	addOption("retro", getGameStyleName("retro"), _("The look and sound of 1990, with all help."));
-	addOption("classic", getGameStyleName("classic"), _("Large pixels, and no map, signs, mirrors, ghost car or other help."));
+	addOption("classic", getGameStyleName("classic"), _("Large pixels, always a clear day, and no map, mirrors, ghost car or other help."));
 	if(hasCustomGameStyle()) addOption("custom", getGameStyleName("custom"), _("Your own settings. They are kept when you choose another style."));
 	add(SSetting::eChoice, "user_interface", "language", "system", _("Language"));
 	addOption("system", _("System default"));
