@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <vector>
 
 #include "lconfig.h"
@@ -212,6 +213,63 @@ void flattenImage(RGBImageRec &image, float maxDifference)
 		p[2] = (unsigned char)(c.b + 0.5);
 		if(size == 4) p[3] = visible[i] ? 255 : 0;
 	}
+}
+
+bool isPavedRoad(const CString &filename)
+{
+	for(const char *road : {"textures/road1.jpg", "textures/road2.jpg", "textures/splits1.jpg", "textures/roadgrid.png"})
+		if(filename == road) return true;
+	return false;
+}
+
+void flattenRoad(RGBImageRec &image)
+{
+	const int w = image.sizeX, h = image.sizeY, size = image.format == 1 ? 4 : 3;
+	if(w < 1 || h < 1 || image.data == nullptr) return;
+
+	//Gravel and snow have more color than the lines
+	auto isGray = [&](const unsigned char *p)
+	{ return std::max({p[0], p[1], p[2]}) - std::min({p[0], p[1], p[2]}) < 25; };
+	std::vector<bool> white(w * h);
+	float road[3] = {0.0, 0.0, 0.0};
+	int numRoad = 0;
+	for(int i = 0; i < w * h; i++)
+	{
+		const unsigned char *p = image.data + size * i;
+		if(!isGray(p)) continue;
+		white[i] = p[0] > 200;
+		if(p[0] > 100) continue;
+		for(int c = 0; c < 3; c++) road[c] += p[c];
+		numRoad++;
+	}
+	if(numRoad == 0)
+	{
+		flattenImage(image);
+		return;
+	}
+
+	const int border = 2; //the lines have soft edges
+	for(int y = 0; y < h; y++)
+		for(int x = 0; x < w; x++)
+		{
+			unsigned char *p = image.data + size * (x + w * y);
+			bool nearLine = false;
+			for(int dy = -border; dy <= border && !nearLine; dy++)
+				for(int dx = -border; dx <= border && !nearLine; dx++)
+				{
+					const int x2 = x + dx, y2 = y + dy;
+					nearLine = x2 >= 0 && x2 < w && y2 >= 0 && y2 < h && white[x2 + w * y2];
+				}
+			if(!nearLine || (!white[x + w * y] && !isGray(p))) continue;
+			for(int c = 0; c < 3; c++) p[c] = (unsigned char)(road[c] / numRoad);
+		}
+	flattenImage(image);
+
+	//Not earlier, because the line is so small that it would be joined with other colors
+	const float yellow[3] = {255.0, 240.0, 70.0};
+	for(int i = 0; i < w * h; i++)
+		if(white[i] && std::abs(i % w - w / 2) < 0.04 * w)
+			for(int c = 0; c < 3; c++) image.data[size * i + c] = (unsigned char)yellow[c];
 }
 
 /*
