@@ -1422,8 +1422,10 @@ CString CGameGUI::viewChampionship()
 	m_TrackFile = m_Championship.getTrackFile();
 	m_GameCore->m_StuntMode = false;
 	m_GameType = LocalGame;
+	m_GameCore->m_ShowGhost = false;
 	initGameType();
 	playGame();
+	m_GameCore->m_ShowGhost = true;
 	if(!m_GameCore->getPlaces().empty()) //otherwise it was cancelled before the start
 	{
 		m_Championship.addResults(m_GameCore->getPlaces());
@@ -1781,7 +1783,9 @@ void CGameGUI::driveCareerRace(unsigned int leagueNr, unsigned int eventNr)
 	CString oldTime = theMainConfig->getValue("simulation", "time_of_day"), oldWeather = theMainConfig->getValue("simulation", "weather");
 	theMainConfig->setValue("simulation", "time_of_day", event.time);
 	theMainConfig->setValue("simulation", "weather", event.weather);
+	m_GameCore->m_ShowGhost = false;
 	bool started = playSingleRace(players, CString("tracks/") + event.track + ".track", event.stunts);
+	m_GameCore->m_ShowGhost = true;
 	theMainConfig->setValue("simulation", "time_of_day", oldTime == "" ? CString("track") : oldTime);
 	theMainConfig->setValue("simulation", "weather", oldWeather == "" ? CString("track") : oldWeather);
 	if(!started) return;

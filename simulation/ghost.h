@@ -34,7 +34,8 @@ CMatrix mixOrientation(const CMatrix &a, const CMatrix &b, float f);
 class CGhost : public CSimulation
 {
 public:
-	CGhost(const CString &trackfile);
+	//show = false: only records the race. The settings can switch it off too
+	CGhost(const CString &trackfile, bool show = true);
 
 	void addHumanPlayer(unsigned int movObjID, const CObjectChoice &choice);
 

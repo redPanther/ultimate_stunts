@@ -29,11 +29,11 @@
 #define SAMPLE_SIZE 30 //bytes in the file
 #define MAX_SAMPLES 100000 //more than an hour
 
-CGhost::CGhost(const CString &trackfile)
+CGhost::CGhost(const CString &trackfile, bool show)
 {
 	int dotpos = trackfile.inStr(".track");
 	m_Filename = trackfile.mid(0, dotpos) + ".ghost";
-	m_Show = theMainConfig->getValue("simulation", "ghost") != "false";
+	m_Show = show && theMainConfig->getValue("simulation", "ghost") != "false";
 	m_TotalTime = -1.0;
 	m_Car = nullptr;
 	m_Current = 0;

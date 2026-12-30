@@ -41,10 +41,11 @@ struct SRace
 	CString message; //the last one
 };
 
-static SRace drive(const char *track, bool human, bool withOther = false)
+static SRace drive(const char *track, bool human, bool withOther = false, bool showGhost = true)
 {
 	SRace ret;
 	CHeadlessGame game;
+	game.m_ShowGhost = showGhost;
 	game.initLocalGame(track);
 	CTestPlayer player;
 	player.m_Human = human;
@@ -122,6 +123,12 @@ int main(int argc, char *argv[])
 	theMainConfig->setValue("simulation", "ghost", "false");
 	check(drive(track, true).numObjects == 1, "the ghost can be switched off");
 	theMainConfig->setValue("simulation", "ghost", "true");
+
+	//Like in the championship; a better race has to be saved there too
+	check(drive(track, true, false, false).numObjects == 1, "a game can hide the ghost");
+	deleteDataFile(file);
+	drive(track, true, false, false);
+	check(dataFileExists(file), "a hidden ghost is still saved");
 
 	//A damaged file must not do any harm
 	{

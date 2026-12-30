@@ -612,7 +612,7 @@ void CGameCore::resetGame()
 			if(m_Demo) break;
 			m_Recorder = new CReplayer(m_PCtrl);
 			m_Simulations.push_back(m_Recorder);
-			m_Ghost = new CGhost(m_TrackFile);
+			m_Ghost = new CGhost(m_TrackFile, m_ShowGhost);
 			m_Simulations.push_back(m_Ghost);
 		}
 		break;
