@@ -268,6 +268,7 @@ void CGameRenderer::updateView()
 
 			//2D part
 			selectCamera(i, false);
+			if(m_ShowDashboards && !m_ShowReplayTitle) viewWindscreen(m_Cameras[i]->getTrackedObject());
 			if(m_ShowNames) viewDriverNames();
 			if(m_ShowReplayTitle) viewReplayTitle();
 			else if(m_ShowDashboards)
@@ -670,6 +671,21 @@ void CGameRenderer::updateMirrors()
 	m_MirrorObject = -1;
 	m_Settings = settings;
 	setCamera(camera);
+}
+
+void CGameRenderer::viewWindscreen(unsigned int n)
+{
+	if(((CGameCamera *)m_Camera)->getCameraMode() != CGameCamera::In) return;
+
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT);
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_FOG);
+	glDisable(GL_ALPHA_TEST);
+	glEnable(GL_TEXTURE_2D);
+	glLoadIdentity();
+	m_GraphicWorld->getMovObjDashboard(n)->drawWindscreen(m_ViewportW, m_ViewportH);
+	glPopAttrib();
 }
 
 void CGameRenderer::viewMirrors()

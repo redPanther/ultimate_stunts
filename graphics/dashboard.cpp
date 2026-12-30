@@ -88,8 +88,8 @@ CDashboard::CDashboard(CGraphicWorld *manager, unsigned int movObjID)
 			glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
 		}
 
-		m_HasCracks = m_Info.crash_tex == "cars/generic/crash.png"; //the name of an older picture
-		if(m_Info.crash_tex != "" && !m_HasCracks)
+		m_HasWindscreen = m_Info.crash_tex == "cars/generic/crash.png"; //the name of an older picture
+		if(m_Info.crash_tex != "" && !m_HasWindscreen)
 		{
 			m_CrashTexture =
 				(CTexture *)(manager->getObject(CDataObject::eTexture,
@@ -309,34 +309,27 @@ void CDashboard::drawGauge(const SGauge &g, unsigned int w, const CString &windo
 	glColor3f(1, 1, 1);
 }
 
-void CDashboard::drawCracks(unsigned int w, unsigned int h, float damage)
+void CDashboard::drawWindscreen(unsigned int w, unsigned int h)
 {
-	if(damage <= 0.0)
-	{
-		m_CracksSeed = 0; //the next ones are different
-		m_CracksTime = theWorld->m_LastTime;
-		return;
-	}
-	const float aspect = float(w) / h;
-	const bool isNew = m_CracksSeed == 0;
-	if(isNew) m_CracksSeed = 1 + (unsigned int)(1000.0f * std::max(0.0f, theWorld->m_LastTime)) % 10000;
-	if(isNew || aspect != m_CracksAspect)
-	{
-		//Not in front of the road. The dashboard hides the lower half of the windscreen
-		const float side = 0.16 + 0.08 * (m_CracksSeed % 11) / 10.0;
-		m_Cracks.create(m_CracksSeed, aspect, (m_CracksSeed % 2 == 0 ? 0.5 - side : 0.5 + side) * aspect, hasCockpit(w, h) ? 0.74 : 0.62);
-		m_CracksAspect = aspect;
-	}
+	const CMovingObject *object = theWorld->getMovingObject(m_MovObjID);
+	if(!m_HasWindscreen || object->getType() != CMessageBuffer::car) return;
+	const CCarRuleStatus &status = ((const CCar *)object)->m_RuleStatus;
+	if(status.state != CCarRuleStatus::eCrashed) return;
 
-	//They grow in a moment, but only if somebody has looked at them. Nor when the time goes back
-	const float target = m_Cracks.getLength(damage), now = theWorld->m_LastTime, dt = now - m_CracksTime;
-	if(isNew) m_CracksLength = 0.0;
-	if(target < m_CracksLength || dt < 0.0 || dt > 0.5) m_CracksLength = target;
-	else m_CracksLength = std::min(target, m_CracksLength + 3.0f * dt);
-	m_CracksTime = now;
+	//Different for every crash, but the same in its replay
+	const unsigned int seed = 1 + (unsigned int)(1000.0f * std::max(0.0f, status.finishTime)) % 10000;
+	const float aspect = float(w) / h;
+	if(seed != m_GlassSeed || aspect != m_GlassAspect)
+	{
+		//Not in the middle. The dashboard hides the lower half of the windscreen
+		const float side = 0.16 + 0.08 * (seed % 11) / 10.0;
+		m_BrokenGlass.create(seed, aspect, (seed % 2 == 0 ? 0.5 - side : 0.5 + side) * aspect, hasCockpit(w, h) ? 0.74 : 0.62);
+		m_GlassSeed = seed;
+		m_GlassAspect = aspect;
+	}
 
 	uiBegin();
-	m_Cracks.draw(h, m_CracksLength);
+	m_BrokenGlass.draw(w, h);
 	uiEnd();
 	glColor3f(1, 1, 1);
 }
@@ -350,7 +343,6 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	bool crashed = theCar->m_RuleStatus.state == CCarRuleStatus::eCrashed;
 
 	const bool cockpit = mode == eFull && hasCockpit(w, h);
-	if(mode == eFull && m_HasCracks) drawCracks(w, h, crashed ? 1.0f : std::min(theCar->m_RuleStatus.m_Damage, 0.99f));
 	if(cockpit) drawCockpit(w, h, theCar);
 
 	//Place and points are where the map is not
