@@ -8,6 +8,7 @@ This will be version 1.1.0.
 
 ### Added
 
+- **Game styles:** "Modern", "Retro", or "Pure 1990" without map, signs, mirrors, ghost car and other help. One setting at the top of the game settings, or F2 in the main menu, changes everything at once. Your own settings are kept as "Custom". The cars always drive the same, so best times and medals stay.
 - **Drive on from a replay**, like in the original Stunts: pause a replay at any moment, and choose "Drive on". You get the car in the picture, and the computer drives the others. If it has already crashed there, you start some seconds earlier. Such a race gives no best time, but its replay can be saved.
 - **Hills, valleys and lakes in the track editor:** "Raise" and "Lower" change the land under the cursor, and make the slopes and shores around it. Straight roads go up and down with it, and there are no holes. (Shift + Page up, Shift + Page down)
 - **Winter:** any track can be covered with snow. Switch it on in the track editor, "Scenery", "Season". When it rains there, snow falls. The track "icerun" and random tracks with the landscape "Ice" are in winter now. They drive as before, so best times, ghosts and medals stay.

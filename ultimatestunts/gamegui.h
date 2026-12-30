@@ -18,6 +18,7 @@
 #ifndef GAMEGUI_H
 #define GAMEGUI_H
 
+#include <functional>
 #include <vector>
 
 #include "playerlist.h"
@@ -55,6 +56,7 @@ public:
 	void start() override; //returns when an exit command is given
 
 	virtual bool reloadConfiguration();
+	bool changeConfiguration(const std::function<void()> &change);
 
 	int onKeyPress(int key) override;
 	int onIdle() override;
