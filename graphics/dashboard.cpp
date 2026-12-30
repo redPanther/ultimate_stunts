@@ -353,7 +353,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	if(mode == eFull && m_HasCracks) drawCracks(w, h, crashed ? 1.0f : std::min(theCar->m_RuleStatus.m_Damage, 0.99f));
 	if(cockpit) drawCockpit(w, h, theCar);
 
-	//Place, progress and points are where the map is not
+	//Place and points are where the map is not
 	const float statusWidth = 96.0 * getUnit(w, h);
 	m_StatusX = m_GraphicWorld->m_MapLeft ? w - statusWidth - 8.0 * getUnit(w, h) : 14.0 * getUnit(w, h);
 	const bool full = mode == eFull;
@@ -553,7 +553,7 @@ void CDashboard::drawRaceStatus(unsigned int w, unsigned int h, const CCar *car)
 {
 	const CCar::SRace &race = car->m_Race;
 	const float unit = getUnit(w, h), x = m_StatusX;
-	float y = m_StatusTop - 48.0 * unit;
+	const float y = m_StatusTop - 48.0 * unit;
 
 	uiBegin();
 	if(race.numCars > 1)
@@ -563,13 +563,7 @@ void CDashboard::drawRaceStatus(unsigned int w, unsigned int h, const CCar *car)
 		drawShadowText(x, y, 44.0 * unit, place, color, eUILeft);
 		drawShadowText(x + uiTextWidth(place, 44.0 * unit) + 3.0 * unit, y - 7.0 * unit, 20.0 * unit, total,
 			SUIColor(0.9, 0.9, 0.9), eUILeft);
-		y -= 36.0 * unit;
 	}
-
-	//The way to the finish
-	float barW = 90.0 * unit, barH = 5.0 * unit;
-	uiRoundRect(x - unit, y - unit, barW + 2.0 * unit, barH + 2.0 * unit, barH, SUIColor(0, 0, 0, 0.45));
-	uiRoundRect(x, y, barW * race.progress, barH, barH, SUIColor(0.45, 0.75, 1.0));
 
 	float now = theWorld->m_LastTime - car->m_RuleStatus.startTime;
 	bool racing = car->m_RuleStatus.state <= CCarRuleStatus::eRacing;
@@ -603,7 +597,7 @@ void CDashboard::drawStunts(unsigned int w, unsigned int h, const CCar *car)
 	uiBegin();
 	if(theWorld->m_StuntMode || s.points > 0)
 	{
-		float x = m_StatusX, y = m_StatusTop - (car->m_Race.numCars > 1 ? 112.0 : 76.0) * unit;
+		float x = m_StatusX, y = m_StatusTop - (car->m_Race.numCars > 1 ? 88.0 : 40.0) * unit;
 		float size = theWorld->m_StuntMode ? 30.0 * unit : 18.0 * unit;
 		CString points = s.points;
 		drawShadowText(x, y, size, points, SUIColor(1.0, 0.85, 0.2), eUILeft);
