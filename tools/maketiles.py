@@ -14,7 +14,7 @@ TILES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', '
 HALF, ROAD, LEVEL = 30.0, 7.5, 18.0
 WALL, WALL_HEIGHT = 8.0, 1.5  # as on the bridges
 # Who sees a part, and what it is for the cars
-SURFACE, SOLID, NEAR, DETAIL = 47, 31, 7, 3
+SURFACE, SOLID, VISIBLE, NEAR, DETAIL = 47, 31, 15, 7, 3
 
 
 def number(value, unit):
@@ -161,6 +161,37 @@ def ramp_parts(wall_texture):
     return road, walls
 
 
+def arch_parts():
+    """Blue arches at both sides, as in the original. Each is a half one: two ramps make a complete bridge.
+    They are only visible, so nobody gets caught in them, and the tile drives as before."""
+    light = Part('Arches, light', 4, VISIBLE, (90, 135, 255), (84, 84, 252))
+    dark = Part('Arches, dark', 4, VISIBLE, (40, 70, 205), (0, 0, 168))
+    hangers = Part('Hangers', 4, NEAR, (205, 210, 220), (168, 168, 168))
+    start, steps, thick = 4.0, 12, 1.1
+    base = ramp_height(start) - 0.8  # at the lower side of the road
+    long, high = start + HALF, LEVEL + 8.0 - base
+
+    def point(angle, smaller):
+        return base + (high - smaller) * math.sin(angle), (long - smaller) * math.cos(angle) - HALF
+    for side in (-1, 1):
+        x0, x1 = sorted((side * (WALL + 0.05), side * (WALL + 0.75)))
+        for i in range(steps):
+            a, b = [math.pi / 2 * k / steps for k in (i, i + 1)]
+            (ya, za), (yb, zb), (yc, zc), (yd, zd) = point(a, 0), point(b, 0), point(b, thick), point(a, thick)
+            part = dark if i % 2 else light
+            part.add((x1, ya, za), (x1, yb, zb), (x0, yb, zb), (x0, ya, za))
+            part.add((x0, yd, zd), (x0, yc, zc), (x1, yc, zc), (x1, yd, zd))
+            part.add((x1, ya, za), (x1, yd, zd), (x1, yc, zc), (x1, yb, zb))
+            part.add((x0, yb, zb), (x0, yc, zc), (x0, yd, zd), (x0, ya, za))
+        top, bottom = point(math.pi / 2, 0)[0], point(math.pi / 2, thick)[0]
+        dark.box(x0, x1, bottom, top, -HALF, -HALF, faces='z')
+        middle = (x0 + x1) / 2
+        for z in (-HALF + 0.15, -24.0, -18.0, -12.0, -6.0):
+            y = base + (high - thick) * math.sqrt(1 - ((z + HALF) / (long - thick)) ** 2)
+            hangers.box(middle - 0.15, middle + 0.15, ramp_height(z) - 0.8, y + 0.1, z - 0.15, z + 0.15, faces='xXzZ')
+    return light, dark, hangers
+
+
 def make_ramps():
     # On pillars
     road, walls = ramp_parts(2)
@@ -187,8 +218,8 @@ def make_ramps():
             pillars.box(x, x + 1.2, 0, ramp_height(z + 0.6) - thick + 0.05, z - 0.6, z + 0.6, 4, 'xXzZ')
         beam = ramp_height(z + 0.6) - thick
         pillars.box(-6.9, 6.9, beam - 0.9, beam + 0.05, z - 0.7, z + 0.7, 4, 'xXyzZ')
-    save('jump1-bridge', 'Ramp of a bridge', [GRASS, 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg scale=4', 'textures/concrete1.jpg'],
-         [grass, road, walls, slab, foot_solid, foot_visible, pillars], SLOPE)
+    save('jump1-bridge', 'Ramp of a bridge', [GRASS, 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg scale=4', 'textures/concrete1.jpg', 'textures/whitetexture.jpg'],
+         [grass, road, walls, slab, foot_solid, foot_visible, pillars, *arch_parts()], SLOPE)
 
     # Solid, like the bridge with walls to the ground
     road, walls = ramp_parts(2)
