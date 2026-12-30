@@ -37,7 +37,7 @@ CPictureSelect::CPictureSelect(const CString &title, ePictureUse use, const CTra
 bool CPictureSelect::isOnCancel(int x, int y) const
 {
 	const float u = uiUnit();
-	return fabsf(x - m_X - 0.5 * m_W) < 0.5 * BUTTON_WIDTH * u && fabsf(y - m_Y - 0.5 * FOOTER_HEIGHT * u) < 0.5 * BUTTON_HEIGHT * u;
+	return fabs(x - m_X - 0.5 * m_W) < 0.5 * BUTTON_WIDTH * u && fabs(y - m_Y - 0.5 * FOOTER_HEIGHT * u) < 0.5 * BUTTON_HEIGHT * u;
 }
 
 int CPictureSelect::onKeyPress(int key)
