@@ -20,6 +20,7 @@
 #include <cstring>
 
 #include "ussocket.h"
+#include "debug.h"
 
 #include "udpnet.h"
 
@@ -63,7 +64,7 @@ CUDPNet::CUDPNet(unsigned int port)
 
 	setNonBlocking(m_Socket);
 
-	printf("Connected on port %d\n", port);
+	debugPrint("Connected on port %d\n", port);
 }
 
 CUDPNet::~CUDPNet()
@@ -75,7 +76,7 @@ void CUDPNet::closeConnection()
 {
 	if(m_Socket >= 0) closeSocket(m_Socket);
 	m_Socket = -1;
-	printf("Disconnected\n");
+	debugPrint("Disconnected\n");
 }
 
 bool CUDPNet::isConnected()
@@ -178,7 +179,7 @@ CIPNumber getBroadcastAddress()
 	CIPNumber ret;
 	ret = INADDR_BROADCAST;
 
-	printf("Broadcast address is %s\n", ret.toString().c_str());
+	debugPrint("Broadcast address is %s\n", ret.toString().c_str());
 
 	return ret;
 }

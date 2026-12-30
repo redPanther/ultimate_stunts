@@ -16,6 +16,7 @@
  ***************************************************************************/
 #include <cstdio>
 #include "usgl.h"
+#include "debug.h"
 
 #include <algorithm>
 #include <cmath>
@@ -53,7 +54,7 @@ static float getDistance(float x, float y)
 
 CMouseCursor::CMouseCursor() : CTexture(nullptr)
 {
-	printf("Creating OpenGL mouse cursor\n");
+	debugPrint("Creating OpenGL mouse cursor\n");
 
 	//sets m_Loaded -> texture unloads properly
 	CDataObject::load("<MouseCursor>", CParamList());

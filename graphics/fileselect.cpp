@@ -20,6 +20,7 @@
 
 #include "SDL.h"
 #include "usgl.h"
+#include "debug.h"
 
 #include "translate.h"
 
@@ -110,7 +111,7 @@ int CFileSelect::selectEntry()
 		return WIDGET_REDRAW;
 	}
 
-	printf("Found non-directory: \"%s\"\n", (m_Directory + filename).c_str());
+	debugPrint("Found non-directory: \"%s\"\n", (m_Directory + filename).c_str());
 	m_File = filename;
 	m_Cancelled = false;
 	return WIDGET_QUIT;

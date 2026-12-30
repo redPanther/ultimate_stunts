@@ -20,6 +20,7 @@
 #include <algorithm>
 
 #include "music.h"
+#include "debug.h"
 #include "soundtools.h"
 #include "datafile.h"
 
@@ -183,7 +184,7 @@ bool CMusic::load(const CString &filename, const CParamList &list)
 			comments.push_back(std::string(vc->user_comments[i], std::min(vc->comment_lengths[i], 1000)));
 		findSong(filename, comments);
 
-		printf("    Loaded music file with streaming functionality\n");
+		debugPrint("    Loaded music file with streaming functionality\n");
 		return m_isLoaded;
 	}
 #endif
@@ -221,7 +222,7 @@ void CMusic::update()
 			checkForALError("when retrieving the music state");
 			if(sourceState == AL_STOPPED)
 			{
-				printf("Music has stopped; starting next song..\n");
+				debugPrint("Music has stopped; starting next song..\n");
 				_endCallbackFunc();
 			}
 		}
@@ -238,7 +239,7 @@ void CMusic::update()
 			if(ret == 0)
 			{
 				m_streamIsFinished = true;
-				printf("Finished loading Ogg music file (used %lu buffers)\n",
+				debugPrint("Finished loading Ogg music file (used %lu buffers)\n",
 					static_cast<unsigned long>(m_StreamBuffers.size()));
 			}
 			else

@@ -20,6 +20,7 @@
 #include <cmath>
 
 #include "pi.h"
+#include "debug.h"
 #define DBLPI (2.0 * M_PI)
 
 #include "bound.h"
@@ -610,7 +611,7 @@ void CCar::landOnGround()
 		m_Velocity -= vvert * m_Ground.nor;
 	}
 
-	printf("Landed\n");
+	debugPrint("Landed\n");
 }
 
 /*

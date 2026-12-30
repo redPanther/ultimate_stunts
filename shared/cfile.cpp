@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <vector>
 #include "cfile.h"
+#include "debug.h"
 #include <cstdio>
 #include <cstdlib>
 #include <dirent.h>
@@ -277,7 +278,7 @@ bool makeDir(const CString &dirname)
 
 			if(!dirExists(subdir))
 			{
-				printf("Making dir %s\n", subdir.c_str());
+				debugPrint("Making dir %s\n", subdir.c_str());
 #ifdef _WIN32
 				_mkdir(subdir.c_str());
 #else

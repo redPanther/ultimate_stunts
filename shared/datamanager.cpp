@@ -141,6 +141,7 @@ std::vector<CDataObject *> CDataManager::getSubset(CDataObject::eDataType type, 
 {
 	//printf("Indices: \"%s\"\n", subset.c_str());
 	std::vector<CDataObject *> ret;
+	if(subset == "" && m_Objects[type].empty()) return ret; //a model without textures
 
 	CString indices = subset;
 	while(true)

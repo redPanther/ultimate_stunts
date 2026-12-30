@@ -17,6 +17,7 @@
 #include <cstdio>
 
 #include "usgl.h"
+#include "debug.h"
 
 #include "bound.h"
 #include "graphicworld.h"
@@ -167,7 +168,7 @@ bool CGraphicWorld::reloadConfiguration()
 				flare_distances = flare_distances.mid(comma_distances + 1);
 			}
 
-			printf("Loading lensflare distance %.3f size %.3f file %s\n",
+			debugPrint("Loading lensflare distance %.3f size %.3f file %s\n",
 				distance, size, file.c_str());
 
 			SLensFlare flare;
@@ -220,9 +221,9 @@ CDataObject *CGraphicWorld::createObject(const CString &filename, const CParamLi
 
 bool CGraphicWorld::loadWorld()
 {
-	printf("Loading the graphic world\n");
+	debugPrint("Loading the graphic world\n");
 
-	printf("  Loading tile textures:\n");
+	debugPrint("  Loading tile textures:\n");
 
 	//First unload all currently loaded textures
 	//TODO: replace this by removing unused textures afterwards
@@ -261,7 +262,7 @@ bool CGraphicWorld::loadWorld()
 		trackTextures.push_back(texID);
 	}
 
-	printf("  Loading tiles:\n");
+	debugPrint("  Loading tiles:\n");
 	//First unload all currently loaded tiles to get the IDs right
 	unloadAll(CDataObject::eTileModel);
 	for(unsigned int i = 0; i < m_World->getNumObjects(CDataObject::eTileModel); i++)
@@ -286,7 +287,7 @@ bool CGraphicWorld::loadWorld()
 		loadObject(m_World->getTileModel(i)->getGLBFilename(), plist, CDataObject::eTileModel);
 	}
 
-	printf("  Loading background and environment map:\n");
+	debugPrint("  Loading background and environment map:\n");
 	//params for background and envmap
 	CParamList plist;
 	SParameter p;
@@ -341,19 +342,19 @@ bool CGraphicWorld::loadWorld()
 		if(!m_Background->load("environment/clouds.rgba", plist)) return false;
 	}
 
-	printf("  Loading track map\n");
+	debugPrint("  Loading track map\n");
 
 	return true;
 }
 
 void CGraphicWorld::unloadWorld()
 {
-	printf("Unloading the graphic world\n");
+	debugPrint("Unloading the graphic world\n");
 
-	printf("  Unloading background\n");
+	debugPrint("  Unloading background\n");
 	m_Background->unload();
 
-	printf("  Unloading environment map\n");
+	debugPrint("  Unloading environment map\n");
 	m_EnvMap->unload();
 
 	unloadAll();
@@ -363,7 +364,7 @@ bool CGraphicWorld::loadObjects()
 {
 	int molod = theMainConfig->getValue("graphics", "movingobjectlod").toInt();
 
-	printf("Loading moving object graphics:\n");
+	debugPrint("Loading moving object graphics:\n");
 
 	//Load the rest of the textures
 	std::vector<int> objectTextures;

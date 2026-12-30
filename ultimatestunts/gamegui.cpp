@@ -22,6 +22,7 @@
 #include <unistd.h>
 
 #include "translate.h"
+#include "debug.h"
 
 #include "SDL.h"
 
@@ -94,7 +95,7 @@ bool loadingCallback(const CString &status, float /*progress*/)
 		}
 	}
 
-	if(exit) printf("EXIT!!!!!!!\n");
+	if(exit) debugPrint("EXIT!!!!!!!\n");
 
 	return !exit;
 }
@@ -239,7 +240,7 @@ protected:
 
 CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 {
-	printf("---Sound system\n");
+	debugPrint("---Sound system\n");
 	m_SoundSystem = new CSound;
 
 

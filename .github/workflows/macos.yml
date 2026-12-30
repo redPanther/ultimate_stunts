@@ -75,7 +75,7 @@ jobs:
           cd /tmp
           failed=false
           for program in ustunts ustuntstrackedit; do
-            "$mnt/Ultimate Stunts.app/Contents/MacOS/$program" > "$program.log" 2>&1 &
+            "$mnt/Ultimate Stunts.app/Contents/MacOS/$program" --debug > "$program.log" 2>&1 &
             pid=$!
             sleep 20
             screencapture -x "$GITHUB_WORKSPACE/screenshots/$program.png" || true

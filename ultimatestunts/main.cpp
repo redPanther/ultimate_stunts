@@ -22,6 +22,7 @@
 //internationalisation:
 #include <locale.h>
 #include "translate.h"
+#include "debug.h"
 
 //Standard includes
 #include <cstdlib>
@@ -35,27 +36,27 @@
 
 int main(int argc, char *argv[])
 {
-	printf("Welcome to " PACKAGE " version " VERSION "\n");
-
 	shared_main(argc, argv);
 
-	printf("---Window system\n");
+	debugPrint("Welcome to " PACKAGE " version " VERSION "\n");
+
+	debugPrint("---Window system\n");
 	CGameWinSystem *winsys = new CGameWinSystem("Ultimate Stunts");
 
-	printf("---GUI\n");
+	debugPrint("---GUI\n");
 	CGameGUI *gui = new CGameGUI(winsys);
 
-	printf("Starting the GUI\n");
+	debugPrint("Starting the GUI\n");
 	gui->start();
 
-	printf("\n\nUnloading Ultimate Stunts:\n");
+	debugPrint("\n\nUnloading Ultimate Stunts:\n");
 
-	printf("---GUI\n");
+	debugPrint("---GUI\n");
 	delete gui;
 
-	printf("---Window system\n");
+	debugPrint("---Window system\n");
 	delete winsys; //Important; don't remove: this calls SDL_Quit!!!
 
-	printf("\nProgram finished succesfully\n");
+	debugPrint("\nProgram finished succesfully\n");
 	return EXIT_SUCCESS;
 }

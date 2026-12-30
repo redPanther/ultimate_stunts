@@ -19,6 +19,7 @@
 #include <cmath>
 
 #include "track.h"
+#include "debug.h"
 #include "datafile.h"
 #include "world.h"
 
@@ -93,7 +94,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		}
 		textureIDs.push_back(texID);
 	}
-	printf("\n   Loaded %d materials\n\n", m_DataManager->getNumObjects(CDataObject::eMaterial));
+	debugPrint("\n   Loaded %d materials\n\n", m_DataManager->getNumObjects(CDataObject::eMaterial));
 
 
 	if(!findBeginTag(tfile)) //Find "BEGIN"
@@ -223,7 +224,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 			return false;
 		}
 	}
-	printf("\n   Loaded %d tile models\n\n", m_DataManager->getNumObjects(CDataObject::eTileModel));
+	debugPrint("\n   Loaded %d tile models\n\n", m_DataManager->getNumObjects(CDataObject::eTileModel));
 
 	//Third: initialising track array
 	const int numModels = m_DataManager->getNumObjects(CDataObject::eTileModel);
@@ -272,7 +273,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 	}
 
 	int s = m_Track.size();
-	printf("   Loaded track aray: total %d tiles\n", s);
+	debugPrint("   Loaded track aray: total %d tiles\n", s);
 
 	//Fourth: loading the possible routes
 
@@ -421,7 +422,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		m_Routes.resize(m_Routes.size() - 1);
 	}
 
-	printf("   Succesfully loaded the track\n");
+	debugPrint("   Succesfully loaded the track\n");
 	return true;
 }
 

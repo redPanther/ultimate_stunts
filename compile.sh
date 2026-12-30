@@ -5,7 +5,7 @@ usage()
 {
 	cat <<END
 
-usage: ./compile.sh [clean] [asan] [ctest] [install|uninstall] [pack] [run|editor]
+usage: ./compile.sh [clean] [asan] [ctest] [install|uninstall] [pack] [run|editor] [--debug]
 
  builds Ultimate Stunts in the folder "build". Additional options:
 
@@ -19,6 +19,7 @@ usage: ./compile.sh [clean] [asan] [ctest] [install|uninstall] [pack] [run|edito
                .pkg (FreeBSD), .dmg (macOS) or a folder (Windows)
    run       : start the game when everything has worked
    editor    : the same with the track editor
+   --debug   : with "run" or "editor": show messages that help to find problems
 
  Ninja and ccache are used if they are installed (Ninja only for a new build
  folder: "clean" switches an existing one over).
@@ -38,6 +39,7 @@ INSTALL=false
 UNINSTALL=false
 PACK=false
 PROGRAM=""
+DEBUG=""
 
 for arg in "$@"
 do
@@ -50,6 +52,7 @@ do
 		pack | appimage) PACK=true ;;
 		run) PROGRAM=ustunts ;;
 		editor) PROGRAM=ustuntstrackedit ;;
+		--debug) DEBUG=--debug ;;
 		help | -h | --help) usage; exit 0 ;;
 		*) echo "unknown option: $arg" >&2; usage >&2; exit 1 ;;
 	esac
@@ -177,5 +180,5 @@ fi
 # In this folder, so that it uses the data, settings and results of it
 if [ -n "$PROGRAM" ]
 then
-	exec "./$BUILD/bin/$PROGRAM"
+	exec "./$BUILD/bin/$PROGRAM" ${DEBUG:+"$DEBUG"}
 fi

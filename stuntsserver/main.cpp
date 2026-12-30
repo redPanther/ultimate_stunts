@@ -33,6 +33,7 @@
 #include "SDL.h"
 #endif
 
+#include "debug.h"
 #include "lconfig.h"
 #include "usmisc.h"
 
@@ -63,7 +64,7 @@ int main(int argc, char *argv[])
 	SDL_Init(SDL_INIT_TIMER);
 #endif
 
-	printf("Parsing input arguments\n");
+	debugPrint("Parsing input arguments\n");
 	for(int i = 0; i < argc; i++)
 	{
 		CString arg = argv[i];
@@ -72,18 +73,18 @@ int main(int argc, char *argv[])
 			consolethread.cmd_set(arg);
 	}
 
-	printf("\n---Gamecore\n");
+	debugPrint("\n---Gamecore\n");
 	gamecorethread.m_GameCore = new CGameCore;
 
-	printf("Starting network thread\n");
+	debugPrint("Starting network thread\n");
 	networkthread.start();
 
 	consolethread.startConsole();
 
-	printf("\n---Gamecore\n");
+	debugPrint("\n---Gamecore\n");
 	delete gamecorethread.m_GameCore;
 
-	printf("Stopping network thread\n");
+	debugPrint("Stopping network thread\n");
 	if(!networkthread.stop())
 		printf("For some reason, stopping the thread failed\n");
 

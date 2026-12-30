@@ -96,7 +96,7 @@ target_compile_options(us_common INTERFACE
 # ------------------------------------------------------------------- libraries
 add_library(us_shared STATIC
   shared/binbuffer.cpp shared/bthread.cpp shared/cfile.cpp shared/cstring.cpp
-  shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp
+  shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp shared/debug.cpp
   shared/generalmatrix.cpp shared/generalvector.cpp shared/glbfile.cpp
   shared/hello.cpp shared/apriljoke.cpp shared/holiday.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp shared/songinfo.cpp shared/stuntsfile.cpp
   shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/utf8.cpp shared/vector.cpp shared/zipfile.cpp)
