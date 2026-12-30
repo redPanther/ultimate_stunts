@@ -19,6 +19,7 @@
 #include <cstdio>
 
 #include "netfilecontrol.h"
+#include "debug.h"
 
 #include "clientnet.h"
 #include "filechunk.h"
@@ -86,7 +87,7 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 	{
 		CFileChunk theChunk;
 
-		printf("Downloading file %s\n", shortName.c_str());
+		debugPrint("Downloading file %s\n", shortName.c_str());
 
 		//Downloading the first chunk
 		while(theChunk.m_Filename != shortName)
@@ -153,11 +154,11 @@ CString CNetFileControl::getLongFilename(const CString &shortName)
 			{
 				receivedBuffers[theChunk.m_ChunkID] = theChunk.m_Data;
 				numReceived++;
-				printf("Downloading %s (%d / %d)\r", shortName.c_str(), numReceived, numChunks);
+				debugPrint("Downloading %s (%d / %d)\r", shortName.c_str(), numReceived, numChunks);
 			}
 		}
 
-		printf("Downloading %s finished, saving...\n", shortName.c_str());
+		debugPrint("Downloading %s finished, saving...\n", shortName.c_str());
 
 		//Saving the file
 		//First with another name, so that there is never a part of a file with the real name.

@@ -19,6 +19,7 @@
 #include <cmath>
 
 #include "datafile.h"
+#include "debug.h"
 #include "lconfig.h"
 #include "vector.h"
 
@@ -85,9 +86,9 @@ bool CTETile::loadDescription(const CString &filename)
 
 	m_Flags = file.getValue("model", "flags");
 
-	printf("Conf file = %s\n", filename.c_str());
-	printf("subset = %s\n", m_Subset.c_str());
-	printf("flags = %s\n", m_Flags.c_str());
+	debugPrint("Conf file = %s\n", filename.c_str());
+	debugPrint("subset = %s\n", m_Subset.c_str());
+	debugPrint("flags = %s\n", m_Flags.c_str());
 
 	_TETile_conffile = &file;
 	loadRoutes();

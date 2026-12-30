@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include "edittrack.h"
+#include "debug.h"
 #include "datafile.h"
 
 #include "trkfile.h"
@@ -118,7 +119,7 @@ void CEditTrack::findMainRoute()
 
 void CEditTrack::deleteUnusedTiles()
 {
-	printf("Removing unused tiles\n");
+	debugPrint("Removing unused tiles\n");
 
 	unsigned int numTiles = m_DataManager->getNumObjects(CDataObject::eTileModel);
 	if(numTiles <= 1) return;
@@ -210,7 +211,7 @@ void CEditTrack::minimizeHeight()
 			return;
 	}
 
-	printf("Setting height from %d to %d\n", m_H, minHeight);
+	debugPrint("Setting height from %d to %d\n", m_H, minHeight);
 	setHeight(minHeight);
 }
 
@@ -388,7 +389,7 @@ bool CEditTrack::needsTextureSection(const std::vector<CDataObject *> &tiles)
 
 void CEditTrack::sortPillars()
 {
-	printf("Sorting pillars in track\n");
+	debugPrint("Sorting pillars in track\n");
 
 	for(int z = 0; z < m_W; z++)
 		for(int x = 0; x < m_L; x++)
@@ -657,7 +658,7 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 		{
 			if(altdir == -2) //found a join
 			{
-				printf("Stopping route %lu on a join\n", static_cast<unsigned long>(m_Routes.size()) - 1);
+				debugPrint("Stopping route %lu on a join\n", static_cast<unsigned long>(m_Routes.size()) - 1);
 				m_Routes.back().push_back(start);
 				break;
 			}
@@ -666,15 +667,15 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 				if(altdir != -3 && m_Routes.back().size() > 0)
 				{
 					//This is not a valid route, so undo it:
-					printf("Collision with other route: undo routing\n");
+					debugPrint("Collision with other route: undo routing\n");
 					if(undoRoutingFromSplit(splitPoints))
 					{
-						printf("Continuing routing from last splits\n");
+						debugPrint("Continuing routing from last splits\n");
 						start = splitPoints.back();
 						dir = splitDirs.back();
 						splitPoints.resize(splitPoints.size() - 1);
 						splitDirs.resize(splitDirs.size() - 1);
-						printf("  %lu splits remaining on this route\n", static_cast<unsigned long>(splitPoints.size()));
+						debugPrint("  %lu splits remaining on this route\n", static_cast<unsigned long>(splitPoints.size()));
 						continue;
 					}
 					else
@@ -686,7 +687,7 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 		}
 
 		//Add tile to current route
-		printf("Following route %lu: %d %d %d\n", static_cast<unsigned long>(m_Routes.size()) - 1, start.x, start.y, start.z);
+		debugPrint("Following route %lu: %d %d %d\n", static_cast<unsigned long>(m_Routes.size()) - 1, start.x, start.y, start.z);
 		if(altdir != -3 && //-3 means skip
 			(m_Routes.back().size() == 0 || !(start == m_Routes.back().back())) //is different
 		)
@@ -694,7 +695,7 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 
 		if(altdir >= 0) //found a split
 		{
-			printf("Splitting the route\n");
+			debugPrint("Splitting the route\n");
 			splitPoints.push_back(start);
 			splitDirs.push_back(altdir);
 		}
@@ -718,11 +719,11 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 
 		if(start.x < 0 || start.z < 0 || start.x >= 30 || start.z >= 30)
 		{
-			printf("Over the edge: undo routing\n");
+			debugPrint("Over the edge: undo routing\n");
 			//This is not a valid route, so undo it:
 			if(undoRoutingFromSplit(splitPoints))
 			{
-				printf("Continuing routing from last splits\n");
+				debugPrint("Continuing routing from last splits\n");
 				start = splitPoints.back();
 				dir = splitDirs.back();
 				splitPoints.resize(splitPoints.size() - 1);
@@ -743,7 +744,7 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 			newItem == 0xb3 || newItem == 0xb4 || newItem == 0xb5)
 		{
 			start.y = (file.m_Track[start.z][start.x].terrain == 0x06);
-			printf("Stopping route %lu on finish %d %d %d\n",
+			debugPrint("Stopping route %lu on finish %d %d %d\n",
 				static_cast<unsigned long>(m_Routes.size()) - 1,
 				start.x, start.y, start.z);
 			m_Routes.back().push_back(start);

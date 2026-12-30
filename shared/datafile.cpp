@@ -20,6 +20,7 @@
 #include <unistd.h>
 
 #include "filecontrol.h"
+#include "debug.h"
 #include "datafile.h"
 
 
@@ -150,7 +151,7 @@ bool deleteDataFile(const CString &filename)
 	//Protection against evil removals (you never know)
 	if(filename.inStr("..") >= 0) return false;
 
-	printf("Deleting %s\n", fullname.c_str());
+	debugPrint("Deleting %s\n", fullname.c_str());
 	if(unlink(fullname.c_str()) != 0) return false;
 
 	return true;

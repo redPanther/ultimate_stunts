@@ -18,6 +18,7 @@
 #include <cstdio>
 
 #include "routetracker.h"
+#include "debug.h"
 
 CRouteTracker::CRouteTracker(CEditTrack *track)
 {
@@ -58,7 +59,7 @@ void CRouteTracker::trackRoutes()
 				{
 					if(found) //already found another one
 					{
-						printf("Error: found multiple start tiles\n");
+						debugPrint("Found multiple start tiles\n");
 
 						CEditTrack::SMarker marker;
 
@@ -83,7 +84,7 @@ void CRouteTracker::trackRoutes()
 
 	if(!found)
 	{
-		printf("Error: found no start tiles\n");
+		debugPrint("Found no start tiles\n");
 		return;
 	}
 

@@ -37,6 +37,7 @@
 #include <ctime>
 
 #include "aldevice.h"
+#include "debug.h"
 #endif
 #include "SDL.h"
 
@@ -114,18 +115,18 @@ CSound::CSound()
 	if(FSOUND_GetNumDrivers() > 1)
 	{
 		CString subdriver = conf.getValue("sound", "subdriver");
-		printf("   Selected driver: %s\n", subdriver.c_str());
-		printf("   Available drivers:\n");
+		debugPrint("   Selected driver: %s\n", subdriver.c_str());
+		debugPrint("   Available drivers:\n");
 		for(int i = 0; i < FSOUND_GetNumDrivers(); i++)
 		{
-			printf("   %d: %s\n", i + 1, FSOUND_GetDriverName(i));
+			debugPrint("   %d: %s\n", i + 1, FSOUND_GetDriverName(i));
 
 			if(subdriver == (char *)FSOUND_GetDriverName(i))
 				FSOUND_SetDriver(i);
 		}
 	}
 
-	printf("   Loaded driver: %s\n", FSOUND_GetDriverName(FSOUND_GetDriver()));
+	debugPrint("   Loaded driver: %s\n", FSOUND_GetDriverName(FSOUND_GetDriver()));
 
 	// INITIALIZE
 	if(!FSOUND_Init(44100, 32, 0))

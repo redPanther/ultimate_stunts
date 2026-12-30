@@ -18,6 +18,7 @@
 #include <cstdio>
 
 #include "dataobject.h"
+#include "debug.h"
 
 CParamList::CParamList()
 {
@@ -55,7 +56,7 @@ CParamList::CParamList(const CString &paramline)
 		p.name = parval.mid(0, equal);
 		p.value = parval.mid(equal + 1);
 
-		printf("  \"%s\" = \"%s\"\n", p.name.c_str(), p.value.c_str());
+		debugPrint("  \"%s\" = \"%s\"\n", p.name.c_str(), p.value.c_str());
 		push_back(p);
 	}
 }
@@ -127,9 +128,9 @@ CDataObject::~CDataObject()
 
 bool CDataObject::load(const CString &filename, const CParamList &list)
 {
-	printf("   Loading file %s\n", filename.c_str());
+	debugPrint("   Loading file %s\n", filename.c_str());
 	for(unsigned int i = 0; i < list.size(); i++)
-		printf("     %s = \"%s\"\n", list[i].name.c_str(), list[i].value.c_str());
+		debugPrint("     %s = \"%s\"\n", list[i].name.c_str(), list[i].value.c_str());
 
 	if(m_isLoaded) unload();
 	m_isLoaded = true;

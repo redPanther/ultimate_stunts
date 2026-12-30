@@ -21,6 +21,7 @@
 #include "SDL.h"
 
 #include "translate.h"
+#include "debug.h"
 
 #include "mainpage.h"
 
@@ -31,7 +32,7 @@
 
 CMainPage::CMainPage() : CGUIPage()
 {
-	printf("\nInitialising the rendering engine\n");
+	debugPrint("\nInitialising the rendering engine\n");
 	m_Renderer = new CTERenderer;
 	m_Camera = new CTECamera();
 	m_Renderer->setCamera(m_Camera);

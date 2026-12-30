@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include "clientnet.h"
+#include "debug.h"
 #include "textmessage.h"
 #include "timer.h"
 #include "netmessages.h"
@@ -130,7 +131,7 @@ std::vector<CClientNet::SBroadcastResult> CClientNet::broadcast(int port)
 		//printf("Receiving (again)...\n");
 		if(!(tmpnet.receiveData(3000))) //we don't expect big lag times on a LAN
 		{
-			printf("No more data after 3 seconds\n");
+			debugPrint("No more data after 3 seconds\n");
 			return ret; //no server found
 		}
 
@@ -167,7 +168,7 @@ std::vector<CClientNet::SBroadcastResult> CClientNet::broadcast(int port)
 					//else, add it to our list
 					ret.push_back(br);
 
-					printf("Found %s on %s\n", br.serverName.c_str(), br.hostName.c_str());
+					debugPrint("Found %s on %s\n", br.serverName.c_str(), br.hostName.c_str());
 				}
 			}
 		}

@@ -33,6 +33,7 @@
 #include <vector>
 
 #include "usmisc.h"
+#include "debug.h"
 #include "usserver.h"
 #include "cfile.h"
 #include "usmisc.h"
@@ -99,7 +100,7 @@ void CUSServer::giveCmd(const CString &cmd)
 #ifdef _WIN32
 bool CUSServer::startServer(int port, const CString &serverName)
 {
-	printf("Starting a server process\n");
+	debugPrint("Starting a server process\n");
 	m_ServerFD = -1;
 	m_ServerProcess = nullptr;
 
@@ -108,7 +109,8 @@ bool CUSServer::startServer(int port, const CString &serverName)
 	for(unsigned int i = 0; i < name.length(); i++)
 		if(name[i] == '"' || name[i] == '\\') name[i] = '_';
 	CString command = CString("ustuntsserver.exe port=") + port + " \"serverName=" + name + "\"";
-	printf("Server command is: %s\n", command.c_str());
+	if(isDebug()) command += " --debug";
+	debugPrint("Server command is: %s\n", command.c_str());
 
 	//The server reads its commands from a pipe, and gets our ends of the files
 	SECURITY_ATTRIBUTES inherit = {sizeof(inherit), nullptr, TRUE};
@@ -161,7 +163,7 @@ bool CUSServer::stopServer()
 
 bool CUSServer::startServer(int port, const CString &serverName)
 {
-	printf("Starting a server process\n");
+	debugPrint("Starting a server process\n");
 
 	//The folder of the programs is not always in the search path
 	CString c1 = expandDir("@programdir/") + "ustuntsserver";
@@ -173,7 +175,7 @@ bool CUSServer::startServer(int port, const CString &serverName)
 	const char *cmd2 = c2.c_str();
 	const char *cmd3 = c3.c_str();
 
-	printf("Server command is: %s;%s;%s\n", cmd1, cmd2, cmd3);
+	debugPrint("Server command is: %s;%s;%s\n", cmd1, cmd2, cmd3);
 
 	//Create a pipe
 	int pipe_fds[2]; //[0] = reading [1] = writing
@@ -214,7 +216,7 @@ bool CUSServer::startServer(int port, const CString &serverName)
 		//fflush(stdout);
 
 		//Jump to the server binary
-		execlp(cmd1, cmd1, cmd2, cmd3, nullptr);
+		execlp(cmd1, cmd1, cmd2, cmd3, isDebug() ? "--debug" : nullptr, nullptr);
 
 		printf("Error: server could not be started!\n");
 		fflush(stdout);

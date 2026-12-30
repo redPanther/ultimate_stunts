@@ -25,6 +25,7 @@
 
 //Common files
 #include "lconfig.h"
+#include "debug.h"
 #include "cstring.h"
 #include "usmisc.h"
 
@@ -36,21 +37,21 @@
 
 int main(int argc, char *argv[])
 {
-	printf("Welcome to the " PACKAGE " track editor version " VERSION "\n");
-
 	shared_main(argc, argv);
+
+	debugPrint("Welcome to the " PACKAGE " track editor version " VERSION "\n");
 
 	//Do some settings cheating
 	theMainConfig->setValue("animation", "watertesselation", "1");
 
-	printf("\nCreating a window\n");
+	debugPrint("\nCreating a window\n");
 	CWinSystem *winsys = new CWinSystem("Ultimate Stunts Track Editor", "ultimatestunts-trackedit");
 
 	theTrackDocument = new CTrackDocument;
 
 	CTEGUI *gui = new CTEGUI(winsys);
 
-	printf("Starting the GUI\n");
+	debugPrint("Starting the GUI\n");
 	gui->start();
 
 	delete gui;
@@ -59,7 +60,7 @@ int main(int argc, char *argv[])
 
 	delete winsys; //Important; don't remove: this calls SDL_Quit!!!
 
-	printf("\nProgram finished succesfully\n");
+	debugPrint("\nProgram finished succesfully\n");
 
 	return EXIT_SUCCESS;
 }

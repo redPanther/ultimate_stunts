@@ -17,6 +17,7 @@
 #include <cstdio>
 
 #include "movingobject.h"
+#include "debug.h"
 #include "movobjinput.h"
 #include "physics.h"
 
@@ -173,12 +174,12 @@ bool CMovingObject::setData(const CBinBuffer &b, unsigned int &pos)
 	//printf("Received package: sendTime = %.2f\n", time);
 	if(!m_AnyTime && time < m_LastNetworkUpdateTime)
 	{
-		printf("Old package: time %.2f < %.2f\n", time, m_LastNetworkUpdateTime);
+		debugPrint("Old package: time %.2f < %.2f\n", time, m_LastNetworkUpdateTime);
 		return false; //it was an old package
 	}
 	if(!m_AnyTime && time > theWorld->m_LastTime + 3.0)
 	{
-		printf("Too late package: time %.2f > %.2f + 3.0\n", time, theWorld->m_LastTime);
+		debugPrint("Too late package: time %.2f > %.2f + 3.0\n", time, theWorld->m_LastTime);
 		return false; //probably a package from a previous game session
 	}
 
