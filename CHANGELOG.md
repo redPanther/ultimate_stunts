@@ -33,7 +33,7 @@ This will be version 1.1.0.
 - New pictures for the grass, the pine trees, the clouds of the simple sky, and what cars reflect in the menu, for the same reason. The cars reflected the inside of a café.
 - The game, the track editor and the server only write errors to the console. Start them with `--debug` to see all messages, for example when you report a problem.
 - The ramps of bridges have purple masts and cables at both sides, as in the original Stunts. The upper half of their road is a grid.
-- Loopings are a steel grid now, except for their lowest part. They drive as before.
+- Loopings, corkscrews and pipes consist of the same steel grid now as the ramps of bridges. Only the lowest part of a looping is still a normal road. They drive as before.
 
 ### Fixed
 

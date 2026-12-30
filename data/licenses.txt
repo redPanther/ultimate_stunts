@@ -1897,6 +1897,7 @@ Original license:
 grass2.jpg
 pine.png
 roadgrid.png
+steelgrid.png
 ------------------------
 Original author:
 	The Ultimate Stunts developers, made with tools/maketextures.py
@@ -2084,22 +2085,6 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
-------------------------
-
-metal1.png
-------------------------
-Original author:
-	??
-Original project:
-	??
-Original license:
-	??
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-	Image resolution change
-	Alpha channel added
 ------------------------
 
 metal.jpg
