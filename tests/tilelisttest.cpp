@@ -127,6 +127,20 @@ int main(int argc, char *argv[])
 		}
 		CRouteTracker(&track).trackRoutes();
 		check(track.m_Markers.empty() && track.hasFinish(), "a round can be built from the start");
+
+		//Take a part of the road away, save it, and go on later
+		track.m_Track[track.m_H * (15 + track.m_W * 16)].m_Model = 0;
+		CRouteTracker(&track).trackRoutes();
+		check(!track.m_Markers.empty() && !track.hasFinish(), "an unfinished track");
+		CManager manager2, manager3;
+		CEditTrack again(&manager2);
+		CTrack race(&manager3);
+		check(track.save("unfinished.track") && again.load("unfinished.track", CParamList()), "the editor can open it again");
+		check(again.m_Track.size() == track.m_Track.size() && again.m_Routes.empty(), "it has its tiles, but no route");
+		CRouteTracker(&again).trackRoutes();
+		check(again.m_Routes.size() == track.m_Routes.size() && again.m_Markers.size() == track.m_Markers.size(),
+			"the editor finds the loose ends again");
+		check(!race.load("unfinished.track", CParamList()), "nobody can race on it");
 	}
 
 	printf(numErrors == 0 ? "All tests passed\n" : "%d tests failed\n", numErrors);

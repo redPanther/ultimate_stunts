@@ -38,7 +38,8 @@ CTrackDocument::CTrackDocument(CString trackname)
 	if(!load())
 	{
 		printf("Error: %s could not be loaded\n", m_Trackname.c_str());
-		exit(1);
+		m_FailedFile = m_Trackname;
+		create();
 	}
 }
 
@@ -187,7 +188,8 @@ bool CTrackDocument::loadFile(const CString &filename)
 	//This will be done at the first action:
 	//By not doing it now, we allow the user
 	//to see the original routes.
-	//CRouteTracker(&track).trackRoutes();
+	//An unfinished track doesn't have them, but it has places where the route ends.
+	if(track.m_Routes.empty()) CRouteTracker(&track).trackRoutes();
 
 	m_UndoHistory.clear();
 	m_UndoHistory.push_back(track);

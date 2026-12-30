@@ -96,7 +96,12 @@ public:
 	//Translates indices according to a lookup table
 	static CString translateTextureIndices(const CString &original, const std::vector<int> &table);
 
+protected:
+	//Without it, a track with wrong or incomplete routes can be loaded too, and has no routes then
+	bool m_NeedsRoutes = true;
+
 private:
+	bool loadRoutes(CDataFile &tfile);
 	bool findBeginTag(CDataFile &f);
 };
 

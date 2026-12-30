@@ -174,6 +174,12 @@ void CTEGUI::start()
 {
 	enter2DMode();
 
+	if(theTrackDocument->m_FailedFile != "")
+	{
+		showMessageBox(CString().format(_("Error: %s could not be loaded"), 256, theTrackDocument->m_FailedFile.c_str()));
+		theTrackDocument->m_FailedFile = "";
+	}
+
 	CString section = "mainmenu";
 	while(true)
 	{
@@ -281,7 +287,7 @@ CString CTEGUI::viewLoadMenu()
 		CString msg;
 		msg.format(_("Error: %s could not be loaded"), 256, theTrackDocument->m_Trackname.c_str());
 		showMessageBox(msg);
-		exit(1);
+		theTrackDocument->create(); //the old track is gone already
 	}
 
 	m_MainPage.beginTrack();
@@ -315,7 +321,7 @@ CString CTEGUI::viewImportMenu()
 		CString msg;
 		msg.format(_("Error: %s could not be loaded"), 256, theTrackDocument->m_Trackname.c_str());
 		showMessageBox(msg);
-		exit(1);
+		theTrackDocument->create(); //the old track is gone already
 	}
 
 	m_MainPage.beginTrack();
