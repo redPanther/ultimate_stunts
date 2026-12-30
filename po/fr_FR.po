@@ -192,6 +192,9 @@ msgstr "Au démarrage et quand personne n'utilise le menu."
 msgid "Automatic"
 msgstr "Automatique"
 
+msgid "Average speed"
+msgstr "Vitesse moyenne"
+
 msgid "Back"
 msgstr "Retour"
 
@@ -1017,6 +1020,9 @@ msgstr "Je maîtrisais la situation. Presque."
 msgid "Ice"
 msgstr "Glace"
 
+msgid "Impact speed"
+msgstr "Vitesse d'impact"
+
 msgid "Import"
 msgstr "Importer"
 
@@ -1082,6 +1088,9 @@ msgstr "Tremplin 1"
 
 msgid "Jump 2 (jump without ground below)"
 msgstr "Tremplin 2 (sans sol en dessous)"
+
+msgid "Jumps"
+msgstr "Sauts"
 
 msgid "Just you wait!"
 msgstr "Attends un peu !"

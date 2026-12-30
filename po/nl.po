@@ -192,6 +192,9 @@ msgstr "Bij het starten en als niemand het menu gebruikt."
 msgid "Automatic"
 msgstr "Automaat"
 
+msgid "Average speed"
+msgstr "Gemiddelde snelheid"
+
 msgid "Back"
 msgstr "Terug"
 
@@ -1017,6 +1020,9 @@ msgstr "Ik had het onder controle. Bijna."
 msgid "Ice"
 msgstr "IJs"
 
+msgid "Impact speed"
+msgstr "Botssnelheid"
+
 msgid "Import"
 msgstr "Importeren"
 
@@ -1082,6 +1088,9 @@ msgstr "Schans 1"
 
 msgid "Jump 2 (jump without ground below)"
 msgstr "Schans 2 (zonder grond eronder)"
+
+msgid "Jumps"
+msgstr "Sprongen"
 
 msgid "Just you wait!"
 msgstr "Wacht maar!"

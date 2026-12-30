@@ -740,7 +740,20 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 				m_LastHiscoresThisGame.push_back(e);
 				if(theWorld->m_LastTime <= 0.0) continue;
 				m_LastPlaces.push_back(theCar->m_Race.place);
-				m_LastResults.push_back({status.state == CCarRuleStatus::eFinished, status.m_Damage, theCar->m_Stunts.points});
+
+				const CCar::SRace &race = theCar->m_Race;
+				SResult result;
+				result.finished = status.state == CCarRuleStatus::eFinished;
+				result.damage = status.m_Damage;
+				result.stuntPoints = theCar->m_Stunts.points;
+				result.human = m_Players[i]->isHuman();
+				result.crashed = status.state == CCarRuleStatus::eCrashed;
+				const float end = result.finished || result.crashed ? status.finishTime : theWorld->m_LastTime;
+				result.averageSpeed = race.distance / std::max(0.1f, end - status.startTime);
+				result.topSpeed = race.topSpeed;
+				result.impactSpeed = race.impactSpeed;
+				result.numJumps = race.numJumps;
+				m_LastResults.push_back(result);
 			}
 
 			//Close the replay recorder

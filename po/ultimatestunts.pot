@@ -192,6 +192,9 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
+msgid "Average speed"
+msgstr ""
+
 msgid "Back"
 msgstr ""
 
@@ -1017,6 +1020,9 @@ msgstr ""
 msgid "Ice"
 msgstr ""
 
+msgid "Impact speed"
+msgstr ""
+
 msgid "Import"
 msgstr ""
 
@@ -1081,6 +1087,9 @@ msgid "Jump 1"
 msgstr ""
 
 msgid "Jump 2 (jump without ground below)"
+msgstr ""
+
+msgid "Jumps"
 msgstr ""
 
 msgid "Just you wait!"

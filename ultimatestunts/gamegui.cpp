@@ -401,9 +401,10 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	addMenu(m_LoadingPage, new CMenu, 0.0, 0.0, 1.0, 1.0, false)->m_Lines.push_back("...");
 	((CMenu *)m_LoadingPage.m_Widgets[0])->m_Selectable = false;
 
-	menu = addMenu(m_HiscorePage, new CMenu, 0.0, 0.38, 1.0, 0.62);
+	menu = addMenu(m_HiscorePage, new CMenu, 0.0, 0.48, 1.0, 0.52);
 	menu->m_Selectable = false;
 	menu->m_Columns = {0.0, 0.07, 0.32, 0.72};
+	m_RaceSummary = addWidget(m_HiscorePage, new CRaceSummary, 0.0, 0.375, 1.0, 0.09);
 	m_MedalPanel = addWidget(m_HiscorePage, new CMedalPanel, 0.50, 0.0, 0.50, 0.36);
 	addMenu(m_HiscorePage, new CMenu, 0.0, 0.0, 0.48, 0.36); //the last one gets the keys
 
@@ -2395,7 +2396,7 @@ CString CGameGUI::viewHiscore()
 	//add hiscore data to the menu; only as much as there is room for
 	CMenu *table = (CMenu *)m_HiscorePage.m_Widgets[0];
 	table->m_Lines.clear();
-	for(unsigned int i = 0; i < hiscore.size() && i < 12; i++)
+	for(unsigned int i = 0; i < hiscore.size() && i < 10; i++)
 	{
 		CString time = m_GameCore->m_StuntMode ?
 			CString().format(_("%d points"), 60, int(hiscore[i].time)) :
@@ -2812,6 +2813,17 @@ void CGameGUI::giveMedals()
 void CGameGUI::unload()
 {
 	m_GameCore->stopGame();
+	if(m_GameType != ViewReplay)
+	{
+		//A replay comes back to the page of the same race
+		m_RaceSummary->m_Visible = false;
+		for(const CGameCore::SResult &r : m_GameCore->getResults())
+			if(r.human && !m_RaceSummary->m_Visible)
+			{
+				m_RaceSummary->m_Result = r;
+				m_RaceSummary->m_Visible = true;
+			}
+	}
 	if(m_GiveMedals) giveMedals();
 	m_MedalCars.clear();
 

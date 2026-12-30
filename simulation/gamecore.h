@@ -127,6 +127,9 @@ public:
 		bool finished;
 		float damage;
 		int stuntPoints;
+		bool human = false, crashed = false;
+		float averageSpeed = 0.0, topSpeed = 0.0, impactSpeed = 0.0; //m/s
+		unsigned int numJumps = 0;
 	};
 	const std::vector<SResult> &getResults() const { return m_LastResults; }
 

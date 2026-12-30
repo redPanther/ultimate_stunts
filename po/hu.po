@@ -191,6 +191,9 @@ msgstr "Indításkor, és amikor senki sem használja a menüt."
 msgid "Automatic"
 msgstr "Automata"
 
+msgid "Average speed"
+msgstr "Átlagsebesség"
+
 msgid "Back"
 msgstr "Vissza"
 
@@ -1016,6 +1019,9 @@ msgstr "Uraltam a helyzetet. Majdnem."
 msgid "Ice"
 msgstr "Jég"
 
+msgid "Impact speed"
+msgstr "Ütközési sebesség"
+
 msgid "Import"
 msgstr "Importálás"
 
@@ -1081,6 +1087,9 @@ msgstr "Ugrató 1"
 
 msgid "Jump 2 (jump without ground below)"
 msgstr "Ugrató 2 (talaj nélkül)"
+
+msgid "Jumps"
+msgstr "Ugrások"
 
 msgid "Just you wait!"
 msgstr "Na megállj csak!"
