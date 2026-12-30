@@ -27,6 +27,7 @@
 #include <vector>
 
 #include "car.h"
+#include "cracks.h"
 
 #include "graphicworld.h"
 #include "stuntscockpit.h"
@@ -69,7 +70,13 @@ protected:
 	CTexture *m_BackgroundTexture, *m_SteerTexture;
 
 	CTexture *m_CrashBackgroundTexture;
-	CTexture *m_CrashTexture;
+	CTexture *m_CrashTexture; //only for cars with an own picture
+
+	CCracks m_Cracks;
+	bool m_HasCracks = false; //the car has a windscreen
+	unsigned int m_CracksSeed = 0; //0: there are none yet
+	float m_CracksAspect = 0.0, m_CracksLength = 0.0, m_CracksTime = 0.0; //what was drawn the last time, and when
+	void drawCracks(unsigned int w, unsigned int h, float damage);
 
 	CTexture *m_VelGaugeTex, *m_RPMGaugeTex;
 

@@ -365,6 +365,11 @@ add_test(NAME retro
   COMMAND retrotest --conf=${CMAKE_CURRENT_BINARY_DIR}/retro/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/retro)
 
+# Cracks that grow with the damage.
+add_executable(crackstest crackstest.cpp)
+target_link_libraries(crackstest PRIVATE us_graphics)
+add_test(NAME cracks COMMAND crackstest)
+
 # German and English, with every setting of the system.
 add_executable(languagetest languagetest.cpp)
 target_link_libraries(languagetest PRIVATE us_shared)
