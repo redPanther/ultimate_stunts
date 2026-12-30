@@ -50,6 +50,7 @@ This will be version 1.1.0.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 - Cars rocked all the time in the spirals that go up like in a parking garage. Their road is smooth now.
 - Banked corners shook fast cars, because they consisted of a few large plates with a sharp bend in the middle. They are round and smooth now, and so is the road before and after them.
+- Thin lines and dots don't flash any more between two parts of the road.
 - At the finish, the game only says that others are still driving when that is true. Before, it also did when you were alone.
 - Loopings are round now. Before, they had 32 flat plates, and shook fast cars.
 
