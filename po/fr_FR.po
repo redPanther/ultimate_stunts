@@ -204,9 +204,6 @@ msgstr "De retour sur la route"
 msgid "Back to the road"
 msgstr "Revenir sur la route"
 
-msgid "Background image file:"
-msgstr "Fichier image pour l'arrière-plan :"
-
 msgid "Background size"
 msgstr "Taille de l'arrière-plan"
 
@@ -420,11 +417,20 @@ msgstr "Change la hauteur du son des voitures qui passent."
 msgid "Choose a car color"
 msgstr "Sélectionnez une couleur pour la voiture"
 
+msgid "Choose the background"
+msgstr "Choisir l'arrière-plan"
+
+msgid "Choose the clouds"
+msgstr "Choisir les nuages"
+
 msgid "Christmas"
 msgstr "Noël"
 
 msgid "Church"
 msgstr "Église"
+
+msgid "City"
+msgstr "Ville"
 
 msgid "City at night"
 msgstr "Ville la nuit"
@@ -483,8 +489,8 @@ msgstr "Fermer"
 msgid "Cloud and background color:"
 msgstr "Couleur des nuages et de l'arrière-plan :"
 
-msgid "Cloud image file:"
-msgstr "Fichier image des nuages :"
+msgid "Clouds"
+msgstr "Nuages"
 
 msgid "Cloudy"
 msgstr "Nuageux"
@@ -648,6 +654,9 @@ msgstr "Course de démonstration"
 
 msgid "Dents need modern lighting."
 msgstr "Les bosses nécessitent l'éclairage moderne."
+
+msgid "Desert"
+msgstr "Désert"
 
 msgid "Device"
 msgstr "Appareil"
@@ -852,6 +861,9 @@ msgstr "Couleur du brouillard :"
 msgid "For slow computers."
 msgstr "Pour les ordinateurs lents."
 
+msgid "Forest lake"
+msgstr "Lac en forêt"
+
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Rafraîchissement : %.1f FPS"
@@ -985,6 +997,9 @@ msgstr "Voie rapide, entrée"
 
 msgid "Highway road, jump"
 msgstr "Voie rapide, tremplin"
+
+msgid "Hills and a lake"
+msgstr "Collines et un lac"
 
 msgid "Hiscore: all cars"
 msgstr "Meilleur score : toutes les voitures"
@@ -1273,6 +1288,9 @@ msgstr "Matin"
 
 msgid "Mountain cup"
 msgstr "Coupe des montagnes"
+
+msgid "Mountains"
+msgstr "Montagnes"
 
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr "Nuages mobiles, soleil et étoiles. Nécessite l'éclairage moderne."
@@ -1830,6 +1848,9 @@ msgstr "Ombrage lisse"
 msgid "Smooth textures"
 msgstr "Textures lissées"
 
+msgid "Snowy mountains"
+msgstr "Montagnes enneigées"
+
 msgid "Soft"
 msgstr "Doux"
 
@@ -2137,6 +2158,9 @@ msgstr "Tranchée 3, couverte"
 msgid "Trench entrance"
 msgstr "Tranchée, entrée"
 
+msgid "Tropical coast"
+msgstr "Côte tropicale"
+
 msgid "Tune the engine"
 msgstr "Améliorer le moteur"
 
@@ -2415,6 +2439,9 @@ msgstr "le chemin n'est pas complet"
 #~ msgid "Automatic gearbox"
 #~ msgstr "Boîte automatique"
 
+#~ msgid "Background image file:"
+#~ msgstr "Fichier image pour l'arrière-plan :"
+
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Véhicule %d vélocité %1.f km/h; rapport %d; %.1f tr/min"
 
@@ -2423,6 +2450,9 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Clic : déplacer   Encore : poser   R : tourner   Tab : autre case   Suppr : supprimer   Molette : zoom"
+
+#~ msgid "Cloud image file:"
+#~ msgstr "Fichier image des nuages :"
 
 #~ msgid "Create a random track"
 #~ msgstr "Créer un circuit aléatoire"

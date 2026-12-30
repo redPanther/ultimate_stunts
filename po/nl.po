@@ -204,9 +204,6 @@ msgstr "Terug op de weg"
 msgid "Back to the road"
 msgstr "Terug naar de weg"
 
-msgid "Background image file:"
-msgstr "Afbeeldingsbestand voor de achtergrond:"
-
 msgid "Background size"
 msgstr "Achtergrondgrootte"
 
@@ -420,11 +417,20 @@ msgstr "Verandert de toonhoogte van passerende auto's."
 msgid "Choose a car color"
 msgstr "Kies een kleur"
 
+msgid "Choose the background"
+msgstr "Kies de achtergrond"
+
+msgid "Choose the clouds"
+msgstr "Kies de wolken"
+
 msgid "Christmas"
 msgstr "Kerstmis"
 
 msgid "Church"
 msgstr "Kerk"
+
+msgid "City"
+msgstr "Stad"
 
 msgid "City at night"
 msgstr "Stad bij nacht"
@@ -483,8 +489,8 @@ msgstr "Sluiten"
 msgid "Cloud and background color:"
 msgstr "Wolken- en achtergrondkleur:"
 
-msgid "Cloud image file:"
-msgstr "Afbeeldingsbestand voor de wolken:"
+msgid "Clouds"
+msgstr "Wolken"
 
 msgid "Cloudy"
 msgstr "Bewolkt"
@@ -648,6 +654,9 @@ msgstr "Demorace"
 
 msgid "Dents need modern lighting."
 msgstr "Deuken hebben moderne belichting nodig."
+
+msgid "Desert"
+msgstr "Woestijn"
 
 msgid "Device"
 msgstr "Apparaat"
@@ -852,6 +861,9 @@ msgstr "Mistkleur:"
 msgid "For slow computers."
 msgstr "Voor trage computers."
 
+msgid "Forest lake"
+msgstr "Bosmeer"
+
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Beeldsnelheid: %.1f FPS"
@@ -985,6 +997,9 @@ msgstr "Snelweg, ingang"
 
 msgid "Highway road, jump"
 msgstr "Snelweg, schans"
+
+msgid "Hills and a lake"
+msgstr "Heuvels en een meer"
 
 msgid "Hiscore: all cars"
 msgstr "Hiscore: alle auto's"
@@ -1273,6 +1288,9 @@ msgstr "Ochtend"
 
 msgid "Mountain cup"
 msgstr "Bergbeker"
+
+msgid "Mountains"
+msgstr "Bergen"
 
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr "Bewegende wolken, zon en sterren. Heeft moderne belichting nodig."
@@ -1830,6 +1848,9 @@ msgstr "Vloeiende schakering"
 msgid "Smooth textures"
 msgstr "Gladde texturen"
 
+msgid "Snowy mountains"
+msgstr "Besneeuwde bergen"
+
 msgid "Soft"
 msgstr "Zacht"
 
@@ -2137,6 +2158,9 @@ msgstr "Greppel 3, overdekt"
 msgid "Trench entrance"
 msgstr "Greppel, ingang"
 
+msgid "Tropical coast"
+msgstr "Tropische kust"
+
 msgid "Tune the engine"
 msgstr "Voer de motor op"
 
@@ -2415,11 +2439,17 @@ msgstr "de route is niet volledig"
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automatische versnelling"
 
+#~ msgid "Background image file:"
+#~ msgstr "Afbeeldingsbestand voor de achtergrond:"
+
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovoorbeeld in het menu"
 
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   Tab: andere tile   Del: verwijderen   Wiel: zoom"
+
+#~ msgid "Cloud image file:"
+#~ msgstr "Afbeeldingsbestand voor de wolken:"
 
 #~ msgid "Create a random track"
 #~ msgstr "Maak een willekeurige baan"

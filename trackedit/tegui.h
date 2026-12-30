@@ -24,6 +24,7 @@
 
 #include "guipage.h"
 #include "mainpage.h"
+#include "scenerypictures.h"
 
 /**
   *@author CJP
@@ -49,6 +50,9 @@ protected:
 	CString viewTileMenu();
 	CString viewLoadTileMenu();
 	CString viewSceneryMenu();
+
+	//Returns the current picture if it's cancelled
+	CString showPictureSelect(const CString &title, ePictureUse use, const CTrack::SEnv &environment);
 
 	//The menu pages
 	CMainPage m_MainPage;

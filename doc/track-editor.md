@@ -68,6 +68,10 @@ holes. A slope becomes flat first.
 snow instead of grass, also on hills, next to the roads and on the pine trees. Every track can be a winter track, and drives as before. The player can
 still choose another time of day and weather for a race.
 
+For the clouds and the background, you see all pictures and choose one. Your own ones (`.png`, `.jpg`) appear there too when you
+put them into the folder `environment` in the folder for saved data. If the name contains "clouds" or "horizon", they are only
+in the list that fits. A background is four times as wide as high, with a transparent sky.
+
 "Size" asks for every side how many rows are added. A negative number removes rows.
 
 ## Tracks of the original Stunts

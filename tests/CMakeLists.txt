@@ -329,6 +329,14 @@ add_test(NAME tilelist
   COMMAND tilelisttest --conf=${CMAKE_CURRENT_BINARY_DIR}/tilelist/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tilelist)
 
+# The pictures for the scenery, in the track editor.
+add_executable(scenerypicturestest scenerypicturestest.cpp)
+target_link_libraries(scenerypicturestest PRIVATE us_trackedit)
+add_test_conf(scenerypictures)
+add_test(NAME scenerypictures
+  COMMAND scenerypicturestest --conf=${CMAKE_CURRENT_BINARY_DIR}/scenerypictures/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/scenerypictures)
+
 # The view of the track editor
 add_executable(editorcameratest editorcameratest.cpp)
 target_link_libraries(editorcameratest PRIVATE us_trackedit)

@@ -204,9 +204,6 @@ msgstr "De volta na pista"
 msgid "Back to the road"
 msgstr "Voltar à pista"
 
-msgid "Background image file:"
-msgstr "Arquivo de imagem do fundo:"
-
 msgid "Background size"
 msgstr "Tamanho do fundo"
 
@@ -420,11 +417,20 @@ msgstr "Altera o tom dos carros que passam."
 msgid "Choose a car color"
 msgstr "Selecione uma cor de carro"
 
+msgid "Choose the background"
+msgstr "Escolha o fundo"
+
+msgid "Choose the clouds"
+msgstr "Escolha as nuvens"
+
 msgid "Christmas"
 msgstr "Natal"
 
 msgid "Church"
 msgstr "Igreja"
+
+msgid "City"
+msgstr "Cidade"
 
 msgid "City at night"
 msgstr "Cidade à noite"
@@ -483,8 +489,8 @@ msgstr "Fechar"
 msgid "Cloud and background color:"
 msgstr "Cor da nuvem e fundo:"
 
-msgid "Cloud image file:"
-msgstr "Arquivo de imagem da nuvem:"
+msgid "Clouds"
+msgstr "Nuvens"
 
 msgid "Cloudy"
 msgstr "Nublado"
@@ -648,6 +654,9 @@ msgstr "Corrida de demonstração"
 
 msgid "Dents need modern lighting."
 msgstr "Amassados precisam da iluminação moderna."
+
+msgid "Desert"
+msgstr "Deserto"
 
 msgid "Device"
 msgstr "Dispositivo"
@@ -852,6 +861,9 @@ msgstr "Cor da neblina:"
 msgid "For slow computers."
 msgstr "Para computadores lentos."
 
+msgid "Forest lake"
+msgstr "Lago na floresta"
+
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Taxa de quadros: %.1f QPS"
@@ -985,6 +997,9 @@ msgstr "Rodovia, entrada"
 
 msgid "Highway road, jump"
 msgstr "Rodovia, rampa"
+
+msgid "Hills and a lake"
+msgstr "Colinas e um lago"
 
 msgid "Hiscore: all cars"
 msgstr "Recordes: todos os carros"
@@ -1273,6 +1288,9 @@ msgstr "Manhã"
 
 msgid "Mountain cup"
 msgstr "Copa da montanha"
+
+msgid "Mountains"
+msgstr "Montanhas"
 
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr "Nuvens em movimento, sol e estrelas. Precisa da iluminação moderna."
@@ -1830,6 +1848,9 @@ msgstr "Sombreamento suave"
 msgid "Smooth textures"
 msgstr "Texturas suaves"
 
+msgid "Snowy mountains"
+msgstr "Montanhas nevadas"
+
 msgid "Soft"
 msgstr "Suave"
 
@@ -2137,6 +2158,9 @@ msgstr "Trincheira 3, coberta"
 msgid "Trench entrance"
 msgstr "Trincheira, entrada"
 
+msgid "Tropical coast"
+msgstr "Costa tropical"
+
 msgid "Tune the engine"
 msgstr "Melhorar o motor"
 
@@ -2415,6 +2439,9 @@ msgstr "o caminho não está completo"
 #~ msgid "Automatic gearbox"
 #~ msgstr "Câmbio automático"
 
+#~ msgid "Background image file:"
+#~ msgstr "Arquivo de imagem do fundo:"
+
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Carro %d velocidade %.1f km/h; marcha %d; %.1f RPM"
 
@@ -2423,6 +2450,9 @@ msgstr "o caminho não está completo"
 
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Clique: mover   De novo: colocar   R: girar   Tab: outro tile   Del: apagar   Roda: zoom"
+
+#~ msgid "Cloud image file:"
+#~ msgstr "Arquivo de imagem da nuvem:"
 
 #~ msgid "Create a random track"
 #~ msgstr "Criar uma pista aleatória"
