@@ -3,10 +3,11 @@
 
   grass   data/textures/grass2.jpg            the ground of most tiles
   pine    data/textures/pine.png              branches of pine trees, with holes
+  grid    data/textures/roadgrid.png          a road made of steel, with holes
   clouds  data/environment/clouds.rgba        clouds, for the simple sky
   sphere  data/environment/spheremap.rgb      what cars reflect, when nothing better is available
 
-Use: tools/maketextures.py [NAME...]. The sides of the first three fit together. Needs numpy and Pillow.
+Use: tools/maketextures.py [NAME...]. The sides of the first four fit together. Needs numpy and Pillow.
 """
 import os
 import struct
@@ -141,6 +142,29 @@ def pine(filename):
     print('holes: %.0f %%' % (100 * (1 - solid.mean())))
 
 
+def grid(filename):
+    """The lines are at the same places as in road1.jpg, but this picture is as high as wide"""
+    size, mesh, bar = 512, 32, 11
+    y, x = np.mgrid[0:size, 0:size]
+
+    def distance(k):  # to the middle of a bar
+        return np.abs((k + mesh / 2) % mesh - mesh / 2)
+
+    across, along = distance(x + 0.5), distance(y + 0.5)
+    near = np.minimum(across, along)
+    solid = near < bar / 2
+    # Round bars: lighter in the middle
+    color = mix((38, 39, 42), (96, 98, 104), np.clip(1 - near / (bar / 2), 0, 1))
+    color[(np.abs(x - 56) < 6) | (np.abs(x - 451) < 6)] = (225, 225, 225)
+    color[(np.abs(x - 253) < 6) & (np.abs(y - 256) < 176)] = (225, 225, 225)
+    # The lines are plates without holes
+    solid |= (np.abs(x - 56) < 6) | (np.abs(x - 451) < 6) | ((np.abs(x - 253) < 6) & (np.abs(y - 256) < 176))
+    # Small pictures of it have no other color at the holes
+    color[~solid] = (62, 63, 67)
+    Image.fromarray(np.dstack([pixels(color), np.where(solid, 255, 0).astype(np.uint8)])).save(filename, optimize=True)
+    print('holes: %.0f %%' % (100 * (1 - solid.mean())))
+
+
 def cloud_height(rng, size):
     return 0.85 * noise(rng, size, 60, 260, 1.4) + 0.36 * noise(rng, size, 4, 60, 1.5)
 
@@ -185,6 +209,7 @@ def sphere(filename):
 PICTURES = {
     'grass': (grass, 'data/textures/grass2.jpg'),
     'pine': (pine, 'data/textures/pine.png'),
+    'grid': (grid, 'data/textures/roadgrid.png'),
     'clouds': (clouds, 'data/environment/clouds.rgba'),
     'sphere': (sphere, 'data/environment/spheremap.rgb'),
 }
