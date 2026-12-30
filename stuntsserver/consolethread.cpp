@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cstdio>
 #include <cerrno>
 #include <unistd.h>
@@ -173,6 +174,10 @@ void CConsoleThread::cmd_set(const CString &args)
 			Clients.minPlayers = val.toInt();
 			Clients.leave();
 		}
+		else if(var == "readyTimeout")
+		{
+			gamecorethread.m_ReadyTimeout = std::clamp(val.toInt(), 5, 600);
+		}
 		else if(var == "saveHiscore")
 		{
 			gamecorethread.m_SaveHiscore = (val == "true");
@@ -194,6 +199,7 @@ void CConsoleThread::cmd_show()
 	printf("         port = %d\n", networkthread.getPort());
 	printf("   serverName = %s\n", networkthread.getServerName().c_str());
 	printf("  minPlayers  = %d\n", Clients.minPlayers);
+	printf(" readyTimeout = %d\n", gamecorethread.m_ReadyTimeout.load());
 	printf("  saveHiscore = %s\n", CString(gamecorethread.m_SaveHiscore).c_str());
 
 	printf("\nRemote clients:\n");
@@ -299,6 +305,7 @@ bool CConsoleThread::executeCommand(const CString &cmd)
 			   "  port                 Network port where the server should listen\n"
 			   "  serverName           Name for identifying the server\n"
 			   "  minPlayers           Minumum number of remote players\n"
+			   "  readyTimeout         Seconds to wait for somebody who doesn't answer\n"
 			   "  saveHiscore          Should the server save to the hiscore?\n");
 	}
 	else if(cmd == "exit" || cmd == "quit")

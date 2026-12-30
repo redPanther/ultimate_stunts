@@ -31,6 +31,7 @@ Then it waits for commands:
 | `track` | the file of the track |
 | `port`, `serverName` | |
 | `minPlayers` | the number of players from other computers that the server waits for |
+| `readyTimeout` | seconds that a race waits for somebody who doesn't answer, 30 by default |
 | `saveHiscore` | `true`: save the best times on the server |
 
 ## The list of online servers

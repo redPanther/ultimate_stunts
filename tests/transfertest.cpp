@@ -94,10 +94,10 @@ static void serve(CStuntsNet &net, std::atomic<bool> &stop, std::atomic<int> &re
 	}
 }
 
-static void testDownloads(int port)
+static void testDownloads()
 {
-	CStuntsNet server(port);
-	if(!server.isConnected())
+	CStuntsNet server(0); //a free port, because other tests can run at the same time
+	if(!server.isConnected() || server.getPort() == 0)
 	{
 		check(false, "opens the port");
 		return;
@@ -106,7 +106,7 @@ static void testDownloads(int port)
 	std::atomic<int> requests = 0;
 	std::thread thread([&] { serve(server, stop, requests); });
 	{
-		CClientNet client("127.0.0.1", port);
+		CClientNet client("127.0.0.1", server.getPort());
 		CString file = theFileControl->getLongFilename("tracks/good.track");
 		{
 			CFile f(file);
@@ -127,6 +127,6 @@ int main(int argc, char *argv[])
 	shared_main(argc, argv);
 	testNames();
 	testShortMessages();
-	testDownloads(17321);
+	testDownloads();
 	return failures == 0 ? 0 : 1;
 }

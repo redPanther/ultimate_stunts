@@ -36,6 +36,7 @@ public:
 
 
 	virtual bool isConnected();
+	unsigned int getPort() const; //the real one, 0: not connected
 
 	virtual bool receiveData(unsigned int millisec = 1); //returns true if new data has arrived
 	std::vector<CMessageBuffer> m_ReceiveBuffer;
