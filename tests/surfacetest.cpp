@@ -50,7 +50,7 @@ int main(int argc, char *argv[])
 	shared_main(argc, argv);
 	theMainConfig->setValue("simulation", "difficulty", "simulation");
 	check(getSurface("textures/pine.png", "1") == CCollisionData::eWood && getSurface("textures/wood.jpg", "1") == CCollisionData::eWood, "wood");
-	check(getSurface("textures/metal1.png", "1") == CCollisionData::eMetal, "metal");
+	check(getSurface("textures/steelgrid.png", "1") == CCollisionData::eMetal, "metal");
 	check(getSurface("textures/grass2.jpg", "20") == CCollisionData::eSoft && getSurface("tiles/mypack/meadow.png", "20") == CCollisionData::eSoft, "grass, also with another name");
 	check(getSurface("textures/bricks1.jpg", "1") == CCollisionData::eStone && getSurface("textures/road1.jpg", "1") == CCollisionData::eStone, "stone");
 

@@ -4,10 +4,11 @@
   grass   data/textures/grass2.jpg            the ground of most tiles
   pine    data/textures/pine.png              branches of pine trees, with holes
   grid    data/textures/roadgrid.png          a road made of steel, with holes
+  steel   data/textures/steelgrid.png         the same grid without lines, for pipes and corkscrews
   clouds  data/environment/clouds.rgba        clouds, for the simple sky
   sphere  data/environment/spheremap.rgb      what cars reflect, when nothing better is available
 
-Use: tools/maketextures.py [NAME...]. The sides of the first four fit together. Needs numpy and Pillow.
+Use: tools/maketextures.py [NAME...]. The sides of the first five fit together. Needs numpy and Pillow.
 """
 import os
 import struct
@@ -142,7 +143,35 @@ def pine(filename):
     print('holes: %.0f %%' % (100 * (1 - solid.mean())))
 
 
-def grid(filename):
+def grid(filename, lines=True):
+    """The lines are at the same places as in road1.jpg, but this picture is as high as wide"""
+    size, mesh, bar = 512, 32, 11
+    y, x = np.mgrid[0:size, 0:size]
+
+    def distance(k):  # to the middle of a bar
+        return np.abs((k + mesh / 2) % mesh - mesh / 2)
+
+    across, along = distance(x + 0.5), distance(y + 0.5)
+    near = np.minimum(across, along)
+    solid = near < bar / 2
+    # Round bars: lighter in the middle
+    color = mix((38, 39, 42), (96, 98, 104), np.clip(1 - near / (bar / 2), 0, 1))
+    if lines:  # they are plates without holes
+        line = (np.abs(x - 56) < 6) | (np.abs(x - 451) < 6) | ((np.abs(x - 253) < 6) & (np.abs(y - 256) < 176))
+        color[line] = (225, 225, 225)
+        solid |= line
+    # Small pictures of it have no dark borders when the color goes on in the holes
+    small = np.asarray(image, float).reshape(size, scale, size, scale, 4)
+    alpha = small[..., 3:]
+    cover = alpha.sum(axis=(1, 3))
+    color = (small[..., :3] * alpha).sum(axis=(1, 3)) / np.maximum(cover, 1)
+    solid = cover[..., 0] >= 255 * scale * scale / 2
+    color[~solid] = color[solid].mean(axis=0)
+    Image.fromarray(np.dstack([pixels(color), np.where(solid, 255, 0).astype(np.uint8)])).save(filename, optimize=True)
+    print('holes: %.0f %%' % (100 * (1 - solid.mean())))
+
+
+def grid(filename, lines=True):
     """The lines are at the same places as in road1.jpg, but this picture is as high as wide"""
     size, mesh, bar = 512, 32, 11
     y, x = np.mgrid[0:size, 0:size]
@@ -210,6 +239,7 @@ PICTURES = {
     'grass': (grass, 'data/textures/grass2.jpg'),
     'pine': (pine, 'data/textures/pine.png'),
     'grid': (grid, 'data/textures/roadgrid.png'),
+    'steel': (lambda filename: grid(filename, lines=False), 'data/textures/steelgrid.png'),
     'clouds': (clouds, 'data/environment/clouds.rgba'),
     'sphere': (sphere, 'data/environment/spheremap.rgb'),
 }

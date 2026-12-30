@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the models of the tiles that the original Stunts has, but the old Ultimate Stunts didn't:
 ramps of bridges, wide corners with a split, cactuses and the gas station. Also completes the old tunnels, and
-makes the old spirals, banked corners and loopings smooth.
+makes the old spirals, banked corners and loopings smooth, and gives the old pipes and corkscrews the steel grid.
 
 usage: python3 tools/maketiles.py
 The road of the ramps is exactly the one of jump1, and the corners are made of the pieces of
@@ -614,7 +614,52 @@ def make_loopings():
         write(name, [inside, outside])
 
 
+# ---------------------------------------- Pipes and corkscrews
+
+def make_steel():
+    """The old pipes and corkscrews get the grid of the loopings, with holes of the same size. Only the places in the
+    picture change, not the shape, so they drive as before."""
+    radius, mesh = 7.5, 2 * ROAD / 16  # the picture has 16 holes, and is as wide as a road
+    turn = round(2 * math.pi * radius / mesh) / 16  # pictures around the pipe, with complete holes
+
+    def convert(old):
+        """The data of one part. The angle jumps at one side of the pipe, so the corners there are needed twice"""
+        count, number_of_indices = struct.unpack('>2I', old[8:16])
+        start = len(old) - 32 * count - 4 * number_of_indices
+        corners = [old[start + 32 * i:start + 32 * i + 32] for i in range(count)]
+        indices = struct.unpack('>%dI' % number_of_indices, old[start + 32 * count:])
+        known, vertices, new_indices = {}, [], []
+        for i in range(0, len(indices), 3):
+            first = None
+            for index in indices[i:i + 3]:
+                x, y, z = [0.001 * (k - 0x7FFFFFFF) for k in struct.unpack('>3I', corners[index][:12])]
+                around = math.atan2(x, y - radius) / (2 * math.pi)
+                if first is None: first = around
+                around -= round(around - first)
+                vertex = corners[index][:24] + number(around * turn, 1 / 65536) + number(z / (2 * ROAD), 1 / 65536)
+                if vertex not in known:
+                    known[vertex] = len(vertices)
+                    vertices.append(vertex)
+                new_indices.append(known[vertex])
+        return old[:8] + struct.pack('>2I', len(vertices), len(new_indices)) + old[16:start] + b''.join(vertices) + struct.pack('>%dI' % len(new_indices), *new_indices)
+
+    for name, parts in (('pipe1', (b'Roof inside', b'Roof outside')), ('blockedpipe1', (b'Roof inside', b'Roof outside')),
+                        ('corklr', (b'Screw inside', b'Screw outside'))):
+        path = os.path.join(TILES, name + '.glb')
+        with open(path, 'rb') as f: old = f.read()
+        data, pos = old[:4], 4
+        while pos < len(old):
+            begin = pos + 8 + struct.unpack('>I', old[pos + 4:pos + 8])[0]
+            end = begin + 4 + struct.unpack('>I', old[begin:begin + 4])[0]
+            part = old[begin + 4:end]
+            if old[pos + 8:begin].rstrip(b'\0') in parts: part = convert(part)
+            data += old[pos:begin] + struct.pack('>I', len(part)) + part
+            pos = end
+        with open(path, 'wb') as f: f.write(data)
+
+
 if __name__ == '__main__':
+    make_steel()
     make_tunnels()
     make_spirals()
     make_banked()
