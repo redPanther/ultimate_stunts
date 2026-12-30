@@ -239,6 +239,7 @@ bool CGUI::showYNMessageBox(const CString &title, bool *cancelled)
 	CMessageBox *messagebox = new CMessageBox;
 	messagebox->setTitle(title);
 	messagebox->m_Type = CMessageBox::eYesNo;
+	messagebox->m_FitText = true;
 
 	messagebox->m_Wrel = 0.5;
 	messagebox->m_Hrel = 0.4;
@@ -261,6 +262,7 @@ void CGUI::showMessageBox(const CString &title)
 	CMessageBox *messagebox = new CMessageBox;
 	messagebox->setTitle(title);
 	messagebox->m_Type = CMessageBox::eOK;
+	messagebox->m_FitText = true;
 
 	messagebox->m_Wrel = 0.5;
 	messagebox->m_Hrel = 0.4;

@@ -22,6 +22,7 @@ This will be version 1.1.0.
 
 ### Changed
 
+- Messages and questions are only as high as their text needs.
 - A click in the track editor doesn't move the view any more. So you can really click at the same place again to put the tile there.
 - Three computer drivers have the names of opponents in the original Stunts: Skid, Helen and Bernie. Before, they were Nina, Marek and Lucia. They drive as before.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.

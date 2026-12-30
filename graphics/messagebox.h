@@ -35,6 +35,7 @@ public:
 
 	int onKeyPress(int key) override;
 	int onRedraw() override;
+	int onResize(int x, int y, int w, int h) override; //h is the maximum if m_FitText is true
 	int onMouseMove(int x, int y, unsigned int buttons) override;
 	int onMouseClick(int x, int y, unsigned int buttons) override;
 
@@ -48,6 +49,7 @@ public:
 	unsigned int m_Selected;
 
 	bool m_Cancelled;
+	bool m_FitText = false; //only as high as the text needs
 
 protected:
 	CString m_Title; //the total text

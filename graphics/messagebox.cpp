@@ -17,6 +17,8 @@
 
 #include <cstdio>
 
+#include <algorithm>
+
 #include "SDL.h"
 #include "usgl.h"
 
@@ -24,6 +26,9 @@
 
 #include "messagebox.h"
 #include "uidraw.h"
+
+#define BUTTON_HEIGHT 30.0
+#define BUTTON_BOTTOM 20.0
 
 CMessageBox::CMessageBox()
 {
@@ -102,12 +107,26 @@ int CMessageBox::onMouseClick(int x, int y, unsigned int buttons)
 	return WIDGET_QUIT;
 }
 
+int CMessageBox::onResize(int x, int y, int w, int h)
+{
+	if(m_FitText)
+	{
+		//The same distances as in uiDialog(), and the button
+		const float u = uiUnit();
+		const int lines = uiWrap(m_Title, 15.0 * u, w - 30.0 * u).size();
+		const int needed = std::min(h, int((24.0 + 20.0 * lines + 16.0 + BUTTON_HEIGHT + BUTTON_BOTTOM) * u));
+		y += (h - needed) / 2;
+		h = needed;
+	}
+	return CWidget::onResize(x, y, w, h);
+}
+
 int CMessageBox::onRedraw()
 {
 	enterArea();
 	uiBegin();
 	uiDialog(m_W, m_H, m_Title);
-	float h = 30.0 * uiUnit(), y = 0.14 * m_H;
+	float h = BUTTON_HEIGHT * uiUnit(), y = BUTTON_BOTTOM * uiUnit();
 	if(m_Type == eOK)
 		uiButton(0.32 * m_W, y, 0.36 * m_W, h, _("OK"), true);
 	else
