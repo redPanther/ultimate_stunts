@@ -2318,6 +2318,9 @@ msgstr "Erre nincs elég pénze."
 msgid "You finished (waiting for other players)"
 msgstr "Célba ért (várjuk a többi játékost)"
 
+msgid "You finished!"
+msgstr "Célba ért!"
+
 msgid "You have changed single settings."
 msgstr "Egyes beállításokat módosított."
 

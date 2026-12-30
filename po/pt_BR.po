@@ -2320,6 +2320,9 @@ msgstr "Você não tem dinheiro suficiente para isso."
 msgid "You finished (waiting for other players)"
 msgstr "Você terminou (aguardando pelos demais jogadores)"
 
+msgid "You finished!"
+msgstr "Você terminou!"
+
 msgid "You have changed single settings."
 msgstr "Você alterou opções individuais."
 
