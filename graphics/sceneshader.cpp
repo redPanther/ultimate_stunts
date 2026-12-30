@@ -181,7 +181,9 @@ void main()
 			vec4 t = texture2D(tex, texCoord);
 			if(flatShading)
 			{
-				if(t.a < 0.5) discard;
+				//Fine grids are half transparent from far away. Every second pixel is visible then, as in 1990
+				float pattern = mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0);
+				if(t.a < 0.4 + 0.2 * pattern) discard;
 				t.a = 1.0;
 			}
 			base *= t;

@@ -8,6 +8,7 @@ This will be version 1.1.0.
 
 ### Added
 
+- **Game styles:** "Modern", "Retro", or "Pure 1990" without map, signs, mirrors, ghost car and other help. One setting at the top of the game settings, or F2 in the main menu, changes everything at once. Your own settings are kept as "Custom". The cars always drive the same, so best times and medals stay.
 - **Drive on from a replay**, like in the original Stunts: pause a replay at any moment, and choose "Drive on". You get the car in the picture, and the computer drives the others. If it has already crashed there, you start some seconds earlier. Such a race gives no best time, but its replay can be saved.
 - **Hills, valleys and lakes in the track editor:** "Raise" and "Lower" change the land under the cursor, and make the slopes and shores around it. Straight roads go up and down with it, and there are no holes. (Shift + Page up, Shift + Page down)
 - **Winter:** any track can be covered with snow. Switch it on in the track editor, "Scenery", "Season". When it rains there, snow falls. The track "icerun" and random tracks with the landscape "Ice" are in winter now. They drive as before, so best times, ghosts and medals stay.
@@ -16,6 +17,7 @@ This will be version 1.1.0.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
 - **A rear mirror in every car:** when you see the road from inside the car, it hangs at the upper edge. Before, only imported cars had mirrors, and they lost them when the window was too wide or too narrow for their dashboard. You can switch it off in the graphics settings, "Rear mirrors".
 - **A better view in the track editor:** a map from above (key V), thin lines between the tiles (key G), and the middle mouse button moves the view. On the map, the left button does that too.
+- A new track, "default_1990": the default track of the original Stunts, rebuilt.
 
 ### Changed
 
@@ -23,12 +25,14 @@ This will be version 1.1.0.
 - Three computer drivers have the names of opponents in the original Stunts: Skid, Helen and Bernie. Before, they were Nina, Marek and Lucia. They drive as before.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - The windscreen gets cracks that grow with the damage. When the car is wrecked, they cover all of it in a moment, as in the original Stunts. They are different every time; before, it was always the same picture.
+- With the "Retro" graphics, roads have a yellow line in the middle and no white lines at the sides, as in the original Stunts.
 - The road signs that warn of corners and stunts are yellow diamonds now, as in the original Stunts. Before, they were red triangles.
 - The car radio comes up at the lower edge, between the gauges. Before, it was at the left side, and hid the road in left corners.
 - New pictures for three backgrounds: the lake, the city, and the bay with palm beaches. Nobody knew who had made the old ones, and under which license.
 - New pictures for the grass, the pine trees, the clouds of the simple sky, and what cars reflect in the menu, for the same reason. The cars reflected the inside of a café.
 - The game, the track editor and the server only write errors to the console. Start them with `--debug` to see all messages, for example when you report a problem.
-- The ramps of bridges have blue arches at both sides, as in the original Stunts.
+- The ramps of bridges have purple masts and cables at both sides, as in the original Stunts. The upper half of their road is a grid.
+- Loopings are a steel grid now, except for their lowest part. They drive as before.
 
 ### Fixed
 

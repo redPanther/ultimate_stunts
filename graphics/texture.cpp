@@ -79,6 +79,11 @@ bool CTexture::load(const CString &filename, const CParamList &list)
 	RGBImageRec *in_image = loadImage(f.useExtern());
 	if(in_image == nullptr) return false;
 	if(winter && getSnow(m_Filename) != eNoSnow) addSnow(*in_image, getSnow(m_Filename));
+	if(m_Flat && isPavedRoad(m_Filename))
+	{
+		flattenRoad(*in_image);
+		m_Flat = false; //done
+	}
 	in_image = loadFromImage(in_image, m_Sizex, m_Sizey);
 	freeImage(in_image);
 

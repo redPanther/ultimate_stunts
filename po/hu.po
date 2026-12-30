@@ -789,6 +789,9 @@ msgstr "Mindenki"
 msgid "Everything at full quality, for fast graphics cards."
 msgstr "Teljes minőség, gyors videokártyákhoz."
 
+msgid "Everything that this game can do."
+msgstr "Minden, amit ez a játék tud."
+
 msgid "Excuse me, may I?"
 msgstr "Elnézést, szabad?"
 
@@ -881,6 +884,9 @@ msgstr "Játék szüneteltetve"
 
 msgid "Game speed"
 msgstr "Játéksebesség"
+
+msgid "Game style"
+msgstr "Játékstílus"
 
 msgid "Gamepad"
 msgstr "Gamepad"
@@ -1110,6 +1116,9 @@ msgstr "Nyelv"
 
 msgid "Large"
 msgstr "Nagy"
+
+msgid "Large pixels, and no map, signs, mirrors, ghost car or other help."
+msgstr "Nagy képpontok, térkép, táblák, tükrök, szellemautó és más segítség nélkül."
 
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Nagy képpontok, egyszerű színek, árnyékok nélkül."
@@ -1503,6 +1512,9 @@ msgstr "Profi liga"
 msgid "Programmers:"
 msgstr "Programozók:"
 
+msgid "Pure 1990"
+msgstr "Tiszta 1990"
+
 msgid "Pyramid entrance"
 msgstr "Piramis, bejárat"
 
@@ -1702,6 +1714,9 @@ msgstr "Autó eladása"
 
 msgid "Sets many of the graphics settings and effects at once."
 msgstr "Sok grafikai beállítást és effektust állít be egyszerre."
+
+msgid "Sets many settings at once, but not how the cars drive. F2 in the main menu changes it too."
+msgstr "Sok beállítást változtat meg egyszerre, de a vezetést nem. A főmenüben az F2 is átváltja."
 
 msgid "Settings"
 msgstr "Beállítások"
@@ -1946,6 +1961,9 @@ msgstr "A játék"
 
 msgid "The gears change by themselves."
 msgstr "A fokozatok maguktól váltanak."
+
+msgid "The look and sound of 1990, with all help."
+msgstr "1990 látványa és hangja, minden segítséggel."
 
 #, c-format
 msgid "The model %s doesn't fit its tile"
@@ -2324,6 +2342,9 @@ msgstr "Az autója túl erős ehhez a ligához."
 
 msgid "Your money and all cars will be lost. Do you really want to start a new career?"
 msgstr "A pénze és minden autója elvész. Biztosan új karriert kezd?"
+
+msgid "Your own settings. They are kept when you choose another style."
+msgstr "A saját beállításaid. Megmaradnak, ha másik stílust választasz."
 
 msgid "Z-buffer"
 msgstr "Z-puffer"

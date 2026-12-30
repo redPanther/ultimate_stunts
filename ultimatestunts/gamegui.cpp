@@ -27,6 +27,7 @@
 #include "SDL.h"
 
 //Generic stuff
+#include "gamestyle.h"
 #include "lconfig.h"
 #include "usmacros.h"
 #include "usmisc.h"
@@ -518,7 +519,7 @@ void CGameGUI::updateMenuTexts()
 	texts[CSceneMenu::eTrack] = {_("Track"), trackName};
 	texts[CSceneMenu::ePlayers] = {_("Players"), strip(CString().format(NN_(" [%d player selected]", " [%d players selected]", nump), 80, nump))};
 	texts[CSceneMenu::eCar] = {_("Car"), m_CarFiles[m_PlayerDescr[0].carIndex].fullname};
-	texts[CSceneMenu::eSettings] = {_("Settings"), ""};
+	texts[CSceneMenu::eSettings] = {_("Settings"), "F2: " + getGameStyleName(getGameStyle())};
 	texts[CSceneMenu::eNetwork] = {m_GameType == LocalGame ? CString(_("Network game")) : strip(gameType), ""};
 	texts[CSceneMenu::eReplay] = {_("Replays"), ""};
 	texts[CSceneMenu::eCredits] = {_("Credits"), ""};
@@ -816,6 +817,13 @@ CString CGameGUI::viewMainMenu()
 	m_ChildWidget = &m_MainPage;
 	if(!m_WinSys->runLoop(this))
 		return "exit";
+
+	if(m_SceneMenu->m_StyleKey)
+	{
+		changeConfiguration([]() { setGameStyle(getNextGameStyle()); });
+		saveSettings();
+		return "mainmenu";
+	}
 
 	if(m_SceneMenu->m_DroppedFile != "")
 	{
@@ -2326,6 +2334,20 @@ CString CGameGUI::viewCarMenu()
 	return m_AfterCarMenu;
 }
 
+//Uses the new values, or goes back to the old ones if that isn't possible
+bool CGameGUI::changeConfiguration(const std::function<void()> &change)
+{
+	CLConfig backup = *theMainConfig;
+	change();
+	if(reloadConfiguration()) return true;
+
+	*theMainConfig = backup;
+	reloadConfiguration();
+	m_Settings->m_Notice = "";
+	showMessageBox(_("Applying the new value failed"));
+	return false;
+}
+
 CString CGameGUI::viewOptionsMenu()
 {
 	m_Settings->open();
@@ -2342,23 +2364,14 @@ CString CGameGUI::viewOptionsMenu()
 			!showYNMessageBox(_("Restore the default values on this page?")))
 			continue;
 
-		CLConfig backup = *theMainConfig;
-		if(m_Settings->m_Action == CSettingsMenu::eChange)
-			m_Settings->applyChange();
-		else
-			m_Settings->applyDefaults();
-
-		if(reloadConfiguration())
-		{
+		if(changeConfiguration([this]()
+			   {
+				   if(m_Settings->m_Action == CSettingsMenu::eChange)
+					   m_Settings->applyChange();
+				   else
+					   m_Settings->applyDefaults();
+			   }))
 			changed = true;
-		}
-		else
-		{
-			*theMainConfig = backup;
-			reloadConfiguration();
-			m_Settings->m_Notice = "";
-			showMessageBox(_("Applying the new value failed"));
-		}
 	}
 
 	if(changed) saveSettings();

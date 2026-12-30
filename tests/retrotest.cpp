@@ -31,7 +31,7 @@ static std::map<int, int> getColors(const RGBImageRec &image)
 	return ret;
 }
 
-static std::map<int, int> flatten(const char *file)
+static std::map<int, int> flatten(const char *file, bool road = false)
 {
 	CDataFile f(file);
 	RGBImageRec *image = GenericImageLoad(f.useExtern().c_str());
@@ -40,7 +40,8 @@ static std::map<int, int> flatten(const char *file)
 		check(false, file);
 		return {};
 	}
-	flattenImage(*image);
+	if(road) flattenRoad(*image);
+	else flattenImage(*image);
 	std::map<int, int> colors = getColors(*image);
 	free(image->data);
 	free(image);
@@ -63,6 +64,20 @@ int main(int argc, char *argv[])
 	}
 	check(road.size() <= 4 && white && dark, "a road is dark, with white lines");
 
+	for(const char *file : {"textures/road1.jpg", "textures/road2.jpg", "textures/splits1.jpg"})
+	{
+		int yellow = 0, whitePixels = 0, all = 0;
+		for(const auto &c : flatten(file, true))
+		{
+			const int r = c.first >> 16, g = (c.first >> 8) & 255, b = c.first & 255;
+			if(r > 200 && g > 180 && b < 120) yellow += c.second;
+			if(b > 200) whitePixels += c.second;
+			all += c.second;
+		}
+		check(isPavedRoad(file) && yellow > 0.005 * all && yellow < 0.03 * all && whitePixels == 0, "a yellow line in the middle, and no white ones");
+	}
+	check(!isPavedRoad("textures/dirtroad1.jpg") && !isPavedRoad("textures/iceroad1.jpg"), "other roads stay");
+
 	std::map<int, int> tree = flatten("textures/pine.png");
 	check(tree.count(-1) == 1 && tree.count(-2) == 0 && tree.size() <= 4, "a tree has holes, but nothing is half transparent");
 
@@ -75,6 +90,7 @@ int main(int argc, char *argv[])
 					const int bytes = w * h * (format == 1 ? 4 : 3);
 					RGBImageRec image = {w, h, (unsigned char *)malloc(bytes), (unsigned int)format};
 					for(int i = 0; i < bytes; i++) image.data[i] = value;
+					flattenRoad(image);
 					flattenImage(image);
 					for(int i = 0; i < bytes; i++)
 						if(image.data[i] != value) check(false, "a very small image with one color doesn't change");

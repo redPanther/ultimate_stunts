@@ -18,6 +18,7 @@
 
 #include "usgl.h"
 
+#include "cstring.h"
 #include "image.h"
 
 /*
@@ -42,6 +43,10 @@ bool hasOldCockpit();
 //maxDifference: two colors that differ less than this (0..255) are seen as similar.
 //0: find a value that doesn't leave many small spots.
 void flattenImage(RGBImageRec &image, float maxDifference = 0.0);
+
+//In 1990, roads had a yellow line in the middle, and none at the sides
+bool isPavedRoad(const CString &filename); //has such lines
+void flattenRoad(RGBImageRec &image); //instead of flattenImage()
 
 //Draws the 3D scene with large pixels, in the current viewport
 class CRetroScreen

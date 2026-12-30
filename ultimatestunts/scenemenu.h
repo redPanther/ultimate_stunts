@@ -63,6 +63,7 @@ public:
 
 	bool m_DemoEnabled = true;
 	CString m_DroppedFile; //from another program; ends the menu
+	bool m_StyleKey = false; //F2 was pressed: the next game style; ends the menu
 
 	//Draws the scene, and finds the position of the number plate. False if there is no scene.
 	std::function<bool(float &x, float &y)> m_DrawScene;

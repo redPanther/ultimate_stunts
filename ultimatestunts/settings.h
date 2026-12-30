@@ -29,6 +29,9 @@ std::vector<SSettingOption> getLanguages();
 
 std::vector<SSettingOption> getGearboxes();
 
+//What a style is called in the menus, see gamestyle.h
+CString getGameStyleName(const CString &style);
+
 class CGameSettings : public CSettingsMenu
 {
 public:
