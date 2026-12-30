@@ -44,6 +44,10 @@ bool hasOldCockpit();
 //0: find a value that doesn't leave many small spots.
 void flattenImage(RGBImageRec &image, float maxDifference = 0.0);
 
+//The landscape at the horizon: large pixels with many different colors, like the painted one of the original.
+//Makes the image smaller, so it has to be drawn with GL_NEAREST
+void pixelateImage(RGBImageRec &image, int width);
+
 //In 1990, roads had a yellow line in the middle, and none at the sides
 bool isPavedRoad(const CString &filename); //has such lines
 void flattenRoad(RGBImageRec &image); //instead of flattenImage()

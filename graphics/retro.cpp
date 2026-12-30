@@ -73,9 +73,8 @@ static unsigned int nearest(const std::vector<SColor> &colors, const SColor &c)
 }
 
 //The most important colors of the pixels
-static std::vector<SColor> findColors(const std::vector<SColor> &pixels, float maxDifference)
+static std::vector<SColor> findColors(const std::vector<SColor> &pixels, float maxDifference, unsigned int maxColors = 8)
 {
-	const unsigned int maxColors = 8;
 	std::vector<SColor> colors;
 
 	//Start with colors that are far away from each other
@@ -213,6 +212,56 @@ void flattenImage(RGBImageRec &image, float maxDifference)
 		p[2] = (unsigned char)(c.b + 0.5);
 		if(size == 4) p[3] = visible[i] ? 255 : 0;
 	}
+}
+
+void pixelateImage(RGBImageRec &image, int width)
+{
+	const int size = image.format == 1 ? 4 : 3, step = std::max(1, image.sizeX / std::max(1, width));
+	const int w = image.sizeX / step, h = image.sizeY / step;
+	if(w < 1 || h < 1 || image.data == nullptr) return;
+
+	//One pixel in the middle of each part, not the average: that keeps the contrast of trees and rocks
+	std::vector<SColor> pixels(w * h), visible;
+	for(int y = 0; y < h; y++)
+		for(int x = 0; x < w; x++)
+		{
+			const unsigned char *p = image.data + size * (step * x + step / 2 + image.sizeX * (step * y + step / 2));
+			SColor &c = pixels[x + w * y];
+			c = {float(p[0]), float(p[1]), float(p[2]), size == 4 && p[3] < 128 ? 0.0f : 1.0f};
+			if(c.weight > 0.0) visible.push_back(c);
+		}
+	if(visible.empty()) return;
+
+	//Stronger differences to what is around it
+	auto sharpen = [&](int x, int y)
+	{
+		SColor sum = {0.0, 0.0, 0.0, 0.0};
+		for(int dy = -2; dy <= 2; dy++)
+			for(int dx = -2; dx <= 2; dx++)
+			{
+				if(y + dy < 0 || y + dy >= h) continue;
+				const SColor &c = pixels[(x + dx + w) % w + w * (y + dy)];
+				sum = {sum.r + c.weight * c.r, sum.g + c.weight * c.g, sum.b + c.weight * c.b, sum.weight + c.weight};
+			}
+		const SColor &c = pixels[x + w * y];
+		auto change = [&](float value, float total) { return std::clamp(value + 0.9f * (value - total / sum.weight), 0.0f, 255.0f); };
+		return SColor{change(c.r, sum.r), change(c.g, sum.g), change(c.b, sum.b), 1.0};
+	};
+	const std::vector<SColor> colors = findColors(visible, 9.0, 16);
+	for(int y = 0; y < h; y++)
+		for(int x = 0; x < w; x++)
+		{
+			//The new image is smaller, so this never overwrites what is still needed
+			unsigned char *p = image.data + size * (x + w * y);
+			const bool show = pixels[x + w * y].weight > 0.0;
+			const SColor c = show ? colors[nearest(colors, sharpen(x, y))] : colors[0];
+			p[0] = (unsigned char)(c.r + 0.5);
+			p[1] = (unsigned char)(c.g + 0.5);
+			p[2] = (unsigned char)(c.b + 0.5);
+			if(size == 4) p[3] = show ? 255 : 0;
+		}
+	image.sizeX = w;
+	image.sizeY = h;
 }
 
 bool isPavedRoad(const CString &filename)

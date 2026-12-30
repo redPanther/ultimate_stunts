@@ -97,5 +97,26 @@ int main(int argc, char *argv[])
 					free(image.data);
 				}
 
+	//The landscape at the horizon
+	for(const char *file : {"environment/balaton-horizon.png", "environment/kyoto-horizon.png", "environment/alpine-horizon.png"})
+	{
+		CDataFile f(file);
+		RGBImageRec *image = GenericImageLoad(f.useExtern().c_str());
+		if(image == nullptr)
+		{
+			check(false, file);
+			continue;
+		}
+		const int w = image->sizeX, h = image->sizeY;
+		pixelateImage(*image, 256);
+		std::map<int, int> colors = getColors(*image);
+		const bool sky = colors.count(-1) > 0, half = colors.count(-2) > 0;
+		colors.erase(-1);
+		check(image->sizeX >= 256 && image->sizeX < 512 && image->sizeX * h / w == image->sizeY, "has large pixels");
+		check(colors.size() >= 6 && colors.size() <= 16 && sky && !half, "with several colors, and the sky above it");
+		free(image->data);
+		free(image);
+	}
+
 	return failures == 0 ? 0 : 1;
 }
