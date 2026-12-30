@@ -137,7 +137,9 @@ protected:
 
 	//The track with the car of the first player, behind some menus
 	bool sceneAllowed() const;
-	bool prepareScene(); //false if it can't be shown
+	//False if it can't be shown. Only for a background, there can be another track instead of one that isn't finished
+	bool prepareScene(bool background = false);
+	bool loadScene(const CString &trackfile);
 	CString m_SceneName; //what is loaded in the game core, as long as it has a scene
 	void drawScene(CUSCore::eSceneView view, float shiftX, float shiftY);
 	void drawRoute(float x, float y, float w, float h); //over the view of the whole track
