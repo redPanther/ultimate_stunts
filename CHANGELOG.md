@@ -18,6 +18,7 @@ This will be version 1.1.0.
 
 ### Changed
 
+- Three computer drivers have the names of opponents in the original Stunts: Skid, Helen and Bernie. Before, they were Nina, Marek and Lucia. They drive as before.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - The road signs that warn of corners and stunts are yellow diamonds now, as in the original Stunts. Before, they were red triangles.
 - The car radio comes up at the lower edge, between the gauges. Before, it was at the left side, and hid the road in left corners.

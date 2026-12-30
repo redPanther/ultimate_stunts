@@ -64,7 +64,7 @@ static void testMessages(unsigned int rounds)
 	CHeadlessGame game; //has the world
 	CObjectChoice choice;
 	choice.m_Filename = "cars/diablo.conf";
-	choice.m_PlayerName = "Nina";
+	choice.m_PlayerName = "Skid";
 	SParameter p;
 	p.name = "color";
 	p.value = "1,0,0";
@@ -77,7 +77,7 @@ static void testMessages(unsigned int rounds)
 	CCarInput input;
 	CHiscore hiscore;
 	SHiscoreEntry entry;
-	entry.name = "Nina";
+	entry.name = "Skid";
 	entry.carname = "Diablo";
 	entry.time = 10.0;
 	entry.isNew = true;
