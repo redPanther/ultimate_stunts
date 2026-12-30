@@ -53,6 +53,7 @@ protected:
 	CTimer m_Timer;
 
 	GLuint m_HorizonTex = 0;
+	GLuint m_RetroCloudTex = 0; //only on a clear day
 
 	bool m_ShowTextures = false, m_ShowGradient = false;
 	bool m_Retro = false; //one color for the sky, see retro.h
@@ -69,6 +70,8 @@ protected:
 
 	void drawSkybox() const;
 	void drawClouds() const;
+	void loadRetroClouds();
+	void drawRetroClouds() const;
 	void drawGround() const;
 	void drawHorizon() const;
 };
