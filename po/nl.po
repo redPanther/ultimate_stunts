@@ -928,6 +928,9 @@ msgstr "Grafische stijl"
 msgid "Greek temple"
 msgstr "Griekse tempel"
 
+msgid "Grid"
+msgstr "Raster"
+
 msgid "Ground and water"
 msgstr "Grond en water"
 
@@ -1731,6 +1734,9 @@ msgstr "Schip"
 msgid "Short"
 msgstr "Kort"
 
+msgid "Show or hide the grid (key G)"
+msgstr "Raster tonen of verbergen (toets G)"
+
 msgid "Show stunt points"
 msgstr "Toon stuntpunten"
 
@@ -1884,6 +1890,9 @@ msgstr "Stuntpunten"
 
 msgid "Stunts"
 msgstr "Stunts"
+
+msgid "Switch between the view from above and the 3D view (key V)"
+msgstr "Wisselen tussen bovenaanzicht en 3D-weergave (toets V)"
 
 msgid "Switch this off if the mouse feels slow in the menus."
 msgstr "Zet dit uit als de muis traag aanvoelt in de menu's."

@@ -40,6 +40,8 @@ public:
 	//The tile at a pixel of the viewport, at the height of the cursor
 	bool getTileAt(int x, int y, int &tileX, int &tileZ) const;
 
+	bool m_ShowGrid = true; //lines between the tiles
+
 protected:
 	void updateScreenSize() override;
 
@@ -55,6 +57,7 @@ protected:
 	CSceneShader *m_Shader; //nullptr: use the fixed OpenGL lighting
 	void updateShadowMaps();
 	void drawSky();
+	void drawGrid();
 	void setLights();
 	void viewTrackPart(
 		int xmin, int ymin,

@@ -928,6 +928,9 @@ msgstr "Grafikstil"
 msgid "Greek temple"
 msgstr "Griechischer Tempel"
 
+msgid "Grid"
+msgstr "Raster"
+
 msgid "Ground and water"
 msgstr "Boden und Wasser"
 
@@ -1731,6 +1734,9 @@ msgstr "Schiff"
 msgid "Short"
 msgstr "Kurz"
 
+msgid "Show or hide the grid (key G)"
+msgstr "Raster ein- oder ausblenden (Taste G)"
+
 msgid "Show stunt points"
 msgstr "Stunt-Punkte anzeigen"
 
@@ -1884,6 +1890,9 @@ msgstr "Stunt-Punkte"
 
 msgid "Stunts"
 msgstr "Stunts"
+
+msgid "Switch between the view from above and the 3D view (key V)"
+msgstr "Zwischen Ansicht von oben und 3D-Ansicht wechseln (Taste V)"
 
 msgid "Switch this off if the mouse feels slow in the menus."
 msgstr "Ausschalten, wenn die Maus im Menü träge reagiert."

@@ -283,7 +283,8 @@ A key only steers as much as the corner needs, and more when it is held. "Easy s
 game settings switches this off. If it is still too hard, try "Help in corners" there.
 
 In the track editor: arrow keys or a click to move, enter or a second click to place, R to
-rotate, Tab for the next tile, Del to delete, and the mouse wheel to zoom. With the
+rotate, Tab for the next tile, Del to delete, V for a view from above, G for the grid, and
+the mouse wheel to zoom. The middle mouse button moves the view. With the
 gamepad: A places, X rotates, Y selects the next tile, Back is undo, Start is a test
 drive, and the right stick moves the camera.
 

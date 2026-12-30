@@ -1,4 +1,5 @@
 //The track editor raises and lowers the land. The real models of the tiles must fit together afterwards.
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -148,6 +149,25 @@ static int getNumWalls(CEditTrack &track, CDataManager &manager)
 	return ret;
 }
 
+//Is the grid of the editor on the land, and on the water?
+static bool isGridOnLand(CEditTrack &track, CDataManager &manager)
+{
+	const std::vector<SLandHeights> land = getLandHeights(track, manager);
+	for(int x = 0; x < track.m_L; x++)
+		for(int z = 0; z < track.m_W; z++)
+		{
+			const SHeights h = getHeights(track, manager, x, z);
+			const STile &tile = track.m_Track[track.m_H * (z + track.m_W * x)];
+			const bool water = getFile(manager, tile).mid(0, 11) == "tiles/water";
+			for(int k = 0; k < numCorners; k++)
+			{
+				const float expected = water ? std::max(h.h[k], VERTSIZE * tile.m_Z + 15.0f) : h.h[k];
+				if(std::fabs(land[z + track.m_W * x].corners[k] - expected) > 0.1) return false;
+			}
+		}
+	return true;
+}
+
 static void setTile(CEditTrack &track, CDataManager &manager, int x, int z, const char *file, int rotation = 0, int height = 0)
 {
 	STile tile;
@@ -190,6 +210,7 @@ int main(int argc, char *argv[])
 	check(change(5, 5, 1) && height == 1 && at(5, 5) == "horiz/0/1", "raise");
 	check(at(5, 6) == "diag2/0/0" && at(5, 4) == "diag2/2/0" && at(4, 4).mid(0, 5) == "diag1", "slopes and corners around it");
 	check(getNumGaps(track, manager) == 0, "a hill has no gaps");
+	check(isGridOnLand(track, manager), "the grid follows the hill");
 	check(change(5, 6, 1) && height == 1 && at(5, 6) == "horiz/0/1" && at(5, 7) == "diag2/0/0", "a slope becomes flat at its upper end");
 	check(change(5, 5, -1) && height == 0, "lower");
 	check(getNumGaps(track, manager) == 0, "still no gaps");
@@ -217,6 +238,7 @@ int main(int argc, char *argv[])
 	check(change(11, 10, -1) && at(11, 10) == "water1/0/-1" && at(12, 10) == "wateredge3/3/-1", "water flows into lower land");
 	check(at(10, 10) == "water1/0/-1" && getNumGaps(track, manager) == 0, "the lake has no gaps");
 	check(at(10, 9).mid(0, 9) == "wateredge", "also into the old shore");
+	check(isGridOnLand(track, manager), "the grid is on the water");
 	bool tooDeep = false;
 	check(!changeTerrain(track, manager, 10, 10, -1, height, &tooDeep) && tooDeep, "not deeper than the water");
 	check(change(10, 10, 1) && at(10, 10) == "horiz/0/0", "an island is dry");
@@ -255,6 +277,7 @@ int main(int argc, char *argv[])
 	}
 	printf("%d changes, %d layers\n", changed, track.m_H);
 	check(changed == 400 && gaps == 0, "mountains have no gaps");
+	check(isGridOnLand(track, manager), "the grid follows the mountains");
 	check(track.save("mountains.track"), "save");
 	CManager manager2;
 	CEditTrack saved(&manager2);

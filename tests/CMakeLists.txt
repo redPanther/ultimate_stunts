@@ -327,6 +327,11 @@ add_test(NAME tilelist
   COMMAND tilelisttest --conf=${CMAKE_CURRENT_BINARY_DIR}/tilelist/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tilelist)
 
+# The view of the track editor
+add_executable(editorcameratest editorcameratest.cpp)
+target_link_libraries(editorcameratest PRIVATE us_trackedit)
+add_test(NAME editorcamera COMMAND editorcameratest)
+
 # The track editor raises and lowers the land.
 add_executable(terraintest terraintest.cpp)
 target_link_libraries(terraintest PRIVATE us_trackedit)

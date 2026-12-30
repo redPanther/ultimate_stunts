@@ -927,6 +927,9 @@ msgstr "Grafikai stílus"
 msgid "Greek temple"
 msgstr "Görög templom"
 
+msgid "Grid"
+msgstr "Rács"
+
 msgid "Ground and water"
 msgstr "Talaj és víz"
 
@@ -1730,6 +1733,9 @@ msgstr "Hajó"
 msgid "Short"
 msgstr "Rövid"
 
+msgid "Show or hide the grid (key G)"
+msgstr "Rács megjelenítése vagy elrejtése (G billentyű)"
+
 msgid "Show stunt points"
 msgstr "Mutatványpontok mutatása"
 
@@ -1883,6 +1889,9 @@ msgstr "Mutatványpontok"
 
 msgid "Stunts"
 msgstr "Mutatványok"
+
+msgid "Switch between the view from above and the 3D view (key V)"
+msgstr "Váltás a felülnézet és a 3D nézet között (V billentyű)"
 
 msgid "Switch this off if the mouse feels slow in the menus."
 msgstr "Kapcsolja ki, ha az egér lassúnak tűnik a menükben."

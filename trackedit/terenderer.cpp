@@ -24,6 +24,7 @@
 #include "usmacros.h"
 #include "datafile.h"
 
+#include "terrain.h"
 #include "trackdocument.h"
 
 CTERenderer::CTERenderer()
@@ -72,6 +73,16 @@ void CTERenderer::update()
 
 	//set up viewport
 	CRenderer::update();
+	const CTECamera *view = (const CTECamera *)m_Camera;
+	if(view->isTopView())
+	{
+		//Without perspective; high tiles can also be above the camera
+		const float up = 0.5 * view->getViewHeight(), right = up * m_W / m_H, deep = 100.0 * TILESIZE;
+		glMatrixMode(GL_PROJECTION);
+		glLoadIdentity();
+		glOrtho(-right, right, -up, up, -deep, 2.5 * view->getViewHeight() + deep);
+		glMatrixMode(GL_MODELVIEW);
+	}
 	drawSky();
 
 	//Set the camera
@@ -125,6 +136,8 @@ void CTERenderer::update()
 	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, color);
 	glDisable(GL_TEXTURE_2D);
 	glDisable(GL_LIGHTING);
+
+	if(m_ShowGrid) drawGrid();
 
 	//The routes; also visible behind hills
 	glDisable(GL_DEPTH_TEST);
@@ -279,6 +292,52 @@ void CTERenderer::drawSky()
 	glPopAttrib();
 }
 
+//Thin lines between the tiles, that follow the hills
+void CTERenderer::drawGrid()
+{
+	const int length = m_TrackCache->m_L, width = m_TrackCache->m_W;
+	const std::vector<SLandHeights> heights = getLandHeights(*m_TrackCache, *theTrackDocument->m_DataManager);
+	auto line = [&](int x, int z, int from, int to)
+	{
+		static const float cornerX[] = {-0.5, 0.5, 0.5, -0.5}, cornerZ[] = {-0.5, -0.5, 0.5, 0.5};
+		const SLandHeights &h = heights[z + width * x];
+		for(int i : {from, to}) glVertex3f(TILESIZE * (x + cornerX[i]), h.corners[i], TILESIZE * (z + cornerZ[i]));
+	};
+
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT | GL_LINE_BIT);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE);
+	glLineWidth(1.0);
+	//The closer the lines are to each other, the weaker
+	const float tilePixels = m_H * TILESIZE / ((const CTECamera *)m_Camera)->getViewHeight();
+	const float alpha = std::clamp(0.2f + 0.0018f * tilePixels, 0.22f, 0.45f);
+	if(m_TrackCache->m_Environment.m_Winter) glColor4f(0.05, 0.1, 0.25, alpha);
+	else glColor4f(1.0, 1.0, 1.0, alpha);
+
+	//A bit above the land, or parts of the lines would be hidden by it
+	glPushMatrix();
+	glTranslatef(0.0, 0.2 + 0.004 * ((const CTECamera *)m_Camera)->getViewHeight(), 0.0);
+	glBegin(GL_LINES);
+	for(int x = 0; x < length; x++)
+		for(int z = 0; z < width; z++)
+		{
+			const SLandHeights &h = heights[z + width * x];
+			if(h.empty) continue;
+			line(x, z, 0, 1);
+			line(x, z, 3, 0);
+
+			//The next tile draws the same line, unless there is a step
+			const SLandHeights *right = x + 1 < length ? &heights[z + width * (x + 1)] : nullptr;
+			const SLandHeights *below = z + 1 < width ? &heights[z + 1 + width * x] : nullptr;
+			if(right == nullptr || right->empty || right->corners[0] != h.corners[1] || right->corners[3] != h.corners[2]) line(x, z, 1, 2);
+			if(below == nullptr || below->empty || below->corners[0] != h.corners[3] || below->corners[1] != h.corners[2]) line(x, z, 2, 3);
+		}
+	glEnd();
+	glPopMatrix();
+	glPopAttrib();
+}
+
 void CTERenderer::updateShadowMaps()
 {
 	if(m_Shader == nullptr || !m_Shader->hasShadows()) return;
@@ -327,16 +386,10 @@ bool CTERenderer::getTileAt(int x, int y, int &tileX, int &tileZ) const
 {
 	if(m_W == 0 || m_H == 0) return false;
 
-	//See CRenderer::update for the size of the view
-	float ys = 0.2 * (2.0 * y / m_H - 1.0), xs = 0.2 * (2.0 * x / m_W - 1.0) * m_W / m_H;
-	CVector direction = m_Camera->getOrientation() * CVector(xs, ys, -1.0);
-	CVector position = m_Camera->getPosition();
-	float height = VERTSIZE * theTrackDocument->getCursorY();
-	if(fabsf(direction.y) < 0.001) return false;
-	float t = (height - position.y) / direction.y;
-	if(t <= 0.0) return false;
+	CVector position;
+	const float level = VERTSIZE * theTrackDocument->getCursorY();
+	if(!((const CTECamera *)m_Camera)->getPointAt(2.0 * x / m_W - 1.0, 2.0 * y / m_H - 1.0, float(m_W) / m_H, level, position)) return false;
 
-	position += t * direction;
 	tileX = int(floorf(0.5 + position.x / TILESIZE));
 	tileZ = int(floorf(0.5 + position.z / TILESIZE));
 	const CTrack *track = theTrackDocument->getCurrentTrack();

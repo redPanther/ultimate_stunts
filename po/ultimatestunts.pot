@@ -928,6 +928,9 @@ msgstr ""
 msgid "Greek temple"
 msgstr ""
 
+msgid "Grid"
+msgstr ""
+
 msgid "Ground and water"
 msgstr ""
 
@@ -1731,6 +1734,9 @@ msgstr ""
 msgid "Short"
 msgstr ""
 
+msgid "Show or hide the grid (key G)"
+msgstr ""
+
 msgid "Show stunt points"
 msgstr ""
 
@@ -1883,6 +1889,9 @@ msgid "Stunt points"
 msgstr ""
 
 msgid "Stunts"
+msgstr ""
+
+msgid "Switch between the view from above and the 3D view (key V)"
 msgstr ""
 
 msgid "Switch this off if the mouse feels slow in the menus."

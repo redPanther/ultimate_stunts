@@ -5,7 +5,7 @@ can also drive on the track right away.
 
 ## The window
 
-- **Top:** new, load, import, save, exit, undo, redo, tiles, scenery, size, and "Test drive" if the editor
+- **Top:** new, load, import, save, exit, undo, redo, tiles, scenery, size, the view, the grid, and "Test drive" if the editor
   was started from the game.
 - **Left:** all tiles in groups, and the buttons for placing, turning and removing them. The compass is below.
 - **Middle:** the track. The blinking tile is what you get if you place it now.
@@ -27,10 +27,18 @@ can also drive on the track right away.
 | R | | X | turn the tile |
 | A | | | turn new tiles automatically, so that they fit to the road |
 | Q, E | drag | right stick | turn the view |
+| | drag with the middle button | | move the view |
+| V | "2D", "3D" | | view from above, or 3D view |
+| G | "Grid" | | show or hide the lines between the tiles |
 | +, - | wheel | LT, RT | zoom |
 | ctrl + Z, ctrl + shift + Z | | back | undo, redo |
 | T | | start | test drive |
 | esc | | B | exit |
+
+In the view from above, north is at the top, and nothing is hidden behind hills. There the left mouse button and the right
+stick also move the view, and Q and E turn it by a quarter. The first time, you see the whole track.
+
+After you have moved the view, it stays where it is, and only follows the cursor when that would leave the picture.
 
 ## Tiles
 

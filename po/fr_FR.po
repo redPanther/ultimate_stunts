@@ -928,6 +928,9 @@ msgstr "Style graphique"
 msgid "Greek temple"
 msgstr "Temple grec"
 
+msgid "Grid"
+msgstr "Grille"
+
 msgid "Ground and water"
 msgstr "Sol et eau"
 
@@ -1731,6 +1734,9 @@ msgstr "Bateau"
 msgid "Short"
 msgstr "Court"
 
+msgid "Show or hide the grid (key G)"
+msgstr "Afficher ou masquer la grille (touche G)"
+
 msgid "Show stunt points"
 msgstr "Afficher les points de cascade"
 
@@ -1884,6 +1890,9 @@ msgstr "Points de cascade"
 
 msgid "Stunts"
 msgstr "Cascades"
+
+msgid "Switch between the view from above and the 3D view (key V)"
+msgstr "Passer de la vue de dessus à la vue 3D et inversement (touche V)"
 
 msgid "Switch this off if the mouse feels slow in the menus."
 msgstr "À désactiver si la souris semble lente dans les menus."
