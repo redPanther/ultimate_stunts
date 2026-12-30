@@ -44,6 +44,7 @@ private:
 	};
 	std::vector<STracker> m_Trackers; //for every moving object
 
+	static void updateStatistics(CCar *car);
 	void updateProgress(CCar *car, STracker &tracker);
 	void updateSplits(CCar *car, STracker &tracker);
 	void updatePlaces();

@@ -16,6 +16,7 @@
 #ifndef MEDALVIEW_H
 #define MEDALVIEW_H
 
+#include "gamecore.h"
 #include "medals.h"
 #include "uidraw.h"
 #include "widget.h"
@@ -36,6 +37,16 @@ public:
 	EMedal m_Medal = eNoMedal, m_Best = eNoMedal; //of this race, and of all races with this car
 	float m_Time = -1.0; //of this race, negative: not finished
 	CString m_Car; //the medals are only for this one
+
+	int onRedraw() override;
+};
+
+//After a race: how fast it was, as in the original Stunts
+class CRaceSummary : public CWidget
+{
+public:
+	CGameCore::SResult m_Result;
+	bool m_Visible = false;
 
 	int onRedraw() override;
 };

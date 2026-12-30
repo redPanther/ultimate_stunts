@@ -99,6 +99,16 @@ int main(int argc, char *argv[])
 		else
 			check(counts[CCar::SStunts::eCorkscrew] == 1, "a corkscrew is recognised");
 		check(car->m_Stunts.points > 0, "that gives points");
+
+		const CCar::SRace &r = car->m_Race;
+		const float average = r.distance / (theWorld->m_LastTime - car->m_RuleStatus.startTime);
+		fprintf(stderr, "     average %.0f km/h, top speed %.0f km/h, %u jumps\n", 3.6 * average, 3.6 * r.topSpeed, r.numJumps);
+		check(average > 10.0 && r.topSpeed > average && r.topSpeed < 120.0 && r.numJumps < 20 && (r.numJumps > 0) == (counts[CCar::SStunts::eJump] > 0), "speeds and number of jumps");
+		check(r.impactSpeed == 0.0, "no impact without an accident");
+		const float before = car->m_Velocity.abs();
+		((CCar *)car)->m_RuleStatus.crash();
+		game.step(0.02);
+		check(fabs(car->m_Race.impactSpeed - before) < 0.01, "the speed of an accident");
 		game.stopGame(false);
 	}
 	{

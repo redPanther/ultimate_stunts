@@ -103,3 +103,24 @@ int CMedalPanel::onRedraw()
 	uiEnd();
 	return 0;
 }
+
+int CRaceSummary::onRedraw()
+{
+	if(!m_Visible) return 0;
+	enterArea();
+	uiBegin();
+	const float u = uiUnit(), w = m_W, h = m_H;
+	auto speed = [](float v) { return CString().format("%.0f km/h", 40, 3.6 * v); };
+	const std::vector<std::pair<CString, CString>> values = {
+		{_("Average speed"), speed(m_Result.averageSpeed)}, {_("Top speed"), speed(m_Result.topSpeed)},
+		{_("Impact speed"), m_Result.crashed ? speed(m_Result.impactSpeed) : CString("-")}, {_("Jumps"), CString(int(m_Result.numJumps))}};
+	const float width = w / values.size();
+	for(unsigned int i = 0; i < values.size(); i++)
+	{
+		const float x = (i + 0.5) * width;
+		uiTextFit(x, 0.72 * h, 11.0 * u, values[i].first, uiDimTextColor, 0.94 * width, eUICenter);
+		uiTextFit(x, 0.30 * h, 15.0 * u, values[i].second, uiTextColor, 0.94 * width, eUICenter);
+	}
+	uiEnd();
+	return 0;
+}

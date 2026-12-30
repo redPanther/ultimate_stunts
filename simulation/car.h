@@ -151,6 +151,11 @@ public:
 		unsigned int split = 0; //number of the last split time; 0 = none
 		float splitTime = 0.0, splitDelta = 0.0; //difference with the ghost
 		bool hasSplitDelta = false;
+
+		//For the page after the race; m/s and m
+		float topSpeed = 0.0, distance = 0.0, lastSpeed = 0.0, impactSpeed = 0.0; //impact: of the accident that wrecked the car
+		float airTime = 0.0;
+		unsigned int numJumps = 0;
 	} m_Race;
 
 	//Filled in by CStunts

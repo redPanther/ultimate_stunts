@@ -15,11 +15,15 @@
 
 
 #include "racestatus.h"
+#include <algorithm>
+
 #include "usmacros.h"
 #include "world.h"
 
 //Split times are given after every quarter of the track
 #define NUM_SPLITS 4
+
+#define MIN_JUMP_TIME 0.4 //s; not for every bump
 
 #define WRONG_WAY_SPEED 5.0 //m/s
 #define WRONG_WAY_TIME 1.5 //s; longer than the top of a looping takes
@@ -42,6 +46,13 @@ void CRaceStatus::update()
 {
 	if(theWorld->m_Paused || theWorld->m_LastTime <= 0.0) return;
 	if(m_Trackers.size() != theWorld->getNumObjects(CDataObject::eMovingObject)) return;
+
+	for(unsigned int i = 0; i < m_Trackers.size(); i++)
+	{
+		CMovingObject *mo = theWorld->getMovingObject(i);
+		if(mo->getType() == CMessageBuffer::car && !mo->m_Ghost) updateStatistics((CCar *)mo);
+	}
+
 	if(theWorld->getTrack()->m_Routes.empty() || theWorld->getTrack()->m_Routes[0].size() < 2) return;
 
 	for(unsigned int i = 0; i < m_Trackers.size(); i++)
@@ -52,6 +63,25 @@ void CRaceStatus::update()
 		updateSplits((CCar *)mo, m_Trackers[i]);
 	}
 	updatePlaces();
+}
+
+void CRaceStatus::updateStatistics(CCar *car)
+{
+	CCar::SRace &r = car->m_Race;
+	if(car->m_RuleStatus.state == CCarRuleStatus::eCrashed && r.impactSpeed == 0.0f) r.impactSpeed = r.lastSpeed;
+	if(car->m_RuleStatus.state != CCarRuleStatus::eRacing) return;
+
+	const float speed = car->m_Velocity.abs(), dt = theWorld->m_Lastdt;
+	r.lastSpeed = speed; //the accident has already changed the speed when we notice it
+	r.topSpeed = std::max(r.topSpeed, speed);
+	r.distance += dt * speed;
+	if(car->m_SimState == CCar::eFlying)
+	{
+		if(r.airTime < MIN_JUMP_TIME && r.airTime + dt >= MIN_JUMP_TIME) r.numJumps++;
+		r.airTime += dt;
+	}
+	else
+		r.airTime = 0.0;
 }
 
 void CRaceStatus::updateProgress(CCar *car, STracker &t)

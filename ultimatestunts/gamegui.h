@@ -224,6 +224,7 @@ protected:
 	CString m_MedalConditions;
 	std::vector<CString> m_MedalCars; //for every one in m_Players; "" if he can't win any
 	CMedalPanel *m_MedalPanel;
+	CRaceSummary *m_RaceSummary;
 	void prepareMedals(CMenu *loadingMenu);
 	void giveMedals();
 	CString getCarName(const CString &file) const; //the file if it isn't known

@@ -192,6 +192,9 @@ msgstr "Beim Start und wenn niemand das Menü benutzt."
 msgid "Automatic"
 msgstr "Automatik"
 
+msgid "Average speed"
+msgstr "Durchschnitt"
+
 msgid "Back"
 msgstr "Zurück"
 
@@ -1017,6 +1020,9 @@ msgstr "Ich hatte alles im Griff. Fast."
 msgid "Ice"
 msgstr "Eis"
 
+msgid "Impact speed"
+msgstr "Aufprall"
+
 msgid "Import"
 msgstr "Import"
 
@@ -1082,6 +1088,9 @@ msgstr "Schanze 1"
 
 msgid "Jump 2 (jump without ground below)"
 msgstr "Schanze 2 (ohne Boden darunter)"
+
+msgid "Jumps"
+msgstr "Sprünge"
 
 msgid "Just you wait!"
 msgstr "Na warte!"
