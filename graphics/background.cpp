@@ -17,7 +17,9 @@
 
 #include "usgl.h"
 
+#include <algorithm>
 #include <cmath>
+#include <vector>
 #include "pi.h"
 
 #include "lconfig.h"
@@ -61,6 +63,14 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 
 	m_Retro = isRetroStyle();
 	if(m_Retro) m_ShowGradient = false;
+
+	//The original always had the same sky. In the morning and in the evening, the horizon is yellow or red
+	if(m_Retro && m_ParamList.getValue("night", "false") != "true" && m_ParamList.getValue("cloudcover", "0.0").toFloat() <= 0.0 &&
+		m_SkyColor.z > 0.6 && m_HorizonSkyColor.x - m_HorizonSkyColor.z < 0.15)
+	{
+		m_SkyColor = CVector(0.49, 0.94, 0.94); //gets stronger in CRetroScreen
+		loadRetroClouds();
+	}
 
 	if(!m_Retro && theMainConfig->getValue("graphics", "realistic_sky") != "false" &&
 		theMainConfig->getValue("graphics", "shaders") != "false")
@@ -145,6 +155,8 @@ void CBackground::unload()
 
 	glDeleteTextures(1, &m_HorizonTex);
 	m_HorizonTex = 0;
+	if(m_RetroCloudTex != 0) glDeleteTextures(1, &m_RetroCloudTex);
+	m_RetroCloudTex = 0;
 
 	CTexture::unload();
 }
@@ -184,6 +196,7 @@ void CBackground::draw() const
 		glColor3f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z);
 
 		if(!m_Sky && !m_Retro) drawClouds();
+		if(m_RetroCloudTex != 0) drawRetroClouds();
 		drawGround();
 		glColor4f(m_EnvironmentColor.x, m_EnvironmentColor.y, m_EnvironmentColor.z, m_HorizonAlpha);
 		drawHorizon();
@@ -269,6 +282,82 @@ void CBackground::drawClouds() const
 	glTexCoord2f(drift, -tiling + drift);
 	glVertex3f(0.0, vmax, -hmax);
 
+	glEnd();
+}
+
+//Three white clouds with a gray lower side, one above the other in the picture
+#define NUM_CLOUD_SHAPES 3
+void CBackground::loadRetroClouds()
+{
+	struct SBall
+	{
+		float x, y, r; //the width is 1.0, the height 0.5
+	};
+	static const std::vector<SBall> shapes[NUM_CLOUD_SHAPES] = {
+		{{0.17, 0.17, 0.10}, {0.33, 0.25, 0.14}, {0.52, 0.29, 0.16}, {0.70, 0.24, 0.13}, {0.85, 0.17, 0.09}},
+		{{0.14, 0.15, 0.08}, {0.28, 0.20, 0.11}, {0.44, 0.17, 0.09}, {0.62, 0.25, 0.15}, {0.80, 0.20, 0.11}, {0.90, 0.15, 0.07}},
+		{{0.26, 0.19, 0.11}, {0.42, 0.27, 0.15}, {0.60, 0.23, 0.13}, {0.74, 0.17, 0.08}}};
+	const int w = theMainConfig->getValue("graphics", "retro_pixels") == "large" ? 32 : 64, h = w / 2;
+	const float bottom = 0.14, gray = 0.06;
+
+	std::vector<unsigned char> pixels(4 * w * h * NUM_CLOUD_SHAPES, 0);
+	for(int s = 0; s < NUM_CLOUD_SHAPES; s++)
+	{
+		auto isCloud = [&](float x, float y)
+		{
+			return y > bottom && std::any_of(shapes[s].begin(), shapes[s].end(), [&](const SBall &b)
+				{ return (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y) < b.r * b.r; });
+		};
+		for(int i = 0; i < w * h; i++)
+		{
+			const float x = (i % w + 0.5) / w, y = (i / w + 0.5) / w;
+			unsigned char *p = pixels.data() + 4 * (i + s * w * h);
+			const bool white = isCloud(x, y);
+			if(!white && !isCloud(x + 0.5 * gray, y + gray)) continue;
+			p[0] = white ? 255 : 178;
+			p[1] = white ? 255 : 174;
+			p[2] = white ? 255 : 168;
+			p[3] = 255;
+		}
+	}
+
+	if(m_RetroCloudTex == 0) glGenTextures(1, &m_RetroCloudTex);
+	glBindTexture(GL_TEXTURE_2D, m_RetroCloudTex);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h * NUM_CLOUD_SHAPES, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+}
+
+//Around the world, in different heights
+void CBackground::drawRetroClouds() const
+{
+	static const struct
+	{
+		float angle, height, width; //degrees; relative to the distance
+		int shape;
+	} clouds[] = {{12, 0.115, 0.12, 0}, {35, 0.075, 0.14, 1}, {58, 0.125, 0.10, 2}, {83, 0.085, 0.13, 0}, {106, 0.13, 0.14, 1}, {131, 0.075, 0.11, 2},
+		{154, 0.12, 0.12, 1}, {181, 0.08, 0.13, 0}, {207, 0.125, 0.11, 2}, {232, 0.07, 0.13, 1}, {258, 0.105, 0.12, 0}, {286, 0.08, 0.14, 1},
+		{311, 0.13, 0.11, 2}, {337, 0.075, 0.13, 0}}; //the mountains are up to 0.05 high
+	const float distance = 10.0;
+
+	glBindTexture(GL_TEXTURE_2D, m_RetroCloudTex);
+	glBegin(GL_QUADS);
+	for(const auto &c : clouds)
+	{
+		const float a = c.angle * M_PI / 180.0, w = 0.5 * c.width * distance, y = c.height * distance;
+		const float x = distance * sinf(a), z = -distance * cosf(a), dx = w * cosf(a), dz = w * sinf(a);
+		const float t0 = float(c.shape) / NUM_CLOUD_SHAPES, t1 = float(c.shape + 1) / NUM_CLOUD_SHAPES;
+		glTexCoord2f(0, t0);
+		glVertex3f(x - dx, y, z - dz);
+		glTexCoord2f(1, t0);
+		glVertex3f(x + dx, y, z + dz);
+		glTexCoord2f(1, t1);
+		glVertex3f(x + dx, y + w, z + dz);
+		glTexCoord2f(0, t1);
+		glVertex3f(x - dx, y + w, z - dz);
+	}
 	glEnd();
 }
 
