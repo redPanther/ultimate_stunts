@@ -117,6 +117,7 @@ def save(name, text, textures, parts, routes=''):
 
 
 GRASS = 'textures/grass2.jpg mu=0.9 roll=20'
+GRID = 'textures/roadgrid.png mu=1 roll=1'  # drives like a road
 SLOPE = '''
 [routes]
 
@@ -166,7 +167,7 @@ def arch_parts():
     They are only visible, so nobody gets caught in them, and the tile drives as before."""
     light = Part('Arches, light', 4, VISIBLE, (90, 135, 255), (84, 84, 252))
     dark = Part('Arches, dark', 4, VISIBLE, (40, 70, 205), (0, 0, 168))
-    hangers = Part('Hangers', 4, NEAR, (205, 210, 220), (168, 168, 168))
+    hangers = Part('Hangers', 4, NEAR, (255, 105, 255), (252, 84, 252))
     start, steps, thick = 4.0, 12, 1.1
     base = ramp_height(start) - 0.8  # at the lower side of the road
     long, high = start + HALF, LEVEL + 8.0 - base
@@ -193,14 +194,20 @@ def arch_parts():
 
 
 def make_ramps():
-    # On pillars
+    # On pillars. The upper half of the road is a grid, as in the original
     road, walls = ramp_parts(2)
+    grid = road.copy().clip(2, 0.0, False)
+    grid.name, grid.texture = 'Grid', 5
+    road.clip(2, 0.0, True)
     grass = Part('Grass', 0, SURFACE)
     grass.box(-HALF, HALF, 0, 0, -HALF, HALF, 60, 'Y')
     slab = Part('Slab', 3, SOLID)
     thick = 0.8
     foot = HALF - 2 * HALF * thick / LEVEL  # where the lower side comes out of the ground
     slab.add(*[(x, ramp_height(z) - thick, z, x / 8, z / 8) for x, z in ((-WALL, -HALF), (WALL, -HALF), (WALL, foot), (-WALL, foot))])
+    grid_below = Part('Grid below', 5, SOLID)
+    grid_below.polygons = [[(x, y, z, 0.5 + 0.5 * x / ROAD, (z + HALF) / 15) for x, y, z, _, _ in p] for p in slab.copy().clip(2, 0.0, False).polygons]
+    slab.clip(2, 0.0, True)
     slab.add(*[(x, y, -HALF, x / 8, -y / 8) for x, y in ((WALL, LEVEL - thick), (-WALL, LEVEL - thick), (-WALL, LEVEL), (WALL, LEVEL))])
     slab.add(*[(WALL, y, z, z / 8, -y / 8) for y, z in ((0, HALF), (0, foot), (LEVEL - thick, -HALF), (LEVEL, -HALF))])
     slab.add(*[(-WALL, y, z, z / 8, -y / 8) for y, z in ((LEVEL, -HALF), (LEVEL - thick, -HALF), (0, foot), (0, HALF))])
@@ -218,8 +225,8 @@ def make_ramps():
             pillars.box(x, x + 1.2, 0, ramp_height(z + 0.6) - thick + 0.05, z - 0.6, z + 0.6, 4, 'xXzZ')
         beam = ramp_height(z + 0.6) - thick
         pillars.box(-6.9, 6.9, beam - 0.9, beam + 0.05, z - 0.7, z + 0.7, 4, 'xXyzZ')
-    save('jump1-bridge', 'Ramp of a bridge', [GRASS, 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg scale=4', 'textures/concrete1.jpg', 'textures/whitetexture.jpg'],
-         [grass, road, walls, slab, foot_solid, foot_visible, pillars, *arch_parts()], SLOPE)
+    save('jump1-bridge', 'Ramp of a bridge', [GRASS, 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg scale=4', 'textures/concrete1.jpg', 'textures/whitetexture.jpg', GRID],
+         [grass, road, walls, slab, foot_solid, foot_visible, pillars, *arch_parts(), grid_below, grid], SLOPE)
 
     # Solid, like the bridge with walls to the ground
     road, walls = ramp_parts(2)
@@ -614,7 +621,7 @@ def make_loopings():
     write('looping-bottom', [road, grass, wall, cover])
 
     for level, name in ((1, 'looping-mid'), (2, 'looping-top')):
-        inside = Part('Inside', 0, SURFACE, untextured=gray, alpha=178)
+        inside = Part('Inside', 0, SURFACE, untextured=gray)  # a grid
         for a, b in zip(angles(level), angles(level)[1:]):
             va, vb = [min(k, 180 - k) / 22.5 for k in (a, b)]
             corners = [(*point(a, True), 0.0, va), (*point(a, False), 1.0, va), (*point(b, False), 1.0, vb), (*point(b, True), 0.0, vb)]

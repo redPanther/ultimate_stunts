@@ -1896,6 +1896,7 @@ Original license:
 ./textures:
 grass2.jpg
 pine.png
+roadgrid.png
 ------------------------
 Original author:
 	The Ultimate Stunts developers, made with tools/maketextures.py
@@ -3584,6 +3585,16 @@ corners.track
 ------------------------
 Original author:
 	CJP
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+default_1990.track
+------------------------
+Original author:
+	redPanther, rebuilt after the default track of Stunts (1990)
 Original project:
 	Ultimate Stunts
 Original license:

@@ -16,6 +16,7 @@ This will be version 1.1.0.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
 - **A rear mirror in every car:** when you see the road from inside the car, it hangs at the upper edge. Before, only imported cars had mirrors, and they lost them when the window was too wide or too narrow for their dashboard. You can switch it off in the graphics settings, "Rear mirrors".
 - **A better view in the track editor:** a map from above (key V), thin lines between the tiles (key G), and the middle mouse button moves the view. On the map, the left button does that too.
+- A new track, "default_1990": the default track of the original Stunts, rebuilt.
 
 ### Changed
 
@@ -27,7 +28,8 @@ This will be version 1.1.0.
 - New pictures for three backgrounds: the lake, the city, and the bay with palm beaches. Nobody knew who had made the old ones, and under which license.
 - New pictures for the grass, the pine trees, the clouds of the simple sky, and what cars reflect in the menu, for the same reason. The cars reflected the inside of a café.
 - The game, the track editor and the server only write errors to the console. Start them with `--debug` to see all messages, for example when you report a problem.
-- The ramps of bridges have blue arches at both sides, as in the original Stunts.
+- The ramps of bridges have blue arches with purple bars at both sides, as in the original Stunts. The upper half of their road is a grid.
+- Loopings are a steel grid now, except for their lowest part. They drive as before.
 
 ### Fixed
 
