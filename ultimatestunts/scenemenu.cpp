@@ -31,9 +31,9 @@ static const SUIColor white(0.97, 0.98, 1.0), dark(0.07, 0.08, 0.10), steel(0.52
 void CSceneMenu::open()
 {
 	m_DroppedFile = "";
+	if(!m_StyleKey) m_Selected = eDrive; //with this key, the player hasn't left the menu
 	m_StyleKey = false;
 	m_OpenTime = m_LastInput = SDL_GetTicks();
-	if(m_Selected >= eNumItems) m_Selected = eDrive;
 }
 
 //Where the road is in the picture, see CSceneCamera::viewFromBehind. Relative to the height of the window
