@@ -68,6 +68,9 @@ public:
 	bool m_TrackFailed = false; //the last one could not be loaded, for example because it is not finished
 	bool m_StuntMode;
 
+	//The next local games show the best race as a ghost car. Without it, a new best race is still saved
+	bool m_ShowGhost = true;
+
 	//The next local games are only to look at: they leave no replay, ghost or results
 	bool m_Demo = false;
 
