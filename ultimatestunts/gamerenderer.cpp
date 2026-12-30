@@ -1318,6 +1318,10 @@ void CGameRenderer::viewPillar(int x, int y, int /*cur_zpos*/)
 	if(dist < m_Settings.m_ReflectionDist)
 		refl = m_GraphicWorld->m_EnvMap;
 
+	//The edges of some models are up to 12 mm away from the edge of the tile, and the ground was visible there for moments
+	const float overlap = 1.0005; //15 mm at every side
+	glScalef(overlap, 1.0, overlap);
+
 	int pillarIndex = height * y + height * width * x;
 	int ynu = 0;
 	int rnu = 0;
