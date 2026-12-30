@@ -41,6 +41,7 @@ public:
 	CTEManager *m_DataManager;
 
 	CString m_Trackname;
+	CString m_FailedFile; //the constructor could not load this, and made a new track
 
 	void moveCursor(int x, int y, int z);
 

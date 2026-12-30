@@ -31,6 +31,7 @@ This will be version 1.1.0.
 
 ### Fixed
 
+- The track editor can open tracks again that aren't finished yet. Before, it could save them, but opening one ended the whole game. A damaged file gives a message and a new track now.
 - The red boards in corners stand higher behind walls, for example on bridges. Before, the wall hid a part of them.
 - The main menu has its landscape again when the selected track isn't finished yet. And "Drive!" says why such a track can't be used; before, nothing happened.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.

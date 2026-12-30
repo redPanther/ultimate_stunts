@@ -276,7 +276,18 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 	debugPrint("   Loaded track aray: total %d tiles\n", s);
 
 	//Fourth: loading the possible routes
+	if(!loadRoutes(tfile))
+	{
+		if(m_NeedsRoutes) return false;
+		m_Routes.clear();
+	}
 
+	debugPrint("   Succesfully loaded the track\n");
+	return true;
+}
+
+bool CTrack::loadRoutes(CDataFile &tfile)
+{
 	if(!findBeginTag(tfile)) //Find "BEGIN"
 	{
 		printf("Error: could not find the route section in the track file\n");
@@ -285,7 +296,7 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 
 	while(true)
 	{
-		line = tfile.readl();
+		const CString line = tfile.readl();
 		if(line == "END") break;
 		if(line == "\n")
 		{
@@ -422,7 +433,6 @@ bool CTrack::load(const CString &filename, const CParamList &list)
 		m_Routes.resize(m_Routes.size() - 1);
 	}
 
-	debugPrint("   Succesfully loaded the track\n");
 	return true;
 }
 

@@ -25,6 +25,7 @@
 
 CEditTrack::CEditTrack(CDataManager *manager) : CTrack(manager)
 {
+	m_NeedsRoutes = false; //an unfinished track can be saved, so it has to be possible to go on with it
 }
 
 CEditTrack::~CEditTrack()
