@@ -1431,6 +1431,8 @@ Original license:
 ------------------------
 
 clouds.rgba
+veil-clouds.png
+heaped-clouds.png
 spheremap.rgb
 ------------------------
 Original author:

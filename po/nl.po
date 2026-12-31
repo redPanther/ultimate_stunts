@@ -964,6 +964,9 @@ msgstr "Handrem"
 msgid "Hard"
 msgstr "Moeilijk"
 
+msgid "Heaped clouds"
+msgstr "Stapelwolken"
+
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Hallo, wereld!\n"
@@ -2193,6 +2196,9 @@ msgstr "Werk alle kanten in elk beeld bij."
 
 msgid "Uses shaders for better light and shadows."
 msgstr "Gebruikt shaders voor beter licht en betere schaduwen."
+
+msgid "Veil clouds"
+msgstr "Sluierwolken"
 
 msgid "Vertical sync"
 msgstr "Verticale synchronisatie"

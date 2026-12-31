@@ -964,6 +964,9 @@ msgstr "Frein à main"
 msgid "Hard"
 msgstr "Difficile"
 
+msgid "Heaped clouds"
+msgstr "Cumulus"
+
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Salut, le monde !\n"
@@ -2193,6 +2196,9 @@ msgstr "Actualise tous les côtés à chaque image."
 
 msgid "Uses shaders for better light and shadows."
 msgstr "Utilise des shaders pour une lumière et des ombres plus belles."
+
+msgid "Veil clouds"
+msgstr "Voiles de nuages"
 
 msgid "Vertical sync"
 msgstr "Synchro verticale"

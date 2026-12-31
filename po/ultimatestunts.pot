@@ -964,6 +964,9 @@ msgstr ""
 msgid "Hard"
 msgstr ""
 
+msgid "Heaped clouds"
+msgstr ""
+
 #, c-format
 msgid "Hello, world!\n"
 msgstr ""
@@ -2192,6 +2195,9 @@ msgid "Update all sides in every frame."
 msgstr ""
 
 msgid "Uses shaders for better light and shadows."
+msgstr ""
+
+msgid "Veil clouds"
 msgstr ""
 
 msgid "Vertical sync"

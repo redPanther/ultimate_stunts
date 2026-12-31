@@ -6,9 +6,11 @@
   grid    data/textures/roadgrid.png          a road made of steel, with holes
   steel   data/textures/steelgrid.png         the same grid without lines, for pipes and corkscrews
   clouds  data/environment/clouds.rgba        clouds, for the simple sky
+  veil    data/environment/veil-clouds.png    thin high clouds, stretched by the wind
+  heaps   data/environment/heaped-clouds.png  single white clouds of a summer day
   sphere  data/environment/spheremap.rgb      what cars reflect, when nothing better is available
 
-Use: tools/maketextures.py [NAME...]. The sides of the first five fit together. Needs numpy and Pillow.
+Use: tools/maketextures.py [NAME...]. The sides fit together, except for the last one. Needs numpy and Pillow.
 """
 import os
 import struct
@@ -208,6 +210,67 @@ def clouds(filename):
     write_sgi(filename, np.dstack([pixels(color), pixels(250 * thick)]))
 
 
+def veil(filename):
+    size = 1024
+    rng = np.random.default_rng(8)
+
+    def streaks(length, width, power):  # waves that are long in one direction
+        f = np.fft.fftfreq(size) * size
+        fx, fy = np.meshgrid(f, f)
+        r = np.hypot((fx + fy) * length, (fx - fy) * width)
+        waves = np.where(r > 0, 1 / np.maximum(r, 1) ** power, 0) * (np.hypot(fx, fy) < size / 5)
+        n = np.real(np.fft.ifft2(np.fft.fft2(rng.normal(size=(size, size))) * waves))
+        return n / n.std()
+
+    y, x = np.mgrid[0:size, 0:size]
+    # The wind bends the streaks
+    dx, dy = (np.rint(22 * noise(rng, size, 150, 700, 2.0)).astype(int) for _ in range(2))
+    fibers = streaks(6.0, 0.7, 1.5)[(y + dy) % size, (x + dx) % size]
+    areas = noise(rng, size, 180, 800, 1.6)
+    thick = smoothstep(-1.1, 2.4, 1.15 * fibers + 0.45 * areas) * smoothstep(-1.7, 0.9, areas)
+    color = mix((226, 233, 244), (255, 255, 253), smoothstep(0.1, 0.8, thick))
+    Image.fromarray(np.dstack([pixels(color), pixels(215 * thick)])).save(filename, optimize=True)
+
+
+def heaps(filename):
+    size = 1024
+    rng = np.random.default_rng(12)
+    height = np.zeros((size, size))
+    clouds = []
+    for _ in range(4000):
+        m, big = rng.uniform(0, size, 2), rng.choice((24, 34, 50, 78, 110), p=(0.1, 0.1, 0.2, 0.3, 0.3))
+        near = [np.hypot(*((m - o[0] + size / 2) % size - size / 2)) for o in clouds]
+        if all(d > 0.80 * (big + o[1]) + 8 for d, o in zip(near, clouds)):
+            clouds.append((m, big))
+    for m, big in clouds:
+        # Some heaps side by side, and every heap consists of many balls: large ones in the middle, small ones at the edge
+        turn = rng.uniform(0, np.pi)
+        for _ in range(rng.integers(3, 6) if big < 60 else rng.integers(6, 10)):
+            along, across = rng.uniform(-0.75, 0.75) * big, rng.normal(0, 0.24) * big
+            heap = big * rng.uniform(0.22, 0.48)
+            hy, hx = m + along * np.array((np.sin(turn), np.cos(turn))) + across * np.array((np.cos(turn), -np.sin(turn)))
+            for _ in range(35):
+                a, far = rng.uniform(0, 2 * np.pi), rng.uniform(0, 1) ** 0.6
+                cy, cx = hy + np.sin(a) * far * heap, hx + np.cos(a) * far * heap
+                r = heap * (0.55 - 0.32 * far) * rng.uniform(0.6, 1.2)
+                k = int(r) + 1
+                oy, ox = np.mgrid[-k:k + 1, -k:k + 1]
+                inside = r * r - oy * oy - ox * ox
+                ball = np.sqrt(np.clip(inside, 0, None)) + 0.7 * heap * (1 - far) * (inside > 0)
+                place = np.ix_((oy[:, 0] + int(cy)) % size, (ox[0] + int(cx)) % size)
+                height[place] = np.maximum(height[place], ball)
+    f = np.fft.fftfreq(size)
+    blur = [np.exp(-2 * (np.pi * s) ** 2 * (f[:, None] ** 2 + f[None, :] ** 2)) for s in (2.5, 9)]
+    fine = noise(rng, size, 3, 70, 1.5)
+    soft, wide = (np.real(np.fft.ifft2(np.fft.fft2(height) * b)) for b in blur)
+    # Torn edges
+    thick = smoothstep(3, 17, soft + 4.5 * fine * smoothstep(0, 6, wide))
+    slope = sum(np.roll(h, (-3, -3), (0, 1)) - np.roll(h, (3, 3), (0, 1)) for h in (soft + 1.2 * fine, wide))
+    light = np.clip(0.86 + 0.020 * slope - 0.42 * smoothstep(12, 60, wide), 0, 1)
+    color = mix((140, 152, 176), (255, 254, 250), light)
+    Image.fromarray(np.dstack([pixels(color), pixels(252 * thick)])).save(filename, optimize=True)
+
+
 def sphere(filename):
     size, scale = 256, 2
     big = size * scale
@@ -241,6 +304,8 @@ PICTURES = {
     'grid': (grid, 'data/textures/roadgrid.png'),
     'steel': (lambda filename: grid(filename, lines=False), 'data/textures/steelgrid.png'),
     'clouds': (clouds, 'data/environment/clouds.rgba'),
+    'veil': (veil, 'data/environment/veil-clouds.png'),
+    'heaps': (heaps, 'data/environment/heaped-clouds.png'),
     'sphere': (sphere, 'data/environment/spheremap.rgb'),
 }
 

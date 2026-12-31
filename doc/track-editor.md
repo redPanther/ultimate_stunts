@@ -70,7 +70,11 @@ still choose another time of day and weather for a race.
 
 For the clouds and the background, you see all pictures and choose one. Your own ones (`.png`, `.jpg`) appear there too when you
 put them into the folder `environment` in the folder for saved data. If the name contains "clouds" or "horizon", they are only
-in the list that fits. A background is four times as wide as high, with a transparent sky.
+in the list that fits. A background is four times as wide as high, with a transparent sky. A picture of clouds is square, with
+a transparent sky too, and its sides should fit together.
+
+You see the chosen clouds in clear weather. When it is cloudy, foggy or rainy, the clouds are gray, and the "Retro" graphics
+always have the clouds of the original Stunts.
 
 "Size" asks for every side how many rows are added. A negative number removes rows.
 

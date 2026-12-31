@@ -52,7 +52,17 @@ static CVector getGroundColor(const RGBImageRec &image)
 
 bool CBackground::load(const CString &filename, const CParamList &list)
 {
-	if(!CTexture::load(filename, list)) return false;
+	//The normal clouds are calculated in the realistic sky, which looks better than their picture
+	const bool isNormalSky = filename == "environment/clouds.rgba";
+
+	//Other pictures need more pixels than the background, because they fill the whole sky
+	CParamList skyList = list;
+	if(!isNormalSky && list.getValue("sizex", "256").toInt() == 512)
+	{
+		skyList.setValue("sizex", "1024");
+		skyList.setValue("sizey", "1024");
+	}
+	if(!CTexture::load(filename, skyList)) return false;
 
 	m_ShowGradient = theMainConfig->getValue("graphics", "shadows_smooth") == "true";
 
@@ -63,6 +73,11 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 
 	m_Retro = isRetroStyle();
 	if(m_Retro) m_ShowGradient = false;
+	if(!isNormalSky && !m_Retro && m_TextureSmooth)
+	{
+		glBindTexture(GL_TEXTURE_2D, m_Texture);
+		setMipmapFilter(); //far away clouds would become single dots
+	}
 
 	//The original always had the same sky. In the morning and in the evening, the horizon is yellow or red
 	if(m_Retro && m_ParamList.getValue("night", "false") != "true" && m_ParamList.getValue("cloudcover", "0.0").toFloat() <= 0.0 &&
@@ -77,11 +92,15 @@ bool CBackground::load(const CString &filename, const CParamList &list)
 	{
 		if(!m_Sky) m_Sky = std::make_unique<CSky>();
 		if(m_Sky->init())
+		{
+			const bool usePicture = !isNormalSky && getSizeX() > 4 && getSizeY() > 4;
+			m_Sky->setCloudPicture(usePicture ? m_Texture : 0);
 			m_Sky->setEnvironment(
 				m_ParamList.getValue("lightdir", "0,-1,0").toVector(),
 				m_HorizonSkyColor, m_FogColor,
 				m_ParamList.getValue("night", "false") == "true",
 				m_ParamList.getValue("cloudcover", "0.0").toFloat());
+		}
 		else
 			m_Sky.reset();
 	}

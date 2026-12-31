@@ -18,6 +18,7 @@ This will be version 1.1.0.
 - **A rear mirror in every car:** when you see the road from inside the car, it hangs at the upper edge. Before, only imported cars had mirrors, and they lost them when the window was too wide or too narrow for their dashboard. You can switch it off in the graphics settings, "Rear mirrors".
 - **A better view in the track editor:** a map from above (key V), thin lines between the tiles (key G), and the middle mouse button moves the view. On the map, the left button does that too.
 - Track editor, "Scenery": choose the clouds and the background from a list with pictures, instead of typing the name of a file. Your own pictures can be there too. (See [Track editor](doc/track-editor.md).)
+- Two new kinds of clouds for tracks: thin veil clouds, and the white heaped clouds of a summer day.
 - A new setting of the server program, `readyTimeout`: how long a race waits for somebody who doesn't answer. (See [Playing over a network](doc/network.md).)
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
@@ -56,6 +57,7 @@ This will be version 1.1.0.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
 - Cars rocked all the time in the spirals that go up like in a parking garage. Their road is smooth now.
 - Banked corners shook fast cars, because they consisted of a few large plates with a sharp bend in the middle. They are round and smooth now, and so is the road before and after them.
+- The clouds that a track has chosen can be seen with the realistic sky too. Before, all tracks had the same ones there.
 - Thin lines and dots don't flash any more between two parts of the road.
 - At the finish, the game only says that others are still driving when that is true. Before, it also did when you were alone.
 - Loopings are round now. Before, they had 32 flat plates, and shook fast cars.

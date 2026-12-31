@@ -963,6 +963,9 @@ msgstr "Kézifék"
 msgid "Hard"
 msgstr "Nehéz"
 
+msgid "Heaped clouds"
+msgstr "Gomolyfelhők"
+
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Helló világ!\n"
@@ -2192,6 +2195,9 @@ msgstr "Minden oldal frissítése minden képkockában."
 
 msgid "Uses shaders for better light and shadows."
 msgstr "Shadereket használ a szebb fényekhez és árnyékokhoz."
+
+msgid "Veil clouds"
+msgstr "Fátyolfelhők"
 
 msgid "Vertical sync"
 msgstr "Függőleges szinkron"
