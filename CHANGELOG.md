@@ -22,6 +22,7 @@ This will be version 1.1.0.
 - A new setting of the server program, `readyTimeout`: how long a race waits for somebody who doesn't answer. (See [Playing over a network](doc/network.md).)
 - **Starting grid:** "Race" in the main menu shows six places at the start. Click on computer players and drivers to let them take part, and click again to remove them. Alone, it is a time trial. Everybody stays in the list, so you don't have to set them up again. The track, car, rules and network game are there too, and "Drive!" starts the same race again.
 - **Six opponents with faces**, as in the original Stunts: Bernie, Otto, Joe, Cherry, Helen and Skid. Each of them drives differently: Otto is afraid of heights, for example, and Joe is careful on straight roads. You can add your own ones. There is a picture of all of them in the credits.
+- **A profile for every driver:** races, wins, distance, medals, and how often each opponent was faster or slower. Every driver has own medals, an own career and an own championship now, so friends can play on the same computer. "Drivers" in the main menu, then "Profile". What you have reached so far belongs to your first driver; the statistics start from zero.
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
 - A new song in the car radio, "Race against the machine".
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.

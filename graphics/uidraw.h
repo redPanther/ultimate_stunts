@@ -88,6 +88,9 @@ void uiLogo(float x, float y, float w, float alpha = 1.0);
 //file: without extension. There are two of them: .jpg, and _retro.png with large pixels.
 void uiPicture(const CString &file, float x, float y, float w, float h, float alpha = 1.0);
 
+//A driver without a picture; r: radius
+void uiHelmet(float x, float y, float r, const SUIColor &color);
+
 //The needle of a meter: from the origin upwards, and a shorter part downwards
 void uiNeedle(float length, float tail, float halfWidth, const SUIColor &color);
 

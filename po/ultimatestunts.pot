@@ -124,6 +124,9 @@ msgstr ""
 msgid "Against %s"
 msgstr ""
 
+msgid "Against the opponents"
+msgstr ""
+
 msgid "Air spin"
 msgstr ""
 
@@ -648,6 +651,10 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
+#, c-format
+msgid "Delete %s, with the career, medals and statistics?"
+msgstr ""
+
 msgid "Delete this player"
 msgstr ""
 
@@ -688,6 +695,9 @@ msgid "Difficulty"
 msgstr ""
 
 msgid "Display lists"
+msgstr ""
+
+msgid "Distance"
 msgstr ""
 
 msgid "Do you really want to give up?"
@@ -1121,6 +1131,9 @@ msgstr ""
 msgid "Jumps"
 msgstr ""
 
+msgid "Jumps / wrecked cars"
+msgstr ""
+
 msgid "Just you wait!"
 msgstr ""
 
@@ -1403,6 +1416,9 @@ msgstr ""
 msgid "Not possible: this would be deeper than the water"
 msgstr ""
 
+msgid "Not started yet"
+msgstr ""
+
 msgid "Now"
 msgstr ""
 
@@ -1552,6 +1568,9 @@ msgstr ""
 msgid "Professional league"
 msgstr ""
 
+msgid "Profile"
+msgstr ""
+
 msgid "Programmers:"
 msgstr ""
 
@@ -1634,6 +1653,9 @@ msgid "Reflections: all cars"
 msgstr ""
 
 msgid "Reflections: all sides"
+msgstr ""
+
+msgid "Rename"
 msgstr ""
 
 #, c-format
@@ -2353,6 +2375,9 @@ msgstr ""
 msgid "Wide corner, mid section (Dirt)"
 msgstr ""
 
+msgid "Wins"
+msgstr ""
+
 msgid "With headlights."
 msgstr ""
 
@@ -2360,6 +2385,12 @@ msgid "With modern lighting."
 msgstr ""
 
 msgid "Without modern lighting."
+msgstr ""
+
+msgid "Won : lost"
+msgstr ""
+
+msgid "Won championships"
 msgstr ""
 
 msgid "World cup"

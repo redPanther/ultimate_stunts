@@ -217,6 +217,8 @@ in the menu, switch them off in the settings.
   switches it off, or shows it every day.
 - **Medals:** gold, silver and bronze in a race. A computer player sets the times for every track
   and car. They are shown after the race and in the list of the tracks.
+- **Drivers:** everybody who plays on this computer has a profile with statistics, medals, a career and a
+  championship. The first driver on the starting grid drives them, and can be changed there.
 - **Track list:** the tracks are in groups: favorites, those of the game, your own ones, and every imported
   track pack. Tab changes the group, the space bar marks a favorite, F5 picks any track of the group.
   On a gamepad: LT and RT, X, and Y.

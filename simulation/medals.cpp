@@ -126,32 +126,45 @@ SMedalTimes CMedals::getTimes(const CString &track, const CString &car, const CS
 	return e.times;
 }
 
-EMedal CMedals::addTime(const CString &track, const CString &car, const CString &handling, const CString &conditions, float time)
+EMedal CMedals::addTime(const CString &track, const CString &car, const CString &handling, const CString &conditions, float time, unsigned int driver)
 {
 	const int i = find(track, car, getVariant(handling, conditions));
 	if(i < 0) return eNoMedal;
 	const EMedal medal = m_Entries[i].times.getMedal(time);
-	m_Entries[i].medal = std::max(m_Entries[i].medal, medal);
+	if(medal > m_Entries[i].getMedal(driver)) m_Entries[i].medals[driver] = medal;
 	return medal;
 }
 
-EMedal CMedals::getMedal(const CString &track, const CString &car, const CString &handling, const CString &conditions) const
+EMedal CMedals::getMedal(const CString &track, const CString &car, const CString &handling, const CString &conditions, unsigned int driver) const
 {
 	const int i = find(track, car, getVariant(handling, conditions));
-	return i < 0 ? eNoMedal : m_Entries[i].medal;
+	return i < 0 ? eNoMedal : m_Entries[i].getMedal(driver);
 }
 
-EMedal CMedals::getBestMedal(const CString &track, const CString &handling) const
+EMedal CMedals::getBestMedal(const CString &track, const CString &handling, unsigned int driver) const
 {
 	EMedal ret = eNoMedal;
 	for(const SEntry &e : m_Entries)
-		if(e.medal > ret && e.track == track && (e.variant == handling || e.variant == handling + "-rain")) ret = e.medal;
+		if(e.track == track && (e.variant == handling || e.variant == handling + "-rain")) ret = std::max(ret, e.getMedal(driver));
 	return ret;
+}
+
+unsigned int CMedals::count(EMedal medal, unsigned int driver) const
+{
+	return std::count_if(m_Entries.begin(), m_Entries.end(), [medal, driver](const SEntry &e)
+		{ return e.getMedal(driver) == medal; });
+}
+
+void CMedals::removeDriver(unsigned int driver)
+{
+	for(SEntry &e : m_Entries) e.medals.erase(driver);
 }
 
 void CMedals::removeTrack(const CString &track)
 {
-	m_Entries.erase(std::remove_if(m_Entries.begin(), m_Entries.end(), [&track](const SEntry &e) { return e.track == track; }), m_Entries.end());
+	m_Entries.erase(std::remove_if(m_Entries.begin(), m_Entries.end(), [&track](const SEntry &e)
+						{ return e.track == track; }),
+		m_Entries.end());
 }
 
 /*
@@ -167,6 +180,7 @@ bool CMedals::load(const CString &filename)
 	CDataFile f(filename);
 	if(f.readl() != HEADER) return false;
 
+	bool valid = false; //the last line with times
 	const int maxLines = 100000;
 	for(int i = 0; i < maxLines; i++)
 	{
@@ -179,6 +193,15 @@ bool CMedals::load(const CString &filename)
 			line = line.mid(tab + 1);
 		}
 		parts.push_back(line);
+
+		//The other drivers. Older versions ignore these lines
+		if(parts.size() == 3 && parts[0] == "medal")
+		{
+			const int driver = parts[1].toInt(), won = parts[2].toInt();
+			if(valid && driver > 1 && won > eNoMedal && won <= eGoldMedal) m_Entries.back().medals[driver] = EMedal(won);
+			continue;
+		}
+		valid = false;
 		if(parts.size() != 8) continue;
 
 		SEntry e;
@@ -192,8 +215,9 @@ bool CMedals::load(const CString &filename)
 		const int medal = parts[7].toInt();
 		const SMedalTimes &t = e.times;
 		if(!(t.gold > 0.0 && t.gold <= t.silver && t.silver <= t.bronze && t.bronze < 1e5) || medal < eNoMedal || medal > eGoldMedal) continue;
-		e.medal = EMedal(medal);
+		if(medal != eNoMedal) e.medals[1] = EMedal(medal);
 		m_Entries.push_back(e);
+		valid = true;
 	}
 	return true;
 }
@@ -208,7 +232,9 @@ bool CMedals::save(const CString &filename) const
 		//A newer version could find a way to the finish, so it tries that again
 		if(!e.times.exist()) continue;
 		f.writel(e.track + "\t" + e.car + "\t" + e.variant + "\t" +
-			CString().format("%08x\t%.2f\t%.2f\t%.2f\t%d", 100, e.checksum, e.times.gold, e.times.silver, e.times.bronze, int(e.medal)));
+			CString().format("%08x\t%.2f\t%.2f\t%.2f\t%d", 100, e.checksum, e.times.gold, e.times.silver, e.times.bronze, int(e.getMedal(1))));
+		for(const auto &[driver, medal] : e.medals)
+			if(driver != 1) f.writel(CString().format("medal\t%u\t%d", 60, driver, int(medal)));
 	}
 	f.writel("END");
 	f.close();

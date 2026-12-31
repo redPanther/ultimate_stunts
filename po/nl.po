@@ -124,6 +124,9 @@ msgstr "Reclamevlag"
 msgid "Against %s"
 msgstr "Tegen %s"
 
+msgid "Against the opponents"
+msgstr "Tegen de tegenstanders"
+
 msgid "Air spin"
 msgstr "Draai in de lucht"
 
@@ -648,6 +651,10 @@ msgstr "Standaard"
 msgid "Delete"
 msgstr "Verwijderen"
 
+#, c-format
+msgid "Delete %s, with the career, medals and statistics?"
+msgstr "%s verwijderen, met carrière, medailles en statistieken?"
+
 msgid "Delete this player"
 msgstr "Verwijder deze speler"
 
@@ -689,6 +696,9 @@ msgstr "Moeilijkheid"
 
 msgid "Display lists"
 msgstr "Display lists"
+
+msgid "Distance"
+msgstr "Afstand"
 
 msgid "Do you really want to give up?"
 msgstr "Wilt u echt opgeven?"
@@ -1121,6 +1131,9 @@ msgstr "Schans 2 (zonder grond eronder)"
 msgid "Jumps"
 msgstr "Sprongen"
 
+msgid "Jumps / wrecked cars"
+msgstr "Sprongen / wrakken"
+
 msgid "Just you wait!"
 msgstr "Wacht maar!"
 
@@ -1403,6 +1416,9 @@ msgstr "Niet mogelijk: alleen gras, oevers en rechte wegen kunnen een helling wo
 msgid "Not possible: this would be deeper than the water"
 msgstr "Niet mogelijk: dit zou dieper zijn dan het water"
 
+msgid "Not started yet"
+msgstr "Nog niet begonnen"
+
 msgid "Now"
 msgstr "Nu"
 
@@ -1552,6 +1568,9 @@ msgstr "Prijzen"
 msgid "Professional league"
 msgstr "Profliga"
 
+msgid "Profile"
+msgstr "Profiel"
+
 msgid "Programmers:"
 msgstr "Programmeurs:"
 
@@ -1635,6 +1654,9 @@ msgstr "Reflecties: alle auto's"
 
 msgid "Reflections: all sides"
 msgstr "Reflecties: alle kanten"
+
+msgid "Rename"
+msgstr "Hernoemen"
 
 #, c-format
 msgid "Repair (%d%% damage)"
@@ -2353,6 +2375,9 @@ msgstr "Wijde bocht, middenstuk"
 msgid "Wide corner, mid section (Dirt)"
 msgstr "Wijde bocht, middenstuk (zand)"
 
+msgid "Wins"
+msgstr "Overwinningen"
+
 msgid "With headlights."
 msgstr "Met koplampen."
 
@@ -2361,6 +2386,12 @@ msgstr "Met moderne belichting."
 
 msgid "Without modern lighting."
 msgstr "Zonder moderne belichting."
+
+msgid "Won : lost"
+msgstr "Gewonnen : verloren"
+
+msgid "Won championships"
+msgstr "Gewonnen kampioenschappen"
 
 msgid "World cup"
 msgstr "Wereldbeker"

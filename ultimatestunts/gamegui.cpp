@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include <algorithm>
+#include <set>
 #include <cstdio>
 #include <functional>
 #include <cstdlib>
@@ -59,6 +60,7 @@
 #include "hiscorefile.h"
 
 #define MEDALS_FILE "medals.txt"
+#define DRIVERS_FILE "drivers.txt"
 #define TRACKGROUPS_FILE "tracklist.txt"
 
 CUSCore *_USGameCore = nullptr;
@@ -296,6 +298,7 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	SPlayerDescr pd;
 	pd.name = _("Anonymous");
 	pd.isHuman = true;
+	pd.driver = 1;
 	pd.carColor = CVector(1, 0, 0); //default: red
 	pd.automaticGearbox = true;
 	for(unsigned int i = 0; i < m_CarFiles.size(); i++)
@@ -357,6 +360,8 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	addMenu(m_ReplayPage, new CLongMenu, 0.0, 0.0, 1.0, 1.0);
 	m_StartGrid = new CStartGrid;
 	addFullPage(m_StartGridPage, m_StartGrid);
+	m_DriverProfile = new CDriverProfile;
+	addFullPage(m_DriverProfilePage, m_DriverProfile);
 
 	//The player and car pages have a view of the car
 	m_CarViewer = new CCarViewer(m_GameCore->getGraphicWorld());
@@ -417,9 +422,9 @@ CGameGUI::CGameGUI(CGameWinSystem *winsys) : CGUI(winsys)
 	carPreview->m_Menu = addMenu(m_CareerPage, new CLongMenu, 0.0, 0.0, 0.48, 1.0);
 	addMenu(m_CareerRacesPage, new CMenu, 0.0, 0.0, 1.0, 1.0)->m_Columns = {0.0, 0.26, 0.50, 0.80};
 	m_CareerLeague = 0;
-	m_Career.load("career.txt");
-	m_Championship.load("championship.txt");
+	loadDriver();
 	m_Medals.load(MEDALS_FILE);
+	m_DriverStats.load(DRIVERS_FILE);
 	m_TrackGroups.load(TRACKGROUPS_FILE);
 
 	addWidget(m_CreditsPage, new CDriversPicture, 0.0, 0.0, 0.52, 1.0);
@@ -658,6 +663,7 @@ void CGameGUI::start()
 	CString section = theMainConfig->getValue("user_interface", "demo") == "false" ? "mainmenu" : "demo";
 	while(true)
 	{
+		loadDriver();
 		updateMenuTexts();
 
 		if(section == "mainmenu")
@@ -696,6 +702,8 @@ void CGameGUI::start()
 			section = viewReplay();
 		else if(section == "playermenu")
 			section = viewPlayerMenu();
+		else if(section == "driverprofile")
+			section = viewDriverProfile();
 		else if(section == "carmenu")
 			section = viewCarMenu();
 		else if(section == "optionsmenu")
@@ -761,6 +769,7 @@ void CGameGUI::loadPlayers()
 			}
 		const SCharacter *character = d.isHuman ? nullptr : findCharacter(d.name);
 		if(character != nullptr) d.name = character->name;
+		d.driver = d.isHuman ? p.driver : 0;
 		d.place = p.place;
 		if(d.place < 0) d.place = m_PlayerDescr.size() + 1; //from an older version, where everybody took part
 
@@ -790,6 +799,14 @@ void CGameGUI::loadPlayers()
 		d.place = getFreePlace();
 		m_PlayerDescr.insert(m_PlayerDescr.begin(), d);
 	}
+	//In a file of an older version, nobody has a number. The first driver gets the career and the medals from there
+	std::set<unsigned int> numbers;
+	for(std::vector<SPlayerDescr> *players : {&m_PlayerDescr, &m_Bench})
+		for(SPlayerDescr &d : *players)
+			if(d.isHuman && !numbers.insert(d.driver).second) d.driver = 0;
+	for(std::vector<SPlayerDescr> *players : {&m_PlayerDescr, &m_Bench})
+		for(SPlayerDescr &d : *players)
+			if(d.isHuman && d.driver == 0) d.driver = getNewDriver();
 	if(m_SavedPlayers.m_Track != "") m_TrackFile = m_SavedPlayers.m_Track;
 }
 
@@ -807,6 +824,7 @@ void CGameGUI::savePlayers()
 			p.isHuman = d.isHuman;
 			p.automaticGearbox = d.automaticGearbox;
 			p.place = d.place;
+			p.driver = d.driver;
 			list.m_Players.push_back(p);
 		}
 	if(list == m_SavedPlayers) return;
@@ -1503,6 +1521,8 @@ CString CGameGUI::viewStartGrid()
 		case CStartGrid::eEdit:
 			m_SelectedPlayer = people[number].second.player;
 			m_AfterCarMenu = "startgrid";
+			m_DriverProfile->m_Button = m_DriverProfile->m_Buttons.size() - 1;
+			if(people[number].first.human) return "driverprofile";
 			return people[number].second.character != nullptr ? "carmenu" : "playermenu";
 		case CStartGrid::eNew: return addPerson(m_StartGrid->m_Drivers);
 		case CStartGrid::eTrack:
@@ -1543,6 +1563,7 @@ CString CGameGUI::addPerson(bool human)
 	SPlayerDescr d = m_PlayerDescr[0];
 	d.name = name;
 	d.isHuman = human;
+	d.driver = human ? getNewDriver() : 0;
 	d.automaticGearbox = true;
 	d.carColor = m_CarFiles[d.carIndex].defaultColor;
 	d.place = 0;
@@ -1553,7 +1574,8 @@ CString CGameGUI::addPerson(bool human)
 		m_Bench.push_back(d);
 		m_SelectedPlayer = m_PlayerDescr.size() + m_Bench.size() - 1;
 	}
-	return "playermenu"; //to choose the car
+	m_DriverProfile->m_Button = 1;
+	return human ? "driverprofile" : "playermenu"; //to choose the car
 }
 
 CString CGameGUI::viewRaceSetup()
@@ -1643,6 +1665,11 @@ CString CGameGUI::viewChampionship()
 	bool ok = m_WinSys->runLoop(this);
 	if(finished)
 	{
+		if(ranking[0] == 0)
+		{
+			m_DriverStats.addCup(m_LoadedDriver);
+			saveDriverStats();
+		}
 		m_Championship.stop();
 		saveChampionship();
 		return "mainmenu";
@@ -1686,7 +1713,7 @@ CString CGameGUI::viewChampionship()
 
 void CGameGUI::saveChampionship()
 {
-	if(!m_Championship.save("championship.txt")) showMessageBox(_("Saving failed"));
+	if(!m_Championship.save(getDriverFile("championship", m_LoadedDriver))) showMessageBox(_("Saving failed"));
 }
 
 //They could have been changed in the meantime, or the game has been started again
@@ -1701,6 +1728,7 @@ void CGameGUI::restoreChampionshipPlayers()
 		bool changed = i >= m_PlayerDescr.size() || d.carIndex >= m_CarFiles.size() ||
 			m_CarFiles[d.carIndex].fullname != drivers[i].car;
 		d.isHuman = i == 0;
+		d.driver = i == 0 ? m_PlayerDescr[0].driver : 0;
 		if(i > 0) d.automaticGearbox = true;
 		d.place = i + 1;
 		d.name = drivers[i].name;
@@ -1724,7 +1752,7 @@ void CGameGUI::restoreChampionshipPlayers()
 
 void CGameGUI::saveCareer()
 {
-	if(!m_Career.save("career.txt")) showMessageBox(_("Saving failed"));
+	if(!m_Career.save(getDriverFile("career", m_LoadedDriver))) showMessageBox(_("Saving failed"));
 }
 
 //With a space after every three digits
@@ -2196,8 +2224,8 @@ void CGameGUI::updateTrackSelect()
 		const CString &car = m_CarFiles[p.carIndex].filename, handling = SHandling::fromConfig().getFileSuffix();
 		m_TrackSelect->m_Info.medalCar = m_CarFiles[p.carIndex].fullname;
 		m_TrackSelect->m_Info.medalTimes = m_Medals.getKnownTimes(m_TrackFile, car, handling, "");
-		m_TrackSelect->m_Info.medal = m_Medals.getMedal(m_TrackFile, car, handling, "");
-		m_TrackSelect->m_Info.bestMedal = m_Medals.getBestMedal(m_TrackFile, handling);
+		m_TrackSelect->m_Info.medal = m_Medals.getMedal(m_TrackFile, car, handling, "", p.driver);
+		m_TrackSelect->m_Info.bestMedal = m_Medals.getBestMedal(m_TrackFile, handling, p.driver);
 		break;
 	}
 }
@@ -2212,7 +2240,7 @@ CString CGameGUI::viewTrackMenu()
 		CTrackSelect::STrack t;
 		t.name = file.mid(0, file.length() - 6);
 		t.pack = m_TrackGroups.getPack(t.name);
-		t.medal = m_Medals.getBestMedal("tracks/" + file, handling);
+		t.medal = m_Medals.getBestMedal("tracks/" + file, handling, m_PlayerDescr[0].driver);
 		t.favorite = m_TrackGroups.isFavorite(t.name);
 		t.saved = isSavedDataFile("tracks/" + file);
 		tracks.push_back(t);
@@ -2319,7 +2347,9 @@ void CGameGUI::testDrive(const CString &trackFile)
 	std::vector<SPlayerDescr> players(1, m_PlayerDescr[0]);
 	players[0].isHuman = true;
 	enter2DMode();
+	m_CountRace = false;
 	playSingleRace(players, trackFile, false);
+	m_CountRace = true;
 	leave2DMode();
 	deleteTrackFiles(trackFile);
 	saveTrackData();
@@ -2451,6 +2481,154 @@ CString CGameGUI::viewReplayMenu()
 	return "viewreplay";
 }
 
+//A new number for a human driver
+unsigned int CGameGUI::getNewDriver() const
+{
+	unsigned int ret = 1;
+	for(const std::vector<SPlayerDescr> *players : {&m_PlayerDescr, &m_Bench})
+		for(const SPlayerDescr &d : *players) ret = std::max(ret, d.driver + 1);
+	return ret;
+}
+
+//The first driver has the files that were there before there were several ones
+CString CGameGUI::getDriverFile(const CString &name, unsigned int driver) const
+{
+	return driver <= 1 ? name + ".txt" : name + "-" + CString(driver) + ".txt";
+}
+
+//The career and the championship of the first driver
+void CGameGUI::loadDriver()
+{
+	if(m_LoadedDriver == m_PlayerDescr[0].driver) return;
+	m_LoadedDriver = m_PlayerDescr[0].driver;
+	m_Career.load(getDriverFile("career", m_LoadedDriver));
+	m_Championship.load(getDriverFile("championship", m_LoadedDriver));
+	m_CareerLeague = 0;
+}
+
+//Asks the user. False if the player is still there
+bool CGameGUI::deleteSelectedPlayer()
+{
+	if(isOnlyDriver(m_SelectedPlayer))
+	{
+		showMessageBox(_("Can't delete: there needs to be at least one player"));
+		return false;
+	}
+	const SPlayerDescr player = getSelectedPlayer();
+	if(!showYNMessageBox(player.isHuman ? CString().format(_("Delete %s, with the career, medals and statistics?"), 1000, player.name.c_str()) : CString(_("Delete this player?"))))
+		return false;
+
+	const bool isBench = m_SelectedPlayer >= m_PlayerDescr.size();
+	if(!isBench) leaveRace(m_SelectedPlayer);
+	//Who has left the race, is the last one on the bench
+	if(isBench) m_Bench.erase(m_Bench.begin() + (m_SelectedPlayer - m_PlayerDescr.size()));
+	else m_Bench.pop_back();
+	m_SelectedPlayer = 0;
+	if(player.isHuman)
+	{
+		for(const char *name : {"career", "championship"})
+		{
+			const CString file = getDriverFile(name, player.driver);
+			if(dataFileExists(file, true)) deleteDataFile(file);
+		}
+		m_Medals.removeDriver(player.driver);
+		m_DriverStats.remove(player.driver);
+		saveTrackData();
+		saveDriverStats();
+	}
+	return true;
+}
+
+void CGameGUI::saveDriverStats() const
+{
+	if(!m_DriverStats.save(DRIVERS_FILE)) printf("Error: the statistics could not be saved\n");
+}
+
+//After every local race that isn't a test
+void CGameGUI::addDriverStats()
+{
+	const std::vector<CGameCore::SResult> &results = m_GameCore->getResults();
+	if(!m_CountRace || m_GameType != LocalGame || results.size() != m_RaceDrivers.size()) return;
+	std::vector<CDriverStats::SResult> list;
+	for(unsigned int i = 0; i < results.size(); i++)
+	{
+		const CGameCore::SResult &r = results[i];
+		CDriverStats::SResult d;
+		d.driver = m_RaceDrivers[i].driver;
+		if(d.driver == 0 && findCharacter(m_RaceDrivers[i].name) != nullptr) d.name = m_RaceDrivers[i].name;
+		d.finished = r.finished;
+		d.crashed = r.crashed;
+		d.place = r.place;
+		d.distance = r.distance;
+		d.topSpeed = r.topSpeed;
+		d.numJumps = r.numJumps;
+		list.push_back(d);
+	}
+	m_DriverStats.addRace(list, !m_GameCore->wasRewound());
+	saveDriverStats();
+}
+
+CString CGameGUI::viewDriverProfile()
+{
+	loadGearbox();
+	SPlayerDescr &player = getSelectedPlayer();
+	const CDriverStats::SDriver stats = m_DriverStats.get(player.driver);
+	CDriverProfile &p = *m_DriverProfile;
+	p.m_Name = player.name;
+	p.m_Info = m_CarFiles[player.carIndex].fullname;
+	if(m_SelectedPlayer < m_PlayerDescr.size()) p.m_Info += ", " + CString().format(_("controls of player %d"), 100, m_SelectedPlayer + 1);
+	p.m_Color = player.carColor;
+	p.m_Races = stats.races;
+	p.m_Wins = stats.wins;
+	p.m_Distance = CString().format("%.0f km", 60, 0.001 * stats.distance);
+	p.m_Gold = m_Medals.count(eGoldMedal, player.driver);
+	p.m_Silver = m_Medals.count(eSilverMedal, player.driver);
+	p.m_Bronze = m_Medals.count(eBronzeMedal, player.driver);
+
+	CCareer career;
+	career.load(getDriverFile("career", player.driver));
+	CString careerText = _("Not started yet");
+	if(career.isActive())
+	{
+		unsigned int league = 0;
+		while(league + 1 < CCareer::getLeagues().size() && career.isOpen(league + 1)) league++;
+		careerText = CString(_(CCareer::getLeagues()[league].name)) + ", " + getMoneyText(career.getMoney());
+	}
+	p.m_Lines = {{_("Career"), careerText}, {_("Won championships"), stats.cups}, {_("Top speed"), CString().format("%.0f km/h", 60, 3.6 * stats.topSpeed)},
+		{_("Jumps / wrecked cars"), CString(stats.jumps) + " / " + CString(stats.wrecks)}};
+	p.m_Opponents.clear();
+	for(const SCharacter &c : getCharacters())
+	{
+		const auto score = stats.opponents.find(c.name);
+		if(score == stats.opponents.end()) p.m_Opponents.push_back({c.name, c.picture, 0, 0});
+		else p.m_Opponents.push_back({c.name, c.picture, score->second.won, score->second.lost});
+	}
+	p.m_Buttons = {_("Rename"), _("Car"), player.automaticGearbox ? _("Automatic") : _("Manual"), _("Delete"), _("Back")};
+	p.m_Button = std::clamp(p.m_Button, 0, int(p.m_Buttons.size()) - 1);
+
+	m_ChildWidget = &m_DriverProfilePage;
+	if(!m_WinSys->runLoop(this)) return "startgrid";
+	switch(p.m_Button)
+	{
+		case 0:
+		{
+			bool cancelled = false;
+			const CString name = showInputBox(_("Enter the name:"), player.name, &cancelled);
+			if(!cancelled && name != "") player.name = name;
+			return "driverprofile";
+		}
+		case 1:
+			m_AfterCarMenu = "driverprofile";
+			return "carmenu";
+		case 2:
+			if(m_SelectedPlayer == 0) changeGearbox();
+			else player.automaticGearbox ^= true;
+			return "driverprofile";
+		case 3: return deleteSelectedPlayer() ? "startgrid" : "driverprofile";
+	}
+	return "startgrid";
+}
+
 CString CGameGUI::viewPlayerMenu()
 {
 	m_CarViewer->loadCar(
@@ -2490,21 +2668,7 @@ CString CGameGUI::viewPlayerMenu()
 				getSelectedPlayer().carColor);
 			return "playermenu";
 		case 4: //delete
-			if(isOnlyDriver(m_SelectedPlayer))
-			{
-				showMessageBox(_("Can't delete: there needs to be at least one player"));
-				return "playermenu";
-			}
-			if(showYNMessageBox(_("Delete this player?")))
-			{
-				const bool isBench = m_SelectedPlayer >= m_PlayerDescr.size();
-				if(!isBench) leaveRace(m_SelectedPlayer);
-				//Who has left the race, is the last one on the bench
-				if(isBench) m_Bench.erase(m_Bench.begin() + (m_SelectedPlayer - m_PlayerDescr.size()));
-				else m_Bench.pop_back();
-				m_SelectedPlayer = 0;
-				return "startgrid";
-			}
+			if(deleteSelectedPlayer()) return "startgrid";
 			return "playermenu";
 		case 5: //return
 			return "startgrid";
@@ -2937,7 +3101,7 @@ bool CGameGUI::load()
 			}
 
 			m_Players.push_back(p);
-			m_MedalCars.push_back(m_PlayerDescr[i].isHuman ? choice.m_Filename : CString(""));
+			m_RaceDrivers.push_back({m_PlayerDescr[i].isHuman ? choice.m_Filename : CString(""), m_PlayerDescr[i].name, m_PlayerDescr[i].isHuman ? m_PlayerDescr[i].driver : 0});
 		}
 		for(int id : cameras)
 			if(id >= 0) m_GameCore->addCamera(id);
@@ -3019,17 +3183,18 @@ void CGameGUI::giveMedals()
 	const CString handling = SHandling::fromConfig().getFileSuffix();
 	const CHiscore times = m_GameCore->getHiscore(true);
 	bool first = true;
-	for(unsigned int i = 0; i < m_MedalCars.size() && i < times.size(); i++)
+	for(unsigned int i = 0; i < m_RaceDrivers.size() && i < times.size(); i++)
 	{
-		const CString &car = m_MedalCars[i];
+		const CString &car = m_RaceDrivers[i].medalCar;
+		const unsigned int driver = m_RaceDrivers[i].driver;
 		if(car == "") continue;
-		const EMedal medal = m_Medals.addTime(m_TrackFile, car, handling, m_MedalConditions, times[i].time);
+		const EMedal medal = m_Medals.addTime(m_TrackFile, car, handling, m_MedalConditions, times[i].time, driver);
 		//With several players at one computer, the panel is for the best one
 		if(first || medal > m_MedalPanel->m_Medal)
 		{
 			m_MedalPanel->m_Times = m_Medals.getKnownTimes(m_TrackFile, car, handling, m_MedalConditions);
 			m_MedalPanel->m_Medal = medal;
-			m_MedalPanel->m_Best = m_Medals.getMedal(m_TrackFile, car, handling, m_MedalConditions);
+			m_MedalPanel->m_Best = m_Medals.getMedal(m_TrackFile, car, handling, m_MedalConditions, driver);
 			m_MedalPanel->m_Time = times[i].time;
 			m_MedalPanel->m_Car = getCarName(car);
 		}
@@ -3045,15 +3210,19 @@ void CGameGUI::unload()
 	{
 		//A replay comes back to the page of the same race
 		m_RaceSummary->m_Visible = false;
-		for(const CGameCore::SResult &r : m_GameCore->getResults())
-			if(r.human && !m_RaceSummary->m_Visible)
-			{
-				m_RaceSummary->m_Result = r;
-				m_RaceSummary->m_Visible = true;
-			}
+		const std::vector<CGameCore::SResult> &results = m_GameCore->getResults();
+		for(unsigned int i = 0; i < results.size(); i++)
+		{
+			//The first driver doesn't have to be the first one at the start
+			const bool isFirst = i < m_RaceDrivers.size() && m_RaceDrivers[i].driver == m_PlayerDescr[0].driver;
+			if(!results[i].human || (m_RaceSummary->m_Visible && !isFirst)) continue;
+			m_RaceSummary->m_Result = results[i];
+			m_RaceSummary->m_Visible = true;
+		}
 	}
 	if(m_GiveMedals) giveMedals();
-	m_MedalCars.clear();
+	addDriverStats();
+	m_RaceDrivers.clear();
 
 	if(m_Server != nullptr)
 		m_Server->stop();

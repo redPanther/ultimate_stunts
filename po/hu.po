@@ -124,6 +124,9 @@ msgstr "Reklámzászló"
 msgid "Against %s"
 msgstr "Ellenfelek: %s"
 
+msgid "Against the opponents"
+msgstr "Mérleg az ellenfelek ellen"
+
 msgid "Air spin"
 msgstr "Pördülés a levegőben"
 
@@ -648,6 +651,10 @@ msgstr "Alapértékek"
 msgid "Delete"
 msgstr "Törlés"
 
+#, c-format
+msgid "Delete %s, with the career, medals and statistics?"
+msgstr "Törlöd: %s, a karrierrel, az érmekkel és a statisztikával együtt?"
+
 msgid "Delete this player"
 msgstr "A játékos törlése"
 
@@ -689,6 +696,9 @@ msgstr "Nehézség"
 
 msgid "Display lists"
 msgstr "Megjelenítési listák"
+
+msgid "Distance"
+msgstr "Megtett út"
 
 msgid "Do you really want to give up?"
 msgstr "Biztosan feladja?"
@@ -1121,6 +1131,9 @@ msgstr "Ugrató 2 (talaj nélkül)"
 msgid "Jumps"
 msgstr "Ugrások"
 
+msgid "Jumps / wrecked cars"
+msgstr "Ugrások / összetört autók"
+
 msgid "Just you wait!"
 msgstr "Na megállj csak!"
 
@@ -1403,6 +1416,9 @@ msgstr "Nem lehetséges: csak fű, vízpart és egyenes út lehet lejtő"
 msgid "Not possible: this would be deeper than the water"
 msgstr "Nem lehetséges: mélyebb lenne, mint a víz"
 
+msgid "Not started yet"
+msgstr "Még nem kezdődött el"
+
 msgid "Now"
 msgstr "Most"
 
@@ -1552,6 +1568,9 @@ msgstr "Díjak"
 msgid "Professional league"
 msgstr "Profi liga"
 
+msgid "Profile"
+msgstr "Profil"
+
 msgid "Programmers:"
 msgstr "Programozók:"
 
@@ -1635,6 +1654,9 @@ msgstr "Tükröződés: minden autó"
 
 msgid "Reflections: all sides"
 msgstr "Tükröződés: minden oldal"
+
+msgid "Rename"
+msgstr "Átnevezés"
 
 #, c-format
 msgid "Repair (%d%% damage)"
@@ -2352,6 +2374,9 @@ msgstr "Széles kanyar, középső rész"
 msgid "Wide corner, mid section (Dirt)"
 msgstr "Széles kanyar, középső rész (föld)"
 
+msgid "Wins"
+msgstr "Győzelmek"
+
 msgid "With headlights."
 msgstr "Fényszórókkal."
 
@@ -2360,6 +2385,12 @@ msgstr "Modern világítással."
 
 msgid "Without modern lighting."
 msgstr "Modern világítás nélkül."
+
+msgid "Won : lost"
+msgstr "Győzelem : vereség"
+
+msgid "Won championships"
+msgstr "Megnyert bajnokságok"
 
 msgid "World cup"
 msgstr "Világkupa"

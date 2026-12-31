@@ -753,6 +753,8 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 				result.topSpeed = race.topSpeed;
 				result.impactSpeed = race.impactSpeed;
 				result.numJumps = race.numJumps;
+				result.place = race.place;
+				result.distance = race.distance;
 				m_LastResults.push_back(result);
 			}
 

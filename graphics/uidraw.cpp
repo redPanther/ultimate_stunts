@@ -318,6 +318,15 @@ static void drawPumpkin(float x, float y, float size, float alpha)
 	uiPolygon({x + 0.06f * s, cy - 0.21f * s, x + 0.15f * s, cy - 0.21f * s, x + 0.15f * s, cy - 0.13f * s, x + 0.06f * s, cy - 0.13f * s}, light);
 }
 
+void uiHelmet(float x, float y, float r, const SUIColor &color)
+{
+	const SUIColor edge(0.85, 0.88, 0.92), dark(0.07, 0.08, 0.10);
+	uiRoundRect(x - 1.08 * r, y - 1.08 * r, 2.16 * r, 2.16 * r, r, edge); //dark colors need it on a dark road
+	uiRoundRect(x - r, y - r, 2.0 * r, 2.0 * r, 0.92 * r, color);
+	uiRoundRect(x - 0.15 * r, y - 0.28 * r, 1.27 * r, 0.62 * r, 0.2 * r, dark);
+	uiRoundRect(x + 0.02 * r, y + 0.06 * r, 0.85 * r, 0.14 * r, 0.07 * r, SUIColor(0.45, 0.60, 0.80));
+}
+
 void uiPicture(const CString &file, float x, float y, float w, float h, float alpha)
 {
 	static std::map<std::string, std::unique_ptr<CTexture>> pictures; //all that were shown until now

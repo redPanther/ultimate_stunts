@@ -325,12 +325,7 @@ void CStartGrid::drawPerson(const SPerson &p, float x, float y, float w, float h
 		uiPicture("misc/opponents/" + p.picture, x, y, w, h);
 		return;
 	}
-	const float r = 0.40 * std::min(w, h), cx = x + 0.5 * w, cy = y + 0.5 * h;
-	const SUIColor color(p.color.x, p.color.y, p.color.z), edge(0.85, 0.88, 0.92);
-	uiRoundRect(cx - 1.08 * r, cy - 1.08 * r, 2.16 * r, 2.16 * r, r, edge); //dark colors need it on a dark road
-	uiRoundRect(cx - r, cy - r, 2.0 * r, 2.0 * r, 0.92 * r, color);
-	uiRoundRect(cx - 0.15 * r, cy - 0.28 * r, 1.27 * r, 0.62 * r, 0.2 * r, dark);
-	uiRoundRect(cx + 0.02 * r, cy + 0.06 * r, 0.85 * r, 0.14 * r, 0.07 * r, SUIColor(0.45, 0.60, 0.80));
+	uiHelmet(x + 0.5 * w, y + 0.5 * h, 0.40 * std::min(w, h), SUIColor(p.color.x, p.color.y, p.color.z));
 }
 
 void CStartGrid::drawList() const
@@ -372,7 +367,7 @@ void CStartGrid::drawList() const
 			const SArea e = getPencil(i);
 			if(m_Focus == ePencil) frame(e, 5.0 * u, white);
 			uiRoundRect(e.x, e.y, e.w, e.h, 5.0 * u, uiAccentColor);
-			uiTextFit(e.x + 0.5 * e.w, middle, 12.0 * u, _("Change"), white, e.w - 6.0 * u, eUICenter);
+			uiTextFit(e.x + 0.5 * e.w, middle, 12.0 * u, p.human ? _("Profile") : _("Change"), white, e.w - 6.0 * u, eUICenter);
 		}
 		const float x = r.x + 50.0 * u, room = right - x - (edit ? 98.0 : 30.0) * u;
 		uiTextFit(x, middle + 9.0 * u, 15.0 * u, p.name, white, room);

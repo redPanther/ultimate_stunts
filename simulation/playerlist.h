@@ -33,8 +33,9 @@ public:
 		CVector color;
 		bool isHuman = true, automaticGearbox = true;
 		int place = -1; //at the start: 1 is the first one; 0 = doesn't drive in this race; -1 = not known (older files)
+		unsigned int driver = 0; //the number of a human player, for medals, career and statistics; 0 = none yet
 		bool operator==(const SPlayer &p) const
-		{ return name == p.name && car == p.car && (color - p.color).abs() < 0.001 && isHuman == p.isHuman && automaticGearbox == p.automaticGearbox && place == p.place; }
+		{ return name == p.name && car == p.car && (color - p.color).abs() < 0.001 && isHuman == p.isHuman && automaticGearbox == p.automaticGearbox && place == p.place && driver == p.driver; }
 	};
 	std::vector<SPlayer> m_Players;
 	CString m_Track; //data file

@@ -70,6 +70,7 @@ bool CPlayerList::load(const CString &filename)
 		else if(key == "car") p.car = findFile(value, "cars/", ".conf");
 		else if(key == "type") p.isHuman = value != "computer";
 		else if(key == "place") p.place = std::clamp(value.toInt(), 0, MAX_PLAYERS);
+		else if(key == "driver") p.driver = std::clamp(value.toInt(), 0, 1000000);
 		else if(key == "gearbox") p.automaticGearbox = value != "manual";
 		else if(key == "color")
 		{
@@ -97,6 +98,7 @@ bool CPlayerList::save(const CString &filename) const
 		f.writel(p.isHuman ? "type human" : "type computer");
 		f.writel(p.automaticGearbox ? "gearbox automatic" : "gearbox manual");
 		if(p.place >= 0) f.writel(CString("place ") + p.place);
+		if(p.driver > 0) f.writel(CString("driver ") + p.driver);
 	}
 	f.writel("END");
 	f.close();

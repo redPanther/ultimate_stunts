@@ -33,6 +33,8 @@
 #include "scenemenu.h"
 #include "selectpage.h"
 #include "startgrid.h"
+#include "driverprofile.h"
+#include "driverstats.h"
 #include "opponents.h"
 #include "trackgenerator.h"
 #include "medalview.h"
@@ -101,6 +103,7 @@ protected:
 		CVector carColor;
 		bool automaticGearbox = false;
 		int place = 1; //at the start; 0 = on the bench
+		unsigned int driver = 0; //the number of a human driver, which never changes
 
 		//For races of the career
 		float skill = -1.0; //of a computer player; negative = like in the settings
@@ -123,6 +126,24 @@ protected:
 	bool joinRace(SPlayerDescr player); //false after a message why it isn't possible
 	void leaveRace(unsigned int player); //to the end of the bench
 	CString addPerson(bool human);
+	bool deleteSelectedPlayer();
+
+	//Every human driver has own medals, statistics, career and championship
+	CDriverStats m_DriverStats;
+	unsigned int m_LoadedDriver = 0; //whose career and championship are loaded
+	unsigned int getNewDriver() const;
+	CString getDriverFile(const CString &name, unsigned int driver) const;
+	void loadDriver();
+	void saveDriverStats() const;
+	void addDriverStats();
+	bool m_CountRace = true;
+	struct SRaceDriver
+	{
+		CString medalCar; //"" for computer players
+		CString name;
+		unsigned int driver; //0 for computer players
+	};
+	std::vector<SRaceDriver> m_RaceDrivers; //for every one in m_Players; empty in a race that began as a replay
 
 	CGameSettings *m_Settings; //owned by m_OptionsPage
 
@@ -197,7 +218,8 @@ protected:
 	CPlayer *createComputerPlayer(const CString &name, float skill) const;
 	float m_ContinueTime = -1.0; //< 0.0: this isn't a race that began as a replay
 	unsigned int m_ContinueCar = 0;
-	CString viewPlayerMenu();
+	CString viewPlayerMenu(); //for own opponents
+	CString viewDriverProfile();
 	CString viewCarMenu();
 	CString viewOptionsMenu();
 	CString viewCreditsMenu();
@@ -212,6 +234,7 @@ protected:
 	CGUIPage m_RandomTrackPage;
 	CGUIPage m_ReplayPage;
 	CGUIPage m_StartGridPage;
+	CGUIPage m_DriverProfilePage;
 	CGUIPage m_PlayerPage;
 	CGUIPage m_CarPage;
 	CGUIPage m_OptionsPage;
@@ -228,6 +251,7 @@ protected:
 
 	CSceneMenu *m_SceneMenu; //owned by m_MainPage
 	CStartGrid *m_StartGrid; //owned by m_StartGridPage
+	CDriverProfile *m_DriverProfile; //owned by m_DriverProfilePage
 	CTrackSelect *m_TrackSelect; //owned by m_TrackPage
 	CTrackPreview m_TrackInfo;
 
@@ -237,7 +261,6 @@ protected:
 	CMedals m_Medals;
 	bool m_GiveMedals = false;
 	CString m_MedalConditions;
-	std::vector<CString> m_MedalCars; //for every one in m_Players; "" if he can't win any
 	CMedalPanel *m_MedalPanel;
 	CRaceSummary *m_RaceSummary;
 	void prepareMedals(CMenu *loadingMenu);
