@@ -64,7 +64,6 @@ protected:
 	//Read-and-write-utilities
 	CString readLine();
 	int readChar();
-	CString readStr(unsigned int maxlen);
 	bool writeStr(const CString &data);
 
 	//TCP-level

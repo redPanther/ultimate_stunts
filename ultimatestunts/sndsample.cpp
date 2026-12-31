@@ -23,16 +23,6 @@
 #include "soundtools.h"
 #include "datafile.h"
 
-#ifdef HAVE_LIBFMOD
-
-#ifdef FMOD_HEADER
-#include <fmod/fmod.h>
-#include <fmod/fmod_errors.h>
-#endif
-
-#endif
-
-
 #ifdef HAVE_LIBOPENAL
 
 #ifdef OPENAL_HEADER
@@ -45,13 +35,8 @@
 
 #endif
 
-
 CSndSample::CSndSample(CDataManager *manager) : CDataObject(manager, CDataObject::eSample)
 {
-#ifdef HAVE_LIBFMOD
-	m_Sample = nullptr;
-#endif
-
 #ifdef HAVE_LIBOPENAL
 	m_Buffer = 0;
 #endif
@@ -61,10 +46,6 @@ CSndSample::~CSndSample()
 {
 	if(m_isLoaded)
 	{
-#ifdef HAVE_LIBFMOD
-		FSOUND_Sample_Free(m_Sample);
-#endif
-
 #ifdef HAVE_LIBOPENAL
 		alDeleteBuffers(1, &m_Buffer);
 #endif
@@ -252,23 +233,6 @@ bool CSndSample::load(const CString &filename, const CParamList &list)
 	CDataObject::load(filename, list);
 	CDataFile f(m_Filename);
 
-#ifdef HAVE_LIBFMOD
-	m_isLoaded = true;
-
-	m_Sample = FSOUND_Sample_Load(FSOUND_FREE, f.useExtern().c_str(), FSOUND_HW3D, 0, 0);
-
-	if(!m_Sample)
-	{
-		printf("   FMOD error: %s\n", FMOD_ErrorString(FSOUND_GetError()));
-		m_isLoaded = false;
-		return m_isLoaded;
-	}
-
-	// increasing mindistnace makes it louder in 3d space
-	FSOUND_Sample_SetMinMaxDistance((FSOUND_SAMPLE *)m_Sample, 4.0f, 1000.0f);
-	FSOUND_Sample_SetMode((FSOUND_SAMPLE *)m_Sample, FSOUND_LOOP_NORMAL);
-#endif
-
 #ifdef HAVE_LIBOPENAL
 	CString realfile = f.useExtern();
 
@@ -301,10 +265,6 @@ bool CSndSample::load(const CString &filename, const CParamList &list)
 
 int CSndSample::attachToChannel([[maybe_unused]] int c)
 {
-#ifdef HAVE_LIBFMOD
-	return FSOUND_PlaySoundEx(c, m_Sample, nullptr, 1);
-#endif
-
 #ifdef HAVE_LIBOPENAL
 	if(m_isLoaded)
 		alSourcei((unsigned int)c, AL_BUFFER, m_Buffer);

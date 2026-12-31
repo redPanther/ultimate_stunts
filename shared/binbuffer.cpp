@@ -28,19 +28,6 @@ CBinBuffer & CBinBuffer::operator += (const char unsigned & c) {
 }
 */
 
-CBinBuffer &CBinBuffer::operator+=(const char unsigned *c)
-{ // c-string
-	for(int i = 0; c[i] != 0; i++) { this->push_back((Uint8)c[i]); }
-	return (*this);
-}
-
-CBinBuffer &CBinBuffer::operator=(const char unsigned *c)
-{
-	this->clear();
-	(*this) += c;
-	return (*this);
-}
-
 CBinBuffer &CBinBuffer::operator+=(const CBinBuffer &bb)
 {
 	for(int unsigned i = 0; i < bb.size(); i++) this->push_back(bb[i]); // FIXME: slow
@@ -178,23 +165,6 @@ float CBinBuffer::getFloat32(int unsigned &pos, float unit) const
 }
 
 //Vector:
-CBinBuffer &CBinBuffer::addVector8(const CVector &v, float unit)
-{
-	addFloat8(v.x, unit);
-	addFloat8(v.y, unit);
-	addFloat8(v.z, unit);
-	return *this;
-}
-
-CVector CBinBuffer::getVector8(int unsigned &pos, float unit) const
-{
-	CVector ret;
-	ret.x = getFloat8(pos, unit);
-	ret.y = getFloat8(pos, unit);
-	ret.z = getFloat8(pos, unit);
-	return ret;
-}
-
 CBinBuffer &CBinBuffer::addVector16(const CVector &v, float unit)
 {
 	addFloat16(v.x, unit);
@@ -226,43 +196,6 @@ CVector CBinBuffer::getVector32(int unsigned &pos, float unit) const
 	ret.x = getFloat32(pos, unit);
 	ret.y = getFloat32(pos, unit);
 	ret.z = getFloat32(pos, unit);
-	return ret;
-}
-
-//Matrix:
-CBinBuffer &CBinBuffer::addMatrix8(const CMatrix &m, float unit)
-{
-	for(unsigned int i = 0; i < 3; i++)
-		for(unsigned int j = 0; j < 3; j++)
-			addFloat8(m.Element(i, j), unit);
-
-	return *this;
-}
-
-CMatrix CBinBuffer::getMatrix8(int unsigned &pos, float unit) const
-{
-	CMatrix ret;
-	for(unsigned int i = 0; i < 3; i++)
-		for(unsigned int j = 0; j < 3; j++)
-			ret.setElement(i, j, getFloat8(pos, unit));
-	return ret;
-}
-
-CBinBuffer &CBinBuffer::addMatrix16(const CMatrix &m, float unit)
-{
-	for(unsigned int i = 0; i < 3; i++)
-		for(unsigned int j = 0; j < 3; j++)
-			addFloat16(m.Element(i, j), unit);
-
-	return *this;
-}
-
-CMatrix CBinBuffer::getMatrix16(int unsigned &pos, float unit) const
-{
-	CMatrix ret;
-	for(unsigned int i = 0; i < 3; i++)
-		for(unsigned int j = 0; j < 3; j++)
-			ret.setElement(i, j, getFloat16(pos, unit));
 	return ret;
 }
 

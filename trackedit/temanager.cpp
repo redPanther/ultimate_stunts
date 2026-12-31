@@ -78,11 +78,6 @@ void CTEManager::setWinter(bool winter)
 		}
 }
 
-CString CTEManager::getTextureSubset(const CString &textureString)
-{
-	return loadFilesFromString(CDataObject::eMaterial, textureString);
-}
-
 void CTEManager::removeUnusedTextures()
 {
 	unsigned int numTextures = getNumObjects(CDataObject::eMaterial);

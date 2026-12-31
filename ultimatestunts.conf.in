@@ -230,29 +230,6 @@ metaserver_filename = /metaserver.php
 #Sound section
 [sound]
 
-#FMOD driver to use. Options are:
-# windowsdriver:
-#		directsound -> DirectSound driver (recommended if you have DirectX)
-#		winmm       -> Windows MultiMedia driver (if you have nothing else)
-#		a3d         -> A3D driver
-#		nosound     -> No Sound driver (Don't you have a sound card??)
-#linuxdriver:
-#		oss         -> Open Sound System driver (recommended if you don't know)
-#		alsa        -> Advanced Linux Sound Architecture driver (recommended if you have ALSA)
-#		esd         -> Enlightenment Sound Daemon driver
-#		nosound     -> No Sound driver (Don't you have a sound card??)
-
-#meta Driver to be used by FMOD (in windows)
-windowsdriver = directsound
-#meta Driver to be used by FMOD (in Linux)
-linuxdriver = oss
-
-#FMOD sub driver: on some systems, like DirectSound, FMOD can use
-#different devices. If this string matches any of them, that one is used.
-#meta Device to be used by FMOD
-subdriver = ThIsIsNoTrEcOgNiSeDaSaDeViCe
-
-
 #meta Music volume [0..255]
 musicvolume = 128
 

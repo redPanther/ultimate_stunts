@@ -28,12 +28,6 @@
 #include <config.h>
 #endif
 
-#ifdef HAVE_LIBFMOD
-#ifdef FMOD_HEADER
-#include <fmod/fmod.h>
-#endif
-#endif
-
 #ifdef HAVE_VORBISFILE
 #include "vorbis/codec.h"
 #include "vorbis/vorbisfile.h"
@@ -63,10 +57,6 @@ public:
 protected:
 	SSongInfo m_Song;
 	void findSong(const CString &filename, const std::vector<std::string> &comments);
-
-#ifdef HAVE_LIBFMOD
-	FSOUND_STREAM *m_Stream;
-#endif
 
 #ifdef HAVE_LIBOPENAL
 	unsigned int m_Buffer = 0;

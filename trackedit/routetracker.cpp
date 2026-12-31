@@ -202,7 +202,7 @@ void CRouteTracker::trackSingleRoute(unsigned int routenr)
 		//Check for splits
 		if(newModel->m_RouteType == CTETile::eSplit && newIsForward)
 		{
-			if(newIsForward && !hasReturnedToSplit)
+			if(!hasReturnedToSplit)
 			{
 				//Add new route for alternative direction
 				CTrack::CRoute newRoute;
@@ -423,26 +423,6 @@ bool CRouteTracker::goBackToLastSplit(
 	//printf("goBackToLastSplit finished succesfully\n");
 
 	return true;
-}
-
-void CRouteTracker::removeSplitRoutes(unsigned int routenr)
-{
-	while(true)
-	{
-		if(routenr + 1 >= m_Track->m_Routes.size()) return; //no more split routes
-
-		bool found = false;
-		for(unsigned int i = routenr + 1; i < m_Track->m_Routes.size(); i++)
-			if(m_Track->m_Routes[i].startRoute == routenr)
-			{
-				m_Track->m_Routes.erase(m_Track->m_Routes.begin() + i);
-
-				found = true;
-				break;
-			}
-
-		if(!found) return; //no more split routes found
-	}
 }
 
 bool CRouteTracker::findNextTile(CTrack::CCheckpoint &pos, unsigned int &route, bool &forward) const

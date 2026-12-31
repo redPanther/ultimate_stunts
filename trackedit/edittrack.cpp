@@ -360,9 +360,6 @@ bool CEditTrack::save(const CString &filename) const
 
 			CString line = CString(cp.x) + "," + cp.z + "," + cp.y + ":";
 
-			cp = m_Routes[r][i];
-			//printf("%d, %d, %d -> %s\n", cp.x, cp.y, cp.z, line.c_str());
-
 			if(isLast)
 				line += " end";
 

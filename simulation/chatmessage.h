@@ -27,7 +27,6 @@
 class CChatMessage : public CTextMessage
 {
 public:
-	CChatMessage(const CString &str);
 	CChatMessage();
 	~CChatMessage() override;
 

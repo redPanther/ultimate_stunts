@@ -41,11 +41,6 @@ CString CCollisionModel::getGLBFilename() const
 	return m_GLBFilename;
 }
 
-CString CCollisionModel::getConfFilename() const
-{
-	return m_ConfFilename;
-}
-
 bool CCollisionModel::load(const CString &filename, const CParamList &list)
 {
 	CDataObject::load(filename, list);

@@ -48,7 +48,6 @@ public:
 	void goBack(float time);
 
 	bool isLoaded() const { return !m_Samples.empty(); }
-	float getTotalTime() const { return m_TotalTime; }
 
 protected:
 	struct SSample

@@ -145,19 +145,6 @@ bool CMessageBuffer::setBuffer(const CBinBuffer &b)
 	return true;
 }
 
-CBinBuffer CMessageBuffer::getBuffer()
-{
-	return (*this);
-}
-
-CMessageBuffer::CMessageBuffer(const CMessageBuffer::eMessageType &t)
-{
-	s_msg_header h;
-	h.tid = (Uint8)t;
-	setHeader(h);
-}
-
-
 int CMessageBuffer::getHeaderLength() const
 {
 	return sizeof(s_msg_header);

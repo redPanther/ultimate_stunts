@@ -18,7 +18,6 @@
 #ifndef SOUNDOBJ_H
 #define SOUNDOBJ_H
 
-
 /**
   *@author CJP
   */
@@ -79,12 +78,6 @@ protected:
 	float m_PlayStartTime;
 
 	CSndSample *m_CurrentSample;
-
-#ifdef HAVE_LIBFMOD
-	int m_Channel;
-
-	int m_OriginalFrequency;
-#endif
 
 #ifdef HAVE_LIBOPENAL
 	bool m_WorkaroundPitchBug;

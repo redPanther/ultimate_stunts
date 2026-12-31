@@ -124,11 +124,6 @@ bool CNetworkThread::canTakeChunk(unsigned int number)
 	return m_Net->getReliableQueueSize(ip, port) < MAX_UNCONFIRMED;
 }
 
-void CNetworkThread::sendToPlayer(const CMessageBuffer & /*b*/, unsigned int /*ID*/)
-{
-	//TODO
-}
-
 void CNetworkThread::sendToAll(const CMessageBuffer &b)
 {
 	Clients.enter();
@@ -145,22 +140,6 @@ void CNetworkThread::sendToAll(const CMessageBuffer &b)
 	}
 	m_OutputBuffer.leave();
 	Clients.leave();
-}
-
-void CNetworkThread::sendToClient(const CString &s, unsigned int ID)
-{
-	CTextMessage tm;
-	tm.m_Message = s;
-	CMessageBuffer b = tm.getBuffer();
-	sendToClient(b, ID);
-}
-
-void CNetworkThread::sendToPlayer(const CString &s, unsigned int ID)
-{
-	CTextMessage tm;
-	tm.m_Message = s;
-	CMessageBuffer b = tm.getBuffer();
-	sendToPlayer(b, ID);
 }
 
 void CNetworkThread::sendToAll(const CString &s)
