@@ -1444,104 +1444,6 @@ Original license:
 ------------------------
 
 ./environment/lensflare:
-blende.png
-------------------------
-Original author:
-	??
-Original project:
-	?? (Some snooker game?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare1.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare2.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare3.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare4.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare5.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare6.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
 lensflare0.jpg
 ------------------------
 Original author:
@@ -1715,16 +1617,6 @@ UStunts modifications:
 ------------------------
 
 menubackground.rgb
-------------------------
-Original author:
-	CJP
-Original project:
-	Ultimate Stunts
-Original license:
-	GPL
-------------------------
-
-showroom.glb
 ------------------------
 Original author:
 	CJP
@@ -1991,21 +1883,6 @@ UStunts modifications:
 ------------------------
 
 farmdoor1.jpg
-------------------------
-Original author:
-	??
-Original project:
-	??
-Original license:
-	??
-UStunts author:
-	BBalazs
-UStunts modifications:
-	Fileformat conversion
-	Image resolution change
-------------------------
-
-farmhouse1.jpg
 ------------------------
 Original author:
 	??
