@@ -29,7 +29,6 @@ class CMessage
 {
 public:
 	CMessage();
-	CMessage(const CMessageBuffer &);
 	virtual ~CMessage();
 
 

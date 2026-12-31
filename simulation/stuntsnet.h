@@ -62,7 +62,6 @@ protected:
 	int m_ReturnValue = 0;
 
 	void processConfirmations();
-	void sendConfirmations(); //send confirmations for all received reliable messages
 };
 
 #endif

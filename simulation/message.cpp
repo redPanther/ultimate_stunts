@@ -23,11 +23,6 @@ CMessage::CMessage()
 {
 }
 
-CMessage::CMessage(const CMessageBuffer &mb)
-{
-	setBuffer(mb);
-}
-
 CMessage::~CMessage()
 {
 }

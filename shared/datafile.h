@@ -38,7 +38,6 @@ public:
 	CString useExtern();
 };
 
-CString getShortName(const CString &longname);
 
 std::vector<CString> getDataDirContents(const CString &dir, const CString &ext = "");
 

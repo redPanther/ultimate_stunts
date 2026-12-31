@@ -58,7 +58,6 @@ public:
 protected:
 	//In the area right of the list and above the buttons
 	virtual void drawInfo(float x, float y, float w, float h) = 0;
-	virtual float getLowerHeight() const { return 0.0; } //of a panel that belongs to drawInfo
 
 	//Room above and below the lines, in the area of the list
 	virtual float getHeaderHeight() const { return 0.0; }
@@ -180,7 +179,6 @@ public:
 
 protected:
 	void drawInfo(float x, float y, float w, float h) override;
-	float getLowerHeight() const override { return getSheetHeight(); }
 
 private:
 	CCarPerformance m_Performance;

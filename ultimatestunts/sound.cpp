@@ -24,11 +24,6 @@
 #include <cmath>
 #include <cstdio> //debugging
 
-#ifdef FMOD_HEADER
-#include <fmod/fmod.h>
-#include <fmod/fmod_errors.h>
-#endif
-
 #ifdef OPENAL_HEADER
 #include <AL/al.h>
 #endif
@@ -71,73 +66,6 @@ CSound::CSound()
 	alSpeedOfSound(343.3);
 	alDistanceModel(AL_INVERSE_DISTANCE_CLAMPED);
 #endif
-
-#ifdef HAVE_LIBFMOD
-	CLConfig &conf = *theMainConfig;
-
-	//Initialising the sound library:
-	CString drivername = "nosound"; //Default for unknown system types
-
-#ifdef __CYGWIN__
-	drivername = conf.getValue("sound", "windowsdriver");
-#elif defined(__linux__)
-	drivername = conf.getValue("sound", "linuxdriver");
-#endif
-
-	if(FSOUND_GetVersion() < FMOD_VERSION)
-	{
-		printf("   Error : You are using the wrong DLL version!  You should be using FMOD %.02f\n", FMOD_VERSION);
-		return;
-	}
-
-	// SELECT OUTPUT METHOD
-	if(drivername == "directsound")
-		FSOUND_SetOutput(FSOUND_OUTPUT_DSOUND);
-	else if(drivername == "winmm")
-		FSOUND_SetOutput(FSOUND_OUTPUT_WINMM);
-	else if(drivername == "a3d")
-		FSOUND_SetOutput(FSOUND_OUTPUT_A3D);
-	else if(drivername == "oss")
-		FSOUND_SetOutput(FSOUND_OUTPUT_OSS);
-	else if(drivername == "alsa")
-		FSOUND_SetOutput(FSOUND_OUTPUT_ALSA);
-	else if(drivername == "esd")
-		FSOUND_SetOutput(FSOUND_OUTPUT_ESD);
-	else if(drivername == "nosound")
-		FSOUND_SetOutput(FSOUND_OUTPUT_NOSOUND);
-	else
-	{
-		printf("   Unknown driver name %s: using nosound driver\n", drivername.c_str());
-		FSOUND_SetOutput(FSOUND_OUTPUT_NOSOUND);
-	}
-
-	// SELECT DRIVER
-	if(FSOUND_GetNumDrivers() > 1)
-	{
-		CString subdriver = conf.getValue("sound", "subdriver");
-		debugPrint("   Selected driver: %s\n", subdriver.c_str());
-		debugPrint("   Available drivers:\n");
-		for(int i = 0; i < FSOUND_GetNumDrivers(); i++)
-		{
-			debugPrint("   %d: %s\n", i + 1, FSOUND_GetDriverName(i));
-
-			if(subdriver == (char *)FSOUND_GetDriverName(i))
-				FSOUND_SetDriver(i);
-		}
-	}
-
-	debugPrint("   Loaded driver: %s\n", FSOUND_GetDriverName(FSOUND_GetDriver()));
-
-	// INITIALIZE
-	if(!FSOUND_Init(44100, 32, 0))
-	{
-		printf("  Init: %s\n", FMOD_ErrorString(FSOUND_GetError()));
-		return;
-	}
-
-	FSOUND_3D_SetRolloffFactor(1.0);
-#endif //libfmod
-
 
 	//The sound world:
 	m_SoundWorld = new CSoundWorld();
@@ -202,10 +130,6 @@ CSound::~CSound()
 		delete m_MusicObject;
 		delete m_Music;
 	}
-
-#ifdef HAVE_LIBFMOD
-	FSOUND_Close();
-#endif
 
 #ifdef HAVE_LIBOPENAL
 	closeSoundDevice();
@@ -404,16 +328,6 @@ void CSound::update()
 	*/
 #endif
 
-#ifdef HAVE_LIBFMOD
-	float pos[] = {p.x, p.y, -p.z};
-	float vel[] = {v.x, v.y, -v.z};
-	//Arguments: pos, vel, front x,y,z, top x,y,z
-	FSOUND_3D_Listener_SetAttributes(
-		&pos[0], &vel[0],
-		-ori.Element(0, 2), -ori.Element(1, 2), ori.Element(2, 2),
-		ori.Element(0, 1), ori.Element(1, 1), -ori.Element(2, 1));
-#endif
-
 	//Objects:
 	for(unsigned int i = 0; i < m_SoundWorld->m_Channels.size(); i++)
 	{
@@ -560,9 +474,4 @@ void CSound::update()
 			}
 		}
 	}
-
-#ifdef HAVE_LIBFMOD
-	//Update:
-	FSOUND_Update();
-#endif
 }

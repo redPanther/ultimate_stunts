@@ -29,10 +29,7 @@ public:
 	CTimer();
 	~CTimer();
 
-	float getdt();
 	float getdt(float min);
-	float getdt(float min, float max);
-	float getF();
 
 	static float getTime();
 

@@ -43,7 +43,6 @@ public:
 
 	//Remaining part of the engine power: 1.0 for an undamaged car
 	float getPowerFactor() const;
-	bool giveUp();
 	bool addPenalty(float time);
 
 	float startTime; //time when it started racing

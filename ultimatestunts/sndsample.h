@@ -18,19 +18,12 @@
 #ifndef SNDSAMPLE_H
 #define SNDSAMPLE_H
 
-
 /**
   *@author CJP
   */
 
 #ifdef HAVE_CONFIG_H
 #include <config.h>
-#endif
-
-#ifdef HAVE_LIBFMOD
-#ifdef FMOD_HEADER
-#include <fmod/fmod.h>
-#endif
 #endif
 
 //Vorbisfile library
@@ -54,10 +47,6 @@ public:
 	virtual int attachToChannel(int c);
 
 protected:
-#ifdef HAVE_LIBFMOD
-	FSOUND_SAMPLE *m_Sample;
-#endif
-
 #ifdef HAVE_LIBOPENAL
 
 	void loadOgg(const CString &filename);

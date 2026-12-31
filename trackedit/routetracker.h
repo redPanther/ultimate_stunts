@@ -51,7 +51,6 @@ protected:
 		unsigned int routenr,
 		CTrack::CCheckpoint &pos, unsigned int &route, bool &forward);
 
-	void removeSplitRoutes(unsigned int routenr);
 
 	//Tool functions:
 

@@ -482,25 +482,6 @@ int CMetaServer::readChar()
 	return ret;
 }
 
-CString CMetaServer::readStr(unsigned int maxlen)
-{
-	int n;
-	std::vector<char> buffer(maxlen); //filled with zeros, so it's always terminated
-	n = readSocket(m_SockFD, buffer.data(), maxlen - 1);
-
-	if(n == 0)
-	{
-		printf("Connection closed\n");
-	}
-	else if(n < 0)
-	{
-		printf("ERROR reading from socket\n");
-		return "";
-	}
-
-	return CString(buffer.data());
-}
-
 bool CMetaServer::writeStr(const CString &data)
 {
 	//printf("%s\n", data.c_str());

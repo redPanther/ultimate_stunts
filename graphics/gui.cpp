@@ -24,8 +24,6 @@
 
 #include "gui.h"
 #include "inputbox.h"
-#include "keyinputbox.h"
-#include "listbox.h"
 #include "messagebox.h"
 #include "colorselect.h"
 #include "fileselect.h"
@@ -150,36 +148,6 @@ int CGUI::onIdle()
 	return m_ChildWidget->onIdle();
 }
 
-CString CGUI::showChoiceBox(const CString &title, const std::vector<CString> &options, const CString &deflt, bool *cancelled)
-{
-	CListBox *listbox = new CListBox;
-	listbox->setTitle(title);
-	listbox->setOptions(options);
-
-	//Set default
-	for(unsigned int i = 0; i < options.size(); i++)
-		if(options[i] == deflt)
-		{
-			listbox->setSelected(i);
-			break;
-		}
-
-	listbox->m_Wrel = 0.5;
-	listbox->m_Hrel = 0.5;
-	listbox->m_Xrel = 0.25;
-	listbox->m_Yrel = 0.25;
-	m_ChildWidget->m_Widgets.push_back(listbox);
-	m_WinSys->runLoop(this);
-	CString ret = options[listbox->getSelected()];
-	if(cancelled != nullptr)
-		*cancelled = listbox->m_Cancelled;
-
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes messagebox
-	delete listbox;
-
-	return ret;
-}
-
 CString CGUI::showInputBox(const CString &title, const CString &deflt, bool *cancelled)
 {
 	CInputBox *inputbox = new CInputBox;
@@ -194,34 +162,6 @@ CString CGUI::showInputBox(const CString &title, const CString &deflt, bool *can
 	m_WinSys->runLoop(this);
 
 	CString ret = inputbox->m_Text;
-	if(cancelled != nullptr)
-		*cancelled = inputbox->m_Cancelled;
-
-	if(inputbox->m_Cancelled)
-		ret = deflt;
-
-	m_ChildWidget->m_Widgets.resize(m_ChildWidget->m_Widgets.size() - 1); //removes inputbox
-	delete inputbox;
-
-	return ret;
-}
-
-CString CGUI::showKeyInputBox(const CString &title, const CString &deflt, bool *cancelled)
-{
-	CKeyInputBox *inputbox = new CKeyInputBox;
-	inputbox->setTitle(title);
-	inputbox->m_Key = name2key(deflt);
-
-	inputbox->m_Wrel = 0.5;
-	inputbox->m_Hrel = 0.4;
-	inputbox->m_Xrel = 0.25;
-	inputbox->m_Yrel = 0.3;
-	m_ChildWidget->m_Widgets.push_back(inputbox);
-	m_WinSys->setTextInput(false); //we want keys, not characters
-	m_WinSys->runLoop(this);
-	m_WinSys->setTextInput(true);
-
-	CString ret = key2name(inputbox->m_Key);
 	if(cancelled != nullptr)
 		*cancelled = inputbox->m_Cancelled;
 

@@ -53,7 +53,6 @@ public:
 	//Numbers from the network can be anything
 	static eMessageType toType(Uint8 number) { return number <= fileChunk ? eMessageType(number) : badMessage; }
 
-	CMessageBuffer(const CMessageBuffer::eMessageType &t);
 	CMessageBuffer();
 	~CMessageBuffer();
 
@@ -73,7 +72,6 @@ public:
 	int getHeaderLength() const;
 
 	bool setBuffer(const CBinBuffer &b); // restore messagebuffer
-	CBinBuffer getBuffer();
 
 	void setIP(const CIPNumber &ip) { m_netIP = ip; }
 	void setPort(const int port) { m_netPort = port; }

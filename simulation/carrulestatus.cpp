@@ -177,18 +177,6 @@ float CCarRuleStatus::getPowerFactor() const
 	return 1.0 - m_DamageModel->powerLoss * (m_Damage - POWER_LOSS_DAMAGE) / (1.0 - POWER_LOSS_DAMAGE);
 }
 
-bool CCarRuleStatus::giveUp()
-{
-	if(state != eGivenUp && state != eFinished)
-	{
-		finishTime = theWorld->m_LastTime; //time when it finished racing
-		state = eGivenUp;
-		return true;
-	}
-
-	return false;
-}
-
 bool CCarRuleStatus::addPenalty(float time)
 {
 	if(state == eRacing)

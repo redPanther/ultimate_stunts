@@ -27,7 +27,6 @@ public:
 	CMatrix(CMatrix const &val);
 	~CMatrix();
 	void reset();
-	void setCrossProduct(CVector v);
 
 	void setRotation(CVector v);
 	CVector getRotation() const;
@@ -45,8 +44,6 @@ public:
 	CVector const operator/(CVector val) const;
 
 	//Multiplication with a scalar
-	CMatrix const operator*(float val) const;
-	CMatrix const operator/(float val) const;
 
 
 	//Special ways to create the right rotation matrix:

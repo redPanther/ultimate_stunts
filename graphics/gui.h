@@ -55,8 +55,6 @@ protected:
 	void leave2DMode();
 
 	CString showInputBox(const CString &title, const CString &deflt = "", bool *cancelled = nullptr);
-	CString showKeyInputBox(const CString &title, const CString &deflt = "", bool *cancelled = nullptr);
-	CString showChoiceBox(const CString &title, const std::vector<CString> &options, const CString &deflt = "", bool *cancelled = nullptr);
 	bool showYNMessageBox(const CString &title, bool *cancelled = nullptr);
 	void showMessageBox(const CString &title);
 	CVector showColorSelect(const CString &title, CVector deflt, bool *cancelled = nullptr);
