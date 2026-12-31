@@ -105,9 +105,6 @@ msgstr "1.0 is echte tijd."
 msgid "3D pictures in the menu"
 msgstr "3D-beelden in het menu"
 
-msgid "<press a key>"
-msgstr "<druk op een toets>"
-
 msgid "A computer player is testing the track..."
 msgstr "Een computerspeler test de baan..."
 
@@ -2122,6 +2119,9 @@ msgstr "Tijd van de dag"
 msgid "Tire grip"
 msgstr "Grip van de banden"
 
+msgid "Too much of the track is missing"
+msgstr "Er ontbreekt te veel van de baan"
+
 msgid "Top speed"
 msgstr "Topsnelheid"
 
@@ -2438,6 +2438,9 @@ msgstr "de route is niet volledig"
 #, c-format
 #~ msgid "%d tracks have been imported"
 #~ msgstr "%d circuits zijn geïmporteerd"
+
+#~ msgid "<press a key>"
+#~ msgstr "<druk op een toets>"
 
 #~ msgid "Add a new tile"
 #~ msgstr "Voeg een nieuw onderdeel toe"

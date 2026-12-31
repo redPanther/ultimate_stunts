@@ -229,6 +229,14 @@ add_test(NAME joints
   COMMAND jointstest --conf=${CMAKE_CURRENT_BINARY_DIR}/joints/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/joints)
 
+# When a race is finished: direction, and missing parts of the track.
+add_executable(finishtest finishtest.cpp)
+target_link_libraries(finishtest PRIVATE us_simulation)
+add_test_conf(finish)
+add_test(NAME finish
+  COMMAND finishtest --conf=${CMAKE_CURRENT_BINARY_DIR}/finish/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/finish)
+
 # Rules and files of the career.
 add_executable(careertest careertest.cpp)
 target_link_libraries(careertest PRIVATE us_simulation)

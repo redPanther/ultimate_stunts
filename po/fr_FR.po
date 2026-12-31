@@ -105,9 +105,6 @@ msgstr "1.0 est le temps réel."
 msgid "3D pictures in the menu"
 msgstr "Images 3D dans le menu"
 
-msgid "<press a key>"
-msgstr "<pressez une touche>"
-
 msgid "A computer player is testing the track..."
 msgstr "Un pilote virtuel teste le circuit..."
 
@@ -2122,6 +2119,9 @@ msgstr "Moment de la journée"
 msgid "Tire grip"
 msgstr "Adhérence des pneus"
 
+msgid "Too much of the track is missing"
+msgstr "Il manque une trop grande partie du circuit"
+
 msgid "Top speed"
 msgstr "Vitesse maximale"
 
@@ -2438,6 +2438,9 @@ msgstr "le chemin n'est pas complet"
 #, c-format
 #~ msgid "%d tracks have been imported"
 #~ msgstr "%d circuits ont été importés"
+
+#~ msgid "<press a key>"
+#~ msgstr "<pressez une touche>"
 
 #~ msgid "Add a new tile"
 #~ msgstr "Ajouter une pièce"
