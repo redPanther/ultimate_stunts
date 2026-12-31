@@ -16,7 +16,7 @@
 #include <cstdio>
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
+#include <utility>
 #include <vector>
 
 #include "datafile.h"
@@ -150,6 +150,47 @@ static void checkPictures(const char *tile)
 	}
 }
 
+//The lines of the side road begin where those in the picture of the split end
+static void checkSplit(const char *tile)
+{
+	const CGLBFile file = load(tile);
+	struct SJoint
+	{
+		float z, u, v;
+	};
+	std::vector<SJoint> picture, side;
+	for(const CGLBFile::SPrimitive &p : file.m_Primitives)
+	{
+		const bool isPicture = p.Name == "Road at the split" || p.Name == "weg bij splitsing";
+		const bool isSide = p.Name == "Side road" || p.Name.inStr("ochtweg") >= 0;
+		if(!isPicture && !isSide) continue;
+		for(const CGLBFile::SVertex &v : p.vertex)
+			if(fabs(fabs(v.pos.x) - 7.5) < 0.01 && (isSide || v.tex.x > 0.5))
+				(isPicture ? picture : side).push_back({v.pos.z, v.tex.x, v.tex.y});
+	}
+	const auto byPlace = [](const SJoint &a, const SJoint &b)
+	{ return a.z < b.z; };
+	std::sort(picture.begin(), picture.end(), byPlace);
+	std::sort(side.begin(), side.end(), byPlace);
+
+	//The height in the picture where the line is at its edge, and the place of the same line across the side road
+	for(const auto &line : {std::pair<float, float>(0.727, 0.89), std::pair<float, float>(0.063, 0.11)})
+	{
+		float inPicture = 1000.0, inSide = -1000.0;
+		for(size_t i = 0; i + 1 < picture.size(); i++)
+		{
+			const SJoint &a = picture[i], &b = picture[i + 1];
+			if(a.v >= line.first && b.v < line.first) inPicture = a.z + (b.z - a.z) * (a.v - line.first) / (a.v - b.v);
+		}
+		for(size_t i = 0; i + 1 < side.size(); i++)
+		{
+			const SJoint &a = side[i], &b = side[i + 1];
+			if(a.u >= line.second && b.u < line.second) inSide = a.z + (b.z - a.z) * (a.u - line.second) / (a.u - b.u);
+		}
+		check(fabs(inPicture - inSide) < 1.2, tile, "", "metres between the lines at the split", inPicture - inSide);
+	}
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
@@ -178,21 +219,25 @@ int main(int argc, char *argv[])
 	for(const auto &j : joints) checkJoint(j.west, j.westRotation, j.east, j.eastRotation);
 
 	for(const char *tile : {"corner2x2_inleft", "corner2x2_inright", "corner2x2_mid", "corner2x2_inleft-reflect", "corner2x2_inright-reflect",
-		"corner2x2_mid-reflect", "corner2x2_insplitleft", "corner2x2_insplitright", "corner2x2_midsplitleft", "corner2x2_midsplitright"})
+			"corner2x2_mid-reflect", "corner2x2_insplitleft", "corner2x2_insplitright", "corner2x2_midsplitleft", "corner2x2_midsplitright"})
 		checkPictures(tile);
 
 	//The picture of a split has one opening, so it must not be repeated. Its top is at the entrance: the other way round,
-	//the lines and the grass between the roads would be at the wrong end.
+	//the lines and the grass between the roads would be at the wrong end. And its lines go on in the side road.
 	for(const char *tile : {"corner2x2_insplitleft", "corner2x2_insplitright", "splitsleft1", "splitsright1"})
 	{
 		const CGLBFile file = load(tile);
 		for(const CGLBFile::SPrimitive &p : file.m_Primitives)
 			if(p.Name == "Road at the split" || p.Name == "weg bij splitsing")
+			{
 				for(const CGLBFile::SVertex &v : p.vertex)
 				{
 					check(v.tex.y > -0.01 && v.tex.y < 1.01, tile, "", "a repeated opening", v.tex.y);
-					check((v.pos.z < -HALF + 0.01) == (v.tex.y > 0.5), tile, "", "the picture is upside down at", v.pos.z);
+					for(const CGLBFile::SVertex &w : p.vertex)
+						check(v.pos.z > w.pos.z - 0.01 || v.tex.y > w.tex.y, tile, "", "the picture is upside down at", v.pos.z);
 				}
+				checkSplit(tile);
+			}
 	}
 
 	if(failures == 0) printf("All roads meet\n");
