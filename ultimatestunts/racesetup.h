@@ -1,5 +1,5 @@
 /***************************************************************************
-                          racesetup.h  -  Menu for the choices of a quick race
+                          racesetup.h  -  Menu for the rules of a race
                              -------------------
     copyright            : (C) 2026 by the Ultimate Stunts developers
  ***************************************************************************/
@@ -23,15 +23,12 @@
 class CRaceSetup : public CSettingsMenu
 {
 public:
-	//The choices that are not in the configuration file
-	CString m_TrackFile;
-	unsigned int m_Car = 0;
-
-	std::vector<CString> m_CarNames;
+	CString m_TrackFile; //only for the picture
 
 	void open();
 	void update(); //creates all texts and values
-	void applyChange(); //writes to the variables above or to theMainConfig
+	void applyChange(); //writes to theMainConfig
+	CString getSummary(); //time of day and weather
 
 protected:
 	CTrackPreview m_Preview;

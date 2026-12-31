@@ -15,6 +15,7 @@
 
 
 #include <algorithm>
+#include <algorithm>
 #include <cstdio>
 
 #include "datafile.h"
@@ -68,10 +69,12 @@ bool CPlayerList::load(const CString &filename)
 		if(key == "name") p.name = value;
 		else if(key == "car") p.car = findFile(value, "cars/", ".conf");
 		else if(key == "type") p.isHuman = value != "computer";
+		else if(key == "place") p.place = std::clamp(value.toInt(), 0, MAX_PLAYERS);
 		else if(key == "gearbox") p.automaticGearbox = value != "manual";
 		else if(key == "color")
 		{
-			auto limit = [](float c) { return c > 0.0f ? std::min(c, 1.0f) : 0.0f; };
+			auto limit = [](float c)
+			{ return c > 0.0f ? std::min(c, 1.0f) : 0.0f; };
 			const CVector c = value.toVector();
 			p.color = CVector(limit(c.x), limit(c.y), limit(c.z));
 		}
@@ -93,6 +96,7 @@ bool CPlayerList::save(const CString &filename) const
 		f.writel(CString().format("color %.3f,%.3f,%.3f", 60, p.color.x, p.color.y, p.color.z));
 		f.writel(p.isHuman ? "type human" : "type computer");
 		f.writel(p.automaticGearbox ? "gearbox automatic" : "gearbox manual");
+		if(p.place >= 0) f.writel(CString("place ") + p.place);
 	}
 	f.writel("END");
 	f.close();

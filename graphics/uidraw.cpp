@@ -20,7 +20,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
+#include <memory>
 
+#include "retro.h"
 #include "texture.h"
 #include "uidraw.h"
 #include "uifontmetrics.h"
@@ -313,6 +316,51 @@ static void drawPumpkin(float x, float y, float size, float alpha)
 	uiPolygon({x - 0.32f * s, cy - 0.04f * s, x - 0.18f * s, cy - 0.20f * s, x + 0.18f * s, cy - 0.20f * s, x + 0.32f * s, cy - 0.04f * s, x + 0.12f * s, cy - 0.09f * s, x - 0.12f * s, cy - 0.09f * s}, glow);
 	uiPolygon({x - 0.13f * s, cy - 0.15f * s, x - 0.04f * s, cy - 0.15f * s, x - 0.04f * s, cy - 0.07f * s, x - 0.13f * s, cy - 0.07f * s}, light);
 	uiPolygon({x + 0.06f * s, cy - 0.21f * s, x + 0.15f * s, cy - 0.21f * s, x + 0.15f * s, cy - 0.13f * s, x + 0.06f * s, cy - 0.13f * s}, light);
+}
+
+void uiPicture(const CString &file, float x, float y, float w, float h, float alpha)
+{
+	static std::map<std::string, std::unique_ptr<CTexture>> pictures; //all that were shown until now
+	const bool retro = isRetroStyle();
+	const CString name = file + (retro ? "_retro.png" : ".jpg");
+	std::unique_ptr<CTexture> &picture = pictures[name];
+	if(picture == nullptr)
+	{
+		CParamList plist;
+		for(const char *size : {"sizex", "sizey"})
+		{
+			SParameter p;
+			p.name = size;
+			p.value = 2048;
+			plist.push_back(p);
+		}
+		SParameter p;
+		p.name = "smooth";
+		p.value = retro ? "false" : "true";
+		plist.push_back(p);
+		picture = std::make_unique<CTexture>(nullptr);
+		if(picture->load(name, plist) && !retro)
+		{
+			picture->draw(); //binds the texture
+			CTexture::setMipmapFilter();
+		}
+	}
+	if(!picture->isLoaded()) return;
+
+	picture->draw();
+	glColor4f(1.0, 1.0, 1.0, alpha);
+	const float wanted = w / h, real = float(picture->getSizeX()) / picture->getSizeY();
+	const float tw = std::min(1.0f, wanted / real), th = std::min(1.0f, real / wanted), left = 0.5 * (1.0 - tw);
+	glBegin(GL_QUADS);
+	glTexCoord2f(left, 1.0 - th);
+	glVertex2f(x, y);
+	glTexCoord2f(left + tw, 1.0 - th);
+	glVertex2f(x + w, y);
+	glTexCoord2f(left + tw, 1.0);
+	glVertex2f(x + w, y + h);
+	glTexCoord2f(left, 1.0);
+	glVertex2f(x, y + h);
+	glEnd();
 }
 
 void uiLogo(float x, float y, float w, float alpha)

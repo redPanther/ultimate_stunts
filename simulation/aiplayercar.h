@@ -83,6 +83,7 @@ protected:
 	void talk();
 
 	void doTricks();
+	bool isEasyRoad() const;
 	void setTargetSpeed(float v, float &gas, float &brake);
 };
 

@@ -31,6 +31,12 @@ int main(int argc, char *argv[])
 		for(const char *car : c.cars)
 			if(CCareer::findCarType(car) == nullptr) found = false;
 	check(found, "all cars exist");
+	found = getCharacters().size() == 6;
+	for(const SCharacter &c : getCharacters())
+		for(const char *extension : {".jpg", "_retro.png"})
+			if(!dataFileExists(CString("misc/opponents/") + c.picture + extension)) found = false;
+	check(found, "all opponents have pictures");
+	check(findCharacter("skid") == findCharacter("Skid") && findCharacter("Skid") != nullptr && findCharacter("Ski") == nullptr, "opponents are found by name");
 	found = true;
 	for(const CCareer::SLeague &l : CCareer::getLeagues())
 		for(const CCareer::SEvent &e : l.events)

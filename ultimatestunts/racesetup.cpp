@@ -1,5 +1,5 @@
 /***************************************************************************
-                          racesetup.cpp  -  Menu for the choices of a quick race
+                          racesetup.cpp  -  Menu for the rules of a race
                              -------------------
     copyright            : (C) 2026 by the Ultimate Stunts developers
  ***************************************************************************/
@@ -46,16 +46,7 @@ void CRaceSetup::update()
 
 	m_Tabs.assign(1, SSettingsTab());
 
-	SSetting *s = &add(SSetting::eChoice, "", "track", m_TrackFile, _("Track"));
-	std::vector<CString> tracks = getDataDirContents("tracks", ".track");
-	for(const CString &t : tracks)
-		s->options.push_back(SSettingOption("tracks/" + t, t.mid(0, t.length() - 6)));
-
-	s = &add(SSetting::eChoice, "", "car", m_Car, _("Your car"));
-	for(unsigned int i = 0; i < m_CarNames.size(); i++)
-		s->options.push_back(SSettingOption(i, m_CarNames[i]));
-
-	s = &add(SSetting::eChoice, "simulation", "gearbox", "automatic", _("Gearbox"));
+	SSetting *s = &add(SSetting::eChoice, "simulation", "gearbox", "automatic", _("Gearbox"));
 	s->options = getGearboxes();
 
 	s = &add(SSetting::eChoice, "simulation", "game_mode", "race", _("Goal"));
@@ -69,8 +60,6 @@ void CRaceSetup::update()
 		s->step = 30;
 	}
 
-	s = &add(SSetting::eSlider, "simulation", "opponents", "3", _("Opponents"));
-	s->max = 5;
 	s = &add(SSetting::eChoice, "simulation", "opponent_strength", "normal", _("Strength of the opponents"));
 	s->options = {{"easy", _("Easy")}, {"normal", _("Normal")}, {"hard", _("Hard")}};
 
@@ -94,10 +83,19 @@ void CRaceSetup::update()
 void CRaceSetup::applyChange()
 {
 	SSetting s = settings()[m_Changed]; //a copy: update() replaces the settings
-	if(s.field == "track") m_TrackFile = m_NewValue;
-	else if(s.field == "car") m_Car = m_NewValue.toInt();
-	else theMainConfig->setValue(s.section, s.field, m_NewValue);
+	theMainConfig->setValue(s.section, s.field, m_NewValue);
 	update();
+}
+
+CString CRaceSetup::getSummary()
+{
+	update();
+	CString ret;
+	for(const SSetting &s : settings())
+		if(s.field == "time_of_day" || s.field == "weather")
+			for(const SSettingOption &o : s.options)
+				if(o.value == s.value && o.value != "track") ret += (ret == "" ? CString("") : CString(", ")) + o.label;
+	return ret == "" ? CString(_("Like the track")) : ret;
 }
 
 void CRaceSetup::drawSideBar(float x, float y, float w, float h)

@@ -289,9 +289,6 @@ gearbox = automatic
 #classic -> every real collision wrecks the car, like in the original game
 difficulty = normal
 
-#meta Number of opponents in a quick race:
-opponents = 3
-
 #meta Strength of the opponents:|SWITCH:easy;normal;hard
 opponent_strength = normal
 

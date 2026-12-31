@@ -20,6 +20,8 @@ This will be version 1.1.0.
 - Track editor, "Scenery": choose the clouds and the background from a list with pictures, instead of typing the name of a file. Your own pictures can be there too. (See [Track editor](doc/track-editor.md).)
 - Two new kinds of clouds for tracks: thin veil clouds, and the white heaped clouds of a summer day.
 - A new setting of the server program, `readyTimeout`: how long a race waits for somebody who doesn't answer. (See [Playing over a network](doc/network.md).)
+- **Starting grid:** "Race" in the main menu shows six places at the start. Click on computer players and drivers to let them take part, and click again to remove them. Alone, it is a time trial. Everybody stays in the list, so you don't have to set them up again. The track, car, rules and network game are there too, and "Drive!" starts the same race again.
+- **Six opponents with faces**, as in the original Stunts: Bernie, Otto, Joe, Cherry, Helen and Skid. Each of them drives differently: Otto is afraid of heights, for example, and Joe is careful on straight roads. You can add your own ones. There is a picture of all of them in the credits.
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
 - A new song in the car radio, "Race against the machine".
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
@@ -29,7 +31,8 @@ This will be version 1.1.0.
 - Messages and questions are only as high as their text needs.
 - The main menu always starts with "Drive", also when you come back from another menu.
 - A click in the track editor doesn't move the view any more. So you can really click at the same place again to put the tile there.
-- Three computer drivers have the names of opponents in the original Stunts: Skid, Helen and Bernie. Before, they were Nina, Marek and Lucia. They drive as before.
+- The opponents Nina, Marek, Lucia, Jonas and Aiko are gone; the new ones take their places in the career and the championship.
+- "Quick race", "Players" and "Network game" are one page now, the starting grid. The championship doesn't replace your selected opponents any more.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - A collision with another car or something else made of metal sounds dull, like a dent in a car body. Before, it sounded like a laser. With "Retro" sounds too.
 - The car radio shows "Lyria" as the artist of the songs that were made with this music generator.

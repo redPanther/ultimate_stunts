@@ -32,6 +32,8 @@
 #include "racesetup.h"
 #include "scenemenu.h"
 #include "selectpage.h"
+#include "startgrid.h"
+#include "opponents.h"
 #include "trackgenerator.h"
 #include "medalview.h"
 #include "trackgroups.h"
@@ -98,12 +100,14 @@ protected:
 		unsigned int carIndex = 0; //refers to m_CarFile
 		CVector carColor;
 		bool automaticGearbox = false;
+		int place = 1; //at the start; 0 = on the bench
 
 		//For races of the career
 		float skill = -1.0; //of a computer player; negative = like in the settings
 		float power = 1.0, grip = 1.0, damage = 0.0;
 	};
-	std::vector<SPlayerDescr> m_PlayerDescr;
+	std::vector<SPlayerDescr> m_PlayerDescr; //who drives in the next race: first the human players, at least one
+	std::vector<SPlayerDescr> m_Bench; //the others; not the computer players of the game itself
 
 	//The players and the track are still there after the next start
 	CPlayerList m_SavedPlayers;
@@ -111,7 +115,14 @@ protected:
 	void loadPlayers();
 	void savePlayers(); //if something has changed
 	void askName();
-	unsigned int m_SelectedPlayer; //for player menus
+	unsigned int m_SelectedPlayer; //for player menus; after the ones in m_PlayerDescr, those on the bench are counted
+	SPlayerDescr &getSelectedPlayer();
+	unsigned int getNumDrivers() const; //human ones in the race
+	bool isOnlyDriver(unsigned int player) const;
+	int getFreePlace() const; //0 = none
+	bool joinRace(SPlayerDescr player); //false after a message why it isn't possible
+	void leaveRace(unsigned int player); //to the end of the bench
+	CString addPerson(bool human);
 
 	CGameSettings *m_Settings; //owned by m_OptionsPage
 
@@ -154,6 +165,10 @@ protected:
 	void loadGearbox();
 	void changeGearbox();
 	CString getGearboxText(bool automatic) const;
+	void saveGearbox();
+	CString getRaceText() const;
+	CString startRace();
+	CString viewStartGrid();
 	CString viewRaceSetup();
 	CString viewCupMenu();
 	CString viewCareer();
@@ -182,7 +197,6 @@ protected:
 	CPlayer *createComputerPlayer(const CString &name, float skill) const;
 	float m_ContinueTime = -1.0; //< 0.0: this isn't a race that began as a replay
 	unsigned int m_ContinueCar = 0;
-	CString viewPlayersMenu();
 	CString viewPlayerMenu();
 	CString viewCarMenu();
 	CString viewOptionsMenu();
@@ -197,7 +211,7 @@ protected:
 	CGUIPage m_TrackPage;
 	CGUIPage m_RandomTrackPage;
 	CGUIPage m_ReplayPage;
-	CGUIPage m_PlayersPage;
+	CGUIPage m_StartGridPage;
 	CGUIPage m_PlayerPage;
 	CGUIPage m_CarPage;
 	CGUIPage m_OptionsPage;
@@ -213,6 +227,7 @@ protected:
 	CCarViewer *m_CarViewer;
 
 	CSceneMenu *m_SceneMenu; //owned by m_MainPage
+	CStartGrid *m_StartGrid; //owned by m_StartGridPage
 	CTrackSelect *m_TrackSelect; //owned by m_TrackPage
 	CTrackPreview m_TrackInfo;
 
@@ -230,7 +245,7 @@ protected:
 	CString getCarName(const CString &file) const; //the file if it isn't known
 	void updateTrackSelect();
 	CCarSelect *m_CarSelect; //owned by m_CarPage
-	CString m_AfterCarMenu; //name of the menu where the user came from
+	CString m_AfterCarMenu, m_AfterTrackMenu = "mainmenu"; //name of the menu where the user came from
 
 	CRaceSetup *m_RaceSetup; //owned by m_RaceSetupPage
 	CChampionship m_Championship;
@@ -248,8 +263,8 @@ protected:
 	CString getMoneyText(int money) const;
 	bool playSingleRace(const std::vector<SPlayerDescr> &players, const CString &track, bool stunts);
 
-	//Keeps the human players
-	void setOpponents(unsigned int number);
+	std::vector<SPlayerDescr> getOpponents(unsigned int number) const; //with the first driver
+	SPlayerDescr createOpponent(const SCharacter &character, unsigned int car) const; //car: which one of the favourites
 	bool saveSettings();
 	void showCar(unsigned int car, const CVector &color);
 	CString getCarInfo(unsigned int car) const;

@@ -84,7 +84,10 @@ bool CAIPlayerCar::update()
 			{
 				//Some drivers think that they can be faster in one corner of three
 				if(i % 30 == 0) corner = m_Character.risk > 0.0 && rand() % 3 == 0 ? 0.33 * m_Character.risk : 0.0;
-				return m_Skill + m_Character.speed + corner; });
+				//Below a certain speed, it would be difficult to get up the hills
+				const float height = m_Line[i].pos.y - m_Line[0].pos.y;
+				const float skill = m_Skill + m_Character.speed + (height > 0.5 * VERTSIZE ? m_Character.heights : 0.0f);
+				return std::max(skill, std::min(m_Skill, 0.55f)) + corner; });
 		m_FirstTime = false;
 		return true; //input has changed
 	}
@@ -106,6 +109,7 @@ bool CAIPlayerCar::update()
 	if(horizontalDistance(m_Car->m_Position, m_Line[m_LinePos].pos) > OFFROAD_DISTANCE)
 		maxSpeed = std::min(maxSpeed, (float)OFFROAD_SPEED);
 	setTargetSpeed(maxSpeed, m_Carin->m_Forward, m_Carin->m_Backward);
+	if(m_Character.straights < 1.0 && isEasyRoad()) m_Carin->m_Forward = std::min(m_Carin->m_Forward, m_Character.straights);
 
 	//Reset the car if there is no progress for a long time
 	m_Carin->m_Reset = false;
@@ -152,6 +156,16 @@ bool CAIPlayerCar::update()
 	talk();
 
 	return true; //input has changed
+}
+
+//Nothing here or ahead needs a run-up
+bool CAIPlayerCar::isEasyRoad() const
+{
+	if(m_Car->m_Velocity.abs() < 20.0) return false;
+	const unsigned int last = m_Line.getAhead(m_LinePos, 200.0);
+	for(unsigned int i = m_LinePos; i <= last && i < m_Line.size(); i++)
+		if(m_Line[i].piece != SLinePoint::eNormal || m_Line[i].maxSpeed > 0.0 || fabsf(m_Line[i].pos.y - m_Line[m_LinePos].pos.y) > 1.0) return false;
+	return true;
 }
 
 void CAIPlayerCar::setTargetSpeed(float v, float &gas, float &brake)

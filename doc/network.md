@@ -1,6 +1,6 @@
 # Network games
 
-The easiest way is the game itself: "Network game" in the main menu starts a server or finds one, in the local network or online.
+The easiest way is the game itself: "Network" on the starting grid ("Race" in the main menu) starts a server or finds one, in the local network or online.
 All players should have the same version. Tracks, tiles and cars that a player doesn't have come from the server.
 
 ## The server program
