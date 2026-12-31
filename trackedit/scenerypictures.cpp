@@ -57,9 +57,11 @@ CString getPictureName(const CString &file)
 		{PICTURE_FOLDER "balaton-horizon.png", _("Hills and a lake")},
 		{PICTURE_FOLDER "clouds.rgba", _("Clouds")},
 		{PICTURE_FOLDER "desert-horizon.png", _("Desert")},
+		{PICTURE_FOLDER "heaped-clouds.png", _("Heaped clouds")},
 		{PICTURE_FOLDER "kyoto-horizon.png", _("Forest lake")},
 		{PICTURE_FOLDER "london-horizon.png", _("City")},
 		{PICTURE_FOLDER "tropical-horizon.png", _("Tropical coast")},
+		{PICTURE_FOLDER "veil-clouds.png", _("Veil clouds")},
 		{PICTURE_FOLDER "winter-horizon.png", _("Snowy mountains")}};
 	for(const auto &n : names)
 		if(file == n.file) return n.name;

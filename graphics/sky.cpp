@@ -34,6 +34,8 @@ static const char *skyFragmentShader = R"(#version 120
 varying vec3 direction;
 
 uniform sampler2D noise;
+uniform sampler2D picture;
+uniform float usePicture;
 uniform vec3 toSun;
 uniform vec3 sunColor;
 uniform vec3 zenith;
@@ -101,9 +103,21 @@ void main()
 	float disk = night > 0.5 ? smoothstep(0.99955, 0.99970, cosSun) : smoothstep(0.99985, 0.99996, cosSun);
 	color += (1.0 - params.z) * disk * (night > 0.5 ? vec3(0.85, 0.88, 0.95) : 3.0 * sunColor);
 
-	if(d.y > 0.01)
+	float t = params.x;
+	if(d.y > 0.01 && usePicture > 0.5)
 	{
-		float t = params.x;
+		//Not as flat as the calculated clouds, so the ones at the horizon are higher.
+		//The noise gives the large pixels of the picture finer edges.
+		vec2 p = d.xz / (d.y + 0.35);
+		vec2 c = p * 0.32 + vec2(t, 0.6 * t);
+		vec4 cloud = texture2D(picture, c + 0.005 * (texture2D(noise, c * 5.0).ba - 0.5));
+		cloud.rgb *= cloudLight;
+		cloud.rgb += sunColor * pow(near, 12.0) * (1.0 - cloud.a) * 0.3 * (1.0 - 0.7 * night);
+		cloud.rgb = mix(mix(horizon, sunGlow, 0.5 * pow(near, 4.0)), cloud.rgb, smoothstep(-0.05, 0.16, d.y));
+		color = mix(color, cloud.rgb, cloud.a * smoothstep(0.015, 0.08, d.y));
+	}
+	else if(d.y > 0.01)
+	{
 		vec2 p = d.xz / (d.y + 0.10);
 
 		//Thin high clouds, stretched by the wind
@@ -290,6 +304,15 @@ void CSky::draw(float time) const
 	setUniform("cloudShadow", m_CloudShadow);
 	setUniform("params", CVector(0.0012 * time, m_Night, m_CloudCover));
 
+	const bool usePicture = m_CloudPicture != 0 && m_CloudCover <= 0.0;
+	ext.glUniform1i(ext.glGetUniformLocation(m_Program, "picture"), 1);
+	ext.glUniform1f(ext.glGetUniformLocation(m_Program, "usePicture"), usePicture ? 1.0 : 0.0);
+	if(usePicture)
+	{
+		ext.glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, m_CloudPicture);
+		ext.glActiveTexture(GL_TEXTURE0);
+	}
 	glBindTexture(GL_TEXTURE_2D, m_NoiseTexture);
 
 	//A box around the camera
@@ -308,5 +331,11 @@ void CSky::draw(float time) const
 	}
 	glEnd();
 
+	if(usePicture)
+	{
+		ext.glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, 0);
+		ext.glActiveTexture(GL_TEXTURE0);
+	}
 	ext.glUseProgram(0);
 }

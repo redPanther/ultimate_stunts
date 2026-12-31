@@ -38,6 +38,9 @@ int main(int argc, char *argv[])
 	check(!has(clouds, "environment/notes.txt") && !has(clouds, "environment/rain.wav") && !has(horizons, "environment/spheremap.rgb"), "no other files");
 	check(has(horizons, "textures/other.png") && !has(clouds, "textures/other.png"), "the current one is always there");
 
+	for(const CString &file : clouds)
+		if(file.inStr("heaped") >= 0 || file.inStr("veil") >= 0) check(getPictureName(file).inStr(".") < 0 && getPictureName(file).inStr("-") < 0, file.c_str());
+	check(has(clouds, "environment/heaped-clouds.png") && has(clouds, "environment/veil-clouds.png"), "other clouds");
 	for(const CString &file : getSceneryPictures(eHorizonPicture, ""))
 		if(file.inStr("horizon") >= 0) check(getPictureName(file).inStr("horizon") < 0, file.c_str());
 	check(getPictureName("environment/Mine.PNG") == "Mine" && getPictureName(other) == "textures/other", "names of other pictures");

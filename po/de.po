@@ -964,6 +964,9 @@ msgstr "Handbremse"
 msgid "Hard"
 msgstr "Schwer"
 
+msgid "Heaped clouds"
+msgstr "Haufenwolken"
+
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Hallo, Welt!\n"
@@ -2193,6 +2196,9 @@ msgstr "In jedem Bild alle Seiten erneuern."
 
 msgid "Uses shaders for better light and shadows."
 msgstr "Nutzt Shader für besseres Licht und bessere Schatten."
+
+msgid "Veil clouds"
+msgstr "Schleierwolken"
 
 msgid "Vertical sync"
 msgstr "Bildsynchronisation"
