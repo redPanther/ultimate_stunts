@@ -1284,6 +1284,9 @@ void CCar::calculateNormalForces()
 	}
 }
 
+//The speed for CMaterial::m_Drag, 150 km/h
+#define DRAG_SPEED (150.0 / 3.6)
+
 void CCar::applyWheelForces(float dt)
 {
 	//This function mainly works in the car coordinate system
@@ -1344,6 +1347,15 @@ void CCar::applyWheelForces(float dt)
 
 		//feedback to the net torque on the wheel:
 		m_Wheel[i].m_M += Fwheel.z * m_Wheel[i].m_Radius + Mwheel.x;
+
+		//The ground slows down every car in the same way, not only those whose wheels have a high rolling resistance.
+		//Slow cars feel nothing of it, so nobody gets stuck.
+		if(!m_Handling.classic && !m_PowerGear)
+		{
+			const float speed = std::sqrt(vlong * vlong + vlat * vlat);
+			const float drag = m_Wheel[i].m_Ground.material->m_Drag * m_Wheel[i].m_Fnormal * speed / (DRAG_SPEED * DRAG_SPEED);
+			Fwheel -= drag * (vlong * wz + vlat * wx);
+		}
 
 		//forces attach on surface, not on middle:
 		r += CVector(0.0, -m_Wheel[i].m_Radius, 0.0);

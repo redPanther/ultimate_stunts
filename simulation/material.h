@@ -47,6 +47,7 @@ public:
 	int m_Mul; //texture size multiplier
 	float m_Mu; //static friction coefficient
 	float m_Roll; //roll friction coefficient
+	float m_Drag = 0.0; //how much it slows down every car: the braking in g at 150 km/h. More than that at higher speeds.
 };
 
 #endif

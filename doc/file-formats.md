@@ -53,7 +53,8 @@ The track editor writes them itself. The game refuses a track with a wrong route
 They are described in [Packages](packages.md#a-tile). Additional values in `[model]`:
 
 - `flags`: `s` for a start, `f` for a finish
-- `textures`: every texture can have `mu` (grip), `roll` (rolling resistance) and `scale` (2, 4 ...: a smaller
+- `textures`: every texture can have `mu` (grip), `roll` (rolling resistance), `drag` (how much it slows down
+  every car, see [Packages](packages.md#a-tile)) and `scale` (2, 4 ...: a smaller
   picture is enough)
 
 `roll` also tells what the ground is: more than 10.5 is grass, more than 4.5 is dirt, and less than 0.6 together

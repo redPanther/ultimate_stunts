@@ -65,6 +65,7 @@ static void drive(const CString &file, bool electric, bool table)
 		CMaterial *m = theWorld->getMaterial(i);
 		m->m_Surface = CMaterial::eRoad;
 		m->m_Mu = m->m_Roll = 1.0;
+		m->m_Drag = 0.0;
 	}
 	for(int i = 0; i < 170; i++) game.step(0.02); //the start
 	const CVector place(2.0 * TILESIZE, 1.0, 5.0 * TILESIZE);
