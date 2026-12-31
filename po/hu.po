@@ -104,9 +104,6 @@ msgstr "Az 1.0 a valós idő."
 msgid "3D pictures in the menu"
 msgstr "3D-s képek a menüben"
 
-msgid "<press a key>"
-msgstr "<nyomjon meg egy gombot>"
-
 msgid "A computer player is testing the track..."
 msgstr "Egy gépi versenyző kipróbálja a pályát..."
 
@@ -2121,6 +2118,9 @@ msgstr "Napszak"
 msgid "Tire grip"
 msgstr "Gumik tapadása"
 
+msgid "Too much of the track is missing"
+msgstr "Túl sok hiányzik a pályából"
+
 msgid "Top speed"
 msgstr "Végsebesség"
 
@@ -2436,6 +2436,9 @@ msgstr "az útvonal nem teljes"
 #, c-format
 #~ msgid "%d tracks have been imported"
 #~ msgstr "%d pálya importálva"
+
+#~ msgid "<press a key>"
+#~ msgstr "<nyomjon meg egy gombot>"
 
 #~ msgid "Add a new tile"
 #~ msgstr "Új pályadarab hozzáadása"

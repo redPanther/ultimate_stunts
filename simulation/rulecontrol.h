@@ -53,6 +53,7 @@ struct SRuleState
 		float lastTime = 0.0;
 	};
 	std::vector<SResetState> m_ResetStates; //for every car
+	std::vector<float> m_MissingTimes; //for every car: when it was told that a part of the track is missing
 
 	bool m_BeforeStart = false; //true as long as t < 0
 	std::vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
@@ -89,6 +90,10 @@ protected:
 
 	void reachRoute(CCarRuleStatus &status, unsigned int route, unsigned int tile);
 	void addPenaltytime(CCar *car, float t);
+	void addPenaltyDistance(CCar *car, float distance);
+	bool isTooMuch(float distance) const; //to leave out
+	void tellMissing(unsigned int movObjIndex, const CCar *car);
+	float getFinishDirection() const;
 
 	void finish(CCar *car);
 	bool checkFinished();

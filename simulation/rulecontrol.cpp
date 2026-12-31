@@ -50,6 +50,12 @@ float CRuleControl::getStuntTime()
 	return cnf == "" || cnf.toFloat() < 10.0 ? 120.0 : cnf.toFloat();
 }
 
+//How much of the track can be left out for a penalty. With more than that, the finish doesn't count.
+#define MAX_MISSING 0.25
+
+//Time (s) before the player is told again that a part of the track is missing
+#define MISSING_INTERVAL 10.0
+
 bool CRuleControl::update()
 {
 	//Place everybody at the start (only the first update of course)
@@ -202,11 +208,25 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 				}
 	}
 
-	bool doFinishCheck = false;
-	if(routenr == 0 && tilenr == (int)(track.m_Routes[0].size() - 1))
+	//The finish. The penalty for a part that is missing is given when the car drives through it.
+	const int finishTile = (int)track.m_Routes[0].size() - 1;
+	bool doFinishCheck = routenr == 0 && tilenr == finishTile;
+	const bool atFinish = !theWorld->m_StuntMode && track.m_Routes[0][finishTile] == carpos && (doFinishCheck || status.lastPosition[0] > 0);
+	float missing = 0.0;
+	if(atFinish && status.lastPosition[0] < finishTile - 1)
 	{
-		//printf("Enabling finish\n");
-		doFinishCheck = true;
+		SRoutePos from, to;
+		to.route = 0;
+		to.tile = finishTile;
+		missing = getSmallestDistance(track.m_Routes, status.lastPosition, from, to);
+		if(doFinishCheck && isTooMuch(missing))
+		{
+			//It isn't the finish yet. Usually, it's the start too.
+			doFinishCheck = false;
+			const bool isStart = track.m_Routes[0][0] == carpos;
+			routenr = isStart ? 0 : (int)status.currentRoute;
+			tilenr = isStart ? 0 : (int)status.currentTile;
+		}
 	}
 
 	//Check whether we are on a new route tile
@@ -245,6 +265,10 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 			//printf("Entered route %d\n", routenr);
 			status.lastPosition[routenr] = tilenr;
 		}
+		else if(doFinishCheck && !theWorld->m_StuntMode)
+		{
+			; //see below
+		}
 		else if(
 			(routenr == (int)(status.currentRoute) && tilenr == (int)(status.currentTile + 1)) ||
 			doFinishCheck)
@@ -272,15 +296,13 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 
 			//printf("Valid distance: %.1f; Line distance: %.1f\n", minDistance, lineDistance);
 
-			float dx = minDistance - lineDistance;
-			if(dx > 0) //expected to be always true, but you never know
+			if(isTooMuch(minDistance) && !theWorld->m_StuntMode)
+				tellMissing(movObjIndex, car);
+			else
 			{
-				float dt = dx / 10.0; //10 m/s
-				if(dt >= 0.500 && !theWorld->m_StuntMode) //threshold: not too small penalty times
-					addPenaltytime(car, dt);
+				addPenaltyDistance(car, minDistance - lineDistance);
+				reachRoute(status, routenr, tilenr);
 			}
-
-			reachRoute(status, routenr, tilenr);
 		}
 		else
 		{
@@ -310,37 +332,77 @@ void CRuleControl::updateCarRules(unsigned int movObjIndex, CCar *car)
 	}
 	*/
 
-	//Finish checking:
-	//If we are inside the finish tile, and we have already done some part of the track:
-	if(doFinishCheck && !theWorld->m_StuntMode) //currentIsFinish && racedSomeTrack)
+	//Finish checking: only in the direction of the track
+	if(atFinish)
 	{
 		const CBound *b = (CBound *)theWorld->getObject(CDataObject::eBound, car->m_Bodies[0].m_Body);
-		float r = b->m_BSphere_r;
+		const float r = b->m_BSphere_r;
 
-		CVector relpos1 = m_PreviousCarPositions[movObjIndex] - CVector(TILESIZE * x, VERTSIZE * y, TILESIZE * z);
-		CVector relpos2 = pos - CVector(TILESIZE * x, VERTSIZE * y, TILESIZE * z);
+		const CVector tilePos(TILESIZE * x, VERTSIZE * y, TILESIZE * z);
+		const CVector before = m_PreviousCarPositions[movObjIndex] - tilePos, now = pos - tilePos;
 
-		float dist1 = TILESIZE, dist2 = TILESIZE; //default: too great distance
-		switch(m_FinishRot)
+		//Distances behind the finish line
+		const float direction = getFinishDirection();
+		const bool alongZ = m_FinishRot % 2 == 0;
+		const float dist1 = direction * (alongZ ? before.z : before.x);
+		const float dist2 = direction * (alongZ ? now.z : now.x);
+
+		//The bounding sphere has reached the line, or it was so fast that it is behind it already
+		if(dist2 > dist1 && dist1 < 0.0 && dist2 > -r)
 		{
-			case 0:
-			case 2:
-				dist1 = relpos1.z;
-				dist2 = relpos2.z;
-				break;
-			case 1:
-			case 3:
-				dist1 = relpos1.x;
-				dist2 = relpos2.x;
-				break;
+			if(!doFinishCheck)
+			{
+				if(isTooMuch(missing)) tellMissing(movObjIndex, car);
+			}
+			else
+			{
+				if(status.lastPosition[0] < finishTile && status.state == CCarRuleStatus::eRacing)
+				{
+					SRoutePos from, to;
+					to.route = 0;
+					to.tile = finishTile;
+					const float distance = getSmallestDistance(track.m_Routes, status.lastPosition, from, to);
+					addPenaltyDistance(car, distance - getDirectDistance(track.m_Routes, from, to));
+					reachRoute(status, 0, finishTile);
+				}
+				finish(car);
+			}
 		}
-
-		//Finish...
-		//...if we have partially crossed the finish plane with the bounding sphere
-		//...if we are on the other side of the finish plane
-		if(fabsf(dist2) < r || dist1 / dist2 < 0.0)
-			finish(car);
 	}
+}
+
+//1.0 if one drives through the finish in the direction of the x or z axis, or -1.0
+float CRuleControl::getFinishDirection() const
+{
+	const CTrack::CRoute &route = theWorld->getTrack()->m_Routes[0];
+	const bool alongZ = m_FinishRot % 2 == 0;
+	const CTrack::CCheckpoint &finish = route.back();
+	for(int i = (int)route.size() - 2; i >= 0; i--)
+	{
+		const int way = alongZ ? finish.z - route[i].z : finish.x - route[i].x;
+		if(way != 0) return way > 0 ? 1.0 : -1.0;
+	}
+	return 1.0;
+}
+
+bool CRuleControl::isTooMuch(float distance) const
+{
+	const std::vector<CTrack::CRoute> &routes = theWorld->getTrack()->m_Routes;
+	float length = 0.0;
+	for(unsigned int i = 0; i + 1 < routes[0].size(); i++) length += getDirectDistance(routes, {0, i}, {0, i + 1});
+	return distance > MAX_MISSING * length;
+}
+
+void CRuleControl::tellMissing(unsigned int movObjIndex, const CCar *car)
+{
+	float &last = m_MissingTimes[movObjIndex];
+	if(theWorld->m_LastTime < last + MISSING_INTERVAL || car->m_RuleStatus.state != CCarRuleStatus::eRacing) return;
+	last = theWorld->m_LastTime;
+
+	CChatMessage m;
+	m.m_Message = CString(_("Too much of the track is missing"));
+	m.m_ToMovingObject = car->getMovObjID();
+	theWorld->m_ChatSystem.sendMessage(m);
 }
 
 //Time (s) before a car can be reset again
@@ -524,6 +586,13 @@ float CRuleControl::getDirectDistance(const std::vector<CTrack::CRoute> &routes,
 	return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
+//For leaving out this distance (m)
+void CRuleControl::addPenaltyDistance(CCar *car, float distance)
+{
+	const float t = distance / 10.0; //10 m/s
+	if(t >= 0.500 && !theWorld->m_StuntMode) addPenaltytime(car, t); //not too small penalty times
+}
+
 void CRuleControl::addPenaltytime(CCar *car, float t)
 {
 	if(car->m_RuleStatus.addPenalty(t))
@@ -617,6 +686,7 @@ bool CRuleControl::findStartFinish()
 void CRuleControl::placeStart()
 {
 	m_PreviousCarPositions.clear();
+	m_MissingTimes.assign(theWorld->getNumObjects(CDataObject::eMovingObject), -1000.0);
 
 	CVector tilePos = CVector(
 		TILESIZE * m_StartX,

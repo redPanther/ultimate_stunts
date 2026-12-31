@@ -105,9 +105,6 @@ msgstr ""
 msgid "3D pictures in the menu"
 msgstr ""
 
-msgid "<press a key>"
-msgstr ""
-
 msgid "A computer player is testing the track..."
 msgstr ""
 
@@ -2120,6 +2117,9 @@ msgid "Time of day"
 msgstr ""
 
 msgid "Tire grip"
+msgstr ""
+
+msgid "Too much of the track is missing"
 msgstr ""
 
 msgid "Top speed"

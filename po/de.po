@@ -105,9 +105,6 @@ msgstr "1.0 ist Echtzeit."
 msgid "3D pictures in the menu"
 msgstr "3D-Bilder im Menü"
 
-msgid "<press a key>"
-msgstr "<Taste drücken>"
-
 msgid "A computer player is testing the track..."
 msgstr "Ein Computerfahrer testet die Strecke ..."
 
@@ -2122,6 +2119,9 @@ msgstr "Tageszeit"
 msgid "Tire grip"
 msgstr "Reifenhaftung"
 
+msgid "Too much of the track is missing"
+msgstr "Es fehlt zu viel von der Strecke"
+
 msgid "Top speed"
 msgstr "Höchstgeschwindigkeit"
 
@@ -2438,6 +2438,9 @@ msgstr "der Weg ist nicht vollständig"
 #, c-format
 #~ msgid "%d tracks have been imported"
 #~ msgstr "%d Strecken wurden importiert"
+
+#~ msgid "<press a key>"
+#~ msgstr "<Taste drücken>"
 
 #~ msgid "A part of the texts is only available in English."
 #~ msgstr "Ein Teil der Texte ist nur auf Englisch verfügbar."

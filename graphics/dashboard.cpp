@@ -495,7 +495,11 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	float unit = getUnit(w, h);
 	uiBegin();
 	if(message.length() > 0)
-		drawShadowText(0.5 * w, 0.55 * h, 34.0 * unit, message, SUIColor(1, 1, 1, msgAlpha), eUICenter);
+	{
+		//Long ones have to fit into a small window or split screen
+		const float size = 34.0 * unit, width = uiTextWidth(message, size);
+		drawShadowText(0.5 * w, 0.55 * h, width > 0.95 * w ? size * 0.95 * w / width : size, message, SUIColor(1, 1, 1, msgAlpha), eUICenter);
+	}
 
 	//The time, or how much of it is left
 	float clock = theWorld->m_LastTime;
