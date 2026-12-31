@@ -169,6 +169,14 @@ add_test(NAME holiday
   COMMAND holidaytest --conf=${CMAKE_CURRENT_BINARY_DIR}/holiday/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/holiday)
 
+# The statistics of every human driver.
+add_executable(driverstatstest driverstatstest.cpp)
+target_link_libraries(driverstatstest PRIVATE us_simulation)
+add_test_conf(driverstats)
+add_test(NAME driverstats
+  COMMAND driverstatstest --conf=${CMAKE_CURRENT_BINARY_DIR}/driverstats/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/driverstats)
+
 # Medals for good times, and the same speed with every frame rate.
 add_executable(medaltest medaltest.cpp)
 target_link_libraries(medaltest PRIVATE us_simulation)

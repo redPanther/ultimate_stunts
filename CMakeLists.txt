@@ -120,7 +120,7 @@ add_library(us_simulation STATIC
   simulation/clientsim.cpp simulation/collisiondata.cpp
   simulation/collisiondetector.cpp simulation/collisionface.cpp
   simulation/championship.cpp simulation/collisionmodel.cpp
-  simulation/conditions.cpp simulation/codriver.cpp simulation/drivingaid.cpp simulation/drivingline.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/signpost.cpp
+  simulation/conditions.cpp simulation/codriver.cpp simulation/drivingaid.cpp simulation/drivingline.cpp simulation/driverstats.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/signpost.cpp
   simulation/handling.cpp simulation/hiscore.cpp
   simulation/hiscorefile.cpp simulation/material.cpp simulation/message.cpp
   simulation/messagebuffer.cpp simulation/metaserver.cpp
@@ -174,7 +174,7 @@ add_executable(ustunts
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
   ultimatestunts/highlights.cpp ultimatestunts/holidayscene.cpp ultimatestunts/menuroad.cpp ultimatestunts/pausepanel.cpp ultimatestunts/raceframes.cpp
-  ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp ultimatestunts/startgrid.cpp
+  ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp ultimatestunts/startgrid.cpp ultimatestunts/driverprofile.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp ultimatestunts/rearlights.cpp
   ultimatestunts/carradio.cpp ultimatestunts/medalview.cpp ultimatestunts/settings.cpp ultimatestunts/signs.cpp ultimatestunts/trackpreview.cpp

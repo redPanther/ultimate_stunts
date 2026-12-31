@@ -133,6 +133,8 @@ public:
 		bool human = false, crashed = false;
 		float averageSpeed = 0.0, topSpeed = 0.0, impactSpeed = 0.0; //m/s
 		unsigned int numJumps = 0;
+		unsigned int place = 1;
+		float distance = 0.0; //m
 	};
 	const std::vector<SResult> &getResults() const { return m_LastResults; }
 

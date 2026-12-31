@@ -124,6 +124,9 @@ msgstr "Werbefahne"
 msgid "Against %s"
 msgstr "Gegen %s"
 
+msgid "Against the opponents"
+msgstr "Bilanz gegen die Gegner"
+
 msgid "Air spin"
 msgstr "Luftdrehung"
 
@@ -648,6 +651,10 @@ msgstr "Standard"
 msgid "Delete"
 msgstr "Löschen"
 
+#, c-format
+msgid "Delete %s, with the career, medals and statistics?"
+msgstr "%s löschen, mit Karriere, Medaillen und Statistik?"
+
 msgid "Delete this player"
 msgstr "Diesen Spieler löschen"
 
@@ -689,6 +696,9 @@ msgstr "Schwierigkeit"
 
 msgid "Display lists"
 msgstr "Displaylisten"
+
+msgid "Distance"
+msgstr "Strecke gefahren"
 
 msgid "Do you really want to give up?"
 msgstr "Willst du wirklich aufgeben?"
@@ -1121,6 +1131,9 @@ msgstr "Schanze 2 (ohne Boden darunter)"
 msgid "Jumps"
 msgstr "Sprünge"
 
+msgid "Jumps / wrecked cars"
+msgstr "Sprünge / Totalschäden"
+
 msgid "Just you wait!"
 msgstr "Na warte!"
 
@@ -1403,6 +1416,9 @@ msgstr "Geht nicht: Nur Wiese, Ufer und gerade Straßen können zum Hang werden"
 msgid "Not possible: this would be deeper than the water"
 msgstr "Geht nicht: Das wäre tiefer als das Wasser"
 
+msgid "Not started yet"
+msgstr "Noch nicht begonnen"
+
 msgid "Now"
 msgstr "Jetzt"
 
@@ -1552,6 +1568,9 @@ msgstr "Preisgeld"
 msgid "Professional league"
 msgstr "Profiliga"
 
+msgid "Profile"
+msgstr "Profil"
+
 msgid "Programmers:"
 msgstr "Programmierung:"
 
@@ -1635,6 +1654,9 @@ msgstr "Spiegelung: alle Autos"
 
 msgid "Reflections: all sides"
 msgstr "Spiegelung: alle Seiten"
+
+msgid "Rename"
+msgstr "Umbenennen"
 
 #, c-format
 msgid "Repair (%d%% damage)"
@@ -2353,6 +2375,9 @@ msgstr "Weite Kurve, Mittelstück"
 msgid "Wide corner, mid section (Dirt)"
 msgstr "Weite Kurve, Mittelstück (Erde)"
 
+msgid "Wins"
+msgstr "Siege"
+
 msgid "With headlights."
 msgstr "Mit Scheinwerfern."
 
@@ -2361,6 +2386,12 @@ msgstr "Mit modernem Licht."
 
 msgid "Without modern lighting."
 msgstr "Ohne modernes Licht."
+
+msgid "Won : lost"
+msgstr "Gewonnen : verloren"
+
+msgid "Won championships"
+msgstr "Gewonnene Meisterschaften"
 
 msgid "World cup"
 msgstr "Weltpokal"

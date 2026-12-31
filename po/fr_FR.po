@@ -124,6 +124,9 @@ msgstr "Drapeau publicitaire"
 msgid "Against %s"
 msgstr "Contre %s"
 
+msgid "Against the opponents"
+msgstr "Bilan contre les adversaires"
+
 msgid "Air spin"
 msgstr "Vrille en l'air"
 
@@ -648,6 +651,10 @@ msgstr "Par défaut"
 msgid "Delete"
 msgstr "Supprimer"
 
+#, c-format
+msgid "Delete %s, with the career, medals and statistics?"
+msgstr "Supprimer %s, avec la carrière, les médailles et les statistiques ?"
+
 msgid "Delete this player"
 msgstr "Supprimer ce joueur"
 
@@ -689,6 +696,9 @@ msgstr "Difficulté"
 
 msgid "Display lists"
 msgstr "Listes d'affichage"
+
+msgid "Distance"
+msgstr "Distance"
 
 msgid "Do you really want to give up?"
 msgstr "Voulez-vous vraiment abandonner ?"
@@ -1121,6 +1131,9 @@ msgstr "Tremplin 2 (sans sol en dessous)"
 msgid "Jumps"
 msgstr "Sauts"
 
+msgid "Jumps / wrecked cars"
+msgstr "Sauts / voitures détruites"
+
 msgid "Just you wait!"
 msgstr "Attends un peu !"
 
@@ -1403,6 +1416,9 @@ msgstr "Impossible : seuls l'herbe, les rives et les routes droites peuvent deve
 msgid "Not possible: this would be deeper than the water"
 msgstr "Impossible : ce serait plus profond que l'eau"
 
+msgid "Not started yet"
+msgstr "Pas encore commencée"
+
 msgid "Now"
 msgstr "Maintenant"
 
@@ -1552,6 +1568,9 @@ msgstr "Prix"
 msgid "Professional league"
 msgstr "Ligue professionnelle"
 
+msgid "Profile"
+msgstr "Profil"
+
 msgid "Programmers:"
 msgstr "Programmeurs :"
 
@@ -1635,6 +1654,9 @@ msgstr "Reflets : toutes les voitures"
 
 msgid "Reflections: all sides"
 msgstr "Reflets : tous les côtés"
+
+msgid "Rename"
+msgstr "Renommer"
 
 #, c-format
 msgid "Repair (%d%% damage)"
@@ -2353,6 +2375,9 @@ msgstr "Virage large, partie centrale"
 msgid "Wide corner, mid section (Dirt)"
 msgstr "Virage large, partie centrale (terre)"
 
+msgid "Wins"
+msgstr "Victoires"
+
 msgid "With headlights."
 msgstr "Avec les phares."
 
@@ -2361,6 +2386,12 @@ msgstr "Avec l'éclairage moderne."
 
 msgid "Without modern lighting."
 msgstr "Sans l'éclairage moderne."
+
+msgid "Won : lost"
+msgstr "Gagnés : perdus"
+
+msgid "Won championships"
+msgstr "Championnats gagnés"
 
 msgid "World cup"
 msgstr "Coupe du monde"
