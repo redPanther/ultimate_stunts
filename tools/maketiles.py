@@ -239,11 +239,15 @@ def make_splits():
     curve.add((21.41, 0, 21.04, 1, 3.26), (9.38, 0, 30, 0, 3.26), (30, 0, 30, 1, 3.96))
     curve.clip(0, ROAD, True)
 
-    # The picture is as long as the tile: its opening is where the side road begins, and its tip where grass comes between
-    # the roads. Its top (v = 1) is at the entrance.
+    # The picture begins where the corner begins, with its top (v = 1). Its lines leave it at the places where those of the
+    # side road are: v = 0.73 and 0.06. At its tip, grass comes between the roads.
     end = 15 + 15 * (ROAD - .14) / (9.38 - .14)
     open_road = Part('Road at the split', 2, SURFACE)
-    open_road.add(*[(x, 0, z, 0.5 + x / 15, (30 - z) / 60) for x, z in ((ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, HALF))])
+    lengths = ((-15, 1), (-2.3, .73), (23.8, .06), (HALF, 0))
+    for (a, va), (b, vb) in zip(lengths, lengths[1:]):
+        open_road.add(*[(x, 0, z, 0.5 + x / 15, v) for x, z, v in ((ROAD, b, vb), (ROAD, a, va), (-ROAD, a, va), (-ROAD, b, vb))])
+    before = Part('Road', 1, SURFACE)
+    before.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 15) for x, z in ((ROAD, -15), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, -15))])
     grass = Part('Grass', 0, SURFACE)
 
     def lawn(*corners):
@@ -259,7 +263,7 @@ def make_splits():
         a, b, c, d = rim[i], rim[i + 1], points[i + 2], points[i + 1]
         blocks.add((*a[:1], .1, a[1], i, 0), (b[0], .1, b[1], i + 1, 0), (c[0], .1, c[1], i + 1, 1), (d[0], .1, d[1], i, 1))
     blocks.clip(0, ROAD, True)
-    entrance = [grass, open_road, curve, blocks]
+    entrance = [grass, before, open_road, curve, blocks]
 
     # The middle: the corner only touches this tile
     corner = Part('Side road', 1, SURFACE)
@@ -320,6 +324,36 @@ out_0 = %s
         save('corner2x2_insplit' + side, 'Wide corner split to the ' + side, textures, entrance, split % sign)
         save('corner2x2_midsplit' + side, 'Wide corner split to the %s, mid section' % side, textures, middle,
              through % (('0,0,-1', '0,0,1') if sign > 0 else ('1,0,0', '-1,0,0')))
+
+
+def make_sharp_splits():
+    """The side road of the old sharp corners with a split. Its lines jumped by some metres where it leaves the picture of
+    the split, because one triangle was stretched along the whole joint. The outline stays the same."""
+    edge = 7.499
+    inside = [(edge, -30), (9.211, -21.453), (14.085, -14.085), (21.452, -9.212), (30, -7.501)]
+    outside = [(-7.5, -30), (-4.64, -15.65), (3.441, -3.441), (15.646, 4.649), (30, 7.498)]  # half of it is on the other road
+    road = Part('Bochtweg quads', 1, SURFACE)
+    for i in range(4):
+        corners = ((outside[i], 0, i), (outside[i + 1], 0, i + 1), (inside[i + 1], 1, i + 1), (inside[i], 1, i))
+        road.add(*[(x, .001, z, u, v) for (x, z), u, v in corners])
+    road.clip(0, edge, True)
+    for side in ('left', 'right'):
+        if side == 'right': road = road.copy(lambda x, y, z, u, v: (-x, y, z, u, v), True)
+        for ending in ('', '-reflect'):
+            path = os.path.join(TILES, 'splits%s1%s.glb' % (side, ending))
+            with open(path, 'rb') as f: old = f.read()
+            data, pos = old[:4], 4
+            while pos < len(old):
+                begin = pos + 8 + struct.unpack('>I', old[pos + 4:pos + 8])[0]
+                end = begin + 4 + struct.unpack('>I', old[begin:begin + 4])[0]
+                name = old[pos + 8:begin].rstrip(b'\0')
+                if name == b'Bochtweg quads':
+                    new = road.data()
+                    material = begin + 16 - pos  # the old one, which can be a mirror
+                    data += new[:material] + old[begin + 16:begin + 36] + new[material + 20:]
+                elif name != b'bochtweg Trianglestrip': data += old[pos:end]  # that was the rest of the side road
+                pos = end
+            with open(path, 'wb') as f: f.write(data)
 
 
 # ---------------------------------------- Scenery
@@ -740,6 +774,7 @@ if __name__ == '__main__':
     make_loopings()
     make_ramps()
     make_splits()
+    make_sharp_splits()
     make_cactuses()
     make_gas_station()
     make_joints()
