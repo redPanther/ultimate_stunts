@@ -24,12 +24,6 @@ msgid "  Please visit www.ultimatestunts.nl"
 msgstr "  Bitte besuche www.ultimatestunts.nl"
 
 #, c-format
-msgid " [%d player selected]"
-msgid_plural " [%d players selected]"
-msgstr[0] " [%d Spieler ausgewählt]"
-msgstr[1] " [%d Spieler ausgewählt]"
-
-#, c-format
 msgid " [Joining game on server %s]"
 msgstr " [Teilnahme am Spiel auf Server %s]"
 
@@ -123,14 +117,18 @@ msgstr "Gas"
 msgid "Adaptive"
 msgstr "Adaptiv"
 
-msgid "Add a player"
-msgstr "Spieler hinzufügen"
-
 msgid "Advertisement flag"
 msgstr "Werbefahne"
 
+#, c-format
+msgid "Against %s"
+msgstr "Gegen %s"
+
 msgid "Air spin"
 msgstr "Luftdrehung"
+
+msgid "All places are taken"
+msgstr "Alle Startplätze sind belegt"
 
 msgid "All tracks"
 msgstr "Alle Strecken"
@@ -182,6 +180,10 @@ msgstr "So viele Bilder wie möglich, das Bild kann aber zerreißen."
 
 msgid "At high speeds, the view gets wider, and you hear the wind."
 msgstr "Bei hohem Tempo wird das Blickfeld weiter, und du hörst den Fahrtwind."
+
+#, c-format
+msgid "At most %d drivers can use this computer"
+msgstr "An diesem Computer können höchstens %d Fahrer mitfahren"
 
 msgid "At the start, and when nobody uses the menu."
 msgstr "Beim Start und wenn niemand das Menü benutzt."
@@ -311,9 +313,6 @@ msgstr "Bronze"
 msgid "Buildings and plants"
 msgstr "Gebäude und Pflanzen"
 
-msgid "But my jumps are nicer."
-msgstr "Meine Sprünge sind trotzdem schöner."
-
 #, c-format
 msgid "Buy %s for %s? It can take part from this league on: %s."
 msgstr "%s für %s kaufen? Es darf ab dieser Liga mitfahren: %s."
@@ -369,6 +368,9 @@ msgstr "Karriere"
 msgid "Championship"
 msgstr "Meisterschaft"
 
+msgid "Change"
+msgstr "Ändern"
+
 msgid "Change scenery settings"
 msgstr "Umgebungseinstellungen ändern"
 
@@ -414,6 +416,9 @@ msgstr "Ändert die Tonhöhe vorbeifahrender Autos."
 msgid "Choose a car color"
 msgstr "Farbe wählen"
 
+msgid "Choose another driver first: somebody has to drive"
+msgstr "Wähle erst einen anderen Fahrer: Jemand muss fahren"
+
 msgid "Choose the background"
 msgstr "Hintergrund wählen"
 
@@ -438,11 +443,17 @@ msgstr "Klassisch"
 msgid "Clear"
 msgstr "Klar"
 
+msgid "Click: leaves the race. Page up: one place forward"
+msgstr "Klick: fährt nicht mit. Bild auf: einen Platz nach vorn"
+
 msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
 msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   A: automatisch (aus)   Tab: anderes Teil   Entf: löschen"
 
 msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
 msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   A: automatisch (an)   Tab: anderes Teil   Entf: löschen"
+
+msgid "Click: the first driver starts here"
+msgstr "Klick: Der erste Fahrer startet hier"
 
 msgid "Cliff road"
 msgstr "Klippenstraße"
@@ -703,6 +714,9 @@ msgstr "Jetzt auf dieser Strecke fahren (Taste T)"
 msgid "Drive!"
 msgstr "Fahren!"
 
+msgid "Drivers"
+msgstr "Fahrer"
+
 msgid "Driving physics"
 msgstr "Fahrverhalten"
 
@@ -865,6 +879,9 @@ msgstr "Waldsee"
 msgid "Frame rate: %.1f FPS"
 msgstr "Bildrate: %.1f FPS"
 
+msgid "Free"
+msgstr "Frei"
+
 msgid "From packages"
 msgstr "Aus Paketen"
 
@@ -920,10 +937,10 @@ msgid "Gearbox"
 msgstr "Getriebe"
 
 msgid "Ghost"
-msgstr "Geist"
+msgstr "Ghost Car"
 
 msgid "Ghost car"
-msgstr "Geisterauto"
+msgstr "Ghost Car"
 
 msgid "Give up"
 msgstr "Aufgeben"
@@ -1025,9 +1042,6 @@ msgstr "Hotel"
 
 msgid "How did you do that?"
 msgstr "Wie hast du das denn gemacht?"
-
-msgid "Human   "
-msgstr "Mensch"
 
 msgid "I had it under control. Almost."
 msgstr "Ich hatte alles im Griff. Fast."
@@ -1143,7 +1157,7 @@ msgid "Large"
 msgstr "Groß"
 
 msgid "Large pixels, always a clear day, and no map, mirrors, ghost car or other help."
-msgstr "Große Pixel, immer ein klarer Tag, ohne Karte, Spiegel, Geisterauto und andere Hilfen."
+msgstr "Große Pixel, immer ein klarer Tag, ohne Karte, Spiegel, Ghost Car und andere Hilfen."
 
 msgid "Large pixels, plain colors and no shadows."
 msgstr "Große Pixel, einfache Farben und keine Schatten."
@@ -1328,14 +1342,20 @@ msgstr "Enge Kurve (Erde)"
 msgid "Narrow corner (Ice)"
 msgstr "Enge Kurve (Eis)"
 
-msgid "Network game"
-msgstr "Netzwerkspiel"
+msgid "Network"
+msgstr "Netzwerk"
 
 msgid "New"
 msgstr "Neu"
 
 msgid "New Year"
 msgstr "Neujahr"
+
+msgid "New driver"
+msgstr "Neuer Fahrer"
+
+msgid "New opponent"
+msgstr "Neuer Gegner"
 
 msgid "New personal best!"
 msgstr "Neue persönliche Bestzeit!"
@@ -1434,8 +1454,8 @@ msgstr "Nur die Farben sind wie 1990."
 msgid "Only very hard collisions wreck the car."
 msgstr "Nur sehr harte Zusammenstöße zerstören das Auto."
 
-msgid "Opponents"
-msgstr "Gegner"
+msgid "Open"
+msgstr "Offen"
 
 #, c-format
 msgid "Original: %s"
@@ -1484,6 +1504,10 @@ msgid "Pipe entrance"
 msgstr "Röhre, Einfahrt"
 
 #, c-format
+msgid "Place %d"
+msgstr "Platz %d"
+
+#, c-format
 msgid "Place %d! Prize money: %s. For your stunts: %s."
 msgstr "Platz %d! Preisgeld: %s. Für deine Stunts: %s."
 
@@ -1497,15 +1521,6 @@ msgstr "Spieler %d"
 #, c-format
 msgid "Player %s was refused"
 msgstr "Der Spieler %s wurde abgelehnt"
-
-msgid "Player type: "
-msgstr "Spielertyp: "
-
-msgid "Players"
-msgstr "Spieler"
-
-msgid "Players menu:"
-msgstr "Spieler:"
 
 msgid "Please press a button of a gamepad here."
 msgstr "Hier bitte eine Taste am Gamepad drücken."
@@ -1554,9 +1569,6 @@ msgstr "Pyramide, Seite"
 
 msgid "Pyramid wall"
 msgstr "Pyramide, Wand"
-
-msgid "Quick race"
-msgstr "Schnelles Rennen"
 
 msgid "Race"
 msgstr "Rennen"
@@ -1670,6 +1682,9 @@ msgstr "Verkehrsschilder"
 msgid "Rotate"
 msgstr "Drehen"
 
+msgid "Rules"
+msgstr "Regeln"
+
 msgid "Running a game"
 msgstr "Spiel läuft"
 
@@ -1704,6 +1719,9 @@ msgstr "Jahreszeit: Sommer"
 
 msgid "Season: winter"
 msgstr "Jahreszeit: Winter"
+
+msgid "See you on the next straight!"
+msgstr "Wir sehen uns auf der nächsten Geraden!"
 
 msgid "Select"
 msgstr "Auswählen"
@@ -1903,6 +1921,9 @@ msgstr "Start (KEIN Ziel!)"
 msgid "Start!"
 msgstr "Starten!"
 
+msgid "Starting grid"
+msgstr "Startaufstellung"
+
 msgid "Status: "
 msgstr "Status: "
 
@@ -2059,6 +2080,9 @@ msgstr "In diesem Paket sind keine Teile"
 msgid "There are no times in this file"
 msgstr "In dieser Datei sind keine Zeiten"
 
+msgid "There are too many players already"
+msgstr "Es gibt schon zu viele Spieler"
+
 msgid "There is no car and no track in this file"
 msgstr "In dieser Datei ist weder ein Auto noch eine Strecke"
 
@@ -2068,6 +2092,9 @@ msgstr "Es gibt keine Strecke mit dem Namen dieser Datei"
 #, c-format
 msgid "There is no way from the start to the finish: %s"
 msgstr "Kein Weg vom Start zum Ziel: %s"
+
+msgid "There is somebody with this name already"
+msgstr "Diesen Namen gibt es schon"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Zuerst muss es einen durchgehenden Weg vom Start zum Ziel geben."
@@ -2116,11 +2143,17 @@ msgstr "Zeitlimit"
 msgid "Time of day"
 msgstr "Tageszeit"
 
+msgid "Time trial"
+msgstr "Zeitrennen"
+
 msgid "Tire grip"
 msgstr "Reifenhaftung"
 
 msgid "Too much of the track is missing"
 msgstr "Es fehlt zu viel von der Strecke"
+
+msgid "Too slow!"
+msgstr "Zu langsam!"
 
 msgid "Top speed"
 msgstr "Höchstgeschwindigkeit"
@@ -2375,9 +2408,6 @@ msgstr "Du brauchst zuerst ein Auto."
 msgid "You start your career with %s. First, buy a car!"
 msgstr "Du beginnst deine Karriere mit %s. Kauf dir zuerst ein Auto!"
 
-msgid "Your car"
-msgstr "Dein Auto"
-
 msgid "Your car is too badly damaged. Have it repaired in the garage."
 msgstr "Dein Auto ist zu stark beschädigt. Lass es in der Garage reparieren."
 
@@ -2393,23 +2423,30 @@ msgstr "Deine eigenen Einstellungen. Sie bleiben erhalten, wenn du einen anderen
 msgid "Z-buffer"
 msgstr "Z-Puffer"
 
-msgid "always takes too many risks"
-msgstr "riskiert immer zu viel"
-
-msgid "can't jump without a barrel roll"
-msgstr "springt nie ohne Fassrolle"
-
 msgid "complete"
 msgstr "voll"
 
-msgid "doesn't let anybody pass"
-msgstr "lässt niemanden vorbei"
+#, c-format
+msgid "controls of player %d"
+msgstr "Steuerung von Spieler %d"
 
-msgid "drives cleanly and never makes mistakes"
-msgstr "fährt sauber und macht nie Fehler"
+msgid "for other players"
+msgstr "für andere Mitspieler"
 
 msgid "in use"
 msgstr "in Benutzung"
+
+msgid "is fast on flat roads, but afraid of heights"
+msgstr "ist auf der Ebene schnell, hat aber Höhenangst"
+
+msgid "is good in corners, but careful on straight roads"
+msgstr "ist gut in Kurven, aber vorsichtig auf Geraden"
+
+msgid "is the best of all, and knows it"
+msgstr "ist der Beste von allen und weiß das auch"
+
+msgid "loves full speed and barrel rolls, but no corners"
+msgstr "liebt Vollgas und Fassrollen, aber keine Kurven"
 
 msgid "not connected"
 msgstr "nicht angeschlossen"
@@ -2428,8 +2465,17 @@ msgstr "drängelt alle aus dem Weg"
 msgid "route with %d parts"
 msgstr "Weg mit %d Teilen"
 
+msgid "still practises, and takes many corners too fast"
+msgstr "übt noch und nimmt viele Kurven zu schnell"
+
 msgid "the route is not complete"
 msgstr "der Weg ist nicht vollständig"
+
+#, c-format
+#~ msgid " [%d player selected]"
+#~ msgid_plural " [%d players selected]"
+#~ msgstr[0] " [%d Spieler ausgewählt]"
+#~ msgstr[1] " [%d Spieler ausgewählt]"
 
 #, c-format
 #~ msgid "%d cars have been imported"
@@ -2448,11 +2494,17 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Add a new tile"
 #~ msgstr "Neues Teil hinzufügen"
 
+#~ msgid "Add a player"
+#~ msgstr "Spieler hinzufügen"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automatikgetriebe"
 
 #~ msgid "Background image file:"
 #~ msgstr "Bilddatei für den Hintergrund:"
+
+#~ msgid "But my jumps are nicer."
+#~ msgstr "Meine Sprünge sind trotzdem schöner."
 
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Auto %d Geschw. %.1f km/h; Gang %d; %.1f U/min"
@@ -2502,6 +2554,9 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "How braking and steering influence each other."
 #~ msgstr "Wie sich Bremsen und Lenken beeinflussen."
 
+#~ msgid "Human   "
+#~ msgstr "Mensch"
+
 #~ msgid "Import cars of the original Stunts (.zip, .res)"
 #~ msgstr "Autos des originalen Stunts importieren (.zip, .res)"
 
@@ -2520,17 +2575,35 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Maximum number of players:"
 #~ msgstr "Maximale Spieleranzahl:"
 
+#~ msgid "Network game"
+#~ msgstr "Netzwerkspiel"
+
+#~ msgid "Opponents"
+#~ msgstr "Gegner"
+
 #~ msgid "Options"
 #~ msgstr "Optionen"
 
+#~ msgid "Player type: "
+#~ msgstr "Spielertyp: "
+
+#~ msgid "Players"
+#~ msgstr "Spieler"
+
 #~ msgid "Players and cars"
 #~ msgstr "Spieler und Autos"
+
+#~ msgid "Players menu:"
+#~ msgstr "Spieler:"
 
 #~ msgid "Please edit ultimatestunts.conf manually"
 #~ msgstr "Bitte bearbeite ultimatestunts.conf von Hand"
 
 #~ msgid "Press Enter or click, and then press a button of the gamepad. Esc cancels."
 #~ msgstr "Eingabetaste oder Klick, dann Taste am Gamepad drücken. Esc bricht ab."
+
+#~ msgid "Quick race"
+#~ msgstr "Schnelles Rennen"
 
 #~ msgid "Remove unused tiles"
 #~ msgstr "Unbenutzte Teile entfernen"
@@ -2596,8 +2669,29 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Works together with the keys below."
 #~ msgstr "Funktioniert zusätzlich zu den Tasten unten."
 
+#~ msgid "Your car"
+#~ msgstr "Dein Auto"
+
+#~ msgid "always takes too many risks"
+#~ msgstr "riskiert immer zu viel"
+
 #~ msgid "automatic"
 #~ msgstr "automatisch"
+
+#~ msgid "can't jump without a barrel roll"
+#~ msgstr "springt nie ohne Fassrolle"
+
+#~ msgid "doesn't let anybody pass"
+#~ msgstr "lässt niemanden vorbei"
+
+#~ msgid "drives cleanly and never makes mistakes"
+#~ msgstr "fährt sauber und macht nie Fehler"
+
+#~ msgid "is the best of all, and shows it with barrel rolls"
+#~ msgstr "ist der Beste von allen und zeigt es mit Fassrollen"
+
+#~ msgid "loves full speed, but doesn't like corners"
+#~ msgstr "liebt Vollgas, mag aber keine Kurven"
 
 #~ msgid "manual"
 #~ msgstr "von Hand"

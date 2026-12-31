@@ -84,6 +84,10 @@ void uiShade(float x, float y, float w, float h, float alpha);
 void uiLogo(float x, float y, float w, float alpha = 1.0);
 #define UI_LOGO_RATIO 0.305 //height / width
 
+//A picture that fills this area; what doesn't fit is cut off at the sides or below.
+//file: without extension. There are two of them: .jpg, and _retro.png with large pixels.
+void uiPicture(const CString &file, float x, float y, float w, float h, float alpha = 1.0);
+
 //The needle of a meter: from the origin upwards, and a shorter part downwards
 void uiNeedle(float length, float tail, float halfWidth, const SUIColor &color);
 

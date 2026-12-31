@@ -1567,6 +1567,30 @@ Original license:
 ------------------------
 
 
+./misc/opponents:
+all.jpg
+all_retro.png
+bernie.jpg
+bernie_retro.png
+cherry.jpg
+cherry_retro.png
+helen.jpg
+helen_retro.png
+joe.jpg
+joe_retro.png
+otto.jpg
+otto_retro.png
+skid.jpg
+skid_retro.png
+------------------------
+Original author:
+	redPanther; colors and backgrounds changed for the game
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./misc:
 icon.png
 ------------------------

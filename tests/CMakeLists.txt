@@ -142,7 +142,7 @@ add_sim_test(traffic_serge --require-finish --time=400 --opponents=5 --skill=0.8
   cars/ferrarispider.conf tracks/serge.track)
 
 # All opponents with their characters: overtaking, blocking and barrel rolls.
-add_sim_test(characters_oleg_sup --require-finish --time=400 --opponents=5 --skill=0.83 --characters
+add_sim_test(characters_oleg_sup --require-finish --time=400 --opponents=6 --skill=0.83 --characters
   cars/ferrarispider.conf tracks/oleg_sup.track)
 
 # Random tracks that the computer player can drive.
