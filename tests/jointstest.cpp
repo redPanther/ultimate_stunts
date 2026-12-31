@@ -181,13 +181,18 @@ int main(int argc, char *argv[])
 		"corner2x2_mid-reflect", "corner2x2_insplitleft", "corner2x2_insplitright", "corner2x2_midsplitleft", "corner2x2_midsplitright"})
 		checkPictures(tile);
 
-	//The picture of a split has one opening, so it must not be repeated
+	//The picture of a split has one opening, so it must not be repeated. Its top is at the entrance: the other way round,
+	//the lines and the grass between the roads would be at the wrong end.
 	for(const char *tile : {"corner2x2_insplitleft", "corner2x2_insplitright", "splitsleft1", "splitsright1"})
 	{
 		const CGLBFile file = load(tile);
 		for(const CGLBFile::SPrimitive &p : file.m_Primitives)
 			if(p.Name == "Road at the split" || p.Name == "weg bij splitsing")
-				for(const CGLBFile::SVertex &v : p.vertex) check(v.tex.y > -0.01 && v.tex.y < 1.01, tile, "", "a repeated opening", v.tex.y);
+				for(const CGLBFile::SVertex &v : p.vertex)
+				{
+					check(v.tex.y > -0.01 && v.tex.y < 1.01, tile, "", "a repeated opening", v.tex.y);
+					check((v.pos.z < -HALF + 0.01) == (v.tex.y > 0.5), tile, "", "the picture is upside down at", v.pos.z);
+				}
 	}
 
 	if(failures == 0) printf("All roads meet\n");
