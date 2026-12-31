@@ -57,6 +57,7 @@ static int testCar(const CString &carfile)
 			CMaterial *m = theWorld->getMaterial(i);
 			m->m_Surface = CMaterial::eRoad;
 			m->m_Mu = m->m_Roll = 1.0;
+			m->m_Drag = 0.0;
 		}
 		for(int i = 0; i < 170; i++) game.step(0.02); //the start
 

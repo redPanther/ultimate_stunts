@@ -49,6 +49,7 @@ This will be version 1.1.0.
 - The game, the track editor and the server only write errors to the console. Start them with `--debug` to see all messages, for example when you report a problem.
 - The ramps of bridges have purple masts and cables at both sides, as in the original Stunts. The upper half of their road is a grid.
 - Loopings, corkscrews and pipes consist of the same steel grid now as the ramps of bridges. Only the lowest part of a looping is still a normal road. They drive as before.
+- **Grass and sand slow down every car**, and more at high speed, so shortcuts beside the road don't pay off any more. Before, fast cars even got faster on grass, and the jeep and the Impreza hardly noticed it. Slow cars get back to the road as before, and dirt and ice drive as before. Best times that somebody drove across the grass are hard to beat now. The driving model "Classic" stays as it was.
 - No ghost car in the championship and the career. A new best time there still counts for the ghost in other races.
 
 ### Fixed

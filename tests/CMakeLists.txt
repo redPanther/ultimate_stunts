@@ -425,6 +425,14 @@ add_test(NAME performance
   COMMAND performancetest --conf=${CMAKE_CURRENT_BINARY_DIR}/performance/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/performance)
 
+# Grass and sand slow down every car.
+add_executable(groundtest groundtest.cpp)
+target_link_libraries(groundtest PRIVATE us_simulation)
+add_test_conf(ground)
+add_test(NAME ground
+  COMMAND groundtest --conf=${CMAKE_CURRENT_BINARY_DIR}/ground/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/ground)
+
 # Cars that roll back can drive on.
 add_executable(rollbacktest rollbacktest.cpp)
 target_link_libraries(rollbacktest PRIVATE us_simulation)

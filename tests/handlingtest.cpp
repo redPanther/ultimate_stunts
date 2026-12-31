@@ -60,6 +60,7 @@ static void setSurface(CMaterial::eSurface surface)
 		m->m_Surface = surface;
 		m->m_Mu = surface == CMaterial::eIce ? 0.7 : (surface == CMaterial::eRoad ? 1.0 : 0.9);
 		m->m_Roll = surface == CMaterial::eIce ? 0.5 : (surface == CMaterial::eRoad ? 1.0 : (surface == CMaterial::eDirt ? 10.0 : 20.0));
+		m->m_Drag = surface == CMaterial::eGrass ? 0.6 : 0.0;
 	}
 }
 

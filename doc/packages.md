@@ -98,7 +98,9 @@ out_0 = 0,0,1
   `.3ds` and `.lwo` files, and `make.py` in the example shows how to write one with a script.
 - `textures` are the pictures of the model, in the order of their numbers there. They are either
   in the pack, or in the folder `textures/` of the game. `mu` is the grip (1 = road), `roll` the
-  rolling resistance (1 = road, 20 = grass).
+  rolling resistance (1 = road, 20 = grass). `drag` is how much the ground slows down every car:
+  the braking in g at 150 km/h, less when slower and more when faster. Without it, a road, dirt and ice
+  have 0, and ground beside the road (`roll` above 10.5) has 0.03 x `roll`: 0.6 for grass, 1.2 for sand.
 - `routes` tells where the road goes: the positions of the next tiles, relative to this one
   (x, height, z). The track editor needs it to find the way, and to turn new tiles. Tiles
   without a road, such as trees, don't have it.
