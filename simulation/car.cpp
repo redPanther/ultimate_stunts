@@ -1247,6 +1247,8 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 	m_Wheel[3].m_M += m_Engine.getWheelM(3) - m_Wheel[3].getBrakeTorque(input->m_Backward);
 
 	//adding the opposite torques to the body
+	//The fourth wheel is missing since version 0.7.8. It stays like that: with it, the cars would drive
+	//differently, and old best times, ghosts and medals would no longer be fair.
 	for(unsigned int i = 0; i < 3; i++)
 	{
 		CVector wz = m_Wheel[i].m_Z;

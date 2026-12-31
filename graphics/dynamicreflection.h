@@ -38,7 +38,7 @@ public:
 
 protected:
 	GLuint m_ReflectionTexture[6]; //side textures
-	float m_CentralPixel[4]; //the front color = clear color for the spheremap
+	float m_CentralPixel[4] = {}; //the front color = clear color for the spheremap
 
 	void initialiseReflections();
 
