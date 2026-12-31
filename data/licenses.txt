@@ -1759,7 +1759,7 @@ Original license:
 horizon.ogg
 ------------------------
 Original author:
-	redPanther, made with the music generator Google Lyria
+	Made with the music generator Google Lyria
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1771,7 +1771,7 @@ UStunts modifications:
 lyria-stunts.ogg
 ------------------------
 Original author:
-	redPanther, made with the music generator Google Lyria
+	Made with the music generator Google Lyria
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1811,7 +1811,7 @@ UStunts modifications:
 race_against_the_machine.ogg
 ------------------------
 Original author:
-	redPanther, made with Google Gemini
+	Made with the music generator Google Lyria, in Google Gemini
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1835,7 +1835,7 @@ UStunts modifications:
 turbo_circuit.ogg
 ------------------------
 Original author:
-	redPanther, made with the music generator Google Lyria
+	Made with the music generator Google Lyria
 Original project:
 	Ultimate Stunts
 Original license:
