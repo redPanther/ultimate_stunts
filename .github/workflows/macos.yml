@@ -77,7 +77,12 @@ jobs:
           for program in ustunts ustuntstrackedit; do
             "$mnt/Ultimate Stunts.app/Contents/MacOS/$program" --debug > "$program.log" 2>&1 &
             pid=$!
-            sleep 20
+            # Slow computers need more than 20 seconds until the menu is there
+            for i in $(seq 120); do
+              if grep -q "Starting the GUI" "$program.log" || ! kill -0 $pid 2>/dev/null; then break; fi
+              sleep 1
+            done
+            sleep 5
             screencapture -x "$GITHUB_WORKSPACE/screenshots/$program.png" || true
             if kill -0 $pid 2>/dev/null; then kill $pid
             else echo "::error::$program has ended"; failed=true; fi
