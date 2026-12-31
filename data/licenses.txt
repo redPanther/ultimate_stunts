@@ -1584,7 +1584,7 @@ skid.jpg
 skid_retro.png
 ------------------------
 Original author:
-	redPanther; colors and backgrounds changed for the game
+	redPanther, made with the image generator FLUX; colors, backgrounds and sunglasses changed for the game
 Original project:
 	Ultimate Stunts
 Original license:
