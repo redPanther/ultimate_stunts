@@ -2,6 +2,7 @@
 """Makes the models of the tiles that the original Stunts has, but the old Ultimate Stunts didn't:
 ramps of bridges, wide corners with a split, cactuses and the gas station. Also completes the old tunnels, and
 makes the old spirals, banked corners and loopings smooth, and gives the old pipes and corkscrews the steel grid.
+The roads of some old tiles are moved a little, so that they meet at the joints.
 
 usage: python3 tools/maketiles.py
 The road of the ramps is exactly the one of jump1, and the corners are made of the pieces of
@@ -238,10 +239,11 @@ def make_splits():
     curve.add((21.41, 0, 21.04, 1, 3.26), (9.38, 0, 30, 0, 3.26), (30, 0, 30, 1, 3.96))
     curve.clip(0, ROAD, True)
 
-    end = 15 + 15 * (ROAD - .14) / (9.38 - .14)  # from here on, there is grass between the roads
-    open_road, road = Part('Road at the split', 2, SURFACE), Part('Road', 1, SURFACE)
-    for part, z0, z1 in ((open_road, -HALF, end), (road, end, HALF)):
-        part.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 15) for x, z in ((ROAD, z1), (ROAD, z0), (-ROAD, z0), (-ROAD, z1))])
+    # The picture is as long as the tile: its opening is where the side road begins, and its tip where grass comes between
+    # the roads
+    end = 15 + 15 * (ROAD - .14) / (9.38 - .14)
+    open_road = Part('Road at the split', 2, SURFACE)
+    open_road.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 60) for x, z in ((ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, HALF))])
     grass = Part('Grass', 0, SURFACE)
 
     def lawn(*corners):
@@ -257,11 +259,11 @@ def make_splits():
         a, b, c, d = rim[i], rim[i + 1], points[i + 2], points[i + 1]
         blocks.add((*a[:1], .1, a[1], i, 0), (b[0], .1, b[1], i + 1, 0), (c[0], .1, c[1], i + 1, 1), (d[0], .1, d[1], i, 1))
     blocks.clip(0, ROAD, True)
-    entrance = [grass, open_road, road, curve, blocks]
+    entrance = [grass, open_road, curve, blocks]
 
     # The middle: the corner only touches this tile
     corner = Part('Side road', 1, SURFACE)
-    corner.add((9.38, 0, -30, 0, 3.26), (18.93, 0, -18.94, 0, 4), (30, 0, -9.38, 0, 4.74), (30, 0, -30, 1, 4))
+    corner.add((30, 0, -30, 1, 4), (9.38, 0, -30, 0, 3.26), (18.93, 0, -18.94, 0, 4), (30, 0, -9.38, 0, 4.74))
     straight = Part('Road', 1, SURFACE)
     straight.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 15) for x, z in ((ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, HALF))])
     grass = Part('Grass', 0, SURFACE)
@@ -314,6 +316,7 @@ out_0 = %s
         if sign < 0:
             entrance = [p.copy(lambda x, y, z, u, v: (-x, y, z, u, v), True) for p in entrance]
             middle = [p.copy(lambda x, y, z, u, v: (-z, y, -x, u, v), True) for p in middle]
+            for p in middle: p.polygons = [q[-1:] + q[:-1] for q in p.polygons]  # the same first corner, so also the same triangles
         save('corner2x2_insplit' + side, 'Wide corner split to the ' + side, textures, entrance, split % sign)
         save('corner2x2_midsplit' + side, 'Wide corner split to the %s, mid section' % side, textures, middle,
              through % (('0,0,-1', '0,0,1') if sign > 0 else ('1,0,0', '-1,0,0')))
@@ -658,6 +661,77 @@ def make_steel():
         with open(path, 'wb') as f: f.write(data)
 
 
+# ---------------------------------------- Joints
+
+def change_corners(name, change, triangles=None):
+    """Moves corners of an old model, or their places in the picture. change(part, x, z, u, v) returns the new x, z, u and v.
+    triangles are new corners for the triangles of some parts."""
+    path = os.path.join(TILES, name + '.glb')
+    with open(path, 'rb') as f: data = bytearray(f.read())
+    pos = 4
+    while pos < len(data):
+        kind, length = struct.unpack('>2I', data[pos:pos + 8])
+        part = bytes(data[pos + 8:pos + 8 + length]).rstrip(b'\0').decode()
+        start = pos + 8 + length
+        end = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+        count, number_of_indices = struct.unpack('>2I', data[start + 8:start + 16] if kind == 0 else data[start + 12:start + 20])
+        corners = end - 4 * number_of_indices - 32 * count
+        for i in range(corners, corners + 32 * count, 32):
+            old = [(k - 0x7FFFFFFF) * s for k, s in zip(struct.unpack('>8I', data[i:i + 32]), [0.001] * 3 + [1.0] * 3 + [1 / 65536] * 2)]
+            new = change(part, old[0], old[2], old[6], old[7])
+            # Only what changes, so that nothing is rounded again and again
+            for k, before, after, unit in zip((0, 2, 6, 7), (old[0], old[2], old[6], old[7]), new, (0.001, 0.001, 1 / 65536, 1 / 65536)):
+                if abs(after - before) > 1.5 * unit: data[i + 4 * k:i + 4 * k + 4] = number(after, unit)
+        if triangles and part in triangles:
+            assert len(triangles[part]) == number_of_indices
+            data[end - 4 * number_of_indices:end] = struct.pack('>%dI' % number_of_indices, *triangles[part])
+        pos = end
+    with open(path, 'wb') as f: f.write(data)
+
+
+def make_joints():
+    """The edges and lines of some old roads didn't meet exactly at the edge of the tile"""
+    def near(a, b, distance=0.2): return abs(a - b) < distance
+
+    # Left-right corners: the same place for the edge of the road in all three, and the middle of the picture in the middle
+    edge = 19.4  # so the road is exactly as wide as the others
+    def left_right(part, x, z, u, v):
+        if near(abs(x), 30, 0.01) and near(abs(z), edge): z = math.copysign(edge, z)
+        elif near(abs(z), 30, 0.01) and near(abs(x), edge): x = math.copysign(edge, x)
+        if part == 'Road' and near(u, 0.49, 0.015): u = 0.5
+        return x, z, u, v
+    for name in ('inleft', 'inright', 'mid'): change_corners('leftrightcorner_' + name, left_right)
+
+    # Wide corners of a bridge: the lines in the middle go on in the next tile. They are as long as before.
+    def bridge_in(part, x, z, u, v):
+        if part.startswith('Road') and near(abs(x), 30, 0.01) and near(z, 30, 0.01): v = 5.5
+        return x, z, u, v
+    for name in ('inleft', 'inright'): change_corners('bridgeroadcorner2x2_' + name, bridge_in)
+    places = {(10.59, -30.0): -1.0, (13.03, -26.37): -0.53, (19.04, -19.04): 0.5, (26.37, -13.02): 1.53, (30.0, -10.58): 2.0, (30.0, -30.0): 0.5}
+    def bridge_mid(part, x, z, u, v):
+        if part.startswith('Road'):
+            for (px, pz), place in places.items():
+                if near(x, px, 0.02) and near(z, pz, 0.02): v = place
+        return x, z, u, v
+    change_corners('bridgeroadcorner2x2_mid', bridge_mid)
+
+    # The begin of a double road: as wide as the double road, and as the single one
+    def double_road(part, x, z, u, v):
+        for wrong, right in ((18.613, 18.75), (7.443, ROAD)):
+            if near(abs(x), wrong, 0.02): x = math.copysign(right, x)
+        return x, z, u, v
+    change_corners('hroade', double_road)
+
+    # Wide corners: one corner of the grass had a wrong place in its picture. In the middle, a triangle along the edge
+    # of the road had all its corners at the edge of the picture, so there was a stripe.
+    def wide(part, x, z, u, v):
+        if part == 'Gras binnen' and abs(v) > 100: u, v = 0.5 + x / 60, 0.5 + z / 60
+        return x, z, u, v
+    for ending in ('', '-reflect'):
+        for name in ('inleft', 'inright'): change_corners('corner2x2_%s%s' % (name, ending), wide)
+        change_corners('corner2x2_mid' + ending, wide, {'Weg': (3, 0, 1, 3, 1, 2)})
+
+
 if __name__ == '__main__':
     make_steel()
     make_tunnels()
@@ -668,3 +742,4 @@ if __name__ == '__main__':
     make_splits()
     make_cactuses()
     make_gas_station()
+    make_joints()

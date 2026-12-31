@@ -62,6 +62,7 @@ This will be version 1.1.0.
 - Banked corners shook fast cars, because they consisted of a few large plates with a sharp bend in the middle. They are round and smooth now, and so is the road before and after them.
 - The clouds that a track has chosen can be seen with the realistic sky too. Before, all tracks had the same ones there.
 - Thin lines and dots don't flash any more between two parts of the road.
+- The roads fit together at more places: no small islands in the wide corner with a split (track "default_1990"), no jumps in the lines of left-right corners, wide bridges and double roads, and no green stripe beside wide corners.
 - At the finish, the game only says that others are still driving when that is true. Before, it also did when you were alone.
 - Loopings are round now. Before, they had 32 flat plates, and shook fast cars.
 
