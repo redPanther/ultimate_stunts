@@ -196,7 +196,8 @@ int main(int argc, char *argv[])
 				race.finish(humanCar);
 				const CCarRuleStatus &status = getCar(humanCar)->m_RuleStatus;
 				fprintf(stderr, "     finish after %.2f s, the recorded one after %.2f s\n", status.finishTime, finishTime);
-				check(status.state == CCarRuleStatus::eFinished && status.finishTime < finishTime + 8.0 && status.penaltyTime < 0.01, "it reaches the finish");
+				//The cars are close together. If they touch, one can end up on the grass, which costs about 8 s.
+				check(status.state == CCarRuleStatus::eFinished && status.finishTime < finishTime + 15.0 && status.penaltyTime < 0.01, "it reaches the finish");
 				race.game.stopGame();
 				bool counts = false;
 				for(const SHiscoreEntry &e : race.game.getHiscore(true)) counts = counts || e.time > 0.0;
