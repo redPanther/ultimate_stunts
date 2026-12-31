@@ -240,10 +240,10 @@ def make_splits():
     curve.clip(0, ROAD, True)
 
     # The picture is as long as the tile: its opening is where the side road begins, and its tip where grass comes between
-    # the roads
+    # the roads. Its top (v = 1) is at the entrance.
     end = 15 + 15 * (ROAD - .14) / (9.38 - .14)
     open_road = Part('Road at the split', 2, SURFACE)
-    open_road.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 60) for x, z in ((ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, HALF))])
+    open_road.add(*[(x, 0, z, 0.5 + x / 15, (30 - z) / 60) for x, z in ((ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, HALF))])
     grass = Part('Grass', 0, SURFACE)
 
     def lawn(*corners):
