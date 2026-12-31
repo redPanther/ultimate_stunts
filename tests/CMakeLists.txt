@@ -221,6 +221,14 @@ add_test(NAME surface
   COMMAND surfacetest --conf=${CMAKE_CURRENT_BINARY_DIR}/surface/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/surface)
 
+# The roads of two tiles meet at the edge.
+add_executable(jointstest jointstest.cpp)
+target_link_libraries(jointstest PRIVATE us_simulation)
+add_test_conf(joints)
+add_test(NAME joints
+  COMMAND jointstest --conf=${CMAKE_CURRENT_BINARY_DIR}/joints/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/joints)
+
 # Rules and files of the career.
 add_executable(careertest careertest.cpp)
 target_link_libraries(careertest PRIVATE us_simulation)
