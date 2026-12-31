@@ -1805,7 +1805,17 @@ Original license:
 UStunts author:
 	CJP
 UStunts modifications:
-	Fileformat conversion
+	Fileformat conversion, a bit less volume
+------------------------
+
+race_against_the_machine.ogg
+------------------------
+Original author:
+	redPanther, made with Google Gemini
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
 ------------------------
 
 so.ogg
@@ -1819,7 +1829,7 @@ Original license:
 UStunts author:
 	CJP
 UStunts modifications:
-	Fileformat conversion
+	Fileformat conversion, louder (6 dB, with a limiter), like the other songs
 ------------------------
 
 turbo_circuit.ogg
