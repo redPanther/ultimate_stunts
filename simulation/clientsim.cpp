@@ -127,24 +127,7 @@ bool CClientSim::update()
 				unsigned int pos = 0;
 				Uint8 ID = data.getUint8(pos);
 
-				//find the corresponding moving object
-				CMovingObject *mo = nullptr;
-				//first candidate
-				if(ID < objs.size())
-				{
-					CMovingObject *tmp = (CMovingObject *)objs[ID];
-					if(tmp->getMovObjID() == ID)
-						mo = tmp;
-				}
-				//all other objects
-				if(mo == nullptr)
-					for(unsigned int j = 0; j < objs.size(); j++)
-					{
-						CMovingObject *tmp = (CMovingObject *)objs[j];
-						if(tmp->getMovObjID() == ID)
-							mo = tmp;
-					}
-
+				CMovingObject *mo = theWorld->findMovingObject(ID);
 				if(mo == nullptr) break; //not found
 
 				mo->setBuffer(buf);

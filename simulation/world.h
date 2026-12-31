@@ -48,6 +48,8 @@ public:
 	{ return (CMovingObject *)getObject(CDataObject::eMovingObject, ID); }
 	const CMovingObject *getMovingObject(unsigned int ID) const
 	{ return (const CMovingObject *)getObject(CDataObject::eMovingObject, ID); }
+	//The ID is the one in messages of the network. nullptr if there is none
+	CMovingObject *findMovingObject(unsigned int movObjID);
 	CTileModel *getTileModel(unsigned int ID)
 	{ return (CTileModel *)getObject(CDataObject::eTileModel, ID); }
 	const CTileModel *getTileModel(unsigned int ID) const

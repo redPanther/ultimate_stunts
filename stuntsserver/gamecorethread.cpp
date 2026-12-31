@@ -174,9 +174,6 @@ void CGamecoreThread::processInputQueue()
 	m_InputQueue.enter();
 	if(m_InputQueue.size() > 0)
 	{
-		//the moving objects:
-		std::vector<CDataObject *> objs = theWorld->getObjectArray(CDataObject::eMovingObject);
-
 		for(unsigned int i = 0; i < m_InputQueue.size(); i++)
 		{
 			CMessageBuffer &buffer = m_InputQueue[i];
@@ -186,24 +183,7 @@ void CGamecoreThread::processInputQueue()
 			Uint8 ID = b.getUint8(pos);
 
 
-			//find the corresponding moving object
-			CMovingObject *mo = nullptr;
-			//first candidate
-			if(ID < objs.size())
-			{
-				CMovingObject *tmp = (CMovingObject *)objs[ID];
-				if(tmp->getMovObjID() == ID)
-					mo = tmp;
-			}
-			//all other objects
-			if(mo == nullptr)
-				for(unsigned int j = 0; j < objs.size(); j++)
-				{
-					CMovingObject *tmp = (CMovingObject *)objs[j];
-					if(tmp->getMovObjID() == ID)
-						mo = tmp;
-				}
-
+			CMovingObject *mo = theWorld->findMovingObject(ID);
 			if(mo == nullptr)
 			{
 				consolethread.write("Unidentified Input Message (UIM)");

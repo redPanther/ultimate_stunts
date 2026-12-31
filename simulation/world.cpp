@@ -72,3 +72,13 @@ void CWorld::unloadAll(CDataObject::eDataType type)
 	CDataManager::unloadAll(type);
 	m_Detector.reset();
 }
+
+CMovingObject *CWorld::findMovingObject(unsigned int movObjID)
+{
+	for(CDataObject *object : getObjectArray(CDataObject::eMovingObject))
+	{
+		CMovingObject *mo = (CMovingObject *)object;
+		if(mo->getMovObjID() == movObjID) return mo;
+	}
+	return nullptr;
+}
