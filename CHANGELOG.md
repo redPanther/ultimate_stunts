@@ -21,6 +21,7 @@ This will be version 1.1.0.
 - Two new kinds of clouds for tracks: thin veil clouds, and the white heaped clouds of a summer day.
 - A new setting of the server program, `readyTimeout`: how long a race waits for somebody who doesn't answer. (See [Playing over a network](doc/network.md).)
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
+- A new song in the car radio, "Race against the machine".
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
 
 ### Changed
@@ -31,6 +32,8 @@ This will be version 1.1.0.
 - Three computer drivers have the names of opponents in the original Stunts: Skid, Helen and Bernie. Before, they were Nina, Marek and Lucia. They drive as before.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - A collision with another car or something else made of metal sounds dull, like a dent in a car body. Before, it sounded like a laser. With "Retro" sounds too.
+- The car radio shows "Lyria" as the artist of the songs that were made with this music generator.
+- All songs are about equally loud now. Before, "So" was much quieter than the others, and "ReInvented" louder.
 - The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.
 - With the "Retro" graphics, the landscape at the horizon has many small spots of color, like the painted one of the original Stunts. Before, it consisted of a few plain areas.
 - With the "Retro" graphics, roads have a yellow line in the middle and no white lines at the sides, as in the original Stunts.
