@@ -67,6 +67,8 @@ int CIconBar::onRedraw()
 		float x, y, w, h, u = uiUnit();
 		getArea(i, x, y, w, h);
 		bool selected = m_Icons[i].ID == m_Selected;
+		if(m_Icons[i].ID == m_Active)
+			uiRoundRect(x - 2.5 * u, y - 2.5 * u, w + 5.0 * u, h + 5.0 * u, 8.0 * u, uiHighlightColor);
 		uiRoundRect(x, y, w, h, 6.0 * u, selected ? uiAccentColor : uiControlColor);
 
 		float labelH = m_ShowLabels ? 14.0 * u : 0.0;

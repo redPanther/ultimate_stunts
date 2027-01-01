@@ -154,9 +154,6 @@ msgstr ""
 msgid "Anti-aliasing. Works after restarting the game."
 msgstr ""
 
-msgid "Apply"
-msgstr ""
-
 msgid "Applying the new value failed"
 msgstr ""
 
@@ -452,13 +449,37 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
+msgid "Click in the view to add the tile to what is there (Insert)"
+msgstr ""
+
+msgid "Click in the view to delete something (X)"
+msgstr ""
+
+msgid "Click in the view to lower the land (Shift + Page down)"
+msgstr ""
+
+msgid "Click in the view to place the tile (Enter)"
+msgstr ""
+
+msgid "Click in the view to raise the land (Shift + Page up)"
+msgstr ""
+
+msgid "Click: delete   Esc: back to placing tiles"
+msgstr ""
+
 msgid "Click: leaves the race. Page up: one place forward"
 msgstr ""
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+msgid "Click: lower the land   Esc: back to placing tiles"
 msgstr ""
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+msgid "Click: place   R: rotate   A: automatic (off)   C: take this tile   X: delete   0-9: common tiles"
+msgstr ""
+
+msgid "Click: place   R: rotate   A: automatic (on)   C: take this tile   X: delete   0-9: common tiles"
+msgstr ""
+
+msgid "Click: raise the land   Esc: back to placing tiles"
 msgstr ""
 
 msgid "Click: the first driver starts here"
@@ -1281,9 +1302,6 @@ msgstr ""
 msgid "Lower"
 msgstr ""
 
-msgid "Lower the land (Shift + Page down)"
-msgstr ""
-
 msgid "Manual"
 msgstr ""
 
@@ -1540,6 +1558,9 @@ msgstr ""
 msgid "Pipe entrance"
 msgstr ""
 
+msgid "Place"
+msgstr ""
+
 #, c-format
 msgid "Place %d"
 msgstr ""
@@ -1626,9 +1647,6 @@ msgid "Rain"
 msgstr ""
 
 msgid "Raise"
-msgstr ""
-
-msgid "Raise the land (Shift + Page up)"
 msgstr ""
 
 msgid "Ramp of a bridge"
@@ -1726,6 +1744,9 @@ msgid "Road signs"
 msgstr ""
 
 msgid "Rotate"
+msgstr ""
+
+msgid "Rotate the tile (R)"
 msgstr ""
 
 msgid "Rules"

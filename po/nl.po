@@ -154,9 +154,6 @@ msgstr "Anoniem"
 msgid "Anti-aliasing. Works after restarting the game."
 msgstr "Anti-aliasing. Werkt na het herstarten van het spel."
 
-msgid "Apply"
-msgstr "Toepassen"
-
 msgid "Applying the new value failed"
 msgstr "Toepassen van de nieuwe waarde is mislukt"
 
@@ -452,14 +449,38 @@ msgstr "Klassiek"
 msgid "Clear"
 msgstr "Helder"
 
+msgid "Click in the view to add the tile to what is there (Insert)"
+msgstr "Klik in het beeld om de tegel toe te voegen aan wat er staat (Insert)"
+
+msgid "Click in the view to delete something (X)"
+msgstr "Klik in het beeld om iets te verwijderen (X)"
+
+msgid "Click in the view to lower the land (Shift + Page down)"
+msgstr "Klik in het beeld om het land te verlagen (Shift + Page down)"
+
+msgid "Click in the view to place the tile (Enter)"
+msgstr "Klik in het beeld om de tegel te plaatsen (Enter)"
+
+msgid "Click in the view to raise the land (Shift + Page up)"
+msgstr "Klik in het beeld om het land te verhogen (Shift + Page up)"
+
+msgid "Click: delete   Esc: back to placing tiles"
+msgstr "Klik: verwijderen   Esc: terug naar plaatsen"
+
 msgid "Click: leaves the race. Page up: one place forward"
 msgstr "Klik: doet niet mee. Page up: een plaats naar voren"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
-msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (uit)   Tab: ander deel   Del: wissen"
+msgid "Click: lower the land   Esc: back to placing tiles"
+msgstr "Klik: land verlagen   Esc: terug naar plaatsen"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
-msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (aan)   Tab: ander deel   Del: wissen"
+msgid "Click: place   R: rotate   A: automatic (off)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Klik: plaatsen   R: draaien   A: automatisch (uit)   C: tegel overnemen   X: verwijderen   0-9: veelgebruikte tegels"
+
+msgid "Click: place   R: rotate   A: automatic (on)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Klik: plaatsen   R: draaien   A: automatisch (aan)   C: tegel overnemen   X: verwijderen   0-9: veelgebruikte tegels"
+
+msgid "Click: raise the land   Esc: back to placing tiles"
+msgstr "Klik: land verhogen   Esc: terug naar plaatsen"
 
 msgid "Click: the first driver starts here"
 msgstr "Klik: de eerste rijder start hier"
@@ -1281,9 +1302,6 @@ msgstr "Laag"
 msgid "Lower"
 msgstr "Omlaag"
 
-msgid "Lower the land (Shift + Page down)"
-msgstr "Het land verlagen (Shift + Page Down)"
-
 msgid "Manual"
 msgstr "Handmatig"
 
@@ -1540,6 +1558,9 @@ msgstr "Buis"
 msgid "Pipe entrance"
 msgstr "Buis, ingang"
 
+msgid "Place"
+msgstr "Plaatsen"
+
 #, c-format
 msgid "Place %d"
 msgstr "Plaats %d"
@@ -1627,9 +1648,6 @@ msgstr "Regen"
 
 msgid "Raise"
 msgstr "Omhoog"
-
-msgid "Raise the land (Shift + Page up)"
-msgstr "Het land verhogen (Shift + Page Up)"
 
 msgid "Ramp of a bridge"
 msgstr "Oprit van een brug"
@@ -1727,6 +1745,9 @@ msgstr "Verkeersborden"
 
 msgid "Rotate"
 msgstr "Draaien"
+
+msgid "Rotate the tile (R)"
+msgstr "Tegel draaien (R)"
 
 msgid "Rules"
 msgstr "Regels"
@@ -2558,6 +2579,9 @@ msgstr "de route is niet volledig"
 #~ msgid "Add a player"
 #~ msgstr "Voeg een speler toe"
 
+#~ msgid "Apply"
+#~ msgstr "Toepassen"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automatische versnelling"
 
@@ -2569,6 +2593,12 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovoorbeeld in het menu"
+
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+#~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (uit)   Tab: ander deel   Del: wissen"
+
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+#~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (aan)   Tab: ander deel   Del: wissen"
 
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   Tab: andere tile   Del: verwijderen   Wiel: zoom"
@@ -2618,6 +2648,9 @@ msgstr "de route is niet volledig"
 #~ msgid "Like in 1990"
 #~ msgstr "Zoals in 1990"
 
+#~ msgid "Lower the land (Shift + Page down)"
+#~ msgstr "Het land verlagen (Shift + Page Down)"
+
 #~ msgid "Main menu"
 #~ msgstr "Hoofdmenu"
 
@@ -2641,6 +2674,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Quick race"
 #~ msgstr "Snelle race"
+
+#~ msgid "Raise the land (Shift + Page up)"
+#~ msgstr "Het land verhogen (Shift + Page Up)"
 
 #~ msgid "Remove unused tiles"
 #~ msgstr "Verwijder ongebruikte onderdelen"

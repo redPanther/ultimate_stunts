@@ -82,10 +82,12 @@ protected:
 	int m_PrevMouseX, m_PrevMouseY;
 	int m_MouseX, m_MouseY;
 	int m_DragDistance; //since the last click, in pixels
-	bool m_Clicked; //the cursor has been put here with the mouse
+	int m_LockX = -1, m_LockY = -1; //where the mouse was at the last click
 	unsigned int m_IdleTime;
 
 	void updateHint();
+	bool isOnTrack(int x, int y) const;
+	bool followMouse(); //moves the cursor to the tile under the mouse; true if it was somewhere else
 	void moveCursor(int dx, int dy, int dz, bool byMouse = false);
 	void updateTarget(bool showCursor); //of the camera
 	void pan(float dx, float dy); //in pixels

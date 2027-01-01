@@ -70,6 +70,24 @@ STilePlace getTilePlace(const CString &file)
 	return {eDecoration, number};
 }
 
+static const char *keyTiles[] = {
+	"tiles/pinetree.conf",
+	"tiles/roadhoriz.conf", "tiles/corner.conf",
+	"tiles/corner2x2_inleft.conf", "tiles/corner2x2_mid.conf", "tiles/corner2x2_inright.conf",
+	"tiles/startfinish.conf", "tiles/horiz.conf", "tiles/water1.conf", "tiles/jump1.conf"};
+
+CString getTileForKey(int number)
+{
+	return number >= 0 && number <= 9 ? keyTiles[number] : "";
+}
+
+int getKeyOfTile(const CString &file)
+{
+	for(int i = 0; i <= 9; i++)
+		if(file == keyTiles[i]) return i;
+	return -1;
+}
+
 CString getTileGroupName(int group)
 {
 	switch(group)

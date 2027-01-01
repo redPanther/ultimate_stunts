@@ -17,6 +17,7 @@ This will be version 1.1.0.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
 - **A rear mirror in every car:** when you see the road from inside the car, it hangs at the upper edge. Before, only imported cars had mirrors, and they lost them when the window was too wide or too narrow for their dashboard. You can switch it off in the graphics settings, "Rear mirrors".
 - **A better view in the track editor:** a map from above (key V), thin lines between the tiles (key G), and the middle mouse button moves the view. On the map, the left button does that too.
+- **Building tracks is faster:** the chosen tile follows the mouse in the track editor, and one click places it. X removes what is under the mouse and leaves grass there instead of a hole, and C takes the tile under the mouse to place it again. The keys 0 to 9 choose the most common tiles. "Raise", "Lower", "Combine" and "Delete" are tools now: choose one, and click at the places. (See [Track editor](doc/track-editor.md).)
 - Track editor, "Scenery": choose the clouds and the background from a list with pictures, instead of typing the name of a file. Your own pictures can be there too. (See [Track editor](doc/track-editor.md).)
 - Two new kinds of clouds for tracks: thin veil clouds, and the white heaped clouds of a summer day.
 - A new setting of the server program, `readyTimeout`: how long a race waits for somebody who doesn't answer. (See [Playing over a network](doc/network.md).)

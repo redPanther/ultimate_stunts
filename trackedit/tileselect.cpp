@@ -67,8 +67,7 @@ void CTileSelect::updateCells()
 			if(b.place < a.place) return false;
 			//Without the extension, "corner" comes before "corner-dirt"
 			const CString nameA = a.file.mid(0, a.file.length() - 5), nameB = b.file.mid(0, b.file.length() - 5);
-			return nameA == nameB ? a.id < b.id : nameA < nameB;
-		});
+			return nameA == nameB ? a.id < b.id : nameA < nameB; });
 
 	m_Cells.clear();
 	m_Headings.clear();
@@ -200,6 +199,18 @@ int CTileSelect::onRedraw()
 		glPushMatrix();
 		ret |= m_RenderWidget->onRedraw();
 		glPopMatrix();
+
+		const int key = getKeyOfTile(tile->getFilename());
+		const float badge = 15.0 * u;
+		if(key >= 0 && cell.y >= m_ScrollPosition && h >= badge + 4.0 * u)
+		{
+			glScissor(m_X, m_Y, m_W, m_H);
+			const float bx = x + size - badge - 3.0 * u, by = m_H - y - badge - 3.0 * u;
+			uiBegin();
+			uiRoundRect(bx, by, badge, badge, 3.0 * u, uiControlColor);
+			uiText(bx + 0.5 * badge, by + 0.5 * badge, 10.0 * u, CString(key), uiTextColor, eUICenter);
+			uiEnd();
+		}
 
 		if(cell.tile == m_Selection)
 		{

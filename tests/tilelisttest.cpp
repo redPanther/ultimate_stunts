@@ -1,4 +1,5 @@
 //The track editor offers all tiles, but a saved track only contains those that it uses.
+#include <algorithm>
 #include <cstdio>
 #include <set>
 
@@ -77,6 +78,10 @@ int main(int argc, char *argv[])
 			getTilePlace("tiles/corner2x2_mid.conf") < getTilePlace("tiles/corner.conf") &&
 			getTilePlace("tiles/roadhoriz.conf").group == getTilePlace("tiles/roadhoriz-ice.conf").group,
 		"the order of the tiles");
+	bool keys = true;
+	for(int i = 0; i <= 9; i++)
+		keys = keys && std::find(files.begin(), files.end(), getTileForKey(i)) != files.end() && getKeyOfTile(getTileForKey(i)) == i;
+	check(keys && getKeyOfTile("tiles/church.conf") == -1, "there is a tile for every key from 0 to 9");
 	check(getTilePlace("tiles/mypack/roadhoriz.conf").group != getTilePlace("tiles/roadhoriz.conf").group, "a tile of a package");
 
 	{

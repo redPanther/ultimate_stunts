@@ -28,6 +28,7 @@
 #include "replaceaction.h"
 #include "routetracker.h"
 #include "terrain.h"
+#include "tilegroups.h"
 #include "datafile.h"
 #include "lconfig.h"
 
@@ -43,18 +44,18 @@ CReplaceActionWidget::CReplaceActionWidget()
 	m_IconBar.m_Wrel = 1.0;
 	m_IconBar.m_Hrel = 0.11;
 	m_IconBar.m_ShowLabels = true;
-	m_IconBar.addIcon(CIconList::eRotateTile, 0.1, _("Rotate"), _("Rotate"));
-	m_IconBar.addIcon(CIconList::eCombineTiles, 1.1, _("Combine"), _("Combine"));
-	m_IconBar.addIcon(CIconList::eOK, 1.1, _("Apply"), _("Apply"));
-	m_IconBar.addIcon(CIconList::eDelete, 1.1, _("Delete"), _("Delete"));
+	m_IconBar.addIcon(CIconList::eRotateTile, 0.1, _("Rotate the tile (R)"), _("Rotate"));
+	m_IconBar.addIcon(CIconList::eCombineTiles, 1.1, _("Click in the view to add the tile to what is there (Insert)"), _("Combine"));
+	m_IconBar.addIcon(CIconList::eOK, 1.1, _("Click in the view to place the tile (Enter)"), _("Place"));
+	m_IconBar.addIcon(CIconList::eDelete, 1.1, _("Click in the view to delete something (X)"), _("Delete"));
 
 	m_LandBar.m_Xrel = 0.0;
 	m_LandBar.m_Yrel = 0.11;
 	m_LandBar.m_Wrel = 1.0;
 	m_LandBar.m_Hrel = 0.11;
 	m_LandBar.m_ShowLabels = true;
-	m_LandBar.addIcon(CIconList::eRaise, 0.1, _("Raise the land (Shift + Page up)"), _("Raise"));
-	m_LandBar.addIcon(CIconList::eLower, 1.1, _("Lower the land (Shift + Page down)"), _("Lower"));
+	m_LandBar.addIcon(CIconList::eRaise, 0.1, _("Click in the view to raise the land (Shift + Page up)"), _("Raise"));
+	m_LandBar.addIcon(CIconList::eLower, 1.1, _("Click in the view to lower the land (Shift + Page down)"), _("Lower"));
 
 	CReplaceAction *ra = new CReplaceAction;
 	ra->m_Tile.m_Model = 1;
@@ -69,35 +70,99 @@ CReplaceActionWidget::~CReplaceActionWidget()
 	delete m_Action;
 }
 
+void CReplaceActionWidget::setTool(eTool tool)
+{
+	m_Tool = tool;
+	updateAction();
+}
+
+void CReplaceActionWidget::updateAction()
+{
+	const int x = theTrackDocument->getCursorX(), y = theTrackDocument->getCursorY(), z = theTrackDocument->getCursorZ();
+	CReplaceAction *ra = (CReplaceAction *)m_Action;
+	switch(m_Tool)
+	{
+		case ePlace:
+		case eCombine:
+		{
+			if(m_AutoRotate)
+			{
+				STile tile = ra->m_Tile;
+				tile.m_Z = y;
+				ra->m_Tile.m_R = CRouteTracker(theTrackDocument->getCurrentTrack()).findRotation(tile, x, z);
+			}
+			ra->m_ClearTile = m_Tool == ePlace;
+			theTrackDocument->setNewAction(ra);
+			ra->m_ClearTile = true;
+			break;
+		}
+		case eDelete:
+		{
+			const CClearAction action(x, z, y);
+			theTrackDocument->setNewAction(&action);
+			break;
+		}
+		case eRaise:
+		case eLower:
+		{
+			const CTerrainAction action(x, z, y, m_Tool == eRaise ? 1 : -1);
+			theTrackDocument->setNewAction(&action);
+			break;
+		}
+	}
+}
+
+void CReplaceActionWidget::useTool()
+{
+	m_Message = "";
+	switch(m_Tool)
+	{
+		case ePlace: return apply();
+		case eCombine: return insert();
+		case eDelete: return del();
+		case eRaise: return changeLand(1);
+		case eLower: return changeLand(-1);
+	}
+}
+
 void CReplaceActionWidget::rotate()
 {
 	CReplaceAction *ra = (CReplaceAction *)m_Action;
-	ra->m_Tile.m_R++;
-	if(ra->m_Tile.m_R > 3)
-		ra->m_Tile.m_R = 0;
+	ra->m_Tile.m_R = (ra->m_Tile.m_R + 1) & 3;
 
-	theTrackDocument->setNewAction(ra);
+	//The player wants this one, also if another one would fit better here
+	const bool automatic = m_AutoRotate;
+	m_AutoRotate = false;
+	updateAction();
+	m_AutoRotate = automatic;
 }
 
-void CReplaceActionWidget::autoRotate()
+void CReplaceActionWidget::changeTile(int model)
 {
-	if(!m_AutoRotate) return;
-	CReplaceAction *ra = (CReplaceAction *)m_Action;
-	STile tile = ra->m_Tile;
-	tile.m_Z = theTrackDocument->getCursorY();
-	const int rotation = CRouteTracker(theTrackDocument->getCurrentTrack())
-							 .findRotation(tile, theTrackDocument->getCursorX(), theTrackDocument->getCursorZ());
-	if(rotation == ra->m_Tile.m_R) return;
-	ra->m_Tile.m_R = rotation;
-	theTrackDocument->setNewAction(ra);
+	((CReplaceAction *)m_Action)->m_Tile.m_Model = model;
+	if(m_Tool != eCombine) m_Tool = ePlace;
+	updateAction();
 }
 
 void CReplaceActionWidget::selectTile(const CString &file)
 {
 	m_TileSelect.selectFile(file);
-	((CReplaceAction *)m_Action)->m_Tile.m_Model = m_TileSelect.getSelection();
-	theTrackDocument->setNewAction(m_Action);
-	autoRotate();
+	changeTile(m_TileSelect.getSelection());
+}
+
+void CReplaceActionWidget::pickTile()
+{
+	CEditTrack *track = theTrackDocument->getCurrentTrack();
+	const int x = theTrackDocument->getCursorX(), z = theTrackDocument->getCursorZ();
+	const int found = findTileAt(*track, *theTrackDocument->m_DataManager, x, z, theTrackDocument->getCursorY());
+	if(found < 0) return;
+
+	const STile tile = track->m_Track[found];
+	theTrackDocument->moveCursor(x, tile.m_Z, z);
+	//Not with the number: some tracks have the same tile twice, but the list shows only one of them
+	selectTile(theTrackDocument->m_DataManager->getTile(tile.m_Model)->getFilename());
+	((CReplaceAction *)m_Action)->m_Tile.m_R = (tile.m_R + 3) & 3;
+	rotate();
 }
 
 void CReplaceActionWidget::changeLand(int step)
@@ -116,51 +181,46 @@ void CReplaceActionWidget::changeLand(int step)
 	theTrackDocument->setNewAction(&action);
 	theTrackDocument->commitAction();
 	theTrackDocument->moveCursor(x, height, z);
-	theTrackDocument->setNewAction(m_Action);
-	autoRotate();
+	updateAction();
 }
 
 void CReplaceActionWidget::insert()
 {
 	CReplaceAction *ra = (CReplaceAction *)m_Action;
-
-	//Change tile insert mode
 	ra->m_ClearTile = false;
 	theTrackDocument->setNewAction(ra);
-	theTrackDocument->commitAction(); //immediately do it
-
 	ra->m_ClearTile = true;
-	theTrackDocument->setNewAction(ra);
+	theTrackDocument->commitAction();
+	updateAction();
 }
 
 void CReplaceActionWidget::apply()
 {
-	theTrackDocument->commitAction();
+	theTrackDocument->setNewAction(m_Action);
+	if(theTrackDocument->changesTiles()) theTrackDocument->commitAction();
 }
 
 void CReplaceActionWidget::del()
 {
-	CReplaceAction *ra = (CReplaceAction *)m_Action;
-
-	//Change tile model
-	int oldModel = ra->m_Tile.m_Model;
-
-	ra->m_Tile.m_Model = 0; //0 = delete
-	theTrackDocument->setNewAction(ra);
-
-	theTrackDocument->applyAction();
-	theTrackDocument->commitAction(); //immediately do it
-
-	ra->m_Tile.m_Model = oldModel;
-	theTrackDocument->setNewAction(ra);
+	const CClearAction action(theTrackDocument->getCursorX(), theTrackDocument->getCursorZ(), theTrackDocument->getCursorY());
+	theTrackDocument->setNewAction(&action);
+	if(theTrackDocument->changesTiles()) theTrackDocument->commitAction();
+	updateAction();
 }
 
 int CReplaceActionWidget::onKeyPress(int key)
 {
 	SDL_Keymod modState = SDL_GetModState();
 
-	CReplaceAction *ra = (CReplaceAction *)m_Action;
 	m_Message = "";
+	if(modState & KMOD_CTRL) return 0;
+	if(key >= SDLK_KP_1 && key <= SDLK_KP_9) key = '1' + key - SDLK_KP_1;
+	if(key == SDLK_KP_0) key = '0';
+	if(key >= '0' && key <= '9')
+	{
+		selectTile(getTileForKey(key - '0'));
+		return WIDGET_REDRAW;
+	}
 
 	switch(key)
 	{
@@ -170,22 +230,27 @@ int CReplaceActionWidget::onKeyPress(int key)
 			changeLand(key == SDLK_PAGEUP ? 1 : -1);
 			return WIDGET_REDRAW;
 		case SDLK_RETURN:
-			apply();
+			useTool();
+			return WIDGET_REDRAW;
+		case SDLK_ESCAPE:
+			if(m_Tool == ePlace) return 0; //leaves the editor
+			setTool(ePlace);
 			return WIDGET_REDRAW;
 		case 'r':
 			rotate();
 			return WIDGET_REDRAW;
 		case 'a':
 			m_AutoRotate = !m_AutoRotate;
-			autoRotate();
+			updateAction();
+			return WIDGET_REDRAW;
+		case 'c':
+			pickTile();
 			return WIDGET_REDRAW;
 		case SDLK_TAB:
-			//Change tile model
 			m_TileSelect.selectNext(modState & KMOD_SHIFT ? -1 : 1);
-			ra->m_Tile.m_Model = m_TileSelect.getSelection();
-			theTrackDocument->setNewAction(ra);
-			autoRotate();
+			changeTile(m_TileSelect.getSelection());
 			return WIDGET_REDRAW;
+		case 'x':
 		case SDLK_DELETE:
 			del();
 			return WIDGET_REDRAW;
@@ -199,72 +264,41 @@ int CReplaceActionWidget::onKeyPress(int key)
 
 int CReplaceActionWidget::onMouseClick(int x, int y, unsigned int buttons)
 {
-	CReplaceAction *ra = (CReplaceAction *)m_Action;
-
 	m_Message = "";
-	int ret = 0;
-	if(m_LandBar.isInWidget(x, y))
+	if(m_TileSelect.isInWidget(x, y))
 	{
-		m_LandBar.onMouseClick(x, y, buttons);
-		if(m_LandBar.m_Selected == CIconList::eRaise) changeLand(1);
-		if(m_LandBar.m_Selected == CIconList::eLower) changeLand(-1);
-		ret = WIDGET_REDRAW;
-	}
-	else if(m_TileSelect.isInWidget(x, y))
-	{
-		if(m_TileSelect.onMouseClick(x, y, buttons) && WIDGET_QUIT)
-		{
-			ra->m_Tile.m_Model = m_TileSelect.getSelection();
-			theTrackDocument->setNewAction(ra);
-			autoRotate();
-		}
-		ret = WIDGET_REDRAW;
-	}
-	else if(m_IconBar.isInWidget(x, y))
-	{
-		if(m_IconBar.onMouseClick(x, y, buttons) && WIDGET_QUIT)
-		{
-			switch(m_IconBar.m_Selected)
-			{
-				case CIconList::eRotateTile:
-					rotate();
-					break;
-				case CIconList::eCombineTiles:
-					insert();
-					break;
-				case CIconList::eOK:
-					apply();
-					break;
-				case CIconList::eDelete:
-					del();
-					break;
-				default:
-					break;
-			}
-		}
-
-		ret = WIDGET_REDRAW;
+		if(m_TileSelect.onMouseClick(x, y, buttons) & WIDGET_QUIT) changeTile(m_TileSelect.getSelection());
+		return WIDGET_REDRAW;
 	}
 
-	return ret;
+	//Except for "Rotate", the place is chosen afterwards, with a click in the view. The cursor follows the mouse, so it
+	//isn't there any more when the mouse is at a button.
+	for(CIconBar *bar : {&m_IconBar, &m_LandBar})
+	{
+		if(!bar->isInWidget(x, y)) continue;
+		bar->onMouseClick(x, y, buttons);
+		auto toggle = [this](eTool tool)
+		{ setTool(m_Tool == tool ? ePlace : tool); };
+		switch(bar->m_Selected)
+		{
+			case CIconList::eRotateTile: rotate(); break;
+			case CIconList::eCombineTiles: toggle(eCombine); break;
+			case CIconList::eOK: setTool(ePlace); break;
+			case CIconList::eDelete: toggle(eDelete); break;
+			case CIconList::eRaise: toggle(eRaise); break;
+			case CIconList::eLower: toggle(eLower); break;
+			default: break;
+		}
+		return WIDGET_REDRAW;
+	}
+	return 0;
 }
 
 int CReplaceActionWidget::onMouseMove(int x, int y, unsigned int buttons)
 {
-	int ret = 0;
-	if(m_TileSelect.isInWidget(x, y))
-	{
-		ret = m_TileSelect.onMouseMove(x, y, buttons);
-	}
-	else if(m_IconBar.isInWidget(x, y))
-	{
-		ret = m_IconBar.onMouseMove(x, y, buttons);
-	}
-	else if(m_LandBar.isInWidget(x, y))
-	{
-		ret = m_LandBar.onMouseMove(x, y, buttons);
-	}
-
+	//Also for the bars that the mouse has left, or their icons would stay blue
+	int ret = m_IconBar.onMouseMove(x, y, buttons) | m_LandBar.onMouseMove(x, y, buttons);
+	if(m_TileSelect.isInWidget(x, y)) ret |= m_TileSelect.onMouseMove(x, y, buttons);
 	return ret;
 }
 
@@ -295,6 +329,9 @@ int CReplaceActionWidget::onIdle()
 
 int CReplaceActionWidget::onRedraw()
 {
+	static const CIconList::eIconID icons[] = {
+		CIconList::eOK, CIconList::eCombineTiles, CIconList::eDelete, CIconList::eRaise, CIconList::eLower};
+	m_IconBar.m_Active = m_LandBar.m_Active = icons[m_Tool];
 	int ret = m_TileSelect.onRedraw() | m_IconBar.onRedraw() | m_LandBar.onRedraw();
 
 	//Selection could be changed e.g. when a different track has been loaded
@@ -304,7 +341,7 @@ int CReplaceActionWidget::onRedraw()
 	if(int(m_TileSelect.getSelection()) != ra->m_Tile.m_Model)
 	{
 		ra->m_Tile.m_Model = m_TileSelect.getSelection();
-		theTrackDocument->setNewAction(ra);
+		updateAction();
 	}
 
 	return ret;
