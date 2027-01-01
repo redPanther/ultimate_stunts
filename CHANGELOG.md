@@ -44,7 +44,7 @@ This will be version 1.1.0.
 - "Quick race", "Players" and "Network game" are one page now, the starting grid. The championship doesn't replace your selected opponents any more.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - A collision with another car or something else made of metal sounds dull, like a dent in a car body. Before, it sounded like a laser. With "Retro" sounds too.
-- A new sound for an accident that wrecks the car, with breaking glass.
+- A new sound for an accident that wrecks the car, with breaking glass. With "Retro" sounds, it is the same accident from an old sound card.
 - The car radio shows "Lyria" as the artist of the songs that were made with this music generator.
 - All songs are about equally loud now. Before, "So" was much quieter than the others, and "ReInvented" louder.
 - The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.

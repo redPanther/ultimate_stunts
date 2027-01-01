@@ -178,6 +178,19 @@ def old_impact(seed, length, noise_rate, noise_decay, tones, low=1.0):
 	return fade_out(old_card(drive(sound, 2.5)))
 
 
+def old_recording(name, length):
+	"""A recording of today, as an old sound card would play it"""
+	with wave.open(os.path.join(FOLDER, name + '.wav'), 'rb') as f:
+		rate = f.getframerate()
+		sound = np.frombuffer(f.readframes(f.getnframes()), '<i2') / 32768.0
+	# Nothing above the limit of the lower rate; otherwise it would come back as a wrong tone
+	spectrum = np.fft.rfft(sound)
+	spectrum[np.fft.rfftfreq(len(sound), 1.0 / rate) > 0.23 * RATE] = 0.0
+	sound = np.interp(seconds(length), np.arange(len(sound)) / rate, np.fft.irfft(spectrum, len(sound)))
+	# The sound card only has a few volumes, so the quiet glass at the end has to be a bit louder
+	return fade_out(old_card(drive(sound, 1.5), 2, 32), 0.2)
+
+
 def horn():
 	"""Two tones at the same time, like most cars"""
 	t = seconds(0.55)
@@ -241,7 +254,6 @@ def main():
 	save('impact_metal', drive(impact_metal(), 2.0), 0.95)
 	save('impact_soft', drive(impact_soft(), 2.5), 0.95)
 
-	clang = [(0.0, 620.0, 1.41, 4.0, 0.16, 0.8), (0.05, 910.0, 1.73, 3.0, 0.10, 0.5)]
 	save('horn', horn(), 0.7)
 	save('quack', quack(), 0.85)
 	save('electric', electric_motor(), 0.8)
@@ -256,7 +268,7 @@ def main():
 	save('1990/impact_metal', old_impact(7, 0.4, 3200.0, 0.035, thud, 0.7), 0.85)
 	save('1990/impact_wood', old_impact(8, 0.35, 3000.0, 0.02, [(0.0, 300.0, 0.5, 2.0, 0.035, 1.0), (0.06, 390.0, 0.5, 2.0, 0.03, 0.6)], 0.4), 0.85)
 	save('1990/impact_soft', old_impact(9, 0.35, 900.0, 0.05, [], 1.5), 0.85)
-	save('1990/crash', old_impact(10, 1.6, 7000.0, 0.32, clang + [(0.16, 520.0, 1.41, 4.0, 0.25, 0.7), (0.34, 760.0, 1.73, 3.0, 0.2, 0.5)], 1.2), 0.9)
+	save('1990/crash', old_recording('crash', 2.1), 0.85)
 
 
 if __name__ == '__main__':
