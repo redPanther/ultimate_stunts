@@ -77,6 +77,7 @@ public:
 
 	//The shader that is in use now; NULL for the fixed pipeline
 	static CSceneShader *getActive() { return m_Active; }
+	bool isShadowMap() const { return m_Current == &m_Depth; }
 
 	//To be called by the drawing code when a shader is active:
 	void setTextured(bool textured);

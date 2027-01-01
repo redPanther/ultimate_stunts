@@ -896,6 +896,21 @@ def make_shores():
         save('water' + name, text, textures, [grass, sand, Water()])
 
 
+# ---------------------------------------- Deep water
+
+def make_lake_bottoms():
+    """The sand at the bottom of deep water gets less light, and looks green. Bright sand made the middle of a lake look
+    less deep than its shore."""
+    for name in ('water1', 'wateredge2'):
+        path = os.path.join(TILES, name + '.glb')
+        with open(path, 'rb') as f: data = bytearray(f.read())
+        # The material: color, opacity, color from far away
+        place = data.find(b'\xff\xc1\xa8\x87', data.find(b'Bottom\0')) - 3
+        if place < 0: raise ValueError(name)
+        data[place:place + 3] = bytes((90, 148, 140))
+        with open(path, 'wb') as f: f.write(data)
+
+
 # ---------------------------------------- Joints
 
 def change_corners(name, change, triangles=None):
@@ -981,4 +996,5 @@ if __name__ == '__main__':
     make_gas_station()
     make_parked_cars()
     make_shores()
+    make_lake_bottoms()
     make_joints()

@@ -200,9 +200,8 @@ void CGameRenderer::update()
 		return;
 	}
 
-	//Everything is visible, and the fog only starts far behind the track
+	//Everything is visible, without fog
 	const SGraphicSettings settings = m_Settings;
-	float distance = m_Cameras[0]->getPosition().abs();
 	m_Settings.m_VisibleTiles = 200;
 	m_Settings.m_TrackDisplayList = false;
 	m_Settings.m_UseBackground = true;
@@ -211,8 +210,8 @@ void CGameRenderer::update()
 	{
 		m_Settings.m_FogMode = GL_LINEAR;
 		glFogi(GL_FOG_MODE, GL_LINEAR);
-		glFogf(GL_FOG_START, distance);
-		glFogf(GL_FOG_END, 4.0 * distance + 1000.0);
+		glFogf(GL_FOG_START, 1.0e6);
+		glFogf(GL_FOG_END, 2.0e6);
 	}
 
 	//At noon, so that the shape of the track is clear
@@ -752,7 +751,12 @@ void CGameRenderer::renderScene()
 	//glLoadIdentity();
 	glLoadMatrixf(cammat.transpose().gl_mtr());
 
-	if(m_Settings.m_UseBackground)
+	const bool wholeTrack = m_Overview && m_UpdateBodyReflection < 0;
+	if(wholeTrack)
+	{
+		drawSkyColors(theWorld->getTrack()->m_Environment); //like in the track editor
+	}
+	else if(m_Settings.m_UseBackground)
 	{
 		viewBackground();
 		if(m_Settings.m_ZBuffer)
@@ -788,7 +792,6 @@ void CGameRenderer::renderScene()
 	if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 
 	//Draw the track
-	if(m_Overview && m_UpdateBodyReflection < 0) viewSurroundings();
 	const float range = TILESIZE * m_Settings.m_VisibleTiles;
 	const bool menuRoad = isMenuRoadVisible();
 	if(menuRoad)
