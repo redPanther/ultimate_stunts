@@ -111,6 +111,8 @@ int main(int argc, char *argv[])
 	check(race.message == alone && second.message == alone, "alone, or only with a ghost, nobody has to wait");
 	check(drive(track, false, true).message == others, "somebody else is still driving");
 
+	check(drive(track, true, true).numObjects == 2, "with an opponent, there is no ghost");
+
 	float maxDistance = 0.0;
 	for(unsigned int i = 0; i < second.ghostPath.size() && i < first.path.size(); i++)
 	{
