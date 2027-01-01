@@ -1820,9 +1820,10 @@ Original license:
 	https://creativecommons.org/publicdomain/zero/1.0/
 UStunts modifications:
 	Mono, lower sample rate, louder, and a shorter end
+	1990/crash.wav: also with the sound of an old sound card (tools/make_sounds.py)
 ------------------------
 
-All other files, also those in 1990 (such as 1990/crash.wav)
+All other files, also those in 1990 (such as 1990/engine.wav)
 ------------------------
 Original author:
 	made by the program tools/make_sounds.py
