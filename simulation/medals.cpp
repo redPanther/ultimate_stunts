@@ -25,7 +25,7 @@
 
 #define HEADER "MEDALS 1"
 #define MAX_TIME 900.0 //s; there are no medals for longer tracks
-#define GOLD_SKILL 1.1
+#define GOLD_SKILL 1.1f
 #define SILVER_SKILL 0.9
 
 /*
@@ -129,6 +129,11 @@ SMedalTimes CMedals::getTimes(const CString &track, const CString &car, const CS
 bool CMedals::isSuitable(const CString &track, const CString &car, const CString &handling, const CString &conditions)
 {
 	if(getTimes(track, car, handling, conditions).exist()) return true;
+
+	//A weak car needs all its speed for some hills and ramps, so a brave driver can have more success than a careful one
+	for(float skill : {1.0f, GOLD_SKILL, 0.95f})
+		if(CTrackGenerator::test(track, MAX_TIME, car, skill, conditions) > 0.0) return true;
+
 	for(const char *strong : {"cars/ferrarispider.conf", "cars/f1.conf"})
 		if(car != strong && getTimes(track, strong, handling, conditions).exist()) return false;
 	return true; //there is something wrong with the track, or it is too long

@@ -3191,7 +3191,12 @@ bool CGameGUI::confirmCar(unsigned int player)
 {
 	const SCarFile &car = m_CarFiles[m_PlayerDescr[player].carIndex];
 	const CString key = m_TrackFile + " " + car.filename;
-	if(m_ConfirmedCars.count(key) > 0 || m_Medals.isSuitable(m_TrackFile, car.filename, SHandling::fromConfig().getFileSuffix(), m_MedalConditions)) return true;
+	if(m_ConfirmedCars.count(key) > 0) return true;
+	if(m_Medals.isSuitable(m_TrackFile, car.filename, SHandling::fromConfig().getFileSuffix(), m_MedalConditions))
+	{
+		m_ConfirmedCars.insert(key);
+		return true;
+	}
 
 	CString text = CString().format(_("This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."), 400, car.fullname.c_str());
 	const int speed = 3.6 * CCarPerformance::calculate(car.filename).topSpeed + 0.5;

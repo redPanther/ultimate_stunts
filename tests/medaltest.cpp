@@ -102,7 +102,7 @@ int main(int argc, char *argv[])
 		"the same after saving and loading");
 
 	//Before the race, there is a warning if a car is too slow for a ramp
-	check(medals.isSuitable(track, "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", "cars/allardk.conf", "-sport", ""), "slow cars can drive on many tracks");
+	check(medals.isSuitable(track, "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", "cars/jeep.conf", "-sport", ""), "slow cars can drive on many tracks");
 	check(!medals.isSuitable("tracks/default.track", "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", car, "-sport", ""), "the slowest one can't drive on every track");
 
 	//Every driver has own medals, and the times are the same
