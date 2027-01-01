@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes the models of the tiles that the original Stunts has, but the old Ultimate Stunts didn't:
-ramps of bridges, wide corners with a split, cactuses and the gas station. Also completes the old tunnels, and
+ramps of bridges, wide corners with a split, cactuses, the gas station and parked cars. Also completes the old tunnels, and
 makes the old spirals, banked corners and loopings smooth, and gives the old pipes and corkscrews the steel grid.
 The roads of some old tiles are moved a little, so that they meet at the joints.
 
@@ -419,6 +419,109 @@ def make_gas_station():
 
 # ---------------------------------------- Tunnels
 
+def read_car(name):
+    """The parts of a car, standing on the ground: name, detail, color, reflection, corners and indices. None is the paint."""
+    folder = os.path.join(TILES, '..', 'cars')
+    with open(os.path.join(folder, name + '.conf'), encoding='utf-8') as f: conf = f.read()
+    places = [[float(x) for x in line.split('=')[1].split(',')] for line in conf.split('\n') if line.startswith('position')]
+    parts, ground = [], 0.0
+
+    def read(file, move, wheel):
+        nonlocal ground
+        with open(os.path.join(folder, name, file), 'rb') as f: data = f.read()
+        pos = 4
+        while pos < len(data):
+            kind, length = struct.unpack('>2I', data[pos:pos + 8])
+            part = data[pos + 8:pos + 8 + length].rstrip(b'\0').decode()
+            start = pos + 8 + length
+            pos = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+            animation = struct.unpack('>I', data[start + 4:start + 8])[0] if kind == 1 else 0
+            start += 8 if kind == 1 else 4
+            size, count, number_of_indices = struct.unpack('>3I', data[start:start + 12])
+            material = data[start + 12 + animation:][:size]
+            if 'ollision' in part: continue
+            start += 12 + animation + size
+            corners = []
+            for i in range(start, start + 32 * count, 32):
+                values = [k - 0x7FFFFFFF for k in struct.unpack('>6I', data[i:i + 24])]
+                corners.append(move([0.001 * k for k in values[:3]], [k / 128 / 65536 for k in values[3:]]))
+            if wheel: ground = min(ground, min(c[0][1] for c in corners))
+            indices = struct.unpack('>%dI' % number_of_indices, data[start + 32 * count:][:4 * number_of_indices])
+            paint = material[3] == 0  # the color that the player selects
+            lods = NEAR if wheel else DETAIL if number_of_indices < 150 and not paint else VISIBLE
+            parts.append((part, lods, None if paint else tuple(material[:3]), material[9], corners, indices))
+
+    read('body.glb', lambda p, n: (p, n), False)
+    for x, y, z in places:
+        read('wheel.glb', lambda p, n: ([p[0] - x, p[1] + y, p[2] + z], n), True)
+        read('wheel.glb', lambda p, n: ([x - p[0], p[1] + y, z - p[2]], [-n[0], n[1], -n[2]]), True)
+    return [(part, lods, color, mirror, [([p[0], p[1] - ground, p[2]], n) for p, n in corners], indices)
+            for part, lods, color, mirror, corners, indices in parts]
+
+
+class Car:
+    """A copy of a car at a place, for the same list as the other parts"""
+    polygons = True  # not empty
+
+    def __init__(self, metal, parts, paint, x=0.0, z=0.0, angle=0.0):
+        self.metal, self.parts, self.paint, self.x, self.z = metal, parts, paint, x, z  # metal: the texture for the sound
+        self.cos, self.sin = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+
+    def turn(self, p): return p[0] * self.cos + p[2] * self.sin, p[1], p[2] * self.cos - p[0] * self.sin
+
+    def data(self):
+        ret, groups = b'', {}
+        # Parts of the same kind together: many cars can stand beside each other
+        for part, lods, color, mirror, corners, indices in self.parts:
+            vertices, triangles = groups.setdefault((lods, color or self.paint, mirror), ([], []))
+            triangles += [len(vertices) + i for i in indices]
+            for p, n in corners:
+                p, n = self.turn(p), self.turn(n)
+                vertices.append(b''.join([number(p[0] + self.x, 0.001), number(p[1], 0.001), number(p[2] + self.z, 0.001)] +
+                                         [number(k, 1 / 128 / 65536) for k in n] + [number(0.0, 1 / 65536)] * 2))
+        for (lods, color, mirror), (vertices, triangles) in groups.items():
+            material = bytes([*color, 255, *color, 255, lods, mirror]) + bytes(10)
+            data = struct.pack('>3I', len(material), len(vertices), len(triangles)) + material + b''.join(vertices)
+            data += struct.pack('>%dI' % len(triangles), *triangles)
+            ret += struct.pack('>2I', 0, 4) + b'Car\0' + struct.pack('>I', len(data)) + data
+        # Other cars hit a box
+        points = [c[0] for part in self.parts for c in part[4]]
+        x0, x1, z0, z1 = [f(p[k] for p in points) for k in (0, 2) for f in (min, max)]
+        box = Part('Solid car', self.metal, 16)
+        box.box(x0, x1, 0, max(p[1] for p in points), z0, z1, faces='xXYzZ')
+        for i, polygon in enumerate(box.polygons):
+            turned = [self.turn(c) for c in polygon]
+            box.polygons[i] = [(x + self.x, y, z + self.z, 0.0, 0.0) for x, y, z in turned]
+        return ret + box.data()
+
+
+def make_parked_cars():
+    """In the original, other track editors can put the cars of the player and of the opponent beside the road"""
+    metal = 'textures/metal.jpg'
+    countach, porsche = read_car('countach'), read_car('porsche911')
+    grass = Part('Grass', 0, SURFACE)
+    grass.box(-HALF, HALF, 0, 0, -HALF, HALF, 60, 'Y')
+    red, yellow, blue, white, green, silver = (200, 20, 20), (250, 205, 20), (30, 70, 170), (235, 235, 235), (20, 95, 45), (150, 155, 160)
+    save('parkedcar1', 'Parked car, Countach', [GRASS, metal], [grass, Car(1, countach, red)])
+    save('parkedcar2', 'Parked car, Porsche 911', [GRASS, metal], [grass, Car(1, porsche, silver)])
+
+    width, depth, space = 15.0, 6.0, 5.0
+    grass = Part('Grass', 0, SURFACE)
+    for x0, x1, z0, z1 in ((-HALF, -width, -HALF, HALF), (width, HALF, -HALF, HALF), (-width, width, -HALF, -12), (-width, width, 12, HALF)):
+        grass.box(x0, x1, 0, 0, z0, z1, 60, 'Y')
+    ground = Part('Car park', 1, SURFACE)
+    ground.box(-width, width, 0, 0, -12, 12, 8, 'Y')
+    lines = Part('Lines', -1, NEAR, (235, 235, 235))
+    for side in (-1, 1):
+        for i in range(7):
+            x = -width + .1 + i * (2 * width - .2) / 6
+            lines.box(x - .07, x + .07, 0, .02, min(side * 12, side * (12 - depth)), max(side * 12, side * (12 - depth)), faces='Y')
+    cars = [Car(2, car, paint, (place - 2.5) * space, side * 8.9 + shift, 0 if (side < 0) != backwards else 180) for car, paint, place, side, shift, backwards in
+            ((countach, yellow, 0, -1, .1, False), (porsche, blue, 1, -1, -.1, False), (porsche, white, 4, -1, 0, True),
+             (porsche, green, 0, 1, .1, False), (countach, white, 3, 1, -.1, False), (porsche, red, 5, 1, 0, True))]
+    save('carpark', 'Car park', [GRASS, 'textures/concrete1.jpg mu=1 roll=1', metal], [grass, ground, lines] + cars)
+
+
 def add_parts(name, parts, textures):
     """To a tile that wasn't made by this script. The names of our parts begin with '+', so they are replaced the next time."""
     path = os.path.join(TILES, name)
@@ -788,4 +891,5 @@ if __name__ == '__main__':
     make_sharp_splits()
     make_cactuses()
     make_gas_station()
+    make_parked_cars()
     make_joints()

@@ -2260,6 +2260,17 @@ Original license:
 	GPL
 ------------------------
 
+parkedcar1, parkedcar2, carpark
+------------------------
+Original author:
+	made by the program tools/maketiles.py, with the models of
+	cars/countach (Guido Consogno) and cars/porsche911 (see there)
+Original project:
+	Ultimate Stunts
+Original license:
+	the same as these cars
+------------------------
+
 ad.glb
 bankedcorner_inleft.glb
 ------------------------

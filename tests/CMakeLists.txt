@@ -472,3 +472,11 @@ add_test_conf(electric)
 add_test(NAME electric
   COMMAND electrictest --conf=${CMAKE_CURRENT_BINARY_DIR}/electric/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/electric)
+
+# One can't drive through the parked cars.
+add_executable(parkedcartest parkedcartest.cpp)
+target_link_libraries(parkedcartest PRIVATE us_simulation)
+add_test_conf(parkedcar)
+add_test(NAME parkedcar
+  COMMAND parkedcartest --conf=${CMAKE_CURRENT_BINARY_DIR}/parkedcar/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/parkedcar)

@@ -362,6 +362,9 @@ msgstr ""
 msgid "Car color:"
 msgstr ""
 
+msgid "Car park"
+msgstr ""
+
 msgid "Car radio"
 msgstr ""
 
@@ -1493,6 +1496,12 @@ msgid "POWER GEAR"
 msgstr ""
 
 msgid "Palm tree"
+msgstr ""
+
+msgid "Parked car, Countach"
+msgstr ""
+
+msgid "Parked car, Porsche 911"
 msgstr ""
 
 msgid "Pause"
