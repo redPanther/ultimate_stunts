@@ -104,6 +104,9 @@ int main(int argc, char *argv[])
 	//Before the race, there is a warning if a car is too slow for a ramp
 	check(medals.isSuitable(track, "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", "cars/jeep.conf", "-sport", ""), "slow cars can drive on many tracks");
 	check(!medals.isSuitable("tracks/default.track", "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", car, "-sport", ""), "the slowest one can't drive on every track");
+	const CString hill = "tracks/hill.track", alfa = "cars/alfa6c_2500.conf";
+	check(!medals.isSuitable(hill, alfa, "-sport", "") && medals.isSuitable(hill, alfa, "-sport", "", 1.21, 1.08), "in the career, a tuned car can be suitable for more tracks");
+	check(!medals.isSuitable(hill, alfa, "-sport", "", 0.8), "and a damaged one isn't");
 
 	//Every driver has own medals, and the times are the same
 	check(medals.getMedal(track, car, "-sport", "", 2) == eNoMedal && medals.count(eSilverMedal, 2) == 0, "another driver has no medals");

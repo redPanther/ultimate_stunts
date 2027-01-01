@@ -1173,6 +1173,9 @@ msgstr "Onverwoestbaar"
 msgid "Intel i815 workaround"
 msgstr "Oplossing voor Intel i815"
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr "Hij is beschadigd en heeft minder vermogen; een reparatie kan helpen."
+
 msgid "It is not possible to drive on from here"
 msgstr "Vanaf hier kun je niet verder rijden"
 

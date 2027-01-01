@@ -52,9 +52,9 @@ public:
 
 	//Lets a computer player drive over a track, without showing it. Returns the time (s),
 	//or a negative value if the finish could not be reached in a clean way.
-	//conditions: like SConditions::getText
+	//conditions: like SConditions::getText; power and grip: of a tuned or damaged car
 	static float test(const CString &filename, float maxTime, const CString &car = "cars/ferrarispider.conf",
-		float skill = 0.9, const CString &conditions = "");
+		float skill = 0.9, const CString &conditions = "", float power = 1.0, float grip = 1.0);
 
 private:
 	struct SPlaced

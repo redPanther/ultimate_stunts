@@ -1173,6 +1173,9 @@ msgstr ""
 msgid "Intel i815 workaround"
 msgstr ""
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr ""
+
 msgid "It is not possible to drive on from here"
 msgstr ""
 

@@ -1173,6 +1173,9 @@ msgstr "Indestructible"
 msgid "Intel i815 workaround"
 msgstr "Correctif pour Intel i815"
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr "Elle est endommagée et a moins de puissance ; une réparation pourrait aider."
+
 msgid "It is not possible to drive on from here"
 msgstr "Impossible de continuer à conduire à partir d’ici"
 

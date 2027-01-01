@@ -30,7 +30,7 @@ This will be version 1.1.0.
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
 - **Tracks of Stunts Online:** the import can read `.tr2` files now, also in `.zip` files and in the track editor. Roads, stunts, water, buildings and simple hills are taken over. What this game can't do yet is replaced or left out, and you get a message about it.
 - **Parked cars** as a decoration beside the road, alone or in a car park. You find them in the track editor at "Buildings and plants". Some tracks of the original Stunts have such cars, and the import takes them over now; before, it only complained about them. Import these tracks again that you already have.
-- A warning before the race if your car can't finish the track, for example because it is too slow for a ramp. You can choose another car then, or drive anyway.
+- A warning before the race if your car can't finish the track, for example because it is too slow for a ramp. You can choose another car then, or drive anyway. In the career, tuning and damage of your car count too. In a championship, you keep your points with the other car.
 - A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
 - A new song in the car radio, "Race against the machine".
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
