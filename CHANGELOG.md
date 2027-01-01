@@ -25,6 +25,7 @@ This will be version 1.1.0.
 - **A profile for every driver:** races, wins, distance, medals, and how often each opponent was faster or slower. Every driver has own medals, an own career and an own championship now, so friends can play on the same computer. "Drivers" in the main menu, then "Profile". What you have reached so far belongs to your first driver; the statistics start from zero.
 - **Splash!** The engine stops when a car falls into the water, and after two seconds it is back on the road, with some damage. If the difficulty is "Classic", or without "Back to the road", the car is wrecked, as in the original Stunts. Before, one could drive on at the ground of a lake.
 - **Hard landings damage the car,** and landing on the roof or on the side even more. Before, a car could fall from any height without a scratch. Normal jumps do almost nothing. If the difficulty is "Classic", a very hard landing wrecks the car.
+- A red warning light blinks where the divider of a highway ends, as in the original Stunts. It is bright at night too.
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
 - **Parked cars** as a decoration beside the road, alone or in a car park. You find them in the track editor at "Buildings and plants". Some tracks of the original Stunts have such cars, and the import takes them over now; before, it only complained about them. Import these tracks again that you already have.
 - A new song in the car radio, "Race against the machine".

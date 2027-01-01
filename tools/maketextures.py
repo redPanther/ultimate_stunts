@@ -9,6 +9,7 @@
   veil    data/environment/veil-clouds.png    thin high clouds, stretched by the wind
   heaps   data/environment/heaped-clouds.png  single white clouds of a summer day
   sphere  data/environment/spheremap.rgb      what cars reflect, when nothing better is available
+  lamp_on, lamp_off  data/textures/lamp_*.png  the red warning light of the dividers
 
 Use: tools/maketextures.py [NAME...]. The sides fit together, except for the last one. Needs numpy and Pillow.
 """
@@ -307,7 +308,23 @@ PICTURES = {
     'veil': (veil, 'data/environment/veil-clouds.png'),
     'heaps': (heaps, 'data/environment/heaped-clouds.png'),
     'sphere': (sphere, 'data/environment/spheremap.rgb'),
+    'lamp_on': (lambda f: lamp(f, True), 'data/textures/lamp_on.png'),
+    'lamp_off': (lambda f: lamp(f, False), 'data/textures/lamp_off.png'),
 }
+
+
+def lamp(filename, on):
+    """The glass of a red warning light: rings like in a real one, and a bright middle when it is on"""
+    size = 64
+    y, x = (np.mgrid[0:size, 0:size] + 0.5) / size - 0.5
+    r = 2 * np.hypot(x, y)
+    ring = 0.5 + 0.5 * np.cos(2 * np.pi * 5 * r)
+    if on:
+        color = mix((255, 52, 44), (255, 196, 170), np.clip(1 - r / 0.55, 0, 1) ** 1.5) * (0.92 + 0.08 * ring)[..., None]
+    else:
+        color = mix((84, 16, 16), (122, 30, 28), np.clip(1 - r, 0, 1)) * (0.82 + 0.18 * ring)[..., None]
+    color[r > 0.94] = (46, 46, 48)
+    Image.fromarray(pixels(color)).save(filename, optimize=True)
 
 
 def main():

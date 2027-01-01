@@ -328,6 +328,10 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 		//float speccol[] = {1,1,1, 0.0};
 		glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, speccol);
 
+		//Lamps are bright at night too
+		const float glow[] = {pr.emissivity, pr.emissivity, pr.emissivity, 1.0};
+		glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, glow);
+
 		//Color:
 		color[0] = pr.color[m_CurrentLOD - 1].x;
 		color[1] = pr.color[m_CurrentLOD - 1].y;
