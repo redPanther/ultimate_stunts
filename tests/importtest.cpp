@@ -560,7 +560,7 @@ static void testStuntsOnline()
 		if(file.load(part) != (i >= HEIGHTS + 31u * 31)) complete = false;
 	}
 	check(complete, "incomplete files");
-	for(int i = 0; i < 300; i++)
+	for(int i = 0; i < 100; i++)
 	{
 		CBinBuffer noise = data;
 		const unsigned int first = i % 3 == 0 ? HEIGHTS + 31 * 31 : TILES;

@@ -2284,7 +2284,7 @@ CString CGameGUI::viewTrackMenu()
 		case 3:
 		{
 			bool cancelled = false;
-			CString file = showFileSelect(_("Import tracks (.zip), also of Stunts (.trk, .tr2)"), ".trk,.tr2,.zip,.hig", &cancelled);
+			CString file = showFileSelect(_("Import tracks (.zip, .trk, .tr2)"), ".trk,.tr2,.zip,.hig", &cancelled);
 			if(!cancelled) importFile(file, false);
 			return "trackmenu";
 		}

@@ -1122,7 +1122,7 @@ msgstr ""
 msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr ""
 
-msgid "Import tracks (.zip), also of Stunts (.trk, .tr2)"
+msgid "Import tracks (.zip, .trk, .tr2)"
 msgstr ""
 
 #, c-format

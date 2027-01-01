@@ -1122,8 +1122,8 @@ msgstr "Elemcsomag importálása (.zip)"
 msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr "Autók importálása (.zip), az eredeti Stuntsból is (.res)"
 
-msgid "Import tracks (.zip), also of Stunts (.trk, .tr2)"
-msgstr "Pályák importálása (.zip), a Stunts pályái is (.trk, .tr2)"
+msgid "Import tracks (.zip, .trk, .tr2)"
+msgstr "Pályák importálása (.zip, .trk, .tr2)"
 
 #, c-format
 msgid "Imported cars: %d"

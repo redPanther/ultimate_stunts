@@ -184,7 +184,7 @@ CString getLeftOutText(const CTRKFile::SLeftOut &left)
 {
 	CString ret;
 	auto add = [&ret](const CString &text)
-	{ ret += (ret == "" ? CString("") : CString(", ")) + text; };
+	{ ret += (ret == "" ? CString("") : CString("; ")) + text; };
 	if(left.hills) add(_("hills are lower or flat"));
 	if(left.ground) add(_("sand, snow, ice or asphalt beside the road"));
 	if(left.changedTiles > 0) add(CString().format(_("%d road parts look different"), 100, left.changedTiles));
