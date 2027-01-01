@@ -1936,6 +1936,9 @@ msgstr "Geluidsstijl"
 msgid "Sparks, dents, skid marks"
 msgstr "Vonken, deuken, remsporen"
 
+msgid "Splash!"
+msgstr "Plons!"
+
 #, c-format
 msgid "Split %d: %s"
 msgstr "Tussentijd %d: %s"

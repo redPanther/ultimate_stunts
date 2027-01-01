@@ -213,6 +213,32 @@ float CCollisionDetector::getRoofHeight(float x, float z)
 	return ret;
 }
 
+float CCollisionDetector::getWaterDepth(const CVector &pos)
+{
+	const CTrack *track = theWorld->getTrack();
+	const int x = (int)floorf(0.5 + pos.x / TILESIZE), z = (int)floorf(0.5 + pos.z / TILESIZE);
+	float ret = -1000.0;
+	if(x < 0 || z < 0 || x >= track->m_L || z >= track->m_W) return ret;
+	for(int h = 0; h < track->m_H; h++)
+	{
+		const STile &tile = track->m_Track[h + track->m_H * (z + track->m_W * x)];
+		if(tile.m_Model == 0 && h > 0) break;
+		const CTileModel *model = theWorld->getTileModel(tile.m_Model);
+		CVector r(pos.x - x * TILESIZE, 0.0, pos.z - z * TILESIZE);
+		tileRotate(r, 4 - tile.m_R);
+		for(const CCollisionFace &face : model->m_Faces)
+		{
+			if(!face.isWater || face.nor.y < 0.9) continue;
+			r.y = (face.d - r.x * face.nor.x - r.z * face.nor.z) / face.nor.y;
+			if(!face.isInside(r)) continue;
+			const float level = r.y + tile.m_Z * VERTSIZE;
+			//Below the ground of the water is another place
+			if(pos.y > tile.m_Z * VERTSIZE - 1.0) ret = std::max(ret, level - pos.y);
+		}
+	}
+	return ret;
+}
+
 float CCollisionDetector::LineTileTest(const CVector &pos, const CVector &dir, int xtile, int ztile, int htile, bool bothSides)
 {
 	//Tile data

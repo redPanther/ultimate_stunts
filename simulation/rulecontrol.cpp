@@ -117,6 +117,7 @@ bool CRuleControl::update()
 			if(theObj->getType() == CMessageBuffer::car)
 			{
 				updateCarRules(i, (CCar *)theObj);
+				updateWater(i, (CCar *)theObj);
 				updateCheckpoints(i, (CCar *)theObj);
 
 				CCarRuleStatus &status = ((CCar *)theObj)->m_RuleStatus;
@@ -433,6 +434,44 @@ bool CRuleControl::isRightDirection(unsigned int route, const CVector &position,
 	return false;
 }
 
+//Deeper in the water (m), the engine stops
+#define ENGINE_HEIGHT 1.0
+
+//Time (s) until a car is taken out of the water
+#define WATER_TIME 2.0
+
+//A car that falls into the water gets back to the road. Without that, it is wrecked, like in the original.
+void CRuleControl::updateWater(unsigned int movObjIndex, CCar *car)
+{
+	CCarRuleStatus &status = car->m_RuleStatus;
+	float &since = m_WaterTimes[movObjIndex];
+	const bool canStay = !m_AllowReset && status.m_DamageModel == nullptr; //nothing could help it there
+	car->m_Flooded = !canStay && theWorld->m_Detector.getWaterDepth(car->m_Position) > ENGINE_HEIGHT;
+	if(!car->m_Flooded)
+	{
+		since = -1.0;
+		return;
+	}
+	if(status.state != CCarRuleStatus::eRacing) return;
+
+	const float now = theWorld->m_LastTime;
+	if(since < 0.0)
+	{
+		since = now;
+		CChatMessage m;
+		m.m_Message = CString(_("Splash!"));
+		m.m_ToMovingObject = car->getMovObjID();
+		theWorld->m_ChatSystem.sendMessage(m);
+		if(!status.addWater() && !m_AllowReset) status.crash();
+	}
+	else if(now > since + WATER_TIME)
+	{
+		since = -1.0;
+		m_ResetStates[movObjIndex].lastTime = now;
+		resetCar(movObjIndex, car);
+	}
+}
+
 void CRuleControl::updateCheckpoints(unsigned int movObjIndex, CCar *car)
 {
 	const CCarRuleStatus &status = car->m_RuleStatus;
@@ -686,6 +725,7 @@ bool CRuleControl::findStartFinish()
 void CRuleControl::placeStart()
 {
 	m_PreviousCarPositions.clear();
+	m_WaterTimes.assign(theWorld->getNumObjects(CDataObject::eMovingObject), -1.0);
 	m_MissingTimes.assign(theWorld->getNumObjects(CDataObject::eMovingObject), -1000.0);
 
 	CVector tilePos = CVector(

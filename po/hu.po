@@ -1936,6 +1936,9 @@ msgstr "Hangstílus"
 msgid "Sparks, dents, skid marks"
 msgstr "Szikrák, horpadások, féknyomok"
 
+msgid "Splash!"
+msgstr "Placcs!"
+
 #, c-format
 msgid "Split %d: %s"
 msgstr "%d. részidő: %s"

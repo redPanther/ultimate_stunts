@@ -58,6 +58,7 @@ bool CSoundWorld::loadObjects()
 	unsigned int skidsoundID = load("cars/generic/skid.wav", "sounds/1990/skid.wav");
 	unsigned int metalskidsoundID = load("cars/generic/skid_metal.wav", "sounds/1990/scrape.wav");
 	unsigned int hornsoundID = isAprilFoolsDay() ? loadObject("sounds/quack.wav", CParamList(), CDataObject::eSample) : load("sounds/horn.wav", "sounds/1990/horn.wav");
+	unsigned int splashsoundID = load("sounds/splash.wav", "sounds/1990/splash.wav");
 	unsigned int generatorsoundID = loadObject("sounds/electric_brake.wav", CParamList(), CDataObject::eSample);
 	unsigned int retroEngineID = m_Retro ? loadObject("sounds/1990/engine.wav", CParamList(), CDataObject::eSample) : 0;
 
@@ -132,11 +133,17 @@ bool CSoundWorld::loadObjects()
 		}
 
 		if(mo->getType() == CMessageBuffer::car)
-		{ //horn
+		{ //horn and splash
 			CSoundObj *so = new CSoundObj(i, false);
 			so->setSample((CSndSample *)getObject(CDataObject::eSample, hornsoundID));
 			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eHorn;
+			m_Channels.push_back(so);
+
+			so = new CSoundObj(i, false);
+			so->setSample((CSndSample *)getObject(CDataObject::eSample, splashsoundID));
+			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
+			so->m_SoundType = CSoundObj::eSplash;
 			m_Channels.push_back(so);
 		}
 	}

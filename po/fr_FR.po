@@ -1936,6 +1936,9 @@ msgstr "Style sonore"
 msgid "Sparks, dents, skid marks"
 msgstr "Étincelles, bosses, traces"
 
+msgid "Splash!"
+msgstr "Plouf !"
+
 #, c-format
 msgid "Split %d: %s"
 msgstr "Temps intermédiaire %d : %s"

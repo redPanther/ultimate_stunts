@@ -1936,6 +1936,9 @@ msgstr ""
 msgid "Sparks, dents, skid marks"
 msgstr ""
 
+msgid "Splash!"
+msgstr ""
+
 #, c-format
 msgid "Split %d: %s"
 msgstr ""

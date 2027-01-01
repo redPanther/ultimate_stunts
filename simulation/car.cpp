@@ -716,6 +716,17 @@ void CCar::update(CPhysics *simulator, float dt)
 		m_InputData->m_Right = 0.0;
 	}
 
+	//The engine stops under water, and the car sinks
+	if(m_Flooded)
+	{
+		m_InputData->m_Up = 0.0;
+		m_InputData->m_Forward = 0.0;
+		m_InputData->m_Backward = 0.0;
+		const float drag = expf(-1.8 * dt); //falls with 5 m/s then
+		m_Velocity *= drag;
+		m_AngularVelocity *= drag;
+	}
+
 	//Lamps need a moment to get bright and dark
 	bool braking = m_InputData->m_Backward > 0.05 && m_RuleStatus.state != CCarRuleStatus::eCrashed;
 	m_BrakeLight = std::clamp(m_BrakeLight + (braking ? dt / 0.05f : -dt / 0.15f), 0.0f, 1.0f);
@@ -811,6 +822,7 @@ void CCar::placeAt(const CVector &position, const CMatrix &orientation)
 	m_Engine.m_MainAxisW = 0.0;
 	m_PowerGear = false;
 	m_FlightTime = 0.0;
+	m_Flooded = false;
 	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_w = 0.0;
@@ -1414,7 +1426,8 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 	if(m_AllCollisions.size() != 0) //what the hardest collision was with; older versions ignore it
 	{
 		const CCollisionData &hardest = *std::max_element(m_AllCollisions.begin(), m_AllCollisions.end(),
-			[](const CCollisionData &a, const CCollisionData &b) { return a.getRadVel() < b.getRadVel(); });
+			[](const CCollisionData &a, const CCollisionData &b)
+			{ return a.getRadVel() < b.getRadVel(); });
 		flags = flags | (hardest.surface << 5);
 	}
 	b += flags;

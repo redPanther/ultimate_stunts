@@ -856,7 +856,11 @@ void CGameRenderer::renderScene()
 	glDisableClientState(GL_NORMAL_ARRAY);
 	glDisableClientState(GL_VERTEX_ARRAY);
 
-	if(m_ShowEffects) m_Effects.drawSparks();
+	if(m_ShowEffects)
+	{
+		m_Effects.drawSparks();
+		m_Effects.drawDrops();
+	}
 	viewRearLights();
 	if(theWorld->getTrack()->m_Environment.m_Night) viewLamps();
 	if(theWorld->m_Conditions.rain > 0.0) viewRain();
@@ -1689,7 +1693,7 @@ void CGameRenderer::viewSignpostMarks(const CSignpost &s)
 		glColor4f(1.0, 0.62 + 0.30 * light, 0.10 + 0.25 * light, s.getStrength() * (0.45 + 0.45 * light));
 		for(float w : {-width, width})
 			for(const CVector &p : {middle + 0.5 * length * m.direction, middle - 0.5 * length * m.direction + w * side,
-				middle - (0.5 * length + thickness) * m.direction + w * side, middle + (0.5 * length - thickness) * m.direction})
+					middle - (0.5 * length + thickness) * m.direction + w * side, middle + (0.5 * length - thickness) * m.direction})
 				glVertex3f(p.x, p.y, p.z);
 	}
 	glEnd();

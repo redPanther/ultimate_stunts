@@ -25,10 +25,10 @@
 #include "cstring.h"
 
 static const CCarRuleStatus::SDamageModel damageModels[] = {
-	{"easy", 8.0, 70.0, 0.2},
-	{"normal", 6.0, 45.0, 0.4},
-	{"hard", 5.0, 25.0, 0.6},
-	{"classic", 10.0, 10.0, 0.0} //like the original game: every crash is fatal
+	{"easy", 8.0, 70.0, 0.2, 0.1},
+	{"normal", 6.0, 45.0, 0.4, 0.2},
+	{"hard", 5.0, 25.0, 0.6, 0.35},
+	{"classic", 10.0, 10.0, 0.0, 1.0} //like the original game: every crash is fatal
 };
 
 //Collisions within this time (s) belong together
@@ -168,6 +168,13 @@ bool CCarRuleStatus::addImpact(float speed, float time)
 
 	if(m_Damage < 1.0) return false;
 	return crash();
+}
+
+bool CCarRuleStatus::addWater()
+{
+	if(m_DamageModel == nullptr || state != eRacing) return false;
+	m_Damage += m_DamageModel->waterDamage;
+	return m_Damage >= 1.0 && crash();
 }
 
 float CCarRuleStatus::getPowerFactor() const

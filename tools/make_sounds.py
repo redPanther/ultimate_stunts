@@ -6,6 +6,7 @@ of the style of 1990. Those of 1990 are made like in the sound cards of that tim
 different volumes and a low sample rate.
 
 Needs numpy. The result is always the same: python3 tools/make_sounds.py
+The splash is a recording, see data/licenses.txt.
 """
 
 import math
