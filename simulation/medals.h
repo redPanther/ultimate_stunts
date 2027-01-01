@@ -56,6 +56,10 @@ public:
 	//The same, but without calculating them
 	SMedalTimes getKnownTimes(const CString &track, const CString &car, const CString &handling, const CString &conditions) const;
 
+	//False if the computer can't finish with this car, but with a strong one: for example if it is too slow for a ramp.
+	//It uses the times above, so only the first call takes some seconds.
+	bool isSuitable(const CString &track, const CString &car, const CString &handling, const CString &conditions);
+
 	//Returns the medal for this time, which may be worse than an earlier one
 	EMedal addTime(const CString &track, const CString &car, const CString &handling, const CString &conditions, float time, unsigned int driver = 1);
 

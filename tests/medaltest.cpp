@@ -101,6 +101,10 @@ int main(int argc, char *argv[])
 			fabsf(other.getKnownTimes(track, car, "-sport", "").gold - t.gold) < 0.005,
 		"the same after saving and loading");
 
+	//Before the race, there is a warning if a car is too slow for a ramp
+	check(medals.isSuitable(track, "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", "cars/allardk.conf", "-sport", ""), "slow cars can drive on many tracks");
+	check(!medals.isSuitable("tracks/default.track", "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", car, "-sport", ""), "the slowest one can't drive on every track");
+
 	//Every driver has own medals, and the times are the same
 	check(medals.getMedal(track, car, "-sport", "", 2) == eNoMedal && medals.count(eSilverMedal, 2) == 0, "another driver has no medals");
 	medals.addTime(track, car, "-sport", "", t.gold, 2);

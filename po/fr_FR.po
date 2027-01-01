@@ -772,6 +772,9 @@ msgstr "Drift"
 msgid "Drive"
 msgstr "Transmission"
 
+msgid "Drive anyway?"
+msgstr "Rouler quand même ?"
+
 msgid "Drive on"
 msgstr "Conduire"
 
@@ -1172,6 +1175,10 @@ msgstr "Correctif pour Intel i815"
 
 msgid "It is not possible to drive on from here"
 msgstr "Impossible de continuer à conduire à partir d’ici"
+
+#, c-format
+msgid "Its top speed is %d km/h, and many ramps need at least 120 km/h."
+msgstr "Sa vitesse maximale est de %d km/h, et beaucoup de rampes demandent au moins 120 km/h."
 
 msgid "Joe's restaurant"
 msgstr "Restaurant de Joe"
@@ -2261,6 +2268,10 @@ msgstr "Ce paquet n'a pas de pack.conf valide"
 
 msgid "This tile package needs a newer version of the game"
 msgstr "Ce paquet nécessite une version plus récente du jeu"
+
+#, c-format
+msgid "This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."
+msgstr "Ce circuit est probablement trop difficile pour cette voiture : %s. Même l'ordinateur n'atteint pas l'arrivée avec elle."
 
 msgid "Tiles"
 msgstr "Pièces"

@@ -126,6 +126,14 @@ SMedalTimes CMedals::getTimes(const CString &track, const CString &car, const CS
 	return e.times;
 }
 
+bool CMedals::isSuitable(const CString &track, const CString &car, const CString &handling, const CString &conditions)
+{
+	if(getTimes(track, car, handling, conditions).exist()) return true;
+	for(const char *strong : {"cars/ferrarispider.conf", "cars/f1.conf"})
+		if(car != strong && getTimes(track, strong, handling, conditions).exist()) return false;
+	return true; //there is something wrong with the track, or it is too long
+}
+
 EMedal CMedals::addTime(const CString &track, const CString &car, const CString &handling, const CString &conditions, float time, unsigned int driver)
 {
 	const int i = find(track, car, getVariant(handling, conditions));

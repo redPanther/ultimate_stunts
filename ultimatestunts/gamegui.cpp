@@ -54,6 +54,7 @@
 //Simulation data
 #include "car.h"
 #include "carimport.h"
+#include "carperformance.h"
 #include "objectchoice.h"
 #include "aiplayercar.h"
 #include "humanplayer.h"
@@ -2994,6 +2995,12 @@ CString CGameGUI::playGame()
 	{
 		const bool trackFailed = m_GameCore->m_TrackFailed && m_GameType == LocalGame;
 		unload();
+		if(m_ChooseOtherCar)
+		{
+			m_ChooseOtherCar = false;
+			m_AfterCarMenu = "startgrid";
+			return "carmenu";
+		}
 		if(trackFailed)
 			showMessageBox(CString().format(_("There is no way from the start to the finish: %s"), 300, m_TrackFile.mid(7, m_TrackFile.length() - 13).c_str()));
 		return "mainmenu";
@@ -3035,7 +3042,7 @@ bool CGameGUI::load()
 			loadingMenu->m_Lines.push_back(p.name + " " + _(character->description));
 		}
 
-	if(m_GiveMedals) prepareMedals(loadingMenu);
+	if(m_GiveMedals && !prepareMedals(loadingMenu)) return false;
 
 	loadGearbox();
 	if(m_ContinueTime >= 0.0)
@@ -3157,13 +3164,14 @@ bool CGameGUI::load()
 }
 
 //Calculates the times on the first race with a car on a track, and shows them while loading
-void CGameGUI::prepareMedals(CMenu *loadingMenu)
+bool CGameGUI::prepareMedals(CMenu *loadingMenu)
 {
 	const CString handling = SHandling::fromConfig().getFileSuffix();
 	m_MedalConditions = m_GameCore->getConditionsText();
 	bool first = true;
-	for(const SPlayerDescr &p : m_PlayerDescr)
+	for(unsigned int i = 0; i < m_PlayerDescr.size(); i++)
 	{
+		const SPlayerDescr &p = m_PlayerDescr[i];
 		if(!p.isHuman) continue;
 		const SMedalTimes times = m_Medals.getTimes(m_TrackFile, m_CarFiles[p.carIndex].filename, handling, m_MedalConditions);
 		if(first && times.exist())
@@ -3174,7 +3182,29 @@ void CGameGUI::prepareMedals(CMenu *loadingMenu)
 			loadingMenu->m_Lines.insert(loadingMenu->m_Lines.begin() + 1, {"", line, goals});
 		}
 		first = false;
+		if(!times.exist() && m_ContinueTime < 0.0 && !confirmCar(i)) return false;
 	}
+	return true;
+}
+
+bool CGameGUI::confirmCar(unsigned int player)
+{
+	const SCarFile &car = m_CarFiles[m_PlayerDescr[player].carIndex];
+	const CString key = m_TrackFile + " " + car.filename;
+	if(m_ConfirmedCars.count(key) > 0 || m_Medals.isSuitable(m_TrackFile, car.filename, SHandling::fromConfig().getFileSuffix(), m_MedalConditions)) return true;
+
+	CString text = CString().format(_("This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."), 400, car.fullname.c_str());
+	const int speed = 3.6 * CCarPerformance::calculate(car.filename).topSpeed + 0.5;
+	if(speed < 150) text += " " + CString().format(_("Its top speed is %d km/h, and many ramps need at least 120 km/h."), 200, speed);
+	bool cancelled = false;
+	if(showYNMessageBox(text + " " + _("Drive anyway?"), &cancelled) && !cancelled)
+	{
+		m_ConfirmedCars.insert(key);
+		return true;
+	}
+	m_SelectedPlayer = player;
+	m_ChooseOtherCar = true;
+	return false;
 }
 
 CString CGameGUI::getCarName(const CString &file) const

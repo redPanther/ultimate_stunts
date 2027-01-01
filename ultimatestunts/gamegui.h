@@ -19,6 +19,7 @@
 #define GAMEGUI_H
 
 #include <functional>
+#include <set>
 #include <vector>
 
 #include "playerlist.h"
@@ -263,7 +264,10 @@ protected:
 	CString m_MedalConditions;
 	CMedalPanel *m_MedalPanel;
 	CRaceSummary *m_RaceSummary;
-	void prepareMedals(CMenu *loadingMenu);
+	bool prepareMedals(CMenu *loadingMenu); //false if somebody wants to take another car
+	bool confirmCar(unsigned int player); //asks if the car can't drive on this track
+	std::set<CString> m_ConfirmedCars; //together with the track, so the same question doesn't come again
+	bool m_ChooseOtherCar = false;
 	void giveMedals();
 	CString getCarName(const CString &file) const; //the file if it isn't known
 	void updateTrackSelect();
