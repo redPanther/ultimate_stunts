@@ -465,6 +465,14 @@ add_test(NAME tunnelroof
   COMMAND tunnelrooftest --conf=${CMAKE_CURRENT_BINARY_DIR}/tunnelroof/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tunnelroof)
 
+# A hard landing damages a car, but a normal jump doesn't.
+add_executable(landingtest landingtest.cpp)
+target_link_libraries(landingtest PRIVATE us_simulation)
+add_test_conf(landing)
+add_test(NAME landing
+  COMMAND landingtest --conf=${CMAKE_CURRENT_BINARY_DIR}/landing/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/landing)
+
 # The sound of electric cars.
 add_executable(electrictest electrictest.cpp)
 target_link_libraries(electrictest PRIVATE us_simulation)

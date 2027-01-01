@@ -17,6 +17,8 @@
 
 #include <cstdio>
 
+#include <algorithm>
+
 #include "lconfig.h"
 #include "debug.h"
 
@@ -25,10 +27,10 @@
 #include "cstring.h"
 
 static const CCarRuleStatus::SDamageModel damageModels[] = {
-	{"easy", 8.0, 70.0, 0.2, 0.1},
-	{"normal", 6.0, 45.0, 0.4, 0.2},
-	{"hard", 5.0, 25.0, 0.6, 0.35},
-	{"classic", 10.0, 10.0, 0.0, 1.0} //like the original game: every crash is fatal
+	{"easy", 8.0, 70.0, 0.2, 15.0, 0.1},
+	{"normal", 6.0, 45.0, 0.4, 15.0, 0.2},
+	{"hard", 5.0, 25.0, 0.6, 15.0, 0.35},
+	{"classic", 10.0, 10.0, 0.0, 20.0, 1.0} //like the original game: every crash is fatal
 };
 
 //Collisions within this time (s) belong together
@@ -168,6 +170,16 @@ bool CCarRuleStatus::addImpact(float speed, float time)
 
 	if(m_Damage < 1.0) return false;
 	return crash();
+}
+
+//Jumps of normal tracks end with at most about 22 m/s
+float CCarRuleStatus::getLandingImpact(float speed, float cosAngle) const
+{
+	if(m_DamageModel == nullptr) return 0.0;
+
+	//If it lands on its side or on its roof, the wheels don't help
+	const float wheels = std::max(0.0f, std::min(1.0f, 2.0f * (cosAngle - 0.3f)));
+	return 1.3 * (speed - m_DamageModel->softLanding * wheels);
 }
 
 bool CCarRuleStatus::addWater()
