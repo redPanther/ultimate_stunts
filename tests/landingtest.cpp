@@ -13,12 +13,14 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
 #include "car.h"
 #include "carinput.h"
 #include "headlessgame.h"
+#include "landingwatcher.h"
 #include "pi.h"
 #include "usmisc.h"
 
@@ -37,10 +39,32 @@ struct SLanding
 {
 	float damage = 0.0;
 	bool crashed = false, hasSound = false;
+	float speed = 0.0; //what the sound of the landing gets
+	int number = 0;
 };
 
+//In a replay, only the movement of the car is known
+static SLanding replay()
+{
+	SLanding ret;
+	CHeadlessGame game;
+	game.initReplayGame("last_race.repl");
+	if(!game.readyAndLoad()) return ret;
+	game.setStartTime();
+	CLandingWatcher watcher;
+	const CCar *car = (const CCar *)theWorld->getMovingObject(0);
+	while(game.step(0.01))
+	{
+		const float speed = watcher.update(*car, 0.01);
+		if(speed <= 0.0) continue;
+		ret.number++;
+		ret.speed = std::max(ret.speed, speed);
+	}
+	return ret;
+}
+
 //With this speed towards the road
-static SLanding land(const char *difficulty, float speed, bool upsideDown)
+static SLanding land(const char *difficulty, float speed, bool upsideDown, float height = 3.0)
 {
 	SLanding ret;
 	theMainConfig->setValue("simulation", "difficulty", difficulty);
@@ -55,7 +79,7 @@ static SLanding land(const char *difficulty, float speed, bool upsideDown)
 	for(int i = 0; i < 170; i++) game.step(0.02); //the start
 
 	CCar *car = (CCar *)theWorld->getMovingObject(player.m_MovingObjectId);
-	car->m_Position.y += 3.0;
+	car->m_Position.y += height;
 	car->m_Velocity = CVector(0.0, -speed, 0.0) + car->m_OrientationMatrix * CVector(0.0, 0.0, -10.0);
 	if(upsideDown)
 	{
@@ -63,14 +87,21 @@ static SLanding land(const char *difficulty, float speed, bool upsideDown)
 		turn.rotZ(M_PI);
 		car->m_OrientationMatrix = turn * car->m_OrientationMatrix;
 	}
+	CLandingWatcher watcher;
+	watcher.update(*car, 0.02);
 	for(int i = 0; i < 60; i++)
 	{
 		game.step(0.02);
+		const float speed = watcher.update(*car, 0.02);
+		if(speed > 0.0) ret.number++;
+		ret.speed = std::max(ret.speed, speed);
+		if(watcher.update(*car, 0.0) > 0.0) ret.number = 100; //pause
 		for(const CCollisionData &c : car->m_AllCollisions)
 			if(c.getRadVel() > 1.0) ret.hasSound = true;
 	}
 	ret.damage = car->m_RuleStatus.m_Damage;
 	ret.crashed = car->m_RuleStatus.state == CCarRuleStatus::eCrashed;
+	game.stopGame(false);
 	return ret;
 }
 
@@ -103,6 +134,16 @@ int main(int argc, char *argv[])
 		if(!ok) failures++;
 		printf("%-4s %-8s %4.0f m/s%s: damage %.3f%s%s\n", ok ? "ok" : "FAIL", l.difficulty, l.speed, l.upsideDown ? " on the roof" : "", r.damage,
 			r.crashed ? ", wrecked" : "", r.hasSound ? ", with a sound" : "");
+	}
+
+	//What one hears of it
+	for(const float speed : {12.0, 24.0, 40.0})
+	{
+		//High enough to be no bump; it gets a bit faster until it lands
+		const SLanding live = land("normal", speed, false, 0.5 * speed), replayed = replay();
+		const bool ok = live.number == 1 && live.speed > speed && live.speed < speed + 12.0 && replayed.number == 1 && fabs(replayed.speed - live.speed) < 3.0;
+		if(!ok) failures++;
+		printf("%-4s sound of a landing with %.0f m/s: %d with %.1f m/s, in the replay %d with %.1f m/s\n", ok ? "ok" : "FAIL", speed, live.number, live.speed, replayed.number, replayed.speed);
 	}
 	return failures > 0;
 }

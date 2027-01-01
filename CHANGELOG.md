@@ -26,6 +26,7 @@ This will be version 1.1.0.
 - **A profile for every driver:** races, wins, distance, medals, and how often each opponent was faster or slower. Every driver has own medals, an own career and an own championship now, so friends can play on the same computer. "Drivers" in the main menu, then "Profile". What you have reached so far belongs to your first driver; the statistics start from zero.
 - **Splash!** When a car falls into the water, the engine stops. The car swims for a moment, fills up with water, and gets damaged more and more. When it is full, it is back on the road; you can do that earlier with the key for it. In the style of 1990, with the difficulty "Classic", or without "Back to the road", this is the end of the race, as in the original Stunts: you only see the water rise in the windscreen. Before, one could drive on at the ground of a lake.
 - **Hard landings damage the car,** and landing on the roof or on the side even more. Before, a car could fall from any height without a scratch. Normal jumps do almost nothing. If the difficulty is "Classic", a very hard landing wrecks the car.
+- **You hear when a car lands** after a jump: the harder, the louder. Also in replays, and with "Retro" sounds.
 - A red warning light blinks where the divider of a highway ends, as in the original Stunts. It is bright at night too.
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
 - **Tracks of Stunts Online:** the import can read `.tr2` files now, also in `.zip` files and in the track editor. Roads, stunts, water, buildings and simple hills are taken over. What this game can't do yet is replaced or left out, and you get a message about it.
@@ -43,6 +44,7 @@ This will be version 1.1.0.
 - "Quick race", "Players" and "Network game" are one page now, the starting grid. The championship doesn't replace your selected opponents any more.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - A collision with another car or something else made of metal sounds dull, like a dent in a car body. Before, it sounded like a laser. With "Retro" sounds too.
+- A new sound for an accident that wrecks the car, with breaking glass.
 - The car radio shows "Lyria" as the artist of the songs that were made with this music generator.
 - All songs are about equally loud now. Before, "So" was much quieter than the others, and "ReInvented" louder.
 - The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.
