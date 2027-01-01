@@ -2138,6 +2138,9 @@ msgstr "De auto remt vroeg en helpt bij het sturen."
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "De auto remt als hij te snel is voor de volgende bocht."
 
+msgid "The computer tests the track with this car..."
+msgstr "De computer test de baan met deze auto..."
+
 msgid "The default. For most computers with a graphics card."
 msgstr "De standaard. Voor de meeste grafische kaarten."
 

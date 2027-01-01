@@ -2138,6 +2138,9 @@ msgstr "La voiture freine tôt et vous aide à tourner."
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "La voiture freine si elle est trop rapide pour le prochain virage."
 
+msgid "The computer tests the track with this car..."
+msgstr "L'ordinateur teste le circuit avec cette voiture..."
+
 msgid "The default. For most computers with a graphics card."
 msgstr "Par défaut. Pour la plupart des cartes graphiques."
 

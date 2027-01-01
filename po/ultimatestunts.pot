@@ -2138,6 +2138,9 @@ msgstr ""
 msgid "The car brakes when it is too fast for the next corner."
 msgstr ""
 
+msgid "The computer tests the track with this car..."
+msgstr ""
+
 msgid "The default. For most computers with a graphics card."
 msgstr ""
 

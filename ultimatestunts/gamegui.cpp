@@ -3220,6 +3220,11 @@ bool CGameGUI::confirmCar(unsigned int player)
 	const float power = p.power * status.getPowerFactor();
 	const CString key = m_TrackFile + " " + car.filename + CString().format(" %.2f %.2f", 40, power, p.grip);
 	if(m_ConfirmedCars.count(key) > 0) return true;
+
+	//This can take up to half a minute for the slowest cars
+	((CMenu *)m_LoadingPage.m_Widgets[0])->m_Lines[0] = _("The computer tests the track with this car...");
+	onRedraw();
+	m_WinSys->swapBuffers();
 	if(m_Medals.isSuitable(m_TrackFile, car.filename, SHandling::fromConfig().getFileSuffix(), m_MedalConditions, power, p.grip))
 	{
 		m_ConfirmedCars.insert(key);
@@ -3228,8 +3233,9 @@ bool CGameGUI::confirmCar(unsigned int player)
 
 	CString text = CString().format(_("This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."), 400, car.fullname.c_str());
 	const int speed = 3.6 * CCarPerformance::calculate(car.filename).topSpeed + 0.5;
-	if(power < p.power) text += " " + CString(_("It is damaged and has less power; a repair could help."));
-	else if(speed < 150 && power == 1.0f) text += " " + CString().format(_("Its top speed is %d km/h, and many ramps need at least 120 km/h."), 200, speed);
+	if(power < p.power && m_Medals.isSuitable(m_TrackFile, car.filename, SHandling::fromConfig().getFileSuffix(), m_MedalConditions, p.power, p.grip))
+		text += " " + CString(_("It is damaged and has less power; a repair could help."));
+	else if(speed < 150 && p.power == 1.0f) text += " " + CString().format(_("Its top speed is %d km/h, and many ramps need at least 120 km/h."), 200, speed);
 	bool cancelled = false;
 	if(showYNMessageBox(text + " " + _("Drive anyway?"), &cancelled) && !cancelled)
 	{

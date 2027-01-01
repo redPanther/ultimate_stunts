@@ -2138,6 +2138,9 @@ msgstr "Az autó korán fékez, és segít kormányozni."
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "Az autó fékez, ha túl gyors a következő kanyarhoz."
 
+msgid "The computer tests the track with this car..."
+msgstr "A számítógép kipróbálja a pályát ezzel az autóval..."
+
 msgid "The default. For most computers with a graphics card."
 msgstr "Alapbeállítás. A legtöbb videokártyához."
 
