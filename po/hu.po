@@ -419,6 +419,9 @@ msgstr "A nem mentett változtatások elvesznek. Új pálya kezdése?"
 msgid "Changes the pitch of passing cars."
 msgstr "Módosítja az elhaladó autók hangmagasságát."
 
+msgid "Channel"
+msgstr "Csatorna"
+
 msgid "Choose a car color"
 msgstr "Válasszon színt"
 
@@ -603,6 +606,9 @@ msgstr "Csigahíd jobb 3"
 msgid "Corkscrew bridge right 4"
 msgstr "Csigahíd jobb 4"
 
+msgid "Corner of a channel"
+msgstr "Csatorna kanyarja"
+
 msgid "Corners"
 msgstr "Kanyarok"
 
@@ -626,6 +632,9 @@ msgstr "Oromzat"
 
 msgid "Crenellation corner"
 msgstr "Oromzat, sarok"
+
+msgid "Crossing of channels"
+msgstr "Csatornák kereszteződése"
 
 msgid "Crossroad"
 msgstr "Kereszteződés"
@@ -762,6 +771,9 @@ msgstr "Emelt gyorsforgalmi út, bejárat"
 
 msgid "Empty"
 msgstr "Üres"
+
+msgid "End of a channel"
+msgstr "Csatorna vége"
 
 msgid "End the race"
 msgstr "Verseny befejezése"
@@ -1553,6 +1565,9 @@ msgstr "Nyomja meg itt egy gamepad gombját."
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Pontok ugrásokért, orsókért, hurkokért és driftekért."
 
+msgid "Pond"
+msgstr "Tó"
+
 msgid "Power"
 msgstr "Teljesítmény"
 
@@ -1924,6 +1939,9 @@ msgstr "Szikrák, horpadások, féknyomok"
 #, c-format
 msgid "Split %d: %s"
 msgstr "%d. részidő: %s"
+
+msgid "Split of a channel"
+msgstr "Csatorna elágazása"
 
 msgid "Sport"
 msgstr "Sport"
@@ -2322,6 +2340,9 @@ msgstr "Vízpart 2"
 
 msgid "Water edge 3"
 msgstr "Vízpart 3"
+
+msgid "Water edge 4"
+msgstr "Vízpart 4"
 
 msgid "Weather"
 msgstr "Időjárás"

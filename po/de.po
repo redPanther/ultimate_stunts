@@ -419,6 +419,9 @@ msgstr "Nicht gespeicherte Änderungen gehen verloren. Neue Strecke beginnen?"
 msgid "Changes the pitch of passing cars."
 msgstr "Ändert die Tonhöhe vorbeifahrender Autos."
 
+msgid "Channel"
+msgstr "Kanal"
+
 msgid "Choose a car color"
 msgstr "Farbe wählen"
 
@@ -603,6 +606,9 @@ msgstr "Wendelbrücke rechts 3"
 msgid "Corkscrew bridge right 4"
 msgstr "Wendelbrücke rechts 4"
 
+msgid "Corner of a channel"
+msgstr "Kurve eines Kanals"
+
 msgid "Corners"
 msgstr "Kurven"
 
@@ -626,6 +632,9 @@ msgstr "Zinnenmauer"
 
 msgid "Crenellation corner"
 msgstr "Zinnenmauer, Ecke"
+
+msgid "Crossing of channels"
+msgstr "Kreuzung von Kanälen"
 
 msgid "Crossroad"
 msgstr "Kreuzung"
@@ -762,6 +771,9 @@ msgstr "Schnellstraße, erhöht, Einfahrt"
 
 msgid "Empty"
 msgstr "Leer"
+
+msgid "End of a channel"
+msgstr "Ende eines Kanals"
 
 msgid "End the race"
 msgstr "Rennen beenden"
@@ -1553,6 +1565,9 @@ msgstr "Hier bitte eine Taste am Gamepad drücken."
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Punkte für Sprünge, Rollen, Loopings und Drifts."
 
+msgid "Pond"
+msgstr "Teich"
+
 msgid "Power"
 msgstr "Leistung"
 
@@ -1924,6 +1939,9 @@ msgstr "Funken, Dellen, Spuren"
 #, c-format
 msgid "Split %d: %s"
 msgstr "Zwischenzeit %d: %s"
+
+msgid "Split of a channel"
+msgstr "Abzweigung eines Kanals"
 
 msgid "Sport"
 msgstr "Sport"
@@ -2323,6 +2341,9 @@ msgstr "Ufer 2"
 
 msgid "Water edge 3"
 msgstr "Ufer 3"
+
+msgid "Water edge 4"
+msgstr "Ufer 4"
 
 msgid "Weather"
 msgstr "Wetter"

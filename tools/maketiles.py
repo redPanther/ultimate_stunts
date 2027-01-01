@@ -809,6 +809,57 @@ def make_steel():
         with open(path, 'wb') as f: f.write(data)
 
 
+# ---------------------------------------- Shores
+
+def make_shores():
+    """Shores for imported lakes, where the shores of the track editor don't fit: two high corners that are opposite to
+    each other, and narrow water with land at both sides. The land is at LEVEL, and the water 3 m below it."""
+    water = b''
+    with open(os.path.join(TILES, 'wateredge3.glb'), 'rb') as f: data = f.read()
+    pos = 4
+    while pos < len(data):
+        start = pos + 8 + struct.unpack('>I', data[pos + 4:pos + 8])[0]
+        end = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+        if data[pos + 8:start].startswith(b'Water'): water += data[pos:end]
+        pos = end
+
+    class Water:
+        polygons = True
+        def data(self): return water
+
+    textures = [GRASS, 'textures/water1.jpg scale=2', 'textures/sand1.jpg mu=0.8 roll=40']
+
+    def point(x, z, y): return x, y, z, 0.5 + x / 60, 0.5 + z / 60
+    grass = Part('Grass', 0, SURFACE)
+    a, b, c, d = point(-HALF, -HALF, LEVEL), point(HALF, -HALF, 0), point(HALF, HALF, LEVEL), point(-HALF, HALF, 0)
+    grass.add(a, c, b)
+    grass.add(a, d, c)
+    save('wateredge4', 'Water edge 4', textures, [grass, Water()])
+
+    # The sides that go on in the next tile: 0 = north (-z), then clockwise
+    bed, places = LEVEL - 6, (-HALF, -HALF / 2, HALF / 2, HALF)
+    for name, text, sides in (('pond', 'Pond', ()), ('channelend', 'End of a channel', (0,)), ('channel', 'Channel', (0, 2)),
+                              ('channelcorner', 'Corner of a channel', (0, 1)), ('channelsplit', 'Split of a channel', (0, 1, 2)),
+                              ('channelcross', 'Crossing of channels', (0, 1, 2, 3))):
+        def height(i, j):
+            inside = [i in (1, 2), j in (1, 2)]
+            side = 0 if j == 0 else 2 if j == 3 else 3 if i == 0 else 1
+            return bed if all(inside) or (any(inside) and side in sides) else LEVEL
+        grass, sand = Part('Grass', 0, SURFACE), Part('Sand', 2, SURFACE)
+        for i in range(3):
+            for j in range(3):
+                corners = [point(places[k], places[n], height(k, n)) for k, n in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))]
+                if all(c[1] == bed for c in corners):
+                    sand.add(*corners)
+                    continue
+                # Triangles from the outer corner of the tile, or from any one if it is at a side
+                first = {(0, 0): 0, (0, 2): 1, (2, 2): 2, (2, 0): 3}.get((i, j), 0)
+                corners = corners[first:] + corners[:first]
+                grass.add(*corners[:3])
+                grass.add(corners[0], *corners[2:])
+        save('water' + name, text, textures, [grass, sand, Water()])
+
+
 # ---------------------------------------- Joints
 
 def change_corners(name, change, triangles=None):
@@ -892,4 +943,5 @@ if __name__ == '__main__':
     make_cactuses()
     make_gas_station()
     make_parked_cars()
+    make_shores()
     make_joints()
