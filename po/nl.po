@@ -419,6 +419,9 @@ msgstr "Niet opgeslagen wijzigingen gaan verloren. Een nieuwe baan beginnen?"
 msgid "Changes the pitch of passing cars."
 msgstr "Verandert de toonhoogte van passerende auto's."
 
+msgid "Channel"
+msgstr "Kanaal"
+
 msgid "Choose a car color"
 msgstr "Kies een kleur"
 
@@ -603,6 +606,9 @@ msgstr "Spiraalbrug rechts 3"
 msgid "Corkscrew bridge right 4"
 msgstr "Spiraalbrug rechts 4"
 
+msgid "Corner of a channel"
+msgstr "Bocht van een kanaal"
+
 msgid "Corners"
 msgstr "Bochten"
 
@@ -626,6 +632,9 @@ msgstr "Kantelen"
 
 msgid "Crenellation corner"
 msgstr "Kantelen, hoek"
+
+msgid "Crossing of channels"
+msgstr "Kruising van kanalen"
 
 msgid "Crossroad"
 msgstr "Kruising"
@@ -762,6 +771,9 @@ msgstr "Verhoogde snelweg, ingang"
 
 msgid "Empty"
 msgstr "Leeg"
+
+msgid "End of a channel"
+msgstr "Einde van een kanaal"
 
 msgid "End the race"
 msgstr "Beëindig de race"
@@ -1553,6 +1565,9 @@ msgstr "Druk hier op een knop van een gamepad."
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Punten voor sprongen, rollen, loopings en drifts."
 
+msgid "Pond"
+msgstr "Vijver"
+
 msgid "Power"
 msgstr "Vermogen"
 
@@ -1924,6 +1939,9 @@ msgstr "Vonken, deuken, remsporen"
 #, c-format
 msgid "Split %d: %s"
 msgstr "Tussentijd %d: %s"
+
+msgid "Split of a channel"
+msgstr "Splitsing van een kanaal"
 
 msgid "Sport"
 msgstr "Sport"
@@ -2323,6 +2341,9 @@ msgstr "Oever 2"
 
 msgid "Water edge 3"
 msgstr "Oever 3"
+
+msgid "Water edge 4"
+msgstr "Oever 4"
 
 msgid "Weather"
 msgstr "Weer"

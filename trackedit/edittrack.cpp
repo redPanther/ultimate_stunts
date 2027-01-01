@@ -16,6 +16,8 @@
  ***************************************************************************/
 
 #include <algorithm>
+#include <map>
+#include <utility>
 #include "edittrack.h"
 #include "debug.h"
 #include "datafile.h"
@@ -104,7 +106,8 @@ void CEditTrack::findMainRoute()
 	//Every other route must begin and end on one that comes before it in the file
 	m_Routes.assign(1, main);
 	auto exists = [&](const CCheckpoint &tile)
-	{ return std::any_of(m_Routes.begin(), m_Routes.end(), [&](const CRoute &r) { return findTile(r, tile) >= 0; }); };
+	{ return std::any_of(m_Routes.begin(), m_Routes.end(), [&](const CRoute &r)
+		  { return findTile(r, tile) >= 0; }); };
 	for(bool found = true; found;)
 	{
 		found = false;
@@ -563,6 +566,8 @@ bool CEditTrack::import(const CTRKFile &trk)
 					m_Track[offset + i].m_Z++;
 		}
 
+	makeShores();
+
 	//delete all existing routes
 	m_Routes.clear();
 
@@ -591,6 +596,105 @@ bool CEditTrack::import(const CTRKFile &trk)
 
 	findMainRoute();
 	return true;
+}
+
+/*
+In the original, the water is as high as the land, and only the corners of a lake have a shore. Here it is lower, so
+there would be a gap at all straight sides, and cars would fall under the land. So the water gets shores there.
+
+The corners of a tile and its sides have the numbers 0 = left top (side: top), and then clockwise, with the north (-z) at
+the top. In the models, a rotation moves the place n to the place n - rotation.
+*/
+void CEditTrack::makeShores()
+{
+	std::map<CString, int> numbers;
+	for(unsigned int i = 0; i < m_DataManager->getNumObjects(CDataObject::eTileModel); i++)
+		numbers[m_DataManager->getObject(CDataObject::eTileModel, i)->getFilename()] = i;
+	auto getNumber = [&numbers](const char *name)
+	{
+		const auto found = numbers.find(CString("tiles/") + name + ".conf");
+		return found == numbers.end() ? -1 : found->second;
+	};
+	const int water = getNumber("water1"), edge = getNumber("wateredge1");
+	if(water < 0 || edge < 0) return;
+
+	auto getTile = [this](int x, int z) -> STile &
+	{ return m_Track[m_H * (z + m_W * x)]; };
+	auto isWet = [&](int x, int z)
+	{ const STile &t = getTile(x, z); return t.m_Z < 0 && (int(t.m_Model) == water || int(t.m_Model) == edge); };
+	auto getPoint = [this](int x, int z, int corner)
+	{ return (corner == 2 || corner == 3 ? z + 1 : z) + (m_W + 1) * (corner == 1 || corner == 2 ? x + 1 : x); };
+
+	//Where is land?
+	std::vector<bool> isHigh((m_L + 1) * (m_W + 1), false);
+	for(int x = 0; x < m_L; x++)
+		for(int z = 0; z < m_W; z++)
+			for(int corner = 0; corner < 4; corner++)
+			{
+				const STile &t = getTile(x, z);
+				const bool deep = isWet(x, z) && (int(t.m_Model) == water || ((corner + t.m_R) & 3) == 0);
+				if(!deep) isHigh[getPoint(x, z, corner)] = true;
+			}
+
+	auto isNarrow = [&](int x, int z)
+	{
+		if(x < 0 || z < 0 || x >= m_L || z >= m_W || !isWet(x, z)) return false;
+		for(int corner = 0; corner < 4; corner++)
+			if(!isHigh[getPoint(x, z, corner)]) return false;
+		return true;
+	};
+
+	std::vector<STile> shores;
+	std::vector<int> places;
+	for(int x = 0; x < m_L; x++)
+		for(int z = 0; z < m_W; z++)
+		{
+			if(!isWet(x, z)) continue;
+			const char *name = "water1";
+			int rotation = 0;
+			//Turns the tile until its pattern fits. The bits are the high corners, or the open sides.
+			auto turn = [&rotation](int model, int wanted)
+			{
+				for(rotation = 0; rotation < 4; rotation++)
+				{
+					int turned = 0;
+					for(int i = 0; i < 4; i++)
+						if(model & (1 << ((i + rotation) & 3))) turned |= 1 << i;
+					if(turned == wanted) return true;
+				}
+				return false;
+			};
+			if(isNarrow(x, z))
+			{
+				static const int offset[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+				int open = 0;
+				for(int i = 0; i < 4; i++)
+					if(isNarrow(x + offset[i][0], z + offset[i][1])) open |= 1 << i;
+				for(const auto &[model, file] : {std::pair<int, const char *>(0, "waterpond"), {1, "waterchannelend"}, {5, "waterchannel"}, {3, "waterchannelcorner"}, {7, "waterchannelsplit"}, {15, "waterchannelcross"}})
+				{
+					name = file;
+					if(turn(model, open)) break;
+				}
+			}
+			else
+			{
+				int high = 0;
+				for(int i = 0; i < 4; i++)
+					if(isHigh[getPoint(x, z, i)]) high |= 1 << i;
+				for(const auto &[model, file] : {std::pair<int, const char *>(0, "water1"), {1, "wateredge2"}, {3, "wateredge3"}, {5, "wateredge4"}, {14, "wateredge1"}})
+				{
+					name = file;
+					if(turn(model, high)) break;
+				}
+			}
+			STile shore = getTile(x, z);
+			shore.m_Model = getNumber(name);
+			shore.m_R = rotation;
+			if(getNumber(name) < 0) continue;
+			shores.push_back(shore);
+			places.push_back(z + m_W * x);
+		}
+	for(unsigned int i = 0; i < places.size(); i++) m_Track[m_H * places[i]] = shores[i];
 }
 
 void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start, int dir)

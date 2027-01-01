@@ -122,6 +122,13 @@ tiles/cactus.conf
 tiles/gasstation.conf
 tiles/parkedcar1.conf
 tiles/parkedcar2.conf
+tiles/wateredge4.conf
+tiles/waterpond.conf
+tiles/waterchannelend.conf
+tiles/waterchannel.conf
+tiles/waterchannelcorner.conf
+tiles/waterchannelsplit.conf
+tiles/waterchannelcross.conf
 END
 
 #tile_id/rotation/heigth

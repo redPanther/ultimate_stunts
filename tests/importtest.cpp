@@ -24,6 +24,7 @@ With files: imports them, and lets a computer player drive there.
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <set>
 #include <zlib.h>
 
 #include "aiplayercar.h"
@@ -61,6 +62,97 @@ static void check(bool ok, const char *what)
 {
 	fprintf(stderr, "%s: %s\n", ok ? "ok" : "FAIL", what);
 	if(!ok) failed = true;
+}
+
+//The height of the ground at a place of the track, without the surface of the water. Only what is at most as high as the land.
+static float getGround(CEditTrack &track, CDataManager &manager, float px, float pz)
+{
+	const int x = int(0.5 + px / TILESIZE), z = int(0.5 + pz / TILESIZE);
+	float ret = -1000.0;
+	for(int h = 0; h < track.m_H; h++)
+	{
+		const STile &tile = track.m_Track[h + track.m_H * (z + track.m_W * x)];
+		if(tile.m_Model == 0) break;
+		CVector r(px - x * TILESIZE, 0.0, pz - z * TILESIZE);
+		for(int i = 0; i < ((4 - tile.m_R) & 3); i++) r = CVector(r.z, 0.0, -r.x);
+		for(const CCollisionFace &face : ((CTileModel *)manager.getObject(CDataObject::eTileModel, tile.m_Model))->m_Faces)
+		{
+			if(!face.isSurface || face.nor.y < 0.3) continue;
+			r.y = (face.d - r.x * face.nor.x - r.z * face.nor.z) / face.nor.y;
+			const float height = r.y + tile.m_Z * VERTSIZE;
+			if(height < 1.0 && face.isInside(r)) ret = std::max(ret, height);
+		}
+	}
+	return ret;
+}
+
+//Every lake has shores: the ground goes on at every side of every tile
+static void checkShores(const CTRKFile &trk, const char *what, bool allKinds)
+{
+	CImportManagerForTest manager;
+	CEditTrack track(&manager);
+	track.import(trk);
+	int wet = 0, gaps = 0;
+	std::set<CString> kinds;
+	for(int x = 0; x < track.m_L; x++)
+		for(int z = 0; z < track.m_W; z++)
+		{
+			const STile &tile = track.m_Track[track.m_H * (z + track.m_W * x)];
+			const CString file = manager.getObject(CDataObject::eTileModel, tile.m_Model)->getFilename();
+			if(file.inStr("tiles/water") != 0) continue;
+			wet++;
+			kinds.insert(file);
+			for(int side = 0; side < 4; side++)
+				for(float along : {-29.0, -20.0, -7.0, 7.0, 20.0, 29.0})
+				{
+					const float out = side < 2 ? 1.0 : -1.0;
+					const CVector place = side & 1 ? CVector(out * 30.0, 0.0, along) : CVector(along, 0.0, out * 30.0);
+					const CVector inside = CVector(x * TILESIZE, 0.0, z * TILESIZE) + 0.999 * place, outside = inside + 0.002 * place;
+					const int ox = int(0.5 + outside.x / TILESIZE + 1.0) - 1, oz = int(0.5 + outside.z / TILESIZE + 1.0) - 1;
+					if(ox < 0 || oz < 0 || ox >= track.m_L || oz >= track.m_W) continue;
+					if(fabs(getGround(track, manager, inside.x, inside.z) - getGround(track, manager, outside.x, outside.z)) > 0.2) gaps++;
+				}
+		}
+	fprintf(stderr, "     %d tiles with water of %d kinds, %d gaps\n", wet, int(kinds.size()), gaps);
+	check(wet > 0 && gaps == 0 && (!allKinds || kinds.size() == 11), what);
+}
+
+static CBinBuffer makeTrack(bool complete);
+
+static void checkLakes()
+{
+	CBinBuffer data = makeTrack(true);
+	//A lake with its corners, an island, narrow water in all directions, and single tiles
+	const char *lakes[] = {
+		"...........#..................",
+		".411115..#####..#...#.#.......",
+		".111111....#....##..##........",
+		".111111....#.....#...#..#.....",
+		".11.111....#.............##...",
+		".111111....#..#####.....#.....",
+		".311112....#...#.#............",
+		"...............#.#....1111....",
+		".....#.........###....1111....",
+		"......................1111####",
+		"....####..............1111....",
+		"..............................",
+		".#######......................",
+		".#######......................",
+		".##.####......................",
+		".#######......................",
+		".####.##......................",
+		".#######......................",
+		".#######......................"};
+	for(int row = 0; row < 19; row++)
+		for(int x = 0; x < 30; x++)
+		{
+			const char c = lakes[row][x];
+			data[901 + 30 * row + x] = c == '.' ? 0 : c == '#' ? 1 :
+																 c - '0';
+		}
+	CTRKFile trk;
+	check(trk.load(data), "loads a track with lakes");
+	checkShores(trk, "every lake has shores", true);
 }
 
 static int importFiles(int argc, char *argv[])
@@ -316,15 +408,14 @@ static float getBankedShaking()
 	int number = 0;
 	float last = 0.0;
 	driveOver("tracks/stuntpark.track", "bankedcorner", 60.0, [&](const CCar &car, bool first)
-	{
+		{
 		const float pitch = 57.2958 * asinf((car.m_OrientationMatrix * CVector(0, 0, -1)).y);
 		if(!first)
 		{
 			sum += (pitch - last) * (pitch - last) / (0.02 * 0.02);
 			number++;
 		}
-		last = pitch;
-	});
+		last = pitch; });
 	if(number == 0) return -1.0;
 	const float ret = sqrt(sum / number);
 	printf("Shaking in the banked corner: %.1f degrees/s\n", ret);
@@ -339,7 +430,7 @@ static float getLoopingShaking()
 	float lastSpeed = 0.0;
 	CVector last;
 	driveOver("tracks/hill.track", "looping-bottom", 90.0, [&](const CCar &car, bool first)
-	{
+		{
 		const CVector direction = car.m_OrientationMatrix * CVector(0, 0, -1);
 		const float speed = 57.2958 * (direction - last).abs() / 0.02;
 		last = direction;
@@ -349,8 +440,7 @@ static float getLoopingShaking()
 			sum += (speed - lastSpeed) * (speed - lastSpeed);
 			number++;
 		}
-		lastSpeed = speed;
-	});
+		lastSpeed = speed; });
 	if(number == 0) return -1.0;
 	const float ret = sqrt(sum / number);
 	printf("Shaking in the looping: %.1f degrees/s\n", ret);
@@ -520,6 +610,8 @@ int main(int argc, char *argv[])
 		}
 		check(complete, "there is a tile for every part of the original");
 	}
+
+	checkLakes();
 
 	deleteDataFile("tracks/broken.track"); //of an earlier test
 	CTRKFile broken;
