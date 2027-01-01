@@ -33,6 +33,10 @@
 #define LAST_ITEM 0xb5
 #define FIRST_PART 0xfd
 
+//New ones of Stunts Online that are in trackedit.conf: separate starts and finishes
+#define FIRST_START 0xe2
+#define LAST_FINISH 0xf9
+
 bool isTR2(const CBinBuffer &bytes)
 {
 	return bytes.size() > 4 && bytes[0] == 'S' && bytes[1] == 'T' && bytes[2] == 'R' && bytes[3] == '2';
@@ -41,7 +45,8 @@ bool isTR2(const CBinBuffer &bytes)
 namespace
 {
 
-//Numbers of Stunts Online that follow each other, one for each rotation
+//Numbers of Stunts Online that follow each other, one for each rotation. Some have the order of the original,
+//and others are always turned to the right.
 struct SGroup
 {
 	unsigned int first;
@@ -72,17 +77,17 @@ const SGroup groups[] = {
 	{0x244, {0x68, 0x67, 0, 0}, false, false},
 	{0x1bd, {0x66, 0x65, 0, 0}, true, false},
 	{0x246, {0x66, 0x65, 0, 0}, false, false},
-	{0x1bf, {0x69, 0x6a, 0x6b, 0x6c}, true, false},
-	{0x1c3, {0x69, 0x6a, 0x6b, 0x6c}, false, false},
-	{0x1c7, {0x69, 0x6a, 0x6b, 0x6c}, false, false},
-	{0x1cb, {0x24, 0x25, 0x26, 0x27}, true, false},
-	{0x248, {0x24, 0x25, 0x26, 0x27}, false, false},
-	{0x1cf, {0x5f, 0x60, 0x61, 0x62}, true, false},
-	{0x24c, {0x5f, 0x60, 0x61, 0x62}, false, false},
+	{0x1bf, {0x69, 0x6a, 0x6c, 0x6b}, true, false},
+	{0x1c3, {0x69, 0x6a, 0x6c, 0x6b}, false, false},
+	{0x1c7, {0x69, 0x6a, 0x6c, 0x6b}, false, false},
+	{0x1cb, {0x24, 0x27, 0x25, 0x26}, true, false},
+	{0x248, {0x24, 0x27, 0x25, 0x26}, false, false},
+	{0x1cf, {0x5f, 0x62, 0x60, 0x61}, true, false},
+	{0x24c, {0x5f, 0x62, 0x60, 0x61}, false, false},
 	//a diagonal road from corner to corner leads to the same places as a slalom
-	{0x227, {0x3c, 0x3d, 0x3e, 0x3f}, false, false},
-	{0x22b, {0x3c, 0x3d, 0x3e, 0x3f}, false, false},
-	{0x22f, {0x3c, 0x3d, 0x3e, 0x3f}, false, false}};
+	{0x227, {0x3c, 0x3f, 0x3d, 0x3e}, false, false},
+	{0x22b, {0x3c, 0x3f, 0x3d, 0x3e}, false, false},
+	{0x22f, {0x3c, 0x3f, 0x3d, 0x3e}, false, false}};
 
 //What kinds of ground are on both sides of a square. The numbers of the original are only used for water.
 enum eGround
@@ -267,7 +272,7 @@ void CReader::readTiles()
 		const int x = i % SIZE, y = SIZE - 1 - i / SIZE;
 		const unsigned int number = get(HEADER_LENGTH + 2 * i, 2);
 		unsigned char &item = getSquare(x, y).item;
-		if(number <= LAST_ITEM || (number >= FIRST_PART && number <= 0xff))
+		if(number <= LAST_ITEM || (number >= FIRST_START && number <= LAST_FINISH) || (number >= FIRST_PART && number <= 0xff))
 		{
 			item = number;
 			continue;

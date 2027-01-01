@@ -845,7 +845,8 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 		if(newItem == 0x01 ||
 			newItem == 0x86 || newItem == 0x87 || newItem == 0x88 || newItem == 0x89 ||
 			newItem == 0x93 || newItem == 0x94 || newItem == 0x95 || newItem == 0x96 ||
-			newItem == 0xb3 || newItem == 0xb4 || newItem == 0xb5)
+			newItem == 0xb3 || newItem == 0xb4 || newItem == 0xb5 ||
+			(newItem >= 0xee && newItem <= 0xf9)) //Stunts Online: not a start
 		{
 			start.y = (file.m_Track[start.z][start.x].terrain == 0x06);
 			debugPrint("Stopping route %lu on finish %d %d %d\n",

@@ -129,6 +129,8 @@ tiles/waterchannel.conf
 tiles/waterchannelcorner.conf
 tiles/waterchannelsplit.conf
 tiles/waterchannelcross.conf
+tiles/start.conf
+tiles/finish.conf
 END
 
 #tile_id/rotation/heigth

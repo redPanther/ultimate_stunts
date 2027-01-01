@@ -521,6 +521,19 @@ static void testStuntsOnline()
 	check(file.m_LeftOut.changedTiles == 2 && file.m_LeftOut.tiles == 0, "they are counted");
 	check(importStuntsTrack(file, "tracks/online.track") && CTrackGenerator::test("tracks/online.track", 300.0) > 0.0, "a computer player reaches the finish");
 
+	//A start that isn't a finish, and a finish in the south, on the way to the west
+	data = makeTR2(trk);
+	put(10, 15, 0xe2);
+	put(15, 10, 0xf1);
+	check(file.load(data) && importStuntsTrack(file, "tracks/online.track") && CTrackGenerator::test("tracks/online.track", 300.0) > 0.0, "a separate finish");
+	put(15, 10, 0x05);
+	check(file.load(data) && !importStuntsTrack(file, "tracks/online.track"), "a start alone isn't a finish");
+
+	//The rotations of an elevated corner have another order than in the original
+	data = makeTR2(trk);
+	for(int i = 0; i < 4; i++) put(1 + 3 * i, 25, 0x1bf + i);
+	check(file.load(data) && item(1, 25) == 0x69 && item(4, 25) == 0x6a && item(7, 25) == 0x6c && item(10, 25) == 0x6b, "turned tiles");
+
 	//Ground: snow nearly everywhere, and a lake
 	data = makeTR2(trk);
 	for(int i = 0; i < 900; i++) data[GROUND + i] = 0x0f;
