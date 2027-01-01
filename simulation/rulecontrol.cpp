@@ -15,6 +15,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <map>
 #include <set>
 
@@ -38,6 +39,7 @@ CRuleControl::CRuleControl()
 	m_BeforeStart = true;
 	m_StuntTime = getStuntTime();
 	m_AllowReset = theMainConfig->getValue("simulation", "allow_reset") != "false";
+	m_WaterIsEnd = theMainConfig->getValue("graphics", "style") == "1990";
 }
 
 CRuleControl::~CRuleControl()
@@ -434,37 +436,41 @@ bool CRuleControl::isRightDirection(unsigned int route, const CVector &position,
 	return false;
 }
 
-//Deeper in the water (m), the engine stops
-#define ENGINE_HEIGHT 1.0
-
-//Time (s) until a car is taken out of the water
-#define WATER_TIME 2.0
-
-//A car that falls into the water gets back to the road. Without that, it is wrecked, like in the original.
+//A car that falls into the water fills up, and is damaged more and more. When it is full, it gets back to the road.
+//In the original, that is the end of the race. So it is here if the difficulty is classic, in the style of 1990, or if
+//nothing could bring it back.
 void CRuleControl::updateWater(unsigned int movObjIndex, CCar *car)
 {
 	CCarRuleStatus &status = car->m_RuleStatus;
 	float &since = m_WaterTimes[movObjIndex];
 	const bool canStay = !m_AllowReset && status.m_DamageModel == nullptr; //nothing could help it there
-	car->m_Flooded = !canStay && theWorld->m_Detector.getWaterDepth(car->m_Position) > ENGINE_HEIGHT;
+	car->m_WaterDepth = theWorld->m_Detector.getWaterDepth(car->m_Position);
+	car->m_Flooded = !canStay && car->m_WaterDepth > (since < 0.0 ? 1.0 : 0.4); //it can swim a bit higher
 	if(!car->m_Flooded)
 	{
 		since = -1.0;
+		car->m_WaterFill = 0.0;
 		return;
 	}
-	if(status.state != CCarRuleStatus::eRacing) return;
 
 	const float now = theWorld->m_LastTime;
 	if(since < 0.0)
 	{
 		since = now;
-		CChatMessage m;
-		m.m_Message = CString(_("Splash!"));
-		m.m_ToMovingObject = car->getMovObjID();
-		theWorld->m_ChatSystem.sendMessage(m);
-		if(!status.addWater() && !m_AllowReset) status.crash();
+		if(status.state == CCarRuleStatus::eRacing)
+		{
+			CChatMessage m;
+			m.m_Message = CString(_("Splash!"));
+			m.m_ToMovingObject = car->getMovObjID();
+			theWorld->m_ChatSystem.sendMessage(m);
+			if(status.m_DamageModel != nullptr && (m_WaterIsEnd || !m_AllowReset || status.m_DamageModel->waterDamage >= 1.0)) status.crash();
+		}
 	}
-	else if(now > since + WATER_TIME)
+	car->m_WaterFill = std::min(1.0f, (now - since) / float(WATER_FILL_TIME));
+	if(status.state != CCarRuleStatus::eRacing) return;
+
+	if(status.addWater(theWorld->m_Lastdt / WATER_FILL_TIME)) return;
+	if(car->m_WaterFill >= 1.0)
 	{
 		since = -1.0;
 		m_ResetStates[movObjIndex].lastTime = now;

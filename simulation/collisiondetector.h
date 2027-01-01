@@ -18,6 +18,9 @@
 #ifndef COLLISIONDETECTOR_H
 #define COLLISIONDETECTOR_H
 
+//Time (s) until a car in the water is full. Less than the time that a race goes on after an accident
+#define WATER_FILL_TIME 2.7
+
 #include <vector> //STL vector template
 
 #include "material.h"

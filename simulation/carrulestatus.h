@@ -45,8 +45,8 @@ public:
 	//cosAngle: 1.0 = parallel to the ground, -1.0 = on its roof. Negative result: no damage at all
 	float getLandingImpact(float speed, float cosAngle) const;
 
-	//The car has fallen into the water. Returns true if this wrecks the car.
-	bool addWater();
+	//Water runs into the car; 1.0 = it is full. Returns true if this wrecks the car.
+	bool addWater(float part);
 
 	//Remaining part of the engine power: 1.0 for an undamaged car
 	float getPowerFactor() const;
@@ -82,7 +82,7 @@ public:
 		float wreckSpeed; //a single collision at this speed wrecks a new car (m/s)
 		float powerLoss; //lost part of the engine power just before being wrecked
 		float softLanding; //what the suspension and the tires can take when the car lands on its wheels (m/s)
-		float waterDamage; //of a car that falls into the water
+		float waterDamage; //of a car that is full of water
 	};
 	const SDamageModel *m_DamageModel; //NULL: cars are indestructible
 
