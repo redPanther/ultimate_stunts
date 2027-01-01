@@ -79,7 +79,7 @@ int main(int argc, char *argv[])
 	shared_main(argc, argv);
 	theMainConfig->setValue("simulation", "allow_reset", "false");
 
-	//Jumps of normal tracks end with at most about 22 m/s
+	//Jumps of normal tracks end with up to 36 m/s, if the car is fast
 	const struct
 	{
 		const char *difficulty;
@@ -88,11 +88,11 @@ int main(int argc, char *argv[])
 		float minDamage, maxDamage;
 	} landings[] = {
 		{"off", 60.0, false, 0.0, 0.0},
-		{"easy", 20.0, false, 0.0, 0.0}, {"easy", 35.0, false, 0.05, 0.25},
-		{"normal", 10.0, false, 0.0, 0.0}, {"normal", 20.0, false, 0.0, 0.03}, {"normal", 30.0, false, 0.1, 0.3}, {"normal", 52.0, false, 1.0, 1.0},
-		{"normal", 12.0, true, 0.03, 0.3},
-		{"hard", 20.0, false, 0.0, 0.1}, {"hard", 30.0, false, 0.4, 0.8},
-		{"classic", 25.0, false, 0.0, 0.0}, {"classic", 30.0, false, 1.0, 1.0}, {"classic", 12.0, true, 1.0, 1.0}};
+		{"easy", 30.0, false, 0.0, 0.0}, {"easy", 43.0, false, 0.02, 0.2},
+		{"normal", 10.0, false, 0.0, 0.0}, {"normal", 26.0, false, 0.0, 0.0}, {"normal", 31.0, false, 0.0, 0.05}, {"normal", 36.0, false, 0.02, 0.15},
+		{"normal", 43.0, false, 0.15, 0.35}, {"normal", 62.0, false, 1.0, 1.0}, {"normal", 12.0, true, 0.03, 0.3},
+		{"hard", 26.0, false, 0.0, 0.0}, {"hard", 31.0, false, 0.02, 0.2}, {"hard", 40.0, false, 0.4, 0.8},
+		{"classic", 36.0, false, 0.0, 0.0}, {"classic", 43.0, false, 1.0, 1.0}, {"classic", 12.0, true, 1.0, 1.0}};
 
 	int failures = 0;
 	for(const auto &l : landings)
