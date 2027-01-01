@@ -486,6 +486,7 @@ bool CEditTrack::import(const CTRKFile &trk)
 	}
 
 	//Load tile data
+	const std::vector<STile> empty = m_Track;
 	for(unsigned int y = 0; y < 30; y++)
 		for(unsigned int x = 0; x < 30; x++)
 		{
@@ -540,6 +541,8 @@ bool CEditTrack::import(const CTRKFile &trk)
 
 
 				default:
+					//A large item that began at an earlier tile can already be here: it replaces the water, like a small one
+					if(m_Track[offset].m_Model != empty[offset].m_Model) break;
 					confitem = CString("terrain_") + hexStr(tile.terrain);
 					placeItem(offset, conf.getValue("trkimport", confitem));
 					break;

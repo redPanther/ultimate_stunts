@@ -69,6 +69,7 @@ This will be version 1.1.0.
 - The track editor can open tracks again that aren't finished yet. Before, it could save them, but opening one ended the whole game. A damaged file gives a message and a new track now.
 - You can land on the tunnel on flat land and drive on its roof. Before, cars sank through it after a moment, or got stuck on it.
 - **Lakes of imported Stunts tracks have shores at all sides,** so you can drive out of the water again. Before, there was a gap between the land and the water, and cars could fall under the land. Import tracks again that you already have. For the track editor, there are tiles for ponds and channels now.
+- Corkscrews, loopings and other large parts of imported Stunts tracks are complete when they stand in a lake. Before, water replaced a part of them: one half of a corkscrew, for example, so that a wall blocked the road. Import tracks again that have this problem.
 - **Lakes in the picture of a track** when you select it: they were hidden below a very large meadow. Around the track there are only the colors of the sky now, as in the track editor.
 - Water has the same color everywhere, in the track editor too. Before, lakes were dark near the camera and gray further away, and their middle was brighter than the shore.
 - The red boards in corners stand higher behind walls, for example on bridges. Before, the wall hid a part of them.
