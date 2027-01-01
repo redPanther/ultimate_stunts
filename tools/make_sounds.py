@@ -6,6 +6,7 @@ of the style of 1990. Those of 1990 are made like in the sound cards of that tim
 different volumes and a low sample rate.
 
 Needs numpy. The result is always the same: python3 tools/make_sounds.py
+The splash is a recording, see data/licenses.txt.
 """
 
 import math
@@ -203,53 +204,6 @@ def quack():
 	return fade_out(np.tanh(1.5 * sound) * opening * np.minimum(1.0, t / 0.006))
 
 
-def band(rng, n, low, high):
-	"""Noise between two frequencies"""
-	noise = rng.normal(size=n)
-	noise = lowpass(lowpass(noise, high), high)
-	noise = noise - lowpass(lowpass(noise, low), low)
-	return noise / np.sqrt(np.mean(noise ** 2))
-
-
-def splash(variant=0):
-	"""
-	A heavy thing falls into the water. Only noise, and no tones at all: a tone that changes its height sounds like a
-	laser. First the slap on the surface, then the water that is thrown up, and then it comes down in many drops.
-	"""
-	rng, t = np.random.default_rng(21 + variant), seconds(2.2)
-	n = len(t)
-
-	def hill(start, rise, decay):
-		x = np.maximum(t - start, 0.0)
-		return (1.0 - np.exp(-x / rise)) * np.exp(-x / decay)
-	# The water doesn't move evenly
-	rough = 1.0 + 0.45 * np.clip(lowpass(rng.normal(size=n), 14.0) * 38.0, -1.0, 1.0)
-	ret = 1.3 * band(rng, n, 25.0, 130.0) * hill(0.0, 0.004, 0.10)
-	ret += 1.0 * band(rng, n, 180.0, 900.0) * hill(0.0, 0.003, 0.13)
-	ret += 0.55 * band(rng, n, 900.0, 4000.0) * hill(0.0, 0.006, 0.09)
-	ret += 0.55 * rough * band(rng, n, 350.0, 2200.0) * hill(0.07, 0.09, 0.30)
-	ret += 0.30 * rough * band(rng, n, 1500.0, 7000.0) * hill(0.22, 0.14, 0.36)
-	# Drops: short pieces of noise
-	drops = band(rng, n, 1200.0, 6500.0)
-	volume = np.zeros(n)
-	for _ in range(260):
-		start = 0.25 + rng.gamma(2.2, 0.26)
-		i = int(start * RATE)
-		length = int(rng.uniform(0.004, 0.014) * RATE)
-		if i + length < n: volume[i:i + length] += rng.uniform(0.1, 0.5) * np.exp(-3.0 * np.arange(length) / length) * math.exp(-0.9 * start)
-	return fade_out(ret + drops * volume, 0.3)
-
-
-def old_splash():
-	"""Noise of the old sound cards, in three steps. Its height stays the same in each of them"""
-	rng, t = np.random.default_rng(22), seconds(0.95)
-	sound = 1.2 * held_noise(rng, t, 1100.0) * np.exp(-t / 0.06)
-	for start, rate, volume, decay in ((0.03, 3200.0, 0.8, 0.14), (0.20, 6500.0, 0.5, 0.22)):
-		x = np.maximum(t - start, 0.0)
-		sound += volume * held_noise(rng, t, rate) * np.minimum(1.0, x / 0.03) * np.exp(-x / decay)
-	return fade_out(old_card(sound), 0.1)
-
-
 def electric_tones(length, tones):
 	"""A sum of tones (frequency, volume) that repeats without a gap: the frequencies are whole numbers"""
 	rng = np.random.default_rng(12)
@@ -292,8 +246,6 @@ def main():
 	save('quack', quack(), 0.85)
 	save('electric', electric_motor(), 0.8)
 	save('electric_brake', electric_brake(), 0.7)
-	save('splash', drive(splash(), 1.8), 0.9)
-	save('1990/splash', old_splash(), 0.8)
 	save('1990/horn', old_horn(), 0.65)
 	save('1990/engine', old_engine(), 0.7)
 	save('1990/skid', old_skid(), 0.65)

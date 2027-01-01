@@ -1796,7 +1796,23 @@ Original license:
 
 
 ./sounds:
-All files, also those in 1990
+splash.wav
+1990/splash.wav
+------------------------
+Original author:
+	ryusa
+Original project:
+	"Impact liquid water fall body reverb tail.wav"
+	https://freesound.org/people/ryusa/sounds/531085/
+Original license:
+	Creative Commons Attribution 4.0 (CC BY 4.0)
+	https://creativecommons.org/licenses/by/4.0/
+UStunts modifications:
+	Mono, lower sample rate, louder, and a shorter end
+	1990/splash.wav: also with the sound of an old sound card
+------------------------
+
+All other files, also those in 1990
 ------------------------
 Original author:
 	made by the program tools/make_sounds.py
