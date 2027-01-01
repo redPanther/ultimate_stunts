@@ -248,6 +248,7 @@ static void checkCauseways()
 			for(float side : {-1.0, 1.0})
 			{
 				const float px = x * TILESIZE + along, pz = row * TILESIZE;
+				if(getGround(track, manager, px, pz + 5.0 * side) < -0.01) ok = false; //also below a ramp
 				if(fabs(getGround(track, manager, px, pz + 9.0 * side)) > 0.01) ok = false;
 				if(middle && getGround(track, manager, px, pz + 14.0 * side) > -3.0) ok = false;
 			}

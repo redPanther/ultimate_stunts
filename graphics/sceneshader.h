@@ -81,7 +81,7 @@ public:
 
 	//To be called by the drawing code when a shader is active:
 	void setTextured(bool textured);
-	void setReflection(bool reflection); //draw with a sphere map
+	void setReflection(bool reflection, bool ofSky = false); //draw with a sphere map
 	void setGhost(bool ghost); //pale colors
 
 	//Deformation of the next objects, in their own coordinates
@@ -110,7 +110,7 @@ private:
 	SProgram m_Scene{}, m_Depth{};
 	SProgram *m_Current;
 
-	GLint m_LocEyeToShadow = 0, m_LocTexelSize = 0, m_LocWorldUp = 0, m_LocEyeHeight = 0, m_LocFogMode = 0, m_LocShadows = 0, m_LocGhost = 0, m_LocNumLamps = 0, m_LocWet = 0, m_LocFlat = 0;
+	GLint m_LocEyeToShadow = 0, m_LocTexelSize = 0, m_LocWorldUp = 0, m_LocWorldEast = 0, m_LocSkyReflection = 0, m_LocEyeHeight = 0, m_LocFogMode = 0, m_LocShadows = 0, m_LocGhost = 0, m_LocNumLamps = 0, m_LocWet = 0, m_LocFlat = 0;
 	GLint m_LocLampPos[MAX_LAMPS], m_LocLampDir[MAX_LAMPS];
 	std::vector<SLamp> m_Lamps;
 	GLint m_LocNumDents = 0, m_LocDentPos[MAX_DENTS], m_LocDentDir[MAX_DENTS], m_LocDentSize[MAX_DENTS];

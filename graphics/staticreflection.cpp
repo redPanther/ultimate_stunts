@@ -21,6 +21,7 @@
 
 CStaticReflection::CStaticReflection() : CReflection(), CTexture(nullptr)
 {
+	m_IsSky = true;
 }
 
 CStaticReflection::~CStaticReflection()

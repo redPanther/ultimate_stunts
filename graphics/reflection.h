@@ -36,8 +36,10 @@ public:
 
 	void enable(const SGraphicSettings *settings);
 	void disable();
+	bool isSky() const { return m_IsSky; }
 
 protected:
+	bool m_IsSky = false; //only a picture, and not what is really around
 	GLuint m_Texture = 0; //spheremap texture
 
 	const SGraphicSettings *m_CurrentSettings = nullptr;
