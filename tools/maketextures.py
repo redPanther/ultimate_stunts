@@ -5,6 +5,7 @@
   pine    data/textures/pine.png              branches of pine trees, with holes
   grid    data/textures/roadgrid.png          a road made of steel, with holes
   steel   data/textures/steelgrid.png         the same grid without lines, for pipes and corkscrews
+  mesh    data/misc/mesh.png                  the fence around the track
   clouds  data/environment/clouds.rgba        clouds, for the simple sky
   veil    data/environment/veil-clouds.png    thin high clouds, stretched by the wind
   heaps   data/environment/heaped-clouds.png  single white clouds of a summer day
@@ -197,6 +198,20 @@ def grid(filename, lines=True):
     print('holes: %.0f %%' % (100 * (1 - solid.mean())))
 
 
+def mesh(filename):
+    """A wire mesh fence, seen from the front: two kinds of wires that cross each other"""
+    size, scale, number = 256, 4, 8
+    y, x = (np.mgrid[0:size * scale, 0:size * scale] + 0.5) / (size * scale) * number
+    wires = []
+    for k in (x + y, x - y):
+        distance = np.abs((k + 0.5) % 1.0 - 0.5)
+        wires.append(np.clip((0.085 - distance) / 0.02, 0, 1))
+    alpha = np.maximum(*wires).reshape(size, scale, size, scale).mean(axis=(1, 3))
+    shade = np.where(wires[0] > wires[1], 74.0, 58.0).reshape(size, scale, size, scale).mean(axis=(1, 3))
+    color = np.dstack([shade, shade, shade + 3])
+    Image.fromarray(np.dstack([pixels(color), pixels(255 * alpha)])).save(filename, optimize=True)
+
+
 def cloud_height(rng, size):
     return 0.85 * noise(rng, size, 60, 260, 1.4) + 0.36 * noise(rng, size, 4, 60, 1.5)
 
@@ -304,6 +319,7 @@ PICTURES = {
     'pine': (pine, 'data/textures/pine.png'),
     'grid': (grid, 'data/textures/roadgrid.png'),
     'steel': (lambda filename: grid(filename, lines=False), 'data/textures/steelgrid.png'),
+    'mesh': (mesh, 'data/misc/mesh.png'),
     'clouds': (clouds, 'data/environment/clouds.rgba'),
     'veil': (veil, 'data/environment/veil-clouds.png'),
     'heaps': (heaps, 'data/environment/heaped-clouds.png'),

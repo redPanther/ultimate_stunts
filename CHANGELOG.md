@@ -28,6 +28,7 @@ This will be version 1.1.0.
 - A red warning light blinks where the divider of a highway ends, as in the original Stunts. It is bright at night too.
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
 - **Parked cars** as a decoration beside the road, alone or in a car park. You find them in the track editor at "Buildings and plants". Some tracks of the original Stunts have such cars, and the import takes them over now; before, it only complained about them. Import these tracks again that you already have.
+- A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
 - A new song in the car radio, "Race against the machine".
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
 

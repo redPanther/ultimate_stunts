@@ -173,6 +173,7 @@ bool CGameRenderer::loadObjData()
 {
 	m_Effects.reset();
 	m_Signs.reset();
+	m_Fence.reset();
 	m_Holiday.reset();
 	for(CCoDriver &c : m_CoDrivers) c.reset();
 	for(CSignpost &s : m_Signposts) s.reset();
@@ -806,6 +807,7 @@ void CGameRenderer::renderScene()
 	if(m_UpdateBodyReflection < 0)
 	{
 		if(!menuRoad) m_Signs.draw(camera, range);
+		if(!menuRoad && !m_Overview) m_Fence.draw(camera, range);
 		if(!m_Overview) m_Holiday.drawPlaces(camera, menuRoad ? MENU_PLACES : range);
 	}
 
