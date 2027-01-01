@@ -91,6 +91,21 @@ int main(int argc, char *argv[])
 	} tunnels[] = {{"tunnels", 15.0}, {"tunnelhoriz", 9.8}, {"bridgehoriz1", 0.0}}; //the road on the bridge is another tile
 
 	int failures = 0;
+
+	//However slowly a car turns, it keeps its size. Without width, it would drive through walls.
+	for(float angle = 1.0; angle > 0.0; angle *= 0.3)
+	{
+		CMatrix turn;
+		turn.setRotation(angle * CVector(0.1, 0.9, 0.3).normal());
+		for(const CVector &side : {CVector(1, 0, 0), CVector(0, 1, 0), CVector(0, 0, 1)})
+		{
+			const float length = (turn * side).abs();
+			if(fabs(length - 1.0) < 1e-4) continue;
+			failures++;
+			printf("FAIL a rotation by %g changes the length 1 to %g\n", angle, length);
+		}
+	}
+
 	for(const auto &tunnel : tunnels)
 	{
 		writeTrack(tunnel.tile);

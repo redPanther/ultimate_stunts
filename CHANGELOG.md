@@ -70,6 +70,7 @@ This will be version 1.1.0.
 - The track editor can open tracks again that aren't finished yet. Before, it could save them, but opening one ended the whole game. A damaged file gives a message and a new track now.
 - You can land on the tunnel on flat land and drive on its roof. Before, cars sank through it after a moment, or got stuck on it.
 - Bridges have ground, walls and a ceiling inside. Before, a car that drove under a ramp into the hollow body of a bridge fell out of the world, and one could look and drive through the walls from there.
+- A car that drove perfectly straight could become a ghost in rare cases, and drive through walls and other cars.
 - **Lakes of imported Stunts tracks have shores at all sides,** so you can drive out of the water again. Before, there was a gap between the land and the water, and cars could fall under the land. Import tracks again that you already have. For the track editor, there are tiles for ponds and channels now.
 - Corkscrews, loopings and other large parts of imported Stunts tracks are complete when they stand in a lake. Before, water replaced a part of them: one half of a corkscrew, for example, so that a wall blocked the road. Import tracks again that have this problem.
 - Straight roads through the lakes of imported Stunts tracks stand on a narrow causeway now, with water directly beside them, as in the original Stunts. Before, there was a wide strip of land that cut the lake into pieces. You find the causeways in the track editor too, at "Bridges and tunnels". Import tracks again to get them.
