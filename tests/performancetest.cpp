@@ -5,7 +5,9 @@
 #include "car.h"
 #include "carinput.h"
 #include "carperformance.h"
+#include "datafile.h"
 #include "headlessgame.h"
+#include "lconfig.h"
 #include "usmisc.h"
 
 class CFullGas : public CPlayer
@@ -31,6 +33,15 @@ int main(int argc, char *argv[])
 	int failures = 0;
 	for(const CString &file : getDataDirContents("cars", ".conf"))
 	{
+		//Whatever car you drive, you want to know how fast it is
+		const CLConfig conf(CDataFile("cars/" + file).useExtern());
+		if(!dataFileExists(conf.getValue("dashboard", "analog_vel_tex")) || conf.getValue("dashboard", "analog_vel_max").toFloat() <= 0.0 ||
+			conf.getValue("dashboard", "analog_vel_rad").toFloat() <= 0.0 || conf.getValue("dashboard", "analog_vel_pos").toVector().abs() < 0.1)
+		{
+			printf("FAIL %s has no speedometer\n", file.c_str());
+			failures++;
+		}
+
 		if(file == "super.conf" || file == "lego.conf") continue; //jokes that do not drive like cars
 		CHeadlessGame game;
 		game.initLocalGame("tracks/small.track");
