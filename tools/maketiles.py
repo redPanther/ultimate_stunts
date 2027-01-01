@@ -941,8 +941,14 @@ def make_causeways():
                  'pipe1', 'pipein1', 'blockedpipe1', 'corklr'):
         with open(os.path.join(TILES, name + '.conf')) as f: conf = f.read()
         model = conf.split('glbfile = tiles/')[1].split('.glb')[0]
+        ground = b''
+        if model.startswith(('jump1', 'bridgehoriz1')):
+            # The road is above the ground. Without this, one could look through the gap for the road into the water
+            grass = Part('Ground', 0, SURFACE)
+            grass.add(*[point(x, z, 0.0) for x, z in ((-ROAD, HALF), (ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF))])
+            ground = grass.data()
         with open(os.path.join(TILES, model + '-causeway.glb'), 'wb') as f:
-            f.write(b'\0GLB' + b''.join(data for part, data in read_parts(os.path.join(TILES, model + '.glb')) if not part.startswith('Gras')))
+            f.write(b'\0GLB' + b''.join(data for part, data in read_parts(os.path.join(TILES, model + '.glb')) if not part.startswith('Gras')) + ground)
         begin, rest = conf.split('text = ', 1)
         text, rest = rest.split('\n', 1)
         with open(os.path.join(TILES, name + '-causeway.conf'), 'w') as f:

@@ -74,6 +74,7 @@ This will be version 1.1.0.
 - Straight roads through the lakes of imported Stunts tracks stand on a narrow causeway now, with water directly beside them, as in the original Stunts. Before, there was a wide strip of land that cut the lake into pieces. You find the causeways in the track editor too, at "Bridges and tunnels". Import tracks again to get them.
 - **Lakes in the picture of a track** when you select it: they were hidden below a very large meadow. Around the track there are only the colors of the sky now, as in the track editor.
 - Water has the same color everywhere, in the track editor too. Before, lakes were dark near the camera and gray further away, and their middle was brighter than the shore.
+- No dark and bright rays any more on water and wet roads that went out from the middle of the picture. Water reflects the sky there now.
 - The red boards in corners stand higher behind walls, for example on bridges. Before, the wall hid a part of them.
 - The main menu has its landscape again when the selected track isn't finished yet. And "Drive!" says why such a track can't be used; before, nothing happened.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.

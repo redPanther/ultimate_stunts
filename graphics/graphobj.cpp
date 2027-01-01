@@ -293,7 +293,7 @@ void CGraphObj::drawPrimitive(const SPrimitive &pr)
 	{
 		CSceneShader *shader = CSceneShader::getActive();
 		m_CurrentReflection->enable(m_CurrentSettings);
-		if(shader != nullptr) shader->setReflection(true);
+		if(shader != nullptr) shader->setReflection(true, m_CurrentReflection->isSky() && (pr.LODs & 32) != 0); //water and wet roads
 		glDrawElements(GL_TRIANGLES, pr.numIndices, GL_UNSIGNED_INT, index);
 		if(shader != nullptr)
 		{

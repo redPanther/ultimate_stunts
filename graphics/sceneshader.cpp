@@ -78,10 +78,12 @@ varying float damage;
 uniform sampler2D tex;
 uniform bool textured;
 uniform bool reflection;
+uniform bool skyReflection; //of a picture of the sky, and not of what is really around
 uniform bool ghost;
 uniform bool flatShading;
 
 uniform vec3 worldUp; //in eye coordinates
+uniform vec3 worldEast;
 uniform float eyeHeight;
 uniform int fogMode;  //0: off, 1: linear, 2: exp, 3: exp2
 
@@ -167,6 +169,14 @@ void main()
 	{
 		//Sphere map, as in GL_SPHERE_MAP
 		vec3 r = reflect(-toEye, n);
+		if(skyReflection && dot(n, worldUp) > 0.9)
+		{
+			//A sphere map has no picture of what is straight ahead, only lines that go out from there. That is what
+			//water reflects most, so it uses the other half of the map, in the directions of the world.
+			//Near the horizon, there are trees in the map, which are not at the shore.
+			r = vec3(dot(r, worldEast), max(dot(r, worldUp), 0.1), abs(dot(r, cross(worldEast, worldUp))));
+			r = normalize(r);
+		}
 		float m = 2.0 * sqrt(r.x*r.x + r.y*r.y + (r.z+1.0)*(r.z+1.0));
 		color.rgb = texture2D(tex, r.xy / m + 0.5).rgb;
 
@@ -312,6 +322,8 @@ bool CSceneShader::init(unsigned int shadowMapSize)
 	m_LocEyeToShadow = ext.glGetUniformLocation(m_Scene.id, "eyeToShadow");
 	m_LocTexelSize = ext.glGetUniformLocation(m_Scene.id, "texelSize");
 	m_LocWorldUp = ext.glGetUniformLocation(m_Scene.id, "worldUp");
+	m_LocWorldEast = ext.glGetUniformLocation(m_Scene.id, "worldEast");
+	m_LocSkyReflection = ext.glGetUniformLocation(m_Scene.id, "skyReflection");
 	m_LocEyeHeight = ext.glGetUniformLocation(m_Scene.id, "eyeHeight");
 	m_LocFogMode = ext.glGetUniformLocation(m_Scene.id, "fogMode");
 	m_LocNumLamps = ext.glGetUniformLocation(m_Scene.id, "numLamps");
@@ -544,6 +556,7 @@ void CSceneShader::begin(const CCamera &camera)
 	CVector ey = orientation * CVector(0, 1, 0);
 	CVector ez = orientation * CVector(0, 0, 1);
 	ext.glUniform3f(m_LocWorldUp, ex.y, ey.y, ez.y);
+	ext.glUniform3f(m_LocWorldEast, ex.x, ey.x, ez.x);
 	ext.glUniform1f(m_LocEyeHeight, camera.getPosition().y);
 
 	int numLamps = m_Lamps.size();
@@ -631,8 +644,9 @@ void CSceneShader::setDents(const std::vector<SDent> &dents)
 	ext.glUniform1i(m_LocNumDents, number);
 }
 
-void CSceneShader::setReflection(bool reflection)
+void CSceneShader::setReflection(bool reflection, bool ofSky)
 {
 	CGLExtensions ext;
+	if(m_Current == &m_Scene) ext.glUniform1i(m_LocSkyReflection, ofSky);
 	if(m_Current->reflection >= 0) ext.glUniform1i(m_Current->reflection, reflection);
 }
