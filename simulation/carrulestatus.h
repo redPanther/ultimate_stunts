@@ -41,6 +41,9 @@ public:
 	//Returns true if this wrecks the car.
 	bool addImpact(float speed, float time);
 
+	//The car has fallen into the water. Returns true if this wrecks the car.
+	bool addWater();
+
 	//Remaining part of the engine power: 1.0 for an undamaged car
 	float getPowerFactor() const;
 	bool addPenalty(float time);
@@ -74,6 +77,7 @@ public:
 		float minSpeed; //slower collisions do no damage (m/s)
 		float wreckSpeed; //a single collision at this speed wrecks a new car (m/s)
 		float powerLoss; //lost part of the engine power just before being wrecked
+		float waterDamage; //of a car that falls into the water
 	};
 	const SDamageModel *m_DamageModel; //NULL: cars are indestructible
 

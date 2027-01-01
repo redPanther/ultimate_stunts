@@ -1936,6 +1936,9 @@ msgstr "Estilo do som"
 msgid "Sparks, dents, skid marks"
 msgstr "Faíscas, amassados, marcas"
 
+msgid "Splash!"
+msgstr "Tchibum!"
+
 #, c-format
 msgid "Split %d: %s"
 msgstr "Tempo parcial %d: %s"

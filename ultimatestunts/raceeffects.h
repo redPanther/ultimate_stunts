@@ -43,6 +43,7 @@ public:
 
 	void drawSkidMarks(const CVector &camera, float maxDistance) const;
 	void drawSparks() const;
+	void drawDrops() const;
 
 	//The dents in the body of a moving object
 	const std::vector<CSceneShader::SDent> &getDents(unsigned int movObj) const;
@@ -58,6 +59,7 @@ private:
 	{
 		SWheelTrack wheels[4];
 		float damage = 0.0;
+		bool inWater = false;
 		std::vector<CSceneShader::SDent> dents;
 		std::vector<float> dentDamage; //of the car, when the dents were made
 	};
@@ -79,10 +81,13 @@ private:
 		float age = 0.0, life = 0.0;
 	};
 	std::vector<SSpark> m_Sparks;
+	std::vector<SSpark> m_Drops; //of water
 
 	void updateSkidMarks(const CCar *car, SCarState &state);
 	void updateSparks(const CCar *car);
+	void updateWater(const CCar *car, SCarState &state);
 	void updateDents(const CCar *car, SCarState &state);
+	void fly(std::vector<SSpark> &list);
 	static float random(); //-1.0 .. 1.0
 };
 

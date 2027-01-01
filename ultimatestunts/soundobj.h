@@ -61,11 +61,12 @@ public:
 		eCrash,
 		eFatalCrash,
 		eHorn,
+		eSplash,
 		eRain,
 		eWind
 	} m_SoundType;
 
-	bool m_Pressed = false; //of a horn
+	bool m_Pressed = false; //of a horn. Or of a splash: the car is in the water
 	float m_SmoothPitch = 0.0, m_SmoothVolume = 0.0; //of an engine
 
 protected:

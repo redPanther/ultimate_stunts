@@ -55,6 +55,8 @@ struct SRuleState
 	std::vector<SResetState> m_ResetStates; //for every car
 	std::vector<float> m_MissingTimes; //for every car: when it was told that a part of the track is missing
 
+	std::vector<float> m_WaterTimes; //for every car: when it fell into the water. Negative: it isn't there
+
 	bool m_BeforeStart = false; //true as long as t < 0
 	std::vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
 };
@@ -105,9 +107,9 @@ protected:
 	std::vector<CDrivingLine> m_Lines; //of every route
 	bool isRightDirection(unsigned int route, const CVector &position, const CVector &forward);
 	float m_StuntTime;
+	void updateWater(unsigned int movObjIndex, CCar *car);
 	void updateCheckpoints(unsigned int movObjIndex, CCar *car);
 	void resetCar(unsigned int movObjIndex, CCar *car);
-
 };
 
 #endif

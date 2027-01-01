@@ -480,3 +480,11 @@ add_test_conf(parkedcar)
 add_test(NAME parkedcar
   COMMAND parkedcartest --conf=${CMAKE_CURRENT_BINARY_DIR}/parkedcar/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/parkedcar)
+
+# The water stops the engine, and the car gets back to the road.
+add_executable(watertest watertest.cpp)
+target_link_libraries(watertest PRIVATE us_simulation)
+add_test_conf(water)
+add_test(NAME water
+  COMMAND watertest --conf=${CMAKE_CURRENT_BINARY_DIR}/water/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/water)

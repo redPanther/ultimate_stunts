@@ -203,6 +203,32 @@ def quack():
 	return fade_out(np.tanh(1.5 * sound) * opening * np.minimum(1.0, t / 0.006))
 
 
+def splash():
+	"""A heavy thing falls into the water: a deep thump, the water that is pushed away, drops that come down, and bubbles"""
+	rng, t = np.random.default_rng(21), seconds(1.9)
+	ret = 0.8 * boom(t, 105.0, 48.0, 0.11)
+	rush = lowpass(rng.normal(size=len(t)), 2600.0) - lowpass(rng.normal(size=len(t)), 260.0)
+	ret += 1.1 * rush * np.minimum(1.0, t / 0.03) * np.exp(-t / 0.20)
+	s = np.maximum(t - 0.28, 0.0) # the water comes down again
+	rain = rng.normal(size=len(t))
+	rain = lowpass(rain - lowpass(rain, 900.0), 5200.0)
+	ret += 0.42 * rain * (s / 0.14) * np.exp(1.0 - s / 0.14) * (s > 0.0) + 0.16 * rain * (s > 0.0) * np.exp(-s / 0.45)
+	for _ in range(38):
+		# A bubble: a short tone that gets higher
+		start, f, decay = rng.uniform(0.25, 1.5), rng.uniform(260.0, 900.0), rng.uniform(0.012, 0.035)
+		b = t - start
+		on = b > 0.0
+		ret[on] += rng.uniform(0.1, 0.35) * math.exp(-0.9 * start) * np.sin(2.0 * math.pi * (f * b[on] + 1.8 * f * b[on] ** 2)) * np.exp(-b[on] / decay)
+	return fade_out(ret, 0.2)
+
+
+def old_splash():
+	rng, t = np.random.default_rng(22), seconds(0.9)
+	rate = 5200.0 * np.exp(-t / 0.5) + 900.0
+	noise = rng.uniform(-1.0, 1.0, 20000)[(np.cumsum(rate) / RATE).astype(int)]
+	return fade_out(old_card(0.8 * boom(t, 120.0, 50.0, 0.08) + noise * np.minimum(1.0, t / 0.02) * np.exp(-t / 0.24)), 0.1)
+
+
 def electric_tones(length, tones):
 	"""A sum of tones (frequency, volume) that repeats without a gap: the frequencies are whole numbers"""
 	rng = np.random.default_rng(12)
@@ -245,6 +271,8 @@ def main():
 	save('quack', quack(), 0.85)
 	save('electric', electric_motor(), 0.8)
 	save('electric_brake', electric_brake(), 0.7)
+	save('splash', drive(splash(), 1.6), 0.9)
+	save('1990/splash', old_splash(), 0.8)
 	save('1990/horn', old_horn(), 0.65)
 	save('1990/engine', old_engine(), 0.7)
 	save('1990/skid', old_skid(), 0.65)

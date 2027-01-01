@@ -425,6 +425,17 @@ void CSound::update()
 					chn->m_Pressed = pressed;
 					break;
 				}
+				case CSoundObj::eSplash:
+				{
+					const bool inWater = theWorld->m_Detector.getWaterDepth(theCar->m_Position) > (chn->m_Pressed ? -1.0 : 0.0);
+					if(inWater && !chn->m_Pressed)
+					{
+						chn->setVolume(int(std::min(1.0f, 0.5f + 0.03f * v.abs()) * m_SoundVolume));
+						chn->playOnce();
+					}
+					chn->m_Pressed = inWater;
+					break;
+				}
 				case CSoundObj::eCrash:
 				case CSoundObj::eFatalCrash:
 					if(o->m_AllCollisions.size() != 0)
