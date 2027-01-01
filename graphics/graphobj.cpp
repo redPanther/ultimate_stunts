@@ -236,9 +236,14 @@ void CGraphObj::draw(
 	use_blending = (m_CurrentSettings->m_Transparency == SGraphicSettings::blend);
 	tex_enabled = true;
 
+	//Water has no shadow. Otherwise, the bottom of a lake would be dark near the camera, and light further away
+	const CSceneShader *shader = CSceneShader::getActive();
+	const bool inShadowMap = shader != nullptr && shader->isShadowMap();
+
 	for(unsigned int p = 0; p < m_Primitives.size(); p++)
 	{
 		const SPrimitive &pr = m_Primitives[p];
+		if(inShadowMap && (pr.LODs & 16) != 0 && (pr.LODs & 32) != 0) continue;
 
 		//LOD testing:
 		if(lod == 4 && (pr.LODs & 8) == 0) continue;
