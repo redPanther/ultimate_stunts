@@ -538,6 +538,10 @@ def add_parts(name, parts, textures):
     with open(path + '.conf', 'w', encoding='utf-8') as f: f.write('\n'.join(lines))
 
 
+def textures_of(name):
+    with open(os.path.join(TILES, name + '.conf'), encoding='utf-8') as f: return f.read().split('textures = ')[1].split('\n')[0].split(';')
+
+
 def make_tunnels():
     """The old tunnels were only made for the inside of a hill. On flat land they need more: the ground beside
     the tunnel, its outside, and the walls below the slopes of the entrance. In a hill, all this is hidden."""
@@ -577,17 +581,30 @@ def make_tunnels():
     with open(path, 'wb') as f: f.write(data)
 
 
-def make_bridge_floors():
-    """The bodies of bridges are hollow, and had no ground inside. A car that drove in there fell out of the world."""
-    wall = 8.0
+def make_bridge_insides():
+    """The bodies of bridges are hollow. They had no ground inside, so a car that drove in there fell out of the world, and
+    walls only for the outside, so one could look and drive through them from the inside."""
+    wall, end = 8.0, 15.0  # half the width of the body, and where the passage of the viaduct begins
     for name, places, slope in (('bridgehoriz1', ((-HALF, HALF),), 0.0), ('bridgediag1', ((-HALF, HALF),), LEVEL),
-                                ('viaduct1', ((-HALF, -15.0), (15.0, HALF)), 0.0)):
-        floor = Part('+Floor', 0, SURFACE)
+                                ('viaduct1', ((-HALF, -end), (end, HALF)), 0.0)):
+        across = name == 'viaduct1'  # this one goes from west to east
+        floor, walls = Part('+Floor', 0, SURFACE), Part('+Inside', 1, SOLID, untextured=(140, 86, 65))
+
+        def ground(z): return slope * (HALF - z) / (2 * HALF)
         for a, b in places:
-            corners = ((a, wall), (b, wall), (b, -wall), (a, -wall)) if name == 'viaduct1' else ((-wall, b), (wall, b), (wall, a), (-wall, a))
-            floor.add(*[(x, slope * (HALF - z) / (2 * HALF), z, 0.5 + x / 60, 0.5 + z / 60) for x, z in corners])
-        with open(os.path.join(TILES, name + '.conf'), encoding='utf-8') as f: conf = f.read()
-        add_parts(name, [floor], conf.split('textures = ')[1].split('\n')[0].split(';'))
+            corners = ((a, wall), (b, wall), (b, -wall), (a, -wall)) if across else ((-wall, b), (wall, b), (wall, a), (-wall, a))
+            floor.add(*[(x, ground(z), z, 0.5 + x / 60, 0.5 + z / 60) for x, z in corners])
+            # Bricks as large as at the outside
+            sides = [((a, -wall), (b, -wall)), ((b, wall), (a, wall))] if across else [((-wall, b), (-wall, a)), ((wall, a), (wall, b))]
+            if across: sides.append(((-end, -wall), (-end, wall)) if b < 0 else ((end, wall), (end, -wall)))
+            for p, q in sides:
+                walls.add(*[(x, y, z, (x + z) / 5, (LEVEL - y) / 4.5) for (x, z), y in ((p, ground(p[1])), (q, ground(q[1])), (q, LEVEL), (p, LEVEL))])
+        add_parts(name, [floor, walls], textures_of(name))
+
+    # The road on top of them had no lower side
+    ceiling = Part('+Bottom', 2, SOLID, untextured=(146, 146, 146))
+    ceiling.add(*[(x, 0.0, z, x / 16, z / 16) for x, z in ((-wall, -HALF), (wall, -HALF), (wall, HALF), (-wall, HALF))])
+    add_parts('bridgeroad1', [ceiling], textures_of('bridgeroad1')[:2] + ['textures/concrete1.jpg'])
 
 
 # ---------------------------------------- Dividers
@@ -1071,5 +1088,5 @@ if __name__ == '__main__':
     make_shores()
     make_lake_bottoms()
     make_joints()
-    make_bridge_floors()
+    make_bridge_insides()
     make_causeways()

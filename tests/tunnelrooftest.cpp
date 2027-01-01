@@ -14,6 +14,7 @@
  ***************************************************************************/
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 #include "car.h"
@@ -127,6 +128,27 @@ int main(int argc, char *argv[])
 				const bool ok = distance > 60.0 && (above ? lowest > tunnel.roof - 0.5 : highest < 3.0 && lowest > -1.0);
 				if(!ok) failures++;
 				printf("%-4s %-12s %-22s %s: %.0f m, height %.2f to %.2f m\n", ok ? "ok" : "FAIL", tunnel.tile, file.c_str(), above ? "on the roof" : "inside", distance, lowest, highest);
+			}
+
+			//Nobody drives through the walls of a bridge, from the inside or from the outside
+			if(tunnel.roof > 0.0) continue;
+			for(bool inside : {true, false})
+			{
+				const float speed = 30.0;
+				CMatrix right;
+				right.rotY(-0.25 * M_PI);
+				car->m_Position = begin + CVector(inside ? 0.0 : -20.0, 0.5, 0.0);
+				car->m_OrientationMatrix = right;
+				car->m_Velocity = CVector(sqrt(0.5) * speed, 0.0, -sqrt(0.5) * speed);
+				car->m_AngularVelocity = CVector(0.0, 0.0, 0.0);
+				bool ok = true;
+				for(int i = 0; i < 150; i++)
+				{
+					game.step(0.02);
+					if((fabs(car->m_Position.x - begin.x) < 8.0) != inside) ok = false;
+				}
+				if(!ok) failures++;
+				printf("%-4s %-12s %-22s against the wall from the %s\n", ok ? "ok" : "FAIL", tunnel.tile, file.c_str(), inside ? "inside" : "outside");
 			}
 		}
 	}
