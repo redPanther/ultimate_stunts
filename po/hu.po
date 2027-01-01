@@ -772,6 +772,9 @@ msgstr "Drift"
 msgid "Drive"
 msgstr "Hajtás"
 
+msgid "Drive anyway?"
+msgstr "Mégis indulsz?"
+
 msgid "Drive on"
 msgstr "Vezetés innen"
 
@@ -1172,6 +1175,10 @@ msgstr "Intel i815 hibakerülés"
 
 msgid "It is not possible to drive on from here"
 msgstr "Innen nem lehet továbbvezetni"
+
+#, c-format
+msgid "Its top speed is %d km/h, and many ramps need at least 120 km/h."
+msgstr "A végsebessége %d km/h, és sok ugratóhoz legalább 120 km/h kell."
 
 msgid "Joe's restaurant"
 msgstr "Joe étterme"
@@ -2261,6 +2268,10 @@ msgstr "A csomagnak nincs érvényes pack.conf fájlja"
 
 msgid "This tile package needs a newer version of the game"
 msgstr "A csomaghoz a játék újabb verziója kell"
+
+#, c-format
+msgid "This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."
+msgstr "Ez a pálya valószínűleg túl nehéz ennek az autónak: %s. Még a számítógép sem ér célba vele."
 
 msgid "Tiles"
 msgstr "Pályadarabok"

@@ -772,6 +772,9 @@ msgstr ""
 msgid "Drive"
 msgstr ""
 
+msgid "Drive anyway?"
+msgstr ""
+
 msgid "Drive on"
 msgstr ""
 
@@ -1171,6 +1174,10 @@ msgid "Intel i815 workaround"
 msgstr ""
 
 msgid "It is not possible to drive on from here"
+msgstr ""
+
+#, c-format
+msgid "Its top speed is %d km/h, and many ramps need at least 120 km/h."
 msgstr ""
 
 msgid "Joe's restaurant"
@@ -2260,6 +2267,10 @@ msgid "This tile package has no valid pack.conf"
 msgstr ""
 
 msgid "This tile package needs a newer version of the game"
+msgstr ""
+
+#, c-format
+msgid "This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."
 msgstr ""
 
 msgid "Tiles"

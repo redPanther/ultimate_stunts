@@ -772,6 +772,9 @@ msgstr "Drift"
 msgid "Drive"
 msgstr "Aandrijving"
 
+msgid "Drive anyway?"
+msgstr "Toch rijden?"
+
 msgid "Drive on"
 msgstr "Zelf rijden"
 
@@ -1172,6 +1175,10 @@ msgstr "Oplossing voor Intel i815"
 
 msgid "It is not possible to drive on from here"
 msgstr "Vanaf hier kun je niet verder rijden"
+
+#, c-format
+msgid "Its top speed is %d km/h, and many ramps need at least 120 km/h."
+msgstr "De topsnelheid is %d km/u, en veel schansen vragen minstens 120 km/u."
 
 msgid "Joe's restaurant"
 msgstr "Restaurant van Joe"
@@ -2261,6 +2268,10 @@ msgstr "Dit pakket heeft geen geldige pack.conf"
 
 msgid "This tile package needs a newer version of the game"
 msgstr "Dit pakket heeft een nieuwere versie van het spel nodig"
+
+#, c-format
+msgid "This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."
+msgstr "Deze baan is waarschijnlijk te moeilijk voor deze auto: %s. Zelfs de computer haalt de finish er niet mee."
 
 msgid "Tiles"
 msgstr "Onderdelen"
