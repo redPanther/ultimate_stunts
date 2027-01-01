@@ -274,6 +274,9 @@ msgstr "Pneus melhores"
 msgid "Blocked pipe"
 msgstr "Tubo bloqueado"
 
+msgid "Blocked pipe, for a causeway"
+msgstr "Tubo bloqueado, para um aterro"
+
 msgid "Both work at the same time."
 msgstr "Os dois funcionam ao mesmo tempo."
 
@@ -300,6 +303,9 @@ msgstr "Corpo da ponte em encosta"
 
 msgid "Bridge body on horizontal ground"
 msgstr "Corpo da ponte em solo plano"
+
+msgid "Bridge body on horizontal ground, for a causeway"
+msgstr "Corpo da ponte em solo plano, para um aterro"
 
 msgid "Bridge road (for solid bridge)"
 msgstr "Pista da ponte (ponte sólida)"
@@ -379,6 +385,9 @@ msgstr "Rádio do carro"
 
 msgid "Career"
 msgstr "Carreira"
+
+msgid "Causeway"
+msgstr "Aterro"
 
 msgid "Championship"
 msgstr "Campeonato"
@@ -612,6 +621,9 @@ msgstr "Controles"
 msgid "Cork left/right"
 msgstr "Parafuso esquerda/direita"
 
+msgid "Cork left/right, for a causeway"
+msgstr "Parafuso esquerda/direita, para um aterro"
+
 msgid "Corkscrew"
 msgstr "Parafuso"
 
@@ -804,6 +816,9 @@ msgstr "Rodovia elevada, entrada"
 
 msgid "Empty"
 msgstr "Vazio"
+
+msgid "End of a causeway"
+msgstr "Fim de um aterro"
 
 msgid "End of a channel"
 msgstr "Fim de um canal"
@@ -1172,6 +1187,9 @@ msgstr "Salto"
 
 msgid "Jump 1"
 msgstr "Rampa 1"
+
+msgid "Jump 1, for a causeway"
+msgstr "Rampa 1, para um aterro"
 
 msgid "Jump 2 (jump without ground below)"
 msgstr "Rampa 2 (sem solo embaixo)"
@@ -1570,6 +1588,12 @@ msgstr "Tubo"
 msgid "Pipe entrance"
 msgstr "Tubo, entrada"
 
+msgid "Pipe entrance, for a causeway"
+msgstr "Tubo, entrada, para um aterro"
+
+msgid "Pipe, for a causeway"
+msgstr "Tubo, para um aterro"
+
 msgid "Place"
 msgstr "Colocar"
 
@@ -1664,8 +1688,14 @@ msgstr "Elevar"
 msgid "Ramp of a bridge"
 msgstr "Rampa de ponte"
 
+msgid "Ramp of a bridge, for a causeway"
+msgstr "Rampa de ponte, para um aterro"
+
 msgid "Ramp of a solid bridge"
 msgstr "Rampa de ponte maciça"
+
+msgid "Ramp of a solid bridge, for a causeway"
+msgstr "Rampa de ponte maciça, para um aterro"
 
 msgid "Random"
 msgstr "Aleatório"
@@ -1921,6 +1951,9 @@ msgstr "Cor do céu:"
 msgid "Slalom barrier"
 msgstr "Barreira de slalom"
 
+msgid "Slalom barrier, for a causeway"
+msgstr "Barreira de slalom, para um aterro"
+
 msgid "Slow motion"
 msgstr "Câmera lenta"
 
@@ -2024,8 +2057,17 @@ msgstr "Pista reta e plana"
 msgid "Straight and horizontal road (Dirt)"
 msgstr "Pista reta e plana (terra)"
 
+msgid "Straight and horizontal road (Dirt), for a causeway"
+msgstr "Pista reta e plana (terra), para um aterro"
+
 msgid "Straight and horizontal road (Ice)"
 msgstr "Pista reta e plana (gelo)"
+
+msgid "Straight and horizontal road (Ice), for a causeway"
+msgstr "Pista reta e plana (gelo), para um aterro"
+
+msgid "Straight and horizontal road, for a causeway"
+msgstr "Pista reta e plana, para um aterro"
 
 msgid "Strength of the opponents"
 msgstr "Força dos adversários"

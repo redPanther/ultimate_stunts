@@ -260,6 +260,23 @@ int main(int argc, char *argv[])
 		check(clearPlace(track, manager, 5, 5, 0) && at(5, 5) == "horiz/0/0", "and then the bridge");
 	}
 
+	//A road on a causeway: without the road, there is only water
+	track = flat;
+	track.setHeight(2);
+	for(const auto &[ground, left] : {std::pair<const char *, const char *>("tiles/watercauseway.conf", "water1/0/-1"), {"tiles/watercausewayend.conf", "wateredge3/1/-1"}})
+	{
+		setTile(track, manager, 5, 5, ground, 1, -1);
+		STile &road = track.m_Track[track.m_H * (5 + track.m_W * 5) + 1];
+		road.m_Model = manager.loadObject("tiles/roadhoriz-causeway.conf", CParamList(), CDataObject::eTileModel);
+		road.m_R = 1;
+		road.m_Z = 0;
+		const CString before = at(5, 5);
+		check(!change(5, 5, 1) && at(5, 5) == before, "a causeway stays at its level");
+		check(clearPlace(track, manager, 5, 5, 0) && at(5, 5) == left, "a causeway goes away with its road");
+		setTile(track, manager, 5, 5, ground, 1, -1);
+		check(clearPlace(track, manager, 5, 5, -1) && at(5, 5) == left, "a causeway without a road goes away, too");
+	}
+
 	//Water, as deep as in other tracks
 	track = flat;
 	check(change(10, 10, -1) && height == -1, "a hollow");

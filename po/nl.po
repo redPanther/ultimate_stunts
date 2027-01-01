@@ -274,6 +274,9 @@ msgstr "Betere banden"
 msgid "Blocked pipe"
 msgstr "Geblokkeerde buis"
 
+msgid "Blocked pipe, for a causeway"
+msgstr "Geblokkeerde buis, voor een dam"
+
 msgid "Both work at the same time."
 msgstr "Beide werken tegelijk."
 
@@ -300,6 +303,9 @@ msgstr "Bruglichaam op een helling"
 
 msgid "Bridge body on horizontal ground"
 msgstr "Bruglichaam op vlakke grond"
+
+msgid "Bridge body on horizontal ground, for a causeway"
+msgstr "Bruglichaam op vlakke grond, voor een dam"
 
 msgid "Bridge road (for solid bridge)"
 msgstr "Brugweg (voor massieve brug)"
@@ -379,6 +385,9 @@ msgstr "Autoradio"
 
 msgid "Career"
 msgstr "Carrière"
+
+msgid "Causeway"
+msgstr "Dam"
 
 msgid "Championship"
 msgstr "Kampioenschap"
@@ -612,6 +621,9 @@ msgstr "Besturing"
 msgid "Cork left/right"
 msgstr "Kurkentrekker links/rechts"
 
+msgid "Cork left/right, for a causeway"
+msgstr "Kurkentrekker links/rechts, voor een dam"
+
 msgid "Corkscrew"
 msgstr "Kurkentrekker"
 
@@ -804,6 +816,9 @@ msgstr "Verhoogde snelweg, ingang"
 
 msgid "Empty"
 msgstr "Leeg"
+
+msgid "End of a causeway"
+msgstr "Einde van een dam"
 
 msgid "End of a channel"
 msgstr "Einde van een kanaal"
@@ -1172,6 +1187,9 @@ msgstr "Sprong"
 
 msgid "Jump 1"
 msgstr "Schans 1"
+
+msgid "Jump 1, for a causeway"
+msgstr "Schans 1, voor een dam"
 
 msgid "Jump 2 (jump without ground below)"
 msgstr "Schans 2 (zonder grond eronder)"
@@ -1570,6 +1588,12 @@ msgstr "Buis"
 msgid "Pipe entrance"
 msgstr "Buis, ingang"
 
+msgid "Pipe entrance, for a causeway"
+msgstr "Buis, ingang, voor een dam"
+
+msgid "Pipe, for a causeway"
+msgstr "Buis, voor een dam"
+
 msgid "Place"
 msgstr "Plaatsen"
 
@@ -1664,8 +1688,14 @@ msgstr "Omhoog"
 msgid "Ramp of a bridge"
 msgstr "Oprit van een brug"
 
+msgid "Ramp of a bridge, for a causeway"
+msgstr "Oprit van een brug, voor een dam"
+
 msgid "Ramp of a solid bridge"
 msgstr "Oprit van een massieve brug"
+
+msgid "Ramp of a solid bridge, for a causeway"
+msgstr "Oprit van een massieve brug, voor een dam"
 
 msgid "Random"
 msgstr "Willekeurig"
@@ -1921,6 +1951,9 @@ msgstr "Luchtkleur:"
 msgid "Slalom barrier"
 msgstr "Slalombarrière"
 
+msgid "Slalom barrier, for a causeway"
+msgstr "Slalombarrière, voor een dam"
+
 msgid "Slow motion"
 msgstr "Slow motion"
 
@@ -2024,8 +2057,17 @@ msgstr "Rechte, vlakke weg"
 msgid "Straight and horizontal road (Dirt)"
 msgstr "Rechte, vlakke weg (zand)"
 
+msgid "Straight and horizontal road (Dirt), for a causeway"
+msgstr "Rechte, vlakke weg (zand), voor een dam"
+
 msgid "Straight and horizontal road (Ice)"
 msgstr "Rechte, vlakke weg (ijs)"
+
+msgid "Straight and horizontal road (Ice), for a causeway"
+msgstr "Rechte, vlakke weg (ijs), voor een dam"
+
+msgid "Straight and horizontal road, for a causeway"
+msgstr "Rechte, vlakke weg, voor een dam"
 
 msgid "Strength of the opponents"
 msgstr "Sterkte van tegenstanders"

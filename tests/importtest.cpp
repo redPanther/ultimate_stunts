@@ -165,12 +165,16 @@ static void checkLargeItems()
 		CImportManagerForTest manager;
 		CEditTrack track(&manager);
 		track.import(trk);
-		std::vector<CString> tiles;
-		for(const STile &t : track.m_Track)
+		//Roads on a causeway are the same ones without grass, and one layer higher
+		std::vector<CString> tiles(track.m_L * track.m_W);
+		for(unsigned int i = 0; i < track.m_Track.size(); i++)
 		{
-			const CString file = manager.getObject(CDataObject::eTileModel, t.m_Model)->getFilename();
-			const bool isLand = file == "tiles/empty.conf" || file == "tiles/horiz.conf" || file.inStr("tiles/water") == 0;
-			tiles.push_back(isLand ? CString() : file + "/" + int(t.m_R) + "/" + int(t.m_Z));
+			const STile &t = track.m_Track[i];
+			CString file = manager.getObject(CDataObject::eTileModel, t.m_Model)->getFilename();
+			if(file == "tiles/empty.conf" || file == "tiles/horiz.conf" || file.inStr("tiles/water") == 0) continue;
+			const int causeway = file.inStr("-causeway");
+			if(causeway >= 0) file = file.mid(0, causeway) + ".conf";
+			tiles[i / track.m_H] += file + "/" + int(t.m_R) + "/" + int(t.m_Z) + " ";
 		}
 		return tiles;
 	};
@@ -195,8 +199,62 @@ static void checkLargeItems()
 		if(onLand[i] != "") parts++;
 		if(onLand[i] != inLake[i]) lost++;
 	}
-	fprintf(stderr, "     %d parts, %d lost in the lake\n", parts, lost);
-	check(parts > 40 && lost == 0, "large items are complete in a lake");
+	fprintf(stderr, "     %d places with parts, %d changed in the lake\n", parts, lost);
+	check(parts > 35 && lost == 0, "large items are complete in a lake");
+}
+
+//A road through a lake has water directly beside it
+static void checkCauseways()
+{
+	//From left to right through a lake of ten tiles, and a short one with a tree beside the road
+	CBinBuffer data = makeTrack(true);
+	for(int i = 0; i < 900; i++) data[i] = data[901 + i] = 0;
+	data[0] = 0x01;
+	const int row = 12;
+	for(int x = 0; x < 30; x++)
+	{
+		data[30 * (29 - row) + x] = 0x05;
+		for(int z = row - 2; z <= row + 2; z++)
+			if((x >= 5 && x < 15) || (x >= 20 && x < 24)) data[901 + 30 * z + x] = 0x01;
+	}
+	data[30 * (29 - row) + 11] = 0x0b; //a large corner
+	data[30 * (29 - row - 1) + 21] = 0x97; //a tree
+	CTRKFile trk;
+	trk.load(data);
+	checkShores(trk, "the ground goes on at causeways", false);
+
+	//A bridge over the water, without ground
+	data[30 * (29 - row) + 7] = 0x39;
+	data[30 * (29 - row) + 8] = 0x68;
+	data[30 * (29 - row) + 9] = 0x38;
+	trk.load(data);
+
+	CImportManagerForTest manager;
+	CEditTrack track(&manager);
+	track.import(trk);
+	CString kinds;
+	bool ok = true;
+	for(int x = 0; x < 30; x++)
+	{
+		const STile *tiles = &track.m_Track[track.m_H * (row + track.m_W * x)];
+		const CString file = manager.getObject(CDataObject::eTileModel, tiles[0].m_Model)->getFilename();
+		const bool end = file == "tiles/watercausewayend.conf", middle = file == "tiles/watercauseway.conf";
+		kinds += end ? "e" : middle        ? "c" :
+			file.inStr("tiles/water") == 0 ? "~" :
+											 ".";
+		if(!end && !middle) continue;
+		if(manager.getObject(CDataObject::eTileModel, tiles[1].m_Model)->getFilename().inStr("-causeway") < 0) ok = false;
+		for(float along : {-29.9, -15.0, 0.0, 15.0, 29.9})
+			for(float side : {-1.0, 1.0})
+			{
+				const float px = x * TILESIZE + along, pz = row * TILESIZE;
+				if(fabs(getGround(track, manager, px, pz + 9.0 * side)) > 0.01) ok = false;
+				if(middle && getGround(track, manager, px, pz + 14.0 * side) > -3.0) ok = false;
+			}
+	}
+	fprintf(stderr, "     %s\n", kinds.c_str());
+	check(kinds == ".....ecc~ce..ee.......ee......", "causeways in the water, and land below corners and beside trees");
+	check(ok, "the road has land on both sides, and then water");
 }
 
 static int importFiles(int argc, char *argv[])
@@ -797,6 +855,7 @@ int main(int argc, char *argv[])
 
 	checkLakes();
 	checkLargeItems();
+	checkCauseways();
 	testStuntsOnline();
 
 	deleteDataFile("tracks/broken.track"); //of an earlier test

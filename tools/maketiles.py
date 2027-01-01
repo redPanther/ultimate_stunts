@@ -896,6 +896,60 @@ def make_shores():
         save('water' + name, text, textures, [grass, sand, Water()])
 
 
+# ---------------------------------------- Causeways
+
+def read_parts(path):
+    """The names and the data of all parts of a model"""
+    with open(path, 'rb') as f: data = f.read()
+    pos = 4
+    while pos < len(data):
+        start = pos + 8 + struct.unpack('>I', data[pos + 4:pos + 8])[0]
+        end = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+        yield data[pos + 8:start].rstrip(b'\0').decode('latin1'), data[pos:end]
+        pos = end
+
+
+def make_causeways():
+    """A road through a lake, on a narrow dam. The ground is one tile, as deep as the water beside it, and the road is a
+    second one on top of it: the normal road without its grass."""
+    water = b''.join(data for name, data in read_parts(os.path.join(TILES, 'wateredge3.glb')) if name.startswith('Water'))
+
+    class Water:
+        polygons = True
+        def data(self): return water
+
+    textures = [GRASS, 'textures/water1.jpg scale=2', 'textures/bricks1.jpg scale=4']
+    top, low = 10.0, LEVEL - 0.3  # half the width, and the ground below the road
+
+    def point(x, z, y): return x, y, z, 0.5 + x / 60, 0.5 + z / 60
+    for name, text, end in (('', 'Causeway', 0.0), ('end', 'End of a causeway', LEVEL)):
+        grass = Part('Grass', 0, SURFACE)
+        for side in (-1, 1):
+            # From the road to the edge of the tile. At z = -30, "end" is as high as the land
+            a, b, c, d, e, f = [point(side * x, z, y) for x, z, y in (
+                (ROAD, -HALF, LEVEL), (ROAD, HALF, LEVEL), (top, HALF, LEVEL), (top, -HALF, LEVEL), (HALF, HALF, 0.0), (HALF, -HALF, end))]
+            for polygon in ((a, b, c, d), (d, c, e), (d, e, f)): grass.add(*(polygon if side > 0 else polygon[::-1]))
+        grass.add(point(-ROAD, HALF, low), point(ROAD, HALF, low), point(ROAD, -HALF, low), point(-ROAD, -HALF, low))
+        # What one sees below a bridge that begins here. Where the causeway goes on, it is hidden in the ground.
+        walls = Part('Walls', 2, VISIBLE)
+        for z in (HALF,) if end else (HALF, -HALF):
+            corners = [(x, y, z, x / 4, -y / 4) for x, y in ((-HALF, 0.0), (HALF, 0.0), (top, LEVEL), (-top, LEVEL))]
+            walls.add(*(corners if z > 0 else corners[::-1]))
+        save('watercauseway' + name, text, textures, [grass, walls, Water()])
+
+    for name in ('roadhoriz', 'roadhoriz-dirt', 'roadhoriz-ice', 'slalom', 'jump1', 'jump1-bridge', 'jump1-solid', 'bridgehoriz1',
+                 'pipe1', 'pipein1', 'blockedpipe1', 'corklr'):
+        with open(os.path.join(TILES, name + '.conf')) as f: conf = f.read()
+        model = conf.split('glbfile = tiles/')[1].split('.glb')[0]
+        with open(os.path.join(TILES, model + '-causeway.glb'), 'wb') as f:
+            f.write(b'\0GLB' + b''.join(data for part, data in read_parts(os.path.join(TILES, model + '.glb')) if not part.startswith('Gras')))
+        begin, rest = conf.split('text = ', 1)
+        text, rest = rest.split('\n', 1)
+        with open(os.path.join(TILES, name + '-causeway.conf'), 'w') as f:
+            f.write('# Tile meta-data file; made by tools/maketiles.py\n\n[description]\n\ntext = %s, for a causeway\n%s' %
+                    (text, rest.replace(model + '.glb', model + '-causeway.glb')))
+
+
 # ---------------------------------------- Deep water
 
 def make_lake_bottoms():
@@ -998,3 +1052,4 @@ if __name__ == '__main__':
     make_shores()
     make_lake_bottoms()
     make_joints()
+    make_causeways()

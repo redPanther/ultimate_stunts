@@ -274,6 +274,9 @@ msgstr "Jobb gumik"
 msgid "Blocked pipe"
 msgstr "Cső akadállyal"
 
+msgid "Blocked pipe, for a causeway"
+msgstr "Cső akadállyal, töltéshez"
+
 msgid "Both work at the same time."
 msgstr "Mindkettő egyszerre működik."
 
@@ -300,6 +303,9 @@ msgstr "Hídtest lejtőn"
 
 msgid "Bridge body on horizontal ground"
 msgstr "Hídtest sík talajon"
+
+msgid "Bridge body on horizontal ground, for a causeway"
+msgstr "Hídtest sík talajon, töltéshez"
 
 msgid "Bridge road (for solid bridge)"
 msgstr "Hídút (tömör hídhoz)"
@@ -379,6 +385,9 @@ msgstr "Autórádió"
 
 msgid "Career"
 msgstr "Karrier"
+
+msgid "Causeway"
+msgstr "Töltés"
 
 msgid "Championship"
 msgstr "Bajnokság"
@@ -612,6 +621,9 @@ msgstr "Irányítás"
 msgid "Cork left/right"
 msgstr "Dugóhúzó balra/jobbra"
 
+msgid "Cork left/right, for a causeway"
+msgstr "Dugóhúzó balra/jobbra, töltéshez"
+
 msgid "Corkscrew"
 msgstr "Dugóhúzó"
 
@@ -804,6 +816,9 @@ msgstr "Emelt gyorsforgalmi út, bejárat"
 
 msgid "Empty"
 msgstr "Üres"
+
+msgid "End of a causeway"
+msgstr "Töltés vége"
 
 msgid "End of a channel"
 msgstr "Csatorna vége"
@@ -1172,6 +1187,9 @@ msgstr "Ugrás"
 
 msgid "Jump 1"
 msgstr "Ugrató 1"
+
+msgid "Jump 1, for a causeway"
+msgstr "Ugrató 1, töltéshez"
 
 msgid "Jump 2 (jump without ground below)"
 msgstr "Ugrató 2 (talaj nélkül)"
@@ -1570,6 +1588,12 @@ msgstr "Cső"
 msgid "Pipe entrance"
 msgstr "Cső, bejárat"
 
+msgid "Pipe entrance, for a causeway"
+msgstr "Cső, bejárat, töltéshez"
+
+msgid "Pipe, for a causeway"
+msgstr "Cső, töltéshez"
+
 msgid "Place"
 msgstr "Lerakás"
 
@@ -1664,8 +1688,14 @@ msgstr "Emelés"
 msgid "Ramp of a bridge"
 msgstr "Híd rámpája"
 
+msgid "Ramp of a bridge, for a causeway"
+msgstr "Híd rámpája, töltéshez"
+
 msgid "Ramp of a solid bridge"
 msgstr "Tömör híd rámpája"
+
+msgid "Ramp of a solid bridge, for a causeway"
+msgstr "Tömör híd rámpája, töltéshez"
 
 msgid "Random"
 msgstr "Véletlen"
@@ -1921,6 +1951,9 @@ msgstr "Égbolt színe:"
 msgid "Slalom barrier"
 msgstr "Szlalomkorlát"
 
+msgid "Slalom barrier, for a causeway"
+msgstr "Szlalomkorlát, töltéshez"
+
 msgid "Slow motion"
 msgstr "Lassítás"
 
@@ -2024,8 +2057,17 @@ msgstr "Egyenes, vízszintes út"
 msgid "Straight and horizontal road (Dirt)"
 msgstr "Egyenes, vízszintes út (föld)"
 
+msgid "Straight and horizontal road (Dirt), for a causeway"
+msgstr "Egyenes, vízszintes út (föld), töltéshez"
+
 msgid "Straight and horizontal road (Ice)"
 msgstr "Egyenes, vízszintes út (jég)"
+
+msgid "Straight and horizontal road (Ice), for a causeway"
+msgstr "Egyenes, vízszintes út (jég), töltéshez"
+
+msgid "Straight and horizontal road, for a causeway"
+msgstr "Egyenes, vízszintes út, töltéshez"
 
 msgid "Strength of the opponents"
 msgstr "Ellenfelek ereje"

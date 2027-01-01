@@ -66,6 +66,9 @@ holes. A slope becomes flat first.
   only move as a whole, when the place where they are is raised or lowered.
 - For a lake, lower the land and place "Water" in the hollow. Then press "Lower" again: the water fills the hollow, up to
   the shores. If you lower the land beside it, the water flows there too. It can't get deeper. Raised land becomes an island.
+- A road through a lake can stand on a narrow causeway: place "Causeway" on the water, and "End of a causeway" where it
+  reaches the land. Then put the road on top of it with "Combine"; for this, the roads and stunts with the words "for a
+  causeway" have no grass. They are at "Bridges and tunnels". The import of Stunts tracks makes causeways itself.
 
 ## Scenery and size
 
