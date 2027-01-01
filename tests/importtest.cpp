@@ -155,6 +155,50 @@ static void checkLakes()
 	checkShores(trk, "every lake has shores", true);
 }
 
+//Corkscrews, loopings and wide corners are larger than one tile. None of their parts may get lost in a lake.
+static void checkLargeItems()
+{
+	const auto getTiles = [](const CBinBuffer &data)
+	{
+		CTRKFile trk;
+		trk.load(data);
+		CImportManagerForTest manager;
+		CEditTrack track(&manager);
+		track.import(trk);
+		std::vector<CString> tiles;
+		for(const STile &t : track.m_Track)
+		{
+			const CString file = manager.getObject(CDataObject::eTileModel, t.m_Model)->getFilename();
+			const bool isLand = file == "tiles/empty.conf" || file == "tiles/horiz.conf" || file.inStr("tiles/water") == 0;
+			tiles.push_back(isLand ? CString() : file + "/" + int(t.m_R) + "/" + int(t.m_Z));
+		}
+		return tiles;
+	};
+
+	CBinBuffer data = makeTrack(true);
+	const int items[] = {0x55, 0x56, 0x40, 0x41, 0x34, 0x35, 0x36, 0x37, 0x3c, 0x69, 0x75, 0x79};
+	for(int i = 0; i < 12; i++)
+	{
+		//The items have the lowest row first. 0xfd - 0xff: this tile belongs to the large item beside it
+		const int pos = 30 * (22 - 4 * (i / 6)) + 2 + 4 * (i % 6);
+		data[pos] = items[i];
+		data[pos + 1] = 0xfd;
+		data[pos - 30] = 0xfe;
+		data[pos - 29] = 0xff;
+	}
+	const std::vector<CString> onLand = getTiles(data);
+	for(int i = 0; i < 900; i++) data[901 + i] = 1;
+	const std::vector<CString> inLake = getTiles(data);
+	int parts = 0, lost = 0;
+	for(unsigned int i = 0; i < onLand.size(); i++)
+	{
+		if(onLand[i] != "") parts++;
+		if(onLand[i] != inLake[i]) lost++;
+	}
+	fprintf(stderr, "     %d parts, %d lost in the lake\n", parts, lost);
+	check(parts > 40 && lost == 0, "large items are complete in a lake");
+}
+
 static int importFiles(int argc, char *argv[])
 {
 	for(int i = 2; i < argc; i++)
@@ -752,6 +796,7 @@ int main(int argc, char *argv[])
 	}
 
 	checkLakes();
+	checkLargeItems();
 	testStuntsOnline();
 
 	deleteDataFile("tracks/broken.track"); //of an earlier test
