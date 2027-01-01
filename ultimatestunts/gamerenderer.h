@@ -25,6 +25,7 @@
 #include "rearlights.h"
 #include "holidayscene.h"
 #include "menuroad.h"
+#include "fence.h"
 #include "signs.h"
 #include "codriver.h"
 #include "signpost.h"
@@ -121,6 +122,7 @@ protected:
 	std::unordered_map<int, float> m_RoofHeight; //of the places where it has rained, see viewRain()
 	CRaceEffects m_Effects;
 	CSigns m_Signs;
+	CFence m_Fence;
 	CHolidayScene m_Holiday;
 	bool m_ShowEffects;
 	void updateLamps();

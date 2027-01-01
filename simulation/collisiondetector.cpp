@@ -399,6 +399,7 @@ std::vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &b
 		c.pos = p;
 		c.pos.x = m_TrackMin.x;
 		c.nor = CVector(1, 0, 0);
+		c.surface = CCollisionData::eMetal; //the fence
 		c.depth = m_TrackMin.x + r - p.x;
 		c.vdiff = vdiff;
 		c.vmean = CVector(0, 0, 0);
@@ -422,6 +423,7 @@ std::vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &b
 		c.pos = p;
 		c.pos.z = m_TrackMin.z;
 		c.nor = CVector(0, 0, 1);
+		c.surface = CCollisionData::eMetal; //the fence
 		c.depth = m_TrackMin.z + r - p.z;
 		c.vdiff = vdiff;
 		c.vmean = CVector(0, 0, 0);
@@ -433,6 +435,7 @@ std::vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &b
 		c.pos = p;
 		c.pos.x = m_TrackMax.x;
 		c.nor = CVector(-1, 0, 0);
+		c.surface = CCollisionData::eMetal; //the fence
 		c.depth = p.x + r - m_TrackMax.x;
 		c.vdiff = vdiff;
 		c.vmean = CVector(0, 0, 0);
@@ -455,6 +458,7 @@ std::vector<CCollisionData> CCollisionDetector::ObjTrackBoundTest(const CBody &b
 		c.pos = p;
 		c.pos.z = m_TrackMax.z;
 		c.nor = CVector(0, 0, -1);
+		c.surface = CCollisionData::eMetal; //the fence
 		c.depth = p.z + r - m_TrackMax.z;
 		c.vdiff = vdiff;
 		c.vmean = CVector(0, 0, 0);

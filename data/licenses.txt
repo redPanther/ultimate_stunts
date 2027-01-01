@@ -1602,6 +1602,16 @@ Original license:
 	GPL
 ------------------------
 
+mesh.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, made by tools/maketextures.py
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 signs.png
 ------------------------
 Original author:

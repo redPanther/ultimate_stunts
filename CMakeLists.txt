@@ -177,7 +177,8 @@ add_executable(ustunts
   ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp ultimatestunts/startgrid.cpp ultimatestunts/driverprofile.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp ultimatestunts/rearlights.cpp
-  ultimatestunts/carradio.cpp ultimatestunts/medalview.cpp ultimatestunts/settings.cpp ultimatestunts/signs.cpp ultimatestunts/trackpreview.cpp
+  ultimatestunts/carradio.cpp ultimatestunts/medalview.cpp ultimatestunts/settings.cpp ultimatestunts/signs.cpp
+  ultimatestunts/fence.cpp ultimatestunts/trackpreview.cpp
   ultimatestunts/sndsample.cpp ultimatestunts/sound.cpp
   ultimatestunts/soundobj.cpp ultimatestunts/soundtools.cpp
   ultimatestunts/soundworld.cpp ultimatestunts/uscore.cpp
