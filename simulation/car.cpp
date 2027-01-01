@@ -608,6 +608,22 @@ void CCar::landOnGround()
 	float vvert = m_Velocity.dotProduct(m_Ground.nor);
 	if(vvert < 0.0)
 	{
+		const float impact = m_RuleStatus.getLandingImpact(-vvert, ystr.dotProduct(ynu));
+		const float damage = m_RuleStatus.m_Damage;
+		const bool fatal = m_RuleStatus.addImpact(impact, theWorld->m_LastTime);
+		if(fatal || m_RuleStatus.m_Damage > damage)
+		{
+			//For the sound and the dents
+			CCollisionData c;
+			c.pos = m_Position - m_PositionAboveGround * m_Ground.nor;
+			c.nor = m_Ground.nor;
+			c.vdiff = impact * m_Ground.nor;
+			c.vmean = CVector(0, 0, 0);
+			c.depth = 0.0;
+			c.fatal = fatal;
+			if(m_Ground.material != nullptr) c.surface = m_Ground.material->m_ImpactSurface;
+			m_AllCollisions.push_back(c);
+		}
 		m_Velocity -= vvert * m_Ground.nor;
 	}
 
