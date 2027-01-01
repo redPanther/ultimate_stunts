@@ -76,6 +76,7 @@ This will be version 1.1.0.
 - **Lakes in the picture of a track** when you select it: they were hidden below a very large meadow. Around the track there are only the colors of the sky now, as in the track editor.
 - Water has the same color everywhere, in the track editor too. Before, lakes were dark near the camera and gray further away, and their middle was brighter than the shore.
 - No dark and bright rays any more on water and wet roads that went out from the middle of the picture. Water reflects the sky there now.
+- Water is dark at night, and has a color that fits to the evening and the rain. Before, it always reflected the blue sky of the day.
 - The red boards in corners stand higher behind walls, for example on bridges. Before, the wall hid a part of them.
 - The main menu has its landscape again when the selected track isn't finished yet. And "Drive!" says why such a track can't be used; before, nothing happened.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
