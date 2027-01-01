@@ -52,7 +52,7 @@ static const struct
 	{"corner2x2_in", eCorners}, {"corner2x2_mid", eCorners}, {"corner", eCorners}, {"leftrightcorner", eCorners}, {"splits", eCorners},
 	{"jump", eStunts}, {"looping", eStunts}, {"corklr", eStunts}, {"crkbridge", eStunts}, {"pipe", eStunts}, {"blockedpipe", eStunts}, {"slalom", eStunts},
 	{"banked", eFastRoad}, {"hroad", eFastRoad}, {"heroad", eFastRoad},
-	{"bridge", eBridges}, {"climb", eBridges}, {"viaduct", eBridges}, {"pillars", eBridges}, {"tunnel", eBridges}, {"trench", eBridges},
+	{"bridge", eBridges}, {"climb", eBridges}, {"viaduct", eBridges}, {"pillars", eBridges}, {"tunnel", eBridges}, {"trench", eBridges}, {"watercauseway", eBridges},
 	{"cliff", eCliffs}, {"canyon", eCliffs}, {"pyramid", eCliffs},
 	{"horiz", eGround}, {"diag", eGround}, {"water", eGround}};
 
@@ -62,6 +62,7 @@ STilePlace getTilePlace(const CString &file)
 	const CString name = file.mid(0, prefix.length()) == prefix ? file.mid(prefix.length()) : file;
 	const int number = sizeof(tileNames) / sizeof(tileNames[0]);
 	if(name.inStr('/') >= 0) return {ePackages, number};
+	if(name.inStr("-causeway") >= 0) return {eBridges, number}; //they belong on top of "watercauseway"
 	for(int i = 0; i < number; i++)
 	{
 		const CString begin = tileNames[i].name;

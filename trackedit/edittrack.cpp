@@ -571,6 +571,7 @@ bool CEditTrack::import(const CTRKFile &trk)
 					m_Track[offset + i].m_Z++;
 		}
 
+	makeCauseways(trk);
 	makeShores();
 
 	//delete all existing routes
@@ -604,6 +605,89 @@ bool CEditTrack::import(const CTRKFile &trk)
 }
 
 /*
+In the original, a road in a lake has water directly beside it. So it gets a narrow causeway here, and not a tile full of
+land: one tile for the ground, and the road without its grass on top of it. Every end must be completely at the land, or
+completely in the water. Corners and wide roads stay on land.
+*/
+void CEditTrack::makeCauseways(const CTRKFile &trk)
+{
+	std::map<CString, int> numbers;
+	for(unsigned int i = 0; i < m_DataManager->getNumObjects(CDataObject::eTileModel); i++)
+		numbers[m_DataManager->getObject(CDataObject::eTileModel, i)->getFilename()] = i;
+	const auto middle = numbers.find("tiles/watercauseway.conf"), end = numbers.find("tiles/watercausewayend.conf");
+	const auto water = numbers.find("tiles/water1.conf"), edge = numbers.find("tiles/wateredge1.conf");
+	if(middle == numbers.end() || end == numbers.end() || water == numbers.end() || edge == numbers.end()) return;
+
+	//The model of the road for a causeway, or -1
+	std::vector<int> roads(m_W * m_L, -1);
+	for(int x = 0; x < m_L; x++)
+		for(int z = 0; z < m_W; z++)
+		{
+			const STile *tiles = &m_Track[m_H * (z + m_W * x)];
+			if(trk.m_Track[z][x].terrain != 0x1 || tiles[0].m_Z != 0) continue;
+			const CString file = m_DataManager->getObject(CDataObject::eTileModel, tiles[0].m_Model)->getFilename();
+			const auto road = numbers.find(file.mid(0, file.length() - 5) + "-causeway.conf");
+			if(road != numbers.end()) roads[z + m_W * x] = road->second;
+		}
+
+	//The corners of a tile are numbered as in makeShores()
+	auto getPoint = [this](int x, int z, int corner)
+	{ return (corner == 2 || corner == 3 ? z + 1 : z) + (m_W + 1) * (corner == 1 || corner == 2 ? x + 1 : x); };
+	std::vector<int> ends(roads.size(), 0); //how many ends are at the land
+	std::vector<int> rotations(roads.size(), 0);
+	while(true)
+	{
+		std::vector<bool> isHigh((m_L + 1) * (m_W + 1), false);
+		for(int x = 0; x < m_L; x++)
+			for(int z = 0; z < m_W; z++)
+			{
+				const STile &tile = m_Track[m_H * (z + m_W * x)];
+				if(roads[z + m_W * x] >= 0) continue;
+				for(int corner = 0; corner < 4; corner++)
+				{
+					const bool deep = tile.m_Z < 0 && (int(tile.m_Model) == water->second || (int(tile.m_Model) == edge->second && ((corner + tile.m_R) & 3) == 0));
+					if(!deep) isHigh[getPoint(x, z, corner)] = true;
+				}
+			}
+
+		//Where an end has one corner at the land, two causeways meet. Only the worse one of them becomes land, because
+		//this can be enough for the other one.
+		int worst = -1, most = 0;
+		for(int x = 0; x < m_L; x++)
+			for(int z = 0; z < m_W; z++)
+			{
+				const int index = z + m_W * x;
+				if(roads[index] < 0) continue;
+				const int r = m_Track[m_H * index].m_R;
+				bool high[4];
+				for(int i = 0; i < 4; i++) high[i] = isHigh[getPoint(x, z, (i - r) & 3)];
+				const int uneven = (high[0] != high[1] ? 1 : 0) + (high[2] != high[3] ? 1 : 0);
+				if(uneven > most)
+				{
+					worst = index;
+					most = uneven;
+				}
+				ends[index] = (high[0] ? 1 : 0) + (high[2] ? 1 : 0);
+				rotations[index] = high[2] ? (r + 2) & 3 : r;
+			}
+		if(worst < 0) break;
+		roads[worst] = -1;
+	}
+
+	for(unsigned int i = 0; i < roads.size(); i++)
+	{
+		if(roads[i] < 0 || ends[i] == 2) continue; //with land at both ends, it is land
+		if(m_Track[m_H * i + m_H - 1].m_Model != 0) setHeight(m_H + 1);
+		STile *tiles = &m_Track[m_H * i];
+		for(int h = m_H - 1; h > 0; h--) tiles[h] = tiles[h - 1];
+		tiles[1].m_Model = roads[i];
+		tiles[0].m_Model = ends[i] > 0 ? end->second : middle->second;
+		tiles[0].m_R = rotations[i];
+		tiles[0].m_Z = -1;
+	}
+}
+
+/*
 In the original, the water is as high as the land, and only the corners of a lake have a shore. Here it is lower, so
 there would be a gap at all straight sides, and cars would fall under the land. So the water gets shores there.
 
@@ -621,6 +705,7 @@ void CEditTrack::makeShores()
 		return found == numbers.end() ? -1 : found->second;
 	};
 	const int water = getNumber("water1"), edge = getNumber("wateredge1");
+	const int causeway = getNumber("watercauseway"), causewayEnd = getNumber("watercausewayend");
 	if(water < 0 || edge < 0) return;
 
 	auto getTile = [this](int x, int z) -> STile &
@@ -637,7 +722,9 @@ void CEditTrack::makeShores()
 			for(int corner = 0; corner < 4; corner++)
 			{
 				const STile &t = getTile(x, z);
-				const bool deep = isWet(x, z) && (int(t.m_Model) == water || ((corner + t.m_R) & 3) == 0);
+				const int place = (corner + t.m_R) & 3;
+				const bool deep = (isWet(x, z) && (int(t.m_Model) == water || place == 0)) ||
+					int(t.m_Model) == causeway || (int(t.m_Model) == causewayEnd && place >= 2);
 				if(!deep) isHigh[getPoint(x, z, corner)] = true;
 			}
 

@@ -2279,7 +2279,7 @@ UStunts modifications:
 
 ./tiles:
 jump1-bridge, jump1-solid, corner2x2_insplit*, corner2x2_midsplit*, cactus, gasstation,
-wateredge4, waterpond, waterchannel*
+wateredge4, waterpond, waterchannel*, watercauseway*, *-causeway
 ------------------------
 Original author:
 	made by the program tools/maketiles.py

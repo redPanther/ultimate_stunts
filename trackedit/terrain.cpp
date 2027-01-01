@@ -56,7 +56,9 @@ const SLandTile landTiles[] = {
 	{"tiles/water1.conf", {0, 0, 0, 0}, true},
 	{"tiles/wateredge1.conf", {0, 1, 1, 1}, true},
 	{"tiles/wateredge2.conf", {1, 0, 0, 0}, true},
-	{"tiles/wateredge3.conf", {1, 1, 0, 0}, true}};
+	{"tiles/wateredge3.conf", {1, 1, 0, 0}, true},
+	{"tiles/watercauseway.conf", {0, 0, 0, 0}, true},
+	{"tiles/watercausewayend.conf", {1, 1, 0, 0}, true}};
 
 struct SPlace
 {
@@ -93,6 +95,7 @@ private:
 
 	int findTile(const CString &file) const; //-1: not loaded
 	bool isLand(const STile &tile) const;
+	bool isCauseway(const STile &tile) const { return getFile(tile).inStr("tiles/watercauseway") == 0; }
 	CString getFile(const STile &tile) const { return m_Manager.getObject(CDataObject::eTileModel, tile.m_Model)->getFilename(); }
 
 	void read(int index);
@@ -145,7 +148,7 @@ int CTerrain::findTileAt(int x, int z, int height) const
 bool CTerrain::clear(int x, int z, int height)
 {
 	const int found = findTileAt(x, z, height);
-	if(found < 0 || isLand(m_Track.m_Track[found])) return false;
+	if(found < 0 || (isLand(m_Track.m_Track[found]) && !isCauseway(m_Track.m_Track[found]))) return false;
 	height = m_Track.m_Track[found].m_Z;
 
 	const int index = z + m_Track.m_W * x;
@@ -155,14 +158,20 @@ bool CTerrain::clear(int x, int z, int height)
 
 	std::vector<STile> tiles;
 	int lowest = height;
+	bool keepsLand = place.land;
 	for(int h = 0; h < m_Track.m_H; h++)
 	{
 		const STile &tile = m_Track.m_Track[m_Track.m_H * index + h];
 		if(tile.m_Model == 0) break;
+		if(isCauseway(tile)) //it goes away with its road, and only water is left
+		{
+			keepsLand = false;
+			continue;
+		}
 		lowest = std::min(lowest, tile.m_Z);
 		if(tile.m_Z != height || isLand(tile)) tiles.push_back(tile);
 	}
-	if(!place.land && lowest == height)
+	if(!keepsLand && lowest == height)
 	{
 		std::vector<STile> land;
 		if(!addLand(place, land)) return false;
