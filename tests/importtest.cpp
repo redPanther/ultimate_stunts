@@ -544,7 +544,7 @@ static void testStuntsOnline()
 
 	//A hill of 2 x 2 squares, one below a straight road, and one below a corner
 	data = makeTR2(trk);
-	auto raise = [&data, HEIGHTS](int x, int row, int height)
+	auto raise = [&data](int x, int row, int height)
 	{ data[HEIGHTS + 31 * row + x] = height; };
 	for(int i = 0; i < 9; i++) raise(3 + i % 3, 3 + i / 3, 2);
 	check(file.load(data) && terrain(3, 3) == 0x06 && terrain(4, 4) == 0x06 && terrain(3, 5) == 0x09 && terrain(2, 3) == 0x0a && terrain(5, 5) == 0x0c &&
