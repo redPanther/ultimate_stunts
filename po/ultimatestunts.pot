@@ -1173,6 +1173,9 @@ msgstr ""
 msgid "Intel i815 workaround"
 msgstr ""
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr ""
+
 msgid "It is not possible to drive on from here"
 msgstr ""
 
@@ -2133,6 +2136,9 @@ msgid "The car brakes early, and helps you to steer."
 msgstr ""
 
 msgid "The car brakes when it is too fast for the next corner."
+msgstr ""
+
+msgid "The computer tests the track with this car..."
 msgstr ""
 
 msgid "The default. For most computers with a graphics card."

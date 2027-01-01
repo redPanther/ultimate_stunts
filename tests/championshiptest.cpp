@@ -45,6 +45,10 @@ int main(int argc, char *argv[])
 	check(c.getDrivers()[0].points == c.getDrivers()[1].points, "two drivers have the same points");
 	check(c.getRanking()[0] == 0, "then the last race decides");
 
+	c.setCar(0, "Jeep");
+	c.setCar(3, "Jeep"); //there is no such driver
+	check(c.getDrivers()[0].car == "Jeep" && c.getDrivers()[1].car == "" && c.getDrivers()[0].points > 0, "another car for the next races, with the same points");
+
 	while(!c.isFinished()) c.addResults({3, 2, 1});
 	int points = c.getDrivers()[0].points;
 	c.addResults({1, 2, 3});

@@ -1173,6 +1173,9 @@ msgstr "Indestrutível"
 msgid "Intel i815 workaround"
 msgstr "Correção para Intel i815"
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr "Ele está danificado e tem menos potência; um conserto pode ajudar."
+
 msgid "It is not possible to drive on from here"
 msgstr "Não é possível continuar dirigindo a partir daqui"
 
@@ -2134,6 +2137,9 @@ msgstr "O carro freia cedo e ajuda você a virar."
 
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "O carro freia se estiver rápido demais para a próxima curva."
+
+msgid "The computer tests the track with this car..."
+msgstr "O computador testa a pista com este carro..."
 
 msgid "The default. For most computers with a graphics card."
 msgstr "O padrão. Para a maioria das placas de vídeo."

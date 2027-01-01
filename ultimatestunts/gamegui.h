@@ -267,7 +267,8 @@ protected:
 	bool prepareMedals(CMenu *loadingMenu); //false if somebody wants to take another car
 	bool confirmCar(unsigned int player); //asks if the car can't drive on this track
 	std::set<CString> m_ConfirmedCars; //together with the track, so the same question doesn't come again
-	bool m_ChooseOtherCar = false;
+	bool m_CheckCar = false; //also without medals: in the career and the championship
+	bool m_ChooseOtherCar = false; //the result of the last race that was started
 	void giveMedals();
 	CString getCarName(const CString &file) const; //the file if it isn't known
 	void updateTrackSelect();

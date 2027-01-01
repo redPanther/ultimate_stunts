@@ -1705,15 +1705,31 @@ CString CGameGUI::viewChampionship()
 	m_GameType = LocalGame;
 	m_GameCore->m_ShowGhost = false;
 	initGameType();
+	m_CheckCar = true;
 	playGame();
+	m_CheckCar = false;
 	m_GameCore->m_ShowGhost = true;
-	if(!m_GameCore->getPlaces().empty()) //otherwise it was cancelled before the start
+	SPlayerDescr human = oldPlayers[0];
+	if(m_ChooseOtherCar)
+	{
+		const unsigned int oldCar = m_PlayerDescr[0].carIndex;
+		viewCarMenu();
+		if(m_PlayerDescr[0].carIndex != oldCar)
+		{
+			human.carIndex = m_PlayerDescr[0].carIndex;
+			human.carColor = m_PlayerDescr[0].carColor;
+			m_Championship.setCar(0, m_CarFiles[human.carIndex].fullname);
+			saveChampionship();
+		}
+	}
+	else if(!m_GameCore->getPlaces().empty()) //otherwise it was cancelled before the start
 	{
 		m_Championship.addResults(m_GameCore->getPlaces());
 		saveChampionship();
 	}
 	m_TrackFile = oldTrack;
 	m_PlayerDescr = oldPlayers;
+	m_PlayerDescr[0] = human;
 	initGameType(false, true);
 	return "championship";
 }
@@ -2022,6 +2038,7 @@ CString CGameGUI::viewCareerRaces()
 		return damaged ? "garage" : "careerraces";
 	}
 	driveCareerRace(m_CareerLeague, event);
+	if(m_ChooseOtherCar) return m_Career.getCars().size() > 1 ? "garage" : "cardealer";
 	return "careerraces";
 }
 
@@ -2072,11 +2089,13 @@ void CGameGUI::driveCareerRace(unsigned int leagueNr, unsigned int eventNr)
 	theMainConfig->setValue("simulation", "time_of_day", event.time);
 	theMainConfig->setValue("simulation", "weather", event.weather);
 	m_GameCore->m_ShowGhost = false;
+	m_CheckCar = true;
 	bool started = playSingleRace(players, CString("tracks/") + event.track + ".track", event.stunts);
+	m_CheckCar = false;
 	m_GameCore->m_ShowGhost = true;
 	theMainConfig->setValue("simulation", "time_of_day", oldTime == "" ? CString("track") : oldTime);
 	theMainConfig->setValue("simulation", "weather", oldWeather == "" ? CString("track") : oldWeather);
-	if(!started) return;
+	if(!started || m_ChooseOtherCar) return;
 
 	CGameCore::SResult result = m_GameCore->getResults()[0];
 	unsigned int place = result.finished ? m_GameCore->getPlaces()[0] : 0;
@@ -2990,6 +3009,7 @@ CPlayer *CGameGUI::createComputerPlayer(const CString &name, float skill) const
 
 CString CGameGUI::playGame()
 {
+	m_ChooseOtherCar = false;
 	if(m_GameCore->hasScene()) m_GameCore->initLocalGame(m_TrackFile);
 	if(!load())
 	{
@@ -2997,7 +3017,6 @@ CString CGameGUI::playGame()
 		unload();
 		if(m_ChooseOtherCar)
 		{
-			m_ChooseOtherCar = false;
 			m_AfterCarMenu = "startgrid";
 			return "carmenu";
 		}
@@ -3043,6 +3062,11 @@ bool CGameGUI::load()
 		}
 
 	if(m_GiveMedals && !prepareMedals(loadingMenu)) return false;
+	if(m_CheckCar)
+	{
+		m_MedalConditions = m_GameCore->getConditionsText();
+		if(!confirmCar(0)) return false;
+	}
 
 	loadGearbox();
 	if(m_ContinueTime >= 0.0)
@@ -3189,10 +3213,19 @@ bool CGameGUI::prepareMedals(CMenu *loadingMenu)
 
 bool CGameGUI::confirmCar(unsigned int player)
 {
-	const SCarFile &car = m_CarFiles[m_PlayerDescr[player].carIndex];
-	const CString key = m_TrackFile + " " + car.filename;
+	const SPlayerDescr &p = m_PlayerDescr[player];
+	const SCarFile &car = m_CarFiles[p.carIndex];
+	CCarRuleStatus status;
+	status.m_Damage = p.damage;
+	const float power = p.power * status.getPowerFactor();
+	const CString key = m_TrackFile + " " + car.filename + CString().format(" %.2f %.2f", 40, power, p.grip);
 	if(m_ConfirmedCars.count(key) > 0) return true;
-	if(m_Medals.isSuitable(m_TrackFile, car.filename, SHandling::fromConfig().getFileSuffix(), m_MedalConditions))
+
+	//This can take up to half a minute for the slowest cars
+	((CMenu *)m_LoadingPage.m_Widgets[0])->m_Lines[0] = _("The computer tests the track with this car...");
+	onRedraw();
+	m_WinSys->swapBuffers();
+	if(m_Medals.isSuitable(m_TrackFile, car.filename, SHandling::fromConfig().getFileSuffix(), m_MedalConditions, power, p.grip))
 	{
 		m_ConfirmedCars.insert(key);
 		return true;
@@ -3200,7 +3233,9 @@ bool CGameGUI::confirmCar(unsigned int player)
 
 	CString text = CString().format(_("This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."), 400, car.fullname.c_str());
 	const int speed = 3.6 * CCarPerformance::calculate(car.filename).topSpeed + 0.5;
-	if(speed < 150) text += " " + CString().format(_("Its top speed is %d km/h, and many ramps need at least 120 km/h."), 200, speed);
+	if(power < p.power && m_Medals.isSuitable(m_TrackFile, car.filename, SHandling::fromConfig().getFileSuffix(), m_MedalConditions, p.power, p.grip))
+		text += " " + CString(_("It is damaged and has less power; a repair could help."));
+	else if(speed < 150 && p.power == 1.0f) text += " " + CString().format(_("Its top speed is %d km/h, and many ramps need at least 120 km/h."), 200, speed);
 	bool cancelled = false;
 	if(showYNMessageBox(text + " " + _("Drive anyway?"), &cancelled) && !cancelled)
 	{

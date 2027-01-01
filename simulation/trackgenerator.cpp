@@ -449,7 +449,8 @@ bool CTrackGenerator::save(const CString &filename) const
 	return true;
 }
 
-float CTrackGenerator::test(const CString &filename, float maxTime, const CString &carFile, float skill, const CString &conditions)
+float CTrackGenerator::test(const CString &filename, float maxTime, const CString &carFile, float skill, const CString &conditions,
+	float power, float grip)
 {
 	CWorld *oldWorld = theWorld; //a new game creates its own one
 	float ret = -1.0;
@@ -463,6 +464,8 @@ float CTrackGenerator::test(const CString &filename, float maxTime, const CStrin
 		CObjectChoice choice;
 		choice.m_Filename = carFile;
 		choice.m_PlayerName = "test";
+		if(power != 1.0f) choice.m_Parameters.setValue("power", power);
+		if(grip != 1.0f) choice.m_Parameters.setValue("grip", grip);
 		if(game.addPlayer(&player, choice) && game.readyAndLoad())
 		{
 			game.setStartTime();

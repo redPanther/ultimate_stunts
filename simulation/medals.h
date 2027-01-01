@@ -57,8 +57,8 @@ public:
 	SMedalTimes getKnownTimes(const CString &track, const CString &car, const CString &handling, const CString &conditions) const;
 
 	//False if the computer can't finish with this car, but with a strong one: for example if it is too slow for a ramp.
-	//This can take some seconds.
-	bool isSuitable(const CString &track, const CString &car, const CString &handling, const CString &conditions);
+	//This can take some seconds. power and grip: of a tuned or damaged car
+	bool isSuitable(const CString &track, const CString &car, const CString &handling, const CString &conditions, float power = 1.0, float grip = 1.0);
 
 	//Returns the medal for this time, which may be worse than an earlier one
 	EMedal addTime(const CString &track, const CString &car, const CString &handling, const CString &conditions, float time, unsigned int driver = 1);

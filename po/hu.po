@@ -1173,6 +1173,9 @@ msgstr "Elpusztíthatatlan"
 msgid "Intel i815 workaround"
 msgstr "Intel i815 hibakerülés"
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr "Sérült, és kisebb a teljesítménye; egy javítás segíthet."
+
 msgid "It is not possible to drive on from here"
 msgstr "Innen nem lehet továbbvezetni"
 
@@ -2134,6 +2137,9 @@ msgstr "Az autó korán fékez, és segít kormányozni."
 
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "Az autó fékez, ha túl gyors a következő kanyarhoz."
+
+msgid "The computer tests the track with this car..."
+msgstr "A számítógép kipróbálja a pályát ezzel az autóval..."
 
 msgid "The default. For most computers with a graphics card."
 msgstr "Alapbeállítás. A legtöbb videokártyához."

@@ -106,6 +106,11 @@ CString CChampionship::getTrackFile() const
 	return CString("tracks/") + getCup().tracks[isFinished() ? 0 : m_Race] + ".track";
 }
 
+void CChampionship::setCar(unsigned int driver, const CString &car)
+{
+	if(driver < m_Drivers.size()) m_Drivers[driver].car = car;
+}
+
 void CChampionship::addResults(const std::vector<unsigned int> &places)
 {
 	if(isFinished()) return;
