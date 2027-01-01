@@ -329,7 +329,6 @@ void CSound::update()
 #endif
 
 	//Objects:
-	float landing = 0.0; //m/s, of the current car
 	for(unsigned int i = 0; i < m_SoundWorld->m_Channels.size(); i++)
 	{
 		CSoundObj *chn = m_SoundWorld->m_Channels[i];
@@ -437,15 +436,6 @@ void CSound::update()
 					chn->m_Pressed = inWater;
 					break;
 				}
-				case CSoundObj::eLanding:
-				{
-					landing = chn->m_Landing.update(*theCar, theWorld->m_Lastdt);
-					if(theWorld->m_Detector.getWaterDepth(theCar->m_Position) > 0.0) landing = 0.0; //that is a splash
-					if(landing <= 0.0) break;
-					chn->setVolume(int(std::min(1.0, 0.25 + 0.03 * (landing - 3.0)) * m_SoundVolume));
-					chn->playOnce();
-					break;
-				}
 				case CSoundObj::eCrash:
 				case CSoundObj::eFatalCrash:
 					if(o->m_AllCollisions.size() != 0)
@@ -468,9 +458,7 @@ void CSound::update()
 								fatal = true;
 						}
 
-						//These have their own sounds. A wall that is hit harder than the ground can be heard, too.
-						const bool otherSound = fatal || 5.0 * intensity < landing;
-						if(chn->m_SoundType == CSoundObj::eCrash && !otherSound)
+						if(chn->m_SoundType == CSoundObj::eCrash && !fatal) //an accident has its own sound
 						{
 							if(intensity > 1.0) intensity = 1.0;
 							float newVolume = 1.0 * intensity;

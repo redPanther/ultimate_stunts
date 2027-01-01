@@ -55,7 +55,6 @@ bool CSoundWorld::loadObjects()
 		load("sounds/impact_soft.wav", "sounds/1990/impact_soft.wav")};
 	for(int i = 0; i < 4; i++) m_Impacts[i] = (CSndSample *)getObject(CDataObject::eSample, impactIDs[i]);
 	unsigned int fatalcrashsoundID = load("sounds/crash.wav", "sounds/1990/crash.wav");
-	unsigned int landingsoundID = load("sounds/landing.wav", "sounds/1990/landing.wav");
 	unsigned int skidsoundID = load("cars/generic/skid.wav", "sounds/1990/skid.wav");
 	unsigned int metalskidsoundID = load("cars/generic/skid_metal.wav", "sounds/1990/scrape.wav");
 	unsigned int hornsoundID = isAprilFoolsDay() ? loadObject("sounds/quack.wav", CParamList(), CDataObject::eSample) : load("sounds/horn.wav", "sounds/1990/horn.wav");
@@ -116,13 +115,6 @@ bool CSoundWorld::loadObjects()
 			so->setSample((CSndSample *)getObject(CDataObject::eSample, metalskidsoundID));
 			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
 			so->m_SoundType = CSoundObj::eWallSkid;
-			m_Channels.push_back(so);
-		}
-		{ //landing; before the crash sound, which is silent then
-			CSoundObj *so = new CSoundObj(i, false);
-			so->setSample((CSndSample *)getObject(CDataObject::eSample, landingsoundID));
-			so->setPosVel(CVector(0, 0, 0), CVector(0, 0, 0));
-			so->m_SoundType = CSoundObj::eLanding;
 			m_Channels.push_back(so);
 		}
 		{ //crash sound

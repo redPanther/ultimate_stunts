@@ -27,7 +27,6 @@
 #endif
 
 #include "cstring.h"
-#include "landingwatcher.h"
 #include "vector.h"
 #include "sndsample.h"
 
@@ -59,7 +58,6 @@ public:
 		eGenerator, //an electric car that brakes
 		eSkid,
 		eWallSkid,
-		eLanding,
 		eCrash,
 		eFatalCrash,
 		eHorn,
@@ -69,7 +67,6 @@ public:
 	} m_SoundType;
 
 	bool m_Pressed = false; //of a horn. Or of a splash: the car is in the water
-	CLandingWatcher m_Landing;
 	float m_SmoothPitch = 0.0, m_SmoothVolume = 0.0; //of an engine
 
 protected:
