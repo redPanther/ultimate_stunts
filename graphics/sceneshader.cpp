@@ -178,7 +178,7 @@ void main()
 			r = normalize(r);
 		}
 		float m = 2.0 * sqrt(r.x*r.x + r.y*r.y + (r.z+1.0)*(r.z+1.0));
-		color.rgb = texture2D(tex, r.xy / m + 0.5).rgb;
+		color.rgb = texture2D(tex, r.xy / m + 0.5).rgb * gl_LightModel.ambient.rgb; //see CReflection::enable()
 
 		//Surfaces reflect more when you look along them
 		float fresnel = pow(1.0 - clamp(dot(n, toEye), 0.0, 1.0), 3.0);
