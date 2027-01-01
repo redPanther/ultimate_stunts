@@ -1,5 +1,5 @@
 /***************************************************************************
-                          tunnelrooftest.cpp  -  A car that lands on a tunnel stays there
+                          tunnelrooftest.cpp  -  Cars don't fall through tunnels, or into bridges
                              -------------------
     copyright            : (C) 2026 by the Ultimate Stunts developers
  ***************************************************************************/
@@ -87,7 +87,7 @@ int main(int argc, char *argv[])
 	{
 		const char *tile;
 		float roof;
-	} tunnels[] = {{"tunnels", 15.0}, {"tunnelhoriz", 9.8}};
+	} tunnels[] = {{"tunnels", 15.0}, {"tunnelhoriz", 9.8}, {"bridgehoriz1", 0.0}}; //the road on the bridge is another tile
 
 	int failures = 0;
 	for(const auto &tunnel : tunnels)
@@ -111,6 +111,7 @@ int main(int argc, char *argv[])
 			const CVector begin(3 * TILE, 0.0, (LAST_TUNNEL + 0.3) * TILE);
 			for(bool above : {true, false})
 			{
+				if(above && tunnel.roof <= 0.0) continue;
 				car->m_Position = begin + CVector(0.0, above ? tunnel.roof + 4.0 : 0.5, 0.0);
 				car->m_OrientationMatrix = orientation;
 				car->m_Velocity = CVector(0.0, above ? -10.0 : 0.0, -40.0);
@@ -123,7 +124,7 @@ int main(int argc, char *argv[])
 					highest = std::max<float>(highest, car->m_Position.y);
 				}
 				const float distance = begin.z - car->m_Position.z;
-				const bool ok = distance > 60.0 && (above ? lowest > tunnel.roof - 0.5 : highest < 3.0);
+				const bool ok = distance > 60.0 && (above ? lowest > tunnel.roof - 0.5 : highest < 3.0 && lowest > -1.0);
 				if(!ok) failures++;
 				printf("%-4s %-12s %-22s %s: %.0f m, height %.2f to %.2f m\n", ok ? "ok" : "FAIL", tunnel.tile, file.c_str(), above ? "on the roof" : "inside", distance, lowest, highest);
 			}
