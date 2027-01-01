@@ -154,9 +154,6 @@ msgstr "Ismeretlen"
 msgid "Anti-aliasing. Works after restarting the game."
 msgstr "Élsimítás. A játék újraindítása után lép életbe."
 
-msgid "Apply"
-msgstr "Alkalmaz"
-
 msgid "Applying the new value failed"
 msgstr "Az új érték alkalmazása sikertelen"
 
@@ -452,14 +449,38 @@ msgstr "Klasszikus"
 msgid "Clear"
 msgstr "Derült"
 
+msgid "Click in the view to add the tile to what is there (Insert)"
+msgstr "Kattints a nézetbe, hogy az elemet a meglévőhöz add (Insert)"
+
+msgid "Click in the view to delete something (X)"
+msgstr "Kattints a nézetbe a törléshez (X)"
+
+msgid "Click in the view to lower the land (Shift + Page down)"
+msgstr "Kattints a nézetbe a talaj süllyesztéséhez (Shift + Page down)"
+
+msgid "Click in the view to place the tile (Enter)"
+msgstr "Kattints a nézetbe az elem lerakásához (Enter)"
+
+msgid "Click in the view to raise the land (Shift + Page up)"
+msgstr "Kattints a nézetbe a talaj emeléséhez (Shift + Page up)"
+
+msgid "Click: delete   Esc: back to placing tiles"
+msgstr "Kattintás: törlés   Esc: vissza a lerakáshoz"
+
 msgid "Click: leaves the race. Page up: one place forward"
 msgstr "Kattintás: kiszáll. Page Up: egy hellyel előrébb"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
-msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (ki)   Tab: másik elem   Del: törlés"
+msgid "Click: lower the land   Esc: back to placing tiles"
+msgstr "Kattintás: talaj süllyesztése   Esc: vissza a lerakáshoz"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
-msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (be)   Tab: másik elem   Del: törlés"
+msgid "Click: place   R: rotate   A: automatic (off)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Kattintás: lerakás   R: forgatás   A: automatikus (ki)   C: elem felvétele   X: törlés   0-9: gyakori elemek"
+
+msgid "Click: place   R: rotate   A: automatic (on)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Kattintás: lerakás   R: forgatás   A: automatikus (be)   C: elem felvétele   X: törlés   0-9: gyakori elemek"
+
+msgid "Click: raise the land   Esc: back to placing tiles"
+msgstr "Kattintás: talaj emelése   Esc: vissza a lerakáshoz"
 
 msgid "Click: the first driver starts here"
 msgstr "Kattintás: az első versenyző innen indul"
@@ -1281,9 +1302,6 @@ msgstr "Alacsony"
 msgid "Lower"
 msgstr "Süllyesztés"
 
-msgid "Lower the land (Shift + Page down)"
-msgstr "A talaj süllyesztése (Shift + Page Down)"
-
 msgid "Manual"
 msgstr "Kézi"
 
@@ -1540,6 +1558,9 @@ msgstr "Cső"
 msgid "Pipe entrance"
 msgstr "Cső, bejárat"
 
+msgid "Place"
+msgstr "Lerakás"
+
 #, c-format
 msgid "Place %d"
 msgstr "%d. hely"
@@ -1627,9 +1648,6 @@ msgstr "Eső"
 
 msgid "Raise"
 msgstr "Emelés"
-
-msgid "Raise the land (Shift + Page up)"
-msgstr "A talaj emelése (Shift + Page Up)"
 
 msgid "Ramp of a bridge"
 msgstr "Híd rámpája"
@@ -1727,6 +1745,9 @@ msgstr "Közlekedési táblák"
 
 msgid "Rotate"
 msgstr "Forgatás"
+
+msgid "Rotate the tile (R)"
+msgstr "Elem forgatása (R)"
 
 msgid "Rules"
 msgstr "Szabályok"
@@ -2556,6 +2577,9 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Add a player"
 #~ msgstr "Játékos hozzáadása"
 
+#~ msgid "Apply"
+#~ msgstr "Alkalmaz"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automata sebességváltó"
 
@@ -2570,6 +2594,12 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autó előnézete a menüben"
+
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+#~ msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (ki)   Tab: másik elem   Del: törlés"
+
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+#~ msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (be)   Tab: másik elem   Del: törlés"
 
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Kattintás: mozgatás   Újra: lerakás   R: forgatás   Tab: másik elem   Del: törlés   Görgő: nagyítás"
@@ -2628,6 +2658,9 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Like in 1990"
 #~ msgstr "Mint 1990-ben"
 
+#~ msgid "Lower the land (Shift + Page down)"
+#~ msgstr "A talaj süllyesztése (Shift + Page Down)"
+
 #~ msgid "Main menu"
 #~ msgstr "Főmenü"
 
@@ -2657,6 +2690,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Quick race"
 #~ msgstr "Gyors verseny"
+
+#~ msgid "Raise the land (Shift + Page up)"
+#~ msgstr "A talaj emelése (Shift + Page Up)"
 
 #~ msgid "Remove unused tiles"
 #~ msgstr "Használaton kívüli pályadarabok eltávolítása"

@@ -154,9 +154,6 @@ msgstr "Anônimo"
 msgid "Anti-aliasing. Works after restarting the game."
 msgstr "Antisserrilhado. Funciona após reiniciar o jogo."
 
-msgid "Apply"
-msgstr "Aplicar"
-
 msgid "Applying the new value failed"
 msgstr "Falha ao aplicar o novo valor"
 
@@ -452,14 +449,38 @@ msgstr "Clássico"
 msgid "Clear"
 msgstr "Limpo"
 
+msgid "Click in the view to add the tile to what is there (Insert)"
+msgstr "Clique na vista para adicionar a peça ao que já existe (Insert)"
+
+msgid "Click in the view to delete something (X)"
+msgstr "Clique na vista para apagar algo (X)"
+
+msgid "Click in the view to lower the land (Shift + Page down)"
+msgstr "Clique na vista para baixar o terreno (Shift + Page down)"
+
+msgid "Click in the view to place the tile (Enter)"
+msgstr "Clique na vista para colocar a peça (Enter)"
+
+msgid "Click in the view to raise the land (Shift + Page up)"
+msgstr "Clique na vista para elevar o terreno (Shift + Page up)"
+
+msgid "Click: delete   Esc: back to placing tiles"
+msgstr "Clique: apagar   Esc: voltar a colocar peças"
+
 msgid "Click: leaves the race. Page up: one place forward"
 msgstr "Clique: sai da corrida. Page up: um lugar à frente"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
-msgstr "Clique: mover   De novo: colocar   R: girar   A: automático (não)   Tab: outra peça   Del: apagar"
+msgid "Click: lower the land   Esc: back to placing tiles"
+msgstr "Clique: baixar o terreno   Esc: voltar a colocar peças"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
-msgstr "Clique: mover   De novo: colocar   R: girar   A: automático (sim)   Tab: outra peça   Del: apagar"
+msgid "Click: place   R: rotate   A: automatic (off)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Clique: colocar   R: girar   A: automático (não)   C: pegar a peça   X: apagar   0-9: peças comuns"
+
+msgid "Click: place   R: rotate   A: automatic (on)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Clique: colocar   R: girar   A: automático (sim)   C: pegar a peça   X: apagar   0-9: peças comuns"
+
+msgid "Click: raise the land   Esc: back to placing tiles"
+msgstr "Clique: elevar o terreno   Esc: voltar a colocar peças"
 
 msgid "Click: the first driver starts here"
 msgstr "Clique: o primeiro piloto larga daqui"
@@ -1281,9 +1302,6 @@ msgstr "Baixa"
 msgid "Lower"
 msgstr "Baixar"
 
-msgid "Lower the land (Shift + Page down)"
-msgstr "Baixar o terreno (Shift + Page Down)"
-
 msgid "Manual"
 msgstr "Manual"
 
@@ -1540,6 +1558,9 @@ msgstr "Tubo"
 msgid "Pipe entrance"
 msgstr "Tubo, entrada"
 
+msgid "Place"
+msgstr "Colocar"
+
 #, c-format
 msgid "Place %d"
 msgstr "Lugar %d"
@@ -1627,9 +1648,6 @@ msgstr "Chuva"
 
 msgid "Raise"
 msgstr "Elevar"
-
-msgid "Raise the land (Shift + Page up)"
-msgstr "Elevar o terreno (Shift + Page Up)"
 
 msgid "Ramp of a bridge"
 msgstr "Rampa de ponte"
@@ -1727,6 +1745,9 @@ msgstr "Placas de trânsito"
 
 msgid "Rotate"
 msgstr "Girar"
+
+msgid "Rotate the tile (R)"
+msgstr "Girar a peça (R)"
 
 msgid "Rules"
 msgstr "Regras"
@@ -2558,6 +2579,9 @@ msgstr "o caminho não está completo"
 #~ msgid "Add a player"
 #~ msgstr "Adicionar um jogador"
 
+#~ msgid "Apply"
+#~ msgstr "Aplicar"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Câmbio automático"
 
@@ -2572,6 +2596,12 @@ msgstr "o caminho não está completo"
 
 #~ msgid "Car preview in the menu"
 #~ msgstr "Prévia do carro no menu"
+
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+#~ msgstr "Clique: mover   De novo: colocar   R: girar   A: automático (não)   Tab: outra peça   Del: apagar"
+
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+#~ msgstr "Clique: mover   De novo: colocar   R: girar   A: automático (sim)   Tab: outra peça   Del: apagar"
 
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Clique: mover   De novo: colocar   R: girar   Tab: outro tile   Del: apagar   Roda: zoom"
@@ -2630,6 +2660,9 @@ msgstr "o caminho não está completo"
 #~ msgid "Like in 1990"
 #~ msgstr "Como em 1990"
 
+#~ msgid "Lower the land (Shift + Page down)"
+#~ msgstr "Baixar o terreno (Shift + Page Down)"
+
 #~ msgid "Main menu"
 #~ msgstr "Menu Principal"
 
@@ -2662,6 +2695,9 @@ msgstr "o caminho não está completo"
 
 #~ msgid "Quick race"
 #~ msgstr "Corrida rápida"
+
+#~ msgid "Raise the land (Shift + Page up)"
+#~ msgstr "Elevar o terreno (Shift + Page Up)"
 
 #~ msgid "Remove unused tiles"
 #~ msgstr "Remover peças não utilizadas"

@@ -57,6 +57,7 @@ public:
 	bool m_ShowLabels = false;
 
 	CIconList::eIconID m_Selected;
+	CIconList::eIconID m_Active = CIconList::eNone; //the tool that is used now
 	CString m_Description;
 
 private:

@@ -80,6 +80,8 @@ public:
 	CTerrain(CEditTrack &track, CDataManager &manager) : m_Track(track), m_Manager(manager) {}
 	bool change(int x, int z, int step, int &height);
 	std::vector<SLandHeights> getHeights();
+	int findTileAt(int x, int z, int height) const;
+	bool clear(int x, int z, int height);
 	bool m_TooDeep = false;
 
 private:
@@ -90,12 +92,14 @@ private:
 	int m_Step = 1;
 
 	int findTile(const CString &file) const; //-1: not loaded
+	bool isLand(const STile &tile) const;
 	CString getFile(const STile &tile) const { return m_Manager.getObject(CDataObject::eTileModel, tile.m_Model)->getFilename(); }
 
 	void read(int index);
 	void move(int index, int corner, int level);
 	void moveNeighbours(int index);
-	template<class F> void forNeighbours(int index, int corner, F function) const;
+	template <class F>
+	void forNeighbours(int index, int corner, F function) const;
 	bool canBeWet(const SPlace &place) const;
 	bool touchesWater(int index, int level, bool onlyChanged = false) const;
 	bool letWaterIn(int index);
@@ -114,6 +118,63 @@ int CTerrain::findTile(const CString &file) const
 	return -1;
 }
 
+bool CTerrain::isLand(const STile &tile) const
+{
+	const CString file = getFile(tile);
+	return std::any_of(std::begin(landTiles), std::end(landTiles), [&](const SLandTile &t)
+		{ return file == t.file; });
+}
+
+int CTerrain::findTileAt(int x, int z, int height) const
+{
+	if(x < 0 || z < 0 || x >= m_Track.m_L || z >= m_Track.m_W) return -1;
+	const int begin = m_Track.m_H * (z + m_Track.m_W * x);
+	int ret = -1, best = -1;
+	for(int i = begin; i < begin + m_Track.m_H; i++)
+	{
+		const STile &tile = m_Track.m_Track[i];
+		if(tile.m_Model == 0) break;
+		const int score = (isLand(tile) ? 0 : 2) + (tile.m_Z == height ? 1 : 0);
+		if(score < best) continue;
+		best = score;
+		ret = i;
+	}
+	return ret;
+}
+
+bool CTerrain::clear(int x, int z, int height)
+{
+	const int found = findTileAt(x, z, height);
+	if(found < 0 || isLand(m_Track.m_Track[found])) return false;
+	height = m_Track.m_Track[found].m_Z;
+
+	const int index = z + m_Track.m_W * x;
+	m_Places.assign(m_Track.m_L * m_Track.m_W, SPlace());
+	read(index);
+	SPlace &place = m_Places[index];
+
+	std::vector<STile> tiles;
+	int lowest = height;
+	for(int h = 0; h < m_Track.m_H; h++)
+	{
+		const STile &tile = m_Track.m_Track[m_Track.m_H * index + h];
+		if(tile.m_Model == 0) break;
+		lowest = std::min(lowest, tile.m_Z);
+		if(tile.m_Z != height || isLand(tile)) tiles.push_back(tile);
+	}
+	if(!place.land && lowest == height)
+	{
+		std::vector<STile> land;
+		if(!addLand(place, land)) return false;
+		tiles.insert(tiles.begin(), land.begin(), land.end());
+	}
+	m_Track.setHeight(std::max(m_Track.m_H, int(tiles.size())));
+	STile empty;
+	empty.m_Model = empty.m_R = empty.m_Z = 0;
+	for(int h = 0; h < m_Track.m_H; h++) m_Track.m_Track[m_Track.m_H * index + h] = h < int(tiles.size()) ? tiles[h] : empty;
+	return true;
+}
+
 void CTerrain::read(int index)
 {
 	SPlace &place = m_Places[index];
@@ -124,7 +185,8 @@ void CTerrain::read(int index)
 		const STile &tile = m_Track.m_Track[m_Track.m_H * index + h];
 		if(tile.m_Model == 0) break;
 		const CString file = getFile(tile);
-		const SLandTile *type = std::find_if(std::begin(landTiles), std::end(landTiles), [&](const SLandTile &t) { return file == t.file; });
+		const SLandTile *type = std::find_if(std::begin(landTiles), std::end(landTiles), [&](const SLandTile &t)
+			{ return file == t.file; });
 		if(type == std::end(landTiles))
 		{
 			place.tiles.push_back(tile);
@@ -147,7 +209,8 @@ void CTerrain::read(int index)
 		for(int i = 0; i < 4; i++) place.corners[i] = std::max(high[i], low);
 	else if(!place.tiles.empty())
 	{
-		const STile &base = *std::min_element(place.tiles.begin(), place.tiles.end(), [](const STile &a, const STile &b) { return a.m_Z < b.m_Z; });
+		const STile &base = *std::min_element(place.tiles.begin(), place.tiles.end(), [](const STile &a, const STile &b)
+			{ return a.m_Z < b.m_Z; });
 		const bool slope = getFile(base).mid(0, 14) == "tiles/roaddiag";
 		for(int i = 0; i < 4; i++) place.corners[getCorner(i, base.m_R)] = base.m_Z + (slope && i < 2 ? 1 : 0);
 	}
@@ -160,7 +223,7 @@ void CTerrain::read(int index)
 }
 
 //The other tiles that have the same corner
-template<class F>
+template <class F>
 void CTerrain::forNeighbours(int index, int corner, F function) const
 {
 	const int x = index / m_Track.m_W + (corner == 1 || corner == 2 ? 1 : 0), z = index % m_Track.m_W + (corner >= 2 ? 1 : 0);
@@ -198,7 +261,8 @@ void CTerrain::moveNeighbours(int index)
 		if(!place.moved[i]) continue;
 		place.moved[i] = false;
 		const int level = place.corners[i];
-		forNeighbours(index, i, [&](int other, int corner) { move(other, corner, level); });
+		forNeighbours(index, i, [&](int other, int corner)
+			{ move(other, corner, level); });
 	}
 }
 
@@ -216,8 +280,7 @@ bool CTerrain::touchesWater(int index, int level, bool onlyChanged) const
 			forNeighbours(index, i, [&](int other, int corner)
 				{
 					const SPlace &o = m_Places[other];
-					if(o.wet && o.water == level && o.corners[corner] == level && (!onlyChanged || o.isChanged())) ret = true;
-				});
+					if(o.wet && o.water == level && o.corners[corner] == level && (!onlyChanged || o.isChanged())) ret = true; });
 	return ret;
 }
 
@@ -239,8 +302,7 @@ bool CTerrain::letWaterIn(int index)
 						const SPlace &o = m_Places[other];
 						if(known[other] || o.wet || o.empty || o.corners[corner] != level || o.getLow() != level || !canBeWet(o)) return;
 						known[other] = true;
-						found.push_back(other);
-					});
+						found.push_back(other); });
 	}
 	if(!water) return false;
 	bool changed = false;
@@ -298,8 +360,7 @@ void CTerrain::flood()
 				forNeighbours(index, i, [&](int other, int corner)
 					{
 						const SPlace &o = m_Places[other];
-						if(!o.wet && o.land && o.corners[corner] == place.water) queue.push_back(other);
-					});
+						if(!o.wet && o.land && o.corners[corner] == place.water) queue.push_back(other); });
 	}
 }
 
@@ -461,7 +522,8 @@ bool CTerrain::apply()
 	{
 		if(!m_Places[i].isChanged()) continue;
 		if(!getTiles(m_Places[i], result[i])) return false;
-		std::stable_sort(result[i].begin(), result[i].end(), [](const STile &a, const STile &b) { return a.m_Z < b.m_Z; });
+		std::stable_sort(result[i].begin(), result[i].end(), [](const STile &a, const STile &b)
+			{ return a.m_Z < b.m_Z; });
 		needed = std::max(needed, (unsigned int)result[i].size());
 	}
 	m_Track.setHeight(needed);
@@ -489,6 +551,21 @@ bool changeTerrain(CEditTrack &track, CDataManager &manager, int x, int z, int s
 std::vector<SLandHeights> getLandHeights(CEditTrack &track, CDataManager &manager)
 {
 	return CTerrain(track, manager).getHeights();
+}
+
+int findTileAt(CEditTrack &track, CDataManager &manager, int x, int z, int height)
+{
+	return CTerrain(track, manager).findTileAt(x, z, height);
+}
+
+bool clearPlace(CEditTrack &track, CDataManager &manager, int x, int z, int height)
+{
+	return CTerrain(track, manager).clear(x, z, height);
+}
+
+bool CClearAction::doAction(CEditTrack *track) const
+{
+	return clearPlace(*track, *theTrackDocument->m_DataManager, m_X, m_Z, m_Height);
 }
 
 bool CTerrainAction::doAction(CEditTrack *track) const

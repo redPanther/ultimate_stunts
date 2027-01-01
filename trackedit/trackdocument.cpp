@@ -15,6 +15,9 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
+#include <cmath>
+
 #include "usmacros.h"
 #include "timer.h"
 
@@ -56,9 +59,9 @@ CEditTrack *CTrackDocument::getCurrentTrack()
 
 CEditTrack *CTrackDocument::getDisplayedTrack()
 {
-	unsigned int time = (unsigned int)(4.0 * CTimer().getTime());
-
-	if(time & 1)
+	//It blinks, and is visible at once after every movement
+	const float time = CTimer().getTime() - m_PreviewTime;
+	if(time < 0.0 || fmod(time, 0.75) < 0.5)
 		return m_FutureTrack;
 
 	return getCurrentTrack();
@@ -89,6 +92,7 @@ void CTrackDocument::applyAction()
 
 	//Take current track as starting point
 	*m_FutureTrack = *getCurrentTrack();
+	m_PreviewTime = CTimer().getTime();
 	m_DataManager->setWinter(m_FutureTrack->m_Environment.m_Winter);
 
 	if(m_Action == nullptr) return;
@@ -108,6 +112,15 @@ void CTrackDocument::commitAction()
 
 	//Maybe the action can be done again:
 	applyAction();
+}
+
+bool CTrackDocument::changesTiles() const
+{
+	const CEditTrack &now = m_UndoHistory[m_UndoIndex];
+	return now.m_H != m_FutureTrack->m_H ||
+		!std::equal(now.m_Track.begin(), now.m_Track.end(), m_FutureTrack->m_Track.begin(), m_FutureTrack->m_Track.end(),
+			[](const STile &a, const STile &b)
+			{ return a.m_Model == b.m_Model && a.m_Z == b.m_Z && a.m_R == b.m_R; });
 }
 
 void CTrackDocument::undo()

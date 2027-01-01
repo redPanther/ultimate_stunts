@@ -203,8 +203,10 @@ int main(int argc, char *argv[])
 		manager.loadObject(file, CParamList(), CDataObject::eTileModel);
 	const CEditTrack flat = track;
 	int height = 0;
-	auto change = [&](int x, int z, int step) { return changeTerrain(track, manager, x, z, step, height); };
-	auto at = [&](int x, int z) { return describe(track, manager, x, z); };
+	auto change = [&](int x, int z, int step)
+	{ return changeTerrain(track, manager, x, z, step, height); };
+	auto at = [&](int x, int z)
+	{ return describe(track, manager, x, z); };
 
 	check(getNumGaps(track, manager) == 0, "flat land has no gaps");
 	check(change(5, 5, 1) && height == 1 && at(5, 5) == "horiz/0/1", "raise");
@@ -230,6 +232,33 @@ int main(int argc, char *argv[])
 	setTile(track, manager, 5, 5, "tiles/church.conf", 1);
 	check(change(5, 5, 1) && at(5, 5) == "church/1/1", "a building is raised with the land");
 	check(!change(5, 4, -1), "a building can't become a slope");
+
+	//Clearing a place leaves no holes
+	check(clearPlace(track, manager, 5, 5, 1) && at(5, 5) == "horiz/0/1", "there is grass where the building was");
+	check(!clearPlace(track, manager, 5, 5, 1) && at(5, 5) == "horiz/0/1", "land can't be removed");
+	check(!clearPlace(track, manager, -1, 5, 0) && !clearPlace(track, manager, 5, track.m_W, 0), "nothing outside the track");
+	track = flat;
+	setTile(track, manager, 5, 5, "tiles/roaddiag.conf", 1);
+	check(clearPlace(track, manager, 5, 5, 0) && at(5, 5) == "diag2/1/0" && getNumGaps(track, manager) > 0, "a slope stays a slope");
+	track = flat;
+	track.setHeight(3);
+	{
+		STile tile;
+		tile.m_Model = manager.loadObject("tiles/pinetree.conf", CParamList(), CDataObject::eTileModel);
+		tile.m_R = 0;
+		tile.m_Z = 0;
+		STile *place = &track.m_Track[track.m_H * (5 + track.m_W * 5)];
+		place[1] = tile;
+		tile.m_Model = manager.loadObject("tiles/bridgeroad1.conf", CParamList(), CDataObject::eTileModel);
+		tile.m_Z = 2;
+		place[2] = tile;
+		const int first = track.m_H * (5 + track.m_W * 5);
+		check(findTileAt(track, manager, 5, 5, 0) == first + 1, "finds the tree on the grass");
+		check(findTileAt(track, manager, 5, 5, 2) == first + 2 && findTileAt(track, manager, 5, 5, 1) == first + 2, "finds the bridge above it");
+		check(findTileAt(track, manager, 6, 5, 7) == track.m_H * (5 + track.m_W * 6), "finds the grass if there is nothing else");
+		check(clearPlace(track, manager, 5, 5, 0) && findTileAt(track, manager, 5, 5, 0) == first + 1, "removes only the tree");
+		check(clearPlace(track, manager, 5, 5, 0) && at(5, 5) == "horiz/0/0", "and then the bridge");
+	}
 
 	//Water, as deep as in other tracks
 	track = flat;

@@ -52,6 +52,7 @@ public:
 
 	void applyAction(); //applies the active action to m_FutureTrack
 	void commitAction(); //actually does the action
+	bool changesTiles() const; //or is everything there already?
 	CAction *m_Action; //memory-managed from the outside
 	void setNewAction(const CAction *a)
 	{
@@ -83,6 +84,7 @@ protected:
 	int m_SavedIndex = 0; //-1: not in the history
 
 	CEditTrack *m_FutureTrack;
+	float m_PreviewTime = 0.0; //when it was made
 
 	int m_CursorX, m_CursorY, m_CursorZ;
 };

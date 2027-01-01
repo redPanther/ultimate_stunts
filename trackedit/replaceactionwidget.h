@@ -34,12 +34,26 @@ public:
 	int onKeyPress(int key) override;
 	int onMouseWheel(int dy) override { return m_TileSelect.onMouseWheel(dy); }
 
-	//Turns the tile so that it continues the road, if that is switched on.
-	//To be called when the cursor has moved.
-	void autoRotate();
-
 	void selectTile(const CString &file);
-	bool m_AutoRotate = true;
+
+	//What a click in the view does
+	enum eTool
+	{
+		ePlace,
+		eCombine,
+		eDelete,
+		eRaise,
+		eLower
+	};
+	eTool getTool() const { return m_Tool; }
+	void setTool(eTool tool);
+	void useTool(); //at the cursor
+
+	//Shows what the tool would do at the cursor. To be called when the cursor has moved.
+	void updateAction();
+
+	void pickTile(); //takes the one at the cursor
+	bool m_AutoRotate = true; //turns the tile so that it continues the road
 
 	//What the icon under the mouse does, or the name of the tile there
 	CString getDescription(int x, int y) const;
@@ -60,10 +74,13 @@ protected:
 
 	void changeLand(int step); //1 = higher, -1 = lower
 
+	eTool m_Tool = ePlace;
+
 	void rotate();
 	void insert();
 	void apply();
 	void del();
+	void changeTile(int model); //and place it with the next click
 };
 
 #endif

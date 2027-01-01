@@ -8,7 +8,7 @@ can also drive on the track right away.
 - **Top:** new, load, import, save, exit, undo, redo, tiles, scenery, size, the view, the grid, and "Test drive" if the editor
   was started from the game.
 - **Left:** all tiles in groups, and the buttons for placing, turning and removing them. The compass is below.
-- **Middle:** the track. The blinking tile is what you get if you place it now.
+- **Middle:** the track. The chosen tile follows the mouse and blinks: this is what you get with a click.
 - **Below the track:** hints, or the name of the tile under the mouse.
 - **Below the bar:** the name of the track, the route and the position. "The route is not complete" means
   that the road doesn't lead from the start to the finish yet.
@@ -17,12 +17,14 @@ can also drive on the track right away.
 
 | Key | Mouse | Gamepad | |
 |---|---|---|---|
-| arrows | click | D-pad, left stick | move the cursor |
+| arrows | move the mouse | D-pad, left stick | move the cursor |
 | page up, page down | | LB, RB | move the cursor higher, lower |
 | shift + page up, shift + page down | "Raise", "Lower" | | raise, lower the land |
-| enter | click again | A | place the tile instead of the old one |
-| insert | | | add the tile to the old one |
-| delete | | left stick button | remove the tile |
+| enter | click | A | place the tile instead of the old one |
+| insert | "Combine" | | add the tile to the old one |
+| X, delete | "Delete" | left stick button | remove what is at the cursor; grass stays there |
+| C | | | take the tile at the cursor, to place it somewhere else |
+| 0 to 9 | | | common tiles; the numbers are in the list on the left |
 | tab, shift + tab | | Y | next, previous tile |
 | R | | X | turn the tile |
 | A | | | turn new tiles automatically, so that they fit to the road |
@@ -33,10 +35,13 @@ can also drive on the track right away.
 | +, - | wheel | LT, RT | zoom |
 | ctrl + Z, ctrl + shift + Z | | back | undo, redo |
 | T | | start | test drive |
-| esc | | B | exit |
+| esc | "Place" | B | back to placing tiles; then exit |
 
 In the view from above, north is at the top, and nothing is hidden behind hills. There the left mouse button and the right
 stick also move the view, and Q and E turn it by a quarter. The first time, you see the whole track.
+
+"Combine", "Delete", "Raise" and "Lower" are tools: choose one, and click at the places in the view. The tool stays active,
+and has a yellow frame, until you choose a tile, "Place" or the same tool again.
 
 After you have moved the view, it stays where it is, and only follows the cursor when that would leave the picture.
 
