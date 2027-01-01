@@ -70,6 +70,7 @@ void CRaceEffects::goBack(float time)
 		SCarState &state = m_Cars[i];
 		for(SWheelTrack &w : state.wheels) w.active = false;
 		state.inWater = theWorld->m_Detector.getWaterDepth(mo->m_Position) > 0.0;
+		state.waterFill = ((const CCar *)mo)->m_WaterFill;
 		state.damage = ((const CCar *)mo)->m_RuleStatus.m_Damage;
 		for(unsigned int d = state.dents.size(); d-- > 0;)
 		{
@@ -86,7 +87,7 @@ const std::vector<CSceneShader::SDent> &CRaceEffects::getDents(unsigned int movO
 	return movObj < m_Cars.size() ? m_Cars[movObj].dents : none;
 }
 
-void CRaceEffects::update()
+void CRaceEffects::update(bool showEffects)
 {
 	if(theWorld->m_Paused) return;
 
@@ -95,6 +96,8 @@ void CRaceEffects::update()
 		const CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->getType() != CMessageBuffer::car || mo->m_Ghost) continue;
 		const CCar *car = (const CCar *)mo;
+		updateWaterFill(car, m_Cars[i]);
+		if(!showEffects) continue;
 		updateSkidMarks(car, m_Cars[i]);
 		updateSparks(car);
 		updateWater(car, m_Cars[i]);
@@ -309,6 +312,14 @@ void CRaceEffects::drawSparks() const
    WATER
 ----------------------------------------
 */
+
+void CRaceEffects::updateWaterFill(const CCar *car, SCarState &state)
+{
+	//Like in CRuleControl::updateWater
+	const float depth = theWorld->m_Detector.getWaterDepth(car->m_Position);
+	if(depth < (state.waterFill > 0.0 ? 0.4 : 1.0)) state.waterFill = 0.0;
+	else state.waterFill = std::min<float>(1.0, state.waterFill + theWorld->m_Lastdt / WATER_FILL_TIME);
+}
 
 void CRaceEffects::updateWater(const CCar *car, SCarState &state)
 {

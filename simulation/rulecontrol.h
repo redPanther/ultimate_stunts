@@ -104,6 +104,7 @@ protected:
 		m_FinishX = 0, m_FinishY = 0, m_FinishH = 0, m_FinishRot = 0, m_FinishIndex = 0;
 
 	bool m_AllowReset;
+	bool m_WaterIsEnd; //of the race, in the style of 1990
 	std::vector<CDrivingLine> m_Lines; //of every route
 	bool isRightDirection(unsigned int route, const CVector &position, const CVector &forward);
 	float m_StuntTime;

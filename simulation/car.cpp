@@ -679,8 +679,8 @@ void CCar::fixFlyingOrientation()
 	//More precise: the vertical y-axis is made perpendicular to
 	//the velocity vector
 
-	//don't do it at low speeds
-	if(m_Velocity.abs2() < 100.0) return;
+	//don't do it at low speeds, or in the water
+	if(m_Velocity.abs2() < 100.0 || m_Flooded) return;
 
 	//The Y-axis orientation:
 	CVector yNow = m_OrientationMatrix * CVector(0, 1, 0);
@@ -738,8 +738,16 @@ void CCar::update(CPhysics *simulator, float dt)
 		m_InputData->m_Up = 0.0;
 		m_InputData->m_Forward = 0.0;
 		m_InputData->m_Backward = 0.0;
-		const float drag = expf(-1.8 * dt); //falls with 5 m/s then
+		const float drag = expf(-1.8 * dt);
 		m_Velocity *= drag;
+		m_Velocity.y *= expf(-2.2 * dt); //it is flat: it doesn't dive deep, and sinks with 2.5 m/s when it is full
+		//It swims first. If it has dived deeper, it comes up again
+		const float air = 1.0 - m_WaterFill;
+		const CVector up = m_OrientationMatrix * CVector(0, 1, 0), axis = CVector(0, 1, 0).crossProduct(up);
+		CMatrix level;
+		level.setRotation((1.0f - expf(-2.5 * dt)) * axis);
+		m_OrientationMatrix *= level;
+		m_Velocity.y += air * (9.81 + 3.0 * (std::min(m_WaterDepth, 3.0f) - 1.0)) * dt;
 		m_AngularVelocity *= drag;
 	}
 
@@ -839,6 +847,7 @@ void CCar::placeAt(const CVector &position, const CMatrix &orientation)
 	m_PowerGear = false;
 	m_FlightTime = 0.0;
 	m_Flooded = false;
+	m_WaterFill = 0.0;
 	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_w = 0.0;
@@ -1606,6 +1615,8 @@ void CCar::setState(const SState &s)
 	m_Engine = s.engine;
 	for(int i = 0; i < 4; i++) m_Wheel[i] = s.wheels[i];
 	m_RuleStatus = s.ruleStatus;
+	m_Flooded = false; //the rules find it out again
+	m_WaterFill = 0.0;
 	m_Race = s.race;
 	m_Stunts = s.stunts;
 	m_SimState = decltype(m_SimState)(s.simState);

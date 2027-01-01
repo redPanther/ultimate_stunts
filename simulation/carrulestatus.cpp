@@ -27,9 +27,9 @@
 #include "cstring.h"
 
 static const CCarRuleStatus::SDamageModel damageModels[] = {
-	{"easy", 8.0, 70.0, 0.2, 15.0, 0.1},
-	{"normal", 6.0, 45.0, 0.4, 15.0, 0.2},
-	{"hard", 5.0, 25.0, 0.6, 15.0, 0.35},
+	{"easy", 8.0, 70.0, 0.2, 15.0, 0.15},
+	{"normal", 6.0, 45.0, 0.4, 15.0, 0.3},
+	{"hard", 5.0, 25.0, 0.6, 15.0, 0.5},
 	{"classic", 10.0, 10.0, 0.0, 20.0, 1.0} //like the original game: every crash is fatal
 };
 
@@ -182,10 +182,10 @@ float CCarRuleStatus::getLandingImpact(float speed, float cosAngle) const
 	return 1.3 * (speed - m_DamageModel->softLanding * wheels);
 }
 
-bool CCarRuleStatus::addWater()
+bool CCarRuleStatus::addWater(float part)
 {
 	if(m_DamageModel == nullptr || state != eRacing) return false;
-	m_Damage += m_DamageModel->waterDamage;
+	m_Damage += part * m_DamageModel->waterDamage;
 	return m_Damage >= 1.0 && crash();
 }
 

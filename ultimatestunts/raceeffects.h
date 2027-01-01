@@ -38,12 +38,15 @@ public:
 	//The race goes on at an earlier time; the damage of the cars must already be the one of that time
 	void goBack(float time);
 
-	//To be called once per frame
-	void update();
+	//To be called once per frame; without showEffects, only what belongs to the cockpit
+	void update(bool showEffects);
 
 	void drawSkidMarks(const CVector &camera, float maxDistance) const;
 	void drawSparks() const;
 	void drawDrops() const;
+
+	//How much water is in a car. Without the rules, so it is there in replays too
+	float getWaterFill(unsigned int movObj) const { return movObj < m_Cars.size() ? m_Cars[movObj].waterFill : 0.0; }
 
 	//The dents in the body of a moving object
 	const std::vector<CSceneShader::SDent> &getDents(unsigned int movObj) const;
@@ -60,6 +63,7 @@ private:
 		SWheelTrack wheels[4];
 		float damage = 0.0;
 		bool inWater = false;
+		float waterFill = 0.0; //0.0 - 1.0 = full
 		std::vector<CSceneShader::SDent> dents;
 		std::vector<float> dentDamage; //of the car, when the dents were made
 	};
@@ -85,6 +89,7 @@ private:
 
 	void updateSkidMarks(const CCar *car, SCarState &state);
 	void updateSparks(const CCar *car);
+	void updateWaterFill(const CCar *car, SCarState &state);
 	void updateWater(const CCar *car, SCarState &state);
 	void updateDents(const CCar *car, SCarState &state);
 	void fly(std::vector<SSpark> &list);

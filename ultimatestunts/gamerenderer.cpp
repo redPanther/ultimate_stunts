@@ -245,7 +245,7 @@ void CGameRenderer::updateView()
 
 		updateShadows();
 		updateParticleSystems();
-		if(m_ShowEffects) m_Effects.update();
+		m_Effects.update(m_ShowEffects);
 		m_Signs.update();
 		updateReflections();
 		//fprintf(stderr, "Update reflections: %.5f\n\n\n", _DebugTimer.getTime() - tstart);
@@ -684,7 +684,7 @@ void CGameRenderer::viewWindscreen(unsigned int n)
 	glDisable(GL_ALPHA_TEST);
 	glEnable(GL_TEXTURE_2D);
 	glLoadIdentity();
-	m_GraphicWorld->getMovObjDashboard(n)->drawWindscreen(m_ViewportW, m_ViewportH);
+	m_GraphicWorld->getMovObjDashboard(n)->drawWindscreen(m_ViewportW, m_ViewportH, m_Effects.getWaterFill(n));
 	glPopAttrib();
 }
 

@@ -127,7 +127,9 @@ public:
 		float radius = 0.05;
 	} m_RearLamps;
 	float m_BrakeLight = 0.0; //0.0 = off, 1.0 = on
-	bool m_Flooded = false; //the engine is under water; set by the rules
+	//Set by the rules:
+	bool m_Flooded = false; //the engine is under water
+	float m_WaterFill = 0.0, m_WaterDepth = 0.0; //0.0 - 1.0 = the car is full, and how deep it is (m)
 	bool m_PowerGear = false; //see updatePowerGear
 
 

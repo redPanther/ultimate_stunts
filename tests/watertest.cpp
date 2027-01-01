@@ -62,17 +62,19 @@ int main(int argc, char *argv[])
 
 	const struct
 	{
-		const char *difficulty;
+		const char *difficulty, *style;
 		bool canReset;
 		float damage;
 		bool isWrecked;
-	} rules[] = {{"off", true, 0.0, false}, {"easy", true, 0.1, false}, {"normal", true, 0.2, false}, {"hard", true, 0.35, false},
-		{"classic", true, 1.0, true}, {"normal", false, 1.0, true}, {"off", false, 0.0, false}};
+	} rules[] = {{"off", "modern", true, 0.0, false}, {"easy", "modern", true, 0.15, false}, {"normal", "modern", true, 0.3, false}, {"hard", "modern", true, 0.5, false},
+		{"classic", "modern", true, 1.0, true}, {"normal", "modern", false, 1.0, true}, {"off", "modern", false, 0.0, false},
+		{"normal", "1990", true, 1.0, true}, {"easy", "1990", true, 1.0, true}, {"off", "1990", true, 0.0, false}};
 
 	int failures = 0;
 	for(const auto &r : rules)
 	{
 		theMainConfig->setValue("simulation", "difficulty", r.difficulty);
+		theMainConfig->setValue("graphics", "style", r.style);
 		theMainConfig->setValue("simulation", "allow_reset", r.canReset ? "true" : "false");
 		const bool canStay = !r.canReset && !r.isWrecked; //nothing would bring it back
 
@@ -92,19 +94,26 @@ int main(int argc, char *argv[])
 			fabs(theWorld->m_Detector.getWaterDepth(lake - CVector(0.0, 5.0, 0.0)) - 2.0) < 0.01;
 		car->m_Position = lake + CVector(0.0, 1.0, 0.0);
 		car->m_Velocity = CVector(0.0, 0.0, -10.0);
-		float flooded = 0.0;
+		float flooded = 0.0, fill = 0.0, halfDamage = -1.0, earlyDepth = 0.0, lateDepth = 0.0;
 		for(int i = 0; i < 250; i++)
 		{
 			game.step(0.02);
-			if(car->m_Flooded) flooded += 0.02;
+			if(!car->m_Flooded) continue;
+			flooded += 0.02;
+			if(car->m_WaterFill < fill) ok = false; //it only gets more
+			fill = car->m_WaterFill;
+			if(halfDamage < 0.0 && fill > 0.5) halfDamage = car->m_RuleStatus.m_Damage;
+			if(fill < 0.3) earlyDepth = car->m_WaterDepth;
+			lateDepth = car->m_WaterDepth;
 		}
 		const CCarRuleStatus &status = car->m_RuleStatus;
 		const bool isBack = (car->m_Position - start).abs() < 5.0;
 		ok = ok && isBack == (r.canReset && !r.isWrecked) && fabs(status.m_Damage - r.damage) < 0.01 &&
-			(status.state == CCarRuleStatus::eCrashed) == r.isWrecked && (canStay ? flooded == 0.0 : flooded > 1.9) && (!isBack || flooded < 2.2);
+			(status.state == CCarRuleStatus::eCrashed) == r.isWrecked && (canStay ? flooded == 0.0 : flooded > 2.5) && (!isBack || flooded < 2.9);
+		if(!canStay) ok = ok && fill > 0.95 && fabs(halfDamage - (r.isWrecked ? 1.0 : 0.5 * r.damage)) < 0.01 && earlyDepth < 3.5 && lateDepth > earlyDepth;
 		if(!ok) failures++;
-		printf("%-4s %-8s %-13s: %.1f s in the water, damage %.2f, %s\n", ok ? "ok" : "FAIL", r.difficulty, r.canReset ? "with reset" : "without reset",
-			flooded, status.m_Damage, isBack ? "back on the road" : "not on the road");
+		printf("%-4s %-8s %-6s %-13s: %.1f s in the water, %.1f to %.1f m deep, damage %.2f, %s\n", ok ? "ok" : "FAIL", r.difficulty, r.style, r.canReset ? "with reset" : "without reset",
+			flooded, earlyDepth, lateDepth, status.m_Damage, isBack ? "back on the road" : "not on the road");
 	}
 	return failures > 0;
 }

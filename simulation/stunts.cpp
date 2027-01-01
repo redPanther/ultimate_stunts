@@ -66,6 +66,7 @@ void CStunts::update()
 		if(car->m_RuleStatus.state != CCarRuleStatus::eRacing)
 		{
 			t.pending.clear();
+			car->m_Stunts.airTime = 0.0;
 			continue;
 		}
 
@@ -90,6 +91,18 @@ void CStunts::update()
 			t.pending.clear();
 			t.driftStart = -1.0;
 			car->m_Stunts.combo = 0;
+		}
+
+		if(car->m_Flooded)
+		{
+			//It doesn't fly any more, and this was no landing
+			t = STracker();
+			t.lastPosition = car->m_Position;
+			t.damage = car->m_RuleStatus.m_Damage;
+			car->m_Stunts.airTime = 0.0;
+			car->m_Stunts.driftPoints = 0.0;
+			car->m_Stunts.combo = 0;
+			continue;
 		}
 
 		//Rotation since the last update, around the axes of the car

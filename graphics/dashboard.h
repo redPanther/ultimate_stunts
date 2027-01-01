@@ -49,8 +49,10 @@ public:
 	};
 	void draw(unsigned int w, unsigned int h, eShowMode mode = eFull);
 
-	//Only visible when it is broken. Before everything that is in front of it, such as the mirrors
-	void drawWindscreen(unsigned int w, unsigned int h);
+	//Only visible when it is broken, or when water runs into the car (0.0 - 1.0 = full). Before everything that is in
+	//front of it, such as the mirrors
+	void drawWindscreen(unsigned int w, unsigned int h, float waterFill = 0.0);
+	void drawWater(unsigned int w, unsigned int h, float fill);
 
 	//The mirrors that are visible with eFull. The dashboard is transparent there.
 	struct SMirror
