@@ -462,6 +462,17 @@ def make_tunnels():
         parts.append(walls)
     add_parts('tunnelin1', parts, [GRASS, road, bricks, concrete])
 
+    # One can land on the old tunnel on flat land, so the wheels need a surface there, not only the body of the car
+    path = os.path.join(TILES, 'tunnels.glb')
+    with open(path, 'rb') as f: data = bytearray(f.read())
+    pos = 4
+    while pos < len(data):
+        kind, length = struct.unpack('>2I', data[pos:pos + 8])
+        start = pos + 8 + length
+        if data[pos + 8:start].rstrip(b'\0') == b'Top Box-R': data[start + (16 if kind == 0 else 20) + 8] = SURFACE
+        pos = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+    with open(path, 'wb') as f: f.write(data)
+
 
 # ---------------------------------------- Spirals
 
