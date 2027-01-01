@@ -457,6 +457,14 @@ add_test(NAME rollback
   COMMAND rollbacktest --conf=${CMAKE_CURRENT_BINARY_DIR}/rollback/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rollback)
 
+# A car that lands on a tunnel doesn't fall through its roof.
+add_executable(tunnelrooftest tunnelrooftest.cpp)
+target_link_libraries(tunnelrooftest PRIVATE us_simulation)
+add_test_conf(tunnelroof)
+add_test(NAME tunnelroof
+  COMMAND tunnelrooftest --conf=${CMAKE_CURRENT_BINARY_DIR}/tunnelroof/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tunnelroof)
+
 # The sound of electric cars.
 add_executable(electrictest electrictest.cpp)
 target_link_libraries(electrictest PRIVATE us_simulation)
