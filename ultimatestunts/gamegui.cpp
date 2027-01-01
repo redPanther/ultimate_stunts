@@ -1238,7 +1238,7 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 			if(number++ < 5) names += (names == "" ? "" : ", ") + name;
 		}
 		CString getText() const { return number > 5 ? names + ", ... (" + number + ")" : names; }
-	} failedCars, failedTracks;
+	} failedCars, failedTracks, simplerTracks;
 	for(const SStuntsCar &car : cars)
 	{
 		const CString name = importStuntsCar(car);
@@ -1282,6 +1282,7 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 		if(importStuntsTrack(t.file, name))
 		{
 			newTracks.push_back(name);
+			if(!t.file.m_LeftOut.isEmpty()) simplerTracks.add(t.name);
 			importStuntsTimes(t.times, name);
 		}
 		else failedTracks.add(t.name);
@@ -1307,6 +1308,11 @@ CGameGUI::SImported CGameGUI::importFile(const CString &file, bool showsCars)
 
 	if(failedCars.number > 0) showMessageBox(CString().format(_("This car can't be read: %s"), 300, failedCars.getText().c_str()));
 	if(failedTracks.number > 0) showMessageBox(CString().format(_("There is no way from the start to the finish: %s"), 300, failedTracks.getText().c_str()));
+	if(simplerTracks.number == 1 && tracks.size() == 1)
+		showMessageBox(CString().format(_("This game can't do everything that Stunts Online can. Different in %s: %s"), 500,
+			tracks[0].name.c_str(), getLeftOutText(tracks[0].file.m_LeftOut).c_str()));
+	else if(simplerTracks.number > 0)
+		showMessageBox(CString().format(_("This game can't do everything that Stunts Online can. These tracks are simpler here: %s"), 500, simplerTracks.getText().c_str()));
 	//One that is selected now doesn't need a message
 	if(newCars.size() > 1 || (!newCars.empty() && !showsCars))
 		showMessageBox(CString().format(_("Imported cars: %d"), 100, int(newCars.size())));
@@ -2278,7 +2284,7 @@ CString CGameGUI::viewTrackMenu()
 		case 3:
 		{
 			bool cancelled = false;
-			CString file = showFileSelect(_("Import tracks (.zip), also of the original Stunts (.trk)"), ".trk,.zip,.hig", &cancelled);
+			CString file = showFileSelect(_("Import tracks (.zip), also of Stunts (.trk, .tr2)"), ".trk,.tr2,.zip,.hig", &cancelled);
 			if(!cancelled) importFile(file, false);
 			return "trackmenu";
 		}

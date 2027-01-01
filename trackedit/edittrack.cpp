@@ -463,6 +463,8 @@ bool CEditTrack::import(const CTRKFile &trk)
 	//Load the template track
 	load(templatefile, CParamList());
 
+	m_Environment.m_Winter = trk.m_Winter;
+
 	//Skybox handling
 	switch(trk.m_Skybox)
 	{

@@ -143,3 +143,27 @@ New values are added at the end, where older versions ignore them.
 - `terrain_XX`: water, coast and hills
 - `tile_XX`: what is on the square
 - `terrain_XX_YY`: something (`YY`) on a slope (`XX`)
+
+## Tracks of Stunts Online (.tr2)
+
+`trackedit/tr2file.cpp` makes a track of the original from such a file. There is no official description; what is known
+is in [issue 45](https://github.com/redPanther/ultimate_stunts/issues/45). Numbers are little endian, and all maps begin with
+the southern row.
+
+| Bytes | |
+|---|---|
+| 0 - 13 | `STR2`, version (2 bytes), width, height, unknown (2), size of the file (4) |
+| 14 - 1813 | what is on the square, 2 bytes each. Up to `0xff` as in `.trk` |
+| 1814 | background, as in `.trk` |
+| 1815 - 2714 | terrain |
+| 2715 - 3675 | heights of the 31 x 31 corners, in half levels |
+| 3676 - | chunks: name (4 bytes), version (1), length (4), data |
+
+This game can't do everything of it yet:
+
+- Heights: there is only one level, from a height of 1 on. Land is flat where a road can't go up or down.
+- Objects beside the grid move to the middle of their square, if nothing is there. Turned, larger or colored ones look normal.
+- Corners with 3 x 3 squares become normal ones with a straight road at both ends. Tiles that exist only there are replaced
+  with similar ones.
+- If more than half of the land is snow or ice, the track is in winter. Sand and asphalt beside the road become grass.
+- Checkpoints, laps, and the choice of cars are left out.

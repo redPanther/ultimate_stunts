@@ -163,6 +163,10 @@ static int importFiles(int argc, char *argv[])
 			CString file = CString("tracks/") + t.name + ".track";
 			bool ok = importStuntsTrack(t.file, file);
 			fprintf(stderr, "%s: %s", t.name.c_str(), ok ? "imported" : "no way to a finish");
+			const CTRKFile::SLeftOut &left = t.file.m_LeftOut;
+			if(!left.isEmpty())
+				fprintf(stderr, " (left out: %d tiles, %d changed, %d objects, hills %d, ground %d, rules %d)",
+					left.tiles, left.changedTiles, left.objects, left.hills, left.ground, left.rules);
 			if(ok && getenv("NO_DRIVING") == nullptr) fprintf(stderr, ", computer player %.1f s", CTrackGenerator::test(file, 400.0));
 			fprintf(stderr, "\n");
 		}
@@ -447,6 +451,129 @@ static float getLoopingShaking()
 	return ret;
 }
 
+//The same track as a file of Stunts Online
+static CBinBuffer makeTR2(const CBinBuffer &trk)
+{
+	CBinBuffer ret;
+	for(char c : {'S', 'T', 'R', '2'}) ret.push_back(c);
+	append(ret, 44, 2);
+	append(ret, 30, 1);
+	append(ret, 30, 1);
+	append(ret, 225, 2);
+	append(ret, 0, 4); //size of the file
+	for(int i = 0; i < 900; i++) append(ret, trk[i], 2);
+	ret.push_back(trk[900]);
+	for(int row = 0; row < 30; row++)
+		for(int x = 0; x < 30; x++) ret.push_back(trk[901 + 30 * (29 - row) + x]);
+	ret.resize(ret.size() + 31 * 31, 0);
+	return ret;
+}
+
+static void addChunk(CBinBuffer &b, const char *name, const std::vector<std::pair<int, int>> &values) //value, bytes
+{
+	int length = 0;
+	for(const auto &v : values) length += v.second;
+	for(int i = 0; i < 4; i++) b.push_back(name[i]);
+	append(b, 1, 1);
+	append(b, length, 4);
+	for(const auto &[value, bytes] : values) append(b, value, bytes);
+}
+
+static void testStuntsOnline()
+{
+	const int TILES = 14, GROUND = 1815, HEIGHTS = 2715;
+	const CBinBuffer trk = makeTrack(true);
+	CTRKFile original, file;
+	auto isSame = [&original, &file]()
+	{
+		bool ret = original.m_Skybox == file.m_Skybox;
+		for(int y = 0; y < 30; y++)
+			for(int x = 0; x < 30; x++)
+				ret = ret && original.m_Track[y][x].item == file.m_Track[y][x].item && original.m_Track[y][x].terrain == file.m_Track[y][x].terrain;
+		return ret;
+	};
+	CBinBuffer same = trk;
+	for(int i = 0; i < 3; i++) same[901 + 30 * 2 + i] = 1 + i; //water
+	check(original.load(same) && file.load(makeTR2(same)) && isSame() && file.m_LeftOut.isEmpty(), "a simple track is the same as a .trk file");
+
+	//x, and row from the south
+	auto item = [&file](int x, int row) -> int
+	{ return file.m_Track[29 - row][x].item; };
+	auto terrain = [&file](int x, int row) -> int
+	{ return file.m_Track[29 - row][x].terrain; };
+	CBinBuffer data = makeTR2(trk);
+	auto put = [&data](int x, int row, int number)
+	{ data[14 + 2 * (30 * row + x)] = number & 0xff; data[15 + 2 * (30 * row + x)] = number >> 8; };
+	auto putLarge = [&put](int x, int row, int number)
+	{
+		for(int i = 0; i < 9; i++) put(x + i % 3, row - i / 3, i == 0 ? number : i < 3 ? 0xff :
+				i % 3 == 0                                                             ? 0xfe :
+																						 0xfd);
+	};
+
+	//A large corner instead of the one in the north west, and a tile that the file describes
+	for(int x = 10; x < 13; x++)
+		for(int row = 18; row < 21; row++) put(x, row, 0);
+	putLarge(10, 20, 0x108);
+	put(15, 20, 0x133);
+	addChunk(data, "BLKS", {{1, 1}, {1, 1}, {0x133, 2}, {0x05, 1}, {2, 1}});
+	check(file.load(data) && item(10, 20) == 0x0a && item(12, 20) == 0x05 && item(10, 18) == 0x04 && item(15, 20) == 0x05, "a large corner, and a described tile");
+	check(file.m_LeftOut.changedTiles == 2 && file.m_LeftOut.tiles == 0, "they are counted");
+	check(importStuntsTrack(file, "tracks/online.track") && CTrackGenerator::test("tracks/online.track", 300.0) > 0.0, "a computer player reaches the finish");
+
+	//Ground: snow nearly everywhere, and a lake
+	data = makeTR2(trk);
+	for(int i = 0; i < 900; i++) data[GROUND + i] = 0x0f;
+	data[GROUND + 30 * 3 + 4] = 0x1a; //water and snow
+	check(file.load(data) && file.m_Winter && !file.m_LeftOut.ground && terrain(4, 3) == 0x03 && terrain(5, 3) == 0, "a winter track with water");
+	data[GROUND] = 0x06;
+	check(file.load(data) && file.m_LeftOut.ground, "sand is left out");
+
+	//A hill of 2 x 2 squares, one below a straight road, and one below a corner
+	data = makeTR2(trk);
+	auto raise = [&data, HEIGHTS](int x, int row, int height)
+	{ data[HEIGHTS + 31 * row + x] = height; };
+	for(int i = 0; i < 9; i++) raise(3 + i % 3, 3 + i / 3, 2);
+	check(file.load(data) && terrain(3, 3) == 0x06 && terrain(4, 4) == 0x06 && terrain(3, 5) == 0x09 && terrain(2, 3) == 0x0a && terrain(5, 5) == 0x0c &&
+			file.m_LeftOut.isEmpty(),
+		"a hill");
+	for(int x = 9; x <= 12; x++)
+		for(int row = 12; row <= 13; row++) raise(x, row, 2);
+	check(file.load(data) && terrain(10, 12) == 0x06 && terrain(10, 13) == 0x09 && item(10, 13) == 0x04 && !file.m_LeftOut.hills, "a road goes over a hill");
+	check(importStuntsTrack(file, "tracks/online.track") && CTrackGenerator::test("tracks/online.track", 300.0) > 0.0, "and a computer player too");
+	raise(20, 20, 2);
+	check(file.load(data) && terrain(20, 20) == 0 && terrain(3, 3) == 0x06 && file.m_LeftOut.hills, "the land below a corner is flat");
+
+	//Objects: a tree, another one at the same place, one on the road, and something unknown
+	data = makeTR2(trk);
+	addChunk(data, "SCN3", {{4, 2}, {0x99, 2}, {2 * 1024 + 900, 2}, {1 * 1024, 2}, {3, 1}, {0, 1}, {0x99, 2}, {2 * 1024, 2}, {1 * 1024, 2}, {3, 1}, {0, 1}, {0x99, 2}, {12 * 1024, 2}, {10 * 1024, 2}, {3, 1}, {0, 1}, {0x114, 2}, {0, 2}, {0, 2}, {3, 1}, {0, 1}});
+	check(file.load(data) && item(2, 1) == 0x99 && item(12, 10) == 0x05 && file.m_LeftOut.objects == 3, "objects");
+	check(read("online.zip", writeZip({{"a/ONE.TR2", data}, {"b/two.trk", trk}})).size() == 2, "in an archive");
+
+	//Damaged files
+	srand(2);
+	bool complete = true;
+	for(unsigned int i = 0; i < data.size(); i += 5)
+	{
+		CBinBuffer part = data;
+		part.resize(i);
+		if(file.load(part) != (i >= HEIGHTS + 31u * 31)) complete = false;
+	}
+	check(complete, "incomplete files");
+	for(int i = 0; i < 300; i++)
+	{
+		CBinBuffer noise = data;
+		const unsigned int first = i % 3 == 0 ? HEIGHTS + 31 * 31 : TILES;
+		for(int k = 0; k < (i % 2 ? 20 : 3000); k++) noise[first + rand() % (noise.size() - first)] = rand() % 256;
+		for(int k = 0; k < 900 && i % 3 == 1; k++) noise[TILES + 2 * k + 1] = rand() % 3;
+		if(!file.load(noise)) continue;
+		for(const auto &row : file.m_Track)
+			for(const CTRKFile::STile &t : row) complete = complete && t.terrain <= 0x12;
+		importStuntsTrack(file, "tracks/noise.track");
+	}
+	check(complete, "random files");
+}
+
 int main(int argc, char *argv[])
 {
 	shared_main(argc, argv);
@@ -612,6 +739,7 @@ int main(int argc, char *argv[])
 	}
 
 	checkLakes();
+	testStuntsOnline();
 
 	deleteDataFile("tracks/broken.track"); //of an earlier test
 	CTRKFile broken;

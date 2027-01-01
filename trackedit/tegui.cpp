@@ -300,7 +300,7 @@ CString CTEGUI::viewImportMenu()
 {
 	//Let user select a file
 	bool cancelled = false;
-	CString importedfile = showFileSelect(_("Select the Stunts track"), ".trk", &cancelled);
+	CString importedfile = showFileSelect(_("Select the Stunts track"), ".trk,.tr2", &cancelled);
 	if(cancelled) return "mainmenu";
 
 	//Set trackname to filename without directory
@@ -324,6 +324,9 @@ CString CTEGUI::viewImportMenu()
 		showMessageBox(msg);
 		theTrackDocument->create(); //the old track is gone already
 	}
+	else if(CTRKFile file; file.load(importedfile) && !file.m_LeftOut.isEmpty())
+		showMessageBox(CString().format(_("This game can't do everything that Stunts Online can. Different in %s: %s"), 500,
+			theTrackDocument->m_Trackname.c_str(), getLeftOutText(file.m_LeftOut).c_str()));
 
 	m_MainPage.beginTrack();
 

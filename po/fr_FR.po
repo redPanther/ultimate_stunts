@@ -54,12 +54,24 @@ msgid "%.1f s in the air"
 msgstr "%.1f s en l'air"
 
 #, c-format
+msgid "%d objects are missing"
+msgstr "%d objets manquent"
+
+#, c-format
 msgid "%d of these tracks already exist. Overwrite them?"
 msgstr "%d de ces circuits existent déjà. Les remplacer ?"
 
 #, c-format
 msgid "%d points"
 msgstr "%d points"
+
+#, c-format
+msgid "%d road parts are missing"
+msgstr "%d éléments de route manquent"
+
+#, c-format
+msgid "%d road parts look different"
+msgstr "%d éléments de route ont un autre aspect"
 
 #, c-format
 msgid "%d%% damage"
@@ -1110,8 +1122,8 @@ msgstr "Importer un paquet de pièces (.zip)"
 msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr "Importer des voitures (.zip), aussi du Stunts d'origine (.res)"
 
-msgid "Import tracks (.zip), also of the original Stunts (.trk)"
-msgstr "Importer des circuits (.zip), aussi du Stunts d'origine (.trk)"
+msgid "Import tracks (.zip), also of Stunts (.trk, .tr2)"
+msgstr "Importer des circuits (.zip), aussi de Stunts (.trk, .tr2)"
 
 #, c-format
 msgid "Imported cars: %d"
@@ -2182,6 +2194,14 @@ msgstr "Épais"
 msgid "This car can't be read: %s"
 msgstr "Cette voiture est illisible : %s"
 
+#, c-format
+msgid "This game can't do everything that Stunts Online can. Different in %s: %s"
+msgstr "Ce jeu ne peut pas faire tout ce que fait Stunts Online. Différences dans %s : %s"
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. These tracks are simpler here: %s"
+msgstr "Ce jeu ne peut pas faire tout ce que fait Stunts Online. Ces circuits sont plus simples ici : %s"
+
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
 msgstr "Cette ligue est encore fermée. Il faut finir parmi les trois premiers dans trois épreuves de la ligue précédente."
 
@@ -2508,6 +2528,9 @@ msgstr "Vos propres réglages. Ils sont conservés si vous choisissez un autre s
 msgid "Z-buffer"
 msgstr "Tampon de profondeur"
 
+msgid "checkpoints and laps"
+msgstr "points de contrôle et tours"
+
 msgid "complete"
 msgstr "au maximum"
 
@@ -2517,6 +2540,9 @@ msgstr "commandes du joueur %d"
 
 msgid "for other players"
 msgstr "pour d'autres joueurs"
+
+msgid "hills are lower or flat"
+msgstr "les collines sont plus basses ou plates"
 
 msgid "in use"
 msgstr "utilisée"
@@ -2549,6 +2575,9 @@ msgstr "pousse tout le monde hors du chemin"
 #, c-format
 msgid "route with %d parts"
 msgstr "chemin de %d parties"
+
+msgid "sand, snow, ice or asphalt beside the road"
+msgstr "sable, neige, glace ou asphalte à côté de la route"
 
 msgid "still practises, and takes many corners too fast"
 msgstr "s'entraîne encore, et prend beaucoup de virages trop vite"
@@ -2650,6 +2679,9 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "Import cars of the original Stunts (.zip, .res)"
 #~ msgstr "Importer des voitures du Stunts original (.zip, .res)"
+
+#~ msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+#~ msgstr "Importer des circuits (.zip), aussi du Stunts d'origine (.trk)"
 
 #~ msgid "Import tracks of the original Stunts (.trk, .zip)"
 #~ msgstr "Importer des circuits du Stunts original (.trk, .zip)"

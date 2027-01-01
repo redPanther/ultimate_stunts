@@ -27,6 +27,7 @@
 #include "material.h"
 #include "tilemodel.h"
 #include "trackimport.h"
+#include "translate.h"
 #include "utf8.h"
 #include "zipfile.h"
 
@@ -167,6 +168,7 @@ std::vector<SStuntsTrack> readStuntsTracks(const CString &filename)
 	{
 		for(const SZipEntry &entry : readZip(data, ".hig", 4096)) times[getKey(entry.name)] = readStuntsTimes(entry.data);
 		for(const SZipEntry &entry : readZip(data, ".trk", 65536)) add(entry.name, entry.data);
+		for(const SZipEntry &entry : readZip(data, ".tr2", 1024 * 1024)) add(entry.name, entry.data);
 	}
 	else
 	{
@@ -175,6 +177,20 @@ std::vector<SStuntsTrack> readStuntsTracks(const CString &filename)
 				times[getKey(filename)] = readStuntsTimes(CFile(file).readBytes(4096));
 		add(filename, data);
 	}
+	return ret;
+}
+
+CString getLeftOutText(const CTRKFile::SLeftOut &left)
+{
+	CString ret;
+	auto add = [&ret](const CString &text)
+	{ ret += (ret == "" ? CString("") : CString(", ")) + text; };
+	if(left.hills) add(_("hills are lower or flat"));
+	if(left.ground) add(_("sand, snow, ice or asphalt beside the road"));
+	if(left.changedTiles > 0) add(CString().format(_("%d road parts look different"), 100, left.changedTiles));
+	if(left.tiles > 0) add(CString().format(_("%d road parts are missing"), 100, left.tiles));
+	if(left.objects > 0) add(CString().format(_("%d objects are missing"), 100, left.objects));
+	if(left.rules) add(_("checkpoints and laps"));
 	return ret;
 }
 

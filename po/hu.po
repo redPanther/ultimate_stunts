@@ -54,12 +54,24 @@ msgid "%.1f s in the air"
 msgstr "%.1f mp a levegőben"
 
 #, c-format
+msgid "%d objects are missing"
+msgstr "%d tárgy hiányzik"
+
+#, c-format
 msgid "%d of these tracks already exist. Overwrite them?"
 msgstr "Ezek közül %d pálya már létezik. Felülírja őket?"
 
 #, c-format
 msgid "%d points"
 msgstr "%d pont"
+
+#, c-format
+msgid "%d road parts are missing"
+msgstr "%d útelem hiányzik"
+
+#, c-format
+msgid "%d road parts look different"
+msgstr "%d útelem másképp néz ki"
 
 #, c-format
 msgid "%d%% damage"
@@ -1110,8 +1122,8 @@ msgstr "Elemcsomag importálása (.zip)"
 msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr "Autók importálása (.zip), az eredeti Stuntsból is (.res)"
 
-msgid "Import tracks (.zip), also of the original Stunts (.trk)"
-msgstr "Pályák importálása (.zip), az eredeti Stuntsból is (.trk)"
+msgid "Import tracks (.zip), also of Stunts (.trk, .tr2)"
+msgstr "Pályák importálása (.zip), a Stunts pályái is (.trk, .tr2)"
 
 #, c-format
 msgid "Imported cars: %d"
@@ -2182,6 +2194,14 @@ msgstr "Sűrű"
 msgid "This car can't be read: %s"
 msgstr "Ez az autó nem olvasható: %s"
 
+#, c-format
+msgid "This game can't do everything that Stunts Online can. Different in %s: %s"
+msgstr "Ez a játék nem tud mindent, amit a Stunts Online. Eltérések itt: %s: %s"
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. These tracks are simpler here: %s"
+msgstr "Ez a játék nem tud mindent, amit a Stunts Online. Ezek a pályák itt egyszerűbbek: %s"
+
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
 msgstr "Ez a liga még zárva van. Az előző liga három versenyén az első három között kell végeznie."
 
@@ -2507,6 +2527,9 @@ msgstr "A saját beállításaid. Megmaradnak, ha másik stílust választasz."
 msgid "Z-buffer"
 msgstr "Z-puffer"
 
+msgid "checkpoints and laps"
+msgstr "ellenőrzőpontok és körök"
+
 msgid "complete"
 msgstr "teljes"
 
@@ -2516,6 +2539,9 @@ msgstr "%d. játékos irányítása"
 
 msgid "for other players"
 msgstr "más játékosoknak"
+
+msgid "hills are lower or flat"
+msgstr "a dombok alacsonyabbak vagy laposak"
 
 msgid "in use"
 msgstr "használatban"
@@ -2548,6 +2574,9 @@ msgstr "mindenkit lelök az útról"
 #, c-format
 msgid "route with %d parts"
 msgstr "útvonal %d részből"
+
+msgid "sand, snow, ice or asphalt beside the road"
+msgstr "homok, hó, jég vagy aszfalt az út mellett"
 
 msgid "still practises, and takes many corners too fast"
 msgstr "még gyakorol, és sok kanyart túl gyorsan vesz be"
@@ -2648,6 +2677,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Import cars of the original Stunts (.zip, .res)"
 #~ msgstr "Az eredeti Stunts autóinak importálása (.zip, .res)"
+
+#~ msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+#~ msgstr "Pályák importálása (.zip), az eredeti Stuntsból is (.trk)"
 
 #~ msgid "Import tracks of the original Stunts (.trk, .zip)"
 #~ msgstr "Az eredeti Stunts pályáinak importálása (.trk, .zip)"
