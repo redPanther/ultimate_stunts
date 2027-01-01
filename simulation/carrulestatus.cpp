@@ -27,10 +27,10 @@
 #include "cstring.h"
 
 static const CCarRuleStatus::SDamageModel damageModels[] = {
-	{"easy", 8.0, 70.0, 0.2, 15.0, 0.15},
-	{"normal", 6.0, 45.0, 0.4, 15.0, 0.3},
-	{"hard", 5.0, 25.0, 0.6, 15.0, 0.5},
-	{"classic", 10.0, 10.0, 0.0, 20.0, 1.0} //like the original game: every crash is fatal
+	{"easy", 8.0, 70.0, 0.2, 25.0, 0.15},
+	{"normal", 6.0, 45.0, 0.4, 25.0, 0.3},
+	{"hard", 5.0, 25.0, 0.6, 25.0, 0.5},
+	{"classic", 10.0, 10.0, 0.0, 30.0, 1.0} //like the original game: every crash is fatal
 };
 
 //Collisions within this time (s) belong together
@@ -172,7 +172,7 @@ bool CCarRuleStatus::addImpact(float speed, float time)
 	return crash();
 }
 
-//Jumps of normal tracks end with at most about 22 m/s
+//Fast cars end the jumps of normal tracks with up to 36 m/s; 43 m/s is a fall of 45 m
 float CCarRuleStatus::getLandingImpact(float speed, float cosAngle) const
 {
 	if(m_DamageModel == nullptr) return 0.0;
