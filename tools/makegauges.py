@@ -115,6 +115,7 @@ def main():
     gauge('db4gt/rpm.png', 'smiths', -120, 135, 682 * RPM, 1, 0.25, 'RPM', 'x 100', 5.8, 10)
     gauge('frazernash/tacho.png', 'smiths', 20, 330, 46 * KMH, 20, 5, 'km/h', '')
     gauge('frazernash/rpm.png', 'smiths', 30, 330, 665 * RPM, 1, 0.25, 'RPM', 'x 100', None, 10)
+    gauge('f1/vel.png', 'race', -160, 160, 400, 50, 10, 'km/h', '')
     gauge('f1/rpm.png', 'race', -160, 160, 1900 * RPM, 2, 0.5, 'RPM', 'x 1000', 16)
 
 

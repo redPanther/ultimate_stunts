@@ -78,6 +78,7 @@ This will be version 1.1.0.
 - No dark and bright rays any more on water and wet roads that went out from the middle of the picture. Water reflects the sky there now.
 - Water is dark at night, and has a color that fits to the evening and the rain. Before, it always reflected the blue sky of the day.
 - The red boards in corners stand higher behind walls, for example on bridges. Before, the wall hid a part of them.
+- The F1 car has a speedometer now. It was the only car without one.
 - The main menu has its landscape again when the selected track isn't finished yet. And "Drive!" says why such a track can't be used; before, nothing happened.
 - A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
