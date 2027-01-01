@@ -40,7 +40,8 @@ public:
 	void addHumanPlayer(unsigned int movObjID, const CObjectChoice &choice);
 
 	//Loads the ghost into the world, if there is one. The other objects have to be there.
-	void loadObject();
+	//It is only shown if the player drives alone: between real opponents, it is confusing.
+	void loadObject(bool timeTrial);
 
 	bool update() override;
 

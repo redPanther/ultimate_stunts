@@ -222,8 +222,8 @@ in the menu, switch them off in the settings.
 - **Track list:** the tracks are in groups: favorites, those of the game, your own ones, and every imported
   track pack. Tab changes the group, the space bar marks a favorite, F5 picks any track of the group.
   On a gamepad: LT and RT, X, and Y.
-- **Ghost car:** your own best run on every track drives along, transparently (saved in
-  the folder for saved data, separately for each driving model and for rain). Not in the championship and the career.
+- **Ghost car:** in a time trial, your own best run on every track drives along, transparently (saved in
+  the folder for saved data, separately for each driving model and for rain). With opponents, there is none.
 
 - **Turn back time:** hold B (on a gamepad: D-pad down) in a race with one player, also after a crash.
   The race runs backwards for up to 20 seconds, and goes on from there. It gives no best time, medal or

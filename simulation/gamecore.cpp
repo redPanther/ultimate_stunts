@@ -681,7 +681,7 @@ bool CGameCore::loadMovObjData()
 		printf("Error while loading moving objects\n");
 		return false;
 	}
-	if(m_Ghost != nullptr && !theWorld->m_StuntMode) m_Ghost->loadObject();
+	if(m_Ghost != nullptr && !theWorld->m_StuntMode) m_Ghost->loadObject(m_Players.size() == 1);
 	for(const CPlayer *p : m_Players)
 	{
 		CMovingObject *mo = theWorld->getMovingObject(p->m_MovingObjectId);
