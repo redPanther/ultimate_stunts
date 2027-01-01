@@ -222,6 +222,15 @@ void CMatrix::setRotation(CVector v)
 	//so that v points into the z direction.
 	//then rotate around the z axis by the angle |v|
 	//then rotate backward using Ainv
+
+	//The square of a very short vector is too small for a float, so its direction would not have the length 1, and
+	//the matrix would make things smaller. A car without width drives through walls.
+	if(v.abs2() < 1e-30)
+	{
+		reset();
+		return;
+	}
+
 	CMatrix A, rot;
 
 	//the collumn vectors of A are v1, v2 and v3

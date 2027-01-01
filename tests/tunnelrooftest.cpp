@@ -14,6 +14,7 @@
  ***************************************************************************/
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 #include "car.h"
@@ -90,6 +91,21 @@ int main(int argc, char *argv[])
 	} tunnels[] = {{"tunnels", 15.0}, {"tunnelhoriz", 9.8}, {"bridgehoriz1", 0.0}}; //the road on the bridge is another tile
 
 	int failures = 0;
+
+	//However slowly a car turns, it keeps its size. Without width, it would drive through walls.
+	for(float angle = 1.0; angle > 0.0; angle *= 0.3)
+	{
+		CMatrix turn;
+		turn.setRotation(angle * CVector(0.1, 0.9, 0.3).normal());
+		for(const CVector &side : {CVector(1, 0, 0), CVector(0, 1, 0), CVector(0, 0, 1)})
+		{
+			const float length = (turn * side).abs();
+			if(fabs(length - 1.0) < 1e-4) continue;
+			failures++;
+			printf("FAIL a rotation by %g changes the length 1 to %g\n", angle, length);
+		}
+	}
+
 	for(const auto &tunnel : tunnels)
 	{
 		writeTrack(tunnel.tile);
@@ -127,6 +143,27 @@ int main(int argc, char *argv[])
 				const bool ok = distance > 60.0 && (above ? lowest > tunnel.roof - 0.5 : highest < 3.0 && lowest > -1.0);
 				if(!ok) failures++;
 				printf("%-4s %-12s %-22s %s: %.0f m, height %.2f to %.2f m\n", ok ? "ok" : "FAIL", tunnel.tile, file.c_str(), above ? "on the roof" : "inside", distance, lowest, highest);
+			}
+
+			//Nobody drives through the walls of a bridge, from the inside or from the outside
+			if(tunnel.roof > 0.0) continue;
+			for(bool inside : {true, false})
+			{
+				const float speed = 30.0;
+				CMatrix right;
+				right.rotY(-0.25 * M_PI);
+				car->m_Position = begin + CVector(inside ? 0.0 : -20.0, 0.5, 0.0);
+				car->m_OrientationMatrix = right;
+				car->m_Velocity = CVector(sqrt(0.5) * speed, 0.0, -sqrt(0.5) * speed);
+				car->m_AngularVelocity = CVector(0.0, 0.0, 0.0);
+				bool ok = true;
+				for(int i = 0; i < 150; i++)
+				{
+					game.step(0.02);
+					if((fabs(car->m_Position.x - begin.x) < 8.0) != inside) ok = false;
+				}
+				if(!ok) failures++;
+				printf("%-4s %-12s %-22s against the wall from the %s\n", ok ? "ok" : "FAIL", tunnel.tile, file.c_str(), inside ? "inside" : "outside");
 			}
 		}
 	}
