@@ -577,6 +577,42 @@ def make_tunnels():
     with open(path, 'wb') as f: f.write(data)
 
 
+# ---------------------------------------- Dividers
+
+class Lamp:
+    """A round lamp that blinks: two textures, and it is bright at night"""
+    polygons = True
+
+    def __init__(self, x, y, z, radius, on, off, seconds):
+        self.place, self.radius, self.pictures, self.seconds = (x, y, z), radius, (on, off), seconds
+
+    def data(self):
+        disc = Part('+Lamp', self.pictures[0], VISIBLE)
+        x, y, z = self.place
+        angles = [math.radians(22.5 + 45 * i) for i in range(8)]  # as in the original
+        disc.add(*[(x + self.radius * math.cos(a), y + self.radius * math.sin(a), z, 0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)) for a in angles])
+        old = disc.data()
+        start = 8 + struct.unpack('>I', old[4:8])[0]
+        size, count, number_of_indices = struct.unpack('>3I', old[start + 4:start + 16])
+        material, rest = old[start + 16:start + 16 + size], old[start + 16 + size:]
+        material = material[:8] + bytes([VISIBLE, 0, 150, 0]) + str(self.pictures[0]).encode().ljust(4, b'\0')
+        animation = struct.pack('>7I', 2, *[0x7FFFFFFF] * 6) + struct.pack('>2I', int(1000 * self.seconds), len(self.pictures))
+        for picture in self.pictures: animation += ('%d' % picture).encode().ljust(4, b'\0')
+        data = struct.pack('>4I', len(animation), len(material), count, number_of_indices) + animation + material + rest
+        return struct.pack('>I', 1) + old[4:start] + struct.pack('>I', len(data)) + data
+
+
+def make_dividers():
+    """Where the divider of a highway ends, there is a red warning light, as in the original"""
+    grass, road2, road1, bricks = GRASS, 'textures/road2.jpg mu=1 roll=1', 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg'
+    concrete, on, off = 'textures/concrete1.jpg', 'textures/lamp_on.png', 'textures/lamp_off.png'
+    for name, textures in (('hroade', [grass, road2, bricks + ' scale=4']), ('heroade', [road1, bricks])):
+        number = len(textures)
+        post = Part('+Post', number, SOLID)
+        post.box(-1.15, 1.15, 0, 5.4, -4.4, -3.4, faces='xXYzZ')
+        add_parts(name, [post, Lamp(0, 4.25, -3.37, 0.85, number + 1, number + 2, 0.5)], textures + [concrete, on, off])
+
+
 # ---------------------------------------- Spirals
 
 def make_spirals():
@@ -934,6 +970,7 @@ def make_joints():
 if __name__ == '__main__':
     make_steel()
     make_tunnels()
+    make_dividers()
     make_spirals()
     make_banked()
     make_loopings()
