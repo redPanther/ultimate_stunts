@@ -1822,22 +1822,6 @@ UStunts modifications:
 	Mono, lower sample rate, louder, and a shorter end
 ------------------------
 
-landing.wav
-1990/landing.wav
-------------------------
-Original author:
-	JustInvoke
-Original project:
-	"Car Land/Hit"
-	https://freesound.org/people/JustInvoke/sounds/446135/
-Original license:
-	Creative Commons Attribution 4.0 (CC BY 4.0)
-	https://creativecommons.org/licenses/by/4.0/
-UStunts modifications:
-	Louder
-	1990/landing.wav: also with the sound of an old sound card
-------------------------
-
 All other files, also those in 1990 (such as 1990/crash.wav)
 ------------------------
 Original author:
