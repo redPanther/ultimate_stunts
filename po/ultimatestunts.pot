@@ -54,11 +54,23 @@ msgid "%.1f s in the air"
 msgstr ""
 
 #, c-format
+msgid "%d objects are missing"
+msgstr ""
+
+#, c-format
 msgid "%d of these tracks already exist. Overwrite them?"
 msgstr ""
 
 #, c-format
 msgid "%d points"
+msgstr ""
+
+#, c-format
+msgid "%d road parts are missing"
+msgstr ""
+
+#, c-format
+msgid "%d road parts look different"
 msgstr ""
 
 #, c-format
@@ -1110,7 +1122,7 @@ msgstr ""
 msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr ""
 
-msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+msgid "Import tracks (.zip, .trk, .tr2)"
 msgstr ""
 
 #, c-format
@@ -2182,6 +2194,14 @@ msgstr ""
 msgid "This car can't be read: %s"
 msgstr ""
 
+#, c-format
+msgid "This game can't do everything that Stunts Online can. Different in %s: %s"
+msgstr ""
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. These tracks are simpler here: %s"
+msgstr ""
+
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
 msgstr ""
 
@@ -2508,6 +2528,9 @@ msgstr ""
 msgid "Z-buffer"
 msgstr ""
 
+msgid "checkpoints and laps"
+msgstr ""
+
 msgid "complete"
 msgstr ""
 
@@ -2516,6 +2539,9 @@ msgid "controls of player %d"
 msgstr ""
 
 msgid "for other players"
+msgstr ""
+
+msgid "hills are lower or flat"
 msgstr ""
 
 msgid "in use"
@@ -2548,6 +2574,9 @@ msgstr ""
 
 #, c-format
 msgid "route with %d parts"
+msgstr ""
+
+msgid "sand, snow, ice or asphalt beside the road"
 msgstr ""
 
 msgid "still practises, and takes many corners too fast"

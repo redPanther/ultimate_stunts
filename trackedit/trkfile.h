@@ -34,7 +34,7 @@ public:
 	~CTRKFile();
 
 	bool load(const CString &filename);
-	bool load(const CBinBuffer &bytes);
+	bool load(const CBinBuffer &bytes); //also recognises tracks of Stunts Online
 
 	struct STile
 	{
@@ -45,6 +45,16 @@ public:
 	std::vector<std::vector<STile>> m_Track;
 
 	unsigned char m_Skybox = 0;
+
+	//The original doesn't have the rest, but tracks of Stunts Online can (.tr2)
+	bool m_Winter = false;
+	struct SLeftOut
+	{
+		int tiles = 0, changedTiles = 0, objects = 0;
+		bool hills = false, ground = false, rules = false;
+		bool isEmpty() const { return tiles == 0 && changedTiles == 0 && objects == 0 && !hills && !ground && !rules; }
+	};
+	SLeftOut m_LeftOut; //what could not be read exactly
 };
 
 #endif

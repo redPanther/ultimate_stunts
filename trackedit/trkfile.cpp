@@ -19,8 +19,10 @@
 
 #include "trkfile.h"
 #include "cfile.h"
+#include "tr2file.h"
 
 #define TRKLENGTH 1802
+#define MAX_LENGTH (1024 * 1024) //of a track of Stunts Online
 
 CTRKFile::CTRKFile()
 {
@@ -38,11 +40,12 @@ CTRKFile::~CTRKFile()
 bool CTRKFile::load(const CString &filename)
 {
 	CFile f(filename);
-	return load(f.readBytes(TRKLENGTH + 1));
+	return load(f.readBytes(MAX_LENGTH));
 }
 
 bool CTRKFile::load(const CBinBuffer &bytes)
 {
+	if(isTR2(bytes)) return readTR2(bytes, *this);
 	if(bytes.size() != TRKLENGTH)
 	{
 		printf("A Stunts track has %d bytes, but this file has %lu\n", TRKLENGTH, static_cast<unsigned long>(bytes.size()));

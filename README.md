@@ -186,7 +186,7 @@ in the menu, switch them off in the settings.
 - **Random tracks:** at the sign "Track". A computer player tests every new track before
   you get it.
 - **Track editor:** in the same place, with a test drive at the press of a key (T).
-- **Tracks of the original Stunts:** in the track selection, choose "Import" and a `.trk` file,
+- **Tracks of the original Stunts:** in the track selection, choose "Import" and a `.trk` file (or a `.tr2` file of Stunts Online),
   or a `.zip` file with one or more of them, for example from
   [ZakStunts](https://zak.stunts.hu/tracks). You can also drop the file onto the window there.
   Some special track pieces are replaced by similar ones. If there is a `.hig` file with the same name

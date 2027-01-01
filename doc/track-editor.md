@@ -85,7 +85,7 @@ always have the clouds of the original Stunts.
 
 ## Tracks of the original Stunts
 
-"Import" makes a track from a `.trk` file. For many files or a `.zip` file, use the track selection of the
+"Import" makes a track from a `.trk` file, or from a `.tr2` file of [Stunts Online](https://stunts-online.com). For many files or a `.zip` file, use the track selection of the
 game instead. Which tiles are used is in `data/misc/trackedit.conf`; the format is described in
 [File formats](file-formats.md#tracks-of-the-original-stunts-trk).
 
