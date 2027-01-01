@@ -577,6 +577,19 @@ def make_tunnels():
     with open(path, 'wb') as f: f.write(data)
 
 
+def make_bridge_floors():
+    """The bodies of bridges are hollow, and had no ground inside. A car that drove in there fell out of the world."""
+    wall = 8.0
+    for name, places, slope in (('bridgehoriz1', ((-HALF, HALF),), 0.0), ('bridgediag1', ((-HALF, HALF),), LEVEL),
+                                ('viaduct1', ((-HALF, -15.0), (15.0, HALF)), 0.0)):
+        floor = Part('+Floor', 0, SURFACE)
+        for a, b in places:
+            corners = ((a, wall), (b, wall), (b, -wall), (a, -wall)) if name == 'viaduct1' else ((-wall, b), (wall, b), (wall, a), (-wall, a))
+            floor.add(*[(x, slope * (HALF - z) / (2 * HALF), z, 0.5 + x / 60, 0.5 + z / 60) for x, z in corners])
+        with open(os.path.join(TILES, name + '.conf'), encoding='utf-8') as f: conf = f.read()
+        add_parts(name, [floor], conf.split('textures = ')[1].split('\n')[0].split(';'))
+
+
 # ---------------------------------------- Dividers
 
 class Lamp:
@@ -948,7 +961,7 @@ def make_causeways():
             grass.add(*[point(x, z, 0.0) for x, z in ((-ROAD, HALF), (ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF))])
             ground = grass.data()
         with open(os.path.join(TILES, model + '-causeway.glb'), 'wb') as f:
-            f.write(b'\0GLB' + b''.join(data for part, data in read_parts(os.path.join(TILES, model + '.glb')) if not part.startswith('Gras')) + ground)
+            f.write(b'\0GLB' + b''.join(data for part, data in read_parts(os.path.join(TILES, model + '.glb')) if not part.startswith(('Gras', '+Floor'))) + ground)
         begin, rest = conf.split('text = ', 1)
         text, rest = rest.split('\n', 1)
         with open(os.path.join(TILES, name + '-causeway.conf'), 'w') as f:
@@ -1058,4 +1071,5 @@ if __name__ == '__main__':
     make_shores()
     make_lake_bottoms()
     make_joints()
+    make_bridge_floors()
     make_causeways()
