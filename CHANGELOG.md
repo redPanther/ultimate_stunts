@@ -24,6 +24,7 @@ This will be version 1.1.0.
 - **Six opponents with faces**, as in the original Stunts: Bernie, Otto, Joe, Cherry, Helen and Skid. Each of them drives differently: Otto is afraid of heights, for example, and Joe is careful on straight roads. You can add your own ones. There is a picture of all of them in the credits.
 - **A profile for every driver:** races, wins, distance, medals, and how often each opponent was faster or slower. Every driver has own medals, an own career and an own championship now, so friends can play on the same computer. "Drivers" in the main menu, then "Profile". What you have reached so far belongs to your first driver; the statistics start from zero.
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
+- **Parked cars** as a decoration beside the road, alone or in a car park. You find them in the track editor at "Buildings and plants". Some tracks of the original Stunts have such cars, and the import takes them over now; before, it only complained about them. Import these tracks again that you already have.
 - A new song in the car radio, "Race against the machine".
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
 

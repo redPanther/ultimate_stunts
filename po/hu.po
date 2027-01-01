@@ -362,6 +362,9 @@ msgstr "Autó          : "
 msgid "Car color:"
 msgstr "Autó színe:"
 
+msgid "Car park"
+msgstr "Parkoló"
+
 msgid "Car radio"
 msgstr "Autórádió"
 
@@ -1494,6 +1497,12 @@ msgstr "POWER GEAR"
 
 msgid "Palm tree"
 msgstr "Pálmafa"
+
+msgid "Parked car, Countach"
+msgstr "Parkoló autó, Countach"
+
+msgid "Parked car, Porsche 911"
+msgstr "Parkoló autó, Porsche 911"
 
 msgid "Pause"
 msgstr "Szünet"

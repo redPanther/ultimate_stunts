@@ -502,7 +502,7 @@ int main(int argc, char *argv[])
 		check(all.load(conf.getValue("trkimport", "templatefile"), CParamList()), "all tiles can be loaded");
 		const int numTiles = manager.getNumObjects(CDataObject::eTileModel);
 		bool complete = true;
-		for(int item = 4; item <= 0xb5; item++)
+		for(int item = 1; item <= 0xb5; item++)
 		{
 			CString rest = conf.getValue("trkimport", CString().format("tile_%02x", 20, item));
 			int parts = 0;

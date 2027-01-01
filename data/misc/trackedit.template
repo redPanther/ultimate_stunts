@@ -120,6 +120,8 @@ tiles/corner2x2_midsplitleft.conf
 tiles/corner2x2_midsplitright.conf
 tiles/cactus.conf
 tiles/gasstation.conf
+tiles/parkedcar1.conf
+tiles/parkedcar2.conf
 END
 
 #tile_id/rotation/heigth
