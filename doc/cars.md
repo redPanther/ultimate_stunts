@@ -87,6 +87,9 @@ Gauges have a picture (`analog_vel_tex`), a position and radius relative to the 
 needle for zero and for the maximum (`_an0`, `_an1`), and the maximum (`_max`, in m/s or rad/s).
 `digital_vel_*` and `digital_rpm_*` are numbers instead. `cockpit` is a dashboard of the original Stunts.
 
+`wide_cockpit` is a cockpit for narrow and wide windows, such as `cars/f1/cockpit`. It consists of nine pictures,
+which `tools/makecockpits.py` explains and draws. The gauges are still needed for the other view inside the car.
+
 ### [controls]
 
 `steerspeed_out` and `steerspeed_in` tell how fast the wheels turn away from the middle and back, for

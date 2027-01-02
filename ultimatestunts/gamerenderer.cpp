@@ -533,13 +533,15 @@ void CGameRenderer::updateParticleSystems()
 	}
 }
 
-void CGameRenderer::selectCamera(unsigned int n, bool threed)
+void CGameRenderer::getViewport(unsigned int n, unsigned int &x, unsigned int &y, unsigned int &w, unsigned int &h) const
 {
 	unsigned int sw = theWinSystem->getWidth();
 	unsigned int sh = theWinSystem->getHeight();
 
 	//default for 1 camera:
-	unsigned int x = 0, y = 0, w = sw, h = sh;
+	x = y = 0;
+	w = sw;
+	h = sh;
 
 	if(m_NumCameras == 2)
 	{
@@ -554,6 +556,28 @@ void CGameRenderer::selectCamera(unsigned int n, bool threed)
 		w = sw / 2;
 		h = sh / 2;
 	}
+}
+
+CDashboard *CGameRenderer::getDashboard(const CGameCamera &camera)
+{
+	CDashboard *ret = m_GraphicWorld->getMovObjDashboard(camera.getTrackedObject());
+	ret->setOnlyGauges(camera.showsOnlyGauges());
+	return ret;
+}
+
+bool CGameRenderer::hasCockpit(unsigned int n)
+{
+	const int object = m_Cameras[n]->getTrackedObject();
+	if(object < 0 || object >= int(theWorld->getNumObjects(CDataObject::eMovingObject))) return false;
+	unsigned int x, y, w, h;
+	getViewport(n, x, y, w, h);
+	return m_GraphicWorld->getMovObjDashboard(object)->hasFullView(w, h);
+}
+
+void CGameRenderer::selectCamera(unsigned int n, bool threed)
+{
+	unsigned int x, y, w, h;
+	getViewport(n, x, y, w, h);
 
 	//Set up openGL viewport + frustum stuff to window size
 
@@ -605,7 +629,7 @@ void CGameRenderer::updateMirrors()
 	if(gcam->getCameraMode() != CGameCamera::In) return;
 	const int object = gcam->getTrackedObject();
 	if(object < 0 || object >= int(theWorld->getNumObjects(CDataObject::eMovingObject))) return;
-	m_Mirrors = m_GraphicWorld->getMovObjDashboard(object)->getMirrors(m_ViewportW, m_ViewportH);
+	m_Mirrors = getDashboard(*gcam)->getMirrors(m_ViewportW, m_ViewportH);
 	if(m_Mirrors.empty()) return;
 
 	const CMovingObject *mo = theWorld->getMovingObject(object);
@@ -684,7 +708,7 @@ void CGameRenderer::viewWindscreen(unsigned int n)
 	glDisable(GL_ALPHA_TEST);
 	glEnable(GL_TEXTURE_2D);
 	glLoadIdentity();
-	m_GraphicWorld->getMovObjDashboard(n)->drawWindscreen(m_ViewportW, m_ViewportH, m_Effects.getWaterFill(n));
+	getDashboard(*m_Cameras[m_CurrentCamera])->drawWindscreen(m_ViewportW, m_ViewportH, m_Effects.getWaterFill(n));
 	glPopAttrib();
 }
 
@@ -1801,7 +1825,7 @@ void CGameRenderer::viewCoDriver(unsigned int n)
 	float u = std::min(m_ViewportW / 800.0, m_ViewportH / 600.0);
 	float right = 0.783 * m_ViewportW, top = m_ViewportH - 10.0 * u;
 	if(m_Cameras[n]->getCameraMode() == CGameCamera::In)
-		top = std::min(top, m_GraphicWorld->getMovObjDashboard(m_Cameras[n]->getTrackedObject())->getFreeTop(m_ViewportW, m_ViewportH, right - 148.0 * u, right));
+		top = std::min(top, getDashboard(*m_Cameras[n])->getFreeTop(m_ViewportW, m_ViewportH, right - 148.0 * u, right));
 	bool first = true;
 	for(const CCoDriver::SCall &c : driver.getCalls())
 	{
@@ -1849,7 +1873,7 @@ void CGameRenderer::viewDashboard(unsigned int n)
 
 	if(((CGameCamera *)m_Camera)->getCameraMode() == CGameCamera::In)
 	{
-		m_GraphicWorld->getMovObjDashboard(n)->draw(m_ViewportW, m_ViewportH, CDashboard::eFull);
+		getDashboard(*m_Cameras[m_CurrentCamera])->draw(m_ViewportW, m_ViewportH, CDashboard::eFull);
 	}
 	else
 	{

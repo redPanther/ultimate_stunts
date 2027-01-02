@@ -138,7 +138,7 @@ target_link_libraries(us_simulation PUBLIC us_shared)
 
 add_library(us_graphics STATIC
   graphics/background.cpp graphics/colorselect.cpp graphics/console.cpp
-  graphics/brokenglass.cpp graphics/dashboard.cpp graphics/dynamicreflection.cpp
+  graphics/brokenglass.cpp graphics/widecockpit.cpp graphics/dashboard.cpp graphics/dynamicreflection.cpp
   graphics/dynamicshadow.cpp graphics/fileselect.cpp graphics/gamepad.cpp
   graphics/glextensions.cpp graphics/graphicworld.cpp graphics/graphobj.cpp
   graphics/gui.cpp graphics/guipage.cpp graphics/iconbar.cpp

@@ -41,9 +41,13 @@ public:
 	~CGameCamera() override;
 
 	void setCameraMode(eCameraMode mode);
-	void swithCameraMode();
+	//hasCockpit: there are two views inside the car, the cockpit and only the gauges
+	void swithCameraMode(bool hasCockpit = false);
 	eCameraMode getCameraMode() const
 	{ return m_Mode; }
+
+	//In the mode In. Not everywhere is a cockpit, so ask CDashboard too
+	bool showsOnlyGauges() const { return m_OnlyGauges; }
 
 	void setTrackedObject(int id);
 	int getTrackedObject() const
@@ -69,6 +73,7 @@ protected:
 	CTimer m_Timer;
 
 	eCameraMode m_Mode;
+	bool m_OnlyGauges = false;
 	int m_Id;
 
 	bool m_Reached;
