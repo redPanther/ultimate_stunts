@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the cockpits that fill the whole width of the screen, also of wide ones.
 
-usage: tools/makecockpits.py [FONT.ttf]
+usage: tools/makecockpits.py [CAR ...]     only these cars, with the names of their folders; otherwise all
 A cockpit has these pictures:
 - _paint.png: what has the paint of the car, in white and grey. Only the right half; the left one is its mirror image
 - .png: everything else. Only the right half. The left half is _left.png, stored as a mirror image too, or the same
@@ -9,56 +9,21 @@ A cockpit has these pictures:
 And all of them again for the style of 1990: _retro with few colors, and _retro_large with the pixels of the
 original game. The needles and other moving parts are in cockpit.conf of the car, which has to fit to the pictures.
 The sizes are fractions of the width of a picture with 4:3, x from the middle and y from the lower edge.
-Needs Pillow and numpy.
+Needs Pillow, numpy, and the font DejaVu Sans. cockpitparts.py has what all of them share, cockpitcars.py more cars.
 """
 import math
+import multiprocessing
 import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
-FONT = sys.argv[1] if len(sys.argv) > 1 else '/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf'
-W, H = 0.96, 0.24  # of the right half
+import cockpitcars as cars
+from cockpitparts import (CHROME, FONT, VARIANTS, W, Board, Layer, Parts, both_halves, few_colors, gear_pattern, knob, mark_on_top, metal, pixel_text, rim,
+                          smooth, split, spokes, wheel_layer, wheel_shadow, with_mark)
+
 MW, MH = 0.27, 0.135  # of the meter in the racing car
-VARIANTS = (('', 2048), ('_retro', 512), ('_retro_large', 256))  # and the width of the right half
-
-
-def smooth(edge, x, pixel):
-    """0 below the edge, 1 above it, and one soft pixel between them"""
-    return np.clip((x - edge) / pixel + 0.5, 0.0, 1.0)
-
-
-class Layer:
-    def __init__(self, width):
-        self.pixel = W / width
-        height = round(width * H / W)
-        self.y, self.x = np.mgrid[0:height, 0:width].astype(np.float64)
-        self.x = (self.x + 0.5) * self.pixel
-        self.y = H - (self.y + 0.5) * self.pixel
-        self.rgb = np.zeros((height, width, 3))
-        self.alpha = np.zeros((height, width))
-
-    def paint(self, color, mask):
-        """color: 0..255, one number, three of them, or an array"""
-        color = np.asarray(color, dtype=np.float64)
-        if color.ndim == 2: color = color[..., None]
-        m = mask[..., None]
-        total = mask + self.alpha * (1.0 - mask)
-        self.rgb = (color * m + self.rgb * (self.alpha * (1.0 - mask))[..., None]) / np.maximum(total, 1e-6)[..., None]
-        self.alpha = total
-
-    def image(self):
-        a = np.dstack([self.rgb, self.alpha * 255.0])
-        return Image.fromarray(np.clip(a + 0.5, 0, 255).astype(np.uint8), 'RGBA')
-
-
-def few_colors(image, colors):
-    """Like old graphics: no soft edges, and only some colors"""
-    alpha = image.getchannel('A').point(lambda a: 255 if a >= 128 else 0)
-    image = image.convert('RGB').quantize(colors, dither=Image.Dither.NONE).convert('RGB')
-    image.putalpha(alpha)
-    return image
 
 
 def formula_body(width, retro):
@@ -115,11 +80,6 @@ def formula_body(width, retro):
     return paint.image(), inside.image()
 
 
-# Digits with 3x5 pixels, because a font is not readable in this size
-PIXELS = {'0': (7, 5, 5, 5, 7), '1': (2, 6, 2, 2, 7), '2': (7, 1, 7, 4, 7), '3': (7, 1, 3, 1, 7), '4': (5, 5, 7, 1, 1),
-          '5': (7, 4, 7, 1, 7), '6': (7, 4, 7, 5, 7), '7': (7, 1, 2, 2, 2), '8': (7, 5, 7, 5, 7), '9': (7, 5, 7, 1, 7), 'x': (0, 5, 2, 5, 0)}
-
-
 def formula_meter(width, retro, large):
     """0 to 18000 rpm, from the left to the right"""
     s = 1 if retro else 2
@@ -152,97 +112,6 @@ def formula_meter(width, retro, large):
     if not large:
         d.text((0.5 * w, h - 0.055 * u), 'x1000', font=ImageFont.truetype(FONT, int(0.0115 * u) + (2 if retro else 0)), fill=(190, 170, 60, 255), anchor='mm')
     return image if retro else image.resize((w // s, h // s), Image.LANCZOS)
-
-
-def pixel_text(draw, x, y, text, color):
-    """Centered, with digits of 3x5 pixels"""
-    x = round(x - 2 * len(text) + 0.5)
-    for c in text:
-        for row in range(5):
-            for column in range(3):
-                if PIXELS[c][row] >> (2 - column) & 1: draw.point((x + column, round(y) - 2 + row), fill=color)
-        x += 4
-
-
-class Board:
-    """Draws on the whole width, with the same units as the game"""
-
-    def __init__(self, image, scale, retro):
-        self.image, self.u, self.retro = image, scale, retro
-        self.draw = ImageDraw.Draw(image)
-        self.draw.fontmode = '1' if retro else 'L'
-
-    def at(self, x, y): return self.image.width / 2 + x * self.u, self.image.height - y * self.u
-    def width(self, size): return max(1, round(size * self.u))
-    def box(self, x0, y0, x1, y1): return self.at(x0, y1) + self.at(x1, y0)
-
-    def disc(self, x, y, r, color): self.draw.ellipse(self.box(x - r, y - r, x + r, y + r), fill=color)
-    def line(self, points, size, color): self.draw.line([self.at(*p) for p in points], fill=color, width=self.width(size))
-
-    def rect(self, x0, y0, x1, y1, radius, color):
-        self.draw.rounded_rectangle(self.box(x0, y0, x1, y1), 0 if self.retro else radius * self.u, fill=color)
-
-    def text(self, x, y, size, text, color):
-        self.draw.text(self.at(x, y), text, font=ImageFont.truetype(FONT, max(6, int(size * self.u))), fill=color, anchor='mm')
-
-    def gauge(self, x, y, r, an0, an1, maximum, step, minor, label, red=None, numbers=(), digits=(215, 215, 210, 255)):
-        """numbers: where they are, or none"""
-        white = (240, 240, 235, 255)
-
-        def point(part, v):
-            a = math.radians(an0 + (an1 - an0) * v / maximum)
-            return x + part * r * math.sin(a), y + part * r * math.cos(a)
-        self.disc(x, y, 1.07 * r, (5, 5, 5, 255))
-        self.disc(x, y, 1.045 * r, (96, 96, 99, 255))
-        self.disc(x, y, 0.985 * r, (10, 10, 11, 255))
-        if red is not None: self.line([point(0.9, red + (maximum - red) * i / 30) for i in range(31)], 0.1 * r, (230, 25, 20, 255))
-        for i in range(round(maximum / minor) + 1):
-            v = i * minor
-            major = abs(v / step - round(v / step)) < 0.001
-            self.line([point(0.95, v), point(0.78 if major else 0.86, v)], (0.045 if major else 0.02) * r, white)
-        for v in numbers:
-            px, py = point(0.60 if not self.retro else 0.56, v)
-            if self.retro: pixel_text(self.draw, *self.at(px, py), str(v), digits)
-            else: self.text(px, py, (0.21 if maximum < 50 else 0.165) * r, str(v), digits)
-        if label and not self.retro: self.text(x, y - (0.45 if not numbers else 0.36) * r, (0.36 if not numbers else 0.17) * r, label, (215, 215, 210, 255))
-
-
-def wheel_shadow(layer):
-    r = np.hypot(layer.x - 0.003, layer.y + 0.059)
-    layer.paint(0.0, 0.5 * np.clip((0.258 - r) / 0.006, 0.0, 1.0) * np.clip((r - 0.212) / 0.006, 0.0, 1.0))
-
-
-def both_halves(half, width, s, retro):
-    """A board with the right half and its mirror image; s: drawn larger, for smooth edges"""
-    image = Image.new('RGBA', (2 * width, half.height))
-    image.paste(half, (width, 0))
-    image.paste(ImageOps.mirror(half), (0, 0))
-    return Board(image.resize((image.width * s, image.height * s), Image.BILINEAR) if s > 1 else image, width / W * s, retro)
-
-
-def split(image, width, height):
-    """The right half, and the left one as a mirror image"""
-    image = image.resize((2 * width, height), Image.LANCZOS) if image.width > 2 * width else image
-    return image.crop((width, 0, 2 * width, height)), ImageOps.mirror(image.crop((0, 0, width, height)))
-
-
-def wheel_layer(width, radius=0.255):
-    """An empty picture around the middle of a wheel, the distance from there, and the size of a pixel"""
-    size = round(2.0 * radius * width / W)
-    layer = Layer(size)
-    p = 2.0 * radius / size
-    y, x = np.mgrid[0:size, 0:size]
-    layer.x, layer.y = (x + 0.5) * p - radius, radius - (y + 0.5) * p
-    layer.rgb, layer.alpha = np.zeros((size, size, 3)), np.zeros((size, size))
-    return layer, np.hypot(layer.x, layer.y), p
-
-
-def with_mark(image, mask, color, retro):
-    """After the reduction of the colors, so that the mark keeps its own"""
-    if retro: image = few_colors(image, 6)
-    mark = Image.fromarray((255.0 * mask).astype(np.uint8))
-    image.paste(color, (0, 0), mark.point(lambda v: 255 if v >= 128 else 0) if retro else mark)
-    return image
 
 
 def f40_body(width, retro):
@@ -535,9 +404,6 @@ def jeep_wheel(width, retro):
     return with_mark(layer.image(), ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), (235, 200, 40, 255), retro)
 
 
-def metal(light, tone): return np.clip(light, 0.0, 1.0)[..., None] * 245.0 * np.array(tone)
-
-
 BRASS = (1.0, 0.78, 0.36)
 
 
@@ -664,79 +530,6 @@ def tford_wheel(width, retro):
     grain = 0.05 * np.sin(1500.0 * r + 4.0 * np.sin(3.0 * np.arctan2(y, x)))
     layer.paint(np.clip(0.34 + 0.66 * t + grain, 0.0, 1.0)[..., None] * np.array([176.0, 98.0, 46.0]), ring)
     return with_mark(layer.image(), ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), (250, 214, 110, 255), retro)
-
-
-CHROME = (0.95, 0.98, 1.02)
-
-
-class Parts(Layer):
-    """The inside of a car, a layer for what has its paint, and shapes for both"""
-
-    def __init__(self, width, retro):
-        super().__init__(width)
-        self.body, self.retro = Layer(width), retro
-        self.grain = 2.5 * (np.indices(self.x.shape).sum(0) % 2) if retro else np.random.default_rng(4).normal(0.0, 2.3, self.x.shape)
-
-    def below(self, edge): return 1.0 - smooth(edge, self.y, self.pixel)
-    def near(self, value, half): return 1.0 - smooth(half, np.abs(value), self.pixel)
-    def disc(self, cx, cy, r): return 1.0 - smooth(r, np.hypot(self.x - cx, self.y - cy), self.pixel)
-    def steps(self, light, number): return np.round(light * number) / number if self.retro else light
-
-    def panel(self, cx, cy, half_w, half_h, radius):
-        dx = np.maximum(np.abs(self.x - cx) - half_w + radius, 0.0)
-        dy = np.maximum(np.abs(self.y - cy) - half_h + radius, 0.0)
-        return 1.0 - smooth(radius, np.hypot(dx, dy), self.pixel)
-
-    def tube(self, start, end, r):
-        """The mask of a tube, and the light on it"""
-        dx, dy = end[0] - start[0], end[1] - start[1]
-        length = math.hypot(dx, dy)
-        along = np.clip(((self.x - start[0]) * dx + (self.y - start[1]) * dy) / length ** 2, 0.0, 1.0)
-        ex, ey = self.x - start[0] - along * dx, self.y - start[1] - along * dy
-        side = (ey * dx - ex * dy) / length * (1 if dx >= 0 else -1) / r
-        return 1.0 - smooth(r, np.hypot(ex, ey), self.pixel), 0.5 + 0.5 * np.exp(-((side - 0.35) / 0.4) ** 2) - 0.25 * (side < -0.4)
-
-    def paint_body(self, light, mask, steps=6): self.body.paint(255.0 * np.clip(self.steps(light, steps), 0.0, 1.0), mask)
-
-    def cut(self, mask):
-        """What is painted on the body next is in front of this"""
-        self.alpha *= 1.0 - mask
-
-    def board(self, drawing, large, width, body_colors=9, colors=30):
-        """Both halves with the things that drawing(board, large) adds"""
-        paint, half = self.body.image(), self.image()
-        if self.retro: paint, half = few_colors(paint, body_colors), few_colors(half, colors)
-        b = both_halves(half, width, 1 if self.retro else 2, self.retro)
-        drawing(b, large)
-        return (paint,) + split(b.image, width, half.height)
-
-
-def gear_pattern(b, x, y, plate, line, gears):
-    """A plate with the pattern of the gears; its places are in cockpit.conf"""
-    points = [(x - 0.064, 0.0), (x - 0.054, 0.1), (x + 0.054, 0.1), (x + 0.064, 0.0)]
-    b.draw.polygon([b.at(*q) for q in points], fill=plate)
-    b.line(points, 0.0022, tuple(min(255, v + 70) for v in plate[:3]) + (255,))
-    for i in (-1, 0, 1): b.line([(x + 0.034 * i, y - (0.026 if i < 1 or gears > 4 else 0.0)), (x + 0.034 * i, y + 0.026)], 0.0035, line)
-    b.line([(x - 0.034, y), (x + 0.034, y)], 0.0035, line)
-
-
-def spokes(layer, r, p, angles, half0, half1, inner, color, holes=(), hole=0.008):
-    """color: a function of the distance from the middle of a spoke"""
-    for angle in angles:
-        a = math.radians(angle)
-        along, across = layer.x * math.cos(a) + layer.y * math.sin(a), layer.y * math.cos(a) - layer.x * math.sin(a)
-        mask = (1.0 - smooth(half0 + (half1 - half0) * np.clip(along / 0.2, 0.0, 1.0), np.abs(across), p)) * smooth(0.0, along, p) * (1.0 - smooth(inner + 0.005, along, p))
-        for h in holes: mask = mask * smooth(hole, np.hypot(along - h, across), p)
-        layer.paint(color(np.abs(across)), mask)
-
-
-def rim(layer, r, p, inner, dark=20.0, light=52.0, outer=0.252):
-    ring = (1.0 - smooth(outer, r, p)) * smooth(inner, r, p)
-    layer.paint(dark + light * np.sin(np.pi * np.clip((r - inner) / (outer - inner), 0.0, 1.0)) ** 1.4, ring)
-    return ring
-
-
-def mark_on_top(layer, ring, p, half): return ring * (1.0 - smooth(half, np.abs(layer.x), p)) * (layer.y > 0.0)
 
 
 def blitz_board(width, retro, large):
@@ -1114,43 +907,107 @@ def monster_wheel(width, retro):
     return with_mark(layer.image(), mark_on_top(layer, ring, p, 0.009), (235, 40, 30, 255), retro)
 
 
-def knob(width, size, retro):
-    s = 1 if retro else 4
-    n = round(size * width / W) * s
-    image = Image.new('RGBA', (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    disc = lambda x, y, r, color: d.ellipse((n * (x - r), n * (y - r), n * (x + r) - 1, n * (y + r) - 1), fill=color)
-    if not retro: disc(0.53, 0.54, 0.45, (0, 0, 0, 130))
-    disc(0.5, 0.5, 0.44, (24, 24, 26, 255))
-    disc(0.36, 0.34, 0.12, (125, 125, 130, 255))
-    return image if retro else image.resize((n // s, n // s), Image.LANCZOS)
+def super_board(width, retro, large):
+    """The racing car, but with the meters of a rocket"""
+    c = Parts(width, retro)
+    x, y = c.x, c.y
+    pa, ins = formula_body(width, retro)
+    for L, im in ((c.body, pa), (c, ins)):
+        a = np.asarray(im).astype(float)
+        L.rgb, L.alpha = a[..., :3], a[..., 3] / 255
+    outer = 0.236 - 0.055 * (x / 0.5) ** 1.8
+    thick = 0.018 + 0.055 * np.minimum(1.3, x / 0.5) ** 1.3
+
+    # Flames on the edge of the body: they begin at its lower side, and the wind bends their tips to the outside
+    up = (y - outer + thick) / thick
+    place = (x - 0.10 - 0.45 * np.clip(up, 0.0, 1.0) ** 1.5 * thick) / 0.052
+    number = np.floor(place)
+    tongue = 1.0 - np.abs(2.0 * (place - number) - 1.0)
+    height = (0.72 + 0.24 * np.sin(2.4 * number + 1.0)) * np.clip((x - 0.06) / 0.12, 0.0, 1.0)
+    for size, low, color in ((1.0, 0.30, (225, 40, 16)), (0.74, 0.22, (255, 130, 20)), (0.46, 0.14, (255, 225, 80))):
+        edge = outer - thick + thick * height * (low + (size - low) * tongue ** 1.3)
+        c.paint(color, c.below(np.minimum(edge, outer - 0.003)) * smooth(outer - thick, y, c.pixel) * (x > 0.06))
+
+    def drawing(b, large):
+        cy, vi = (90, 240, 255, 255), (255, 80, 220, 255)
+        b.hand = vi
+        b.disc(0, 0.020, 0.1235, (90, 92, 98, 255))
+        b.disc(0, 0.020, 0.1195, (8, 8, 18, 255))
+        P = lambda q, v: (q * math.sin(math.radians(-84 + 168 * v / 100)), 0.020 + q * math.cos(math.radians(-84 + 168 * v / 100)))
+        for i in range(100):
+            col = tuple(int(u + (v - u) * i / 99) for u, v in zip((60, 230, 255), (255, 40, 170))) + (255,)
+            b.line([P(0.113, i), P(0.113, i + 1)], 0.008, col)
+        for v in range(0, 101, 10 if retro else 5):
+            b.line([P(0.107, v), P(0.097 if v % 10 == 0 else 0.102, v)], 0.0026 if v % 10 == 0 else 0.0014, (240, 240, 235, 255))
+        for v in ((20, 50, 80) if large else range(0, 101, 20) if retro else range(0, 101, 10)):
+            sx, sy = P(0.082, v)
+            sy = max(sy, 0.027 if not retro else 0.030)
+            if retro:
+                pixel_text(b.draw, *b.at(sx, sy), str(v), (240, 240, 235, 255))
+            else:
+                b.text(sx, sy, 0.0135, str(v), (240, 240, 235, 255))
+        if not retro:
+            b.text(0, 0.068, 0.011, 'x1000', cy)
+        b.rect(0.395, 0.030, 0.475, 0.110, 0.006, (20, 20, 20, 255))
+        b.rect(0.398, 0.033, 0.472, 0.107, 0.005, (245, 200, 30, 255))
+        b.disc(0.435, 0.072, 0.026, (60, 10, 8, 255))
+        b.disc(0.435, 0.0735, 0.0235, (205, 24, 20, 255))
+        b.disc(0.430, 0.081, 0.008, (250, 120, 110, 255))
+        if not retro:
+            b.text(0.435, 0.041, 0.010, 'ROCKET', (20, 20, 20, 255))
+        b.rect(-0.475, 0.030, -0.395, 0.110, 0.006, (66, 66, 70, 255))
+        b.rect(-0.472, 0.033, -0.398, 0.107, 0.005, (8, 10, 14, 255))
+        for i in range(5):
+            b.rect(-0.465 + 0.0135 * i, 0.050, (-0.460 if large else -0.4555) + 0.0135 * i, 0.062 + 0.008 * i, 0, (cy, cy, vi, vi, (255, 60, 40, 255))[i])
+        if not retro:
+            b.text(-0.435, 0.041, 0.010, 'BOOST', cy)
+    return c.board(drawing, large, width, 12, 72)
+
+
+# Folder, board, wheel, and the size of the knob for the gears
+CARS = (('ferrarif40', f40_board, f40_wheel, 0.036), ('porsche928', p928_board, p928_wheel, 0.040),
+        ('jeep', jeep_board, jeep_wheel, 0.040), ('tford', tford_board, tford_wheel, 0.036),
+        ('blitzgt', blitz_board, blitz_wheel, None), ('subaruimpreza', subaru_board, subaru_wheel, None),
+        ('dunefox', dunefox_board, dunefox_wheel, 0.040), ('lego', lego_board, lego_wheel, 0.040),
+        ('monster', monster_board, monster_wheel, 0.040), ('super', super_board, None, None),
+        ('alfa6c_2500', cars.alfa_board, cars.alfa_wheel, 0.040), ('allard_k', cars.allard_board, cars.allard_wheel, 0.040),
+        ('chrysler_tc_46', cars.chrysler_board, cars.chrysler_wheel, 0.040), ('countach', cars.countach_board, cars.countach_wheel, 0.040),
+        ('db4gt', cars.db4_board, cars.db4_wheel, 0.040), ('diablo', cars.diablo_board, cars.diablo_wheel, 0.040),
+        ('ferrari512bb', cars.bb_board, cars.bb_wheel, 0.040), ('ferrarispider', cars.spider_board, cars.spider_wheel, 0.040),
+        ('frazernash', cars.nash_board, cars.nash_wheel, 0.040), ('maserati5000gt', cars.m5000_board, cars.m5000_wheel, 0.040),
+        ('maseratibora', cars.bora_board, cars.bora_wheel, 0.040), ('porsche911', cars.p911_board, cars.p911_wheel, 0.040))
 
 
 def save(car, part, variant, image):
     image.save('%s/cockpit%s%s.png' % (car, part, variant), optimize=True)
 
 
-def main():
-    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'cars'))
-    for name, width in VARIANTS:
-        retro, large = name != '', name == '_retro_large'
+def make(car, variant, width):
+    """All pictures of one car in one style"""
+    retro, large = variant != '', variant == '_retro_large'
+    if car == 'f1':
         paint, inside = formula_body(width, retro)
         if retro: paint, inside = few_colors(paint, 7), few_colors(inside, 20)
-        save('f1', '_paint', name, paint)
-        save('f1', '', name, inside)
-        save('f1', '_meter', name, formula_meter(width, retro, large))
+        save(car, '_paint', variant, paint)
+        save(car, '', variant, inside)
+        save(car, '_meter', variant, formula_meter(width, retro, large))
+        return
+    board, wheel, size = next(entry[1:] for entry in CARS if entry[0] == car)
+    paint, right, left = board(width, retro, large)
+    save(car, '_paint', variant, paint)
+    save(car, '', variant, right)
+    save(car, '_left', variant, left)
+    if wheel is not None: save(car, '_wheel', variant, wheel(width, retro))
+    if size is not None: save(car, '_knob', variant, knob(width, size, retro))
 
-        for car, board, wheel, size in (('ferrarif40', f40_board, f40_wheel, 0.036), ('porsche928', p928_board, p928_wheel, 0.040),
-                                        ('jeep', jeep_board, jeep_wheel, 0.040), ('tford', tford_board, tford_wheel, 0.036),
-                                        ('blitzgt', blitz_board, blitz_wheel, None), ('subaruimpreza', subaru_board, subaru_wheel, None),
-                                        ('dunefox', dunefox_board, dunefox_wheel, 0.040), ('lego', lego_board, lego_wheel, 0.040),
-                                        ('monster', monster_board, monster_wheel, 0.040)):
-            paint, right, left = board(width, retro, large)
-            save(car, '_paint', name, paint)
-            save(car, '', name, right)
-            save(car, '_left', name, left)
-            save(car, '_wheel', name, wheel(width, retro))
-            if size is not None: save(car, '_knob', name, knob(width, size, retro))
+
+def main():
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'cars'))
+    names = ['f1'] + [entry[0] for entry in CARS]
+    unknown = set(sys.argv[1:]) - set(names)
+    if unknown: sys.exit('No such cockpit: ' + ', '.join(sorted(unknown)))
+    with multiprocessing.Pool(min(8, os.cpu_count() or 1)) as pool:
+        pool.starmap(make, [(name, variant, width) for name in sys.argv[1:] or names for variant, width in VARIANTS], 1)
 
 
 if __name__ == '__main__':
