@@ -913,8 +913,8 @@ msgstr "Mais rápido!"
 msgid "Favorites"
 msgstr "Favoritas"
 
-msgid "Feel the collisions."
-msgstr "Sinta as colisões."
+msgid "Feel collisions, landings and the ground."
+msgstr "Sinta as colisões, os pousos e o solo."
 
 msgid "Feeling of speed"
 msgstr "Sensação de velocidade"
@@ -2726,6 +2726,9 @@ msgstr "o caminho não está completo"
 
 #~ msgid "Enter your name:"
 #~ msgstr "Escreva seu nome:"
+
+#~ msgid "Feel the collisions."
+#~ msgstr "Sinta as colisões."
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Modo de tela cheia?"

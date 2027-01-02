@@ -913,7 +913,7 @@ msgstr ""
 msgid "Favorites"
 msgstr ""
 
-msgid "Feel the collisions."
+msgid "Feel collisions, landings and the ground."
 msgstr ""
 
 msgid "Feeling of speed"

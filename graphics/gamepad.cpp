@@ -13,6 +13,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -129,12 +130,12 @@ CString CGamepads::getDeviceName(unsigned int joystick) const
 	return name != nullptr ? name : "?";
 }
 
-void CGamepads::rumble(unsigned int joystick, float strength, float seconds)
+void CGamepads::rumble(unsigned int joystick, float low, float high, float seconds)
 {
 	if(!isConnected(joystick)) return;
-	if(strength > 1.0) strength = 1.0;
-	Uint16 level = Uint16(65535.0 * strength);
-	SDL_JoystickRumble(m_Devices[joystick].joystick, level, level, Uint32(1000.0 * seconds));
+	auto level = [](float strength)
+	{ return Uint16(65535.0 * std::clamp(strength, 0.0f, 1.0f)); };
+	SDL_JoystickRumble(m_Devices[joystick].joystick, level(low), level(high), Uint32(1000.0 * seconds));
 }
 
 /*

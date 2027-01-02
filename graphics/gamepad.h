@@ -73,7 +73,7 @@ public:
 	{ return joystick < m_Devices.size() && m_Devices[joystick].joystick != nullptr; }
 	CString getDeviceName(unsigned int joystick) const; //"" if not connected
 
-	void rumble(unsigned int joystick, float strength, float seconds);
+	void rumble(unsigned int joystick, float low, float high, float seconds);
 
 	void setDeadZone(float deadZone)
 	{ m_DeadZone = deadZone; }

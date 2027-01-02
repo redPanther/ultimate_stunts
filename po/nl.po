@@ -913,8 +913,8 @@ msgstr "Sneller!"
 msgid "Favorites"
 msgstr "Favorieten"
 
-msgid "Feel the collisions."
-msgstr "Voel de botsingen."
+msgid "Feel collisions, landings and the ground."
+msgstr "Voel botsingen, landingen en de ondergrond."
 
 msgid "Feeling of speed"
 msgstr "Gevoel van snelheid"
@@ -2714,6 +2714,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Enter window width:"
 #~ msgstr "Geef de vensterbreedte:"
+
+#~ msgid "Feel the collisions."
+#~ msgstr "Voel de botsingen."
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Volledig scherm modus?"
