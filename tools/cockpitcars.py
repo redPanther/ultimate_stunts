@@ -118,6 +118,7 @@ def knob_row(b, points, r, color):
 
 def open_gate(b, x, y, gears=5, top=0.097, light=(168, 172, 180, 255)):
     """A plate of metal with slots, as in sports cars from Italy"""
+    b = b.gate()
     points = [(x - 0.066, 0.0), (x - 0.056, top), (x + 0.056, top), (x + 0.066, 0.0)]
     b.draw.polygon([b.at(*q) for q in points], fill=light)
     b.line(points, 0.0024, (232, 236, 242, 255))
@@ -128,6 +129,7 @@ def open_gate(b, x, y, gears=5, top=0.097, light=(168, 172, 180, 255)):
 
 def gate3(b, x, y, plate, line, ring=(20, 20, 22, 255)):
     """Three gears and reverse. Its middle column is the left one in cockpit.conf"""
+    b = b.gate()
     b.rect(x - 0.041, y - 0.053, x + 0.041, y + 0.053, 0.007, ring)
     b.rect(x - 0.038, y - 0.050, x + 0.038, y + 0.050, 0.006, plate)
     for i in (-1, 1):

@@ -68,7 +68,7 @@ private:
 
 	//The left half is a mirror image of the right one, if it has no own picture. Left ones are stored mirrored too.
 	std::unique_ptr<CTexture> m_Paint, m_Inside, m_InsideLeft;
-	std::unique_ptr<CTexture> m_Meter, m_Wheel, m_Knob; //not every car has them
+	std::unique_ptr<CTexture> m_Meter, m_Wheel, m_Knob, m_Gate; //not every car has them
 	CVector m_MeterPos, m_MeterSize;
 	CVector m_DisplayPos, m_DisplaySize; //its middle
 	SUIColor m_DisplayColor = SUIColor(1, 1, 1);
@@ -113,6 +113,11 @@ private:
 	float m_GateX = 0.0, m_GateColumn = 0.0, m_GateMiddle = 0.0, m_GateRow = 0.0, m_KnobSize = 0.0;
 	float m_KnobX = 0.0, m_KnobY = 0.0; //of the knob now
 	void moveKnob(float distance, int gear);
+
+	//As in the original, the gate comes up from the lower edge when the gear changes, and disappears again
+	float m_GateHeight = 0.0; //1.0: completely visible
+	int m_LastGear = -1;
+	float m_GearTime = 0.0; //s; of the last change
 
 	float m_LastTime = -100.0, m_BoostValue = 0.0, m_ThrottleValue = 0.0;
 	void updateTime(const SState &state);

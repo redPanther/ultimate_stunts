@@ -305,7 +305,7 @@ void CGameSettings::update()
 		_("Up to which distance cars reflect their environment."));
 	add(SSetting::eSwitch, "graphics", "updatereflection", "true", _("Moving reflections"));
 	add(SSetting::eSwitch, "graphics", "mirrors", "true", _("Rear mirrors"),
-		_("When you see the road from inside the car."));
+		_("When you see the road from inside the car, and there are other cars."));
 	add(SSetting::eSwitch, "graphics", "lensflare_enable", "true", _("Lens flare"));
 	add(SSetting::eSwitch, "animation", "effects", "true", _("Sparks, dents, skid marks"),
 		_("Dents need modern lighting."));

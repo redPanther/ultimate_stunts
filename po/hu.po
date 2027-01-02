@@ -2465,8 +2465,8 @@ msgstr "Szép vezetés!"
 msgid "What is your name?"
 msgstr "Mi a neve?"
 
-msgid "When you see the road from inside the car."
-msgstr "Amikor az autó belsejéből látod az utat."
+msgid "When you see the road from inside the car, and there are other cars."
+msgstr "Ha az utat az autóból látod, és más autók is vannak."
 
 msgid "Which gamepad this player uses."
 msgstr "Melyik gamepadot használja ez a játékos."
@@ -2848,6 +2848,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "View best time replay"
 #~ msgstr "A legjobb idő visszajátszása"
+
+#~ msgid "When you see the road from inside the car."
+#~ msgstr "Amikor az autó belsejéből látod az utat."
 
 #~ msgid "Your car"
 #~ msgstr "Az Ön autója"
