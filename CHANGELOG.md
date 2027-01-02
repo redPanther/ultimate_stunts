@@ -33,6 +33,7 @@ This will be version 1.1.0.
 - A warning before the race if your car can't finish the track, for example because it is too slow for a ramp. You can choose another car then, or drive anyway. In the career, tuning and damage of your car count too. In a championship, you keep your points with the other car.
 - **A real cockpit for the F1 car,** like the one of the original Stunts: the body in the color of your car, a round wheel with a blue mark, a large engine speed meter, and numbers for speed and gear. It fills wide screens too. With "Retro" graphics, it has few colors and large pixels.
 - **A cockpit for the Ferrari F40 too:** a board with grey felt, two fenders in the color of your car, a wheel that turns, and an open gate for the gears. Its knob moves through the gate when the gear changes, as in the original Stunts, and the turbo meter follows the gas.
+- **A cockpit for the Porsche 928:** the two round headlights in the bonnet, all meters in one wide oval, a wheel with four spokes, and doors with the checkered "Pasha" cloth of the seventies.
 - **Two views inside the car:** the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them. Cars without a cockpit for wide screens still show only the gauges there.
 - A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
 - A new song in the car radio, "Race against the machine".

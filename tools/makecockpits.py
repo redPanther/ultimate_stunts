@@ -207,6 +207,44 @@ class Board:
         if label and not self.retro: self.text(x, y - (0.45 if not numbers else 0.36) * r, (0.36 if not numbers else 0.17) * r, label, (215, 215, 210, 255))
 
 
+def wheel_shadow(layer):
+    r = np.hypot(layer.x - 0.003, layer.y + 0.059)
+    layer.paint(0.0, 0.5 * np.clip((0.258 - r) / 0.006, 0.0, 1.0) * np.clip((r - 0.212) / 0.006, 0.0, 1.0))
+
+
+def both_halves(half, width, s, retro):
+    """A board with the right half and its mirror image; s: drawn larger, for smooth edges"""
+    image = Image.new('RGBA', (2 * width, half.height))
+    image.paste(half, (width, 0))
+    image.paste(ImageOps.mirror(half), (0, 0))
+    return Board(image.resize((image.width * s, image.height * s), Image.BILINEAR) if s > 1 else image, width / W * s, retro)
+
+
+def split(image, width, height):
+    """The right half, and the left one as a mirror image"""
+    image = image.resize((2 * width, height), Image.LANCZOS) if image.width > 2 * width else image
+    return image.crop((width, 0, 2 * width, height)), ImageOps.mirror(image.crop((0, 0, width, height)))
+
+
+def wheel_layer(width, radius=0.255):
+    """An empty picture around the middle of a wheel, the distance from there, and the size of a pixel"""
+    size = round(2.0 * radius * width / W)
+    layer = Layer(size)
+    p = 2.0 * radius / size
+    y, x = np.mgrid[0:size, 0:size]
+    layer.x, layer.y = (x + 0.5) * p - radius, radius - (y + 0.5) * p
+    layer.rgb, layer.alpha = np.zeros((size, size, 3)), np.zeros((size, size))
+    return layer, np.hypot(layer.x, layer.y), p
+
+
+def with_mark(image, mask, color, retro):
+    """After the reduction of the colors, so that the mark keeps its own"""
+    if retro: image = few_colors(image, 6)
+    mark = Image.fromarray((255.0 * mask).astype(np.uint8))
+    image.paste(color, (0, 0), mark.point(lambda v: 255 if v >= 128 else 0) if retro else mark)
+    return image
+
+
 def f40_body(width, retro):
     """The front of the body, and a board that is covered with grey felt; the right half"""
     paint, inside = Layer(width), Layer(width)
@@ -236,10 +274,7 @@ def f40_body(width, retro):
     half -= 0.014
     inside.paint((13, 13, 14), (1.0 - smooth(0.199 - 0.05 * (x / half) ** 4, y, p)) * (1.0 - smooth(half, x, p)))
 
-    # The shadow of the wheel
-    if not retro:
-        r = np.hypot(x - 0.003, y + 0.059)
-        inside.paint(0.0, 0.5 * np.clip((0.258 - r) / 0.006, 0.0, 1.0) * np.clip((r - 0.212) / 0.006, 0.0, 1.0))
+    if not retro: wheel_shadow(inside)
     return paint.image(), inside.image()
 
 
@@ -248,10 +283,7 @@ def f40_board(width, retro, large):
     s = 1 if retro else 2
     paint, half = f40_body(width, retro)
     if retro: paint, half = few_colors(paint, 6), few_colors(half, 14)
-    image = Image.new('RGBA', (2 * width, half.height))
-    image.paste(half, (width, 0))
-    image.paste(ImageOps.mirror(half), (0, 0))
-    b = Board(image.resize((image.width * s, image.height * s), Image.BILINEAR) if s > 1 else image, width / W * s, retro)
+    b = both_halves(half, width, s, retro)
     orange = (255, 140, 40, 255)
     b.gauge(-0.064, 0.09, 0.057, -130, 130, 360, 60, 60 if large else 20, 'km/h', None, () if large else (0, 120, 240, 360) if retro else range(0, 361, 60), orange)
     b.gauge(0.064, 0.09, 0.057, -130, 130, 9, 1, 1 if retro else 0.5, 'x1000', 7.75, (2, 5, 8) if large else range(0, 10), orange)
@@ -277,20 +309,14 @@ def f40_board(width, retro, large):
     for i in (-1, 0, 1): b.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0085, (18, 18, 19, 255))
     b.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0085, (18, 18, 19, 255))
 
-    image = b.image.resize((2 * width, half.height), Image.LANCZOS) if s > 1 else b.image
-    return paint, image.crop((width, 0, 2 * width, half.height)), ImageOps.mirror(image.crop((0, 0, width, half.height)))
+    return (paint,) + split(b.image, width, half.height)
 
 
 def f40_wheel(width, retro):
     """Three spokes with holes. The game turns it"""
-    radius, ro, ri = 0.255, 0.252, 0.217
-    size = round(2.0 * radius * width / W)
-    layer = Layer(size)
-    p = 2.0 * radius / size
-    y, x = np.mgrid[0:size, 0:size]
-    x, y = (x + 0.5) * p - radius, radius - (y + 0.5) * p
-    layer.rgb, layer.alpha = np.zeros((size, size, 3)), np.zeros((size, size))
-    r = np.hypot(x, y)
+    ro, ri = 0.252, 0.217
+    layer, r, p = wheel_layer(width)
+    x, y = layer.x, layer.y
     grain = np.random.default_rng(7).normal(0.0, 0.0 if retro else 1.5, x.shape)
     for angle in (0.0, math.pi, -0.5 * math.pi):
         along, across = x * math.cos(angle) + y * math.sin(angle), y * math.cos(angle) - x * math.sin(angle)
@@ -302,12 +328,109 @@ def f40_wheel(width, retro):
     ring = (1.0 - smooth(ro, r, p)) * smooth(ri, r, p)
     t = np.clip((r - ri) / (ro - ri), 0.0, 1.0)
     layer.paint(20.0 + 46.0 * np.sin(np.pi * t) ** 1.5 + grain, ring)
-    image = few_colors(layer.image(), 6) if retro else layer.image()
-    yellow = np.maximum(ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), 1.0 - smooth(0.022, r, p))
-    mark = Image.fromarray((255.0 * yellow).astype(np.uint8))
-    if retro: mark = mark.point(lambda v: 255 if v >= 128 else 0)
-    image.paste((250, 200, 20, 255), (0, 0), mark)
-    return image
+    mark = np.maximum(ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), 1.0 - smooth(0.022, r, p))
+    return with_mark(layer.image(), mark, (250, 200, 20, 255), retro)
+
+
+def p928_body(width, retro):
+    """A long bonnet with two round headlights, a board of leather, and doors with the Pasha pattern; the right half"""
+    paint, inside = Layer(width), Layer(width)
+    x, y, p = inside.x, inside.y, inside.pixel
+    grain = np.random.default_rng(4).normal(0.0, 2.2, x.shape) if not retro else 2.5 * (np.indices(x.shape).sum(0) % 2)
+    below = lambda edge: 1.0 - smooth(edge, y, p)
+    warm = np.array([1.0, 0.97, 0.93])
+
+    top = 0.214 - 0.030 * (x / 0.5) ** 2.4
+    board = 0.196 - 0.040 * (x / 0.5) ** 2 + 0.20 * np.clip(x - 0.42, 0.0, 1.0) ** 1.5
+    t = np.clip((top - y) / 0.06, 0.0, 1.0)
+    shade = 0.62 + 0.38 * np.exp(-((t - 0.2) / 0.3) ** 2)
+    if retro: shade = np.round(shade * 6.0) / 6.0
+    else: shade = shade - 0.16 * np.exp(-((x - 0.17 - 0.25 * (0.214 - y)) / 0.004) ** 2)
+    paint.paint(255.0 * shade, below(top) * smooth(board - 2.0 * p, y, p))
+
+    # The headlights lie in the bonnet
+    lx, ly, rx, ry = 0.365, 0.216, 0.060, 0.022
+    light = np.hypot((x - lx) / rx, (y - ly) / ry)
+    paint.paint(255.0 * np.clip(1.0 - 0.30 * light + 0.12 * (y - ly) / ry, 0.0, 1.0), np.clip((1.0 - light) * ry / p + 0.5, 0.0, 1.0))
+    if not retro: inside.paint(255.0, 0.4 * np.exp(-((t - 0.2) / 0.08) ** 2) * below(top) * (light > 1.05))
+    glass = np.hypot((x - lx) / (0.72 * rx), (y - ly - 0.002) / (0.60 * ry))
+    inside.paint(40.0, np.clip((1.12 - glass) * 0.6 * ry / p + 0.5, 0.0, 1.0))
+    inside.paint(np.dstack([c + 60.0 * (y - ly) / ry for c in (150.0, 165.0, 178.0)]), np.clip((1.0 - glass) * 0.6 * ry / p + 0.5, 0.0, 1.0))
+
+    # The board, with a seam
+    roll = 0.040
+    inside.paint(8.0, below(board + 0.0025))
+    lit = np.where(y > board - roll, 92.0 - 44.0 * (board - y) / roll + 30.0 * np.exp(-((board - y - 0.008) / 0.006) ** 2),
+                   46.0 - 60.0 * np.clip(board - roll - y, 0.0, 0.3))
+    inside.paint((lit + grain)[..., None] * warm, below(board))
+    inside.paint(20.0, 1.0 - smooth(max(0.0012, 0.5 * p), np.abs(y - board + roll), p))
+    if not retro: inside.paint(118.0, (1.0 - smooth(0.0008, np.abs(y - board + roll - 0.006), p)) * ((x / 0.0045 % 1.0) < 0.6))
+
+    # Squares that get wider and narrower
+    edge = x - 0.44 - 0.35 * (0.17 - y)
+    a = 150.0 * x + 1.1 * np.sin(150.0 * x / 2.6)
+    b = 225.0 * y + np.sin(150.0 * y / 1.9 + 18.0 * x)
+    light = np.sin(a) * np.sin(b)
+    light = (light > 0.0) * 1.0 if retro else np.clip(6.0 * light + 0.5, 0.0, 1.0)
+    inside.paint((24.0 + 181.0 * light)[..., None] * np.array([1.0, 0.96, 0.86]), smooth(0.0, edge, p) * below(board - roll - 0.012))
+    inside.paint(14.0, (1.0 - smooth(max(0.0016, 0.6 * p), np.abs(edge), p)) * below(board - roll - 0.012))
+
+    # One wide oval around all meters
+    def oval(w, h): return (np.abs(x / w) ** 3.0 + (np.maximum(y - 0.066, 0.0) / h) ** 2.6) ** (1.0 / 2.8)
+    within = lambda value, size: np.clip((1.0 - value) * size / p + 0.5, 0.0, 1.0)
+    outer = oval(0.222, 0.158)
+    inside.paint(6.0, within(oval(0.225, 0.161), 0.15))
+    inside.paint((np.clip(118.0 - 105.0 * (1.0 - outer), 44.0, 118.0) + grain)[..., None] * warm, within(outer, 0.15))
+    inside.paint((15, 15, 16), within(oval(0.203, 0.130), 0.13))
+    if not retro: wheel_shadow(inside)
+    return paint.image(), inside.image()
+
+
+def p928_board(width, retro, large):
+    s = 1 if retro else 2
+    paint, half = p928_body(width, retro)
+    if retro: paint, half = few_colors(paint, 7), few_colors(half, 18)
+    b = both_halves(half, width, s, retro)
+    white, orange = (240, 240, 232, 255), (255, 90, 25, 255)
+    b.gauge(-0.056, 0.09, 0.051, -130, 130, 280, 40, 40 if retro else 20, 'km/h', None, () if large else (0, 80, 160, 240) if retro else range(0, 281, 40), white)
+    b.gauge(0.056, 0.09, 0.051, -130, 130, 7, 1, 1 if retro else 0.5, 'x1000', 6, (2, 4, 6) if large else range(0, 8), white)
+    for x, label, angle in ((-0.137, 'FUEL', 35), (0.137, 'OIL', 10)):  # these always show the same
+        b.gauge(x, 0.083, 0.029, -130, 130, 10, 5, 5 if retro else 2.5, label)
+        a = math.radians(angle)
+        b.line([(x, 0.083), (x + 0.024 * math.sin(a), 0.083 + 0.024 * math.cos(a))], 0.0014, orange)
+
+    # Outlets for air
+    for x, y in ((0.285, 0.132), (0.365, 0.132), (-0.325, 0.122)):
+        b.rect(x - 0.034, y - 0.014, x + 0.034, y + 0.014, 0.004, (10, 10, 11, 255))
+        for i in (-1, 0, 1): b.line([(x - 0.029, y + 0.007 * i), (x + 0.029, y + 0.007 * i)], 0.0025, (62, 62, 64, 255))
+
+    # The pattern of the gears, painted on a plate; its places are in cockpit.conf
+    gx, gy = 0.325, 0.05
+    plate = [(gx - 0.072, 0.0), (gx - 0.060, 0.1), (gx + 0.060, 0.1), (gx + 0.072, 0.0)]
+    b.draw.polygon([b.at(*q) for q in plate], fill=(30, 29, 28, 255))
+    b.line(plate, 0.0022, (92, 90, 86, 255))
+    for i in (-1, 0, 1): b.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0035, (215, 215, 205, 255))
+    b.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0035, (215, 215, 205, 255))
+    return (paint,) + split(b.image, width, half.height)
+
+
+def p928_wheel(width, retro):
+    """Four wide spokes, and a seam in the rim"""
+    layer, r, p = wheel_layer(width)
+    x, y = layer.x, layer.y
+    ro, ri = 0.252, 0.218
+    for angle in (-12, -168, -50, -130):
+        a = math.radians(angle)
+        along, across = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a)
+        half = 0.024 + 0.008 * np.clip(along / 0.2, 0.0, 1.0)
+        layer.paint(38.0 - 14.0 * np.clip(np.abs(across) / 0.03, 0.0, 1.0),
+                    (1.0 - smooth(half, np.abs(across), p)) * smooth(0.0, along, p) * (1.0 - smooth(ri + 0.005, along, p)))
+    layer.paint(30.0, 1.0 - smooth(0.085, r, p))
+    layer.paint(44.0, (1.0 - smooth(0.085, r, p)) * smooth(0.081, r, p))
+    ring = (1.0 - smooth(ro, r, p)) * smooth(ri, r, p)
+    layer.paint(20.0 + 50.0 * np.sin(np.pi * np.clip((r - ri) / (ro - ri), 0.0, 1.0)) ** 1.5, ring)
+    if not retro: layer.paint(120.0, ring * (1.0 - smooth(0.0008, np.abs(r - ri - 0.006), p)) * ((np.arctan2(y, x) * 60.0 % 1.0) < 0.5))
+    return with_mark(layer.image(), ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), (235, 235, 228, 255), retro)
 
 
 def knob(width, size, retro):
@@ -336,12 +459,13 @@ def main():
         save('f1', '', name, inside)
         save('f1', '_meter', name, formula_meter(width, retro, large))
 
-        paint, right, left = f40_board(width, retro, large)
-        save('ferrarif40', '_paint', name, paint)
-        save('ferrarif40', '', name, right)
-        save('ferrarif40', '_left', name, left)
-        save('ferrarif40', '_wheel', name, f40_wheel(width, retro))
-        save('ferrarif40', '_knob', name, knob(width, 0.036, retro))
+        for car, board, wheel, size in (('ferrarif40', f40_board, f40_wheel, 0.036), ('porsche928', p928_board, p928_wheel, 0.040)):
+            paint, right, left = board(width, retro, large)
+            save(car, '_paint', name, paint)
+            save(car, '', name, right)
+            save(car, '_left', name, left)
+            save(car, '_wheel', name, wheel(width, retro))
+            save(car, '_knob', name, knob(width, size, retro))
 
 
 if __name__ == '__main__':
