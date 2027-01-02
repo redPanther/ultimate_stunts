@@ -14,6 +14,7 @@
  ***************************************************************************/
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 #include "car.h"
@@ -86,12 +87,14 @@ int main(int argc, char *argv[])
 	check(stand.strongest == 0.0, "nothing while the car stands");
 	check(road.strongest == 0.0, "nothing on a good road");
 
-	const SFeeling soft = drive(0.0, 2.5, 0.0, 10.0), hard = drive(0.0, 4.0, 20.0, 10.0);
-	check(soft.strongest > 0.25 && soft.strongest < 0.65, "a small jump can be felt");
-	check(hard.strongest > soft.strongest + 0.2 && hard.seconds > soft.seconds, "a high one is stronger and longer");
-	check(soft.last == 0.0 && hard.last == 0.0, "it ends after the landing");
+	const SFeeling soft = drive(0.0, 2.5, 0.0, 10.0), hard = drive(0.0, 4.0, 20.0, 10.0), damage = drive(0.0, 4.0, 40.0, 10.0);
+	check(soft.strongest > 0.3 && soft.seconds > 0.05 && soft.seconds < 0.2, "a landing is short");
+	check(fabs(hard.strongest - soft.strongest) < 0.01 && fabs(damage.strongest - soft.strongest) < 0.01 && damage.seconds < 0.2,
+		"it is the same after a high jump, and when it damages the car");
+	check(soft.last == 0.0 && damage.last == 0.0, "it ends after the landing");
 
-	const SFeeling grass = drive(20.0, 0.0, 0.0, 20.0);
-	check(grass.last > 0.03 && grass.last < 0.3, "grass is weak, but it doesn't end");
+	const SFeeling slow = drive(20.0, 0.0, 0.0, 8.0), fast = drive(20.0, 0.0, 0.0, 40.0);
+	check(slow.last > 0.05 && slow.last < 0.2, "grass is weak, but it doesn't end");
+	check(slow.last == fast.last, "it doesn't get stronger with the speed");
 	return failures == 0 ? 0 : 1;
 }
