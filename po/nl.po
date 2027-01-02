@@ -380,9 +380,6 @@ msgstr "Autokleur:"
 msgid "Car park"
 msgstr "Parkeerplaats"
 
-msgid "Car radio"
-msgstr "Autoradio"
-
 msgid "Career"
 msgstr "Carrière"
 
@@ -2003,6 +2000,9 @@ msgstr "Enkele"
 msgid "Some decoration on holidays."
 msgstr "Wat versiering op feestdagen."
 
+msgid "Song title"
+msgstr "Songtitel"
+
 msgid "Sound"
 msgstr "Geluid"
 
@@ -2684,6 +2684,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovoorbeeld in het menu"
+
+#~ msgid "Car radio"
+#~ msgstr "Autoradio"
 
 #~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
 #~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (uit)   Tab: ander deel   Del: wissen"

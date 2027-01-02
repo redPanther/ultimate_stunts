@@ -406,6 +406,7 @@ void CAIPlayerCar::talk()
 	CChatMessage m;
 	m.m_Message = m_Car->m_DriverName + ": " + _(ahead ? m_Character.overtakes : m_Character.overtaken);
 	m.m_ToMovingObject = human->getMovObjID();
+	m.m_IsMinor = true;
 	theWorld->m_ChatSystem.sendMessage(m);
 }
 

@@ -555,6 +555,7 @@ void CRuleControl::resetCar(unsigned int movObjIndex, CCar *car)
 	CChatMessage m;
 	m.m_Message = CString(_("Back on the road"));
 	m.m_ToMovingObject = car->getMovObjID();
+	m.m_IsMinor = true;
 	theWorld->m_ChatSystem.sendMessage(m);
 }
 
@@ -645,6 +646,7 @@ void CRuleControl::addPenaltytime(CCar *car, float t)
 		CChatMessage m;
 		m.m_Message = CString(_("Penalty time: ")) + (CString().fromTime(t));
 		m.m_ToMovingObject = car->getMovObjID();
+		m.m_IsMinor = true;
 		theWorld->m_ChatSystem.sendMessage(m);
 	}
 }

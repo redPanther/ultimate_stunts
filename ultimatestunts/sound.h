@@ -55,8 +55,8 @@ public:
 
 	void nextSong(); //for the user: of the game, or of another program
 
-	//Returns true once for every song that can be heard. source: where it comes from, for the radio
-	bool isNewSong(SSongInfo &song, CString &source);
+	//Returns true once for every song that can be heard.
+	bool isNewSong(SSongInfo &song);
 
 	bool load(); //loads samples, using the world object
 	void unload(); //unloads the world samples

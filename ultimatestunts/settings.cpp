@@ -328,7 +328,7 @@ void CGameSettings::update()
 		addOption("game", _("The game"));
 		addOption("computer", _("Other programs"), _("Spotify, a browser etc., if something is playing there."));
 	}
-	add(SSetting::eSwitch, "sound", "show_song", "true", _("Car radio"),
+	add(SSetting::eSwitch, "sound", "show_song", "true", _("Song title"),
 		_("Shows the title when another song starts."));
 	add(SSetting::eChoice, "sound", "style", "graphics", _("Sound style"));
 	addOption("graphics", _("Like the graphics"), _("Retro sounds with the retro graphics."));
