@@ -72,7 +72,7 @@ int main(int argc, char *argv[])
 		check(layout.getValue("speed", "max") != "" || layout.getValue("numbers", "size") != "", (name + ": speed").c_str());
 
 		//What only some cars have is complete, or not there at all
-		for(const char *part : {"_paint", "", "_left", "_meter", "_wheel", "_knob"})
+		for(const char *part : {"_paint", "", "_left", "_meter", "_wheel", "_knob", "_gate"})
 		{
 			if(CString(part) != "_paint" && CString(part) != "" && !dataFileExists(name + part + ".png")) continue;
 			for(const char *style : {"", "_retro", "_retro_large"})
@@ -81,6 +81,7 @@ int main(int argc, char *argv[])
 				if(!dataFileExists(picture)) check(false, picture.c_str());
 			}
 		}
+		check((layout.getValue("gate", "pos") != "") == dataFileExists(name + "_gate.png"), (name + ": gate of the gears").c_str());
 	}
 	check(cockpits >= 23, "every car has a cockpit");
 	return errors == 0 ? 0 : 1;

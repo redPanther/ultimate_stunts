@@ -69,6 +69,12 @@ class Board:
         self.draw = ImageDraw.Draw(image)
         self.draw.fontmode = '1' if retro else 'L'
         self.hand = (240, 240, 235, 255)  # the color of needles that never move
+        self.gear = None
+
+    def gate(self):
+        """The gate of the gears has its own picture, because it slides out of the screen"""
+        if self.gear is None: self.gear = Board(Image.new('RGBA', self.image.size), self.u, self.retro)
+        return self.gear
 
     def at(self, x, y): return self.image.width / 2 + x * self.u, self.image.height - y * self.u
     def width(self, size): return max(1, round(size * self.u))
@@ -118,10 +124,11 @@ def both_halves(half, width, s, retro):
     return Board(image.resize((image.width * s, image.height * s), Image.BILINEAR) if s > 1 else image, width / W * s, retro)
 
 
-def split(image, width, height):
-    """The right half, and the left one as a mirror image"""
-    image = image.resize((2 * width, height), Image.LANCZOS) if image.width > 2 * width else image
-    return image.crop((width, 0, 2 * width, height)), ImageOps.mirror(image.crop((0, 0, width, height)))
+def split(board, width, height):
+    """The right half, the left one as a mirror image, and the right half of the gate, if there is one"""
+    def small(b): return b.image.resize((2 * width, height), Image.LANCZOS) if b.image.width > 2 * width else b.image
+    image, right = small(board), (width, 0, 2 * width, height)
+    return image.crop(right), ImageOps.mirror(image.crop((0, 0, width, height))), small(board.gear).crop(right) if board.gear is not None else None
 
 
 def wheel_layer(width, radius=0.255):
@@ -185,11 +192,12 @@ class Parts(Layer):
         if self.retro: paint, half = few_colors(paint, body_colors), few_colors(half, colors)
         b = both_halves(half, width, 1 if self.retro else 2, self.retro)
         drawing(b, large)
-        return (paint,) + split(b.image, width, half.height)
+        return (paint,) + split(b, width, half.height)
 
 
 def gear_pattern(b, x, y, plate, line, gears):
     """A plate with the pattern of the gears; its places are in cockpit.conf"""
+    b = b.gate()
     points = [(x - 0.064, 0.0), (x - 0.054, 0.1), (x + 0.054, 0.1), (x + 0.064, 0.0)]
     b.draw.polygon([b.at(*q) for q in points], fill=plate)
     b.line(points, 0.0022, tuple(min(255, v + 70) for v in plate[:3]) + (255,))
