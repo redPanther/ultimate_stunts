@@ -173,6 +173,7 @@ bool CAIPlayerCar::update()
 #define PUSH_DISTANCE 130.0 //m
 #define MAX_PUSH 14.0 //m/s2
 #define MAX_LIFT 16.0 //m/s2
+#define FLOATING 0.6 //with more lift than this part of the weight, a flight looks wrong
 void CAIPlayerCar::updatePush(bool isFree)
 {
 	m_Car->m_Push = CVector(0, 0, 0);
@@ -191,7 +192,9 @@ void CAIPlayerCar::updatePush(bool isFree)
 		const float distance = way.abs(), towards = distance > 1.0 ? m_Car->m_Velocity.dotProduct(way) / distance : 0.0;
 		if(towards < 10.0 || height > 12.0) return;
 		const float time = distance / towards;
-		const float lift = GRAVITY + 2.0 * (height - time * m_Car->m_Velocity.y) / (time * time);
+		float lift = GRAVITY + 2.0 * (height - time * m_Car->m_Velocity.y) / (time * time);
+		//From a flat edge, first a jump upwards, so that the rest is a curve. Otherwise the car would float on one level.
+		if(lift > FLOATING * GRAVITY && time > 0.5) lift = MAX_LIFT;
 		if(lift > 0.0) m_Car->m_Push.y = std::min(lift, (float)MAX_LIFT);
 		return;
 	}
