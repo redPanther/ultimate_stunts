@@ -38,6 +38,7 @@ This will be version 1.1.0.
 ### Changed
 
 - Messages and questions are only as high as their text needs.
+- The signs "Car" and "Track" in the main menu have changed places: the car is on the left and the track on the right, as in the original Stunts. The arrow keys fit to it.
 - The main menu always starts with "Drive", also when you come back from another menu.
 - A click in the track editor doesn't move the view any more. So you can really click at the same place again to put the tile there.
 - The opponents Nina, Marek, Lucia, Jonas and Aiko are gone; the new ones take their places in the career and the championship.
