@@ -24,7 +24,6 @@
   */
 
 #include "simulation.h"
-#include "generalmatrix.h"
 #include "lconfig.h"
 
 class CPhysics : public CSimulation

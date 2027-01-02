@@ -40,7 +40,6 @@ public:
 
 	CString getSubset() const;
 	CString getGLBFilename() const;
-	CString getConfFilename() const;
 
 	//Bounded volume data:
 	float m_BSphere_r = 0.0; //Bounding sphere

@@ -88,11 +88,7 @@ int CMenu::onMouseMove(int /*x*/, int y, unsigned int /*buttons*/)
 
 	if(yrel < numl && yrel >= 0)
 	{
-		int s = yrel;
-		if(s < 0) s = 0;
-		if(s >= numl) s = numl - 1;
-
-		m_Selected = s;
+		m_Selected = yrel;
 		return WIDGET_REDRAW;
 	}
 

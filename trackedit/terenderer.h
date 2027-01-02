@@ -56,7 +56,6 @@ protected:
 
 	CSceneShader *m_Shader; //nullptr: use the fixed OpenGL lighting
 	void updateShadowMaps();
-	void drawSky();
 	void drawGrid();
 	void setLights();
 	void viewTrackPart(

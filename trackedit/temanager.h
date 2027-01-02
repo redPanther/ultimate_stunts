@@ -48,7 +48,6 @@ public:
 	bool isWinter() const { return m_Winter; }
 
 	//This function loads new textures if necessary:
-	CString getTextureSubset(const CString &textureString);
 
 private:
 	bool m_Winter = false;

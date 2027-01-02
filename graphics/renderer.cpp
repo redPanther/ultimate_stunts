@@ -231,3 +231,34 @@ void CRenderer::updateScreenSize()
 	m_W = theWinSystem->getWidth();
 	m_H = theWinSystem->getHeight();
 }
+
+//Only the colors of the sky: for a view of a whole track from above
+void CRenderer::drawSkyColors(const CTrack::SEnv &env)
+{
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT);
+	glDisable(GL_DEPTH_TEST);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_FOG);
+	glDisable(GL_TEXTURE_2D);
+	glDisable(GL_CULL_FACE);
+	glDepthMask(GL_FALSE);
+	glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
+	glLoadIdentity();
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
+	glBegin(GL_QUADS);
+	glColor3f(env.m_HorizonSkyColor.x, env.m_HorizonSkyColor.y, env.m_HorizonSkyColor.z);
+	glVertex2f(-1, -1);
+	glVertex2f(1, -1);
+	glColor3f(env.m_SkyColor.x, env.m_SkyColor.y, env.m_SkyColor.z);
+	glVertex2f(1, 1);
+	glVertex2f(-1, 1);
+	glEnd();
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+	glPopAttrib();
+}

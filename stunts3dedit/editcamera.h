@@ -30,9 +30,6 @@ public:
 	CEditCamera();
 	~CEditCamera() override;
 
-	void setDist(float dist);
-	void setXAngle(float xangle);
-	void setYAngle(float yangle);
 
 	void incrDist(float dist);
 	void incrXAngle(float xangle);

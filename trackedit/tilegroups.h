@@ -32,4 +32,8 @@ STilePlace getTilePlace(const CString &file);
 
 CString getTileGroupName(int group);
 
+//Tiles that are needed often have a key from 0 to 9
+CString getTileForKey(int number);
+int getKeyOfTile(const CString &file); //-1: none
+
 #endif

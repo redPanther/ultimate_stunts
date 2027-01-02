@@ -203,16 +203,6 @@ void CStuntsNet::processConfirmations()
 	}
 }
 
-void CStuntsNet::sendConfirmations()
-{
-	for(int i = 0; i < int(m_ReceiveBuffer.size()); i++)
-		if(m_ReceiveBuffer[i].getAC() != 0)
-		{
-			sendConfirmation(m_ReceiveBuffer[i], 0); //default return value
-			m_ReceiveBuffer[i].setAC(0); //we don't need to send a new confirmation
-		}
-}
-
 CMessageBuffer *CStuntsNet::receiveExpectedData(CMessageBuffer::eMessageType type, unsigned int millisec)
 {
 	//printf("Expecting a certain kind of information\n");

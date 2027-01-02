@@ -173,6 +173,7 @@ bool CGameRenderer::loadObjData()
 {
 	m_Effects.reset();
 	m_Signs.reset();
+	m_Fence.reset();
 	m_Holiday.reset();
 	for(CCoDriver &c : m_CoDrivers) c.reset();
 	for(CSignpost &s : m_Signposts) s.reset();
@@ -199,9 +200,8 @@ void CGameRenderer::update()
 		return;
 	}
 
-	//Everything is visible, and the fog only starts far behind the track
+	//Everything is visible, without fog
 	const SGraphicSettings settings = m_Settings;
-	float distance = m_Cameras[0]->getPosition().abs();
 	m_Settings.m_VisibleTiles = 200;
 	m_Settings.m_TrackDisplayList = false;
 	m_Settings.m_UseBackground = true;
@@ -210,8 +210,8 @@ void CGameRenderer::update()
 	{
 		m_Settings.m_FogMode = GL_LINEAR;
 		glFogi(GL_FOG_MODE, GL_LINEAR);
-		glFogf(GL_FOG_START, distance);
-		glFogf(GL_FOG_END, 4.0 * distance + 1000.0);
+		glFogf(GL_FOG_START, 1.0e6);
+		glFogf(GL_FOG_END, 2.0e6);
 	}
 
 	//At noon, so that the shape of the track is clear
@@ -245,7 +245,7 @@ void CGameRenderer::updateView()
 
 		updateShadows();
 		updateParticleSystems();
-		if(m_ShowEffects) m_Effects.update();
+		m_Effects.update(m_ShowEffects);
 		m_Signs.update();
 		updateReflections();
 		//fprintf(stderr, "Update reflections: %.5f\n\n\n", _DebugTimer.getTime() - tstart);
@@ -533,13 +533,15 @@ void CGameRenderer::updateParticleSystems()
 	}
 }
 
-void CGameRenderer::selectCamera(unsigned int n, bool threed)
+void CGameRenderer::getViewport(unsigned int n, unsigned int &x, unsigned int &y, unsigned int &w, unsigned int &h) const
 {
 	unsigned int sw = theWinSystem->getWidth();
 	unsigned int sh = theWinSystem->getHeight();
 
 	//default for 1 camera:
-	unsigned int x = 0, y = 0, w = sw, h = sh;
+	x = y = 0;
+	w = sw;
+	h = sh;
 
 	if(m_NumCameras == 2)
 	{
@@ -554,6 +556,28 @@ void CGameRenderer::selectCamera(unsigned int n, bool threed)
 		w = sw / 2;
 		h = sh / 2;
 	}
+}
+
+CDashboard *CGameRenderer::getDashboard(const CGameCamera &camera)
+{
+	CDashboard *ret = m_GraphicWorld->getMovObjDashboard(camera.getTrackedObject());
+	ret->setOnlyGauges(camera.showsOnlyGauges());
+	return ret;
+}
+
+bool CGameRenderer::hasCockpit(unsigned int n)
+{
+	const int object = m_Cameras[n]->getTrackedObject();
+	if(object < 0 || object >= int(theWorld->getNumObjects(CDataObject::eMovingObject))) return false;
+	unsigned int x, y, w, h;
+	getViewport(n, x, y, w, h);
+	return m_GraphicWorld->getMovObjDashboard(object)->hasFullView(w, h);
+}
+
+void CGameRenderer::selectCamera(unsigned int n, bool threed)
+{
+	unsigned int x, y, w, h;
+	getViewport(n, x, y, w, h);
 
 	//Set up openGL viewport + frustum stuff to window size
 
@@ -605,7 +629,7 @@ void CGameRenderer::updateMirrors()
 	if(gcam->getCameraMode() != CGameCamera::In) return;
 	const int object = gcam->getTrackedObject();
 	if(object < 0 || object >= int(theWorld->getNumObjects(CDataObject::eMovingObject))) return;
-	m_Mirrors = m_GraphicWorld->getMovObjDashboard(object)->getMirrors(m_ViewportW, m_ViewportH);
+	m_Mirrors = getDashboard(*gcam)->getMirrors(m_ViewportW, m_ViewportH);
 	if(m_Mirrors.empty()) return;
 
 	const CMovingObject *mo = theWorld->getMovingObject(object);
@@ -684,7 +708,7 @@ void CGameRenderer::viewWindscreen(unsigned int n)
 	glDisable(GL_ALPHA_TEST);
 	glEnable(GL_TEXTURE_2D);
 	glLoadIdentity();
-	m_GraphicWorld->getMovObjDashboard(n)->drawWindscreen(m_ViewportW, m_ViewportH);
+	getDashboard(*m_Cameras[m_CurrentCamera])->drawWindscreen(m_ViewportW, m_ViewportH, m_Effects.getWaterFill(n));
 	glPopAttrib();
 }
 
@@ -751,7 +775,12 @@ void CGameRenderer::renderScene()
 	//glLoadIdentity();
 	glLoadMatrixf(cammat.transpose().gl_mtr());
 
-	if(m_Settings.m_UseBackground)
+	const bool wholeTrack = m_Overview && m_UpdateBodyReflection < 0;
+	if(wholeTrack)
+	{
+		drawSkyColors(theWorld->getTrack()->m_Environment); //like in the track editor
+	}
+	else if(m_Settings.m_UseBackground)
 	{
 		viewBackground();
 		if(m_Settings.m_ZBuffer)
@@ -787,7 +816,6 @@ void CGameRenderer::renderScene()
 	if(m_Shader != nullptr) m_Shader->begin(*m_Camera);
 
 	//Draw the track
-	if(m_Overview && m_UpdateBodyReflection < 0) viewSurroundings();
 	const float range = TILESIZE * m_Settings.m_VisibleTiles;
 	const bool menuRoad = isMenuRoadVisible();
 	if(menuRoad)
@@ -806,6 +834,7 @@ void CGameRenderer::renderScene()
 	if(m_UpdateBodyReflection < 0)
 	{
 		if(!menuRoad) m_Signs.draw(camera, range);
+		if(!menuRoad && !m_Overview) m_Fence.draw(camera, range);
 		if(!m_Overview) m_Holiday.drawPlaces(camera, menuRoad ? MENU_PLACES : range);
 	}
 
@@ -856,7 +885,11 @@ void CGameRenderer::renderScene()
 	glDisableClientState(GL_NORMAL_ARRAY);
 	glDisableClientState(GL_VERTEX_ARRAY);
 
-	if(m_ShowEffects) m_Effects.drawSparks();
+	if(m_ShowEffects)
+	{
+		m_Effects.drawSparks();
+		m_Effects.drawDrops();
+	}
 	viewRearLights();
 	if(theWorld->getTrack()->m_Environment.m_Night) viewLamps();
 	if(theWorld->m_Conditions.rain > 0.0) viewRain();
@@ -1689,7 +1722,7 @@ void CGameRenderer::viewSignpostMarks(const CSignpost &s)
 		glColor4f(1.0, 0.62 + 0.30 * light, 0.10 + 0.25 * light, s.getStrength() * (0.45 + 0.45 * light));
 		for(float w : {-width, width})
 			for(const CVector &p : {middle + 0.5 * length * m.direction, middle - 0.5 * length * m.direction + w * side,
-				middle - (0.5 * length + thickness) * m.direction + w * side, middle + (0.5 * length - thickness) * m.direction})
+					middle - (0.5 * length + thickness) * m.direction + w * side, middle + (0.5 * length - thickness) * m.direction})
 				glVertex3f(p.x, p.y, p.z);
 	}
 	glEnd();
@@ -1792,7 +1825,7 @@ void CGameRenderer::viewCoDriver(unsigned int n)
 	float u = std::min(m_ViewportW / 800.0, m_ViewportH / 600.0);
 	float right = 0.783 * m_ViewportW, top = m_ViewportH - 10.0 * u;
 	if(m_Cameras[n]->getCameraMode() == CGameCamera::In)
-		top = std::min(top, m_GraphicWorld->getMovObjDashboard(m_Cameras[n]->getTrackedObject())->getFreeTop(m_ViewportW, m_ViewportH, right - 148.0 * u, right));
+		top = std::min(top, getDashboard(*m_Cameras[n])->getFreeTop(m_ViewportW, m_ViewportH, right - 148.0 * u, right));
 	bool first = true;
 	for(const CCoDriver::SCall &c : driver.getCalls())
 	{
@@ -1840,7 +1873,7 @@ void CGameRenderer::viewDashboard(unsigned int n)
 
 	if(((CGameCamera *)m_Camera)->getCameraMode() == CGameCamera::In)
 	{
-		m_GraphicWorld->getMovObjDashboard(n)->draw(m_ViewportW, m_ViewportH, CDashboard::eFull);
+		getDashboard(*m_Cameras[m_CurrentCamera])->draw(m_ViewportW, m_ViewportH, CDashboard::eFull);
 	}
 	else
 	{

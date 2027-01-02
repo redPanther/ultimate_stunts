@@ -29,11 +29,11 @@
 #define SAMPLE_SIZE 30 //bytes in the file
 #define MAX_SAMPLES 100000 //more than an hour
 
-CGhost::CGhost(const CString &trackfile)
+CGhost::CGhost(const CString &trackfile, bool show)
 {
 	int dotpos = trackfile.inStr(".track");
 	m_Filename = trackfile.mid(0, dotpos) + ".ghost";
-	m_Show = theMainConfig->getValue("simulation", "ghost") != "false";
+	m_Show = show && theMainConfig->getValue("simulation", "ghost") != "false";
 	m_TotalTime = -1.0;
 	m_Car = nullptr;
 	m_Current = 0;
@@ -141,14 +141,14 @@ void CGhost::addHumanPlayer(unsigned int movObjID, const CObjectChoice &choice)
 	m_Recorders.push_back(r);
 }
 
-void CGhost::loadObject()
+void CGhost::loadObject(bool timeTrial)
 {
 	//Races in the rain are slower, and every handling model has its own times
 	CString suffix = theWorld->m_Handling.getFileSuffix();
 	if(theWorld->m_Conditions.rain > 0.0) suffix += "-rain";
 	m_Filename = m_Filename.mid(0, m_Filename.length() - 6) + suffix + ".ghost";
 
-	if(m_Recorders.empty() || !load() || !m_Show) return;
+	if(m_Recorders.empty() || !load() || !m_Show || !timeTrial) return;
 
 	CParamList plist = m_Choice.m_Parameters;
 	SParameter p;

@@ -220,6 +220,16 @@ Original license:
 ------------------------
 
 ./cars/alfa6c_2500:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -306,7 +316,39 @@ Original license:
 	GPL
 ------------------------
 
+./cars/allard_k:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+./cars/blitzgt:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./cars/chrysler_tc_46:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -370,6 +412,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/countach:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -449,6 +501,16 @@ Original license:
 ------------------------
 
 ./cars/db4gt:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -528,6 +590,16 @@ Original license:
 ------------------------
 
 ./cars/diablo:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -631,7 +703,28 @@ UStunts modifications:
 	Different material settings
 ------------------------
 
+./cars/dunefox:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./cars/f1:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -716,6 +809,16 @@ Original license:
 ------------------------
 
 ./cars/ferrarif40:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -749,6 +852,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/ferrari512bb:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -826,6 +939,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/ferrarispider:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -895,6 +1018,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/frazernash:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -972,34 +1105,6 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
-------------------------
-
-crash_fatal.wav
-------------------------
-Original author:
-	??
-Original project:
-	?? (Search And Rescue?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	None, or very small ones
-------------------------
-
-crash_nonfatal.wav
-------------------------
-Original author:
-	??
-Original project:
-	?? (Search And Rescue?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	None, or very small ones
 ------------------------
 
 engine.wav
@@ -1129,6 +1234,16 @@ Original license:
 ------------------------
 
 ./cars/jeep:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1163,6 +1278,16 @@ UStunts modifications:
 
 
 ./cars/lego:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1196,7 +1321,50 @@ UStunts modifications:
 ------------------------
 
 
+./cars/maserati5000gt:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+./cars/maseratibora:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+./cars/monster:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./cars/porsche911:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1291,6 +1459,16 @@ UStunts modifications:
 
 
 ./cars/porsche928:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1324,6 +1502,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/subaruimpreza:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1358,7 +1546,28 @@ UStunts modifications:
 	Different material settings
 ------------------------
 
+./cars/super:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./cars/tford:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1445,6 +1654,8 @@ Original license:
 ------------------------
 
 clouds.rgba
+veil-clouds.png
+heaped-clouds.png
 spheremap.rgb
 ------------------------
 Original author:
@@ -1456,104 +1667,6 @@ Original license:
 ------------------------
 
 ./environment/lensflare:
-blende.png
-------------------------
-Original author:
-	??
-Original project:
-	?? (Some snooker game?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare1.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare2.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare3.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare4.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare5.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
-flare6.jpg
-------------------------
-Original author:
-	??
-Original project:
-	?? (Vegastrike?)
-Original license:
-	?? (Open Source)
-UStunts author:
-	CJP
-UStunts modifications:
-	Fileformat conversion
-------------------------
-
 lensflare0.jpg
 ------------------------
 Original author:
@@ -1677,11 +1790,45 @@ Original license:
 ------------------------
 
 
+./misc/opponents:
+all.jpg
+all_retro.png
+bernie.jpg
+bernie_retro.png
+cherry.jpg
+cherry_retro.png
+helen.jpg
+helen_retro.png
+joe.jpg
+joe_retro.png
+otto.jpg
+otto_retro.png
+skid.jpg
+skid_retro.png
+------------------------
+Original author:
+	redPanther, made with the image generator FLUX; colors, backgrounds and sunglasses changed for the game
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./misc:
 icon.png
 ------------------------
 Original author:
 	The Ultimate Stunts developers, made from desktop/ultimatestunts.svg
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+mesh.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, made by tools/maketextures.py
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1736,16 +1883,6 @@ Original license:
 	GPL
 ------------------------
 
-showroom.glb
-------------------------
-Original author:
-	CJP
-Original project:
-	Ultimate Stunts
-Original license:
-	GPL
-------------------------
-
 trackedit.conf
 ------------------------
 Original author:
@@ -1771,7 +1908,7 @@ Original license:
 horizon.ogg
 ------------------------
 Original author:
-	redPanther, made with the music generator Google Lyria
+	Made with the music generator Google Lyria
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1783,7 +1920,7 @@ UStunts modifications:
 lyria-stunts.ogg
 ------------------------
 Original author:
-	redPanther, made with the music generator Google Lyria
+	Made with the music generator Google Lyria
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1817,7 +1954,17 @@ Original license:
 UStunts author:
 	CJP
 UStunts modifications:
-	Fileformat conversion
+	Fileformat conversion, a bit less volume
+------------------------
+
+race_against_the_machine.ogg
+------------------------
+Original author:
+	Made with the music generator Google Lyria, in Google Gemini
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
 ------------------------
 
 so.ogg
@@ -1831,13 +1978,13 @@ Original license:
 UStunts author:
 	CJP
 UStunts modifications:
-	Fileformat conversion
+	Fileformat conversion, louder (6 dB, with a limiter), like the other songs
 ------------------------
 
 turbo_circuit.ogg
 ------------------------
 Original author:
-	redPanther, made with the music generator Google Lyria
+	Made with the music generator Google Lyria
 Original project:
 	Ultimate Stunts
 Original license:
@@ -1882,7 +2029,38 @@ Original license:
 
 
 ./sounds:
-All files, also those in 1990
+splash.wav
+1990/splash.wav
+------------------------
+Original author:
+	ryusa
+Original project:
+	"Impact liquid water fall body reverb tail.wav"
+	https://freesound.org/people/ryusa/sounds/531085/
+Original license:
+	Creative Commons Attribution 4.0 (CC BY 4.0)
+	https://creativecommons.org/licenses/by/4.0/
+UStunts modifications:
+	Mono, lower sample rate, louder, and a shorter end
+	1990/splash.wav: also with the sound of an old sound card
+------------------------
+
+crash.wav
+------------------------
+Original author:
+	magnuswaker
+Original project:
+	"Car Crash (with Glass)"
+	https://freesound.org/people/magnuswaker/sounds/592388/
+Original license:
+	Creative Commons 0 (public domain)
+	https://creativecommons.org/publicdomain/zero/1.0/
+UStunts modifications:
+	Mono, lower sample rate, louder, and a shorter end
+	1990/crash.wav: also with the sound of an old sound card (tools/make_sounds.py)
+------------------------
+
+All other files, also those in 1990 (such as 1990/engine.wav)
 ------------------------
 Original author:
 	made by the program tools/make_sounds.py
@@ -1896,6 +2074,8 @@ Original license:
 ./textures:
 grass2.jpg
 pine.png
+lamp_on.png
+lamp_off.png
 roadgrid.png
 steelgrid.png
 ------------------------
@@ -2003,21 +2183,6 @@ UStunts modifications:
 ------------------------
 
 farmdoor1.jpg
-------------------------
-Original author:
-	??
-Original project:
-	??
-Original license:
-	??
-UStunts author:
-	BBalazs
-UStunts modifications:
-	Fileformat conversion
-	Image resolution change
-------------------------
-
-farmhouse1.jpg
 ------------------------
 Original author:
 	??
@@ -2351,7 +2516,8 @@ UStunts modifications:
 
 
 ./tiles:
-jump1-bridge, jump1-solid, corner2x2_insplit*, corner2x2_midsplit*, cactus, gasstation
+jump1-bridge, jump1-solid, corner2x2_insplit*, corner2x2_midsplit*, cactus, gasstation,
+wateredge4, waterpond, waterchannel*, watercauseway*, *-causeway
 ------------------------
 Original author:
 	made by the program tools/maketiles.py
@@ -2359,6 +2525,17 @@ Original project:
 	Ultimate Stunts
 Original license:
 	GPL
+------------------------
+
+parkedcar1, parkedcar2, carpark
+------------------------
+Original author:
+	made by the program tools/maketiles.py, with the models of
+	cars/countach (Guido Consogno) and cars/porsche911 (see there)
+Original project:
+	Ultimate Stunts
+Original license:
+	the same as these cars
 ------------------------
 
 ad.glb

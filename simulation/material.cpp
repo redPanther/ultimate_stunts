@@ -16,6 +16,7 @@
  ***************************************************************************/
 
 #include <algorithm>
+#include <cmath>
 #include <initializer_list>
 
 #include "material.h"
@@ -45,6 +46,11 @@ bool CMaterial::load(const CString &filename, const CParamList &list)
 	if(m_Roll > 10.5) m_Surface = eGrass;
 	else if(m_Roll > 4.5) m_Surface = eDirt;
 	else if(m_Roll < 0.6 && m_Mu < 0.75) m_Surface = eIce;
+
+	//Beside the road, everything slows down, so there is no way to win time there. Dirt roads are a part of the track.
+	CString value = m_ParamList.getValue("drag", "");
+	const float drag = value != "" ? value.toFloat() : (m_Surface == eGrass ? 0.03f * m_Roll : 0.0f);
+	m_Drag = std::isfinite(drag) ? std::clamp(drag, 0.0f, 5.0f) : 0.0f;
 
 	//The names of the pictures tell what else can be hit
 	CString name = filename;

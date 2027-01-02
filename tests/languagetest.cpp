@@ -102,8 +102,8 @@ int main(int argc, char *argv[])
 	update_shared_configuration();
 	for(int number : {0, 1, 2})
 	{
-		const char *result = translatePlural(" [%d player selected]", " [%d players selected]", number);
-		bool ok = strcmp(result, " [%d Spieler ausgewählt]") == 0;
+		const char *result = translatePlural("Waiting for %d remaining player to join", "Waiting for %d remaining players to join", number);
+		bool ok = strcmp(result, "Warte noch auf %d Spieler") == 0;
 		fprintf(stderr, "%s de_DE, %d: %s\n", ok ? "ok  " : "FAIL", number, result);
 		if(!ok) failures++;
 	}

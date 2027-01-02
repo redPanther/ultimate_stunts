@@ -33,7 +33,7 @@ public:
 		eDrive, //the number plate of the car
 
 		//The large blue sign over the road
-		eQuickRace,
+		eRace,
 		eCareer,
 		eChampionship,
 
@@ -44,7 +44,6 @@ public:
 		eSettings,
 
 		//Small ones at the lower edge
-		eNetwork,
 		eReplay,
 		eCredits,
 		eExit,

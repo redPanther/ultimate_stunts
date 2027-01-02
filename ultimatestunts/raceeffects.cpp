@@ -27,6 +27,7 @@
 #define MARK_LENGTH 0.4 //m
 #define MARK_WIDTH 0.11 //m, half of it
 #define MAX_SPARKS 300
+#define MAX_DROPS 900
 #define SOFT_ROLL 4.0 //rolling resistance of grass, sand and dirt
 
 CRaceEffects::CRaceEffects()
@@ -44,6 +45,7 @@ void CRaceEffects::reset()
 	m_Marks.clear();
 	m_NextMark = 0;
 	m_Sparks.clear();
+	m_Drops.clear();
 
 	SCarState state;
 	for(int i = 0; i < 4; i++) state.wheels[i].active = false;
@@ -59,6 +61,7 @@ void CRaceEffects::goBack(float time)
 	while(!m_Marks.empty() && m_Marks.back().time > time) m_Marks.pop_back();
 	m_NextMark = 0;
 	m_Sparks.clear();
+	m_Drops.clear();
 
 	for(unsigned int i = 0; i < m_Cars.size() && i < theWorld->getNumObjects(CDataObject::eMovingObject); i++)
 	{
@@ -66,6 +69,8 @@ void CRaceEffects::goBack(float time)
 		if(mo->getType() != CMessageBuffer::car) continue;
 		SCarState &state = m_Cars[i];
 		for(SWheelTrack &w : state.wheels) w.active = false;
+		state.inWater = theWorld->m_Detector.getWaterDepth(mo->m_Position) > 0.0;
+		state.waterFill = ((const CCar *)mo)->m_WaterFill;
 		state.damage = ((const CCar *)mo)->m_RuleStatus.m_Damage;
 		for(unsigned int d = state.dents.size(); d-- > 0;)
 		{
@@ -82,7 +87,7 @@ const std::vector<CSceneShader::SDent> &CRaceEffects::getDents(unsigned int movO
 	return movObj < m_Cars.size() ? m_Cars[movObj].dents : none;
 }
 
-void CRaceEffects::update()
+void CRaceEffects::update(bool showEffects)
 {
 	if(theWorld->m_Paused) return;
 
@@ -91,20 +96,28 @@ void CRaceEffects::update()
 		const CMovingObject *mo = theWorld->getMovingObject(i);
 		if(mo->getType() != CMessageBuffer::car || mo->m_Ghost) continue;
 		const CCar *car = (const CCar *)mo;
+		updateWaterFill(car, m_Cars[i]);
+		if(!showEffects) continue;
 		updateSkidMarks(car, m_Cars[i]);
 		updateSparks(car);
+		updateWater(car, m_Cars[i]);
 		updateDents(car, m_Cars[i]);
 	}
 
-	float dt = theWorld->m_Lastdt;
-	for(unsigned int i = 0; i < m_Sparks.size();)
+	for(std::vector<SSpark> *list : {&m_Sparks, &m_Drops}) fly(*list);
+}
+
+void CRaceEffects::fly(std::vector<SSpark> &list)
+{
+	const float dt = theWorld->m_Lastdt;
+	for(unsigned int i = 0; i < list.size();)
 	{
-		SSpark &s = m_Sparks[i];
+		SSpark &s = list[i];
 		s.age += dt;
 		if(s.age > s.life)
 		{
-			s = m_Sparks.back();
-			m_Sparks.pop_back();
+			s = list.back();
+			list.pop_back();
 			continue;
 		}
 		s.velocity += dt * CVector(0.0, -9.81, 0.0);
@@ -296,6 +309,74 @@ void CRaceEffects::drawSparks() const
 
 /*
 ----------------------------------------
+   WATER
+----------------------------------------
+*/
+
+void CRaceEffects::updateWaterFill(const CCar *car, SCarState &state)
+{
+	//Like in CRuleControl::updateWater
+	const float depth = theWorld->m_Detector.getWaterDepth(car->m_Position);
+	if(depth < (state.waterFill > 0.0 ? 0.4 : 1.0)) state.waterFill = 0.0;
+	else state.waterFill = std::min<float>(1.0, state.waterFill + theWorld->m_Lastdt / WATER_FILL_TIME);
+}
+
+void CRaceEffects::updateWater(const CCar *car, SCarState &state)
+{
+	const float depth = theWorld->m_Detector.getWaterDepth(car->m_Position);
+	const bool before = state.inWater;
+	//The waves must not make it splash again and again
+	state.inWater = depth > (before ? -1.0 : 0.0);
+	if(!state.inWater || before) return;
+
+	const CVector &v = car->m_Velocity;
+	const float speed = std::min<float>(v.abs(), 40.0);
+	const CVector surface = car->m_Position + CVector(0.0, depth, 0.0);
+	const int number = std::min(60 + int(10.0 * speed), MAX_DROPS - int(m_Drops.size()));
+	for(int i = 0; i < number; i++)
+	{
+		//A crown around the car, and what its movement takes along
+		const float angle = M_PI * random(), ring = 1.5 + 0.9 * random();
+		const CVector out(std::cos(angle), 0.0, std::sin(angle));
+		SSpark s;
+		s.position = surface + ring * out;
+		s.velocity = (1.5 + 0.09 * speed * (1.0 + random())) * out + CVector(0.3 * v.x, 3.5 + 0.14 * speed * (1.0 + random()) + 1.5 * random(), 0.3 * v.z);
+		s.age = 0.0;
+		s.life = 2.0 * s.velocity.y / 9.81; //until it is back at the surface
+		if(s.life > 0.1) m_Drops.push_back(s);
+	}
+}
+
+void CRaceEffects::drawDrops() const
+{
+	if(m_Drops.empty()) return;
+
+	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT | GL_LINE_BIT);
+	glDisable(GL_LIGHTING);
+	glDisable(GL_FOG);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE);
+	glLineWidth(3.0);
+	glBindTexture(GL_TEXTURE_2D, 0); //no texture
+
+	const float light = theWorld->getTrack()->m_Environment.m_Night ? 0.45 : 1.0;
+	glBegin(GL_LINES);
+	for(const SSpark &s : m_Drops)
+	{
+		const float visible = 0.85 * std::min<float>(1.0, 3.0 * (1.0 - s.age / s.life));
+		const CVector tail = s.position - 0.05 * s.velocity;
+		glColor4f(0.88 * light, 0.95 * light, light, visible);
+		glVertex3f(s.position.x, s.position.y, s.position.z);
+		glColor4f(0.65 * light, 0.82 * light, 0.95 * light, 0.3 * visible);
+		glVertex3f(tail.x, tail.y, tail.z);
+	}
+	glEnd();
+	glPopAttrib();
+}
+
+/*
+----------------------------------------
    DENTS
 ----------------------------------------
 */
@@ -309,7 +390,7 @@ void CRaceEffects::updateDents(const CCar *car, SCarState &state)
 {
 	float increase = car->m_RuleStatus.m_Damage - state.damage;
 	state.damage = car->m_RuleStatus.m_Damage;
-	if(increase < 0.015) return;
+	if(increase < 0.015 || (state.inWater && car->m_AllCollisions.empty())) return; //water makes no dents
 
 	const CCollisionData *worst = nullptr;
 	for(const CCollisionData &c : car->m_AllCollisions)

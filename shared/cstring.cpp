@@ -152,63 +152,9 @@ CString &CString::operator=(const char *str)
 	return *this;
 }
 
-CString CString::getFirstLine()
-{
-	CString *res = new CString();
-	for(int unsigned i = 0; i < this->length(); i++)
-	{
-		if(((*this)[i] == '\n') || ((*this)[i] == '\r'))
-		{
-			//           for (;(((*this)[i+1] == '\n') || ((*this)[i+1] == '\r'));i++);
-			if(i < this->length() - 1)
-			{
-				if(((*this)[i + 1] == '\n') || ((*this)[i + 1] == '\r')) i++;
-			}
-
-			res->assign(this->subStr(0, i + 1));
-			//           res->Trim();
-			(*this) = this->subStr(i + 1);
-			//           this->LTrim();
-			return (*res);
-		}
-	}
-	return ("");
-}
-
-int CString::countChar(const char c) const
-{
-	int res = 0;
-	for(int unsigned i = 0; i < this->length(); i++)
-	{
-		if((*this)[i] == c) res++;
-	}
-	return (res);
-}
-
 int CString::toInt()
 {
 	return (atol(this->c_str()));
-}
-
-CString CString::dump() const
-{
-	CString res;
-	for(int unsigned i = 0; i < this->length(); i++)
-	{
-		char c = (*this)[i];
-		char s[32];
-		if(((int(c) >= 97) && (int(c) <= 122)) ||
-			((int(c) >= 65) && (int(c) <= 90)))
-		{
-			snprintf(s, sizeof(s), "('%c' 0x%x)", c, (unsigned char)c);
-		}
-		else
-		{
-			snprintf(s, sizeof(s), "('?' 0x%x)", (unsigned char)c);
-		}
-		res += s;
-	}
-	return res;
 }
 
 //CJP functions:
@@ -390,16 +336,4 @@ CVector CString::toVector()
 	sub = sub.mid(comma + 1);
 	float z = sub.toFloat();
 	return CVector(x, y, z);
-}
-
-CString CString::forceLength(unsigned int l) const
-{
-	if(l <= length())
-		return mid(0, l);
-
-	CString ret = *this;
-	for(unsigned int i = 0; i < l - length(); i++)
-		ret += ' ';
-
-	return ret;
 }

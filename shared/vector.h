@@ -44,7 +44,6 @@ public:
 	CVector const operator-() const;
 
 	//vector multiplication
-	float operator*(CVector const &val) const; //dot product
 	float dotProduct(CVector const &val) const;
 	CVector crossProduct(CVector const &val) const;
 

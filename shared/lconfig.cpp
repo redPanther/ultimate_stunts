@@ -62,20 +62,6 @@ CString CLCData::find(CString section, CString field) const
 	return (CString(""));
 }
 
-CString CLCData::findMeta(CString section, CString field) const
-{
-	d_data d;
-	for(unsigned int i = 0; i < m_Data.size(); i++)
-	{
-		d = m_Data[i];
-		if((d.section.toUpper() == section.toUpper()) && (d.field.toUpper() == field.toUpper()))
-		{
-			return (d.metadata);
-		}
-	}
-	return (CString(""));
-}
-
 void CLCData::set(CString sec, CString field, CString value)
 {
 	const CString section = sec, name = field; //toUpper() changes the originals
@@ -147,15 +133,13 @@ bool CLCData::push(
 	const CString &section,
 	const CString &field,
 	const CString &value,
-	const CString &line,
-	const CString &metadata)
+	const CString &line)
 {
 	d_data d;
 	d.section = section;
 	d.field = field;
 	d.value = value;
 	d.line = line;
-	d.metadata = metadata;
 
 	m_Data.push_back(d);
 	return (true);
@@ -178,19 +162,9 @@ CString CLConfig::getValue(const CString &section, const CString &field) const
 	return m_data.find(section, field);
 }
 
-CString CLConfig::getMetaData(const CString &section, const CString &field) const
-{
-	return m_data.findMeta(section, field);
-}
-
 std::vector<CString> CLConfig::getSections() const
 {
 	return (m_data.findAllSections());
-}
-
-std::vector<CString> CLConfig::getSection(CString sec) const
-{
-	return (m_data.findAll(sec));
 }
 
 std::vector<CString> CLConfig::getFieldsInSection(CString sec) const
@@ -215,7 +189,6 @@ bool CLConfig::readFile(void)
 	char buffer[4096];
 
 	CString cSection;
-	CString cMetaString;
 
 	FILE *f = fopen(m_szFilename.c_str(), "r");
 
@@ -230,13 +203,6 @@ bool CLConfig::readFile(void)
 		tbuf.Trim();
 
 		if(tbuf.length() == 0) continue; //empty lines
-
-		//Check for special meta-information comments
-		if(tbuf.mid(0, 6) == "#meta ")
-		{
-			cMetaString = tbuf.mid(6);
-			continue;
-		}
 
 		//Comments
 		if((tbuf[0] == '#') ||
@@ -265,9 +231,7 @@ bool CLConfig::readFile(void)
 				val = tbuf.subStr(sep + 1);
 				field.Trim();
 				val.Trim();
-				m_data.push(cSection, field, val, tbuf, cMetaString);
-
-				cMetaString = ""; //reset after field was found
+				m_data.push(cSection, field, val, tbuf);
 			}
 		}
 	}

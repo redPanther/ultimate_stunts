@@ -25,6 +25,7 @@
 #include "rearlights.h"
 #include "holidayscene.h"
 #include "menuroad.h"
+#include "fence.h"
 #include "signs.h"
 #include "codriver.h"
 #include "signpost.h"
@@ -79,6 +80,9 @@ public:
 	bool m_ShowSignpost = false; //somebody drives a car now
 	void goBack(float time) { m_Effects.goBack(time); } //the race goes on at an earlier time
 
+	//Whether a camera in a car shows more than the gauges
+	bool hasCockpit(unsigned int n);
+
 	CGraphicWorld *m_GraphicWorld; //TODO: place in CUSCore
 
 protected:
@@ -105,6 +109,8 @@ protected:
 	void updateReflections();
 	void updateParticleSystems();
 	void selectCamera(unsigned int n, bool threed = true);
+	void getViewport(unsigned int n, unsigned int &x, unsigned int &y, unsigned int &w, unsigned int &h) const;
+	CDashboard *getDashboard(const CGameCamera &camera); //as this camera shows it
 	const CGameCamera *getGameCamera() const; //nullptr while drawing a reflection or a mirror
 	void renderScene();
 	void updateMirrors(); //of the current camera
@@ -121,6 +127,7 @@ protected:
 	std::unordered_map<int, float> m_RoofHeight; //of the places where it has rained, see viewRain()
 	CRaceEffects m_Effects;
 	CSigns m_Signs;
+	CFence m_Fence;
 	CHolidayScene m_Holiday;
 	bool m_ShowEffects;
 	void updateLamps();

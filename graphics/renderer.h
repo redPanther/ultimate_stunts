@@ -21,6 +21,7 @@
 #include "lconfig.h"
 #include "camera.h"
 #include "graphicsettings.h"
+#include "track.h"
 
 /**
   *@author CJP
@@ -42,6 +43,8 @@ public:
 	unsigned int m_X = 0, m_Y = 0, m_W = 0, m_H = 0; //to be updated from outside or by updateScreenSize
 protected:
 	virtual void updateScreenSize(); //default: get from winsys
+
+	static void drawSkyColors(const CTrack::SEnv &env);
 
 	const CCamera *m_Camera = nullptr;
 

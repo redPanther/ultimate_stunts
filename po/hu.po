@@ -24,11 +24,6 @@ msgid "  Please visit www.ultimatestunts.nl"
 msgstr "  Kérem, látogassa meg a www.ultimatestunts.nl weboldalt"
 
 #, c-format
-msgid " [%d player selected]"
-msgid_plural " [%d players selected]"
-msgstr[0] " [%d játékos kiválasztva]"
-
-#, c-format
 msgid " [Joining game on server %s]"
 msgstr " [Csatlakozás a szerverhez: %s]"
 
@@ -59,12 +54,24 @@ msgid "%.1f s in the air"
 msgstr "%.1f mp a levegőben"
 
 #, c-format
+msgid "%d objects are missing"
+msgstr "%d tárgy hiányzik"
+
+#, c-format
 msgid "%d of these tracks already exist. Overwrite them?"
 msgstr "Ezek közül %d pálya már létezik. Felülírja őket?"
 
 #, c-format
 msgid "%d points"
 msgstr "%d pont"
+
+#, c-format
+msgid "%d road parts are missing"
+msgstr "%d útelem hiányzik"
+
+#, c-format
+msgid "%d road parts look different"
+msgstr "%d útelem másképp néz ki"
 
 #, c-format
 msgid "%d%% damage"
@@ -104,9 +111,6 @@ msgstr "Az 1.0 a valós idő."
 msgid "3D pictures in the menu"
 msgstr "3D-s képek a menüben"
 
-msgid "<press a key>"
-msgstr "<nyomjon meg egy gombot>"
-
 msgid "A computer player is testing the track..."
 msgstr "Egy gépi versenyző kipróbálja a pályát..."
 
@@ -125,14 +129,21 @@ msgstr "Gáz"
 msgid "Adaptive"
 msgstr "Adaptív"
 
-msgid "Add a player"
-msgstr "Játékos hozzáadása"
-
 msgid "Advertisement flag"
 msgstr "Reklámzászló"
 
+#, c-format
+msgid "Against %s"
+msgstr "Ellenfelek: %s"
+
+msgid "Against the opponents"
+msgstr "Mérleg az ellenfelek ellen"
+
 msgid "Air spin"
 msgstr "Pördülés a levegőben"
+
+msgid "All places are taken"
+msgstr "Minden rajthely foglalt"
 
 msgid "All tracks"
 msgstr "Minden pálya"
@@ -154,9 +165,6 @@ msgstr "Ismeretlen"
 
 msgid "Anti-aliasing. Works after restarting the game."
 msgstr "Élsimítás. A játék újraindítása után lép életbe."
-
-msgid "Apply"
-msgstr "Alkalmaz"
 
 msgid "Applying the new value failed"
 msgstr "Az új érték alkalmazása sikertelen"
@@ -185,6 +193,10 @@ msgstr "A lehető legtöbb képkocka; a kép széteshet."
 msgid "At high speeds, the view gets wider, and you hear the wind."
 msgstr "Nagy sebességnél kitágul a látómező, és hallani a menetszelet."
 
+#, c-format
+msgid "At most %d drivers can use this computer"
+msgstr "Legfeljebb %d versenyző játszhat ezen a számítógépen"
+
 msgid "At the start, and when nobody uses the menu."
 msgstr "Indításkor, és amikor senki sem használja a menüt."
 
@@ -202,9 +214,6 @@ msgstr "Újra az úton"
 
 msgid "Back to the road"
 msgstr "Vissza az útra"
-
-msgid "Background image file:"
-msgstr "A háttér képfájlja:"
 
 msgid "Background size"
 msgstr "Háttér mérete"
@@ -265,6 +274,9 @@ msgstr "Jobb gumik"
 msgid "Blocked pipe"
 msgstr "Cső akadállyal"
 
+msgid "Blocked pipe, for a causeway"
+msgstr "Cső akadállyal, töltéshez"
+
 msgid "Both work at the same time."
 msgstr "Mindkettő egyszerre működik."
 
@@ -292,6 +304,9 @@ msgstr "Hídtest lejtőn"
 msgid "Bridge body on horizontal ground"
 msgstr "Hídtest sík talajon"
 
+msgid "Bridge body on horizontal ground, for a causeway"
+msgstr "Hídtest sík talajon, töltéshez"
+
 msgid "Bridge road (for solid bridge)"
 msgstr "Hídút (tömör hídhoz)"
 
@@ -315,9 +330,6 @@ msgstr "Bronz"
 
 msgid "Buildings and plants"
 msgstr "Épületek és növények"
-
-msgid "But my jumps are nicer."
-msgstr "De az én ugrásaim szebbek."
 
 #, c-format
 msgid "Buy %s for %s? It can take part from this league on: %s."
@@ -365,14 +377,23 @@ msgstr "Autó          : "
 msgid "Car color:"
 msgstr "Autó színe:"
 
+msgid "Car park"
+msgstr "Parkoló"
+
 msgid "Car radio"
 msgstr "Autórádió"
 
 msgid "Career"
 msgstr "Karrier"
 
+msgid "Causeway"
+msgstr "Töltés"
+
 msgid "Championship"
 msgstr "Bajnokság"
+
+msgid "Change"
+msgstr "Módosít"
 
 msgid "Change scenery settings"
 msgstr "Környezet beállításai"
@@ -416,14 +437,29 @@ msgstr "A nem mentett változtatások elvesznek. Új pálya kezdése?"
 msgid "Changes the pitch of passing cars."
 msgstr "Módosítja az elhaladó autók hangmagasságát."
 
+msgid "Channel"
+msgstr "Csatorna"
+
 msgid "Choose a car color"
 msgstr "Válasszon színt"
+
+msgid "Choose another driver first: somebody has to drive"
+msgstr "Előbb válassz másik versenyzőt: valakinek vezetnie kell"
+
+msgid "Choose the background"
+msgstr "Háttér kiválasztása"
+
+msgid "Choose the clouds"
+msgstr "Felhők kiválasztása"
 
 msgid "Christmas"
 msgstr "Karácsony"
 
 msgid "Church"
 msgstr "Templom"
+
+msgid "City"
+msgstr "Város"
 
 msgid "City at night"
 msgstr "Város éjjel"
@@ -434,11 +470,41 @@ msgstr "Klasszikus"
 msgid "Clear"
 msgstr "Derült"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
-msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (ki)   Tab: másik elem   Del: törlés"
+msgid "Click in the view to add the tile to what is there (Insert)"
+msgstr "Kattints a nézetbe, hogy az elemet a meglévőhöz add (Insert)"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
-msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (be)   Tab: másik elem   Del: törlés"
+msgid "Click in the view to delete something (X)"
+msgstr "Kattints a nézetbe a törléshez (X)"
+
+msgid "Click in the view to lower the land (Shift + Page down)"
+msgstr "Kattints a nézetbe a talaj süllyesztéséhez (Shift + Page down)"
+
+msgid "Click in the view to place the tile (Enter)"
+msgstr "Kattints a nézetbe az elem lerakásához (Enter)"
+
+msgid "Click in the view to raise the land (Shift + Page up)"
+msgstr "Kattints a nézetbe a talaj emeléséhez (Shift + Page up)"
+
+msgid "Click: delete   Esc: back to placing tiles"
+msgstr "Kattintás: törlés   Esc: vissza a lerakáshoz"
+
+msgid "Click: leaves the race. Page up: one place forward"
+msgstr "Kattintás: kiszáll. Page Up: egy hellyel előrébb"
+
+msgid "Click: lower the land   Esc: back to placing tiles"
+msgstr "Kattintás: talaj süllyesztése   Esc: vissza a lerakáshoz"
+
+msgid "Click: place   R: rotate   A: automatic (off)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Kattintás: lerakás   R: forgatás   A: automatikus (ki)   C: elem felvétele   X: törlés   0-9: gyakori elemek"
+
+msgid "Click: place   R: rotate   A: automatic (on)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Kattintás: lerakás   R: forgatás   A: automatikus (be)   C: elem felvétele   X: törlés   0-9: gyakori elemek"
+
+msgid "Click: raise the land   Esc: back to placing tiles"
+msgstr "Kattintás: talaj emelése   Esc: vissza a lerakáshoz"
+
+msgid "Click: the first driver starts here"
+msgstr "Kattintás: az első versenyző innen indul"
 
 msgid "Cliff road"
 msgstr "Sziklaút"
@@ -482,8 +548,8 @@ msgstr "Bezárás"
 msgid "Cloud and background color:"
 msgstr "Felhő- és háttérszín:"
 
-msgid "Cloud image file:"
-msgstr "A felhők képfájlja:"
+msgid "Clouds"
+msgstr "Felhők"
 
 msgid "Cloudy"
 msgstr "Felhős"
@@ -555,6 +621,9 @@ msgstr "Irányítás"
 msgid "Cork left/right"
 msgstr "Dugóhúzó balra/jobbra"
 
+msgid "Cork left/right, for a causeway"
+msgstr "Dugóhúzó balra/jobbra, töltéshez"
+
 msgid "Corkscrew"
 msgstr "Dugóhúzó"
 
@@ -582,6 +651,9 @@ msgstr "Csigahíd jobb 3"
 msgid "Corkscrew bridge right 4"
 msgstr "Csigahíd jobb 4"
 
+msgid "Corner of a channel"
+msgstr "Csatorna kanyarja"
+
 msgid "Corners"
 msgstr "Kanyarok"
 
@@ -605,6 +677,9 @@ msgstr "Oromzat"
 
 msgid "Crenellation corner"
 msgstr "Oromzat, sarok"
+
+msgid "Crossing of channels"
+msgstr "Csatornák kereszteződése"
 
 msgid "Crossroad"
 msgstr "Kereszteződés"
@@ -633,6 +708,10 @@ msgstr "Alapértékek"
 msgid "Delete"
 msgstr "Törlés"
 
+#, c-format
+msgid "Delete %s, with the career, medals and statistics?"
+msgstr "Törlöd: %s, a karrierrel, az érmekkel és a statisztikával együtt?"
+
 msgid "Delete this player"
 msgstr "A játékos törlése"
 
@@ -647,6 +726,9 @@ msgstr "Bemutató verseny"
 
 msgid "Dents need modern lighting."
 msgstr "A horpadásokhoz modern világítás kell."
+
+msgid "Desert"
+msgstr "Sivatag"
 
 msgid "Device"
 msgstr "Eszköz"
@@ -672,6 +754,9 @@ msgstr "Nehézség"
 msgid "Display lists"
 msgstr "Megjelenítési listák"
 
+msgid "Distance"
+msgstr "Megtett út"
+
 msgid "Do you really want to give up?"
 msgstr "Biztosan feladja?"
 
@@ -687,6 +772,9 @@ msgstr "Drift"
 msgid "Drive"
 msgstr "Hajtás"
 
+msgid "Drive anyway?"
+msgstr "Mégis indulsz?"
+
 msgid "Drive on"
 msgstr "Vezetés innen"
 
@@ -695,6 +783,9 @@ msgstr "Vezetés ezen a pályán most (T gomb)"
 
 msgid "Drive!"
 msgstr "Rajt!"
+
+msgid "Drivers"
+msgstr "Versenyzők"
 
 msgid "Driving physics"
 msgstr "Vezetési modell"
@@ -728,6 +819,12 @@ msgstr "Emelt gyorsforgalmi út, bejárat"
 
 msgid "Empty"
 msgstr "Üres"
+
+msgid "End of a causeway"
+msgstr "Töltés vége"
+
+msgid "End of a channel"
+msgstr "Csatorna vége"
 
 msgid "End the race"
 msgstr "Verseny befejezése"
@@ -804,6 +901,9 @@ msgstr "Kilépés"
 msgid "Expert"
 msgstr "Szakértő"
 
+msgid "F11 switches it everywhere, also in a race."
+msgstr "Az F11 mindenhol átváltja, verseny közben is."
+
 msgid "Farm house"
 msgstr "Parasztház"
 
@@ -851,9 +951,15 @@ msgstr "Köd színe:"
 msgid "For slow computers."
 msgstr "Lassú számítógépekhez."
 
+msgid "Forest lake"
+msgstr "Erdei tó"
+
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Képkocka/másodperc: %.1f FPS"
+
+msgid "Free"
+msgstr "Szabad"
 
 msgid "From packages"
 msgstr "Csomagokból"
@@ -951,6 +1057,9 @@ msgstr "Kézifék"
 msgid "Hard"
 msgstr "Nehéz"
 
+msgid "Heaped clouds"
+msgstr "Gomolyfelhők"
+
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Helló világ!\n"
@@ -985,6 +1094,9 @@ msgstr "Gyorsforgalmi út, bejárat"
 msgid "Highway road, jump"
 msgstr "Gyorsforgalmi út, ugrató"
 
+msgid "Hills and a lake"
+msgstr "Dombok és egy tó"
+
 msgid "Hiscore: all cars"
 msgstr "Toplista: minden autó"
 
@@ -1010,9 +1122,6 @@ msgstr "Szálloda"
 msgid "How did you do that?"
 msgstr "Ezt meg hogy csináltad?"
 
-msgid "Human   "
-msgstr "Ember   "
-
 msgid "I had it under control. Almost."
 msgstr "Uraltam a helyzetet. Majdnem."
 
@@ -1034,8 +1143,8 @@ msgstr "Elemcsomag importálása (.zip)"
 msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr "Autók importálása (.zip), az eredeti Stuntsból is (.res)"
 
-msgid "Import tracks (.zip), also of the original Stunts (.trk)"
-msgstr "Pályák importálása (.zip), az eredeti Stuntsból is (.trk)"
+msgid "Import tracks (.zip, .trk, .tr2)"
+msgstr "Pályák importálása (.zip, .trk, .tr2)"
 
 #, c-format
 msgid "Imported cars: %d"
@@ -1067,8 +1176,15 @@ msgstr "Elpusztíthatatlan"
 msgid "Intel i815 workaround"
 msgstr "Intel i815 hibakerülés"
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr "Sérült, és kisebb a teljesítménye; egy javítás segíthet."
+
 msgid "It is not possible to drive on from here"
 msgstr "Innen nem lehet továbbvezetni"
+
+#, c-format
+msgid "Its top speed is %d km/h, and many ramps need at least 120 km/h."
+msgstr "A végsebessége %d km/h, és sok ugratóhoz legalább 120 km/h kell."
 
 msgid "Joe's restaurant"
 msgstr "Joe étterme"
@@ -1085,11 +1201,17 @@ msgstr "Ugrás"
 msgid "Jump 1"
 msgstr "Ugrató 1"
 
+msgid "Jump 1, for a causeway"
+msgstr "Ugrató 1, töltéshez"
+
 msgid "Jump 2 (jump without ground below)"
 msgstr "Ugrató 2 (talaj nélkül)"
 
 msgid "Jumps"
 msgstr "Ugrások"
+
+msgid "Jumps / wrecked cars"
+msgstr "Ugrások / összetört autók"
 
 msgid "Just you wait!"
 msgstr "Na megállj csak!"
@@ -1223,9 +1345,6 @@ msgstr "Alacsony"
 msgid "Lower"
 msgstr "Süllyesztés"
 
-msgid "Lower the land (Shift + Page down)"
-msgstr "A talaj süllyesztése (Shift + Page Down)"
-
 msgid "Manual"
 msgstr "Kézi"
 
@@ -1273,6 +1392,9 @@ msgstr "Reggel"
 msgid "Mountain cup"
 msgstr "Hegyi kupa"
 
+msgid "Mountains"
+msgstr "Hegyek"
+
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr "Mozgó felhők, nap és csillagok. Modern világítás kell hozzá."
 
@@ -1309,14 +1431,20 @@ msgstr "Éles kanyar (föld)"
 msgid "Narrow corner (Ice)"
 msgstr "Éles kanyar (jég)"
 
-msgid "Network game"
-msgstr "Hálózati játék"
+msgid "Network"
+msgstr "Hálózat"
 
 msgid "New"
 msgstr "Új"
 
 msgid "New Year"
 msgstr "Újév"
+
+msgid "New driver"
+msgstr "Új versenyző"
+
+msgid "New opponent"
+msgstr "Új ellenfél"
 
 msgid "New personal best!"
 msgstr "Új egyéni csúcs!"
@@ -1363,6 +1491,9 @@ msgstr "Nem lehetséges: csak fű, vízpart és egyenes út lehet lejtő"
 
 msgid "Not possible: this would be deeper than the water"
 msgstr "Nem lehetséges: mélyebb lenne, mint a víz"
+
+msgid "Not started yet"
+msgstr "Még nem kezdődött el"
 
 msgid "Now"
 msgstr "Most"
@@ -1415,8 +1546,8 @@ msgstr "Csak a színek olyanok, mint 1990-ben."
 msgid "Only very hard collisions wreck the car."
 msgstr "Csak a nagyon erős ütközések törik össze az autót."
 
-msgid "Opponents"
-msgstr "Ellenfelek"
+msgid "Open"
+msgstr "Nyitott"
 
 #, c-format
 msgid "Original: %s"
@@ -1439,6 +1570,12 @@ msgstr "POWER GEAR"
 
 msgid "Palm tree"
 msgstr "Pálmafa"
+
+msgid "Parked car, Countach"
+msgstr "Parkoló autó, Countach"
+
+msgid "Parked car, Porsche 911"
+msgstr "Parkoló autó, Porsche 911"
 
 msgid "Pause"
 msgstr "Szünet"
@@ -1464,6 +1601,19 @@ msgstr "Cső"
 msgid "Pipe entrance"
 msgstr "Cső, bejárat"
 
+msgid "Pipe entrance, for a causeway"
+msgstr "Cső, bejárat, töltéshez"
+
+msgid "Pipe, for a causeway"
+msgstr "Cső, töltéshez"
+
+msgid "Place"
+msgstr "Lerakás"
+
+#, c-format
+msgid "Place %d"
+msgstr "%d. hely"
+
 #, c-format
 msgid "Place %d! Prize money: %s. For your stunts: %s."
 msgstr "%d. hely! Pénzdíj: %s. A mutatványokért: %s."
@@ -1479,20 +1629,14 @@ msgstr "%d. játékos"
 msgid "Player %s was refused"
 msgstr "Játékos visszautasítva: %s"
 
-msgid "Player type: "
-msgstr "Játékos típusa: "
-
-msgid "Players"
-msgstr "Játékosok"
-
-msgid "Players menu:"
-msgstr "Játékosmenü:"
-
 msgid "Please press a button of a gamepad here."
 msgstr "Nyomja meg itt egy gamepad gombját."
 
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Pontok ugrásokért, orsókért, hurkokért és driftekért."
+
+msgid "Pond"
+msgstr "Tó"
 
 msgid "Power"
 msgstr "Teljesítmény"
@@ -1518,6 +1662,9 @@ msgstr "Díjak"
 msgid "Professional league"
 msgstr "Profi liga"
 
+msgid "Profile"
+msgstr "Profil"
+
 msgid "Programmers:"
 msgstr "Programozók:"
 
@@ -1536,9 +1683,6 @@ msgstr "Piramis, oldal"
 msgid "Pyramid wall"
 msgstr "Piramis, fal"
 
-msgid "Quick race"
-msgstr "Gyors verseny"
-
 msgid "Race"
 msgstr "Verseny"
 
@@ -1554,14 +1698,17 @@ msgstr "Eső"
 msgid "Raise"
 msgstr "Emelés"
 
-msgid "Raise the land (Shift + Page up)"
-msgstr "A talaj emelése (Shift + Page Up)"
-
 msgid "Ramp of a bridge"
 msgstr "Híd rámpája"
 
+msgid "Ramp of a bridge, for a causeway"
+msgstr "Híd rámpája, töltéshez"
+
 msgid "Ramp of a solid bridge"
 msgstr "Tömör híd rámpája"
+
+msgid "Ramp of a solid bridge, for a causeway"
+msgstr "Tömör híd rámpája, töltéshez"
 
 msgid "Random"
 msgstr "Véletlen"
@@ -1604,6 +1751,9 @@ msgstr "Tükröződés: minden autó"
 
 msgid "Reflections: all sides"
 msgstr "Tükröződés: minden oldal"
+
+msgid "Rename"
+msgstr "Átnevezés"
 
 #, c-format
 msgid "Repair (%d%% damage)"
@@ -1651,6 +1801,12 @@ msgstr "Közlekedési táblák"
 msgid "Rotate"
 msgstr "Forgatás"
 
+msgid "Rotate the tile (R)"
+msgstr "Elem forgatása (R)"
+
+msgid "Rules"
+msgstr "Szabályok"
+
 msgid "Running a game"
 msgstr "Játék futtatása"
 
@@ -1685,6 +1841,9 @@ msgstr "Évszak: nyár"
 
 msgid "Season: winter"
 msgstr "Évszak: tél"
+
+msgid "See you on the next straight!"
+msgstr "Találkozunk a következő egyenesben!"
 
 msgid "Select"
 msgstr "Kiválasztás"
@@ -1805,6 +1964,9 @@ msgstr "Égbolt színe:"
 msgid "Slalom barrier"
 msgstr "Szlalomkorlát"
 
+msgid "Slalom barrier, for a causeway"
+msgstr "Szlalomkorlát, töltéshez"
+
 msgid "Slow motion"
 msgstr "Lassítás"
 
@@ -1829,6 +1991,9 @@ msgstr "Sima árnyalás"
 msgid "Smooth textures"
 msgstr "Sima textúrák"
 
+msgid "Snowy mountains"
+msgstr "Havas hegyek"
+
 msgid "Soft"
 msgstr "Lágy"
 
@@ -1850,9 +2015,15 @@ msgstr "Hangstílus"
 msgid "Sparks, dents, skid marks"
 msgstr "Szikrák, horpadások, féknyomok"
 
+msgid "Splash!"
+msgstr "Placcs!"
+
 #, c-format
 msgid "Split %d: %s"
 msgstr "%d. részidő: %s"
+
+msgid "Split of a channel"
+msgstr "Csatorna elágazása"
 
 msgid "Sport"
 msgstr "Sport"
@@ -1881,6 +2052,9 @@ msgstr "Rajt (NEM cél!)"
 msgid "Start!"
 msgstr "Rajt!"
 
+msgid "Starting grid"
+msgstr "Rajtrács"
+
 msgid "Status: "
 msgstr "Helyzet: "
 
@@ -1896,8 +2070,17 @@ msgstr "Egyenes, vízszintes út"
 msgid "Straight and horizontal road (Dirt)"
 msgstr "Egyenes, vízszintes út (föld)"
 
+msgid "Straight and horizontal road (Dirt), for a causeway"
+msgstr "Egyenes, vízszintes út (föld), töltéshez"
+
 msgid "Straight and horizontal road (Ice)"
 msgstr "Egyenes, vízszintes út (jég)"
+
+msgid "Straight and horizontal road (Ice), for a causeway"
+msgstr "Egyenes, vízszintes út (jég), töltéshez"
+
+msgid "Straight and horizontal road, for a causeway"
+msgstr "Egyenes, vízszintes út, töltéshez"
 
 msgid "Strength of the opponents"
 msgstr "Ellenfelek ereje"
@@ -1957,6 +2140,9 @@ msgstr "Az autó korán fékez, és segít kormányozni."
 
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "Az autó fékez, ha túl gyors a következő kanyarhoz."
+
+msgid "The computer tests the track with this car..."
+msgstr "A számítógép kipróbálja a pályát ezzel az autóval..."
 
 msgid "The default. For most computers with a graphics card."
 msgstr "Alapbeállítás. A legtöbb videokártyához."
@@ -2037,6 +2223,9 @@ msgstr "Ebben a csomagban nincsenek elemek"
 msgid "There are no times in this file"
 msgstr "Ebben a fájlban nincsenek időeredmények"
 
+msgid "There are too many players already"
+msgstr "Már túl sok játékos van"
+
 msgid "There is no car and no track in this file"
 msgstr "Ebben a fájlban nincs sem autó, sem pálya"
 
@@ -2046,6 +2235,9 @@ msgstr "Nincs olyan pálya, amelynek a neve megegyezik ezzel a fájllal"
 #, c-format
 msgid "There is no way from the start to the finish: %s"
 msgstr "Nincs út a rajttól a célig: %s"
+
+msgid "There is somebody with this name already"
+msgstr "Ez a név már foglalt"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Előbb teljes útvonal kell a rajttól a célig."
@@ -2059,6 +2251,14 @@ msgstr "Sűrű"
 #, c-format
 msgid "This car can't be read: %s"
 msgstr "Ez az autó nem olvasható: %s"
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. Different in %s: %s"
+msgstr "Ez a játék nem tud mindent, amit a Stunts Online. Eltérések itt: %s: %s"
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. These tracks are simpler here: %s"
+msgstr "Ez a játék nem tud mindent, amit a Stunts Online. Ezek a pályák itt egyszerűbbek: %s"
 
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
 msgstr "Ez a liga még zárva van. Az előző liga három versenyén az első három között kell végeznie."
@@ -2078,6 +2278,10 @@ msgstr "A csomagnak nincs érvényes pack.conf fájlja"
 msgid "This tile package needs a newer version of the game"
 msgstr "A csomaghoz a játék újabb verziója kell"
 
+#, c-format
+msgid "This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."
+msgstr "Ez a pálya valószínűleg túl nehéz ennek az autónak: %s. Még a számítógép sem ér célba vele."
+
 msgid "Tiles"
 msgstr "Pályadarabok"
 
@@ -2094,8 +2298,17 @@ msgstr "Időkorlát"
 msgid "Time of day"
 msgstr "Napszak"
 
+msgid "Time trial"
+msgstr "Időfutam"
+
 msgid "Tire grip"
 msgstr "Gumik tapadása"
+
+msgid "Too much of the track is missing"
+msgstr "Túl sok hiányzik a pályából"
+
+msgid "Too slow!"
+msgstr "Túl lassú!"
 
 msgid "Top speed"
 msgstr "Végsebesség"
@@ -2136,6 +2349,9 @@ msgstr "Árok 3, fedett"
 msgid "Trench entrance"
 msgstr "Árok, bejárat"
 
+msgid "Tropical coast"
+msgstr "Trópusi tengerpart"
+
 msgid "Tune the engine"
 msgstr "Motor tuningolása"
 
@@ -2168,6 +2384,9 @@ msgstr "Minden oldal frissítése minden képkockában."
 
 msgid "Uses shaders for better light and shadows."
 msgstr "Shadereket használ a szebb fényekhez és árnyékokhoz."
+
+msgid "Veil clouds"
+msgstr "Fátyolfelhők"
 
 msgid "Vertical sync"
 msgstr "Függőleges szinkron"
@@ -2227,6 +2446,9 @@ msgstr "Vízpart 2"
 
 msgid "Water edge 3"
 msgstr "Vízpart 3"
+
+msgid "Water edge 4"
+msgstr "Vízpart 4"
 
 msgid "Weather"
 msgstr "Időjárás"
@@ -2288,6 +2510,9 @@ msgstr "Széles kanyar, középső rész"
 msgid "Wide corner, mid section (Dirt)"
 msgstr "Széles kanyar, középső rész (föld)"
 
+msgid "Wins"
+msgstr "Győzelmek"
+
 msgid "With headlights."
 msgstr "Fényszórókkal."
 
@@ -2296,6 +2521,12 @@ msgstr "Modern világítással."
 
 msgid "Without modern lighting."
 msgstr "Modern világítás nélkül."
+
+msgid "Won : lost"
+msgstr "Győzelem : vereség"
+
+msgid "Won championships"
+msgstr "Megnyert bajnokságok"
 
 msgid "World cup"
 msgstr "Világkupa"
@@ -2343,9 +2574,6 @@ msgstr "Előbb egy autóra van szüksége."
 msgid "You start your career with %s. First, buy a car!"
 msgstr "Karrierjét ennyivel kezdi: %s. Először vegyen egy autót!"
 
-msgid "Your car"
-msgstr "Az Ön autója"
-
 msgid "Your car is too badly damaged. Have it repaired in the garage."
 msgstr "Az autója túlságosan sérült. Javíttassa meg a garázsban."
 
@@ -2361,23 +2589,36 @@ msgstr "A saját beállításaid. Megmaradnak, ha másik stílust választasz."
 msgid "Z-buffer"
 msgstr "Z-puffer"
 
-msgid "always takes too many risks"
-msgstr "mindig túl sokat kockáztat"
-
-msgid "can't jump without a barrel roll"
-msgstr "nem tud orsó nélkül ugrani"
+msgid "checkpoints and laps"
+msgstr "ellenőrzőpontok és körök"
 
 msgid "complete"
 msgstr "teljes"
 
-msgid "doesn't let anybody pass"
-msgstr "senkit sem enged el maga mellett"
+#, c-format
+msgid "controls of player %d"
+msgstr "%d. játékos irányítása"
 
-msgid "drives cleanly and never makes mistakes"
-msgstr "tisztán vezet, és sosem hibázik"
+msgid "for other players"
+msgstr "más játékosoknak"
+
+msgid "hills are lower or flat"
+msgstr "a dombok alacsonyabbak vagy laposak"
 
 msgid "in use"
 msgstr "használatban"
+
+msgid "is fast on flat roads, but afraid of heights"
+msgstr "sík úton gyors, de tériszonyos"
+
+msgid "is good in corners, but careful on straight roads"
+msgstr "jó a kanyarokban, de óvatos az egyenesekben"
+
+msgid "is the best of all, and knows it"
+msgstr "a legjobb mind közül, és ezt tudja is"
+
+msgid "loves full speed and barrel rolls, but no corners"
+msgstr "imádja a sebességet és az orsókat, de a kanyarokat nem"
 
 msgid "not connected"
 msgstr "nincs csatlakoztatva"
@@ -2396,8 +2637,19 @@ msgstr "mindenkit lelök az útról"
 msgid "route with %d parts"
 msgstr "útvonal %d részből"
 
+msgid "sand, snow, ice or asphalt beside the road"
+msgstr "homok, hó, jég vagy aszfalt az út mellett"
+
+msgid "still practises, and takes many corners too fast"
+msgstr "még gyakorol, és sok kanyart túl gyorsan vesz be"
+
 msgid "the route is not complete"
 msgstr "az útvonal nem teljes"
+
+#, c-format
+#~ msgid " [%d player selected]"
+#~ msgid_plural " [%d players selected]"
+#~ msgstr[0] " [%d játékos kiválasztva]"
 
 #, c-format
 #~ msgid "%d cars have been imported"
@@ -2407,11 +2659,26 @@ msgstr "az útvonal nem teljes"
 #~ msgid "%d tracks have been imported"
 #~ msgstr "%d pálya importálva"
 
+#~ msgid "<press a key>"
+#~ msgstr "<nyomjon meg egy gombot>"
+
 #~ msgid "Add a new tile"
 #~ msgstr "Új pályadarab hozzáadása"
 
+#~ msgid "Add a player"
+#~ msgstr "Játékos hozzáadása"
+
+#~ msgid "Apply"
+#~ msgstr "Alkalmaz"
+
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automata sebességváltó"
+
+#~ msgid "Background image file:"
+#~ msgstr "A háttér képfájlja:"
+
+#~ msgid "But my jumps are nicer."
+#~ msgstr "De az én ugrásaim szebbek."
 
 #~ msgid "Car %d velocity %.1f km/h; gear %d; %.1f RPM"
 #~ msgstr "Jármű %d sebesség %.1f km/h sebességváltó állás %d fordulatszám %.1f RPM"
@@ -2419,8 +2686,17 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autó előnézete a menüben"
 
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+#~ msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (ki)   Tab: másik elem   Del: törlés"
+
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+#~ msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (be)   Tab: másik elem   Del: törlés"
+
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Kattintás: mozgatás   Újra: lerakás   R: forgatás   Tab: másik elem   Del: törlés   Görgő: nagyítás"
+
+#~ msgid "Cloud image file:"
+#~ msgstr "A felhők képfájlja:"
 
 #~ msgid "Create a random track"
 #~ msgstr "Véletlen pálya készítése"
@@ -2458,8 +2734,14 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Hiscore"
 #~ msgstr "Toplista"
 
+#~ msgid "Human   "
+#~ msgstr "Ember   "
+
 #~ msgid "Import cars of the original Stunts (.zip, .res)"
 #~ msgstr "Az eredeti Stunts autóinak importálása (.zip, .res)"
+
+#~ msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+#~ msgstr "Pályák importálása (.zip), az eredeti Stuntsból is (.trk)"
 
 #~ msgid "Import tracks of the original Stunts (.trk, .zip)"
 #~ msgstr "Az eredeti Stunts pályáinak importálása (.trk, .zip)"
@@ -2470,17 +2752,41 @@ msgstr "az útvonal nem teljes"
 #~ msgid "Like in 1990"
 #~ msgstr "Mint 1990-ben"
 
+#~ msgid "Lower the land (Shift + Page down)"
+#~ msgstr "A talaj süllyesztése (Shift + Page Down)"
+
 #~ msgid "Main menu"
 #~ msgstr "Főmenü"
+
+#~ msgid "Network game"
+#~ msgstr "Hálózati játék"
+
+#~ msgid "Opponents"
+#~ msgstr "Ellenfelek"
 
 #~ msgid "Options"
 #~ msgstr "Beállítások"
 
+#~ msgid "Player type: "
+#~ msgstr "Játékos típusa: "
+
+#~ msgid "Players"
+#~ msgstr "Játékosok"
+
 #~ msgid "Players and cars"
 #~ msgstr "Játékosok és autók"
 
+#~ msgid "Players menu:"
+#~ msgstr "Játékosmenü:"
+
 #~ msgid "Please edit ultimatestunts.conf manually"
 #~ msgstr "Kérem, szerkessze kézzel az ultimatestunts.conf fájlt"
+
+#~ msgid "Quick race"
+#~ msgstr "Gyors verseny"
+
+#~ msgid "Raise the land (Shift + Page up)"
+#~ msgstr "A talaj emelése (Shift + Page Up)"
 
 #~ msgid "Remove unused tiles"
 #~ msgstr "Használaton kívüli pályadarabok eltávolítása"
@@ -2537,8 +2843,29 @@ msgstr "az útvonal nem teljes"
 #~ msgid "View best time replay"
 #~ msgstr "A legjobb idő visszajátszása"
 
+#~ msgid "Your car"
+#~ msgstr "Az Ön autója"
+
+#~ msgid "always takes too many risks"
+#~ msgstr "mindig túl sokat kockáztat"
+
 #~ msgid "automatic"
 #~ msgstr "automata"
+
+#~ msgid "can't jump without a barrel roll"
+#~ msgstr "nem tud orsó nélkül ugrani"
+
+#~ msgid "doesn't let anybody pass"
+#~ msgstr "senkit sem enged el maga mellett"
+
+#~ msgid "drives cleanly and never makes mistakes"
+#~ msgstr "tisztán vezet, és sosem hibázik"
+
+#~ msgid "is the best of all, and shows it with barrel rolls"
+#~ msgstr "a legjobb mind közül, és ezt orsókkal mutatja meg"
+
+#~ msgid "loves full speed, but doesn't like corners"
+#~ msgstr "imádja a sebességet, de nem szereti a kanyarokat"
 
 #~ msgid "manual"
 #~ msgstr "kézi"

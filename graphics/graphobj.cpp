@@ -236,9 +236,14 @@ void CGraphObj::draw(
 	use_blending = (m_CurrentSettings->m_Transparency == SGraphicSettings::blend);
 	tex_enabled = true;
 
+	//Water has no shadow. Otherwise, the bottom of a lake would be dark near the camera, and light further away
+	const CSceneShader *shader = CSceneShader::getActive();
+	const bool inShadowMap = shader != nullptr && shader->isShadowMap();
+
 	for(unsigned int p = 0; p < m_Primitives.size(); p++)
 	{
 		const SPrimitive &pr = m_Primitives[p];
+		if(inShadowMap && (pr.LODs & 16) != 0 && (pr.LODs & 32) != 0) continue;
 
 		//LOD testing:
 		if(lod == 4 && (pr.LODs & 8) == 0) continue;
@@ -288,7 +293,7 @@ void CGraphObj::drawPrimitive(const SPrimitive &pr)
 	{
 		CSceneShader *shader = CSceneShader::getActive();
 		m_CurrentReflection->enable(m_CurrentSettings);
-		if(shader != nullptr) shader->setReflection(true);
+		if(shader != nullptr) shader->setReflection(true, m_CurrentReflection->isSky() && (pr.LODs & 32) != 0); //water and wet roads
 		glDrawElements(GL_TRIANGLES, pr.numIndices, GL_UNSIGNED_INT, index);
 		if(shader != nullptr)
 		{
@@ -327,6 +332,10 @@ bool CGraphObj::setMaterial(const SPrimitive &pr, bool forReflection)
 		float speccol[] = {pr.reflectance, pr.reflectance, pr.reflectance, 0.0};
 		//float speccol[] = {1,1,1, 0.0};
 		glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, speccol);
+
+		//Lamps are bright at night too
+		const float glow[] = {pr.emissivity, pr.emissivity, pr.emissivity, 1.0};
+		glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, glow);
 
 		//Color:
 		color[0] = pr.color[m_CurrentLOD - 1].x;

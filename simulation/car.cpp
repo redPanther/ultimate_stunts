@@ -146,6 +146,8 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	if(CString radius = cfile.getValue("lights", "rear_radius"); radius != "") m_RearLamps.radius = radius.toFloat();
 
 	m_Dashboard.cockpit = cfile.getValue("dashboard", "cockpit");
+	m_Dashboard.wide_cockpit = cfile.getValue("dashboard", "wide_cockpit");
+	m_Dashboard.paint = list.getValue("color", cfile.getValue("skin", "defaultcolor")).toVector();
 	m_Dashboard.background_tex = cfile.getValue("dashboard", "background_tex");
 	m_Dashboard.background_hth = cfile.getValue("dashboard", "background_hth").toFloat();
 
@@ -608,6 +610,22 @@ void CCar::landOnGround()
 	float vvert = m_Velocity.dotProduct(m_Ground.nor);
 	if(vvert < 0.0)
 	{
+		const float impact = m_RuleStatus.getLandingImpact(-vvert, ystr.dotProduct(ynu));
+		const float damage = m_RuleStatus.m_Damage;
+		const bool fatal = m_RuleStatus.addImpact(impact, theWorld->m_LastTime);
+		if(fatal || m_RuleStatus.m_Damage > damage)
+		{
+			//For the sound and the dents
+			CCollisionData c;
+			c.pos = m_Position - m_PositionAboveGround * m_Ground.nor;
+			c.nor = m_Ground.nor;
+			c.vdiff = impact * m_Ground.nor;
+			c.vmean = CVector(0, 0, 0);
+			c.depth = 0.0;
+			c.fatal = fatal;
+			if(m_Ground.material != nullptr) c.surface = m_Ground.material->m_ImpactSurface;
+			m_AllCollisions.push_back(c);
+		}
 		m_Velocity -= vvert * m_Ground.nor;
 	}
 
@@ -663,8 +681,8 @@ void CCar::fixFlyingOrientation()
 	//More precise: the vertical y-axis is made perpendicular to
 	//the velocity vector
 
-	//don't do it at low speeds
-	if(m_Velocity.abs2() < 100.0) return;
+	//don't do it at low speeds, or in the water
+	if(m_Velocity.abs2() < 100.0 || m_Flooded) return;
 
 	//The Y-axis orientation:
 	CVector yNow = m_OrientationMatrix * CVector(0, 1, 0);
@@ -714,6 +732,25 @@ void CCar::update(CPhysics *simulator, float dt)
 		m_InputData->m_Forward = 0.0;
 		m_InputData->m_Backward = 1.0; //This is always the brake, even in reverse gear
 		m_InputData->m_Right = 0.0;
+	}
+
+	//The engine stops under water, and the car sinks
+	if(m_Flooded)
+	{
+		m_InputData->m_Up = 0.0;
+		m_InputData->m_Forward = 0.0;
+		m_InputData->m_Backward = 0.0;
+		const float drag = expf(-1.8 * dt);
+		m_Velocity *= drag;
+		m_Velocity.y *= expf(-2.2 * dt); //it is flat: it doesn't dive deep, and sinks with 2.5 m/s when it is full
+		//It swims first. If it has dived deeper, it comes up again
+		const float air = 1.0 - m_WaterFill;
+		const CVector up = m_OrientationMatrix * CVector(0, 1, 0), axis = CVector(0, 1, 0).crossProduct(up);
+		CMatrix level;
+		level.setRotation((1.0f - expf(-2.5 * dt)) * axis);
+		m_OrientationMatrix *= level;
+		m_Velocity.y += air * (9.81 + 3.0 * (std::min(m_WaterDepth, 3.0f) - 1.0)) * dt;
+		m_AngularVelocity *= drag;
 	}
 
 	//Lamps need a moment to get bright and dark
@@ -811,6 +848,8 @@ void CCar::placeAt(const CVector &position, const CMatrix &orientation)
 	m_Engine.m_MainAxisW = 0.0;
 	m_PowerGear = false;
 	m_FlightTime = 0.0;
+	m_Flooded = false;
+	m_WaterFill = 0.0;
 	for(unsigned int i = 0; i < 4; i++)
 	{
 		m_Wheel[i].m_w = 0.0;
@@ -1247,6 +1286,8 @@ void CCar::updateWheelTorques(float dt) //engine + brakes
 	m_Wheel[3].m_M += m_Engine.getWheelM(3) - m_Wheel[3].getBrakeTorque(input->m_Backward);
 
 	//adding the opposite torques to the body
+	//The fourth wheel is missing since version 0.7.8. It stays like that: with it, the cars would drive
+	//differently, and old best times, ghosts and medals would no longer be fair.
 	for(unsigned int i = 0; i < 3; i++)
 	{
 		CVector wz = m_Wheel[i].m_Z;
@@ -1281,6 +1322,9 @@ void CCar::calculateNormalForces()
 		if(m_Wheel[i].m_Fnormal > maxForce) m_Wheel[i].m_Fnormal = maxForce;
 	}
 }
+
+//The speed for CMaterial::m_Drag, 150 km/h
+#define DRAG_SPEED (150.0 / 3.6)
 
 void CCar::applyWheelForces(float dt)
 {
@@ -1343,6 +1387,15 @@ void CCar::applyWheelForces(float dt)
 		//feedback to the net torque on the wheel:
 		m_Wheel[i].m_M += Fwheel.z * m_Wheel[i].m_Radius + Mwheel.x;
 
+		//The ground slows down every car in the same way, not only those whose wheels have a high rolling resistance.
+		//Slow cars feel nothing of it, so nobody gets stuck.
+		if(!m_Handling.classic && !m_PowerGear)
+		{
+			const float speed = std::sqrt(vlong * vlong + vlat * vlat);
+			const float drag = m_Wheel[i].m_Ground.material->m_Drag * m_Wheel[i].m_Fnormal * speed / (DRAG_SPEED * DRAG_SPEED);
+			Fwheel -= drag * (vlong * wz + vlat * wx);
+		}
+
 		//forces attach on surface, not on middle:
 		r += CVector(0.0, -m_Wheel[i].m_Radius, 0.0);
 
@@ -1400,7 +1453,8 @@ CBinBuffer &CCar::getData(CBinBuffer &b) const
 	if(m_AllCollisions.size() != 0) //what the hardest collision was with; older versions ignore it
 	{
 		const CCollisionData &hardest = *std::max_element(m_AllCollisions.begin(), m_AllCollisions.end(),
-			[](const CCollisionData &a, const CCollisionData &b) { return a.getRadVel() < b.getRadVel(); });
+			[](const CCollisionData &a, const CCollisionData &b)
+			{ return a.getRadVel() < b.getRadVel(); });
 		flags = flags | (hardest.surface << 5);
 	}
 	b += flags;
@@ -1563,6 +1617,8 @@ void CCar::setState(const SState &s)
 	m_Engine = s.engine;
 	for(int i = 0; i < 4; i++) m_Wheel[i] = s.wheels[i];
 	m_RuleStatus = s.ruleStatus;
+	m_Flooded = false; //the rules find it out again
+	m_WaterFill = 0.0;
 	m_Race = s.race;
 	m_Stunts = s.stunts;
 	m_SimState = decltype(m_SimState)(s.simState);

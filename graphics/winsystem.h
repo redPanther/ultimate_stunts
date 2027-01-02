@@ -72,6 +72,9 @@ public:
 	//Resolutions for full screen mode, formatted as WxH, largest first
 	std::vector<CString> getFullscreenModes() const;
 
+	//F11 does this everywhere. The window gets its old size and place back, and the settings are saved
+	void toggleFullscreen();
+
 	/*
 	Processes window and joystick events that must not get lost.
 	To be called for every event by every loop that polls SDL events.
@@ -97,6 +100,11 @@ protected:
 
 	bool applyDisplaySetting(const CString &setting);
 	void updateSize();
+
+	//The other display setting, to go back to it
+	CString m_WindowSetting = "window:1024x768", m_FullscreenSetting = "fullscreen";
+	bool m_WasWindow = false; //before the full screen, so the system knows its size and place
+	int m_WindowX = 0, m_WindowY = 0; //with its frame
 
 	//keyboard, indexed by scan code
 	const Uint8 *m_KeyState;

@@ -301,6 +301,9 @@ bool CGraphicWorld::loadWorld()
 	p.value = m_TexSmooth;
 	plist.push_back(p);
 
+	p.name = "envcol";
+	p.value = m_World->getTrack()->m_Environment.m_EnvironmentColor;
+	plist.push_back(p);
 	m_EnvMap->load(m_World->getTrack()->m_Environment.m_EnvMapFilename, plist);
 
 	//Extra parameters for background object

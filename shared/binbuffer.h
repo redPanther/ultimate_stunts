@@ -31,8 +31,6 @@ class CBinBuffer : public std::vector<Uint8>
 {
 public:
 	//	CBinBuffer & operator += (const char unsigned & c); //better use Uint8 ??
-	CBinBuffer &operator+=(const char unsigned *c);
-	CBinBuffer &operator=(const char unsigned *c);
 	CBinBuffer &operator+=(const Uint8 &i);
 	CBinBuffer &operator+=(const Uint16 &i);
 	CBinBuffer &operator+=(const Uint32 &i);
@@ -41,11 +39,8 @@ public:
 	CBinBuffer &addFloat8(const float &v, float unit = 0.001); //range -unit to unit;  8 bit precision
 	CBinBuffer &addFloat16(const float &v, float unit = 0.001); //range -unit to unit; 16 bit precision
 	CBinBuffer &addFloat32(const float &v, float unit = 0.001); //range -unit to unit; 32 bit precision
-	CBinBuffer &addVector8(const CVector &v, float unit = 0.001);
 	CBinBuffer &addVector16(const CVector &v, float unit = 0.001);
 	CBinBuffer &addVector32(const CVector &v, float unit = 0.001);
-	CBinBuffer &addMatrix8(const CMatrix &m, float unit = 1.0);
-	CBinBuffer &addMatrix16(const CMatrix &m, float unit = 1.0);
 
 	//Whether more has been read than there is; the results of that were zeroes and empty texts
 	bool isBeyondEnd(unsigned int pos) const { return pos > size(); }
@@ -58,11 +53,8 @@ public:
 	float getFloat8(int unsigned &pos, float unit = 0.001) const; //range -unit to unit;  8 bit precision
 	float getFloat16(int unsigned &pos, float unit = 0.001) const; //range -unit to unit; 16 bit precision
 	float getFloat32(int unsigned &pos, float unit = 0.001) const; //range -unit to unit; 32 bit precision
-	CVector getVector8(int unsigned &pos, float unit = 0.001) const;
 	CVector getVector16(int unsigned &pos, float unit = 0.001) const;
 	CVector getVector32(int unsigned &pos, float unit = 0.001) const;
-	CMatrix getMatrix8(int unsigned &pos, float unit = 1.0) const; //only for rotation matrices
-	CMatrix getMatrix16(int unsigned &pos, float unit = 1.0) const; //only for rotation matrices
 
 	CString dump() const;
 	CBinBuffer substr(const int unsigned pos = 0, const int n = -1) const;

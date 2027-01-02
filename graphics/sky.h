@@ -36,6 +36,9 @@ public:
 	void setEnvironment(const CVector &lightDir, const CVector &horizonColor,
 		const CVector &fogColor, bool night, float cloudCover);
 
+	//A picture for the clouds instead of calculated ones, or 0. It is repeated, and only used in clear weather
+	void setCloudPicture(GLuint texture) { m_CloudPicture = texture; }
+
 	//The average color just above the horizon, for the fog
 	const CVector &getHorizonColor() const { return m_Horizon; }
 
@@ -44,6 +47,8 @@ public:
 
 private:
 	GLuint m_Program, m_NoiseTexture;
+
+	GLuint m_CloudPicture = 0;
 
 	CVector m_ToSun, m_SunColor, m_Zenith, m_Horizon, m_SunGlow, m_CloudLight, m_CloudShadow;
 	float m_Night, m_CloudCover;

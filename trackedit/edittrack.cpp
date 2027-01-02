@@ -16,6 +16,8 @@
  ***************************************************************************/
 
 #include <algorithm>
+#include <map>
+#include <utility>
 #include "edittrack.h"
 #include "debug.h"
 #include "datafile.h"
@@ -104,7 +106,8 @@ void CEditTrack::findMainRoute()
 	//Every other route must begin and end on one that comes before it in the file
 	m_Routes.assign(1, main);
 	auto exists = [&](const CCheckpoint &tile)
-	{ return std::any_of(m_Routes.begin(), m_Routes.end(), [&](const CRoute &r) { return findTile(r, tile) >= 0; }); };
+	{ return std::any_of(m_Routes.begin(), m_Routes.end(), [&](const CRoute &r)
+		  { return findTile(r, tile) >= 0; }); };
 	for(bool found = true; found;)
 	{
 		found = false;
@@ -360,9 +363,6 @@ bool CEditTrack::save(const CString &filename) const
 
 			CString line = CString(cp.x) + "," + cp.z + "," + cp.y + ":";
 
-			cp = m_Routes[r][i];
-			//printf("%d, %d, %d -> %s\n", cp.x, cp.y, cp.z, line.c_str());
-
 			if(isLast)
 				line += " end";
 
@@ -463,6 +463,8 @@ bool CEditTrack::import(const CTRKFile &trk)
 	//Load the template track
 	load(templatefile, CParamList());
 
+	m_Environment.m_Winter = trk.m_Winter;
+
 	//Skybox handling
 	switch(trk.m_Skybox)
 	{
@@ -484,6 +486,7 @@ bool CEditTrack::import(const CTRKFile &trk)
 	}
 
 	//Load tile data
+	const std::vector<STile> empty = m_Track;
 	for(unsigned int y = 0; y < 30; y++)
 		for(unsigned int x = 0; x < 30; x++)
 		{
@@ -538,6 +541,8 @@ bool CEditTrack::import(const CTRKFile &trk)
 
 
 				default:
+					//A large item that began at an earlier tile can already be here: it replaces the water, like a small one
+					if(m_Track[offset].m_Model != empty[offset].m_Model) break;
 					confitem = CString("terrain_") + hexStr(tile.terrain);
 					placeItem(offset, conf.getValue("trkimport", confitem));
 					break;
@@ -565,6 +570,9 @@ bool CEditTrack::import(const CTRKFile &trk)
 				for(int i = 0; i < m_H; i++)
 					m_Track[offset + i].m_Z++;
 		}
+
+	makeCauseways(trk);
+	makeShores();
 
 	//delete all existing routes
 	m_Routes.clear();
@@ -594,6 +602,191 @@ bool CEditTrack::import(const CTRKFile &trk)
 
 	findMainRoute();
 	return true;
+}
+
+/*
+In the original, a road in a lake has water directly beside it. So it gets a narrow causeway here, and not a tile full of
+land: one tile for the ground, and the road without its grass on top of it. Every end must be completely at the land, or
+completely in the water. Corners and wide roads stay on land.
+*/
+void CEditTrack::makeCauseways(const CTRKFile &trk)
+{
+	std::map<CString, int> numbers;
+	for(unsigned int i = 0; i < m_DataManager->getNumObjects(CDataObject::eTileModel); i++)
+		numbers[m_DataManager->getObject(CDataObject::eTileModel, i)->getFilename()] = i;
+	const auto middle = numbers.find("tiles/watercauseway.conf"), end = numbers.find("tiles/watercausewayend.conf");
+	const auto water = numbers.find("tiles/water1.conf"), edge = numbers.find("tiles/wateredge1.conf");
+	if(middle == numbers.end() || end == numbers.end() || water == numbers.end() || edge == numbers.end()) return;
+
+	//The model of the road for a causeway, or -1
+	std::vector<int> roads(m_W * m_L, -1);
+	for(int x = 0; x < m_L; x++)
+		for(int z = 0; z < m_W; z++)
+		{
+			const STile *tiles = &m_Track[m_H * (z + m_W * x)];
+			if(trk.m_Track[z][x].terrain != 0x1 || tiles[0].m_Z != 0) continue;
+			const CString file = m_DataManager->getObject(CDataObject::eTileModel, tiles[0].m_Model)->getFilename();
+			const auto road = numbers.find(file.mid(0, file.length() - 5) + "-causeway.conf");
+			if(road != numbers.end()) roads[z + m_W * x] = road->second;
+		}
+
+	//The corners of a tile are numbered as in makeShores()
+	auto getPoint = [this](int x, int z, int corner)
+	{ return (corner == 2 || corner == 3 ? z + 1 : z) + (m_W + 1) * (corner == 1 || corner == 2 ? x + 1 : x); };
+	std::vector<int> ends(roads.size(), 0); //how many ends are at the land
+	std::vector<int> rotations(roads.size(), 0);
+	while(true)
+	{
+		std::vector<bool> isHigh((m_L + 1) * (m_W + 1), false);
+		for(int x = 0; x < m_L; x++)
+			for(int z = 0; z < m_W; z++)
+			{
+				const STile &tile = m_Track[m_H * (z + m_W * x)];
+				if(roads[z + m_W * x] >= 0) continue;
+				for(int corner = 0; corner < 4; corner++)
+				{
+					const bool deep = tile.m_Z < 0 && (int(tile.m_Model) == water->second || (int(tile.m_Model) == edge->second && ((corner + tile.m_R) & 3) == 0));
+					if(!deep) isHigh[getPoint(x, z, corner)] = true;
+				}
+			}
+
+		//Where an end has one corner at the land, two causeways meet. Only the worse one of them becomes land, because
+		//this can be enough for the other one.
+		int worst = -1, most = 0;
+		for(int x = 0; x < m_L; x++)
+			for(int z = 0; z < m_W; z++)
+			{
+				const int index = z + m_W * x;
+				if(roads[index] < 0) continue;
+				const int r = m_Track[m_H * index].m_R;
+				bool high[4];
+				for(int i = 0; i < 4; i++) high[i] = isHigh[getPoint(x, z, (i - r) & 3)];
+				const int uneven = (high[0] != high[1] ? 1 : 0) + (high[2] != high[3] ? 1 : 0);
+				if(uneven > most)
+				{
+					worst = index;
+					most = uneven;
+				}
+				ends[index] = (high[0] ? 1 : 0) + (high[2] ? 1 : 0);
+				rotations[index] = high[2] ? (r + 2) & 3 : r;
+			}
+		if(worst < 0) break;
+		roads[worst] = -1;
+	}
+
+	for(unsigned int i = 0; i < roads.size(); i++)
+	{
+		if(roads[i] < 0 || ends[i] == 2) continue; //with land at both ends, it is land
+		if(m_Track[m_H * i + m_H - 1].m_Model != 0) setHeight(m_H + 1);
+		STile *tiles = &m_Track[m_H * i];
+		for(int h = m_H - 1; h > 0; h--) tiles[h] = tiles[h - 1];
+		tiles[1].m_Model = roads[i];
+		tiles[0].m_Model = ends[i] > 0 ? end->second : middle->second;
+		tiles[0].m_R = rotations[i];
+		tiles[0].m_Z = -1;
+	}
+}
+
+/*
+In the original, the water is as high as the land, and only the corners of a lake have a shore. Here it is lower, so
+there would be a gap at all straight sides, and cars would fall under the land. So the water gets shores there.
+
+The corners of a tile and its sides have the numbers 0 = left top (side: top), and then clockwise, with the north (-z) at
+the top. In the models, a rotation moves the place n to the place n - rotation.
+*/
+void CEditTrack::makeShores()
+{
+	std::map<CString, int> numbers;
+	for(unsigned int i = 0; i < m_DataManager->getNumObjects(CDataObject::eTileModel); i++)
+		numbers[m_DataManager->getObject(CDataObject::eTileModel, i)->getFilename()] = i;
+	auto getNumber = [&numbers](const char *name)
+	{
+		const auto found = numbers.find(CString("tiles/") + name + ".conf");
+		return found == numbers.end() ? -1 : found->second;
+	};
+	const int water = getNumber("water1"), edge = getNumber("wateredge1");
+	const int causeway = getNumber("watercauseway"), causewayEnd = getNumber("watercausewayend");
+	if(water < 0 || edge < 0) return;
+
+	auto getTile = [this](int x, int z) -> STile &
+	{ return m_Track[m_H * (z + m_W * x)]; };
+	auto isWet = [&](int x, int z)
+	{ const STile &t = getTile(x, z); return t.m_Z < 0 && (int(t.m_Model) == water || int(t.m_Model) == edge); };
+	auto getPoint = [this](int x, int z, int corner)
+	{ return (corner == 2 || corner == 3 ? z + 1 : z) + (m_W + 1) * (corner == 1 || corner == 2 ? x + 1 : x); };
+
+	//Where is land?
+	std::vector<bool> isHigh((m_L + 1) * (m_W + 1), false);
+	for(int x = 0; x < m_L; x++)
+		for(int z = 0; z < m_W; z++)
+			for(int corner = 0; corner < 4; corner++)
+			{
+				const STile &t = getTile(x, z);
+				const int place = (corner + t.m_R) & 3;
+				const bool deep = (isWet(x, z) && (int(t.m_Model) == water || place == 0)) ||
+					int(t.m_Model) == causeway || (int(t.m_Model) == causewayEnd && place >= 2);
+				if(!deep) isHigh[getPoint(x, z, corner)] = true;
+			}
+
+	auto isNarrow = [&](int x, int z)
+	{
+		if(x < 0 || z < 0 || x >= m_L || z >= m_W || !isWet(x, z)) return false;
+		for(int corner = 0; corner < 4; corner++)
+			if(!isHigh[getPoint(x, z, corner)]) return false;
+		return true;
+	};
+
+	std::vector<STile> shores;
+	std::vector<int> places;
+	for(int x = 0; x < m_L; x++)
+		for(int z = 0; z < m_W; z++)
+		{
+			if(!isWet(x, z)) continue;
+			const char *name = "water1";
+			int rotation = 0;
+			//Turns the tile until its pattern fits. The bits are the high corners, or the open sides.
+			auto turn = [&rotation](int model, int wanted)
+			{
+				for(rotation = 0; rotation < 4; rotation++)
+				{
+					int turned = 0;
+					for(int i = 0; i < 4; i++)
+						if(model & (1 << ((i + rotation) & 3))) turned |= 1 << i;
+					if(turned == wanted) return true;
+				}
+				return false;
+			};
+			if(isNarrow(x, z))
+			{
+				static const int offset[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+				int open = 0;
+				for(int i = 0; i < 4; i++)
+					if(isNarrow(x + offset[i][0], z + offset[i][1])) open |= 1 << i;
+				for(const auto &[model, file] : {std::pair<int, const char *>(0, "waterpond"), {1, "waterchannelend"}, {5, "waterchannel"}, {3, "waterchannelcorner"}, {7, "waterchannelsplit"}, {15, "waterchannelcross"}})
+				{
+					name = file;
+					if(turn(model, open)) break;
+				}
+			}
+			else
+			{
+				int high = 0;
+				for(int i = 0; i < 4; i++)
+					if(isHigh[getPoint(x, z, i)]) high |= 1 << i;
+				for(const auto &[model, file] : {std::pair<int, const char *>(0, "water1"), {1, "wateredge2"}, {3, "wateredge3"}, {5, "wateredge4"}, {14, "wateredge1"}})
+				{
+					name = file;
+					if(turn(model, high)) break;
+				}
+			}
+			STile shore = getTile(x, z);
+			shore.m_Model = getNumber(name);
+			shore.m_R = rotation;
+			if(getNumber(name) < 0) continue;
+			shores.push_back(shore);
+			places.push_back(z + m_W * x);
+		}
+	for(unsigned int i = 0; i < places.size(); i++) m_Track[m_H * places[i]] = shores[i];
 }
 
 void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start, int dir)
@@ -742,7 +935,8 @@ void CEditTrack::followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start
 		if(newItem == 0x01 ||
 			newItem == 0x86 || newItem == 0x87 || newItem == 0x88 || newItem == 0x89 ||
 			newItem == 0x93 || newItem == 0x94 || newItem == 0x95 || newItem == 0x96 ||
-			newItem == 0xb3 || newItem == 0xb4 || newItem == 0xb5)
+			newItem == 0xb3 || newItem == 0xb4 || newItem == 0xb5 ||
+			(newItem >= 0xee && newItem <= 0xf9)) //Stunts Online: not a start
 		{
 			start.y = (file.m_Track[start.z][start.x].terrain == 0x06);
 			debugPrint("Stopping route %lu on finish %d %d %d\n",

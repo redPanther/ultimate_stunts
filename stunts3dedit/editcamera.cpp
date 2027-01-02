@@ -32,22 +32,6 @@ CEditCamera::~CEditCamera()
 {
 }
 
-void CEditCamera::setDist(float dist)
-{
-	m_Dist = dist;
-	updatePosition();
-}
-void CEditCamera::setXAngle(float xangle)
-{
-	m_XAngle = xangle;
-	updatePosition();
-}
-void CEditCamera::setYAngle(float yangle)
-{
-	m_YAngle = yangle;
-	updatePosition();
-}
-
 void CEditCamera::incrDist(float dist)
 {
 	m_Dist += dist;

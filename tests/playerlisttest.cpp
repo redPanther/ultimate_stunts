@@ -51,13 +51,18 @@ int main(int argc, char *argv[])
 	p.car = "cars/diablo.conf";
 	p.color = CVector(0.25, 0.5, 1.0);
 	p.automaticGearbox = false;
+	p.place = 2;
+	p.driver = 7;
 	list.m_Players.push_back(p);
 	p.name = "";
 	p.car = "cars/jeep.conf";
 	p.isHuman = false;
+	p.place = 0;
+	p.driver = 0;
 	list.m_Players.push_back(p);
 	list.m_Track = "tracks/default.track";
 	check(list.save("players.txt") && other.load("players.txt") && other == list, "the same after saving and loading");
+	check(other.m_Players[0].place == 2 && other.m_Players[0].driver == 7 && other.m_Players[1].place == 0, "the places at the start, and who only waits");
 
 	list.m_Players[0].name = "two\nplayer";
 	check(list.save("players.txt") && other.load("players.txt") && other.m_Players.size() == 2 && other.m_Players[0].name == "twoplayer", "a line break in a name");
@@ -70,6 +75,9 @@ int main(int argc, char *argv[])
 
 	CString many = "PLAYERS\n";
 	for(int i = 0; i < 5000; i++) many += "player\n";
+	check(loadText(other, "PLAYERS\nplayer\nname A\nplayer\nplace -5\nplayer\nplace 99999\nEND\n") && other.m_Players[0].place == -1 &&
+			other.m_Players[1].place == 0 && other.m_Players[2].place == 32,
+		"files without places, or with wrong ones");
 	check(loadText(other, many) && other.m_Players.size() == 32, "not too many players");
 
 	list.save("players.txt");

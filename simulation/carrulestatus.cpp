@@ -17,6 +17,8 @@
 
 #include <cstdio>
 
+#include <algorithm>
+
 #include "lconfig.h"
 #include "debug.h"
 
@@ -25,10 +27,10 @@
 #include "cstring.h"
 
 static const CCarRuleStatus::SDamageModel damageModels[] = {
-	{"easy", 8.0, 70.0, 0.2},
-	{"normal", 6.0, 45.0, 0.4},
-	{"hard", 5.0, 25.0, 0.6},
-	{"classic", 10.0, 10.0, 0.0} //like the original game: every crash is fatal
+	{"easy", 8.0, 70.0, 0.2, 25.0, 0.15},
+	{"normal", 6.0, 45.0, 0.4, 25.0, 0.3},
+	{"hard", 5.0, 25.0, 0.6, 25.0, 0.5},
+	{"classic", 10.0, 10.0, 0.0, 30.0, 1.0} //like the original game: every crash is fatal
 };
 
 //Collisions within this time (s) belong together
@@ -170,23 +172,28 @@ bool CCarRuleStatus::addImpact(float speed, float time)
 	return crash();
 }
 
+//Fast cars end the jumps of normal tracks with up to 36 m/s; 43 m/s is a fall of 45 m
+float CCarRuleStatus::getLandingImpact(float speed, float cosAngle) const
+{
+	if(m_DamageModel == nullptr) return 0.0;
+
+	//If it lands on its side or on its roof, the wheels don't help
+	const float wheels = std::max(0.0f, std::min(1.0f, 2.0f * (cosAngle - 0.3f)));
+	return 1.3 * (speed - m_DamageModel->softLanding * wheels);
+}
+
+bool CCarRuleStatus::addWater(float part)
+{
+	if(m_DamageModel == nullptr || state != eRacing) return false;
+	m_Damage += part * m_DamageModel->waterDamage;
+	return m_Damage >= 1.0 && crash();
+}
+
 float CCarRuleStatus::getPowerFactor() const
 {
 	if(m_DamageModel == nullptr || m_Damage <= POWER_LOSS_DAMAGE) return 1.0;
 
 	return 1.0 - m_DamageModel->powerLoss * (m_Damage - POWER_LOSS_DAMAGE) / (1.0 - POWER_LOSS_DAMAGE);
-}
-
-bool CCarRuleStatus::giveUp()
-{
-	if(state != eGivenUp && state != eFinished)
-	{
-		finishTime = theWorld->m_LastTime; //time when it finished racing
-		state = eGivenUp;
-		return true;
-	}
-
-	return false;
 }
 
 bool CCarRuleStatus::addPenalty(float time)

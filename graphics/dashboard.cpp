@@ -131,7 +131,7 @@ CDashboard::~CDashboard()
 bool CDashboard::hasCockpit(unsigned int w, unsigned int h)
 {
 	//Not for the narrow or low parts of a split screen
-	if(m_Info.cockpit == "" || w < 1.1 * h || w > 2.6 * h) return false;
+	if(m_OnlyGauges || m_Info.cockpit == "" || w < 1.1 * h || w > 2.6 * h) return false;
 	if(!m_CockpitLoaded)
 	{
 		m_CockpitLoaded = true;
@@ -144,6 +144,27 @@ bool CDashboard::hasCockpit(unsigned int w, unsigned int h)
 		if(!m_Cockpit->load(files[0], files[1], files[2], theMainConfig->getValue("graphics", "mirrors") != "false")) m_Cockpit = nullptr;
 	}
 	return m_Cockpit != nullptr;
+}
+
+bool CDashboard::hasWideCockpit(unsigned int w, unsigned int h)
+{
+	if(m_OnlyGauges || m_Info.wide_cockpit == "" || !CWideCockpit::isPossible(w, h)) return false;
+	if(!m_WideCockpitLoaded)
+	{
+		m_WideCockpitLoaded = true;
+		m_WideCockpit = std::make_unique<CWideCockpit>();
+		if(!m_WideCockpit->load(m_Info.wide_cockpit)) m_WideCockpit = nullptr;
+	}
+	return m_WideCockpit != nullptr;
+}
+
+bool CDashboard::hasFullView(unsigned int w, unsigned int h)
+{
+	const bool before = m_OnlyGauges;
+	m_OnlyGauges = false;
+	const bool ret = hasCockpit(w, h) || hasWideCockpit(w, h) || (h >= 0.6 * w && (m_BackgroundTexture != nullptr || m_SteerTexture != nullptr)); //see draw()
+	m_OnlyGauges = before;
+	return ret;
 }
 
 float CDashboard::getVisiblePart(unsigned int w, unsigned int h)
@@ -165,8 +186,10 @@ std::vector<CDashboard::SMirror> CDashboard::getMirrors(unsigned int w, unsigned
 	for(const CStuntsCockpit::SMirror &m : m_Cockpit->getMirrors())
 	{
 		//Up to the middle of the frame, because this is what hides the border
-		auto toX = [&](int x) { return std::clamp(0.5f * w + (x - 0.5f * CStuntsCockpit::eFullWidth) * scaleX, 0.0f, float(w)); };
-		auto toY = [&](int y) { return std::clamp(h - y * scaleY, 0.0f, float(h)); };
+		auto toX = [&](int x)
+		{ return std::clamp(0.5f * w + (x - 0.5f * CStuntsCockpit::eFullWidth) * scaleX, 0.0f, float(w)); };
+		auto toY = [&](int y)
+		{ return std::clamp(h - y * scaleY, 0.0f, float(h)); };
 		SMirror r;
 		const int x0 = toX(m.x - 1), x1 = ceilf(toX(m.x + m.w + 1)), y0 = toY(m.y + m.h + 1), y1 = ceilf(toY(m.y - 1));
 		if(x1 - x0 < 8 || y1 - y0 < 4) continue;
@@ -309,8 +332,47 @@ void CDashboard::drawGauge(const SGauge &g, unsigned int w, const CString &windo
 	glColor3f(1, 1, 1);
 }
 
-void CDashboard::drawWindscreen(unsigned int w, unsigned int h)
+//The water gets higher in the car, as in the original
+void CDashboard::drawWater(unsigned int w, unsigned int h, float fill)
 {
+	//The dashboard hides the lower part
+	const bool dashboard = m_BackgroundTexture != nullptr && h >= 0.6 * w && !m_OnlyGauges; //see draw()
+	const float bottom = hasCockpit(w, h) ? 0.34 * h : hasWideCockpit(w, h) ? 0.8 * CWideCockpit::getHeight(h) :
+																			  (dashboard ? 0.75f * m_Info.background_hth * w : 0.0);
+	const float level = bottom + fill * (1.06 * h - bottom), time = theWorld->m_LastTime;
+	uiBegin();
+	if(isRetroStyle())
+		uiPolygon({0.0, 0.0, float(w), 0.0, float(w), level, 0.0, level}, SUIColor(0.0, 0.50, 0.82));
+	else
+	{
+		//It sloshes, and it is darker below
+		const int parts = 48;
+		auto getLevel = [&](float x)
+		{ return level + 0.012f * h * (sinf(9.0 * x + 3.1 * time) + 0.6f * sinf(17.0 * x - 4.3 * time)) + 0.025f * h * (x - 0.5f) * sinf(1.9 * time); };
+		for(int i = 0; i < parts; i++)
+		{
+			const float a = float(i) / parts, b = float(i + 1) / parts, x0 = a * w, x1 = b * w, y0 = getLevel(a), y1 = getLevel(b);
+			uiPolygon({x0, 0.0, x1, 0.0, x1, y1, x0, y0}, SUIColor(0.05, 0.30, 0.38, 0.55));
+			uiPolygon({x0, 0.0, x1, 0.0, x1, 0.6f * y1, x0, 0.6f * y0}, SUIColor(0.02, 0.16, 0.24, 0.35));
+			const float line = 0.006 * h;
+			uiPolygon({x0, y0 - line, x1, y1 - line, x1, y1, x0, y0}, SUIColor(0.80, 0.95, 1.0, 0.65));
+		}
+		//Bubbles
+		for(int i = 0; i < 26; i++)
+		{
+			const float place = fmodf(0.618034 * i, 1.0), speed = 0.22 + 0.25 * fmodf(0.37 * i, 1.0), size = (0.004 + 0.008 * fmodf(0.71 * i, 1.0)) * h;
+			const float y = fmodf(speed * time + 0.29 * i, 1.0) * 1.1 * h, x = place * w + 0.008 * h * sinf(5.0 * time + i);
+			if(y < level - 2.0 * size) uiRoundRect(x - size, y - size, 2.0 * size, 2.0 * size, size, SUIColor(0.80, 0.95, 1.0, 0.28));
+		}
+	}
+	uiEnd();
+	glColor3f(1, 1, 1);
+}
+
+void CDashboard::drawWindscreen(unsigned int w, unsigned int h, float waterFill)
+{
+	if(waterFill > 0.0) return drawWater(w, h, waterFill);
+
 	const CMovingObject *object = theWorld->getMovingObject(m_MovObjID);
 	if(!m_HasWindscreen || object->getType() != CMessageBuffer::car) return;
 	const CCarRuleStatus &status = ((const CCar *)object)->m_RuleStatus;
@@ -345,6 +407,21 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	const bool cockpit = mode == eFull && hasCockpit(w, h);
 	if(cockpit) drawCockpit(w, h, theCar);
 
+	const bool wideCockpit = mode == eFull && !cockpit && hasWideCockpit(w, h);
+	if(wideCockpit)
+	{
+		CWideCockpit::SState state;
+		state.paint = m_Info.paint;
+		state.speed = theCar->m_Velocity.abs();
+		state.engine = theCar->m_Engine.m_MainAxisW * theCar->m_Engine.getGearRatio();
+		state.steer = theCar->m_DesiredSteering;
+		state.gear = theCar->m_Engine.m_Gear;
+		state.crashed = crashed;
+		state.gas = ((const CCarInput *)theCar->m_InputData)->m_Forward;
+		state.time = theWorld->m_LastTime;
+		m_WideCockpit->draw(w, h, state);
+	}
+
 	//Place and points are where the map is not
 	const float statusWidth = 96.0 * getUnit(w, h);
 	m_StatusX = m_GraphicWorld->m_MapLeft ? w - statusWidth - 8.0 * getUnit(w, h) : 14.0 * getUnit(w, h);
@@ -375,7 +452,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	}
 
 	//Switch from full to timer mode at a certain aspect ratio
-	if(mode == eFull && h < 0.6 * w)
+	if(mode == eFull && (h < 0.6 * w || m_OnlyGauges))
 		mode = eGauges;
 
 	glPushMatrix();
@@ -384,7 +461,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	//The background
 	CTexture *background = m_BackgroundTexture;
 	if(crashed) background = m_CrashBackgroundTexture;
-	if(mode == eFull && background != nullptr)
+	if(mode == eFull && !wideCockpit && background != nullptr)
 	{
 		background->draw();
 
@@ -407,7 +484,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	CString gear = crashed ? CString("") : (gearNumber == 0 ? CString("R") : CString(gearNumber));
 	const SUIColor amber(1.0, 0.76, 0.28), red(1.0, 0.42, 0.30), white(0.95, 0.95, 0.92);
 	SUIColor gearColor = gearNumber == 0 ? red : amber;
-	if(cockpit) hasRPM = hasVel = false;
+	if(cockpit || wideCockpit) hasRPM = hasVel = false;
 	if(hasVel)
 	{
 		SGauge g = {m_VelGaugeTex, m_Info.analog_vel_pos.x, m_Info.analog_vel_pos.y, m_Info.analog_vel_rad,
@@ -427,7 +504,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	}
 
 	//The steer
-	if(mode == eFull && m_SteerTexture != nullptr)
+	if(mode == eFull && !wideCockpit && m_SteerTexture != nullptr)
 	{
 		float r = m_Info.steer_rad;
 
@@ -495,7 +572,11 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	float unit = getUnit(w, h);
 	uiBegin();
 	if(message.length() > 0)
-		drawShadowText(0.5 * w, 0.55 * h, 34.0 * unit, message, SUIColor(1, 1, 1, msgAlpha), eUICenter);
+	{
+		//Long ones have to fit into a small window or split screen
+		const float size = 34.0 * unit, width = uiTextWidth(message, size);
+		drawShadowText(0.5 * w, 0.55 * h, width > 0.95 * w ? size * 0.95 * w / width : size, message, SUIColor(1, 1, 1, msgAlpha), eUICenter);
+	}
 
 	//The time, or how much of it is left
 	float clock = theWorld->m_LastTime;

@@ -83,7 +83,7 @@ void CTERenderer::update()
 		glOrtho(-right, right, -up, up, -deep, 2.5 * view->getViewHeight() + deep);
 		glMatrixMode(GL_MODELVIEW);
 	}
-	drawSky();
+	drawSkyColors(m_TrackCache->m_Environment);
 
 	//Set the camera
 	const CMatrix &cammat = m_Camera->getOrientation();
@@ -262,34 +262,6 @@ void CTERenderer::setLights()
 	glLightfv(GL_LIGHT0, GL_DIFFUSE, lightColor);
 	glLightfv(GL_LIGHT0, GL_SPECULAR, specularColor);
 	glLightfv(GL_LIGHT1, GL_AMBIENT, ambientColor);
-}
-
-void CTERenderer::drawSky()
-{
-	const CTrack::SEnv &env = m_TrackCache->m_Environment;
-	glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_DEPTH_BUFFER_BIT);
-	glDisable(GL_DEPTH_TEST);
-	glDisable(GL_LIGHTING);
-	glDisable(GL_TEXTURE_2D);
-	glDisable(GL_CULL_FACE);
-	glDepthMask(GL_FALSE);
-	glMatrixMode(GL_PROJECTION);
-	glPushMatrix();
-	glLoadIdentity();
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-	glBegin(GL_QUADS);
-	glColor3f(env.m_HorizonSkyColor.x, env.m_HorizonSkyColor.y, env.m_HorizonSkyColor.z);
-	glVertex2f(-1, -1);
-	glVertex2f(1, -1);
-	glColor3f(env.m_SkyColor.x, env.m_SkyColor.y, env.m_SkyColor.z);
-	glVertex2f(1, 1);
-	glVertex2f(-1, 1);
-	glEnd();
-	glMatrixMode(GL_PROJECTION);
-	glPopMatrix();
-	glMatrixMode(GL_MODELVIEW);
-	glPopAttrib();
 }
 
 //Thin lines between the tiles, that follow the hills

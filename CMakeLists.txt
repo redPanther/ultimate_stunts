@@ -97,7 +97,7 @@ target_compile_options(us_common INTERFACE
 add_library(us_shared STATIC
   shared/binbuffer.cpp shared/bthread.cpp shared/cfile.cpp shared/cstring.cpp
   shared/datafile.cpp shared/datamanager.cpp shared/dataobject.cpp shared/debug.cpp
-  shared/generalmatrix.cpp shared/generalvector.cpp shared/glbfile.cpp
+  shared/glbfile.cpp
   shared/gamestyle.cpp shared/hello.cpp shared/apriljoke.cpp shared/holiday.cpp shared/ipnumber.cpp shared/lconfig.cpp shared/matrix.cpp shared/songinfo.cpp shared/stuntsfile.cpp
   shared/timer.cpp shared/translate.cpp shared/usmisc.cpp shared/utf8.cpp shared/vector.cpp shared/zipfile.cpp)
 target_include_directories(us_shared PUBLIC shared)
@@ -120,7 +120,7 @@ add_library(us_simulation STATIC
   simulation/clientsim.cpp simulation/collisiondata.cpp
   simulation/collisiondetector.cpp simulation/collisionface.cpp
   simulation/championship.cpp simulation/collisionmodel.cpp
-  simulation/conditions.cpp simulation/codriver.cpp simulation/drivingaid.cpp simulation/drivingline.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/signpost.cpp
+  simulation/conditions.cpp simulation/codriver.cpp simulation/drivingaid.cpp simulation/drivingline.cpp simulation/driverstats.cpp simulation/gamecore.cpp simulation/ghost.cpp simulation/signpost.cpp
   simulation/handling.cpp simulation/hiscore.cpp
   simulation/hiscorefile.cpp simulation/material.cpp simulation/message.cpp
   simulation/messagebuffer.cpp simulation/metaserver.cpp
@@ -138,12 +138,12 @@ target_link_libraries(us_simulation PUBLIC us_shared)
 
 add_library(us_graphics STATIC
   graphics/background.cpp graphics/colorselect.cpp graphics/console.cpp
-  graphics/brokenglass.cpp graphics/dashboard.cpp graphics/dynamicreflection.cpp
+  graphics/brokenglass.cpp graphics/widecockpit.cpp graphics/dashboard.cpp graphics/dynamicreflection.cpp
   graphics/dynamicshadow.cpp graphics/fileselect.cpp graphics/gamepad.cpp
   graphics/glextensions.cpp graphics/graphicworld.cpp graphics/graphobj.cpp
   graphics/gui.cpp graphics/guipage.cpp graphics/iconbar.cpp
   graphics/iconlist.cpp graphics/image.c graphics/inputbox.cpp
-  graphics/keyinputbox.cpp graphics/label.cpp graphics/listbox.cpp
+  graphics/label.cpp
   graphics/lodtexture.cpp graphics/longmenu.cpp graphics/menu.cpp
   graphics/messagebox.cpp graphics/mousecursor.cpp graphics/objectviewer.cpp
   graphics/objectviewwidget.cpp graphics/particlesystem.cpp
@@ -157,12 +157,13 @@ target_link_libraries(us_graphics PUBLIC
 add_library(us_trackedit STATIC
   trackedit/actionwidget.cpp trackedit/compass.cpp trackedit/edittrack.cpp
   trackedit/environmentaction.cpp trackedit/mainpage.cpp trackedit/package.cpp
+  trackedit/picturelist.cpp trackedit/pictureselect.cpp
   trackedit/replaceaction.cpp trackedit/replaceactionwidget.cpp
   trackedit/resizeaction.cpp trackedit/routetracker.cpp
-  trackedit/scenerypreview.cpp trackedit/tecamera.cpp trackedit/tegui.cpp
+  trackedit/scenerypictures.cpp trackedit/scenerypreview.cpp trackedit/tecamera.cpp trackedit/tegui.cpp
   trackedit/temanager.cpp trackedit/terenderer.cpp trackedit/terrain.cpp trackedit/tetile.cpp
   trackedit/tilegroups.cpp trackedit/tileselect.cpp trackedit/trackdocument.cpp
-  trackedit/trackimport.cpp trackedit/trkfile.cpp)
+  trackedit/trackimport.cpp trackedit/trkfile.cpp trackedit/tr2file.cpp)
 target_include_directories(us_trackedit PUBLIC trackedit)
 target_link_libraries(us_trackedit PUBLIC us_graphics)
 
@@ -173,10 +174,11 @@ add_executable(ustunts
   ultimatestunts/gamegui.cpp ultimatestunts/gamerenderer.cpp
   ultimatestunts/gamewinsystem.cpp ultimatestunts/humanplayer.cpp
   ultimatestunts/highlights.cpp ultimatestunts/holidayscene.cpp ultimatestunts/menuroad.cpp ultimatestunts/pausepanel.cpp ultimatestunts/raceframes.cpp
-  ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp
+  ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp ultimatestunts/startgrid.cpp ultimatestunts/driverprofile.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp ultimatestunts/rearlights.cpp
-  ultimatestunts/carradio.cpp ultimatestunts/medalview.cpp ultimatestunts/settings.cpp ultimatestunts/signs.cpp ultimatestunts/trackpreview.cpp
+  ultimatestunts/carradio.cpp ultimatestunts/medalview.cpp ultimatestunts/settings.cpp ultimatestunts/signs.cpp
+  ultimatestunts/fence.cpp ultimatestunts/trackpreview.cpp
   ultimatestunts/sndsample.cpp ultimatestunts/sound.cpp
   ultimatestunts/soundobj.cpp ultimatestunts/soundtools.cpp
   ultimatestunts/soundworld.cpp ultimatestunts/uscore.cpp

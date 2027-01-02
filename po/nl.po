@@ -24,12 +24,6 @@ msgid "  Please visit www.ultimatestunts.nl"
 msgstr "  Bezoek www.ultimatestunts.nl"
 
 #, c-format
-msgid " [%d player selected]"
-msgid_plural " [%d players selected]"
-msgstr[0] " [%d speler geselecteerd]"
-msgstr[1] " [%d spelers geselecteerd]"
-
-#, c-format
 msgid " [Joining game on server %s]"
 msgstr " [Doe mee op server %s]"
 
@@ -60,12 +54,24 @@ msgid "%.1f s in the air"
 msgstr "%.1f s in de lucht"
 
 #, c-format
+msgid "%d objects are missing"
+msgstr "%d voorwerpen ontbreken"
+
+#, c-format
 msgid "%d of these tracks already exist. Overwrite them?"
 msgstr "%d van deze banen bestaan al. Overschrijven?"
 
 #, c-format
 msgid "%d points"
 msgstr "%d punten"
+
+#, c-format
+msgid "%d road parts are missing"
+msgstr "%d wegdelen ontbreken"
+
+#, c-format
+msgid "%d road parts look different"
+msgstr "%d wegdelen zien er anders uit"
 
 #, c-format
 msgid "%d%% damage"
@@ -105,9 +111,6 @@ msgstr "1.0 is echte tijd."
 msgid "3D pictures in the menu"
 msgstr "3D-beelden in het menu"
 
-msgid "<press a key>"
-msgstr "<druk op een toets>"
-
 msgid "A computer player is testing the track..."
 msgstr "Een computerspeler test de baan..."
 
@@ -126,14 +129,21 @@ msgstr "Gas geven"
 msgid "Adaptive"
 msgstr "Adaptief"
 
-msgid "Add a player"
-msgstr "Voeg een speler toe"
-
 msgid "Advertisement flag"
 msgstr "Reclamevlag"
 
+#, c-format
+msgid "Against %s"
+msgstr "Tegen %s"
+
+msgid "Against the opponents"
+msgstr "Tegen de tegenstanders"
+
 msgid "Air spin"
 msgstr "Draai in de lucht"
+
+msgid "All places are taken"
+msgstr "Alle startplaatsen zijn bezet"
 
 msgid "All tracks"
 msgstr "Alle banen"
@@ -155,9 +165,6 @@ msgstr "Anoniem"
 
 msgid "Anti-aliasing. Works after restarting the game."
 msgstr "Anti-aliasing. Werkt na het herstarten van het spel."
-
-msgid "Apply"
-msgstr "Toepassen"
 
 msgid "Applying the new value failed"
 msgstr "Toepassen van de nieuwe waarde is mislukt"
@@ -186,6 +193,10 @@ msgstr "Zo veel mogelijk beelden; het beeld kan scheuren."
 msgid "At high speeds, the view gets wider, and you hear the wind."
 msgstr "Bij hoge snelheid wordt het blikveld wijder en hoort u de wind."
 
+#, c-format
+msgid "At most %d drivers can use this computer"
+msgstr "Hoogstens %d rijders kunnen deze computer gebruiken"
+
 msgid "At the start, and when nobody uses the menu."
 msgstr "Bij het starten en als niemand het menu gebruikt."
 
@@ -203,9 +214,6 @@ msgstr "Terug op de weg"
 
 msgid "Back to the road"
 msgstr "Terug naar de weg"
-
-msgid "Background image file:"
-msgstr "Afbeeldingsbestand voor de achtergrond:"
 
 msgid "Background size"
 msgstr "Achtergrondgrootte"
@@ -266,6 +274,9 @@ msgstr "Betere banden"
 msgid "Blocked pipe"
 msgstr "Geblokkeerde buis"
 
+msgid "Blocked pipe, for a causeway"
+msgstr "Geblokkeerde buis, voor een dam"
+
 msgid "Both work at the same time."
 msgstr "Beide werken tegelijk."
 
@@ -293,6 +304,9 @@ msgstr "Bruglichaam op een helling"
 msgid "Bridge body on horizontal ground"
 msgstr "Bruglichaam op vlakke grond"
 
+msgid "Bridge body on horizontal ground, for a causeway"
+msgstr "Bruglichaam op vlakke grond, voor een dam"
+
 msgid "Bridge road (for solid bridge)"
 msgstr "Brugweg (voor massieve brug)"
 
@@ -316,9 +330,6 @@ msgstr "Brons"
 
 msgid "Buildings and plants"
 msgstr "Gebouwen en planten"
-
-msgid "But my jumps are nicer."
-msgstr "Maar mijn sprongen zijn mooier."
 
 #, c-format
 msgid "Buy %s for %s? It can take part from this league on: %s."
@@ -366,14 +377,23 @@ msgstr "Auto       : "
 msgid "Car color:"
 msgstr "Autokleur:"
 
+msgid "Car park"
+msgstr "Parkeerplaats"
+
 msgid "Car radio"
 msgstr "Autoradio"
 
 msgid "Career"
 msgstr "Carrière"
 
+msgid "Causeway"
+msgstr "Dam"
+
 msgid "Championship"
 msgstr "Kampioenschap"
+
+msgid "Change"
+msgstr "Wijzigen"
 
 msgid "Change scenery settings"
 msgstr "Verander de omgevingsinstellingen"
@@ -417,14 +437,29 @@ msgstr "Niet opgeslagen wijzigingen gaan verloren. Een nieuwe baan beginnen?"
 msgid "Changes the pitch of passing cars."
 msgstr "Verandert de toonhoogte van passerende auto's."
 
+msgid "Channel"
+msgstr "Kanaal"
+
 msgid "Choose a car color"
 msgstr "Kies een kleur"
+
+msgid "Choose another driver first: somebody has to drive"
+msgstr "Kies eerst een andere rijder: iemand moet rijden"
+
+msgid "Choose the background"
+msgstr "Kies de achtergrond"
+
+msgid "Choose the clouds"
+msgstr "Kies de wolken"
 
 msgid "Christmas"
 msgstr "Kerstmis"
 
 msgid "Church"
 msgstr "Kerk"
+
+msgid "City"
+msgstr "Stad"
 
 msgid "City at night"
 msgstr "Stad bij nacht"
@@ -435,11 +470,41 @@ msgstr "Klassiek"
 msgid "Clear"
 msgstr "Helder"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
-msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (uit)   Tab: ander deel   Del: wissen"
+msgid "Click in the view to add the tile to what is there (Insert)"
+msgstr "Klik in het beeld om de tegel toe te voegen aan wat er staat (Insert)"
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
-msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (aan)   Tab: ander deel   Del: wissen"
+msgid "Click in the view to delete something (X)"
+msgstr "Klik in het beeld om iets te verwijderen (X)"
+
+msgid "Click in the view to lower the land (Shift + Page down)"
+msgstr "Klik in het beeld om het land te verlagen (Shift + Page down)"
+
+msgid "Click in the view to place the tile (Enter)"
+msgstr "Klik in het beeld om de tegel te plaatsen (Enter)"
+
+msgid "Click in the view to raise the land (Shift + Page up)"
+msgstr "Klik in het beeld om het land te verhogen (Shift + Page up)"
+
+msgid "Click: delete   Esc: back to placing tiles"
+msgstr "Klik: verwijderen   Esc: terug naar plaatsen"
+
+msgid "Click: leaves the race. Page up: one place forward"
+msgstr "Klik: doet niet mee. Page up: een plaats naar voren"
+
+msgid "Click: lower the land   Esc: back to placing tiles"
+msgstr "Klik: land verlagen   Esc: terug naar plaatsen"
+
+msgid "Click: place   R: rotate   A: automatic (off)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Klik: plaatsen   R: draaien   A: automatisch (uit)   C: tegel overnemen   X: verwijderen   0-9: veelgebruikte tegels"
+
+msgid "Click: place   R: rotate   A: automatic (on)   C: take this tile   X: delete   0-9: common tiles"
+msgstr "Klik: plaatsen   R: draaien   A: automatisch (aan)   C: tegel overnemen   X: verwijderen   0-9: veelgebruikte tegels"
+
+msgid "Click: raise the land   Esc: back to placing tiles"
+msgstr "Klik: land verhogen   Esc: terug naar plaatsen"
+
+msgid "Click: the first driver starts here"
+msgstr "Klik: de eerste rijder start hier"
 
 msgid "Cliff road"
 msgstr "Klifweg"
@@ -483,8 +548,8 @@ msgstr "Sluiten"
 msgid "Cloud and background color:"
 msgstr "Wolken- en achtergrondkleur:"
 
-msgid "Cloud image file:"
-msgstr "Afbeeldingsbestand voor de wolken:"
+msgid "Clouds"
+msgstr "Wolken"
 
 msgid "Cloudy"
 msgstr "Bewolkt"
@@ -556,6 +621,9 @@ msgstr "Besturing"
 msgid "Cork left/right"
 msgstr "Kurkentrekker links/rechts"
 
+msgid "Cork left/right, for a causeway"
+msgstr "Kurkentrekker links/rechts, voor een dam"
+
 msgid "Corkscrew"
 msgstr "Kurkentrekker"
 
@@ -583,6 +651,9 @@ msgstr "Spiraalbrug rechts 3"
 msgid "Corkscrew bridge right 4"
 msgstr "Spiraalbrug rechts 4"
 
+msgid "Corner of a channel"
+msgstr "Bocht van een kanaal"
+
 msgid "Corners"
 msgstr "Bochten"
 
@@ -606,6 +677,9 @@ msgstr "Kantelen"
 
 msgid "Crenellation corner"
 msgstr "Kantelen, hoek"
+
+msgid "Crossing of channels"
+msgstr "Kruising van kanalen"
 
 msgid "Crossroad"
 msgstr "Kruising"
@@ -634,6 +708,10 @@ msgstr "Standaard"
 msgid "Delete"
 msgstr "Verwijderen"
 
+#, c-format
+msgid "Delete %s, with the career, medals and statistics?"
+msgstr "%s verwijderen, met carrière, medailles en statistieken?"
+
 msgid "Delete this player"
 msgstr "Verwijder deze speler"
 
@@ -648,6 +726,9 @@ msgstr "Demorace"
 
 msgid "Dents need modern lighting."
 msgstr "Deuken hebben moderne belichting nodig."
+
+msgid "Desert"
+msgstr "Woestijn"
 
 msgid "Device"
 msgstr "Apparaat"
@@ -673,6 +754,9 @@ msgstr "Moeilijkheid"
 msgid "Display lists"
 msgstr "Display lists"
 
+msgid "Distance"
+msgstr "Afstand"
+
 msgid "Do you really want to give up?"
 msgstr "Wilt u echt opgeven?"
 
@@ -688,6 +772,9 @@ msgstr "Drift"
 msgid "Drive"
 msgstr "Aandrijving"
 
+msgid "Drive anyway?"
+msgstr "Toch rijden?"
+
 msgid "Drive on"
 msgstr "Zelf rijden"
 
@@ -696,6 +783,9 @@ msgstr "Rijd nu op deze baan (toets T)"
 
 msgid "Drive!"
 msgstr "Race!"
+
+msgid "Drivers"
+msgstr "Rijders"
 
 msgid "Driving physics"
 msgstr "Rijgedrag"
@@ -729,6 +819,12 @@ msgstr "Verhoogde snelweg, ingang"
 
 msgid "Empty"
 msgstr "Leeg"
+
+msgid "End of a causeway"
+msgstr "Einde van een dam"
+
+msgid "End of a channel"
+msgstr "Einde van een kanaal"
 
 msgid "End the race"
 msgstr "Beëindig de race"
@@ -805,6 +901,9 @@ msgstr "Afsluiten"
 msgid "Expert"
 msgstr "Expert"
 
+msgid "F11 switches it everywhere, also in a race."
+msgstr "F11 schakelt dit overal om, ook tijdens een race."
+
 msgid "Farm house"
 msgstr "Boerderij"
 
@@ -852,9 +951,15 @@ msgstr "Mistkleur:"
 msgid "For slow computers."
 msgstr "Voor trage computers."
 
+msgid "Forest lake"
+msgstr "Bosmeer"
+
 #, c-format
 msgid "Frame rate: %.1f FPS"
 msgstr "Beeldsnelheid: %.1f FPS"
+
+msgid "Free"
+msgstr "Vrij"
 
 msgid "From packages"
 msgstr "Uit pakketten"
@@ -952,6 +1057,9 @@ msgstr "Handrem"
 msgid "Hard"
 msgstr "Moeilijk"
 
+msgid "Heaped clouds"
+msgstr "Stapelwolken"
+
 #, c-format
 msgid "Hello, world!\n"
 msgstr "Hallo, wereld!\n"
@@ -986,6 +1094,9 @@ msgstr "Snelweg, ingang"
 msgid "Highway road, jump"
 msgstr "Snelweg, schans"
 
+msgid "Hills and a lake"
+msgstr "Heuvels en een meer"
+
 msgid "Hiscore: all cars"
 msgstr "Hiscore: alle auto's"
 
@@ -1011,9 +1122,6 @@ msgstr "Hotel"
 msgid "How did you do that?"
 msgstr "Hoe heb je dat gedaan?"
 
-msgid "Human   "
-msgstr "Menselijk"
-
 msgid "I had it under control. Almost."
 msgstr "Ik had het onder controle. Bijna."
 
@@ -1035,8 +1143,8 @@ msgstr "Een pakket met onderdelen importeren (.zip)"
 msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr "Auto's importeren (.zip), ook van het originele Stunts (.res)"
 
-msgid "Import tracks (.zip), also of the original Stunts (.trk)"
-msgstr "Banen importeren (.zip), ook van het originele Stunts (.trk)"
+msgid "Import tracks (.zip, .trk, .tr2)"
+msgstr "Circuits importeren (.zip, .trk, .tr2)"
 
 #, c-format
 msgid "Imported cars: %d"
@@ -1068,8 +1176,15 @@ msgstr "Onverwoestbaar"
 msgid "Intel i815 workaround"
 msgstr "Oplossing voor Intel i815"
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr "Hij is beschadigd en heeft minder vermogen; een reparatie kan helpen."
+
 msgid "It is not possible to drive on from here"
 msgstr "Vanaf hier kun je niet verder rijden"
+
+#, c-format
+msgid "Its top speed is %d km/h, and many ramps need at least 120 km/h."
+msgstr "De topsnelheid is %d km/u, en veel schansen vragen minstens 120 km/u."
 
 msgid "Joe's restaurant"
 msgstr "Restaurant van Joe"
@@ -1086,11 +1201,17 @@ msgstr "Sprong"
 msgid "Jump 1"
 msgstr "Schans 1"
 
+msgid "Jump 1, for a causeway"
+msgstr "Schans 1, voor een dam"
+
 msgid "Jump 2 (jump without ground below)"
 msgstr "Schans 2 (zonder grond eronder)"
 
 msgid "Jumps"
 msgstr "Sprongen"
+
+msgid "Jumps / wrecked cars"
+msgstr "Sprongen / wrakken"
 
 msgid "Just you wait!"
 msgstr "Wacht maar!"
@@ -1224,9 +1345,6 @@ msgstr "Laag"
 msgid "Lower"
 msgstr "Omlaag"
 
-msgid "Lower the land (Shift + Page down)"
-msgstr "Het land verlagen (Shift + Page Down)"
-
 msgid "Manual"
 msgstr "Handmatig"
 
@@ -1274,6 +1392,9 @@ msgstr "Ochtend"
 msgid "Mountain cup"
 msgstr "Bergbeker"
 
+msgid "Mountains"
+msgstr "Bergen"
+
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr "Bewegende wolken, zon en sterren. Heeft moderne belichting nodig."
 
@@ -1310,14 +1431,20 @@ msgstr "Scherpe bocht (zand)"
 msgid "Narrow corner (Ice)"
 msgstr "Scherpe bocht (ijs)"
 
-msgid "Network game"
-msgstr "Netwerkspel"
+msgid "Network"
+msgstr "Netwerk"
 
 msgid "New"
 msgstr "Nieuw"
 
 msgid "New Year"
 msgstr "Nieuwjaar"
+
+msgid "New driver"
+msgstr "Nieuwe rijder"
+
+msgid "New opponent"
+msgstr "Nieuwe tegenstander"
 
 msgid "New personal best!"
 msgstr "Nieuw persoonlijk record!"
@@ -1364,6 +1491,9 @@ msgstr "Niet mogelijk: alleen gras, oevers en rechte wegen kunnen een helling wo
 
 msgid "Not possible: this would be deeper than the water"
 msgstr "Niet mogelijk: dit zou dieper zijn dan het water"
+
+msgid "Not started yet"
+msgstr "Nog niet begonnen"
 
 msgid "Now"
 msgstr "Nu"
@@ -1416,8 +1546,8 @@ msgstr "Alleen de kleuren zijn zoals in 1990."
 msgid "Only very hard collisions wreck the car."
 msgstr "Alleen heel harde botsingen vernielen de auto."
 
-msgid "Opponents"
-msgstr "Tegenstanders"
+msgid "Open"
+msgstr "Open"
 
 #, c-format
 msgid "Original: %s"
@@ -1440,6 +1570,12 @@ msgstr "POWER GEAR"
 
 msgid "Palm tree"
 msgstr "Palmboom"
+
+msgid "Parked car, Countach"
+msgstr "Geparkeerde auto, Countach"
+
+msgid "Parked car, Porsche 911"
+msgstr "Geparkeerde auto, Porsche 911"
 
 msgid "Pause"
 msgstr "Pauze"
@@ -1465,6 +1601,19 @@ msgstr "Buis"
 msgid "Pipe entrance"
 msgstr "Buis, ingang"
 
+msgid "Pipe entrance, for a causeway"
+msgstr "Buis, ingang, voor een dam"
+
+msgid "Pipe, for a causeway"
+msgstr "Buis, voor een dam"
+
+msgid "Place"
+msgstr "Plaatsen"
+
+#, c-format
+msgid "Place %d"
+msgstr "Plaats %d"
+
 #, c-format
 msgid "Place %d! Prize money: %s. For your stunts: %s."
 msgstr "Plaats %d! Prijzengeld: %s. Voor uw stunts: %s."
@@ -1480,20 +1629,14 @@ msgstr "Speler %d"
 msgid "Player %s was refused"
 msgstr "Speler %s was geweigerd"
 
-msgid "Player type: "
-msgstr "Spelertype: "
-
-msgid "Players"
-msgstr "Spelers"
-
-msgid "Players menu:"
-msgstr "Spelersmenu:"
-
 msgid "Please press a button of a gamepad here."
 msgstr "Druk hier op een knop van een gamepad."
 
 msgid "Points for jumps, rolls, loopings and drifts."
 msgstr "Punten voor sprongen, rollen, loopings en drifts."
+
+msgid "Pond"
+msgstr "Vijver"
 
 msgid "Power"
 msgstr "Vermogen"
@@ -1519,6 +1662,9 @@ msgstr "Prijzen"
 msgid "Professional league"
 msgstr "Profliga"
 
+msgid "Profile"
+msgstr "Profiel"
+
 msgid "Programmers:"
 msgstr "Programmeurs:"
 
@@ -1537,9 +1683,6 @@ msgstr "Piramide, zijkant"
 msgid "Pyramid wall"
 msgstr "Piramide, muur"
 
-msgid "Quick race"
-msgstr "Snelle race"
-
 msgid "Race"
 msgstr "Race"
 
@@ -1555,14 +1698,17 @@ msgstr "Regen"
 msgid "Raise"
 msgstr "Omhoog"
 
-msgid "Raise the land (Shift + Page up)"
-msgstr "Het land verhogen (Shift + Page Up)"
-
 msgid "Ramp of a bridge"
 msgstr "Oprit van een brug"
 
+msgid "Ramp of a bridge, for a causeway"
+msgstr "Oprit van een brug, voor een dam"
+
 msgid "Ramp of a solid bridge"
 msgstr "Oprit van een massieve brug"
+
+msgid "Ramp of a solid bridge, for a causeway"
+msgstr "Oprit van een massieve brug, voor een dam"
 
 msgid "Random"
 msgstr "Willekeurig"
@@ -1605,6 +1751,9 @@ msgstr "Reflecties: alle auto's"
 
 msgid "Reflections: all sides"
 msgstr "Reflecties: alle kanten"
+
+msgid "Rename"
+msgstr "Hernoemen"
 
 #, c-format
 msgid "Repair (%d%% damage)"
@@ -1652,6 +1801,12 @@ msgstr "Verkeersborden"
 msgid "Rotate"
 msgstr "Draaien"
 
+msgid "Rotate the tile (R)"
+msgstr "Tegel draaien (R)"
+
+msgid "Rules"
+msgstr "Regels"
+
 msgid "Running a game"
 msgstr "Spel loopt"
 
@@ -1686,6 +1841,9 @@ msgstr "Seizoen: zomer"
 
 msgid "Season: winter"
 msgstr "Seizoen: winter"
+
+msgid "See you on the next straight!"
+msgstr "Tot op het volgende rechte stuk!"
 
 msgid "Select"
 msgstr "Kiezen"
@@ -1806,6 +1964,9 @@ msgstr "Luchtkleur:"
 msgid "Slalom barrier"
 msgstr "Slalombarrière"
 
+msgid "Slalom barrier, for a causeway"
+msgstr "Slalombarrière, voor een dam"
+
 msgid "Slow motion"
 msgstr "Slow motion"
 
@@ -1830,6 +1991,9 @@ msgstr "Vloeiende schakering"
 msgid "Smooth textures"
 msgstr "Gladde texturen"
 
+msgid "Snowy mountains"
+msgstr "Besneeuwde bergen"
+
 msgid "Soft"
 msgstr "Zacht"
 
@@ -1851,9 +2015,15 @@ msgstr "Geluidsstijl"
 msgid "Sparks, dents, skid marks"
 msgstr "Vonken, deuken, remsporen"
 
+msgid "Splash!"
+msgstr "Plons!"
+
 #, c-format
 msgid "Split %d: %s"
 msgstr "Tussentijd %d: %s"
+
+msgid "Split of a channel"
+msgstr "Splitsing van een kanaal"
 
 msgid "Sport"
 msgstr "Sport"
@@ -1882,6 +2052,9 @@ msgstr "Start (GEEN finish!)"
 msgid "Start!"
 msgstr "Start!"
 
+msgid "Starting grid"
+msgstr "Startopstelling"
+
 msgid "Status: "
 msgstr "Status: "
 
@@ -1897,8 +2070,17 @@ msgstr "Rechte, vlakke weg"
 msgid "Straight and horizontal road (Dirt)"
 msgstr "Rechte, vlakke weg (zand)"
 
+msgid "Straight and horizontal road (Dirt), for a causeway"
+msgstr "Rechte, vlakke weg (zand), voor een dam"
+
 msgid "Straight and horizontal road (Ice)"
 msgstr "Rechte, vlakke weg (ijs)"
+
+msgid "Straight and horizontal road (Ice), for a causeway"
+msgstr "Rechte, vlakke weg (ijs), voor een dam"
+
+msgid "Straight and horizontal road, for a causeway"
+msgstr "Rechte, vlakke weg, voor een dam"
 
 msgid "Strength of the opponents"
 msgstr "Sterkte van tegenstanders"
@@ -1958,6 +2140,9 @@ msgstr "De auto remt vroeg en helpt bij het sturen."
 
 msgid "The car brakes when it is too fast for the next corner."
 msgstr "De auto remt als hij te snel is voor de volgende bocht."
+
+msgid "The computer tests the track with this car..."
+msgstr "De computer test de baan met deze auto..."
 
 msgid "The default. For most computers with a graphics card."
 msgstr "De standaard. Voor de meeste grafische kaarten."
@@ -2038,6 +2223,9 @@ msgstr "Er zijn geen onderdelen in dit pakket"
 msgid "There are no times in this file"
 msgstr "Er staan geen tijden in dit bestand"
 
+msgid "There are too many players already"
+msgstr "Er zijn al te veel spelers"
+
 msgid "There is no car and no track in this file"
 msgstr "Er staat geen auto en geen baan in dit bestand"
 
@@ -2047,6 +2235,9 @@ msgstr "Er is geen baan met de naam van dit bestand"
 #, c-format
 msgid "There is no way from the start to the finish: %s"
 msgstr "Geen weg van de start naar de finish: %s"
+
+msgid "There is somebody with this name already"
+msgstr "Deze naam bestaat al"
 
 msgid "There must be a complete route from the start to the finish first."
 msgstr "Er moet eerst een volledige route van start naar finish zijn."
@@ -2060,6 +2251,14 @@ msgstr "Dicht"
 #, c-format
 msgid "This car can't be read: %s"
 msgstr "Deze auto kan niet worden gelezen: %s"
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. Different in %s: %s"
+msgstr "Dit spel kan niet alles wat Stunts Online kan. Anders in %s: %s"
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. These tracks are simpler here: %s"
+msgstr "Dit spel kan niet alles wat Stunts Online kan. Deze circuits zijn hier eenvoudiger: %s"
 
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
 msgstr "Deze liga is nog gesloten. U moet bij drie wedstrijden van de vorige liga bij de eerste drie eindigen."
@@ -2079,6 +2278,10 @@ msgstr "Dit pakket heeft geen geldige pack.conf"
 msgid "This tile package needs a newer version of the game"
 msgstr "Dit pakket heeft een nieuwere versie van het spel nodig"
 
+#, c-format
+msgid "This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."
+msgstr "Deze baan is waarschijnlijk te moeilijk voor deze auto: %s. Zelfs de computer haalt de finish er niet mee."
+
 msgid "Tiles"
 msgstr "Onderdelen"
 
@@ -2095,8 +2298,17 @@ msgstr "Tijdslimiet"
 msgid "Time of day"
 msgstr "Tijd van de dag"
 
+msgid "Time trial"
+msgstr "Tijdrit"
+
 msgid "Tire grip"
 msgstr "Grip van de banden"
+
+msgid "Too much of the track is missing"
+msgstr "Er ontbreekt te veel van de baan"
+
+msgid "Too slow!"
+msgstr "Te langzaam!"
 
 msgid "Top speed"
 msgstr "Topsnelheid"
@@ -2137,6 +2349,9 @@ msgstr "Greppel 3, overdekt"
 msgid "Trench entrance"
 msgstr "Greppel, ingang"
 
+msgid "Tropical coast"
+msgstr "Tropische kust"
+
 msgid "Tune the engine"
 msgstr "Voer de motor op"
 
@@ -2169,6 +2384,9 @@ msgstr "Werk alle kanten in elk beeld bij."
 
 msgid "Uses shaders for better light and shadows."
 msgstr "Gebruikt shaders voor beter licht en betere schaduwen."
+
+msgid "Veil clouds"
+msgstr "Sluierwolken"
 
 msgid "Vertical sync"
 msgstr "Verticale synchronisatie"
@@ -2230,6 +2448,9 @@ msgstr "Oever 2"
 msgid "Water edge 3"
 msgstr "Oever 3"
 
+msgid "Water edge 4"
+msgstr "Oever 4"
+
 msgid "Weather"
 msgstr "Weer"
 
@@ -2290,6 +2511,9 @@ msgstr "Wijde bocht, middenstuk"
 msgid "Wide corner, mid section (Dirt)"
 msgstr "Wijde bocht, middenstuk (zand)"
 
+msgid "Wins"
+msgstr "Overwinningen"
+
 msgid "With headlights."
 msgstr "Met koplampen."
 
@@ -2298,6 +2522,12 @@ msgstr "Met moderne belichting."
 
 msgid "Without modern lighting."
 msgstr "Zonder moderne belichting."
+
+msgid "Won : lost"
+msgstr "Gewonnen : verloren"
+
+msgid "Won championships"
+msgstr "Gewonnen kampioenschappen"
 
 msgid "World cup"
 msgstr "Wereldbeker"
@@ -2345,9 +2575,6 @@ msgstr "U hebt eerst een auto nodig."
 msgid "You start your career with %s. First, buy a car!"
 msgstr "U begint uw carrière met %s. Koop eerst een auto!"
 
-msgid "Your car"
-msgstr "Uw auto"
-
 msgid "Your car is too badly damaged. Have it repaired in the garage."
 msgstr "Uw auto is te zwaar beschadigd. Laat hem repareren in de garage."
 
@@ -2363,23 +2590,36 @@ msgstr "Je eigen instellingen. Ze blijven bewaard als je een andere stijl kiest.
 msgid "Z-buffer"
 msgstr "Z-buffer"
 
-msgid "always takes too many risks"
-msgstr "neemt altijd te veel risico"
-
-msgid "can't jump without a barrel roll"
-msgstr "kan niet springen zonder vatrol"
+msgid "checkpoints and laps"
+msgstr "controlepunten en ronden"
 
 msgid "complete"
 msgstr "volledig"
 
-msgid "doesn't let anybody pass"
-msgstr "laat niemand voorbij"
+#, c-format
+msgid "controls of player %d"
+msgstr "besturing van speler %d"
 
-msgid "drives cleanly and never makes mistakes"
-msgstr "rijdt netjes en maakt nooit fouten"
+msgid "for other players"
+msgstr "voor andere spelers"
+
+msgid "hills are lower or flat"
+msgstr "heuvels zijn lager of vlak"
 
 msgid "in use"
 msgstr "in gebruik"
+
+msgid "is fast on flat roads, but afraid of heights"
+msgstr "is snel op vlakke wegen, maar heeft hoogtevrees"
+
+msgid "is good in corners, but careful on straight roads"
+msgstr "is goed in bochten, maar voorzichtig op rechte stukken"
+
+msgid "is the best of all, and knows it"
+msgstr "is de beste van allemaal, en weet dat"
+
+msgid "loves full speed and barrel rolls, but no corners"
+msgstr "houdt van volgas en vatrollen, maar niet van bochten"
 
 msgid "not connected"
 msgstr "niet aangesloten"
@@ -2398,8 +2638,20 @@ msgstr "duwt iedereen uit de weg"
 msgid "route with %d parts"
 msgstr "route met %d delen"
 
+msgid "sand, snow, ice or asphalt beside the road"
+msgstr "zand, sneeuw, ijs of asfalt naast de weg"
+
+msgid "still practises, and takes many corners too fast"
+msgstr "oefent nog, en neemt veel bochten te snel"
+
 msgid "the route is not complete"
 msgstr "de route is niet volledig"
+
+#, c-format
+#~ msgid " [%d player selected]"
+#~ msgid_plural " [%d players selected]"
+#~ msgstr[0] " [%d speler geselecteerd]"
+#~ msgstr[1] " [%d spelers geselecteerd]"
 
 #, c-format
 #~ msgid "%d cars have been imported"
@@ -2409,17 +2661,41 @@ msgstr "de route is niet volledig"
 #~ msgid "%d tracks have been imported"
 #~ msgstr "%d circuits zijn geïmporteerd"
 
+#~ msgid "<press a key>"
+#~ msgstr "<druk op een toets>"
+
 #~ msgid "Add a new tile"
 #~ msgstr "Voeg een nieuw onderdeel toe"
+
+#~ msgid "Add a player"
+#~ msgstr "Voeg een speler toe"
+
+#~ msgid "Apply"
+#~ msgstr "Toepassen"
 
 #~ msgid "Automatic gearbox"
 #~ msgstr "Automatische versnelling"
 
+#~ msgid "Background image file:"
+#~ msgstr "Afbeeldingsbestand voor de achtergrond:"
+
+#~ msgid "But my jumps are nicer."
+#~ msgstr "Maar mijn sprongen zijn mooier."
+
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovoorbeeld in het menu"
 
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+#~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (uit)   Tab: ander deel   Del: wissen"
+
+#~ msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+#~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (aan)   Tab: ander deel   Del: wissen"
+
 #~ msgid "Click: move   Click again: place   R: rotate   Tab: other tile   Del: delete   Wheel: zoom"
 #~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   Tab: andere tile   Del: verwijderen   Wiel: zoom"
+
+#~ msgid "Cloud image file:"
+#~ msgstr "Afbeeldingsbestand voor de wolken:"
 
 #~ msgid "Create a random track"
 #~ msgstr "Maak een willekeurige baan"
@@ -2448,8 +2724,14 @@ msgstr "de route is niet volledig"
 #~ msgid "Hiscore"
 #~ msgstr "Hiscore"
 
+#~ msgid "Human   "
+#~ msgstr "Menselijk"
+
 #~ msgid "Import cars of the original Stunts (.zip, .res)"
 #~ msgstr "Auto's van het originele Stunts importeren (.zip, .res)"
+
+#~ msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+#~ msgstr "Banen importeren (.zip), ook van het originele Stunts (.trk)"
 
 #~ msgid "Import tracks of the original Stunts (.trk, .zip)"
 #~ msgstr "Circuits van het originele Stunts importeren (.trk, .zip)"
@@ -2460,11 +2742,35 @@ msgstr "de route is niet volledig"
 #~ msgid "Like in 1990"
 #~ msgstr "Zoals in 1990"
 
+#~ msgid "Lower the land (Shift + Page down)"
+#~ msgstr "Het land verlagen (Shift + Page Down)"
+
 #~ msgid "Main menu"
 #~ msgstr "Hoofdmenu"
 
+#~ msgid "Network game"
+#~ msgstr "Netwerkspel"
+
+#~ msgid "Opponents"
+#~ msgstr "Tegenstanders"
+
+#~ msgid "Player type: "
+#~ msgstr "Spelertype: "
+
+#~ msgid "Players"
+#~ msgstr "Spelers"
+
 #~ msgid "Players and cars"
 #~ msgstr "Spelers en auto's"
+
+#~ msgid "Players menu:"
+#~ msgstr "Spelersmenu:"
+
+#~ msgid "Quick race"
+#~ msgstr "Snelle race"
+
+#~ msgid "Raise the land (Shift + Page up)"
+#~ msgstr "Het land verhogen (Shift + Page Up)"
 
 #~ msgid "Remove unused tiles"
 #~ msgstr "Verwijder ongebruikte onderdelen"
@@ -2512,8 +2818,29 @@ msgstr "de route is niet volledig"
 #~ msgid "View best time replay"
 #~ msgstr "Bekijk de beste-tijd replay"
 
+#~ msgid "Your car"
+#~ msgstr "Uw auto"
+
+#~ msgid "always takes too many risks"
+#~ msgstr "neemt altijd te veel risico"
+
 #~ msgid "automatic"
 #~ msgstr "automatisch"
+
+#~ msgid "can't jump without a barrel roll"
+#~ msgstr "kan niet springen zonder vatrol"
+
+#~ msgid "doesn't let anybody pass"
+#~ msgstr "laat niemand voorbij"
+
+#~ msgid "drives cleanly and never makes mistakes"
+#~ msgstr "rijdt netjes en maakt nooit fouten"
+
+#~ msgid "is the best of all, and shows it with barrel rolls"
+#~ msgstr "is de beste van allemaal, en laat dat zien met schroeven"
+
+#~ msgid "loves full speed, but doesn't like corners"
+#~ msgstr "houdt van volgas, maar niet van bochten"
 
 #~ msgid "manual"
 #~ msgstr "handmatig"

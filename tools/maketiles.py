@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Makes the models of the tiles that the original Stunts has, but the old Ultimate Stunts didn't:
-ramps of bridges, wide corners with a split, cactuses and the gas station. Also completes the old tunnels, and
+ramps of bridges, wide corners with a split, cactuses, the gas station and parked cars. Also completes the old tunnels, and
 makes the old spirals, banked corners and loopings smooth, and gives the old pipes and corkscrews the steel grid.
+The roads of some old tiles are moved a little, so that they meet at the joints.
 
 usage: python3 tools/maketiles.py
 The road of the ramps is exactly the one of jump1, and the corners are made of the pieces of
@@ -238,10 +239,15 @@ def make_splits():
     curve.add((21.41, 0, 21.04, 1, 3.26), (9.38, 0, 30, 0, 3.26), (30, 0, 30, 1, 3.96))
     curve.clip(0, ROAD, True)
 
-    end = 15 + 15 * (ROAD - .14) / (9.38 - .14)  # from here on, there is grass between the roads
-    open_road, road = Part('Road at the split', 2, SURFACE), Part('Road', 1, SURFACE)
-    for part, z0, z1 in ((open_road, -HALF, end), (road, end, HALF)):
-        part.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 15) for x, z in ((ROAD, z1), (ROAD, z0), (-ROAD, z0), (-ROAD, z1))])
+    # The picture begins where the corner begins, with its top (v = 1). Its lines leave it at the places where those of the
+    # side road are: v = 0.73 and 0.06. At its tip, grass comes between the roads.
+    end = 15 + 15 * (ROAD - .14) / (9.38 - .14)
+    open_road = Part('Road at the split', 2, SURFACE)
+    lengths = ((-15, 1), (-2.3, .73), (23.8, .06), (HALF, 0))
+    for (a, va), (b, vb) in zip(lengths, lengths[1:]):
+        open_road.add(*[(x, 0, z, 0.5 + x / 15, v) for x, z, v in ((ROAD, b, vb), (ROAD, a, va), (-ROAD, a, va), (-ROAD, b, vb))])
+    before = Part('Road', 1, SURFACE)
+    before.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 15) for x, z in ((ROAD, -15), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, -15))])
     grass = Part('Grass', 0, SURFACE)
 
     def lawn(*corners):
@@ -257,11 +263,11 @@ def make_splits():
         a, b, c, d = rim[i], rim[i + 1], points[i + 2], points[i + 1]
         blocks.add((*a[:1], .1, a[1], i, 0), (b[0], .1, b[1], i + 1, 0), (c[0], .1, c[1], i + 1, 1), (d[0], .1, d[1], i, 1))
     blocks.clip(0, ROAD, True)
-    entrance = [grass, open_road, road, curve, blocks]
+    entrance = [grass, before, open_road, curve, blocks]
 
     # The middle: the corner only touches this tile
     corner = Part('Side road', 1, SURFACE)
-    corner.add((9.38, 0, -30, 0, 3.26), (18.93, 0, -18.94, 0, 4), (30, 0, -9.38, 0, 4.74), (30, 0, -30, 1, 4))
+    corner.add((30, 0, -30, 1, 4), (9.38, 0, -30, 0, 3.26), (18.93, 0, -18.94, 0, 4), (30, 0, -9.38, 0, 4.74))
     straight = Part('Road', 1, SURFACE)
     straight.add(*[(x, 0, z, 0.5 + x / 15, (z + 30) / 15) for x, z in ((ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF), (-ROAD, HALF))])
     grass = Part('Grass', 0, SURFACE)
@@ -314,9 +320,40 @@ out_0 = %s
         if sign < 0:
             entrance = [p.copy(lambda x, y, z, u, v: (-x, y, z, u, v), True) for p in entrance]
             middle = [p.copy(lambda x, y, z, u, v: (-z, y, -x, u, v), True) for p in middle]
+            for p in middle: p.polygons = [q[-1:] + q[:-1] for q in p.polygons]  # the same first corner, so also the same triangles
         save('corner2x2_insplit' + side, 'Wide corner split to the ' + side, textures, entrance, split % sign)
         save('corner2x2_midsplit' + side, 'Wide corner split to the %s, mid section' % side, textures, middle,
              through % (('0,0,-1', '0,0,1') if sign > 0 else ('1,0,0', '-1,0,0')))
+
+
+def make_sharp_splits():
+    """The side road of the old sharp corners with a split. Its lines jumped by some metres where it leaves the picture of
+    the split, because one triangle was stretched along the whole joint. The outline stays the same."""
+    edge = 7.499
+    inside = [(edge, -30), (9.211, -21.453), (14.085, -14.085), (21.452, -9.212), (30, -7.501)]
+    outside = [(-7.5, -30), (-4.64, -15.65), (3.441, -3.441), (15.646, 4.649), (30, 7.498)]  # half of it is on the other road
+    road = Part('Bochtweg quads', 1, SURFACE)
+    for i in range(4):
+        corners = ((outside[i], 0, i), (outside[i + 1], 0, i + 1), (inside[i + 1], 1, i + 1), (inside[i], 1, i))
+        road.add(*[(x, .001, z, u, v) for (x, z), u, v in corners])
+    road.clip(0, edge, True)
+    for side in ('left', 'right'):
+        if side == 'right': road = road.copy(lambda x, y, z, u, v: (-x, y, z, u, v), True)
+        for ending in ('', '-reflect'):
+            path = os.path.join(TILES, 'splits%s1%s.glb' % (side, ending))
+            with open(path, 'rb') as f: old = f.read()
+            data, pos = old[:4], 4
+            while pos < len(old):
+                begin = pos + 8 + struct.unpack('>I', old[pos + 4:pos + 8])[0]
+                end = begin + 4 + struct.unpack('>I', old[begin:begin + 4])[0]
+                name = old[pos + 8:begin].rstrip(b'\0')
+                if name == b'Bochtweg quads':
+                    new = road.data()
+                    material = begin + 16 - pos  # the old one, which can be a mirror
+                    data += new[:material] + old[begin + 16:begin + 36] + new[material + 20:]
+                elif name != b'bochtweg Trianglestrip': data += old[pos:end]  # that was the rest of the side road
+                pos = end
+            with open(path, 'wb') as f: f.write(data)
 
 
 # ---------------------------------------- Scenery
@@ -382,6 +419,109 @@ def make_gas_station():
 
 # ---------------------------------------- Tunnels
 
+def read_car(name):
+    """The parts of a car, standing on the ground: name, detail, color, reflection, corners and indices. None is the paint."""
+    folder = os.path.join(TILES, '..', 'cars')
+    with open(os.path.join(folder, name + '.conf'), encoding='utf-8') as f: conf = f.read()
+    places = [[float(x) for x in line.split('=')[1].split(',')] for line in conf.split('\n') if line.startswith('position')]
+    parts, ground = [], 0.0
+
+    def read(file, move, wheel):
+        nonlocal ground
+        with open(os.path.join(folder, name, file), 'rb') as f: data = f.read()
+        pos = 4
+        while pos < len(data):
+            kind, length = struct.unpack('>2I', data[pos:pos + 8])
+            part = data[pos + 8:pos + 8 + length].rstrip(b'\0').decode()
+            start = pos + 8 + length
+            pos = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+            animation = struct.unpack('>I', data[start + 4:start + 8])[0] if kind == 1 else 0
+            start += 8 if kind == 1 else 4
+            size, count, number_of_indices = struct.unpack('>3I', data[start:start + 12])
+            material = data[start + 12 + animation:][:size]
+            if 'ollision' in part: continue
+            start += 12 + animation + size
+            corners = []
+            for i in range(start, start + 32 * count, 32):
+                values = [k - 0x7FFFFFFF for k in struct.unpack('>6I', data[i:i + 24])]
+                corners.append(move([0.001 * k for k in values[:3]], [k / 128 / 65536 for k in values[3:]]))
+            if wheel: ground = min(ground, min(c[0][1] for c in corners))
+            indices = struct.unpack('>%dI' % number_of_indices, data[start + 32 * count:][:4 * number_of_indices])
+            paint = material[3] == 0  # the color that the player selects
+            lods = NEAR if wheel else DETAIL if number_of_indices < 150 and not paint else VISIBLE
+            parts.append((part, lods, None if paint else tuple(material[:3]), material[9], corners, indices))
+
+    read('body.glb', lambda p, n: (p, n), False)
+    for x, y, z in places:
+        read('wheel.glb', lambda p, n: ([p[0] - x, p[1] + y, p[2] + z], n), True)
+        read('wheel.glb', lambda p, n: ([x - p[0], p[1] + y, z - p[2]], [-n[0], n[1], -n[2]]), True)
+    return [(part, lods, color, mirror, [([p[0], p[1] - ground, p[2]], n) for p, n in corners], indices)
+            for part, lods, color, mirror, corners, indices in parts]
+
+
+class Car:
+    """A copy of a car at a place, for the same list as the other parts"""
+    polygons = True  # not empty
+
+    def __init__(self, metal, parts, paint, x=0.0, z=0.0, angle=0.0):
+        self.metal, self.parts, self.paint, self.x, self.z = metal, parts, paint, x, z  # metal: the texture for the sound
+        self.cos, self.sin = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+
+    def turn(self, p): return p[0] * self.cos + p[2] * self.sin, p[1], p[2] * self.cos - p[0] * self.sin
+
+    def data(self):
+        ret, groups = b'', {}
+        # Parts of the same kind together: many cars can stand beside each other
+        for part, lods, color, mirror, corners, indices in self.parts:
+            vertices, triangles = groups.setdefault((lods, color or self.paint, mirror), ([], []))
+            triangles += [len(vertices) + i for i in indices]
+            for p, n in corners:
+                p, n = self.turn(p), self.turn(n)
+                vertices.append(b''.join([number(p[0] + self.x, 0.001), number(p[1], 0.001), number(p[2] + self.z, 0.001)] +
+                                         [number(k, 1 / 128 / 65536) for k in n] + [number(0.0, 1 / 65536)] * 2))
+        for (lods, color, mirror), (vertices, triangles) in groups.items():
+            material = bytes([*color, 255, *color, 255, lods, mirror]) + bytes(10)
+            data = struct.pack('>3I', len(material), len(vertices), len(triangles)) + material + b''.join(vertices)
+            data += struct.pack('>%dI' % len(triangles), *triangles)
+            ret += struct.pack('>2I', 0, 4) + b'Car\0' + struct.pack('>I', len(data)) + data
+        # Other cars hit a box
+        points = [c[0] for part in self.parts for c in part[4]]
+        x0, x1, z0, z1 = [f(p[k] for p in points) for k in (0, 2) for f in (min, max)]
+        box = Part('Solid car', self.metal, 16)
+        box.box(x0, x1, 0, max(p[1] for p in points), z0, z1, faces='xXYzZ')
+        for i, polygon in enumerate(box.polygons):
+            turned = [self.turn(c) for c in polygon]
+            box.polygons[i] = [(x + self.x, y, z + self.z, 0.0, 0.0) for x, y, z in turned]
+        return ret + box.data()
+
+
+def make_parked_cars():
+    """In the original, other track editors can put the cars of the player and of the opponent beside the road"""
+    metal = 'textures/metal.jpg'
+    countach, porsche = read_car('countach'), read_car('porsche911')
+    grass = Part('Grass', 0, SURFACE)
+    grass.box(-HALF, HALF, 0, 0, -HALF, HALF, 60, 'Y')
+    red, yellow, blue, white, green, silver = (200, 20, 20), (250, 205, 20), (30, 70, 170), (235, 235, 235), (20, 95, 45), (150, 155, 160)
+    save('parkedcar1', 'Parked car, Countach', [GRASS, metal], [grass, Car(1, countach, red)])
+    save('parkedcar2', 'Parked car, Porsche 911', [GRASS, metal], [grass, Car(1, porsche, silver)])
+
+    width, depth, space = 15.0, 6.0, 5.0
+    grass = Part('Grass', 0, SURFACE)
+    for x0, x1, z0, z1 in ((-HALF, -width, -HALF, HALF), (width, HALF, -HALF, HALF), (-width, width, -HALF, -12), (-width, width, 12, HALF)):
+        grass.box(x0, x1, 0, 0, z0, z1, 60, 'Y')
+    ground = Part('Car park', 1, SURFACE)
+    ground.box(-width, width, 0, 0, -12, 12, 8, 'Y')
+    lines = Part('Lines', -1, NEAR, (235, 235, 235))
+    for side in (-1, 1):
+        for i in range(7):
+            x = -width + .1 + i * (2 * width - .2) / 6
+            lines.box(x - .07, x + .07, 0, .02, min(side * 12, side * (12 - depth)), max(side * 12, side * (12 - depth)), faces='Y')
+    cars = [Car(2, car, paint, (place - 2.5) * space, side * 8.9 + shift, 0 if (side < 0) != backwards else 180) for car, paint, place, side, shift, backwards in
+            ((countach, yellow, 0, -1, .1, False), (porsche, blue, 1, -1, -.1, False), (porsche, white, 4, -1, 0, True),
+             (porsche, green, 0, 1, .1, False), (countach, white, 3, 1, -.1, False), (porsche, red, 5, 1, 0, True))]
+    save('carpark', 'Car park', [GRASS, 'textures/concrete1.jpg mu=1 roll=1', metal], [grass, ground, lines] + cars)
+
+
 def add_parts(name, parts, textures):
     """To a tile that wasn't made by this script. The names of our parts begin with '+', so they are replaced the next time."""
     path = os.path.join(TILES, name)
@@ -396,6 +536,10 @@ def add_parts(name, parts, textures):
     with open(path + '.conf', encoding='utf-8') as f: lines = f.read().split('\n')
     lines = ['textures = ' + ';'.join(textures) if line.startswith('textures') else line for line in lines]
     with open(path + '.conf', 'w', encoding='utf-8') as f: f.write('\n'.join(lines))
+
+
+def textures_of(name):
+    with open(os.path.join(TILES, name + '.conf'), encoding='utf-8') as f: return f.read().split('textures = ')[1].split('\n')[0].split(';')
 
 
 def make_tunnels():
@@ -424,6 +568,79 @@ def make_tunnels():
         for x0, x1, y0 in ((-HALF, -ROAD, 0), (ROAD, HALF, 0), (-ROAD, ROAD, 9)): walls.box(x0, x1, y0, high, -HALF, HALF, 8, 'z')
         parts.append(walls)
     add_parts('tunnelin1', parts, [GRASS, road, bricks, concrete])
+
+    # One can land on the old tunnel on flat land, so the wheels need a surface there, not only the body of the car
+    path = os.path.join(TILES, 'tunnels.glb')
+    with open(path, 'rb') as f: data = bytearray(f.read())
+    pos = 4
+    while pos < len(data):
+        kind, length = struct.unpack('>2I', data[pos:pos + 8])
+        start = pos + 8 + length
+        if data[pos + 8:start].rstrip(b'\0') == b'Top Box-R': data[start + (16 if kind == 0 else 20) + 8] = SURFACE
+        pos = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+    with open(path, 'wb') as f: f.write(data)
+
+
+def make_bridge_insides():
+    """The bodies of bridges are hollow. They had no ground inside, so a car that drove in there fell out of the world, and
+    walls only for the outside, so one could look and drive through them from the inside."""
+    wall, end = 8.0, 15.0  # half the width of the body, and where the passage of the viaduct begins
+    for name, places, slope in (('bridgehoriz1', ((-HALF, HALF),), 0.0), ('bridgediag1', ((-HALF, HALF),), LEVEL),
+                                ('viaduct1', ((-HALF, -end), (end, HALF)), 0.0)):
+        across = name == 'viaduct1'  # this one goes from west to east
+        floor, walls = Part('+Floor', 0, SURFACE), Part('+Inside', 1, SOLID, untextured=(140, 86, 65))
+
+        def ground(z): return slope * (HALF - z) / (2 * HALF)
+        for a, b in places:
+            corners = ((a, wall), (b, wall), (b, -wall), (a, -wall)) if across else ((-wall, b), (wall, b), (wall, a), (-wall, a))
+            floor.add(*[(x, ground(z), z, 0.5 + x / 60, 0.5 + z / 60) for x, z in corners])
+            # Bricks as large as at the outside
+            sides = [((a, -wall), (b, -wall)), ((b, wall), (a, wall))] if across else [((-wall, b), (-wall, a)), ((wall, a), (wall, b))]
+            if across: sides.append(((-end, -wall), (-end, wall)) if b < 0 else ((end, wall), (end, -wall)))
+            for p, q in sides:
+                walls.add(*[(x, y, z, (x + z) / 5, (LEVEL - y) / 4.5) for (x, z), y in ((p, ground(p[1])), (q, ground(q[1])), (q, LEVEL), (p, LEVEL))])
+        add_parts(name, [floor, walls], textures_of(name))
+
+    # The road on top of them had no lower side
+    ceiling = Part('+Bottom', 2, SOLID, untextured=(146, 146, 146))
+    ceiling.add(*[(x, 0.0, z, x / 16, z / 16) for x, z in ((-wall, -HALF), (wall, -HALF), (wall, HALF), (-wall, HALF))])
+    add_parts('bridgeroad1', [ceiling], textures_of('bridgeroad1')[:2] + ['textures/concrete1.jpg'])
+
+
+# ---------------------------------------- Dividers
+
+class Lamp:
+    """A round lamp that blinks: two textures, and it is bright at night"""
+    polygons = True
+
+    def __init__(self, x, y, z, radius, on, off, seconds):
+        self.place, self.radius, self.pictures, self.seconds = (x, y, z), radius, (on, off), seconds
+
+    def data(self):
+        disc = Part('+Lamp', self.pictures[0], VISIBLE)
+        x, y, z = self.place
+        angles = [math.radians(22.5 + 45 * i) for i in range(8)]  # as in the original
+        disc.add(*[(x + self.radius * math.cos(a), y + self.radius * math.sin(a), z, 0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)) for a in angles])
+        old = disc.data()
+        start = 8 + struct.unpack('>I', old[4:8])[0]
+        size, count, number_of_indices = struct.unpack('>3I', old[start + 4:start + 16])
+        material, rest = old[start + 16:start + 16 + size], old[start + 16 + size:]
+        material = material[:8] + bytes([VISIBLE, 0, 150, 0]) + str(self.pictures[0]).encode().ljust(4, b'\0')
+        animation = struct.pack('>7I', 2, *[0x7FFFFFFF] * 6) + struct.pack('>2I', int(1000 * self.seconds), len(self.pictures))
+        for picture in self.pictures: animation += ('%d' % picture).encode().ljust(4, b'\0')
+        data = struct.pack('>4I', len(animation), len(material), count, number_of_indices) + animation + material + rest
+        return struct.pack('>I', 1) + old[4:start] + struct.pack('>I', len(data)) + data
+
+
+def make_dividers():
+    """Where the divider of a highway ends, there is a red warning light, as in the original"""
+    grass, road2, road1, bricks = GRASS, 'textures/road2.jpg mu=1 roll=1', 'textures/road1.jpg mu=1 roll=1', 'textures/bricks1.jpg'
+    concrete, on, off = 'textures/concrete1.jpg', 'textures/lamp_on.png', 'textures/lamp_off.png'
+    for name, textures in (('hroade', [grass, road2, bricks + ' scale=4']), ('heroade', [road1, bricks])):
+        number = len(textures)
+        post = Part('+Post', number, SOLID)
+        post.box(-1.15, 1.15, 0, 5.4, -4.4, -3.4, faces='xXYzZ')
+        add_parts(name, [post, Lamp(0, 4.25, -3.37, 0.85, number + 1, number + 2, 0.5)], textures + [concrete, on, off])
 
 
 # ---------------------------------------- Spirals
@@ -658,13 +875,218 @@ def make_steel():
         with open(path, 'wb') as f: f.write(data)
 
 
+# ---------------------------------------- Shores
+
+def make_shores():
+    """Shores for imported lakes, where the shores of the track editor don't fit: two high corners that are opposite to
+    each other, and narrow water with land at both sides. The land is at LEVEL, and the water 3 m below it."""
+    water = b''
+    with open(os.path.join(TILES, 'wateredge3.glb'), 'rb') as f: data = f.read()
+    pos = 4
+    while pos < len(data):
+        start = pos + 8 + struct.unpack('>I', data[pos + 4:pos + 8])[0]
+        end = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+        if data[pos + 8:start].startswith(b'Water'): water += data[pos:end]
+        pos = end
+
+    class Water:
+        polygons = True
+        def data(self): return water
+
+    textures = [GRASS, 'textures/water1.jpg scale=2', 'textures/sand1.jpg mu=0.8 roll=40']
+
+    def point(x, z, y): return x, y, z, 0.5 + x / 60, 0.5 + z / 60
+    grass = Part('Grass', 0, SURFACE)
+    a, b, c, d = point(-HALF, -HALF, LEVEL), point(HALF, -HALF, 0), point(HALF, HALF, LEVEL), point(-HALF, HALF, 0)
+    grass.add(a, c, b)
+    grass.add(a, d, c)
+    save('wateredge4', 'Water edge 4', textures, [grass, Water()])
+
+    # The sides that go on in the next tile: 0 = north (-z), then clockwise
+    bed, places = LEVEL - 6, (-HALF, -HALF / 2, HALF / 2, HALF)
+    for name, text, sides in (('pond', 'Pond', ()), ('channelend', 'End of a channel', (0,)), ('channel', 'Channel', (0, 2)),
+                              ('channelcorner', 'Corner of a channel', (0, 1)), ('channelsplit', 'Split of a channel', (0, 1, 2)),
+                              ('channelcross', 'Crossing of channels', (0, 1, 2, 3))):
+        def height(i, j):
+            inside = [i in (1, 2), j in (1, 2)]
+            side = 0 if j == 0 else 2 if j == 3 else 3 if i == 0 else 1
+            return bed if all(inside) or (any(inside) and side in sides) else LEVEL
+        grass, sand = Part('Grass', 0, SURFACE), Part('Sand', 2, SURFACE)
+        for i in range(3):
+            for j in range(3):
+                corners = [point(places[k], places[n], height(k, n)) for k, n in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))]
+                if all(c[1] == bed for c in corners):
+                    sand.add(*corners)
+                    continue
+                # Triangles from the outer corner of the tile, or from any one if it is at a side
+                first = {(0, 0): 0, (0, 2): 1, (2, 2): 2, (2, 0): 3}.get((i, j), 0)
+                corners = corners[first:] + corners[:first]
+                grass.add(*corners[:3])
+                grass.add(corners[0], *corners[2:])
+        save('water' + name, text, textures, [grass, sand, Water()])
+
+
+# ---------------------------------------- Causeways
+
+def read_parts(path):
+    """The names and the data of all parts of a model"""
+    with open(path, 'rb') as f: data = f.read()
+    pos = 4
+    while pos < len(data):
+        start = pos + 8 + struct.unpack('>I', data[pos + 4:pos + 8])[0]
+        end = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+        yield data[pos + 8:start].rstrip(b'\0').decode('latin1'), data[pos:end]
+        pos = end
+
+
+def make_causeways():
+    """A road through a lake, on a narrow dam. The ground is one tile, as deep as the water beside it, and the road is a
+    second one on top of it: the normal road without its grass."""
+    water = b''.join(data for name, data in read_parts(os.path.join(TILES, 'wateredge3.glb')) if name.startswith('Water'))
+
+    class Water:
+        polygons = True
+        def data(self): return water
+
+    textures = [GRASS, 'textures/water1.jpg scale=2', 'textures/bricks1.jpg scale=4']
+    top, low = 10.0, LEVEL - 0.3  # half the width, and the ground below the road
+
+    def point(x, z, y): return x, y, z, 0.5 + x / 60, 0.5 + z / 60
+    for name, text, end in (('', 'Causeway', 0.0), ('end', 'End of a causeway', LEVEL)):
+        grass = Part('Grass', 0, SURFACE)
+        for side in (-1, 1):
+            # From the road to the edge of the tile. At z = -30, "end" is as high as the land
+            a, b, c, d, e, f = [point(side * x, z, y) for x, z, y in (
+                (ROAD, -HALF, LEVEL), (ROAD, HALF, LEVEL), (top, HALF, LEVEL), (top, -HALF, LEVEL), (HALF, HALF, 0.0), (HALF, -HALF, end))]
+            for polygon in ((a, b, c, d), (d, c, e), (d, e, f)): grass.add(*(polygon if side > 0 else polygon[::-1]))
+        grass.add(point(-ROAD, HALF, low), point(ROAD, HALF, low), point(ROAD, -HALF, low), point(-ROAD, -HALF, low))
+        # What one sees below a bridge that begins here. Where the causeway goes on, it is hidden in the ground.
+        walls = Part('Walls', 2, VISIBLE)
+        for z in (HALF,) if end else (HALF, -HALF):
+            corners = [(x, y, z, x / 4, -y / 4) for x, y in ((-HALF, 0.0), (HALF, 0.0), (top, LEVEL), (-top, LEVEL))]
+            walls.add(*(corners if z > 0 else corners[::-1]))
+        save('watercauseway' + name, text, textures, [grass, walls, Water()])
+
+    for name in ('roadhoriz', 'roadhoriz-dirt', 'roadhoriz-ice', 'slalom', 'jump1', 'jump1-bridge', 'jump1-solid', 'bridgehoriz1',
+                 'pipe1', 'pipein1', 'blockedpipe1', 'corklr'):
+        with open(os.path.join(TILES, name + '.conf')) as f: conf = f.read()
+        model = conf.split('glbfile = tiles/')[1].split('.glb')[0]
+        ground = b''
+        if model.startswith(('jump1', 'bridgehoriz1')):
+            # The road is above the ground. Without this, one could look through the gap for the road into the water
+            grass = Part('Ground', 0, SURFACE)
+            grass.add(*[point(x, z, 0.0) for x, z in ((-ROAD, HALF), (ROAD, HALF), (ROAD, -HALF), (-ROAD, -HALF))])
+            ground = grass.data()
+        with open(os.path.join(TILES, model + '-causeway.glb'), 'wb') as f:
+            f.write(b'\0GLB' + b''.join(data for part, data in read_parts(os.path.join(TILES, model + '.glb')) if not part.startswith(('Gras', '+Floor'))) + ground)
+        begin, rest = conf.split('text = ', 1)
+        text, rest = rest.split('\n', 1)
+        with open(os.path.join(TILES, name + '-causeway.conf'), 'w') as f:
+            f.write('# Tile meta-data file; made by tools/maketiles.py\n\n[description]\n\ntext = %s, for a causeway\n%s' %
+                    (text, rest.replace(model + '.glb', model + '-causeway.glb')))
+
+
+# ---------------------------------------- Deep water
+
+def make_lake_bottoms():
+    """The sand at the bottom of deep water gets less light, and looks green. Bright sand made the middle of a lake look
+    less deep than its shore."""
+    for name in ('water1', 'wateredge2'):
+        path = os.path.join(TILES, name + '.glb')
+        with open(path, 'rb') as f: data = bytearray(f.read())
+        # The material: color, opacity, color from far away
+        place = data.find(b'\xff\xc1\xa8\x87', data.find(b'Bottom\0')) - 3
+        if place < 0: raise ValueError(name)
+        data[place:place + 3] = bytes((90, 148, 140))
+        with open(path, 'wb') as f: f.write(data)
+
+
+# ---------------------------------------- Joints
+
+def change_corners(name, change, triangles=None):
+    """Moves corners of an old model, or their places in the picture. change(part, x, z, u, v) returns the new x, z, u and v.
+    triangles are new corners for the triangles of some parts."""
+    path = os.path.join(TILES, name + '.glb')
+    with open(path, 'rb') as f: data = bytearray(f.read())
+    pos = 4
+    while pos < len(data):
+        kind, length = struct.unpack('>2I', data[pos:pos + 8])
+        part = bytes(data[pos + 8:pos + 8 + length]).rstrip(b'\0').decode()
+        start = pos + 8 + length
+        end = start + 4 + struct.unpack('>I', data[start:start + 4])[0]
+        count, number_of_indices = struct.unpack('>2I', data[start + 8:start + 16] if kind == 0 else data[start + 12:start + 20])
+        corners = end - 4 * number_of_indices - 32 * count
+        for i in range(corners, corners + 32 * count, 32):
+            old = [(k - 0x7FFFFFFF) * s for k, s in zip(struct.unpack('>8I', data[i:i + 32]), [0.001] * 3 + [1.0] * 3 + [1 / 65536] * 2)]
+            new = change(part, old[0], old[2], old[6], old[7])
+            # Only what changes, so that nothing is rounded again and again
+            for k, before, after, unit in zip((0, 2, 6, 7), (old[0], old[2], old[6], old[7]), new, (0.001, 0.001, 1 / 65536, 1 / 65536)):
+                if abs(after - before) > 1.5 * unit: data[i + 4 * k:i + 4 * k + 4] = number(after, unit)
+        if triangles and part in triangles:
+            assert len(triangles[part]) == number_of_indices
+            data[end - 4 * number_of_indices:end] = struct.pack('>%dI' % number_of_indices, *triangles[part])
+        pos = end
+    with open(path, 'wb') as f: f.write(data)
+
+
+def make_joints():
+    """The edges and lines of some old roads didn't meet exactly at the edge of the tile"""
+    def near(a, b, distance=0.2): return abs(a - b) < distance
+
+    # Left-right corners: the same place for the edge of the road in all three, and the middle of the picture in the middle
+    edge = 19.4  # so the road is exactly as wide as the others
+    def left_right(part, x, z, u, v):
+        if near(abs(x), 30, 0.01) and near(abs(z), edge): z = math.copysign(edge, z)
+        elif near(abs(z), 30, 0.01) and near(abs(x), edge): x = math.copysign(edge, x)
+        if part == 'Road' and near(u, 0.49, 0.015): u = 0.5
+        return x, z, u, v
+    for name in ('inleft', 'inright', 'mid'): change_corners('leftrightcorner_' + name, left_right)
+
+    # Wide corners of a bridge: the lines in the middle go on in the next tile. They are as long as before.
+    def bridge_in(part, x, z, u, v):
+        if part.startswith('Road') and near(abs(x), 30, 0.01) and near(z, 30, 0.01): v = 5.5
+        return x, z, u, v
+    for name in ('inleft', 'inright'): change_corners('bridgeroadcorner2x2_' + name, bridge_in)
+    places = {(10.59, -30.0): -1.0, (13.03, -26.37): -0.53, (19.04, -19.04): 0.5, (26.37, -13.02): 1.53, (30.0, -10.58): 2.0, (30.0, -30.0): 0.5}
+    def bridge_mid(part, x, z, u, v):
+        if part.startswith('Road'):
+            for (px, pz), place in places.items():
+                if near(x, px, 0.02) and near(z, pz, 0.02): v = place
+        return x, z, u, v
+    change_corners('bridgeroadcorner2x2_mid', bridge_mid)
+
+    # The begin of a double road: as wide as the double road, and as the single one
+    def double_road(part, x, z, u, v):
+        for wrong, right in ((18.613, 18.75), (7.443, ROAD)):
+            if near(abs(x), wrong, 0.02): x = math.copysign(right, x)
+        return x, z, u, v
+    change_corners('hroade', double_road)
+
+    # Wide corners: one corner of the grass had a wrong place in its picture. In the middle, a triangle along the edge
+    # of the road had all its corners at the edge of the picture, so there was a stripe.
+    def wide(part, x, z, u, v):
+        if part == 'Gras binnen' and abs(v) > 100: u, v = 0.5 + x / 60, 0.5 + z / 60
+        return x, z, u, v
+    for ending in ('', '-reflect'):
+        for name in ('inleft', 'inright'): change_corners('corner2x2_%s%s' % (name, ending), wide)
+        change_corners('corner2x2_mid' + ending, wide, {'Weg': (3, 0, 1, 3, 1, 2)})
+
+
 if __name__ == '__main__':
     make_steel()
     make_tunnels()
+    make_dividers()
     make_spirals()
     make_banked()
     make_loopings()
     make_ramps()
     make_splits()
+    make_sharp_splits()
     make_cactuses()
     make_gas_station()
+    make_parked_cars()
+    make_shores()
+    make_lake_bottoms()
+    make_joints()
+    make_bridge_insides()
+    make_causeways()

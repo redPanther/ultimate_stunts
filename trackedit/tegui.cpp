@@ -30,6 +30,7 @@
 #include "trackdocument.h"
 #include "edittrack.h"
 #include "environmentaction.h"
+#include "pictureselect.h"
 #include "resizeaction.h"
 
 #include "longmenu.h"
@@ -299,7 +300,7 @@ CString CTEGUI::viewImportMenu()
 {
 	//Let user select a file
 	bool cancelled = false;
-	CString importedfile = showFileSelect(_("Select the Stunts track"), ".trk", &cancelled);
+	CString importedfile = showFileSelect(_("Select the Stunts track"), ".trk,.tr2", &cancelled);
 	if(cancelled) return "mainmenu";
 
 	//Set trackname to filename without directory
@@ -323,6 +324,9 @@ CString CTEGUI::viewImportMenu()
 		showMessageBox(msg);
 		theTrackDocument->create(); //the old track is gone already
 	}
+	else if(CTRKFile file; file.load(importedfile) && !file.m_LeftOut.isEmpty())
+		showMessageBox(CString().format(_("This game can't do everything that Stunts Online can. Different in %s: %s"), 500,
+			theTrackDocument->m_Trackname.c_str(), getLeftOutText(file.m_LeftOut).c_str()));
 
 	m_MainPage.beginTrack();
 
@@ -561,6 +565,23 @@ CString CTEGUI::viewLoadTileMenu()
 	return "tilemenu";
 }
 
+CString CTEGUI::showPictureSelect(const CString &title, ePictureUse use, const CTrack::SEnv &environment)
+{
+	CPictureSelect *selector = new CPictureSelect(title, use, environment);
+	selector->m_Xrel = 0.08;
+	selector->m_Yrel = 0.08;
+	selector->m_Wrel = 0.84;
+	selector->m_Hrel = 0.84;
+	m_ChildWidget->m_Widgets.push_back(selector);
+	const bool closed = !m_WinSys->runLoop(this);
+
+	const CString current = use == eCloudPicture ? environment.m_SkyFilename : environment.m_HorizonFilename;
+	const CString ret = closed || selector->m_Cancelled ? current : selector->m_List.getSelection();
+	m_ChildWidget->m_Widgets.pop_back();
+	delete selector;
+	return ret;
+}
+
 CString CTEGUI::viewSceneryMenu()
 {
 	CSceneryPreview *preview =
@@ -587,13 +608,13 @@ CString CTEGUI::viewSceneryMenu()
 		{
 			case 0: //cloud image
 				preview->m_Environment.m_SkyFilename =
-					showInputBox(_("Cloud image file:"),
-						preview->m_Environment.m_SkyFilename);
+					showPictureSelect(_("Choose the clouds"), eCloudPicture,
+						preview->m_Environment);
 				break;
 			case 1: //background image
 				preview->m_Environment.m_HorizonFilename =
-					showInputBox(_("Background image file:"),
-						preview->m_Environment.m_HorizonFilename);
+					showPictureSelect(_("Choose the background"), eHorizonPicture,
+						preview->m_Environment);
 				break;
 			case 2: //sky color
 				preview->m_Environment.m_SkyColor =

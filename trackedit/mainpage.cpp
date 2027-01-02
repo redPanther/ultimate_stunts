@@ -91,7 +91,6 @@ CMainPage::CMainPage() : CGUIPage()
 	m_PrevMouseX = m_PrevMouseY = -1;
 	m_MouseX = m_MouseY = 0;
 	m_DragDistance = 0;
-	m_Clicked = false;
 	m_IdleTime = 0;
 	m_TrackCache = nullptr;
 }
@@ -116,7 +115,6 @@ void CMainPage::beginTrack()
 	m_TopViewUsed = m_Camera->isTopView();
 	m_Camera->setTargetPos(theTrackDocument->getCursorPos());
 	if(m_TopViewUsed) showWholeTrack();
-	m_Clicked = false;
 }
 
 void CMainPage::enableTestDrive()
@@ -152,9 +150,16 @@ void CMainPage::updateHint()
 	else if(m_ActionWidget->isInWidget(m_MouseX, m_MouseY))
 		text = m_ActionWidget->getDescription(m_MouseX, m_MouseY);
 	else
-		text = m_ActionWidget->m_AutoRotate ?
-			_("Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete") :
-			_("Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete");
+		switch(m_ActionWidget->getTool())
+		{
+			case CReplaceActionWidget::eDelete: text = _("Click: delete   Esc: back to placing tiles"); break;
+			case CReplaceActionWidget::eRaise: text = _("Click: raise the land   Esc: back to placing tiles"); break;
+			case CReplaceActionWidget::eLower: text = _("Click: lower the land   Esc: back to placing tiles"); break;
+			default:
+				text = m_ActionWidget->m_AutoRotate ?
+					_("Click: place   R: rotate   A: automatic (on)   C: take this tile   X: delete   0-9: common tiles") :
+					_("Click: place   R: rotate   A: automatic (off)   C: take this tile   X: delete   0-9: common tiles");
+		}
 	m_HintLabel->m_Text = text;
 }
 
@@ -165,15 +170,37 @@ int CMainPage::onRedraw()
 	return CGUIPage::onRedraw();
 }
 
+bool CMainPage::isOnTrack(int x, int y) const
+{
+	int tileX = 0, tileZ = 0;
+	return m_Renderer->getTileAt(x - m_RenderWidget->getX(), y - m_RenderWidget->getY(), tileX, tileZ);
+}
+
+bool CMainPage::followMouse()
+{
+	if(!m_RenderWidget->isInWidget(m_MouseX, m_MouseY)) return false;
+
+	//After a click, the land can be at another height, so there could be another tile under the mouse. It should be
+	//possible to click at the same place again.
+	if(m_LockX >= 0 && std::abs(m_MouseX - m_LockX) + std::abs(m_MouseY - m_LockY) < 6) return false;
+	m_LockX = m_LockY = -1;
+
+	int tileX = 0, tileZ = 0;
+	if(!m_Renderer->getTileAt(m_MouseX - m_RenderWidget->getX(), m_MouseY - m_RenderWidget->getY(), tileX, tileZ)) return false;
+	const int dx = tileX - theTrackDocument->getCursorX(), dz = tileZ - theTrackDocument->getCursorZ();
+	if(dx == 0 && dz == 0) return false;
+	m_Follow = false; //or the view would move with the mouse
+	moveCursor(dx, 0, dz, true);
+	return true;
+}
+
 void CMainPage::moveCursor(int dx, int dy, int dz, bool byMouse)
 {
-	m_Clicked = false;
 	theTrackDocument->moveCursor(
 		theTrackDocument->getCursorX() + dx,
 		theTrackDocument->getCursorY() + dy,
 		theTrackDocument->getCursorZ() + dz);
-	theTrackDocument->applyAction(); //action could be changed
-	m_ActionWidget->autoRotate();
+	m_ActionWidget->updateAction();
 	updateTarget(!byMouse);
 }
 
@@ -229,6 +256,8 @@ int CMainPage::onMouseWheel(int dy)
 	if(m_Widgets.size() != m_NormalNumWidgets) return CGUIPage::onMouseWheel(dy);
 	if(m_ActionWidget->isInWidget(m_MouseX, m_MouseY)) return m_ActionWidget->onMouseWheel(dy);
 	m_Camera->zoomOut(dy > 0 ? 0.87 : 1.15);
+	m_LockX = m_LockY = -1;
+	followMouse();
 	return WIDGET_REDRAW;
 }
 
@@ -294,7 +323,7 @@ int CMainPage::moveCamera()
 
 void CMainPage::enableActionWidgetAction()
 {
-	theTrackDocument->setNewAction(m_ActionWidget->m_Action);
+	m_ActionWidget->updateAction();
 }
 
 int CMainPage::onKeyPress(int key)
@@ -412,19 +441,18 @@ int CMainPage::onMouseClick(int x, int y, unsigned int buttons)
 
 	if(dragged) return 0; //it only ended here
 
-	//Choose a tile in the view; a second click places something there
+	//The preview is already there, because the cursor follows the mouse
 	if(m_RenderWidget->isInWidget(x, y))
 	{
-		int tileX = 0, tileZ = 0;
-		if(buttons != SDL_BUTTON_LEFT ||
-			!m_Renderer->getTileAt(x - m_RenderWidget->getX(), y - m_RenderWidget->getY(), tileX, tileZ))
-			return 0;
-		int dx = tileX - theTrackDocument->getCursorX(), dz = tileZ - theTrackDocument->getCursorZ();
-		//The first click never changes anything, also not at the place where the cursor already is
-		if(dx == 0 && dz == 0 && m_Clicked) return m_ActionWidget->onKeyPress(SDLK_RETURN);
-		m_Follow = false; //so that the second click is at the same place
-		moveCursor(dx, 0, dz, true);
-		m_Clicked = true;
+		if(buttons != SDL_BUTTON_LEFT || !isOnTrack(x, y)) return 0;
+		m_MouseX = x;
+		m_MouseY = y;
+		//Only change what the player has already seen, not if the cursor has been moved with the keyboard
+		if(followMouse()) return WIDGET_REDRAW;
+		m_ActionWidget->useTool();
+		updateTarget(false);
+		m_LockX = x;
+		m_LockY = y;
 		return WIDGET_REDRAW;
 	}
 
@@ -488,8 +516,8 @@ int CMainPage::onMouseMove(int x, int y, unsigned int buttons)
 
 	if(m_Widgets.size() == m_NormalNumWidgets) //otherwise, maybe there is e.g. a messagebox.
 	{
-		if(m_ActionWidget->isInWidget(x, y))
-			return m_ActionWidget->onMouseMove(x, y, buttons);
+		const int left = m_ActionWidget->onMouseMove(x, y, buttons); //the mouse can have left it
+		if(m_ActionWidget->isInWidget(x, y)) return left;
 
 		if(m_Compass->isInWidget(x, y))
 			return m_Compass->onMouseMove(x, y, buttons);
@@ -536,10 +564,12 @@ int CMainPage::onMouseMove(int x, int y, unsigned int buttons)
 
 			return WIDGET_REDRAW;
 		}
-		else
+		m_PrevMouseX = -1;
+		m_PrevMouseY = -1;
+		if(m_RenderWidget->isInWidget(x, y))
 		{
-			m_PrevMouseX = -1;
-			m_PrevMouseY = -1;
+			const int ret = CGUIPage::onMouseMove(x, y, buttons) | left;
+			return followMouse() ? ret | WIDGET_REDRAW : ret;
 		}
 
 		int ret = CGUIPage::onMouseMove(x, y, buttons);

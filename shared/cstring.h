@@ -46,10 +46,7 @@ public:
 	CString &toLower();
 	CString subStr(const int unsigned pos = 0, const int n = -1) const;
 	CString &operator=(const char *str);
-	CString getFirstLine();
-	int countChar(const char c) const;
 	int toInt();
-	CString dump() const;
 
 	//CJP functions:
 	CString(bool val);
@@ -69,7 +66,6 @@ public:
 	CString right(unsigned int len) const;
 	int inStr(char c) const;
 	int inStr(const CString &s) const;
-	CString forceLength(unsigned int l) const;
 
 	CString &format(const char *format, int maxsize, ...);
 

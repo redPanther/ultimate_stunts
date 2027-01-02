@@ -42,76 +42,7 @@ void CMusic::findSong(const CString &filename, const std::vector<std::string> &c
 	m_Song = SSongInfo::find(filename, comments, titles);
 }
 
-#ifdef HAVE_LIBFMOD
-
-#ifdef FMOD_HEADER
-#include <fmod/fmod.h>
-#include <fmod/fmod_errors.h>
-#endif
-
-bool _true = true;
-bool _false = false;
-
-F_CALLBACKAPI signed char endCallback(FSOUND_STREAM *stream, void *buff, int len, void *param)
-{
-	//printf("endCallback:\n");
-
-	if(*((bool *)param) && _endCallbackFunc != nullptr)
-		_endCallbackFunc();
-
-	//printf("...endCallback done\n");
-	return false;
-}
-
-CMusic::CMusic(CDataManager *manager) : CSndSample(manager)
-{
-	m_Stream = nullptr;
-}
-
-CMusic::~CMusic()
-{
-	if(m_Stream != nullptr) FSOUND_Stream_Close(m_Stream);
-}
-
-bool CMusic::load(const CString &filename, const CParamList &list)
-{
-	CDataObject::load(filename, list);
-	CDataFile f(m_Filename);
-
-	m_Stream = FSOUND_Stream_Open(f.useExtern().c_str(), FSOUND_NORMAL, 0, 0);
-
-	if(!m_Stream)
-	{
-		printf("   FMOD error: %s\n", FMOD_ErrorString(FSOUND_GetError()));
-		return false;
-	}
-
-	return true;
-}
-
-int CMusic::attachToChannel(int c)
-{
-	return FSOUND_Stream_PlayEx(c, m_Stream, nullptr, true);
-}
-
-void CMusic::update()
-{ ; }
-
-void CMusic::setEndCallback(void(CALLBACKFUN *endfunc)())
-{
-	if(endfunc == nullptr) //disable callback
-	{
-		FSOUND_Stream_SetEndCallback(m_Stream, endCallback, &_false);
-		_endCallbackFunc = nullptr;
-	}
-	else
-	{
-		_endCallbackFunc = endfunc;
-		FSOUND_Stream_SetEndCallback(m_Stream, endCallback, &_true);
-	}
-}
-
-#elif defined HAVE_LIBOPENAL
+#ifdef HAVE_LIBOPENAL
 
 #ifdef OPENAL_HEADER
 #include <AL/al.h>
@@ -265,7 +196,7 @@ void CMusic::setEndCallback(void(CALLBACKFUN *endfunc)())
 	_endCallbackFunc = endfunc;
 }
 
-#else //libfmod and libopenal
+#else
 
 CMusic::CMusic(CDataManager *manager) : CSndSample(manager)
 { ; }
@@ -289,4 +220,4 @@ void CMusic::update()
 void CMusic::setEndCallback(void(CALLBACKFUN * /*endfunc*/)())
 { ; }
 
-#endif //libfmod and libopenal
+#endif

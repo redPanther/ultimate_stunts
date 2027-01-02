@@ -176,8 +176,9 @@ continue from the moment that you have chosen, or press "Drive on" to take over 
 other cars are driven by the computer then. Such a race doesn't count, but you can save its replay. If you don't want the demo or the 3D pictures
 in the menu, switch them off in the settings.
 
-- **Quick race:** choose the track, car, opponents, time of day and weather, and drive,
-  either for the best time or for **stunt points** within a time limit.
+- **Race:** put computer players, and friends at the same computer, on the starting grid, or drive a time
+  trial alone. Choose the track, car, time of day and weather, and drive either for the best time or for
+  **stunt points** within a time limit. "Network" on the same page is for races over a network.
 - **Career:** start with $10,000, buy, repair and tune cars, win prize money, and climb
   through four leagues. Damage stays until you pay for the repairs.
 - **Championship:** four cups with points, against five opponents. A championship in
@@ -185,7 +186,7 @@ in the menu, switch them off in the settings.
 - **Random tracks:** at the sign "Track". A computer player tests every new track before
   you get it.
 - **Track editor:** in the same place, with a test drive at the press of a key (T).
-- **Tracks of the original Stunts:** in the track selection, choose "Import" and a `.trk` file,
+- **Tracks of the original Stunts:** in the track selection, choose "Import" and a `.trk` file (or a `.tr2` file of Stunts Online),
   or a `.zip` file with one or more of them, for example from
   [ZakStunts](https://zak.stunts.hu/tracks). You can also drop the file onto the window there.
   Some special track pieces are replaced by similar ones. If there is a `.hig` file with the same name
@@ -214,15 +215,17 @@ in the menu, switch them off in the settings.
   "Music from: Other programs" in the sound settings. F1 starts their next song.
 - **Holidays:** at Christmas, New Year, Easter, April 1 and Halloween there is some decoration. "Holidays" in the game settings
   switches it off, or shows it every day.
-- **Medals:** gold, silver and bronze in a quick race. A computer player sets the times for every track
+- **Medals:** gold, silver and bronze in a race. A computer player sets the times for every track
   and car. They are shown after the race and in the list of the tracks.
+- **Drivers:** everybody who plays on this computer has a profile with statistics, medals, a career and a
+  championship. The first driver on the starting grid drives them, and can be changed there.
 - **Track list:** the tracks are in groups: favorites, those of the game, your own ones, and every imported
   track pack. Tab changes the group, the space bar marks a favorite, F5 picks any track of the group.
   On a gamepad: LT and RT, X, and Y.
-- **Ghost car:** your own best run on every track drives along, transparently (saved in
-  the folder for saved data, separately for each driving model and for rain).
+- **Ghost car:** in a time trial, your own best run on every track drives along, transparently (saved in
+  the folder for saved data, separately for each driving model and for rain). With opponents, there is none.
 
-- **Turn back time:** hold B (on a gamepad: D-pad down) in a quick race with one player, also after a crash.
+- **Turn back time:** hold B (on a gamepad: D-pad down) in a race with one player, also after a crash.
   The race runs backwards for up to 20 seconds, and goes on from there. It gives no best time, medal or
   ghost any more then.
 
@@ -279,6 +282,7 @@ driving physics.
 | Change the camera | right shift | Y |
 | Horn | enter | X |
 | Pause, end the race | P, Esc | Start, Back |
+| Full screen or window, also in menus | F11 | |
 
 Everything can be changed in "Settings – Controls".
 

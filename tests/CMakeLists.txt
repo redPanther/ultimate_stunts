@@ -142,7 +142,7 @@ add_sim_test(traffic_serge --require-finish --time=400 --opponents=5 --skill=0.8
   cars/ferrarispider.conf tracks/serge.track)
 
 # All opponents with their characters: overtaking, blocking and barrel rolls.
-add_sim_test(characters_oleg_sup --require-finish --time=400 --opponents=5 --skill=0.83 --characters
+add_sim_test(characters_oleg_sup --require-finish --time=400 --opponents=6 --skill=0.83 --characters
   cars/ferrarispider.conf tracks/oleg_sup.track)
 
 # Random tracks that the computer player can drive.
@@ -168,6 +168,14 @@ add_test_conf(holiday)
 add_test(NAME holiday
   COMMAND holidaytest --conf=${CMAKE_CURRENT_BINARY_DIR}/holiday/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/holiday)
+
+# The statistics of every human driver.
+add_executable(driverstatstest driverstatstest.cpp)
+target_link_libraries(driverstatstest PRIVATE us_simulation)
+add_test_conf(driverstats)
+add_test(NAME driverstats
+  COMMAND driverstatstest --conf=${CMAKE_CURRENT_BINARY_DIR}/driverstats/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/driverstats)
 
 # Medals for good times, and the same speed with every frame rate.
 add_executable(medaltest medaltest.cpp)
@@ -220,6 +228,22 @@ add_test_conf(surface)
 add_test(NAME surface
   COMMAND surfacetest --conf=${CMAKE_CURRENT_BINARY_DIR}/surface/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/surface)
+
+# The roads of two tiles meet at the edge.
+add_executable(jointstest jointstest.cpp)
+target_link_libraries(jointstest PRIVATE us_simulation)
+add_test_conf(joints)
+add_test(NAME joints
+  COMMAND jointstest --conf=${CMAKE_CURRENT_BINARY_DIR}/joints/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/joints)
+
+# When a race is finished: direction, and missing parts of the track.
+add_executable(finishtest finishtest.cpp)
+target_link_libraries(finishtest PRIVATE us_simulation)
+add_test_conf(finish)
+add_test(NAME finish
+  COMMAND finishtest --conf=${CMAKE_CURRENT_BINARY_DIR}/finish/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/finish)
 
 # Rules and files of the career.
 add_executable(careertest careertest.cpp)
@@ -329,6 +353,14 @@ add_test(NAME tilelist
   COMMAND tilelisttest --conf=${CMAKE_CURRENT_BINARY_DIR}/tilelist/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tilelist)
 
+# The pictures for the scenery, in the track editor.
+add_executable(scenerypicturestest scenerypicturestest.cpp)
+target_link_libraries(scenerypicturestest PRIVATE us_trackedit)
+add_test_conf(scenerypictures)
+add_test(NAME scenerypictures
+  COMMAND scenerypicturestest --conf=${CMAKE_CURRENT_BINARY_DIR}/scenerypictures/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/scenerypictures)
+
 # The view of the track editor
 add_executable(editorcameratest editorcameratest.cpp)
 target_link_libraries(editorcameratest PRIVATE us_trackedit)
@@ -372,6 +404,15 @@ add_executable(brokenglasstest brokenglasstest.cpp)
 target_link_libraries(brokenglasstest PRIVATE us_graphics)
 add_test(NAME brokenglass COMMAND brokenglasstest)
 
+# The views inside a car, and the pictures of the cockpits.
+add_executable(cockpittest cockpittest.cpp ../ultimatestunts/gamecamera.cpp)
+target_include_directories(cockpittest PRIVATE ../ultimatestunts)
+target_link_libraries(cockpittest PRIVATE us_graphics)
+add_test_conf(cockpit)
+add_test(NAME cockpit
+  COMMAND cockpittest --conf=${CMAKE_CURRENT_BINARY_DIR}/cockpit/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/cockpit)
+
 # German and English, with every setting of the system.
 add_executable(languagetest languagetest.cpp)
 target_link_libraries(languagetest PRIVATE us_shared)
@@ -409,6 +450,14 @@ add_test(NAME performance
   COMMAND performancetest --conf=${CMAKE_CURRENT_BINARY_DIR}/performance/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/performance)
 
+# Grass and sand slow down every car.
+add_executable(groundtest groundtest.cpp)
+target_link_libraries(groundtest PRIVATE us_simulation)
+add_test_conf(ground)
+add_test(NAME ground
+  COMMAND groundtest --conf=${CMAKE_CURRENT_BINARY_DIR}/ground/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/ground)
+
 # Cars that roll back can drive on.
 add_executable(rollbacktest rollbacktest.cpp)
 target_link_libraries(rollbacktest PRIVATE us_simulation)
@@ -417,6 +466,22 @@ add_test(NAME rollback
   COMMAND rollbacktest --conf=${CMAKE_CURRENT_BINARY_DIR}/rollback/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rollback)
 
+# A car that lands on a tunnel doesn't fall through its roof.
+add_executable(tunnelrooftest tunnelrooftest.cpp)
+target_link_libraries(tunnelrooftest PRIVATE us_simulation)
+add_test_conf(tunnelroof)
+add_test(NAME tunnelroof
+  COMMAND tunnelrooftest --conf=${CMAKE_CURRENT_BINARY_DIR}/tunnelroof/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tunnelroof)
+
+# A hard landing damages a car, but a normal jump doesn't.
+add_executable(landingtest landingtest.cpp)
+target_link_libraries(landingtest PRIVATE us_simulation)
+add_test_conf(landing)
+add_test(NAME landing
+  COMMAND landingtest --conf=${CMAKE_CURRENT_BINARY_DIR}/landing/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/landing)
+
 # The sound of electric cars.
 add_executable(electrictest electrictest.cpp)
 target_link_libraries(electrictest PRIVATE us_simulation)
@@ -424,3 +489,19 @@ add_test_conf(electric)
 add_test(NAME electric
   COMMAND electrictest --conf=${CMAKE_CURRENT_BINARY_DIR}/electric/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/electric)
+
+# One can't drive through the parked cars.
+add_executable(parkedcartest parkedcartest.cpp)
+target_link_libraries(parkedcartest PRIVATE us_simulation)
+add_test_conf(parkedcar)
+add_test(NAME parkedcar
+  COMMAND parkedcartest --conf=${CMAKE_CURRENT_BINARY_DIR}/parkedcar/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/parkedcar)
+
+# The water stops the engine, and the car gets back to the road.
+add_executable(watertest watertest.cpp)
+target_link_libraries(watertest PRIVATE us_simulation)
+add_test_conf(water)
+add_test(NAME water
+  COMMAND watertest --conf=${CMAKE_CURRENT_BINARY_DIR}/water/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/water)

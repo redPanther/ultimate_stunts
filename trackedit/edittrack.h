@@ -59,6 +59,8 @@ protected:
 	void placeItem(unsigned int offset, const CString &item);
 	bool endsAtFinish(const CRoute &route) const;
 	void findMainRoute();
+	void makeCauseways(const CTRKFile &trk); //roads through the water of an imported track
+	void makeShores(); //of an imported track
 	void followTRKRoutes(const CTRKFile &file, CTrack::CCheckpoint start, int dir);
 	bool undoRoutingFromSplit(std::vector<CTrack::CCheckpoint> &splitpoints);
 	void trackTRKCorners(unsigned char terrain, unsigned char item,

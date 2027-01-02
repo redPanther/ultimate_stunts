@@ -24,7 +24,6 @@ private:
 		CString field;
 		CString value;
 		CString line;
-		CString metadata;
 	} d_data;
 
 	typedef std::vector<CString> CStringArray;
@@ -43,11 +42,9 @@ public:
 		const CString &section,
 		const CString &field,
 		const CString &value,
-		const CString &line,
-		const CString &metadata = "");
+		const CString &line);
 
 	CString find(CString section, CString field) const;
-	CString findMeta(CString section, CString field) const;
 
 	void set(CString, CString, CString);
 
@@ -73,9 +70,7 @@ public:
 	void setValue(const CString &, const CString &, const CString &);
 
 	CString getValue(const CString &section, const CString &field) const;
-	CString getMetaData(const CString &section, const CString &field) const;
 	std::vector<CString> getSections() const;
-	std::vector<CString> getSection(CString) const;
 	std::vector<CString> getFieldsInSection(CString) const;
 	bool setFilename(CString);
 	bool setArgs(int argc, char *argv[]);

@@ -53,10 +53,7 @@ public:
 	void sendToClient(const CMessageBuffer &b, unsigned int ID);
 	bool sendToClientNumber(const CMessageBuffer &b, unsigned int number); //false: it has left
 	bool canTakeChunk(unsigned int number); //only for the upload manager, in this thread
-	void sendToPlayer(const CMessageBuffer &b, unsigned int ID);
 	void sendToAll(const CMessageBuffer &b);
-	void sendToClient(const CString &s, unsigned int ID);
-	void sendToPlayer(const CString &s, unsigned int ID);
 	void sendToAll(const CString &s);
 
 	float getFPS() { return m_FPS; }

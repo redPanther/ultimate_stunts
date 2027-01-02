@@ -89,7 +89,8 @@ bool CHighlights::record(const CCar *driver)
 	}
 
 	const CCarRuleStatus &status = driver->m_RuleStatus;
-	if(status.state == CCarRuleStatus::eCrashed && !m_CrashShown && now > status.finishTime + 1.2)
+	const float crashTime = driver->m_Flooded ? WATER_FILL_TIME + 0.1 : 1.2; //first, the water rises in the windscreen
+	if(status.state == CCarRuleStatus::eCrashed && !m_CrashShown && now > status.finishTime + crashTime)
 	{
 		m_CrashShown = true;
 		m_Show = cut(m_Frames, status.finishTime - 1.6, now);

@@ -34,12 +34,14 @@ CMatrix mixOrientation(const CMatrix &a, const CMatrix &b, float f);
 class CGhost : public CSimulation
 {
 public:
-	CGhost(const CString &trackfile);
+	//show = false: only records the race. The settings can switch it off too
+	CGhost(const CString &trackfile, bool show = true);
 
 	void addHumanPlayer(unsigned int movObjID, const CObjectChoice &choice);
 
 	//Loads the ghost into the world, if there is one. The other objects have to be there.
-	void loadObject();
+	//It is only shown if the player drives alone: between real opponents, it is confusing.
+	void loadObject(bool timeTrial);
 
 	bool update() override;
 
@@ -47,7 +49,6 @@ public:
 	void goBack(float time);
 
 	bool isLoaded() const { return !m_Samples.empty(); }
-	float getTotalTime() const { return m_TotalTime; }
 
 protected:
 	struct SSample

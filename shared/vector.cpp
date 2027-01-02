@@ -137,11 +137,6 @@ CVector const &CVector::operator-=(CVector const &val)
 	return (*this);
 }
 
-float CVector::operator*(CVector const &val) const
-{
-	return dotProduct(val);
-}
-
 float CVector::dotProduct(CVector const &val) const
 {
 	return x * val.x + y * val.y + z * val.z;

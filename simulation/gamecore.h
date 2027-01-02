@@ -68,6 +68,9 @@ public:
 	bool m_TrackFailed = false; //the last one could not be loaded, for example because it is not finished
 	bool m_StuntMode;
 
+	//The next local games show the best race as a ghost car, if it is a time trial. Without it, a new best race is still saved
+	bool m_ShowGhost = true;
+
 	//The next local games are only to look at: they leave no replay, ghost or results
 	bool m_Demo = false;
 
@@ -130,6 +133,8 @@ public:
 		bool human = false, crashed = false;
 		float averageSpeed = 0.0, topSpeed = 0.0, impactSpeed = 0.0; //m/s
 		unsigned int numJumps = 0;
+		unsigned int place = 1;
+		float distance = 0.0; //m
 	};
 	const std::vector<SResult> &getResults() const { return m_LastResults; }
 

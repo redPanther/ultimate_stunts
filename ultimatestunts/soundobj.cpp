@@ -21,16 +21,6 @@
 
 #include <stdlib.h>
 
-#ifdef HAVE_LIBFMOD
-
-#ifdef FMOD_HEADER
-#include <fmod/fmod.h>
-#include <fmod/fmod_errors.h>
-#endif
-
-#endif
-
-
 #ifdef HAVE_LIBOPENAL
 
 #ifdef OPENAL_HEADER
@@ -73,13 +63,8 @@ CSoundObj::CSoundObj(int movingobjectID, bool looping)
 #endif
 }
 
-
 CSoundObj::~CSoundObj()
 {
-#ifdef HAVE_LIBFMOD
-	FSOUND_StopSound(m_Channel);
-#endif
-
 #ifdef HAVE_LIBOPENAL
 	alSourceStop(m_Source);
 	alDeleteSources(1, &m_Source);
@@ -89,24 +74,6 @@ CSoundObj::~CSoundObj()
 int CSoundObj::setSample(CSndSample *s)
 {
 	m_CurrentSample = s;
-
-#ifdef HAVE_LIBFMOD
-	m_Channel = s->attachToChannel(FSOUND_FREE);
-	m_OriginalFrequency = FSOUND_GetFrequency(m_Channel);
-	if(m_Looping)
-	{
-		FSOUND_SetLoopMode(m_Channel, FSOUND_LOOP_NORMAL);
-		setVolume(0); //initial volume
-		FSOUND_SetPaused(m_Channel, 0);
-	}
-	else
-	{
-		FSOUND_SetLoopMode(m_Channel, FSOUND_LOOP_OFF);
-		FSOUND_SetPaused(m_Channel, 1);
-	}
-
-	FSOUND_3D_SetMinMaxDistance(m_Channel, 10.0, 200.0);
-#endif
 
 #ifdef HAVE_LIBOPENAL
 	alSourceStop(m_Source); //otherwise, it can't get another sample
@@ -124,12 +91,6 @@ int CSoundObj::setSample(CSndSample *s)
 void CSoundObj::setPos(CVector p)
 {
 	m_Pos = p;
-#ifdef HAVE_LIBFMOD
-	float parr[] = {m_Pos.x, m_Pos.y, -m_Pos.z};
-	float varr[] = {m_Vel.x, m_Vel.y, -m_Vel.z};
-	//printf("Setting sound pos to (%f,%f,%f)\n", p.x, p.y, p.z);
-	FSOUND_3D_SetAttributes(m_Channel, parr, varr);
-#endif
 
 #ifdef HAVE_LIBOPENAL
 	alSource3f(m_Source, AL_POSITION, p.x, p.y, p.z);
@@ -139,11 +100,6 @@ void CSoundObj::setPos(CVector p)
 void CSoundObj::setVel(CVector v)
 {
 	m_Vel = v;
-#ifdef HAVE_LIBFMOD
-	float parr[] = {m_Pos.x, m_Pos.y, -m_Pos.z};
-	float varr[] = {m_Vel.x, m_Vel.y, -m_Vel.z};
-	FSOUND_3D_SetAttributes(m_Channel, parr, varr);
-#endif
 
 #ifdef HAVE_LIBOPENAL
 	alSource3f(m_Source, AL_VELOCITY, v.x, v.y, v.z);
@@ -154,11 +110,6 @@ void CSoundObj::setPosVel(CVector p, CVector v)
 {
 	m_Pos = p;
 	m_Vel = v;
-#ifdef HAVE_LIBFMOD
-	float parr[] = {m_Pos.x, m_Pos.y, -m_Pos.z};
-	float varr[] = {m_Vel.x, m_Vel.y, -m_Vel.z};
-	FSOUND_3D_SetAttributes(m_Channel, parr, varr);
-#endif
 
 #ifdef HAVE_LIBOPENAL
 	setPos(p);
@@ -168,11 +119,6 @@ void CSoundObj::setPosVel(CVector p, CVector v)
 
 void CSoundObj::setFrequency([[maybe_unused]] float f)
 {
-#ifdef HAVE_LIBFMOD
-	int freq = (int)(f * m_OriginalFrequency);
-	FSOUND_SetFrequency(m_Channel, freq);
-#endif
-
 #ifdef HAVE_LIBOPENAL
 	if(m_WorkaroundPitchBug)
 	{
@@ -188,10 +134,6 @@ void CSoundObj::setFrequency([[maybe_unused]] float f)
 void CSoundObj::setVolume(int v)
 {
 	m_Volume = v;
-
-#ifdef HAVE_LIBFMOD
-	FSOUND_SetVolume(m_Channel, v);
-#endif
 
 #ifdef HAVE_LIBOPENAL
 	alSourcef(m_Source, AL_GAIN, ((float)v) / 255.0);
@@ -211,20 +153,6 @@ int CSoundObj::getVolume() const
 
 void CSoundObj::playOnce()
 {
-#ifdef HAVE_LIBFMOD
-	if(m_CurrentSample == nullptr) return;
-
-	FSOUND_SetPaused(m_Channel, 1);
-	m_CurrentSample->attachToChannel(m_Channel);
-	FSOUND_SetCurrentPosition(m_Channel, 0);
-	FSOUND_SetLoopMode(m_Channel, FSOUND_LOOP_OFF);
-	FSOUND_SetPaused(m_Channel, 0);
-
-	//It seems that the state needs to be reloaded
-	setPosVel(m_Pos, m_Vel);
-	FSOUND_SetVolume(m_Channel, m_Volume);
-#endif
-
 #ifdef HAVE_LIBOPENAL
 	alSourcePlay(m_Source);
 	alSourcei(m_Source, AL_LOOPING, AL_FALSE);

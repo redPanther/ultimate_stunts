@@ -32,8 +32,11 @@ struct SStuntsTrack
 //Without folder and extension, and safe as the name of a file. Can be empty.
 CString getTrackName(const CString &filename);
 
-//The tracks in a .trk file, or in a .zip file with one or more of them
+//The tracks in a .trk or .tr2 file, or in a .zip file with one or more of them
 std::vector<SStuntsTrack> readStuntsTracks(const CString &filename);
+
+//What is missing or different in a track from Stunts Online, as a list for the player. Empty if nothing is
+CString getLeftOutText(const CTRKFile::SLeftOut &left);
 
 /*
 The best times of the original are in a .hig file with the same name as the track. The cars are different

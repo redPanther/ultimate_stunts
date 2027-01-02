@@ -19,12 +19,6 @@
 #include "timer.h"
 #include "world.h"
 
-CChatMessage::CChatMessage(const CString &str)
-{
-	m_SendTime = theWorld->m_LastTime;
-	m_Message = str;
-}
-
 CChatMessage::CChatMessage()
 {
 	m_SendTime = theWorld->m_LastTime;

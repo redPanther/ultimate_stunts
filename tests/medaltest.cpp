@@ -98,7 +98,27 @@ int main(int argc, char *argv[])
 
 	CMedals other;
 	check(medals.save(file) && other.load(file) && other.getMedal(track, car, "-sport", "") == eSilverMedal &&
-		fabsf(other.getKnownTimes(track, car, "-sport", "").gold - t.gold) < 0.005, "the same after saving and loading");
+			fabsf(other.getKnownTimes(track, car, "-sport", "").gold - t.gold) < 0.005,
+		"the same after saving and loading");
+
+	//Before the race, there is a warning if a car is too slow for a ramp
+	check(medals.isSuitable(track, "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", "cars/jeep.conf", "-sport", ""), "slow cars can drive on many tracks");
+	check(!medals.isSuitable("tracks/default.track", "cars/tford.conf", "-sport", "") && medals.isSuitable("tracks/default.track", car, "-sport", ""), "the slowest one can't drive on every track");
+	const CString hill = "tracks/hill.track", alfa = "cars/alfa6c_2500.conf";
+	check(!medals.isSuitable(hill, alfa, "-sport", "") && medals.isSuitable(hill, alfa, "-sport", "", 1.21, 1.08), "in the career, a tuned car can be suitable for more tracks");
+	check(!medals.isSuitable(hill, alfa, "-sport", "", 0.8), "and a damaged one isn't");
+
+	//Every driver has own medals, and the times are the same
+	check(medals.getMedal(track, car, "-sport", "", 2) == eNoMedal && medals.count(eSilverMedal, 2) == 0, "another driver has no medals");
+	medals.addTime(track, car, "-sport", "", t.gold, 2);
+	check(medals.getMedal(track, car, "-sport", "", 2) == eGoldMedal && medals.count(eGoldMedal, 2) == 1 &&
+			medals.getMedal(track, car, "-sport", "") == eSilverMedal,
+		"one driver doesn't change the medals of another one");
+	check(medals.save(file) && other.load(file) && other.getMedal(track, car, "-sport", "", 2) == eGoldMedal &&
+			other.getMedal(track, car, "-sport", "") == eSilverMedal,
+		"the same for two drivers after loading");
+	medals.removeDriver(2);
+	check(medals.count(eGoldMedal, 2) == 0 && medals.getMedal(track, car, "-sport", "") == eSilverMedal, "a driver is deleted");
 
 	//Another track with the same name
 	const CString copy = "tracks/copy.track";
@@ -113,8 +133,8 @@ int main(int argc, char *argv[])
 
 	{
 		CDataFile f(file, true);
-		for(const char *line : {"MEDALS 1", "a", "a\tb\tc\t1\tnan\t2\t3\t1", "a\tb\tc\t1\t1\t2\t3\t9", "a\tb\tc\t1\t3\t2\t1\t1", "d\tb\t-sport\t1\t1\t2\t3\t3"}) f.writel(line);
+		for(const char *line : {"MEDALS 1", "a", "a\tb\tc\t1\tnan\t2\t3\t1", "a\tb\tc\t1\t1\t2\t3\t9", "a\tb\tc\t1\t3\t2\t1\t1", "d\tb\t-sport\t1\t1\t2\t3\t3", "medal\t2\t9", "medal\t-2\t3", "e\tb\tc\t1\t3\t2\t1\t1", "medal\t2\t3"}) f.writel(line);
 	}
-	check(other.load(file) && other.getBestMedal("a", "c") == eNoMedal && other.getBestMedal("d", "-sport") == eGoldMedal, "a damaged file");
+	check(other.load(file) && other.getBestMedal("a", "c") == eNoMedal && other.getBestMedal("d", "-sport") == eGoldMedal && other.count(eGoldMedal, 2) == 0, "a damaged file");
 	return failures == 0 ? 0 : 1;
 }

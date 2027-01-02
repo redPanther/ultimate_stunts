@@ -110,19 +110,6 @@ CString CDataFile::useExtern()
 	return m_Filename;
 }
 
-CString getShortName(const CString &longname)
-{
-	int pos = longname.inStr(theFileControl->filecontroldatadir);
-	if(pos >= 0)
-		return longname.mid(pos + theFileControl->filecontroldatadir.length());
-
-	pos = longname.inStr(theFileControl->filecontrolsavedir);
-	if(pos >= 0)
-		return longname.mid(pos + theFileControl->filecontrolsavedir.length());
-
-	return "";
-}
-
 bool dataFileExists(const CString &filename, bool onlyLocal)
 {
 	if(onlyLocal)

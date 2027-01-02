@@ -40,6 +40,7 @@ public:
 
 	void start(unsigned int cup, const std::vector<SDriver> &drivers);
 	void stop() { m_Active = false; }
+	void setCar(unsigned int driver, const CString &car); //for the next races
 
 	void load(const CString &filename);
 	bool save(const CString &filename) const;

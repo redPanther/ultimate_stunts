@@ -18,6 +18,9 @@
 #ifndef COLLISIONDETECTOR_H
 #define COLLISIONDETECTOR_H
 
+//Time (s) until a car in the water is full. Less than the time that a race goes on after an accident
+#define WATER_FILL_TIME 2.7
+
 #include <vector> //STL vector template
 
 #include "material.h"
@@ -45,6 +48,9 @@ public:
 
 	//Height of the highest surface at a place: what is below it, doesn't get wet. Very low if there is nothing
 	float getRoofHeight(float x, float z);
+
+	//How deep a place is below the surface of the water, without its waves. Negative: not in the water
+	float getWaterDepth(const CVector &pos);
 
 	const CCollisionFace *getGroundFace(const CVector &pos);
 

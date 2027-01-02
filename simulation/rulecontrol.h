@@ -53,6 +53,9 @@ struct SRuleState
 		float lastTime = 0.0;
 	};
 	std::vector<SResetState> m_ResetStates; //for every car
+	std::vector<float> m_MissingTimes; //for every car: when it was told that a part of the track is missing
+
+	std::vector<float> m_WaterTimes; //for every car: when it fell into the water. Negative: it isn't there
 
 	bool m_BeforeStart = false; //true as long as t < 0
 	std::vector<CVector> m_PreviousCarPositions; //needed for accurate finish time checking
@@ -89,6 +92,10 @@ protected:
 
 	void reachRoute(CCarRuleStatus &status, unsigned int route, unsigned int tile);
 	void addPenaltytime(CCar *car, float t);
+	void addPenaltyDistance(CCar *car, float distance);
+	bool isTooMuch(float distance) const; //to leave out
+	void tellMissing(unsigned int movObjIndex, const CCar *car);
+	float getFinishDirection() const;
 
 	void finish(CCar *car);
 	bool checkFinished();
@@ -97,12 +104,13 @@ protected:
 		m_FinishX = 0, m_FinishY = 0, m_FinishH = 0, m_FinishRot = 0, m_FinishIndex = 0;
 
 	bool m_AllowReset;
+	bool m_WaterIsEnd; //of the race, in the style of 1990
 	std::vector<CDrivingLine> m_Lines; //of every route
 	bool isRightDirection(unsigned int route, const CVector &position, const CVector &forward);
 	float m_StuntTime;
+	void updateWater(unsigned int movObjIndex, CCar *car);
 	void updateCheckpoints(unsigned int movObjIndex, CCar *car);
 	void resetCar(unsigned int movObjIndex, CCar *car);
-
 };
 
 #endif

@@ -21,6 +21,7 @@
 
 CStaticReflection::CStaticReflection() : CReflection(), CTexture(nullptr)
 {
+	m_IsSky = true;
 }
 
 CStaticReflection::~CStaticReflection()
@@ -32,6 +33,7 @@ bool CStaticReflection::load(const CString &filename, const CParamList &list)
 	if(!CTexture::load(filename, list)) return false;
 
 	CReflection::m_Texture = CTexture::m_Texture;
+	m_Light = list.getValue("envcol", "1,1,1").toVector();
 
 	return true;
 }

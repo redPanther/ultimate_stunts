@@ -114,6 +114,12 @@ void CGameSettings::addKey(const CString &section, const char *field, const char
 		_("Press Enter or click, and then press the new key. Esc cancels."));
 }
 
+int CGameSettings::onResize(int x, int y, int w, int h)
+{
+	update();
+	return CSettingsMenu::onResize(x, y, w, h);
+}
+
 void CGameSettings::update()
 {
 	m_DefaultsLabel = _("Defaults");
@@ -233,7 +239,7 @@ void CGameSettings::update()
 	addOption("maximum", _("Maximum"), _("Everything at full quality, for fast graphics cards."));
 	if(getQuality() == "custom") addOption("custom", _("Custom"), _("You have changed single settings."));
 	const unsigned int fullscreen = m_Tabs.back().settings.size();
-	add(SSetting::eSwitch, "display", "fullscreen", "false", _("Full screen"));
+	add(SSetting::eSwitch, "display", "fullscreen", "false", _("Full screen"), _("F11 switches it everywhere, also in a race."));
 	add(SSetting::eChoice, "display", "resolution", "800x600", _("Resolution"));
 	if(getValue(m_Tabs.back().settings[fullscreen]) == "true")
 	{

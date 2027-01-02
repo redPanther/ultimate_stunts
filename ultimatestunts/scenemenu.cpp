@@ -31,9 +31,9 @@ static const SUIColor white(0.97, 0.98, 1.0), dark(0.07, 0.08, 0.10), steel(0.52
 void CSceneMenu::open()
 {
 	m_DroppedFile = "";
+	if(!m_StyleKey) m_Selected = eDrive; //with this key, the player hasn't left the menu
 	m_StyleKey = false;
 	m_OpenTime = m_LastInput = SDL_GetTicks();
-	if(m_Selected >= eNumItems) m_Selected = eDrive;
 }
 
 //Where the road is in the picture, see CSceneCamera::viewFromBehind. Relative to the height of the window
@@ -55,20 +55,20 @@ void CSceneMenu::updateAreas(float plateX, float plateY)
 	const float half = std::min(0.5f * w, 660.0f * u), middle = 0.5 * w;
 	const float board = std::min(190.0f * u, 0.52f * half);
 	for(int i = 0; i < 3; i++)
-		m_Areas[eQuickRace + i] = {middle + (i - 1) * (board + 7.0f * u), 0.755f * h, board, 62.0f * u};
+		m_Areas[eRace + i] = {middle + (i - 1) * (board + 7.0f * u), 0.755f * h, board, 62.0f * u};
 
 	//The post, the plate with the text, and the sign on top of each other; but not higher than the large sign
-	const float outer = half - 64.0 * u, inner = half - 176.0 * u, size = 88.0 * u, top = m_Areas[eQuickRace].y - 42.0 * u;
+	const float outer = half - 64.0 * u, inner = half - 176.0 * u, size = 88.0 * u, top = m_Areas[eRace].y - 42.0 * u;
 	auto roadside = [&](int item, float offset, float s)
 	{ m_Areas[item] = {middle + offset, std::min(getGround(offset) + 66.0f * u + 0.53f * s, top - 0.5f * s), s, s}; };
 	roadside(ePlayers, -outer, size);
-	roadside(eTrack, -inner, 0.84f * size);
-	roadside(eCar, inner, 0.84f * size);
+	roadside(eCar, -inner, 0.84f * size); //car and track are at the same sides as in the original
+	roadside(eTrack, inner, 0.84f * size);
 	roadside(eSettings, outer, size);
 
 	const float small = std::min(170.0f * u, 0.235f * w), row = small + 10.0 * u;
-	for(int i = 0; i < 4; i++)
-		m_Areas[eNetwork + i] = {middle + (i - 1.5f) * row, 31.0f * u, small, 30.0f * u};
+	for(int i = 0; i < 3; i++)
+		m_Areas[eReplay + i] = {middle + (i - 1.0f) * row, 31.0f * u, small, 30.0f * u};
 }
 
 int CSceneMenu::find(int x, int y) const
@@ -123,18 +123,17 @@ int CSceneMenu::onKeyPress(int key)
 
 	//What is next to the current one, in every direction: up, down, left, right
 	static const int next[eNumItems][4] = {
-		{eChampionship - 1, eReplay, eTrack, eCar}, //drive
-		{eQuickRace, eTrack, eChampionship, eCareer},
-		{eCareer, eDrive, eQuickRace, eChampionship},
-		{eChampionship, eCar, eCareer, eQuickRace},
-		{eQuickRace, eDrive, ePlayers, eDrive}, //track
-		{eQuickRace, eNetwork, eSettings, eTrack}, //players
-		{eChampionship, eDrive, eDrive, eSettings}, //car
-		{eChampionship, eExit, eCar, ePlayers}, //settings
-		{ePlayers, eNetwork, eExit, eReplay},
-		{eDrive, eReplay, eNetwork, eCredits},
+		{eChampionship - 1, eReplay, eCar, eTrack}, //drive
+		{eRace, eCar, eChampionship, eCareer},
+		{eCareer, eDrive, eRace, eChampionship},
+		{eChampionship, eTrack, eCareer, eRace},
+		{eChampionship, eDrive, eDrive, eSettings}, //track
+		{eRace, eReplay, eSettings, eCar}, //players
+		{eRace, eDrive, ePlayers, eDrive}, //car
+		{eChampionship, eExit, eTrack, ePlayers}, //settings
+		{ePlayers, eReplay, eExit, eCredits},
 		{eDrive, eCredits, eReplay, eExit},
-		{eSettings, eExit, eCredits, eNetwork}};
+		{eSettings, eExit, eCredits, eReplay}};
 	int direction = key == SDLK_UP ? 0 : (key == SDLK_DOWN ? 1 : (key == SDLK_LEFT ? 2 : (key == SDLK_RIGHT ? 3 : -1)));
 	if(direction >= 0) m_Selected = next[m_Selected][direction];
 	return WIDGET_REDRAW;
@@ -226,6 +225,13 @@ void CSceneMenu::drawPlate() const
 				uiRoundRect(x + field * (0.23 + 0.18 * col), y + 0.32 * h + 0.18 * field * row, 0.18 * field, 0.18 * field, 0.0, white);
 
 	uiTextFit(x + 0.5 * (field + w), a.y, 27.0 * s * u, m_Texts[eDrive].label, dark, w - field - 14.0 * u, eUICenter);
+
+	//What kind of race it is
+	const CString &info = m_Texts[eDrive].info;
+	if(info == "") return;
+	const float size = 13.0 * u, room = std::min(300.0f * u, 0.55f * m_W), iw = std::min(uiTextWidth(info, size), room) + 20.0f * u, iy = a.y - 0.5 * a.h - 21.0 * u;
+	uiRoundRect(a.x - 0.5 * iw, iy - 10.0 * u, iw, 20.0 * u, 6.0 * u, SUIColor(0.04, 0.05, 0.07, 0.82));
+	uiTextFit(a.x, iy, size, info, white, room, eUICenter);
 }
 
 //A cable with colored lamps, that hangs between some points
@@ -261,7 +267,7 @@ static void drawLights(float x0, float x1, float y)
 void CSceneMenu::drawGantry() const
 {
 	const float u = uiUnit();
-	const SArea &first = m_Areas[eQuickRace], &last = m_Areas[eChampionship];
+	const SArea &first = m_Areas[eRace], &last = m_Areas[eChampionship];
 	const float x0 = first.x - 0.5 * first.w - 26.0 * u, x1 = last.x + 0.5 * last.w + 26.0 * u, y = first.y;
 
 	//Two posts beside the road, and a framework between them
@@ -281,7 +287,7 @@ void CSceneMenu::drawGantry() const
 	uiRoundRect(x0 - 5.0 * u, low - 3.0 * u, x1 - x0 + 10.0 * u, 6.0 * u, 2.0 * u, steel);
 	uiRoundRect(x0 - 5.0 * u, high - 3.0 * u, x1 - x0 + 10.0 * u, 6.0 * u, 2.0 * u, steel);
 
-	for(int item = eQuickRace; item <= eChampionship; item++)
+	for(int item = eRace; item <= eChampionship; item++)
 	{
 		const SArea &a = m_Areas[item];
 		const bool selected = item == m_Selected;
@@ -431,7 +437,7 @@ int CSceneMenu::onRedraw()
 	//The far ones first
 	for(int item : {eTrack, eCar, ePlayers, eSettings}) drawRoadSign(item);
 	drawPlate();
-	for(int item = eNetwork; item <= eExit; item++) drawSmall(item);
+	for(int item = eReplay; item <= eExit; item++) drawSmall(item);
 	uiHazardStripes(0, 0, m_W, 8.0 * u);
 
 	//Out of the dark

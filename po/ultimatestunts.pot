@@ -24,12 +24,6 @@ msgid "  Please visit www.ultimatestunts.nl"
 msgstr ""
 
 #, c-format
-msgid " [%d player selected]"
-msgid_plural " [%d players selected]"
-msgstr[0] ""
-msgstr[1] ""
-
-#, c-format
 msgid " [Joining game on server %s]"
 msgstr ""
 
@@ -60,11 +54,23 @@ msgid "%.1f s in the air"
 msgstr ""
 
 #, c-format
+msgid "%d objects are missing"
+msgstr ""
+
+#, c-format
 msgid "%d of these tracks already exist. Overwrite them?"
 msgstr ""
 
 #, c-format
 msgid "%d points"
+msgstr ""
+
+#, c-format
+msgid "%d road parts are missing"
+msgstr ""
+
+#, c-format
+msgid "%d road parts look different"
 msgstr ""
 
 #, c-format
@@ -105,9 +111,6 @@ msgstr ""
 msgid "3D pictures in the menu"
 msgstr ""
 
-msgid "<press a key>"
-msgstr ""
-
 msgid "A computer player is testing the track..."
 msgstr ""
 
@@ -126,13 +129,20 @@ msgstr ""
 msgid "Adaptive"
 msgstr ""
 
-msgid "Add a player"
-msgstr ""
-
 msgid "Advertisement flag"
 msgstr ""
 
+#, c-format
+msgid "Against %s"
+msgstr ""
+
+msgid "Against the opponents"
+msgstr ""
+
 msgid "Air spin"
+msgstr ""
+
+msgid "All places are taken"
 msgstr ""
 
 msgid "All tracks"
@@ -154,9 +164,6 @@ msgid "Anonymous"
 msgstr ""
 
 msgid "Anti-aliasing. Works after restarting the game."
-msgstr ""
-
-msgid "Apply"
 msgstr ""
 
 msgid "Applying the new value failed"
@@ -186,6 +193,10 @@ msgstr ""
 msgid "At high speeds, the view gets wider, and you hear the wind."
 msgstr ""
 
+#, c-format
+msgid "At most %d drivers can use this computer"
+msgstr ""
+
 msgid "At the start, and when nobody uses the menu."
 msgstr ""
 
@@ -202,9 +213,6 @@ msgid "Back on the road"
 msgstr ""
 
 msgid "Back to the road"
-msgstr ""
-
-msgid "Background image file:"
 msgstr ""
 
 msgid "Background size"
@@ -266,6 +274,9 @@ msgstr ""
 msgid "Blocked pipe"
 msgstr ""
 
+msgid "Blocked pipe, for a causeway"
+msgstr ""
+
 msgid "Both work at the same time."
 msgstr ""
 
@@ -293,6 +304,9 @@ msgstr ""
 msgid "Bridge body on horizontal ground"
 msgstr ""
 
+msgid "Bridge body on horizontal ground, for a causeway"
+msgstr ""
+
 msgid "Bridge road (for solid bridge)"
 msgstr ""
 
@@ -315,9 +329,6 @@ msgid "Bronze"
 msgstr ""
 
 msgid "Buildings and plants"
-msgstr ""
-
-msgid "But my jumps are nicer."
 msgstr ""
 
 #, c-format
@@ -366,13 +377,22 @@ msgstr ""
 msgid "Car color:"
 msgstr ""
 
+msgid "Car park"
+msgstr ""
+
 msgid "Car radio"
 msgstr ""
 
 msgid "Career"
 msgstr ""
 
+msgid "Causeway"
+msgstr ""
+
 msgid "Championship"
+msgstr ""
+
+msgid "Change"
 msgstr ""
 
 msgid "Change scenery settings"
@@ -417,13 +437,28 @@ msgstr ""
 msgid "Changes the pitch of passing cars."
 msgstr ""
 
+msgid "Channel"
+msgstr ""
+
 msgid "Choose a car color"
+msgstr ""
+
+msgid "Choose another driver first: somebody has to drive"
+msgstr ""
+
+msgid "Choose the background"
+msgstr ""
+
+msgid "Choose the clouds"
 msgstr ""
 
 msgid "Christmas"
 msgstr ""
 
 msgid "Church"
+msgstr ""
+
+msgid "City"
 msgstr ""
 
 msgid "City at night"
@@ -435,10 +470,40 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
+msgid "Click in the view to add the tile to what is there (Insert)"
 msgstr ""
 
-msgid "Click: move   Click again: place   R: rotate   A: automatic (on)   Tab: other tile   Del: delete"
+msgid "Click in the view to delete something (X)"
+msgstr ""
+
+msgid "Click in the view to lower the land (Shift + Page down)"
+msgstr ""
+
+msgid "Click in the view to place the tile (Enter)"
+msgstr ""
+
+msgid "Click in the view to raise the land (Shift + Page up)"
+msgstr ""
+
+msgid "Click: delete   Esc: back to placing tiles"
+msgstr ""
+
+msgid "Click: leaves the race. Page up: one place forward"
+msgstr ""
+
+msgid "Click: lower the land   Esc: back to placing tiles"
+msgstr ""
+
+msgid "Click: place   R: rotate   A: automatic (off)   C: take this tile   X: delete   0-9: common tiles"
+msgstr ""
+
+msgid "Click: place   R: rotate   A: automatic (on)   C: take this tile   X: delete   0-9: common tiles"
+msgstr ""
+
+msgid "Click: raise the land   Esc: back to placing tiles"
+msgstr ""
+
+msgid "Click: the first driver starts here"
 msgstr ""
 
 msgid "Cliff road"
@@ -483,7 +548,7 @@ msgstr ""
 msgid "Cloud and background color:"
 msgstr ""
 
-msgid "Cloud image file:"
+msgid "Clouds"
 msgstr ""
 
 msgid "Cloudy"
@@ -556,6 +621,9 @@ msgstr ""
 msgid "Cork left/right"
 msgstr ""
 
+msgid "Cork left/right, for a causeway"
+msgstr ""
+
 msgid "Corkscrew"
 msgstr ""
 
@@ -583,6 +651,9 @@ msgstr ""
 msgid "Corkscrew bridge right 4"
 msgstr ""
 
+msgid "Corner of a channel"
+msgstr ""
+
 msgid "Corners"
 msgstr ""
 
@@ -605,6 +676,9 @@ msgid "Crenellation"
 msgstr ""
 
 msgid "Crenellation corner"
+msgstr ""
+
+msgid "Crossing of channels"
 msgstr ""
 
 msgid "Crossroad"
@@ -634,6 +708,10 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
+#, c-format
+msgid "Delete %s, with the career, medals and statistics?"
+msgstr ""
+
 msgid "Delete this player"
 msgstr ""
 
@@ -647,6 +725,9 @@ msgid "Demo race"
 msgstr ""
 
 msgid "Dents need modern lighting."
+msgstr ""
+
+msgid "Desert"
 msgstr ""
 
 msgid "Device"
@@ -673,6 +754,9 @@ msgstr ""
 msgid "Display lists"
 msgstr ""
 
+msgid "Distance"
+msgstr ""
+
 msgid "Do you really want to give up?"
 msgstr ""
 
@@ -688,6 +772,9 @@ msgstr ""
 msgid "Drive"
 msgstr ""
 
+msgid "Drive anyway?"
+msgstr ""
+
 msgid "Drive on"
 msgstr ""
 
@@ -695,6 +782,9 @@ msgid "Drive on this track now (key T)"
 msgstr ""
 
 msgid "Drive!"
+msgstr ""
+
+msgid "Drivers"
 msgstr ""
 
 msgid "Driving physics"
@@ -728,6 +818,12 @@ msgid "Elevated highway road, entrance"
 msgstr ""
 
 msgid "Empty"
+msgstr ""
+
+msgid "End of a causeway"
+msgstr ""
+
+msgid "End of a channel"
 msgstr ""
 
 msgid "End the race"
@@ -805,6 +901,9 @@ msgstr ""
 msgid "Expert"
 msgstr ""
 
+msgid "F11 switches it everywhere, also in a race."
+msgstr ""
+
 msgid "Farm house"
 msgstr ""
 
@@ -852,8 +951,14 @@ msgstr ""
 msgid "For slow computers."
 msgstr ""
 
+msgid "Forest lake"
+msgstr ""
+
 #, c-format
 msgid "Frame rate: %.1f FPS"
+msgstr ""
+
+msgid "Free"
 msgstr ""
 
 msgid "From packages"
@@ -952,6 +1057,9 @@ msgstr ""
 msgid "Hard"
 msgstr ""
 
+msgid "Heaped clouds"
+msgstr ""
+
 #, c-format
 msgid "Hello, world!\n"
 msgstr ""
@@ -986,6 +1094,9 @@ msgstr ""
 msgid "Highway road, jump"
 msgstr ""
 
+msgid "Hills and a lake"
+msgstr ""
+
 msgid "Hiscore: all cars"
 msgstr ""
 
@@ -1011,9 +1122,6 @@ msgstr ""
 msgid "How did you do that?"
 msgstr ""
 
-msgid "Human   "
-msgstr ""
-
 msgid "I had it under control. Almost."
 msgstr ""
 
@@ -1035,7 +1143,7 @@ msgstr ""
 msgid "Import cars (.zip), also of the original Stunts (.res)"
 msgstr ""
 
-msgid "Import tracks (.zip), also of the original Stunts (.trk)"
+msgid "Import tracks (.zip, .trk, .tr2)"
 msgstr ""
 
 #, c-format
@@ -1068,7 +1176,14 @@ msgstr ""
 msgid "Intel i815 workaround"
 msgstr ""
 
+msgid "It is damaged and has less power; a repair could help."
+msgstr ""
+
 msgid "It is not possible to drive on from here"
+msgstr ""
+
+#, c-format
+msgid "Its top speed is %d km/h, and many ramps need at least 120 km/h."
 msgstr ""
 
 msgid "Joe's restaurant"
@@ -1086,10 +1201,16 @@ msgstr ""
 msgid "Jump 1"
 msgstr ""
 
+msgid "Jump 1, for a causeway"
+msgstr ""
+
 msgid "Jump 2 (jump without ground below)"
 msgstr ""
 
 msgid "Jumps"
+msgstr ""
+
+msgid "Jumps / wrecked cars"
 msgstr ""
 
 msgid "Just you wait!"
@@ -1224,9 +1345,6 @@ msgstr ""
 msgid "Lower"
 msgstr ""
 
-msgid "Lower the land (Shift + Page down)"
-msgstr ""
-
 msgid "Manual"
 msgstr ""
 
@@ -1274,6 +1392,9 @@ msgstr ""
 msgid "Mountain cup"
 msgstr ""
 
+msgid "Mountains"
+msgstr ""
+
 msgid "Moving clouds, sun and stars. Needs modern lighting."
 msgstr ""
 
@@ -1310,13 +1431,19 @@ msgstr ""
 msgid "Narrow corner (Ice)"
 msgstr ""
 
-msgid "Network game"
+msgid "Network"
 msgstr ""
 
 msgid "New"
 msgstr ""
 
 msgid "New Year"
+msgstr ""
+
+msgid "New driver"
+msgstr ""
+
+msgid "New opponent"
 msgstr ""
 
 msgid "New personal best!"
@@ -1363,6 +1490,9 @@ msgid "Not possible: only grass, shores and straight roads can become slopes"
 msgstr ""
 
 msgid "Not possible: this would be deeper than the water"
+msgstr ""
+
+msgid "Not started yet"
 msgstr ""
 
 msgid "Now"
@@ -1416,7 +1546,7 @@ msgstr ""
 msgid "Only very hard collisions wreck the car."
 msgstr ""
 
-msgid "Opponents"
+msgid "Open"
 msgstr ""
 
 #, c-format
@@ -1439,6 +1569,12 @@ msgid "POWER GEAR"
 msgstr ""
 
 msgid "Palm tree"
+msgstr ""
+
+msgid "Parked car, Countach"
+msgstr ""
+
+msgid "Parked car, Porsche 911"
 msgstr ""
 
 msgid "Pause"
@@ -1465,6 +1601,19 @@ msgstr ""
 msgid "Pipe entrance"
 msgstr ""
 
+msgid "Pipe entrance, for a causeway"
+msgstr ""
+
+msgid "Pipe, for a causeway"
+msgstr ""
+
+msgid "Place"
+msgstr ""
+
+#, c-format
+msgid "Place %d"
+msgstr ""
+
 #, c-format
 msgid "Place %d! Prize money: %s. For your stunts: %s."
 msgstr ""
@@ -1480,19 +1629,13 @@ msgstr ""
 msgid "Player %s was refused"
 msgstr ""
 
-msgid "Player type: "
-msgstr ""
-
-msgid "Players"
-msgstr ""
-
-msgid "Players menu:"
-msgstr ""
-
 msgid "Please press a button of a gamepad here."
 msgstr ""
 
 msgid "Points for jumps, rolls, loopings and drifts."
+msgstr ""
+
+msgid "Pond"
 msgstr ""
 
 msgid "Power"
@@ -1519,6 +1662,9 @@ msgstr ""
 msgid "Professional league"
 msgstr ""
 
+msgid "Profile"
+msgstr ""
+
 msgid "Programmers:"
 msgstr ""
 
@@ -1537,9 +1683,6 @@ msgstr ""
 msgid "Pyramid wall"
 msgstr ""
 
-msgid "Quick race"
-msgstr ""
-
 msgid "Race"
 msgstr ""
 
@@ -1555,13 +1698,16 @@ msgstr ""
 msgid "Raise"
 msgstr ""
 
-msgid "Raise the land (Shift + Page up)"
-msgstr ""
-
 msgid "Ramp of a bridge"
 msgstr ""
 
+msgid "Ramp of a bridge, for a causeway"
+msgstr ""
+
 msgid "Ramp of a solid bridge"
+msgstr ""
+
+msgid "Ramp of a solid bridge, for a causeway"
 msgstr ""
 
 msgid "Random"
@@ -1604,6 +1750,9 @@ msgid "Reflections: all cars"
 msgstr ""
 
 msgid "Reflections: all sides"
+msgstr ""
+
+msgid "Rename"
 msgstr ""
 
 #, c-format
@@ -1652,6 +1801,12 @@ msgstr ""
 msgid "Rotate"
 msgstr ""
 
+msgid "Rotate the tile (R)"
+msgstr ""
+
+msgid "Rules"
+msgstr ""
+
 msgid "Running a game"
 msgstr ""
 
@@ -1685,6 +1840,9 @@ msgid "Season: summer"
 msgstr ""
 
 msgid "Season: winter"
+msgstr ""
+
+msgid "See you on the next straight!"
 msgstr ""
 
 msgid "Select"
@@ -1806,6 +1964,9 @@ msgstr ""
 msgid "Slalom barrier"
 msgstr ""
 
+msgid "Slalom barrier, for a causeway"
+msgstr ""
+
 msgid "Slow motion"
 msgstr ""
 
@@ -1830,6 +1991,9 @@ msgstr ""
 msgid "Smooth textures"
 msgstr ""
 
+msgid "Snowy mountains"
+msgstr ""
+
 msgid "Soft"
 msgstr ""
 
@@ -1851,8 +2015,14 @@ msgstr ""
 msgid "Sparks, dents, skid marks"
 msgstr ""
 
+msgid "Splash!"
+msgstr ""
+
 #, c-format
 msgid "Split %d: %s"
+msgstr ""
+
+msgid "Split of a channel"
 msgstr ""
 
 msgid "Sport"
@@ -1882,6 +2052,9 @@ msgstr ""
 msgid "Start!"
 msgstr ""
 
+msgid "Starting grid"
+msgstr ""
+
 msgid "Status: "
 msgstr ""
 
@@ -1897,7 +2070,16 @@ msgstr ""
 msgid "Straight and horizontal road (Dirt)"
 msgstr ""
 
+msgid "Straight and horizontal road (Dirt), for a causeway"
+msgstr ""
+
 msgid "Straight and horizontal road (Ice)"
+msgstr ""
+
+msgid "Straight and horizontal road (Ice), for a causeway"
+msgstr ""
+
+msgid "Straight and horizontal road, for a causeway"
 msgstr ""
 
 msgid "Strength of the opponents"
@@ -1957,6 +2139,9 @@ msgid "The car brakes early, and helps you to steer."
 msgstr ""
 
 msgid "The car brakes when it is too fast for the next corner."
+msgstr ""
+
+msgid "The computer tests the track with this car..."
 msgstr ""
 
 msgid "The default. For most computers with a graphics card."
@@ -2038,6 +2223,9 @@ msgstr ""
 msgid "There are no times in this file"
 msgstr ""
 
+msgid "There are too many players already"
+msgstr ""
+
 msgid "There is no car and no track in this file"
 msgstr ""
 
@@ -2046,6 +2234,9 @@ msgstr ""
 
 #, c-format
 msgid "There is no way from the start to the finish: %s"
+msgstr ""
+
+msgid "There is somebody with this name already"
 msgstr ""
 
 msgid "There must be a complete route from the start to the finish first."
@@ -2059,6 +2250,14 @@ msgstr ""
 
 #, c-format
 msgid "This car can't be read: %s"
+msgstr ""
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. Different in %s: %s"
+msgstr ""
+
+#, c-format
+msgid "This game can't do everything that Stunts Online can. These tracks are simpler here: %s"
 msgstr ""
 
 msgid "This league is still closed. You need a place among the first three in three events of the league before it."
@@ -2079,6 +2278,10 @@ msgstr ""
 msgid "This tile package needs a newer version of the game"
 msgstr ""
 
+#, c-format
+msgid "This track is probably too difficult for this car: %s. Even the computer doesn't reach the finish with it."
+msgstr ""
+
 msgid "Tiles"
 msgstr ""
 
@@ -2095,7 +2298,16 @@ msgstr ""
 msgid "Time of day"
 msgstr ""
 
+msgid "Time trial"
+msgstr ""
+
 msgid "Tire grip"
+msgstr ""
+
+msgid "Too much of the track is missing"
+msgstr ""
+
+msgid "Too slow!"
 msgstr ""
 
 msgid "Top speed"
@@ -2137,6 +2349,9 @@ msgstr ""
 msgid "Trench entrance"
 msgstr ""
 
+msgid "Tropical coast"
+msgstr ""
+
 msgid "Tune the engine"
 msgstr ""
 
@@ -2168,6 +2383,9 @@ msgid "Update all sides in every frame."
 msgstr ""
 
 msgid "Uses shaders for better light and shadows."
+msgstr ""
+
+msgid "Veil clouds"
 msgstr ""
 
 msgid "Vertical sync"
@@ -2230,6 +2448,9 @@ msgstr ""
 msgid "Water edge 3"
 msgstr ""
 
+msgid "Water edge 4"
+msgstr ""
+
 msgid "Weather"
 msgstr ""
 
@@ -2290,6 +2511,9 @@ msgstr ""
 msgid "Wide corner, mid section (Dirt)"
 msgstr ""
 
+msgid "Wins"
+msgstr ""
+
 msgid "With headlights."
 msgstr ""
 
@@ -2297,6 +2521,12 @@ msgid "With modern lighting."
 msgstr ""
 
 msgid "Without modern lighting."
+msgstr ""
+
+msgid "Won : lost"
+msgstr ""
+
+msgid "Won championships"
 msgstr ""
 
 msgid "World cup"
@@ -2345,9 +2575,6 @@ msgstr ""
 msgid "You start your career with %s. First, buy a car!"
 msgstr ""
 
-msgid "Your car"
-msgstr ""
-
 msgid "Your car is too badly damaged. Have it repaired in the garage."
 msgstr ""
 
@@ -2363,22 +2590,35 @@ msgstr ""
 msgid "Z-buffer"
 msgstr ""
 
-msgid "always takes too many risks"
-msgstr ""
-
-msgid "can't jump without a barrel roll"
+msgid "checkpoints and laps"
 msgstr ""
 
 msgid "complete"
 msgstr ""
 
-msgid "doesn't let anybody pass"
+#, c-format
+msgid "controls of player %d"
 msgstr ""
 
-msgid "drives cleanly and never makes mistakes"
+msgid "for other players"
+msgstr ""
+
+msgid "hills are lower or flat"
 msgstr ""
 
 msgid "in use"
+msgstr ""
+
+msgid "is fast on flat roads, but afraid of heights"
+msgstr ""
+
+msgid "is good in corners, but careful on straight roads"
+msgstr ""
+
+msgid "is the best of all, and knows it"
+msgstr ""
+
+msgid "loves full speed and barrel rolls, but no corners"
 msgstr ""
 
 msgid "not connected"
@@ -2396,6 +2636,12 @@ msgstr ""
 
 #, c-format
 msgid "route with %d parts"
+msgstr ""
+
+msgid "sand, snow, ice or asphalt beside the road"
+msgstr ""
+
+msgid "still practises, and takes many corners too fast"
 msgstr ""
 
 msgid "the route is not complete"

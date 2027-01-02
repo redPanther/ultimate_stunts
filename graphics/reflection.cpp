@@ -41,7 +41,7 @@ void CReflection::enable(const SGraphicSettings *settings)
 	glEnable(GL_TEXTURE_GEN_T);
 	glTexGeni(GL_S, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);
 	glTexGeni(GL_T, GL_TEXTURE_GEN_MODE, GL_SPHERE_MAP);
-	GLfloat newambient[] = {1.0, 1.0, 1.0, 1.0};
+	const GLfloat newambient[] = {m_Light.x, m_Light.y, m_Light.z, 1.0};
 	glGetFloatv(GL_LIGHT_MODEL_AMBIENT, oldambient);
 	glLightModelfv(GL_LIGHT_MODEL_AMBIENT, newambient);
 

@@ -612,7 +612,7 @@ void CGameCore::resetGame()
 			if(m_Demo) break;
 			m_Recorder = new CReplayer(m_PCtrl);
 			m_Simulations.push_back(m_Recorder);
-			m_Ghost = new CGhost(m_TrackFile);
+			m_Ghost = new CGhost(m_TrackFile, m_ShowGhost);
 			m_Simulations.push_back(m_Ghost);
 		}
 		break;
@@ -681,7 +681,7 @@ bool CGameCore::loadMovObjData()
 		printf("Error while loading moving objects\n");
 		return false;
 	}
-	if(m_Ghost != nullptr && !theWorld->m_StuntMode) m_Ghost->loadObject();
+	if(m_Ghost != nullptr && !theWorld->m_StuntMode) m_Ghost->loadObject(m_Players.size() == 1);
 	for(const CPlayer *p : m_Players)
 	{
 		CMovingObject *mo = theWorld->getMovingObject(p->m_MovingObjectId);
@@ -753,6 +753,8 @@ void CGameCore::collectHiscoreData(bool saveHiscore)
 				result.topSpeed = race.topSpeed;
 				result.impactSpeed = race.impactSpeed;
 				result.numJumps = race.numJumps;
+				result.place = race.place;
+				result.distance = race.distance;
 				m_LastResults.push_back(result);
 			}
 

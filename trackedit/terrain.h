@@ -45,6 +45,27 @@ struct SLandHeights
 //The tile at x, z has the number z + width * x
 std::vector<SLandHeights> getLandHeights(CEditTrack &track, CDataManager &manager);
 
+/*
+What the player sees at a place: the number of the highest tile there that isn't only land, or of the land if there is
+nothing else. At the height of the cursor if possible. -1: nothing at all
+*/
+int findTileAt(CEditTrack &track, CDataManager &manager, int x, int z, int height);
+
+//Removes what findTileAt finds, with everything else at the same height. Land stays, or comes instead, so there are no
+//holes. Returns false, and changes nothing, if there is only land.
+bool clearPlace(CEditTrack &track, CDataManager &manager, int x, int z, int height);
+
+class CClearAction : public CAction
+{
+public:
+	CClearAction(int x, int z, int height) : m_X(x), m_Z(z), m_Height(height) {}
+	bool doAction(CEditTrack *track) const override;
+	CAction *copy() const override { return new CClearAction(*this); }
+
+private:
+	int m_X, m_Z, m_Height;
+};
+
 class CTerrainAction : public CAction
 {
 public:
