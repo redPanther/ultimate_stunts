@@ -35,6 +35,7 @@ This will be version 1.1.0.
 - **A cockpit for the Ferrari F40 too:** a board with grey felt, two fenders in the color of your car, a wheel that turns, and an open gate for the gears. Its knob moves through the gate when the gear changes, as in the original Stunts, and the turbo meter follows the gas.
 - **A cockpit for the Porsche 928:** the two round headlights in the bonnet, all meters in one wide oval, a wheel with four spokes, and doors with the checkered "Pasha" cloth of the seventies.
 - **A cockpit for the Jeep,** like an old one: a board of metal in the color of your car, a thin wheel with spokes of wire, a flat bonnet, and a second lever for four driven wheels.
+- **A cockpit for the T Ford** with wood and brass: two lamps and a thermometer on the radiator in front of you, and a lever for the gas under the wheel, because these cars had no pedal for it. It moves with your gas.
 - **Two views inside the car:** the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them. Cars without a cockpit for wide screens still show only the gauges there.
 - A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
 - A new song in the car radio, "Race against the machine".

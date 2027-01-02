@@ -89,6 +89,7 @@ bool CWideCockpit::load(const CString &name)
 	m_Speed = loadNeedle(conf, "speed");
 	m_Engine = loadNeedle(conf, "engine");
 	m_Boost = loadNeedle(conf, "boost");
+	m_Throttle = loadNeedle(conf, "throttle");
 
 	const CVector wheel = conf.getValue("wheel", "pos").toVector();
 	m_WheelX = wheel.x;
@@ -179,16 +180,19 @@ void CWideCockpit::moveKnob(float distance, int gear)
 void CWideCockpit::updateTime(const SState &state)
 {
 	const float passed = state.time - m_LastTime;
-	const float wanted = state.crashed ? 0.0 : std::clamp(state.gas, 0.0f, 1.0f) * std::clamp(state.engine * 30.0 / (M_PI * 5000.0), 0.0, 1.0);
+	const float gas = state.crashed ? 0.0 : std::clamp(state.gas, 0.0f, 1.0f);
+	const float wanted = gas * std::clamp(state.engine * 30.0 / (M_PI * 5000.0), 0.0, 1.0);
 	m_LastTime = state.time;
 	if(passed < 0.0 || passed > 2.0) //a new race, or a jump in time
 	{
 		moveKnob(100.0, state.gear);
 		m_BoostValue = wanted;
+		m_ThrottleValue = gas;
 		return;
 	}
 	moveKnob(0.35 * passed, state.gear);
 	m_BoostValue += (1.0 - expf(-passed / (wanted > m_BoostValue ? 0.35 : 0.12))) * (wanted - m_BoostValue);
+	m_ThrottleValue += (1.0 - expf(-passed / 0.07)) * (gas - m_ThrottleValue);
 }
 
 void CWideCockpit::drawBlock(const SGrid &g, float x, float y, float size, const SUIColor &color) const
@@ -211,6 +215,39 @@ void CWideCockpit::drawNeedle(const SGrid &g, const SNeedle &n, float value) con
 	uiPolygon({x + a * c, y - a * s, x + length * s + b * c, y + length * c - b * s, x + length * s - b * c, y + length * c + b * s, x - a * c, y + a * s}, n.color);
 	const float r = 0.10 * std::min(length, 0.095f * g.unit);
 	uiRoundRect(x - r, y - r, 2.0 * r, 2.0 * r, r, SUIColor(0.20, 0.20, 0.21));
+}
+
+void CWideCockpit::drawLever(const SGrid &g, const SNeedle &n, float value) const
+{
+	if(n.length <= 0.0) return;
+	const float angle = n.angle0 + (n.angle1 - n.angle0) * std::clamp(value / n.max, 0.0f, 1.0f), s = sinf(angle), c = cosf(angle);
+	const SUIColor edge(0.55 * n.color.r, 0.55 * n.color.g, 0.55 * n.color.b), dark(0.07, 0.065, 0.06), shine(0.43, 0.42, 0.40);
+	const float r = 0.0115, kx = n.x + n.length * s, ky = n.y + n.length * c;
+	if(m_Retro)
+	{
+		const float step = g.pixel / g.unit;
+		for(float l = 0.0; l < n.length; l += step)
+		{
+			if(r > 4.0 * step) drawBlock(g, n.x + l * s + step * c, n.y + l * c - step * s, 1.0, edge);
+			drawBlock(g, n.x + l * s, n.y + l * c, 1.0, n.color);
+		}
+		const int size = int(r / step + 0.5);
+		for(int y = -size; y <= size; y++)
+			for(int x = -size; x <= size; x++)
+				if(x * x + y * y <= size * size + 1) drawBlock(g, kx + x * step, ky + y * step, 1.0, x < 0 && y > 0 && x * x + y * y < 5 ? shine : dark);
+		return;
+	}
+	auto bar = [&](float half, float shift, const SUIColor &color)
+	{
+		const float x0 = g.middle + (n.x + shift * c) * g.unit, y0 = (n.y - shift * s) * g.unit, x1 = x0 + n.length * s * g.unit, y1 = y0 + n.length * c * g.unit, w = half * g.unit;
+		uiPolygon({x0 + w * c, y0 - w * s, x1 + w * c, y1 - w * s, x1 - w * c, y1 + w * s, x0 - w * c, y0 + w * s}, color);
+	};
+	auto disc = [&](float x, float y, float radius, const SUIColor &color)
+	{ uiRoundRect(g.middle + (x - radius) * g.unit, (y - radius) * g.unit, 2.0 * radius * g.unit, 2.0 * radius * g.unit, g.unit, color); };
+	bar(0.0032, 0.0, edge);
+	bar(0.0014, -0.0008, n.color);
+	disc(kx, ky, r, dark);
+	disc(kx - 0.26 * r, ky + 0.30 * r, 0.33 * r, shine);
 }
 
 void CWideCockpit::drawWheel(const SGrid &g, float angle)
@@ -303,6 +340,7 @@ void CWideCockpit::draw(unsigned int w, unsigned int h, const SState &state)
 	drawNeedle(grid, m_Speed, speed);
 	drawNeedle(grid, m_Engine, state.engine * 30.0 / M_PI);
 	drawNeedle(grid, m_Boost, m_BoostValue);
+	drawLever(grid, m_Throttle, m_ThrottleValue);
 	if(m_Knob != nullptr)
 	{
 		float x = m_KnobX - 0.5 * m_KnobSize, y = m_KnobY - 0.5 * m_KnobSize;

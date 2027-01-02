@@ -535,6 +535,137 @@ def jeep_wheel(width, retro):
     return with_mark(layer.image(), ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), (235, 200, 40, 255), retro)
 
 
+def metal(light, tone): return np.clip(light, 0.0, 1.0)[..., None] * 245.0 * np.array(tone)
+
+
+BRASS = (1.0, 0.78, 0.36)
+
+
+def tford_body(width, retro):
+    """Two curved fenders, a narrow bonnet with the cap of the radiator, two lamps, and a board of wood; the right half"""
+    paint, inside = Layer(width), Layer(width)
+    x, y, p = inside.x, inside.y, inside.pixel
+    rng = np.random.default_rng(4)
+    below = lambda edge: 1.0 - smooth(edge, y, p)
+    near = lambda value, half: 1.0 - smooth(half, np.abs(value), p)
+    disc = lambda cx, cy, rx, ry: np.clip((1.0 - np.hypot((x - cx) / rx, (y - cy) / ry)) * min(rx, ry) / p + 0.5, 0.0, 1.0)
+
+    # These cars are black, so the light on the paint has to be white
+    fender = 0.222 - 1.98 * (x - 0.50) ** 2
+    t, mask = fender - y, below(fender) * smooth(0.36, x, p) * (1.0 - smooth(0.66, x, p))
+    paint.paint(255.0 * (0.45 + 0.55 * np.exp(-((t - 0.010) / 0.007) ** 2)), mask)
+    inside.paint(255.0, (0.10 + 0.45 * np.exp(-((t - 0.009) / 0.004) ** 2)) * mask)
+    bonnet = 0.209 - 0.030 * (x / 0.17) ** 1.6
+    t, mask = bonnet - y, below(bonnet) * (1.0 - smooth(0.172, x, p))
+    paint.paint(255.0 * np.clip(0.55 + 0.45 * np.exp(-(t / 0.010) ** 2) + 0.1 * (x < 0.09), 0.0, 1.0), mask)
+    inside.paint(255.0, (0.08 + 0.38 * np.exp(-((t - 0.005) / 0.0035) ** 2)) * mask)
+    inside.paint(metal(0.9 - 50.0 * x, BRASS), below(0.212) * near(x, 0.0035))
+    for slot in (0.07, 0.085, 0.10, 0.115, 0.13): inside.paint(0.0, 0.5 * near(x - slot, 0.0016) * near(y - bonnet + 0.018, 0.008))
+
+    # The radiator, with a thermometer in its cap
+    inside.paint(metal(0.55 + 0.5 * np.exp(-((y - 0.2115) / 0.002) ** 2), BRASS), near(x, 0.06) * near(y - 0.2105, 0.0035))
+    inside.paint(metal(0.5 + 0.5 * np.exp(-(x / 0.005) ** 2), BRASS), near(x, 0.007) * near(y - 0.2135, 0.0035))
+    inside.paint(metal(0.55 + 0.45 * (y - 0.2135) / 0.012, BRASS), disc(0.0, 0.2265, 0.0125, 0.0125))
+    inside.paint((236, 232, 214), disc(0.0, 0.2265, 0.0088, 0.0088))
+    inside.paint((200, 30, 24), near(x, 0.0012) * near(y - 0.2245, 0.0045))
+
+    # The lamps from behind
+    lx, ly = 0.262, 0.208
+    shine = np.exp(-(((x - lx + 0.008) / 0.010) ** 2 + ((y - ly - 0.008) / 0.009) ** 2))
+    inside.paint(metal(0.35 + 0.75 * shine + 0.25 * (np.hypot((x - lx) / 0.026, (y - ly) / 0.024) > 0.86), BRASS), disc(lx, ly, 0.026, 0.024))
+    inside.paint(metal(0.5 + 0.5 * np.exp(-((x - lx) / 0.003) ** 2), BRASS), disc(lx, ly + 0.0235, 0.006, 0.005))
+
+    # Wood
+    board = 0.180 - 0.012 * (x / 0.5) ** 2
+    inside.alpha *= 1.0 - below(board)
+    bend = sum(size * np.sin(x * f + y * f * 2.1 + rng.uniform(0.0, 6.0)) for f, size in ((5.3, 1.0), (13.1, 0.45), (31.0, 0.2)))
+    light = 0.72 + 0.11 * (1.0 + np.sin(250.0 * y + 5.0 * bend + 2.5 * np.sin(3.1 * x))) + 0.02 * np.sin(260.0 * x + 9.0 * bend)
+    light -= 1.3 * np.clip(board - 0.05 - y, 0.0, 0.2)
+    light = np.round(7.0 * light) / 7.0 if retro else light + 0.03 * rng.normal(0.0, 1.0, (x.shape[0], 1))
+    inside.paint(np.clip(light, 0.0, 1.1)[..., None] * np.array([148.0, 78.0, 36.0]), below(board))
+
+    # Its edge, and what holds the windscreen
+    edge = board + 0.004
+    inside.paint(8.0, near(y - edge, 0.0062))
+    inside.paint(metal(0.45 + 0.65 * np.exp(-((y - edge - 0.0012) / 0.0018) ** 2), BRASS), near(y - edge, 0.0048))
+    for sx in (0.215, 0.49, 0.72):
+        sy = 0.1845 - 0.012 * (sx / 0.5) ** 2
+        inside.paint(metal(0.4 + 0.6 * np.exp(-((x - sx) / 0.004) ** 2), BRASS), near(x - sx, 0.009) * near(y - sy - 0.0005, 0.011))
+        inside.paint(metal(0.63 - 70.0 * np.hypot(x - sx, y - sy), BRASS), disc(sx, sy, 0.0045, 0.0045))
+    if not retro: wheel_shadow(inside)
+    return paint.image(), inside.image()
+
+
+def tford_board(width, retro, large):
+    s = 1 if retro else 2
+    paint, half = tford_body(width, retro)
+    if retro: paint, half = few_colors(paint, 7), few_colors(half, 26)
+    b = both_halves(half, width, s, retro)
+    brass, dark, shine, ink = (206, 160, 70, 255), (128, 92, 34, 255), (255, 226, 150, 255), (40, 34, 26, 255)
+
+    def meter(x, y, r, maximum, step, minor, label, numbers, red=None):
+        """A light scale in a ring of brass"""
+        def point(part, v):
+            a = math.radians(-130.0 + 260.0 * v / maximum)
+            return x + part * r * math.sin(a), y + part * r * math.cos(a)
+        b.disc(x + 0.002, y - 0.003, 1.17 * r, (20, 14, 8, 255))
+        b.disc(x, y, 1.15 * r, dark)
+        b.disc(x - 0.001, y + 0.001, 1.11 * r, brass)
+        b.disc(x - 0.0015, y + 0.0015, 1.05 * r, shine)
+        b.disc(x, y, 1.02 * r, dark)
+        b.disc(x, y, 0.98 * r, (238, 230, 206, 255))
+        if red is not None: b.line([point(0.92, red + (maximum - red) * i / 20) for i in range(21)], 0.08 * r, (190, 40, 30, 255))
+        for i in range(round(maximum / minor) + 1):
+            v = i * minor
+            major = abs(v / step - round(v / step)) < 0.001
+            b.line([point(0.95, v), point(0.78 if major else 0.87, v)], (0.04 if major else 0.018) * r, ink)
+        for v in numbers:
+            if retro: pixel_text(b.draw, *b.at(*point(0.56, v)), str(v), ink)
+            else: b.text(*point(0.60, v), (0.20 if maximum < 50 else 0.17) * r, str(v), ink)
+        if not retro: b.text(x, y - 0.38 * r, 0.15 * r, label, ink)
+    meter(-0.345, 0.088, 0.057, 80, 20 if large else 10, 10 if retro else 5, 'km/h', (20, 60) if large else (0, 20, 40, 60, 80) if retro else range(0, 81, 10))
+    meter(0.325, 0.088, 0.057, 7, 1, 1 if retro else 0.5, 'x1000', (1, 6) if large else range(0, 8), 6.5)
+
+    # The gate of the gears; its places are in cockpit.conf. There are only three, and reverse
+    gx, gy = 0.455, 0.072
+    for size, color in ((0.0, dark), (0.002, brass), (0.007, (177, 137, 60, 255))):
+        b.rect(gx - 0.038 + size, gy - 0.056 + size, gx + 0.038 - size, gy + 0.056 - size, 0.006 - 0.3 * size, color)
+    for i in (-1, 1): b.line([(gx + 0.017 * i, gy - 0.030), (gx + 0.017 * i, gy + 0.030)], 0.008, (24, 18, 12, 255))
+    b.line([(gx - 0.017, gy), (gx + 0.017, gy)], 0.008, (24, 18, 12, 255))
+
+    # An arc for the levers under the wheel. The left one is for the spark; the game draws the other one
+    def polar(r, angle): return r * math.cos(math.radians(angle)), r * math.sin(math.radians(angle)) - 0.055
+    b.line([polar(0.103, a) for a in range(25, 156, 3)], 0.009, dark)
+    b.line([polar(0.1045, a) for a in range(25, 156, 3)], 0.005, brass)
+    if not retro:
+        for a in range(27, 154, 4): b.line([polar(0.099, a), polar(0.1075, a)], 0.0016, (70, 50, 20, 255))
+    b.line([polar(0.05, 128), polar(0.142, 128)], 0.006, dark)
+    b.line([polar(0.05, 128.7), polar(0.142, 128.7)], 0.003, shine)
+    x, y = polar(0.147, 128)
+    b.disc(x, y, 0.0115, (18, 16, 15, 255))
+    b.disc(x - 0.003, y + 0.0035, 0.0038, (110, 106, 100, 255))
+    return (paint,) + split(b.image, width, half.height)
+
+
+def tford_wheel(width, retro):
+    """A rim of wood, and four spokes of brass. The meters are beside it, so these can go everywhere"""
+    layer, r, p = wheel_layer(width)
+    x, y = layer.x, layer.y
+    ro, ri = 0.252, 0.226
+    for angle in (45, 135, -45, -135):
+        a = math.radians(angle)
+        along, across = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a)
+        half = 0.0065 + 0.004 * np.clip((along - 0.17) / 0.05, 0.0, 1.0)
+        layer.paint(metal(0.45 + 0.6 * np.exp(-((across - 0.0015) / 0.0028) ** 2), BRASS),
+                    (1.0 - smooth(half, np.abs(across), p)) * smooth(0.0, along, p) * (1.0 - smooth(ri + 0.006, along, p)))
+    layer.paint(metal(0.8 - 10.0 * r, BRASS), 1.0 - smooth(0.04, r, p))
+    ring = (1.0 - smooth(ro, r, p)) * smooth(ri, r, p)
+    t = np.sin(np.pi * np.clip((r - ri) / (ro - ri), 0.0, 1.0)) ** 1.3
+    grain = 0.05 * np.sin(1500.0 * r + 4.0 * np.sin(3.0 * np.arctan2(y, x)))
+    layer.paint(np.clip(0.34 + 0.66 * t + grain, 0.0, 1.0)[..., None] * np.array([176.0, 98.0, 46.0]), ring)
+    return with_mark(layer.image(), ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), (250, 214, 110, 255), retro)
+
+
 def knob(width, size, retro):
     s = 1 if retro else 4
     n = round(size * width / W) * s
@@ -562,7 +693,7 @@ def main():
         save('f1', '_meter', name, formula_meter(width, retro, large))
 
         for car, board, wheel, size in (('ferrarif40', f40_board, f40_wheel, 0.036), ('porsche928', p928_board, p928_wheel, 0.040),
-                                        ('jeep', jeep_board, jeep_wheel, 0.040)):
+                                        ('jeep', jeep_board, jeep_wheel, 0.040), ('tford', tford_board, tford_wheel, 0.036)):
             paint, right, left = board(width, retro, large)
             save(car, '_paint', name, paint)
             save(car, '', name, right)
