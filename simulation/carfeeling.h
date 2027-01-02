@@ -21,7 +21,7 @@
 class CCar;
 
 /*
-Collisions and landings are short; grass, sliding and scratching along a wall are weak and last as long as they
+Collisions and landings are short; grass and scratching along a wall are weak and last as long as they
 happen. A gamepad has a slow motor with a large weight, and a fast one with a small weight.
 */
 class CCarFeeling

@@ -75,20 +75,13 @@ void CCarFeeling::update(const CCar &car, float dt)
 	else if(impact > 2.0) //m/s
 		addPulse(0.3 + impact / 20.0, 0.3);
 
-	//The ground below the wheels
+	//Sliding tires are not felt: in a race, that would be nearly every corner
 	bool grass = false;
-	float skid = 0.0;
 	if(car.m_SimState == CCar::eRiding && speed > 2.0)
 		for(const CCarWheel &w : car.m_Wheel)
-		{
-			if(w.m_Ground.material == nullptr || w.m_Ground.nor.abs2() < 0.25) continue;
-			const CMaterial::eSurface surface = w.m_Ground.material->m_Surface;
-			grass = grass || surface == CMaterial::eGrass;
-			if(surface == CMaterial::eRoad) skid += 0.25 * std::min(1.0f, w.m_SkidVolume);
-		}
-	skid = skid > 0.2 ? 0.25 * skid : 0.0; //not at every corner
+			grass = grass || (w.m_Ground.material != nullptr && w.m_Ground.nor.abs2() > 0.25 && w.m_Ground.material->m_Surface == CMaterial::eGrass);
 
 	const float pulse = m_PulseTime > 0.0 ? m_Pulse * m_PulseTime / m_PulseLength : 0.0;
 	m_Low = std::max(pulse, grass ? 0.12f : 0.0f);
-	m_High = std::max({0.7f * pulse, skid, scratch ? 0.2f : 0.0f});
+	m_High = std::max(0.7f * pulse, scratch ? 0.2f : 0.0f);
 }
