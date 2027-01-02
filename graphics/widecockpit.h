@@ -53,6 +53,14 @@ public:
 	};
 	void draw(unsigned int w, unsigned int h, const SState &state);
 
+	//A place in the board for CMessageLine; pixels from the lower left corner
+	struct SDisplay
+	{
+		float x = 0.0, y = 0.0, w = 0.0, h = 0.0;
+		SUIColor color = SUIColor(1, 1, 1);
+	};
+	bool getDisplay(unsigned int w, unsigned int h, SDisplay &display) const; //false: this car has none
+
 	static float getHeight(unsigned int h) { return 0.236 * h / 0.75; } //in the middle
 
 private:
@@ -62,6 +70,8 @@ private:
 	std::unique_ptr<CTexture> m_Paint, m_Inside, m_InsideLeft;
 	std::unique_ptr<CTexture> m_Meter, m_Wheel, m_Knob; //not every car has them
 	CVector m_MeterPos, m_MeterSize;
+	CVector m_DisplayPos, m_DisplaySize; //its middle
+	SUIColor m_DisplayColor = SUIColor(1, 1, 1);
 
 	struct SNeedle
 	{

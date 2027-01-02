@@ -22,6 +22,7 @@
 #include "cstring.h"
 #include "songinfo.h"
 #include "uidraw.h"
+#include "widecockpit.h"
 
 class CCar;
 
@@ -43,6 +44,9 @@ public:
 
 	//middle and top: of the line, in pixels. belowTop: a lower place, if it is wider than maxWidth there
 	void draw(float middle, float top, float belowTop, float maxWidth, float unit) const;
+
+	//The same in the board of a car. When there is nothing to tell, it shows the song or the name of the car
+	void drawDisplay(const CWideCockpit::SDisplay &display, const CString &carName) const;
 
 	enum eKind
 	{
@@ -70,6 +74,7 @@ private:
 		float seconds;
 	};
 	std::deque<SMessage> m_Messages; //the first one is visible
+	SSongInfo m_LastSong; //no title: there was none
 	int m_Car = -1;
 	float m_Time = 0.0, m_Newest = -1000.0; //of the game now, and of the newest message that is known
 };

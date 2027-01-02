@@ -101,6 +101,7 @@ window with 4:3, from the middle and from the lower edge. Leave out what the car
 | `[letters]` | R and D of an automatic gearbox: their places `reverse` and `forward` from the middle, `y`, `size`, and the `color` of the one that is on |
 | `[power]` | a row of bars that follows the gas: how many (`count`), `pos` of the first one, `step` to the next one, `width`, `heights` of the first and of the last one, and `color`. The picture shows all of them dark |
 | `[gate]` | the gate of the gears: `pos` of its middle, `step` to the next column and row, and the size of the `knob` |
+| `[display]` | a screen for messages, split times and songs: `pos` of its middle, `size`, and `color`. The picture shows it empty. Without it, they are in a line below the clock |
 | `[meter]` | `pos` and `size` of the picture of a meter in the middle |
 
 ### [controls]
