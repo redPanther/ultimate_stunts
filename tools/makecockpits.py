@@ -117,7 +117,7 @@ def formula_body(width, retro):
 
 # Digits with 3x5 pixels, because a font is not readable in this size
 PIXELS = {'0': (7, 5, 5, 5, 7), '1': (2, 6, 2, 2, 7), '2': (7, 1, 7, 4, 7), '3': (7, 1, 3, 1, 7), '4': (5, 5, 7, 1, 1),
-          '5': (7, 4, 7, 1, 7), '6': (7, 4, 7, 5, 7), '7': (7, 1, 2, 2, 2), '8': (7, 5, 7, 5, 7), '9': (7, 5, 7, 1, 7)}
+          '5': (7, 4, 7, 1, 7), '6': (7, 4, 7, 5, 7), '7': (7, 1, 2, 2, 2), '8': (7, 5, 7, 5, 7), '9': (7, 5, 7, 1, 7), 'x': (0, 5, 2, 5, 0)}
 
 
 def formula_meter(width, retro, large):
@@ -433,6 +433,108 @@ def p928_wheel(width, retro):
     return with_mark(layer.image(), ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), (235, 235, 228, 255), retro)
 
 
+def jeep_body(width, retro):
+    """A flat bonnet, the frame of the windscreen, and a board of painted metal; the right half"""
+    paint, inside = Layer(width), Layer(width)
+    x, y, p = inside.x, inside.y, inside.pixel
+    grain = np.random.default_rng(4).normal(0.0, 2.4, x.shape) if not retro else 2.5 * (np.indices(x.shape).sum(0) % 2)
+    below = lambda edge: 1.0 - smooth(edge, y, p)
+    box = lambda x0, x1, y0, y1: smooth(x0, x, p) * (1.0 - smooth(x1, x, p)) * smooth(y0, y, p) * (1.0 - smooth(y1, y, p))
+
+    # The fenders are lower than the bonnet, which is raised in the middle
+    fender = 0.214 - 0.05 * np.clip((x - 0.60) / 0.1, 0.0, 1.0) ** 2
+    paint.paint(255.0 * np.where(y > fender - 0.006, 1.0, 0.62), below(fender) * smooth(0.37, x, p) * (1.0 - smooth(0.70, x, p)))
+    bonnet = 0.231 - 0.007 * np.clip((x - 0.20) / 0.02, 0.0, 1.0) - 0.0035 * (x / 0.37) ** 4
+    t = bonnet - y
+    shade = 0.80 - 0.10 * t / 0.03 + 0.2 * np.exp(-(t / 0.004) ** 2) - 0.28 * np.exp(-((x - 0.21 - 0.3 * t) / 0.006) ** 2)
+    if retro: shade = np.round(shade * 6.0) / 6.0
+    paint.paint(255.0 * np.clip(shade, 0.0, 1.0), below(bonnet) * (1.0 - smooth(0.372, x, p)))
+    paint.paint(107.0, (1.0 - smooth(0.003, np.abs(x - 0.372), p)) * below(0.224))
+    inside.paint(22.0, box(0.322, 0.346, 0.208, 0.2335))  # what holds the bonnet
+    inside.paint(120.0, box(0.327, 0.341, 0.2215, 0.2305))
+    inside.paint(70.0, box(0.330, 0.338, 0.210, 0.221))
+
+    # The windscreen can be folded down, so its frame has hinges
+    board = 0.199
+    inside.paint(12.0, below(board + 0.011))
+    inside.paint(52.0 + grain + 46.0 * np.exp(-((board + 0.007 - y) / 0.0025) ** 2), below(board + 0.009))
+    for hinge in (0.27, 0.55):
+        inside.paint(20.0, box(hinge - 0.02, hinge + 0.02, board - 0.002, board + 0.016))
+        inside.paint(95.0, box(hinge - 0.016, hinge + 0.016, board + 0.008, board + 0.013))
+    inside.alpha *= 1.0 - below(board)
+
+    shade = 0.66 - 0.9 * np.clip(board - y - 0.01, 0.0, 0.2) + 0.34 * np.exp(-((board - 0.005 - y) / 0.0035) ** 2)
+    shade -= 0.30 * np.exp(-((board - 0.016 - y) / 0.002) ** 2)
+    if retro: shade = np.round(shade * 8.0) / 8.0 + 0.03 * (np.indices(x.shape).sum(0) % 2)
+    paint.paint(255.0 * np.clip(shade, 0.0, 1.0), below(board))
+    for screw in (0.21, 0.455, 0.60, 0.74, 0.88):
+        d = np.hypot(x - screw, y - 0.172)
+        inside.paint(170.0, 1.0 - smooth(0.0036, d, p))
+        if not retro: inside.paint(60.0, (1.0 - smooth(0.0008, np.abs(y - 0.172 - 0.5 * (x - screw)), p)) * (1.0 - smooth(0.003, d, p)))
+
+    # The panel of the large meters, with a metal edge
+    panel = lambda w, h: np.clip((1.0 - ((x / w) ** 7 + np.abs((y - 0.078) / h) ** 7) ** (1.0 / 7.0)) * 0.09 / p + 0.5, 0.0, 1.0)
+    inside.paint(190.0, panel(0.176, 0.096))
+    inside.paint((22, 22, 23), panel(0.171, 0.091))
+    if not retro: wheel_shadow(inside)
+    return paint.image(), inside.image()
+
+
+def jeep_board(width, retro, large):
+    s = 1 if retro else 2
+    paint, half = jeep_body(width, retro)
+    if retro: paint, half = few_colors(paint, 10), few_colors(half, 16)
+    b = both_halves(half, width, s, retro)
+    ink = (240, 232, 200, 255)
+    b.gauge(-0.064, 0.087, 0.055, -130, 130, 160, 20, 20 if retro else 10, 'km/h', None, () if large else (0, 40, 80, 120, 160) if retro else range(0, 161, 20), ink)
+    b.gauge(0.064, 0.087, 0.055, -130, 130, 5, 1, 1 if retro else 0.25, 'x1000', 4.5, (1, 4) if large else range(0, 6), ink)
+    gx = 0.325
+    for i, (label, angle) in enumerate((('FUEL', 30), ('H2O', -10), ('OIL', 8), ('VOLT', 15))):  # these always show the same
+        x, a = gx - 0.099 + 0.066 * i, math.radians(angle)
+        b.gauge(x, 0.144, 0.0265, -130, 130, 10, 5, 5 if retro else 2.5, label)
+        b.line([(x, 0.144), (x + 0.022 * math.sin(a), 0.144 + 0.022 * math.cos(a))], 0.0013, (245, 240, 225, 255))
+
+    # Knobs to pull, and a sign
+    for x in (-0.44, -0.37, -0.30):
+        b.disc(x, 0.135, 0.0125, (20, 20, 21, 255))
+        b.disc(x - 0.002, 0.138, 0.006, (88, 88, 90, 255))
+    b.rect(-0.445, 0.070, -0.295, 0.108, 0.003, (178, 176, 160, 255))
+    b.rect(-0.441, 0.074, -0.299, 0.104, 0.002, (38, 38, 38, 255))
+    if retro: pixel_text(b.draw, *b.at(-0.37, 0.089), '4x4', (210, 208, 190, 255))
+    else:
+        b.text(-0.37, 0.095, 0.011, '4 x 4', (210, 208, 190, 255))
+        b.text(-0.37, 0.083, 0.0085, '2H   4H   N   4L', (210, 208, 190, 255))
+
+    # The pattern of the gears; its places are in cockpit.conf. And the lever for four driven wheels
+    gy = 0.05
+    plate = [(gx - 0.064, 0.0), (gx - 0.054, 0.1), (gx + 0.054, 0.1), (gx + 0.064, 0.0)]
+    b.draw.polygon([b.at(*q) for q in plate], fill=(28, 28, 29, 255))
+    b.line(plate, 0.0022, (96, 96, 98, 255))
+    for i in (-1, 0, 1): b.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0035, (215, 215, 205, 255))
+    b.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0035, (215, 215, 205, 255))
+    b.line([(gx + 0.115, 0.0), (gx + 0.104, 0.06)], 0.006, (150, 152, 156, 255))
+    b.disc(gx + 0.104, 0.068, 0.0135, (150, 24, 20, 255))
+    b.disc(gx + 0.1005, 0.072, 0.0045, (235, 140, 130, 255))
+    return (paint,) + split(b.image, width, half.height)
+
+
+def jeep_wheel(width, retro):
+    """A thin rim, and three spokes of wire"""
+    layer, r, p = wheel_layer(width)
+    x, y = layer.x, layer.y
+    ro, ri = 0.252, 0.229
+    for angle in (-90, -15, 195):
+        a = math.radians(angle)
+        along, across = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a)
+        for wire in (-0.011, 0.0, 0.011):
+            d = np.abs(across - wire)
+            layer.paint(150.0 - 60.0 * np.clip(d / 0.004, 0.0, 1.0), (1.0 - smooth(0.0032, d, p)) * smooth(0.0, along, p) * (1.0 - smooth(ri + 0.005, along, p)))
+    layer.paint(30.0, 1.0 - smooth(0.05, r, p))
+    ring = (1.0 - smooth(ro, r, p)) * smooth(ri, r, p)
+    layer.paint(20.0 + 54.0 * np.sin(np.pi * np.clip((r - ri) / (ro - ri), 0.0, 1.0)) ** 1.5, ring)
+    return with_mark(layer.image(), ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), (235, 200, 40, 255), retro)
+
+
 def knob(width, size, retro):
     s = 1 if retro else 4
     n = round(size * width / W) * s
@@ -459,7 +561,8 @@ def main():
         save('f1', '', name, inside)
         save('f1', '_meter', name, formula_meter(width, retro, large))
 
-        for car, board, wheel, size in (('ferrarif40', f40_board, f40_wheel, 0.036), ('porsche928', p928_board, p928_wheel, 0.040)):
+        for car, board, wheel, size in (('ferrarif40', f40_board, f40_wheel, 0.036), ('porsche928', p928_board, p928_wheel, 0.040),
+                                        ('jeep', jeep_board, jeep_wheel, 0.040)):
             paint, right, left = board(width, retro, large)
             save(car, '_paint', name, paint)
             save(car, '', name, right)
