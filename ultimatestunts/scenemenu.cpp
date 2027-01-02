@@ -62,8 +62,8 @@ void CSceneMenu::updateAreas(float plateX, float plateY)
 	auto roadside = [&](int item, float offset, float s)
 	{ m_Areas[item] = {middle + offset, std::min(getGround(offset) + 66.0f * u + 0.53f * s, top - 0.5f * s), s, s}; };
 	roadside(ePlayers, -outer, size);
-	roadside(eTrack, -inner, 0.84f * size);
-	roadside(eCar, inner, 0.84f * size);
+	roadside(eCar, -inner, 0.84f * size); //car and track are at the same sides as in the original
+	roadside(eTrack, inner, 0.84f * size);
 	roadside(eSettings, outer, size);
 
 	const float small = std::min(170.0f * u, 0.235f * w), row = small + 10.0 * u;
@@ -123,14 +123,14 @@ int CSceneMenu::onKeyPress(int key)
 
 	//What is next to the current one, in every direction: up, down, left, right
 	static const int next[eNumItems][4] = {
-		{eChampionship - 1, eReplay, eTrack, eCar}, //drive
-		{eRace, eTrack, eChampionship, eCareer},
+		{eChampionship - 1, eReplay, eCar, eTrack}, //drive
+		{eRace, eCar, eChampionship, eCareer},
 		{eCareer, eDrive, eRace, eChampionship},
-		{eChampionship, eCar, eCareer, eRace},
-		{eRace, eDrive, ePlayers, eDrive}, //track
-		{eRace, eReplay, eSettings, eTrack}, //players
-		{eChampionship, eDrive, eDrive, eSettings}, //car
-		{eChampionship, eExit, eCar, ePlayers}, //settings
+		{eChampionship, eTrack, eCareer, eRace},
+		{eChampionship, eDrive, eDrive, eSettings}, //track
+		{eRace, eReplay, eSettings, eCar}, //players
+		{eRace, eDrive, ePlayers, eDrive}, //car
+		{eChampionship, eExit, eTrack, ePlayers}, //settings
 		{ePlayers, eReplay, eExit, eCredits},
 		{eDrive, eCredits, eReplay, eExit},
 		{eSettings, eExit, eCredits, eReplay}};
