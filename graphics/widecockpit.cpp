@@ -91,6 +91,10 @@ bool CWideCockpit::load(const CString &name)
 	const CLConfig conf(file.useExtern());
 	m_MeterPos = conf.getValue("meter", "pos").toVector();
 	m_MeterSize = conf.getValue("meter", "size").toVector();
+	m_DisplayPos = conf.getValue("display", "pos").toVector();
+	m_DisplaySize = conf.getValue("display", "size").toVector();
+	const CVector display = conf.getValue("display", "color").toVector();
+	m_DisplayColor = SUIColor(display.x, display.y, display.z);
 	m_Speed = loadNeedle(conf, "speed");
 	m_Engine = loadNeedle(conf, "engine");
 	m_Boost = loadNeedle(conf, "boost");
@@ -363,6 +367,18 @@ void CWideCockpit::drawWheel(const SGrid &g, float angle)
 	glTexCoord2f(0, 1);
 	glVertex2f(x - r, y + r);
 	glEnd();
+}
+
+bool CWideCockpit::getDisplay(unsigned int w, unsigned int h, SDisplay &display) const
+{
+	if(m_DisplaySize.x <= 0.0 || m_DisplaySize.y <= 0.0) return false;
+	const float unit = h / 0.75;
+	display.x = 0.5 * w + (m_DisplayPos.x - 0.5 * m_DisplaySize.x) * unit;
+	display.y = (m_DisplayPos.y - 0.5 * m_DisplaySize.y) * unit;
+	display.w = m_DisplaySize.x * unit;
+	display.h = m_DisplaySize.y * unit;
+	display.color = m_DisplayColor;
+	return display.x >= 0.0 && display.x + display.w <= w;
 }
 
 void CWideCockpit::draw(unsigned int w, unsigned int h, const SState &state)

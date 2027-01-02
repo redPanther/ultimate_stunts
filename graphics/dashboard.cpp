@@ -167,6 +167,11 @@ bool CDashboard::hasFullView(unsigned int w, unsigned int h)
 	return ret;
 }
 
+bool CDashboard::getDisplay(unsigned int w, unsigned int h, CWideCockpit::SDisplay &display)
+{
+	return !hasCockpit(w, h) && hasWideCockpit(w, h) && m_WideCockpit->getDisplay(w, h, display);
+}
+
 float CDashboard::getVisiblePart(unsigned int w, unsigned int h)
 {
 	//The picture has 4:3; on wide screens a part of its borders is visible too

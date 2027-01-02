@@ -1890,7 +1890,10 @@ void CGameRenderer::viewMessageLine(unsigned int n)
 
 	//Between the map and the signs of the co-driver, or below both signs; always the same place for the same text
 	const float signs = m_ShowCoDriver ? 0.783 * m_ViewportW - 156.0 * std::min(m_ViewportW / 800.0, m_ViewportH / 600.0) : 0.78 * m_ViewportW;
-	line.draw(middle, top, m_ShowCoDriver ? top - 54.0 * u : top, 2.0 * (signs - middle), u);
+	CWideCockpit::SDisplay display;
+	if(m_Cameras[n]->getCameraMode() == CGameCamera::In && getDashboard(*m_Cameras[n])->getDisplay(m_ViewportW, m_ViewportH, display))
+		line.drawDisplay(display, ((const CCar *)mo)->m_CarName);
+	else line.draw(middle, top, m_ShowCoDriver ? top - 54.0 * u : top, 2.0 * (signs - middle), u);
 
 	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
 	if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);

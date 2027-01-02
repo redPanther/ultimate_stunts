@@ -76,6 +76,7 @@ This will be version 1.1.0. See also the [release notes](doc/releases/1.1.0.md).
 - The road signs that warn of corners and stunts are yellow diamonds. Before, they were red triangles.
 - The windscreen of a wrecked car looks different after every accident. Before, it was always the same picture.
 - One line below the clock or the mirror shows split times, penalty time, what the opponents say, and the title of a new song. It replaces the car radio. What you have to see at once, such as "Wrong way!", is still large in the middle.
+- The Blitz GT has a second screen in its cockpit, for these messages and for the song that is playing. Other cars can get one too, see [Cars](doc/cars.md).
 - The small bar that showed the way to the finish is gone. The track map shows it anyway.
 - New pictures for three backgrounds, the grass, the pine trees, the simple clouds, and the reflections in the menu. The license of the old ones was not known.
 

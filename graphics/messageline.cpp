@@ -57,6 +57,7 @@ void CMessageLine::update(const CCar &car, float dt, SSong *song)
 		}
 	}
 	if(m_Kind == eSong && song != nullptr) song->seconds -= dt;
+	if(song != nullptr) m_LastSong = song->info;
 
 	const CCar::SRace &race = car.m_Race;
 	const float splitLeft = race.splitTime + SPLIT_TIME - (now - car.m_RuleStatus.startTime);
@@ -94,6 +95,15 @@ CString CMessageLine::getText() const
 	return ret;
 }
 
+//y: the vertical middle of the text beside it
+static void drawNote(float x, float y, float unit, const SUIColor &color)
+{
+	const float r = 2.8 * unit, left = x + 1.0 * unit, low = y - 7.0 * unit, stem = left + 2.0 * r;
+	uiRoundRect(left, low, 2.0 * r, 1.7 * r, r, color);
+	uiRoundRect(stem - 1.3 * unit, low + 0.8 * r, 1.3 * unit, 12.0 * unit, 0.0, color);
+	uiPolygon({stem, low + 0.8f * r + 12.0f * unit, stem + 5.0f * unit, low + 0.8f * r + 8.0f * unit, stem + 5.0f * unit, low + 0.8f * r + 5.0f * unit, stem, low + 0.8f * r + 8.5f * unit}, color);
+}
+
 void CMessageLine::draw(float middle, float top, float belowTop, float maxWidth, float unit) const
 {
 	if(m_Kind == eNothing) return;
@@ -125,11 +135,7 @@ void CMessageLine::draw(float middle, float top, float belowTop, float maxWidth,
 	uiRoundRect(x - border, top - height, width + 2.0 * border, height, 6.0 * unit, SUIColor(0.05, 0.08, 0.12, 0.60 * alpha));
 	if(icon > 0.0)
 	{
-		const SUIColor color(blue.r, blue.g, blue.b, alpha);
-		const float r = 2.8 * unit, nx = x + 1.0 * unit, ny = y - 7.0 * unit, stem = nx + 2.0 * r;
-		uiRoundRect(nx, ny, 2.0 * r, 1.7 * r, r, color);
-		uiRoundRect(stem - 1.3 * unit, ny + 0.8 * r, 1.3 * unit, 12.0 * unit, 0.0, color);
-		uiPolygon({stem, ny + 0.8f * r + 12.0f * unit, stem + 5.0f * unit, ny + 0.8f * r + 8.0f * unit, stem + 5.0f * unit, ny + 0.8f * r + 5.0f * unit, stem, ny + 0.8f * r + 8.5f * unit}, color);
+		drawNote(x, y, unit, SUIColor(blue.r, blue.g, blue.b, alpha));
 		x += icon;
 	}
 	float left = width - icon - (m_Parts.size() - 1) * gap;
@@ -140,5 +146,51 @@ void CMessageLine::draw(float middle, float top, float belowTop, float maxWidth,
 		x += w + gap;
 		left -= w;
 	}
+	uiEnd();
+}
+
+void CMessageLine::drawDisplay(const CWideCockpit::SDisplay &d, const CString &carName) const
+{
+	const float unit = d.h / 48.0, border = 9.0 * unit, x = d.x + border, width = d.w - 2.0 * border, middle = d.y + 0.5 * d.h;
+	const float high = middle + 9.0 * unit, low = middle - 10.0 * unit, large = 15.0 * unit, small = 11.5 * unit;
+	const SUIColor dim(0.62 * d.color.r, 0.62 * d.color.g, 0.62 * d.color.b);
+	uiBegin();
+	if(m_Kind == eMessage || m_Kind == eSplit)
+	{
+		const float alpha = std::clamp(m_Age / (float)FADE_IN, 0.0f, 1.0f);
+		auto fade = [&](const SUIColor &c)
+		{ return SUIColor(c.r, c.g, c.b, alpha); };
+		if(m_Parts.size() > 1)
+		{
+			uiTextFit(x, high, large, m_Parts[0].text, fade(m_Parts[0].color), width);
+			uiTextFit(x, low, large, m_Parts[1].text, fade(m_Parts[1].color), width);
+		}
+		else
+		{
+			const std::vector<CString> lines = uiWrap(m_Parts[0].text, 13.5 * unit, width);
+			if(lines.size() == 2)
+				for(int i = 0; i < 2; i++) uiTextFit(x, i == 0 ? high : low, 13.5 * unit, lines[i], fade(m_Parts[0].color), width);
+			else uiTextFit(x, middle, large, m_Parts[0].text, fade(m_Parts[0].color), width);
+		}
+	}
+	else if(m_LastSong.title != "")
+	{
+		//A new one is brighter
+		const bool isNew = m_Kind == eSong;
+		const float icon = 18.0 * unit;
+		drawNote(x, high, unit, isNew ? d.color : dim);
+		uiTextFit(x + icon, high, large, m_LastSong.title, isNew ? white : grey, width - icon);
+
+		//The bars only look like the music
+		const int bars = 7;
+		const float step = 5.0 * unit, left = x + width - bars * step;
+		for(int i = 0; i < bars; i++)
+		{
+			const float height = (3.0 + 6.0 * fabsf(sinf(2.6 * m_Time + 1.9 * i)) + 5.0 * fabsf(sinf(7.7 * m_Time + 0.8 * i))) * unit;
+			uiRoundRect(left + i * step, low - 6.0 * unit, 3.6 * unit, height, 0.0, isNew ? green : SUIColor(0.6 * green.r, 0.6 * green.g, 0.6 * green.b));
+		}
+		uiTextFit(x + icon, low, small, m_LastSong.artist, isNew ? grey : dim, width - icon - (bars + 1) * step);
+	}
+	else uiTextFit(d.x + 0.5 * d.w, middle, large, carName, dim, width, eUICenter);
 	uiEnd();
 }

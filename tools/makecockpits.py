@@ -567,6 +567,9 @@ def blitz_board(width, retro, large):
             for tx, ty, size, text, color in ((0.078, 0.143, 0.013, 'km/h', dim), (-0.168, 0.136, 0.012, 'POWER', dim), (0.176, 0.136, 0.012, '82 %  318 km', dim),
                                               (-0.228, 0.188, 0.0135, 'P', dim), (-0.202, 0.188, 0.0135, 'N', dim), (0.215, 0.188, 0.012, '21°C', dim)):
                 b.text(tx, ty, size, text, color)
+        # The display for messages; its place is in cockpit.conf
+        b.rect(-0.486, 0.018, -0.240, 0.088, 0.012, (120, 124, 130, 255))
+        b.rect(-0.484, 0.020, -0.242, 0.086, 0.011, (10, 13, 18, 255))
         gx = 0.36
         b.rect(gx - 0.075, 0.018, gx + 0.075, 0.088, 0.012, (120, 124, 130, 255))
         b.rect(gx - 0.073, 0.020, gx + 0.073, 0.086, 0.011, (10, 13, 18, 255))
