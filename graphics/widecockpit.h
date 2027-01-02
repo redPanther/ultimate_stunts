@@ -71,6 +71,7 @@ private:
 		SUIColor color = SUIColor(1, 1, 1);
 	};
 	SNeedle m_Speed, m_Engine, m_Boost; //km/h, rpm, 0.0 .. 1.0
+	SNeedle m_Throttle; //not a needle, but a lever with a knob; 0.0 .. 1.0
 	static SNeedle loadNeedle(const CLConfig &conf, const CString &section);
 
 	//A wheel is a picture that turns, or only a mark on a wheel in the other pictures
@@ -87,7 +88,7 @@ private:
 	float m_KnobX = 0.0, m_KnobY = 0.0; //of the knob now
 	void moveKnob(float distance, int gear);
 
-	float m_LastTime = -100.0, m_BoostValue = 0.0;
+	float m_LastTime = -100.0, m_BoostValue = 0.0, m_ThrottleValue = 0.0;
 	void updateTime(const SState &state);
 
 	//What is drawn with the large pixels of the pictures
@@ -96,6 +97,7 @@ private:
 		float middle, unit, pixel;
 	};
 	void drawNeedle(const SGrid &g, const SNeedle &n, float value) const;
+	void drawLever(const SGrid &g, const SNeedle &n, float value) const;
 	void drawWheel(const SGrid &g, float angle);
 	void drawBlock(const SGrid &g, float x, float y, float size, const SUIColor &color) const;
 

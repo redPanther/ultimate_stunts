@@ -95,6 +95,7 @@ window with 4:3, from the middle and from the lower edge. Leave out what the car
 | Section | |
 |---|---|
 | `[speed]`, `[engine]`, `[boost]` | needles: `pos`, `length`, `color`, the angles for zero and for the maximum (`an0`, `an1`), and `max` as on the scale: km/h, rpm, or 1.0 for the boost |
+| `[throttle]` | a lever that follows the gas, with the same values as a needle |
 | `[wheel]` | `pos`, `radius`, and `angle`, how far it turns. Without a picture of a wheel, there is only a mark on it |
 | `[numbers]` | digital ones: the places `speed` and `gear` from the middle, `y` and `size` |
 | `[gate]` | the gate of the gears: `pos` of its middle, `step` to the next column and row, and the size of the `knob` |
