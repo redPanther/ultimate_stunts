@@ -25,6 +25,7 @@
 #include "rearlights.h"
 #include "holidayscene.h"
 #include "menuroad.h"
+#include "messageline.h"
 #include "fence.h"
 #include "signs.h"
 #include "codriver.h"
@@ -76,6 +77,9 @@ public:
 	//Something covers this part of the picture at the lower side, so the middle is higher
 	float m_CoveredPart = 0.0;
 	CString m_ReplayTitle, m_ReplayHint;
+
+	void showSong(const SSongInfo &song);
+	void hideSong() { m_Song.seconds = 0.0; }
 	float m_RewoundTime = -1.0; //s; >= 0.0: show this instead of the title of a replay
 	bool m_ShowSignpost = false; //somebody drives a car now
 	void goBack(float time) { m_Effects.goBack(time); } //the race goes on at an earlier time
@@ -139,6 +143,9 @@ protected:
 	void viewDashboard(unsigned int n);
 	void viewReplayTitle();
 	void viewCoDriver(unsigned int n);
+	void viewMessageLine(unsigned int n);
+	CMessageLine m_MessageLines[4]; //one for every camera
+	CMessageLine::SSong m_Song;
 	void viewPowerGear(unsigned int n);
 	bool m_ShowCoDriver;
 	CCoDriver m_CoDrivers[4]; //one for every camera

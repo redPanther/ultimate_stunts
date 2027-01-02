@@ -41,7 +41,7 @@ This will be version 1.1.0.
 - **Now every car has its own cockpit for wide screens:** the Alfa Romeo, Allard, Aston Martin, Chrysler, Countach, Diablo, Ferrari 512 BB, Ferrari Spider, Frazer Nash, both Maseratis, the Porsche 911, and the Superfast F1 mod. They replace the old ones with photos, and have few colors with "Retro" graphics too.
 - **Two views inside the car:** the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them. Cars without a cockpit for wide screens still show only the gauges there.
 - A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
-- A new song in the car radio, "Race against the machine".
+- A new song, "Race against the machine".
 - **F11 switches between full screen and window,** everywhere: in menus, in a race, and in the track editor. The window gets its old size and place back.
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
 
@@ -56,7 +56,8 @@ This will be version 1.1.0.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - A collision with another car or something else made of metal sounds dull, like a dent in a car body. Before, it sounded like a laser. With "Retro" sounds too.
 - A new sound for an accident that wrecks the car, with breaking glass. With "Retro" sounds, it is the same accident from an old sound card.
-- The car radio shows "Lyria" as the artist of the songs that were made with this music generator.
+- **One line for messages** below the clock or the mirror shows split times, penalty time, what the opponents say, and the title of a new song. Before, they were at different places, and the song was in a car radio in front of the steering wheel. What you have to see at once, such as "Wrong way!", is still large in the middle.
+- The title of a song shows "Lyria" as the artist of the songs that were made with this music generator.
 - All songs are about equally loud now. Before, "So" was much quieter than the others, and "ReInvented" louder.
 - The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.
 - With the "Retro" graphics, the landscape at the horizon has many small spots of color, like the painted one of the original Stunts. Before, it consisted of a few plain areas.

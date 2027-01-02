@@ -380,9 +380,6 @@ msgstr "Autó színe:"
 msgid "Car park"
 msgstr "Parkoló"
 
-msgid "Car radio"
-msgstr "Autórádió"
-
 msgid "Career"
 msgstr "Karrier"
 
@@ -2003,6 +2000,9 @@ msgstr "Néhány"
 msgid "Some decoration on holidays."
 msgstr "Egy kis díszítés ünnepnapokon."
 
+msgid "Song title"
+msgstr "Dal címe"
+
 msgid "Sound"
 msgstr "Hang"
 
@@ -2685,6 +2685,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autó előnézete a menüben"
+
+#~ msgid "Car radio"
+#~ msgstr "Autórádió"
 
 #~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
 #~ msgstr "Kattintás: mozgás   Újra: lerakás   R: forgatás   A: automatikus (ki)   Tab: másik elem   Del: törlés"

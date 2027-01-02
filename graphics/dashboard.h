@@ -49,6 +49,7 @@ public:
 		eTimer
 	};
 	void draw(unsigned int w, unsigned int h, eShowMode mode = eFull);
+	static float getUnit(unsigned int w, unsigned int h); //size of the texts etc.
 
 	//Inside the car, one can also see only the gauges. Call this before everything else here, because several
 	//cameras can look at the same car
@@ -119,7 +120,6 @@ protected:
 	};
 	static void drawGauge(const SGauge &g, unsigned int w, const CString &window, const CVector &windowPos, const SUIColor &color); //window: text in a small window
 
-	static float getUnit(unsigned int w, unsigned int h); //size of the texts etc.
 	static void drawShadowText(float x, float y, float size, const CString &text,
 		const SUIColor &color, eUIAlign align);
 	void drawRaceStatus(unsigned int w, unsigned int h, const CCar *car);

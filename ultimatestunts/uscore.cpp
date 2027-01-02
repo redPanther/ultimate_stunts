@@ -103,7 +103,7 @@ bool CUSCore::readyAndLoad(LoadStatusCallback callBackFun)
 	m_FPS = 0.0; //to begin with
 	m_ContinueTime = m_CountdownEnd = -1.0;
 	m_ShowSongs = theMainConfig->getValue("sound", "show_song") != "false";
-	m_Radio.hide();
+	m_Renderer->hideSong();
 	theAprilJoke.start(m_Jokes && m_GameType == eLocalGame && !m_Demo && isAprilFoolsDay());
 	return true;
 }
@@ -141,6 +141,7 @@ bool CUSCore::update()
 		CChatMessage m;
 		m.m_Message.format(_("Hold %s: turn back time"), 100, m_WinSys->getKeyLabel(eRewind).c_str());
 		m.m_ToMovingObject = m_Cameras[0]->m_PrimaryTarget;
+		m.m_IsMinor = true;
 		theWorld->m_ChatSystem.sendMessage(m);
 	}
 
@@ -197,9 +198,7 @@ bool CUSCore::update()
 	m_Renderer->update();
 	if(theAprilJoke.getBorder() > 0.0) drawJokeBorder();
 	SSongInfo song;
-	CString source;
-	if(theWorld->m_LastTime > 0.5 && m_ShowSongs && m_SoundSystem->isNewSong(song, source)) m_Radio.show(song, source);
-	drawRadio();
+	if(theWorld->m_LastTime > 0.5 && m_ShowSongs && m_SoundSystem->isNewSong(song)) m_Renderer->showSong(song);
 	m_Console->draw();
 	m_SoundSystem->update();
 	if(theAprilJoke.hasEnded())
@@ -220,15 +219,6 @@ bool CUSCore::update()
 	}
 
 	return retval;
-}
-
-//At the lower edge, where it doesn't hide the gauges; see CDashboard::draw
-void CUSCore::drawRadio()
-{
-	const float w = m_WinSys->getWidth(), h = m_WinSys->getHeight();
-	if(m_NumCameras == 3) m_Radio.draw(0.75 * w, 0.0); //nobody uses this part of the screen
-	else if(m_NumCameras == 4 && h < 0.6 * w) m_Radio.draw(0.5 * w, 0.5 * 0.17 * w); //above those in the middle
-	else m_Radio.draw(0.5 * w, 0.0);
 }
 
 //Crooked, and in all colors

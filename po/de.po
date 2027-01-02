@@ -380,9 +380,6 @@ msgstr "Farbe des Autos:"
 msgid "Car park"
 msgstr "Parkplatz"
 
-msgid "Car radio"
-msgstr "Autoradio"
-
 msgid "Career"
 msgstr "Karriere"
 
@@ -2003,6 +2000,9 @@ msgstr "Einige"
 msgid "Some decoration on holidays."
 msgstr "Etwas Dekoration an Feiertagen."
 
+msgid "Song title"
+msgstr "Songtitel"
+
 msgid "Sound"
 msgstr "Ton"
 
@@ -2690,6 +2690,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovorschau im Menü"
+
+#~ msgid "Car radio"
+#~ msgstr "Autoradio"
 
 #~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
 #~ msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   A: automatisch (aus)   Tab: anderes Teil   Entf: löschen"

@@ -14,7 +14,6 @@
  ***************************************************************************/
 
 
-
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -141,6 +140,7 @@ void CHolidayScene::updateGoldenEgg()
 		CChatMessage m;
 		m.m_Message = _("You have found the golden egg!");
 		m.m_ToMovingObject = mo->getMovObjID();
+		m.m_IsMinor = true;
 		theWorld->m_ChatSystem.sendMessage(m);
 		return;
 	}
@@ -249,13 +249,16 @@ static void roundShape(const CVector &p, const CVector &size, int rings, int sid
 
 static void egg(const CVector &p, float size, const CVector &color, const CVector &stripes, float glow)
 {
-	roundShape(p + CVector(0, 0.44 * size, 0), CVector(0.36 * size, 0.5 * size, 0.36 * size), 9, 10,
-		[](float y, float) { return 1.0f - 0.16f * y; }, [&](int ring) { setColor(ring == 3 || ring == 5 ? stripes : color, glow); });
+	roundShape(p + CVector(0, 0.44 * size, 0), CVector(0.36 * size, 0.5 * size, 0.36 * size), 9, 10, [](float y, float)
+		{ return 1.0f - 0.16f * y; }, [&](int ring)
+		{ setColor(ring == 3 || ring == 5 ? stripes : color, glow); });
 }
 
 static void ellipsoid(const CVector &p, const CVector &size, const CVector &color)
 {
-	roundShape(p, size, 6, 8, [](float, float) { return 1.0f; }, [&](int ring) { if(ring == 0) setColor(color, 0.0); });
+	roundShape(p, size, 6, 8, [](float, float)
+		{ return 1.0f; }, [&](int ring)
+		{ if(ring == 0) setColor(color, 0.0); });
 }
 
 //It sits and looks at the cars. Everything is on a line, so it only has to be turned in steps.
@@ -295,7 +298,8 @@ static void pumpkin(const CVector &p, float size, const CVector &front)
 	const float height = 0.42 * size, width = 0.52 * size;
 	auto ribs = [](float, float angle)
 	{ return 0.93f + 0.07f * fabsf(cosf(4.0f * angle)); };
-	roundShape(middle, CVector(width, height, width), 7, 24, ribs, [&](int ring) { if(ring == 0) setColor(color, 0.0); });
+	roundShape(middle, CVector(width, height, width), 7, 24, ribs, [&](int ring)
+		{ if(ring == 0) setColor(color, 0.0); });
 	ellipsoid(p + CVector(0, 0.84 * size, 0), CVector(0.06, 0.13, 0.06) * size, CVector(0.20, 0.36, 0.12));
 
 	//The face has a light inside
@@ -412,7 +416,9 @@ void CHolidayScene::updateFireworks(const CVector &camera, const CVector &direct
 	const float now = 0.001 * SDL_GetTicks();
 	if(now > m_LastTime + 1.0) m_NextRocket = now; //it has not been used for some time
 	m_LastTime = now;
-	m_Rockets.erase(std::remove_if(m_Rockets.begin(), m_Rockets.end(), [now](const SRocket &r) { return now > r.start + RISE_TIME + SPARK_TIME; }), m_Rockets.end());
+	m_Rockets.erase(std::remove_if(m_Rockets.begin(), m_Rockets.end(), [now](const SRocket &r)
+						{ return now > r.start + RISE_TIME + SPARK_TIME; }),
+		m_Rockets.end());
 	if(now < m_NextRocket) return;
 	//Many at first: after the finish, there are only some seconds
 	m_NextRocket = now + (m_Rockets.size() < 3 ? 0.12 : 0.35 + 1.0 * getRandom());
