@@ -224,7 +224,8 @@ in the menu, switch them off in the settings.
   On a gamepad: LT and RT, X, and Y.
 - **Ghost car:** in a time trial, your own best run on every track drives along, transparently (saved in
   the folder for saved data, separately for each driving model and for rain). With opponents, there is none.
-
+- **Cockpits:** every car has its own. The key for the camera switches between the cockpit, only the gauges, and the views
+  from outside.
 - **Turn back time:** hold B (on a gamepad: D-pad down) in a race with one player, also after a crash.
   The race runs backwards for up to 20 seconds, and goes on from there. It gives no best time, medal or
   ghost any more then.
@@ -289,8 +290,8 @@ Everything can be changed in "Settings – Controls".
 A key only steers as much as the corner needs, and more when it is held. "Easy steering with keys" in the
 game settings switches this off. If it is still too hard, try "Help in corners" there.
 
-In the track editor: arrow keys or a click to move, enter or a second click to place, R to
-rotate, Tab for the next tile, Del to delete, V for a view from above, G for the grid, and
+In the track editor: a click or enter to place the tile, arrow keys to move, R to
+rotate, Tab for the next tile, X to delete, C to take a tile, V for a view from above, G for the grid, and
 the mouse wheel to zoom. The middle mouse button moves the view. With the
 gamepad: A places, X rotates, Y selects the next tile, Back is undo, Start is a test
 drive, and the right stick moves the camera.

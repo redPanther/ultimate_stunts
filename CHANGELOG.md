@@ -2,110 +2,121 @@
 
 All notable changes of Ultimate Stunts, for players first. The newest version is at the top.
 
-## Unreleased
+## 1.1.0-rc1 – 2027-01-02
 
-This will be version 1.1.0.
+The release candidate of version 1.1.0. See also the [release notes](doc/releases/1.1.0-rc1.md).
 
 ### Added
 
-- **Game styles:** "Modern", "Retro", or "Pure 1990" with clear days, and without map, mirrors, ghost car and other help. One setting at the top of the game settings, or F2 in the main menu, changes everything at once. Your own settings are kept as "Custom". The cars always drive the same, so best times and medals stay.
-- **Drive on from a replay**, like in the original Stunts: pause a replay at any moment, and choose "Drive on". You get the car in the picture, and the computer drives the others. If it has already crashed there, you start some seconds earlier. Such a race gives no best time, but its replay can be saved.
-- **Hills, valleys and lakes in the track editor:** "Raise" and "Lower" change the land under the cursor, and make the slopes and shores around it. Straight roads go up and down with it, and there are no holes. (Shift + Page up, Shift + Page down)
-- **Winter:** any track can be covered with snow. Switch it on in the track editor, "Scenery", "Season". When it rains there, snow falls. The track "icerun" and random tracks with the landscape "Ice" are in winter now. They drive as before, so best times, ghosts and medals stay.
-- Two new backgrounds, mountains with snow and a desert, for imported and random tracks. Before, a desert had a lake behind it. Import tracks again that you already have.
-- **The Blitz GT sounds like an electric car:** a whine that gets higher with the speed, louder with more gas, and a howl while braking. It has only one gear now, and is as fast as before.
-- Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
-- **A rear mirror in every car:** when you see the road from inside the car, it hangs at the upper edge. Before, only imported cars had mirrors, and they lost them when the window was too wide or too narrow for their dashboard. It is only there when other cars take part. You can switch it off in the graphics settings, "Rear mirrors".
-- **A better view in the track editor:** a map from above (key V), thin lines between the tiles (key G), and the middle mouse button moves the view. On the map, the left button does that too.
-- **Building tracks is faster:** the chosen tile follows the mouse in the track editor, and one click places it. X removes what is under the mouse and leaves grass there instead of a hole, and C takes the tile under the mouse to place it again. The keys 0 to 9 choose the most common tiles. "Raise", "Lower", "Combine" and "Delete" are tools now: choose one, and click at the places. (See [Track editor](doc/track-editor.md).)
-- Track editor, "Scenery": choose the clouds and the background from a list with pictures, instead of typing the name of a file. Your own pictures can be there too. (See [Track editor](doc/track-editor.md).)
-- Two new kinds of clouds for tracks: thin veil clouds, and the white heaped clouds of a summer day.
-- A new setting of the server program, `readyTimeout`: how long a race waits for somebody who doesn't answer. (See [Playing over a network](doc/network.md).)
-- **Starting grid:** "Race" in the main menu shows six places at the start. Click on computer players and drivers to let them take part, and click again to remove them. Alone, it is a time trial. Everybody stays in the list, so you don't have to set them up again. The track, car, rules and network game are there too, and "Drive!" starts the same race again.
-- **Six opponents with faces**, as in the original Stunts: Bernie, Otto, Joe, Cherry, Helen and Skid. Each of them drives differently: Otto is afraid of heights, for example, and Joe is careful on straight roads. You can add your own ones. There is a picture of all of them in the credits.
-- **A profile for every driver:** races, wins, distance, medals, and how often each opponent was faster or slower. Every driver has own medals, an own career and an own championship now, so friends can play on the same computer. "Drivers" in the main menu, then "Profile". What you have reached so far belongs to your first driver; the statistics start from zero.
-- **Splash!** When a car falls into the water, the engine stops. The car swims for a moment, fills up with water, and gets damaged more and more. When it is full, it is back on the road; you can do that earlier with the key for it. In the style of 1990, with the difficulty "Classic", or without "Back to the road", this is the end of the race, as in the original Stunts: you only see the water rise in the windscreen. Before, one could drive on at the ground of a lake.
-- **Hard landings damage the car,** and landing on the roof or on the side even more. Before, a car could fall from any height without a scratch. Normal jumps do almost nothing. If the difficulty is "Classic", a very hard landing wrecks the car.
-- **More vibration of the gamepad:** a short one at landings, and a weak one on grass and along a wall. Before, only collisions could be felt.
-- A red warning light blinks where the divider of a highway ends, as in the original Stunts. It is bright at night too.
-- After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
-- **Tracks of Stunts Online:** the import can read `.tr2` files now, also in `.zip` files and in the track editor. Roads, stunts, water, buildings and simple hills are taken over. What this game can't do yet is replaced or left out, and you get a message about it.
-- **Parked cars** as a decoration beside the road, alone or in a car park. You find them in the track editor at "Buildings and plants". Some tracks of the original Stunts have such cars, and the import takes them over now; before, it only complained about them. Import these tracks again that you already have.
-- A warning before the race if your car can't finish the track, for example because it is too slow for a ramp. You can choose another car then, or drive anyway. In the career, tuning and damage of your car count too. In a championship, you keep your points with the other car.
-- **A real cockpit for the F1 car,** like the one of the original Stunts: the body in the color of your car, a round wheel with a blue mark, a large engine speed meter, and numbers for speed and gear. It fills wide screens too. With "Retro" graphics, it has few colors and large pixels.
-- **A cockpit for the Ferrari F40 too:** a board with grey felt, two fenders in the color of your car, a wheel that turns, and an open gate for the gears. Its knob moves through the gate when the gear changes, as in the original Stunts, and the turbo meter follows the gas.
-- **A cockpit for the Porsche 928:** the two round headlights in the bonnet, all meters in one wide oval, a wheel with four spokes, and doors with the checkered "Pasha" cloth of the seventies.
-- **A cockpit for the Jeep,** like an old one: a board of metal in the color of your car, a thin wheel with spokes of wire, a flat bonnet, and a second lever for four driven wheels.
-- **A cockpit for the T Ford** with wood and brass: two lamps and a thermometer on the radiator in front of you, and a lever for the gas under the wheel, because these cars had no pedal for it. It moves with your gas.
-- **Cockpits for five more cars:** the Blitz GT with a wide screen and a bar that shows its power, the Subaru Impreza as a rally car with a cage and a trip computer, the Dune Fox with its tubes and front wheels in the open, the LEGO car made of bricks, and the Monster Truck with a blower through the bonnet and a large red button.
-- **Now every car has its own cockpit for wide screens:** the Alfa Romeo, Allard, Aston Martin, Chrysler, Countach, Diablo, Ferrari 512 BB, Ferrari Spider, Frazer Nash, both Maseratis, the Porsche 911, and the Superfast F1 mod. They replace the old ones with photos, and have few colors with "Retro" graphics too.
-- **Two views inside the car:** the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them. Cars without a cockpit for wide screens still show only the gauges there.
-- A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
+**Cars and cockpits**
+
+- Every car has a cockpit that fills wide screens too, with the paint of your car and a wheel that turns. In most of them, the gate of the gears comes up from below when the gear changes, as in the original Stunts. They replace the old ones with photos, and have few colors with "Retro" graphics.
+- There are two views inside the car: the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them.
+- A rear mirror in every car, when other cars take part. You can switch it off in the graphics settings, "Rear mirrors". Before, only imported cars had mirrors.
+- The Blitz GT sounds like an electric car, and has only one gear. It is as fast as before. Own cars get this sound with `electric = true` in their file (see [Making packages](doc/packages.md)).
+
+**Racing**
+
+- Starting grid: "Race" in the main menu shows six places at the start. Click on computer players and drivers to add or remove them. Alone, it is a time trial. The track, car, rules and network game are on the same page.
+- Six opponents with faces, as in the original Stunts: Bernie, Otto, Joe, Cherry, Helen and Skid. Each of them drives differently, and you can add your own ones.
+- A profile for every driver, with statistics, medals, a career and a championship, so that several people can play on the same computer. What you have reached so far belongs to your first driver; the statistics start from zero.
+- After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked.
+- Drive on from a replay: pause it, and choose "Drive on". You get the car in the picture, and the computer drives the others. Such a race gives no best time, but its replay can be saved.
+- A warning before the race if your car can't finish the track, for example because it is too slow for a ramp.
+- Cars swim for a moment when they fall into water, fill up, and are back on the road then. With "Retro" graphics, with the difficulty "Classic", or without "Back to the road", this is the end of the race. Before, one could drive on at the ground of a lake.
+- Hard landings damage the car, and landings on the roof or on the side even more. Normal jumps do almost nothing.
+
+**Closer to the original**
+
+- Game styles: "Modern", "Retro" or "Pure 1990", at the top of the game settings or with F2 in the main menu. They change many settings at once. Your own settings are kept as "Custom". The cars drive the same, so best times and medals stay.
+- A new track, "default_1990": the default track of the original, rebuilt.
+- A high fence stands around the whole track. Before, cars stopped at an invisible wall.
+- A red warning light blinks where the divider of a highway ends.
+
+**Tracks and track editor**
+
+- "Raise" and "Lower" change the land, and make the slopes and shores around it. Straight roads go up and down with it.
+- Any track can be covered with snow: "Scenery", "Season". The track "icerun" and random tracks with the landscape "Ice" are in winter now. They drive as before.
+- A view from above (V), thin lines between the tiles (G), and the middle mouse button moves the view.
+- The chosen tile follows the mouse, and one click places it. X removes what is under the mouse, C takes it to place it again, and the keys 0 to 9 choose the most common tiles. See [Track editor](doc/track-editor.md).
+- Choose the clouds and the background from a list with pictures, also your own ones.
+- New tiles: parked cars, ponds and channels, and causeways through lakes.
+- Two new kinds of clouds, and two new backgrounds: mountains with snow, and a desert.
+- The import can read `.tr2` files of Stunts Online, also in `.zip` files and in the track editor.
+
+**And**
+
+- F11 switches between full screen and window, in menus, in a race, and in the track editor.
+- More vibration of the gamepad: a short one at landings, and a weak one on grass and along walls. Before, only collisions could be felt.
 - A new song, "Race against the machine".
-- **F11 switches between full screen and window,** everywhere: in menus, in a race, and in the track editor. The window gets its old size and place back.
-- A new track, "default_1990": the default track of the original Stunts, rebuilt.
+- A new setting of the server program, `readyTimeout`: how long a race waits for somebody who doesn't answer (see [Playing over a network](doc/network.md)).
 
 ### Changed
 
-- Messages and questions are only as high as their text needs.
-- The signs "Car" and "Track" in the main menu have changed places: the car is on the left and the track on the right, as in the original Stunts. The arrow keys fit to it.
-- The main menu always starts with "Drive", also when you come back from another menu.
-- A click in the track editor doesn't move the view any more. So you can really click at the same place again to put the tile there.
+**Driving and rules**
+
+- Grass and sand slow down every car, and more at high speed, so shortcuts beside the road don't pay off any more. Slow cars get back to the road as before, and dirt and ice drive as before. Best times that somebody drove across the grass are hard to beat now. The driving model "Classic" stays as it was.
+- The finish only counts in the right direction, and only if not more than a quarter of the track is missing. A message tells you when too much is missing, and you can go back to where you left the track. Smaller shortcuts give penalty time as before.
+- The ghost car only drives in a time trial, when you are alone on the track.
+- Opponents have fewer accidents, above all on difficult tracks such as many of the original Stunts. They get some help over gaps and through loopings when they would be too slow.
 - The opponents Nina, Marek, Lucia, Jonas and Aiko are gone; the new ones take their places in the career and the championship.
+
+**Menus**
+
 - "Quick race", "Players" and "Network game" are one page now, the starting grid. The championship doesn't replace your selected opponents any more.
-- Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
-- A collision with another car or something else made of metal sounds dull, like a dent in a car body. Before, it sounded like a laser. With "Retro" sounds too.
-- A new sound for an accident that wrecks the car, with breaking glass. With "Retro" sounds, it is the same accident from an old sound card.
-- **One line for messages** below the clock or the mirror shows split times, penalty time, what the opponents say, and the title of a new song. Before, they were at different places, and the song was in a car radio in front of the steering wheel. What you have to see at once, such as "Wrong way!", is still large in the middle.
+- The signs "Car" and "Track" in the main menu have changed places, as in the original Stunts. The arrow keys fit to it.
+- The main menu always starts with "Drive", also when you come back from another menu.
+- Best times are for all cars, but every car has its own medals. You see now which car the medals are for, and how much time is missing for the next one.
+- Messages and questions are only as high as their text needs.
+
+**Graphics**
+
+- With "Retro" graphics, the colors are those of the original Stunts: turquoise sky with white clouds, dark green grass, light green hills, beige walls, and a yellow line in the middle of the road. The landscape at the horizon has small spots of color, and edges are sharper. A white arrow shows the way back to the road.
+- Loopings, corkscrews, pipes and the ramps of bridges consist of the same steel grid, as in the original. Ramps have purple masts and cables. They drive as before.
+- The road signs that warn of corners and stunts are yellow diamonds. Before, they were red triangles.
+- The windscreen of a wrecked car looks different after every accident. Before, it was always the same picture.
+- One line below the clock or the mirror shows split times, penalty time, what the opponents say, and the title of a new song. It replaces the car radio. What you have to see at once, such as "Wrong way!", is still large in the middle.
 - The Blitz GT has a second screen in its cockpit, for these messages and for the song that is playing. Other cars can get one too, see [Cars](doc/cars.md).
-- The title of a song shows "Lyria" as the artist of the songs that were made with this music generator.
-- All songs are about equally loud now. Before, "So" was much quieter than the others, and "ReInvented" louder.
-- The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.
-- With the "Retro" graphics, the landscape at the horizon has many small spots of color, like the painted one of the original Stunts. Before, it consisted of a few plain areas.
-- With the "Retro" graphics, roads have a yellow line in the middle and no white lines at the sides, as in the original Stunts.
-- The "Retro" graphics are sharper: finer edges on roads, curbs and lines, also far away, and smaller pixels in large windows with the size "medium".
-- The colors of the "Retro" graphics are closer to the original Stunts: dark green grass, light green hills, beige walls, and no gravel beside the road. Curbs have clean edges, and nothing is almost black any more, such as the masts of bridges.
-- With the "Retro" graphics, a clear day has the turquoise sky and the white clouds of the original Stunts.
-- With the "Retro" graphics, a white arrow shows the way back to the road, as in the original Stunts. "Pure 1990" has it too.
 - The small bar that showed the way to the finish is gone. The track map shows it anyway.
-- The road signs that warn of corners and stunts are yellow diamonds now, as in the original Stunts. Before, they were red triangles.
-- The car radio comes up at the lower edge, between the gauges. Before, it was at the left side, and hid the road in left corners.
-- New pictures for three backgrounds: the lake, the city, and the bay with palm beaches. Nobody knew who had made the old ones, and under which license.
-- New pictures for the grass, the pine trees, the clouds of the simple sky, and what cars reflect in the menu, for the same reason. The cars reflected the inside of a café.
+- New pictures for three backgrounds, the grass, the pine trees, the simple clouds, and the reflections in the menu. The license of the old ones was not known.
+
+**Sound**
+
+- New sounds for a collision with a car or something else made of metal, and for an accident that wrecks the car. With "Retro" sounds too.
+- All songs are about equally loud.
+
+**For developers**
+
 - The game, the track editor and the server only write errors to the console. Start them with `--debug` to see all messages, for example when you report a problem.
-- The ramps of bridges have purple masts and cables at both sides, as in the original Stunts. The upper half of their road is a grid.
-- Loopings, corkscrews and pipes consist of the same steel grid now as the ramps of bridges. Only the lowest part of a looping is still a normal road. They drive as before.
-- **Grass and sand slow down every car**, and more at high speed, so shortcuts beside the road don't pay off any more. Before, fast cars even got faster on grass, and the jeep and the Impreza hardly noticed it. Slow cars get back to the road as before, and dirt and ice drive as before. Best times that somebody drove across the grass are hard to beat now. The driving model "Classic" stays as it was.
-- **The finish only counts in the right direction**, and only if not more than a quarter of the track is missing. Before, somebody who fell from a bridge next to the start and rolled back over the line had finished, with two minutes of penalty time. A message tells you now when too much is missing, and you can go back to where you left the track. Smaller shortcuts give penalty time as before.
-- The ghost car only drives in a time trial, when you are alone on the track. With opponents, in the championship and in the career, there is none. A new best time there still counts for the ghost.
-- The gate of the gears comes up from below when the gear changes, and disappears again, as in the original Stunts. It stays while the car stands, and in reverse.
-- **Opponents have fewer accidents.** They get over gaps and through loopings also when a corner or an accident has made them slow, leave each other more room there, and don't swing from one side of the road to the other any more. Before, a whole field could be wrecked on difficult tracks, such as many of the original Stunts. They are about as fast as before.
 
 ### Fixed
 
-- The track editor can open tracks again that aren't finished yet. Before, it could save them, but opening one ended the whole game. A damaged file gives a message and a new track now.
-- You can land on the tunnel on flat land and drive on its roof. Before, cars sank through it after a moment, or got stuck on it.
-- Bridges have ground, walls and a ceiling inside. Before, a car that drove under a ramp into the hollow body of a bridge fell out of the world, and one could look and drive through the walls from there.
-- A car that drove perfectly straight could become a ghost in rare cases, and drive through walls and other cars.
-- **Lakes of imported Stunts tracks have shores at all sides,** so you can drive out of the water again. Before, there was a gap between the land and the water, and cars could fall under the land. Import tracks again that you already have. For the track editor, there are tiles for ponds and channels now.
-- Corkscrews, loopings and other large parts of imported Stunts tracks are complete when they stand in a lake. Before, water replaced a part of them: one half of a corkscrew, for example, so that a wall blocked the road. Import tracks again that have this problem.
-- Straight roads through the lakes of imported Stunts tracks stand on a narrow causeway now, with water directly beside them, as in the original Stunts. Before, there was a wide strip of land that cut the lake into pieces. You find the causeways in the track editor too, at "Bridges and tunnels". Import tracks again to get them.
-- **Lakes in the picture of a track** when you select it: they were hidden below a very large meadow. Around the track there are only the colors of the sky now, as in the track editor.
-- Water has the same color everywhere, in the track editor too. Before, lakes were dark near the camera and gray further away, and their middle was brighter than the shore.
-- No dark and bright rays any more on water and wet roads that went out from the middle of the picture. Water reflects the sky there now.
-- Water is dark at night, and has a color that fits to the evening and the rain. Before, it always reflected the blue sky of the day.
-- The red boards in corners stand higher behind walls, for example on bridges. Before, the wall hid a part of them.
-- The F1 car has a speedometer now. It was the only car without one.
-- The main menu has its landscape again when the selected track isn't finished yet. And "Drive!" says why such a track can't be used; before, nothing happened.
-- A track whose picture of the sky is missing has the normal clouds now, instead of a black sky.
+**Driving**
+
+- Banked corners, loopings and the spirals that go up like in a parking garage are smooth. Before, they consisted of a few large plates, and shook the cars.
+- A car that drove perfectly straight could drive through walls and other cars in rare cases.
+- Cars sank through the roof of the tunnel on flat land after a moment, or got stuck on it.
+- Bridges have ground, walls and a ceiling inside. Before, a car that got into one fell out of the world.
+
+**Tracks**
+
+- The track editor can open tracks that aren't finished yet. Before, this ended the whole game. A damaged file gives a message and a new track.
+- Imported tracks: lakes have shores at all sides, loopings and corkscrews in a lake are complete, and straight roads through a lake stand on a narrow causeway. Import your tracks again to get this.
+- The roads fit together at more places, and so do their lines. Thin lines and dots don't flash any more between two parts of the road.
+- The red boards in corners stand higher behind walls, for example on bridges.
+
+**Graphics**
+
+- Water has the same color everywhere, and fits to the time of day and the weather. Before, it always reflected the blue sky of the day.
+- Lakes can be seen in the picture of a track when you select it.
+- The clouds that a track has chosen can be seen with the realistic sky too. A track whose picture of the sky is missing has the normal clouds instead of a black sky.
+- The F1 car has a speedometer.
+
+**Other**
+
 - When you moved the time in a replay, the cars were shown where they had been almost half a second before.
-- Cars rocked all the time in the spirals that go up like in a parking garage. Their road is smooth now.
-- Banked corners shook fast cars, because they consisted of a few large plates with a sharp bend in the middle. They are round and smooth now, and so is the road before and after them.
-- The clouds that a track has chosen can be seen with the realistic sky too. Before, all tracks had the same ones there.
-- Thin lines and dots don't flash any more between two parts of the road.
-- The roads fit together at more places: no small islands in the wide corner with a split (track "default_1990"), no jumps in the lines of left-right corners, wide bridges and double roads, and no green stripe beside wide corners. At every split, the lines of the side road go on where those of the main road end; before, they jumped by up to 11 metres. A bit of old writing on the road there is gone.
-- At the finish, the game only says that others are still driving when that is true. Before, it also did when you were alone.
-- Loopings are round now. Before, they had 32 flat plates, and shook fast cars.
+- At the finish, the game only says that others are still driving when that is true.
+- "Drive!" says why a track can't be used that isn't finished yet. Before, nothing happened.
 
 ## 1.0.0 – 2026-12-29
 
