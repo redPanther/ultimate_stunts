@@ -41,6 +41,7 @@ struct SLinePoint
 	CVector pos;
 	float mu = 0.0; //friction of the road surface
 	float maxSpeed = 0.0; //limit of the track piece; <= 0 if there is none
+	float minSpeed = 0.0; //for getting over a gap or through a looping; 0.0 = any speed is enough
 	float speed = 0.0; //planned speed, including braking for what comes next
 	int crest = 0; //how much the slope decreases here: the car can come loose from the road
 	ePiece piece;
@@ -54,6 +55,8 @@ also used to find out what a human player has to expect.
 class CDrivingLine : public std::vector<SLinePoint>
 {
 public:
+	float m_ObstacleSpeed = 1.0; //part of the normal speed around obstacles, for cars that steer slowly
+
 	//route 0 is the main one. The other ones include a part of the route where they start and end.
 	void create(unsigned int route = 0);
 
@@ -85,6 +88,8 @@ public:
 protected:
 	SLinePoint::ePiece m_Piece = SLinePoint::eNormal; //of the points that are added now
 	bool m_Roof = false; //the same
+
+	void planGap(unsigned int edge);
 
 	void addPoint(const CVector &pos, float mu, float maxSpeed = 0.0);
 	void addCurve(CVector p1, const CVector &dir1, const CVector &p2, const CVector &dir2,

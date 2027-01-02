@@ -36,6 +36,11 @@
 #define PIPE_BLOCK_SPEED 22.0
 #define MEDIAN_SPEED 21.0
 #define GAP_SPEED 40.0 //lands on the ramp at the other side, also with strong wings
+#define GAP_MARGIN 1.0 //m above the edge at the other side
+#define GAP_AIR 1.07 //for the air resistance
+#define LOOP_MIN_SPEED 44.0 //at the bottom
+#define LOOP_TOP_SPEED 18.0
+#define CORKSCREW_MIN_SPEED 28.0
 #define SPIRAL_RADIUS 30.0
 #define SLOPE (float(VERTSIZE) / TILESIZE)
 #define MIN_CREST_SPEED 13.0
@@ -328,6 +333,8 @@ void CDrivingLine::create(unsigned int routeNumber)
 				addPoint(edge + LOOP_RADIUS * sinf(a) * dir + side * right +
 						LOOP_RADIUS * (1.0 - cosf(a)) * up,
 					mu, LOOP_SPEED);
+				//It gets slower on the way up
+				if(angle <= 180) back().minSpeed = sqrtf(std::max(LOOP_TOP_SPEED * LOOP_TOP_SPEED, LOOP_MIN_SPEED * LOOP_MIN_SPEED - 2.0 * GRAVITY * LOOP_RADIUS * (1.0 - cosf(a))));
 			}
 			CVector end = edge + TILESIZE * dir;
 			addCurve(edge - LOOP_OFFSET * right, dir, end, dir, mu, LOOP_SPEED);
@@ -367,6 +374,7 @@ void CDrivingLine::create(unsigned int routeNumber)
 				addPoint(start + d * dir + PIPE_RADIUS * sinf(a) * right +
 						PIPE_RADIUS * (1.0 - cosf(a)) * up,
 					mu, CORKSCREW_SPEED);
+				back().minSpeed = CORKSCREW_MIN_SPEED;
 			}
 			pos = start + 2 * TILESIZE * dir;
 			i += 2;
@@ -408,8 +416,8 @@ void CDrivingLine::create(unsigned int routeNumber)
 			CVector p1 = center - 0.25 * TILESIZE * dir + SLALOM_OFFSET * right;
 			CVector p2 = center + 0.25 * TILESIZE * dir - SLALOM_OFFSET * right;
 			CVector end = center + 0.5 * TILESIZE * dir;
-			addCurve(pos, dir, p1, dir, mu, SLALOM_SPEED);
-			addCurve(p1, dir, p2, dir, mu, SLALOM_SPEED);
+			addCurve(pos, dir, p1, dir, mu, m_ObstacleSpeed * SLALOM_SPEED);
+			addCurve(p1, dir, p2, dir, mu, m_ObstacleSpeed * SLALOM_SPEED);
 			addCurve(p2, dir, end, dir, mu);
 			pos = end;
 			i++;
@@ -465,15 +473,15 @@ void CDrivingLine::create(unsigned int routeNumber)
 				{
 					CVector target = end + offsetAfter * right;
 					if(halfway)
-						addCurve(pos, dir, middle + offsetAfter * right, dir, mu, MEDIAN_SPEED);
-					addCurve(back().pos, dir, target, dir, mu, MEDIAN_SPEED);
+						addCurve(pos, dir, middle + offsetAfter * right, dir, mu, m_ObstacleSpeed * MEDIAN_SPEED);
+					addCurve(back().pos, dir, target, dir, mu, m_ObstacleSpeed * MEDIAN_SPEED);
 				}
 				else
 				{
 					CVector center = end;
 					if(halfway)
-						addCurve(back().pos, dir, middle + offsetBefore * right, dir, mu, MEDIAN_SPEED);
-					addCurve(back().pos, dir, center, dir, mu, MEDIAN_SPEED);
+						addCurve(back().pos, dir, middle + offsetBefore * right, dir, mu, m_ObstacleSpeed * MEDIAN_SPEED);
+					addCurve(back().pos, dir, center, dir, mu, m_ObstacleSpeed * MEDIAN_SPEED);
 				}
 			}
 			else
@@ -484,7 +492,9 @@ void CDrivingLine::create(unsigned int routeNumber)
 			if(gap)
 			{
 				CVector other = end + (forward - TILESIZE) * dir;
+				const unsigned int edge = size() - 1;
 				addCurve(end, dir, other, dir, mu, maxSpeed);
+				planGap(edge);
 				end = other;
 			}
 			pos = end;
@@ -528,6 +538,49 @@ void CDrivingLine::create(unsigned int routeNumber)
 	m_Piece = SLinePoint::eNormal;
 	m_Roof = false;
 	addCurve(pos, dir, pos + 5 * TILESIZE * dir, dir, 1.0);
+}
+
+/*
+The speed that a gap needs, from the edge to the end of the line. Often the road goes up to the edge. But there can also be a
+flat piece between the ramp and the gap, and then the car has to fly over both.
+*/
+void CDrivingLine::planGap(unsigned int edge)
+{
+	const CVector target = back().pos;
+	unsigned int start = edge;
+	float needed = 0.0;
+	for(unsigned int i = edge, tiles = 0; i > 1 && tiles < 2; i--)
+	{
+		const bool isEdge = i == edge;
+		if(!isEdge && (*this)[i].crest == 0) continue;
+		if(!isEdge) tiles++;
+		//All ramps have the same slope; the line itself has soft ends
+		const unsigned int before = i > 8 ? i - 8 : 0;
+		const float slope = (*this)[i].pos.y > (*this)[before].pos.y + 2.0 ? SLOPE : 0.0;
+		CVector way = target - (*this)[i].pos;
+		const float height = -way.y - GAP_MARGIN;
+		way.y = 0.0;
+		const float distance = way.abs(), fall = height + slope * distance;
+		if(fall < 2.0) continue; //not possible from here
+		start = i;
+		needed = GAP_AIR * sqrtf(0.5 * GRAVITY * distance * distance * (1.0 + slope * slope) / fall);
+		break;
+	}
+	if(needed <= 0.0 || needed > 70.0) return;
+
+	(*this)[start].minSpeed = needed;
+	const float speed = std::max((float)GAP_SPEED, 1.04f * needed);
+	if(start == edge && speed <= GAP_SPEED) return; //it is planned like this already
+	//Also on the ramp, and nothing else counts there
+	unsigned int first = start;
+	while(first > 0 && ((*this)[start].pos - (*this)[first].pos).abs() < TILESIZE) first--;
+	for(unsigned int i = first; i < size(); i++)
+	{
+		SLinePoint &p = (*this)[i];
+		if(i < start && p.maxSpeed <= 0.0) continue; //a corner
+		p.maxSpeed = speed;
+		if(i >= start) p.crest = 0;
+	}
 }
 
 void CDrivingLine::planSpeed(const CCar &car, const std::function<float(unsigned int)> &getSkill, bool cornersOnly)

@@ -57,6 +57,7 @@ This will be version 1.1.0. See also the [release notes](doc/releases/1.1.0.md).
 - Grass and sand slow down every car, and more at high speed, so shortcuts beside the road don't pay off any more. Slow cars get back to the road as before, and dirt and ice drive as before. Best times that somebody drove across the grass are hard to beat now. The driving model "Classic" stays as it was.
 - The finish only counts in the right direction, and only if not more than a quarter of the track is missing. A message tells you when too much is missing, and you can go back to where you left the track. Smaller shortcuts give penalty time as before.
 - The ghost car only drives in a time trial, when you are alone on the track.
+- Opponents have fewer accidents, above all on difficult tracks such as many of the original Stunts. They get some help over gaps and through loopings when they would be too slow.
 - The opponents Nina, Marek, Lucia, Jonas and Aiko are gone; the new ones take their places in the career and the championship.
 
 **Menus**
