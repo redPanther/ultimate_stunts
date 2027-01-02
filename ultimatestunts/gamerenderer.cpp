@@ -276,6 +276,7 @@ void CGameRenderer::updateView()
 				viewMirrors(); //after the names, which would be visible in the glass
 				viewDashboard(m_Cameras[i]->getTrackedObject());
 				if(m_ShowCoDriver) viewCoDriver(i);
+				viewMessageLine(i);
 				viewSignpostArrow(m_Signposts[i]);
 				viewPowerGear(m_Cameras[i]->getTrackedObject());
 			}
@@ -1858,6 +1859,41 @@ void CGameRenderer::viewCoDriver(unsigned int n)
 		first = false;
 	}
 	uiEnd();
+
+	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);
+	glEnable(GL_LIGHTING);
+}
+
+void CGameRenderer::showSong(const SSongInfo &song)
+{
+	m_Song.info = song;
+	m_Song.seconds = 6.0;
+}
+
+void CGameRenderer::viewMessageLine(unsigned int n)
+{
+	const CMovingObject *mo = theWorld->getMovingObject(m_Cameras[n]->getTrackedObject());
+	if(mo->getType() != CMessageBuffer::car) return;
+	CMessageLine &line = m_MessageLines[n];
+	line.update(*(const CCar *)mo, theWorld->m_Paused ? 0.0 : theWorld->m_Lastdt, n == 0 ? &m_Song : nullptr);
+
+	if(m_Settings.m_ZBuffer) glDisable(GL_DEPTH_TEST);
+	if(m_Settings.m_FogMode >= 0) glDisable(GL_FOG);
+	glDisable(GL_LIGHTING);
+	glLoadIdentity();
+
+	const float u = CDashboard::getUnit(m_ViewportW, m_ViewportH), middle = 0.5 * m_ViewportW;
+	float top = m_ViewportH - 76.0 * u; //below the clock and the damage
+	if(m_Cameras[n]->getCameraMode() == CGameCamera::In)
+		top = std::min(top, getDashboard(*m_Cameras[n])->getFreeTop(m_ViewportW, m_ViewportH, middle - 150.0 * u, middle + 150.0 * u));
+
+	//Between the map and the signs of the co-driver, or below both signs; always the same place for the same text
+	const float signs = m_ShowCoDriver ? 0.783 * m_ViewportW - 156.0 * std::min(m_ViewportW / 800.0, m_ViewportH / 600.0) : 0.78 * m_ViewportW;
+	CWideCockpit::SDisplay display;
+	if(m_Cameras[n]->getCameraMode() == CGameCamera::In && getDashboard(*m_Cameras[n])->getDisplay(m_ViewportW, m_ViewportH, display))
+		line.drawDisplay(display, ((const CCar *)mo)->m_CarName);
+	else line.draw(middle, top, m_ShowCoDriver ? top - 54.0 * u : top, 2.0 * (signs - middle), u);
 
 	if(m_Settings.m_ZBuffer) glEnable(GL_DEPTH_TEST);
 	if(m_Settings.m_FogMode >= 0) glEnable(GL_FOG);

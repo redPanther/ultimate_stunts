@@ -305,7 +305,7 @@ void CGameSettings::update()
 		_("Up to which distance cars reflect their environment."));
 	add(SSetting::eSwitch, "graphics", "updatereflection", "true", _("Moving reflections"));
 	add(SSetting::eSwitch, "graphics", "mirrors", "true", _("Rear mirrors"),
-		_("When you see the road from inside the car."));
+		_("When you see the road from inside the car, and there are other cars."));
 	add(SSetting::eSwitch, "graphics", "lensflare_enable", "true", _("Lens flare"));
 	add(SSetting::eSwitch, "animation", "effects", "true", _("Sparks, dents, skid marks"),
 		_("Dents need modern lighting."));
@@ -328,7 +328,7 @@ void CGameSettings::update()
 		addOption("game", _("The game"));
 		addOption("computer", _("Other programs"), _("Spotify, a browser etc., if something is playing there."));
 	}
-	add(SSetting::eSwitch, "sound", "show_song", "true", _("Car radio"),
+	add(SSetting::eSwitch, "sound", "show_song", "true", _("Song title"),
 		_("Shows the title when another song starts."));
 	add(SSetting::eChoice, "sound", "style", "graphics", _("Sound style"));
 	addOption("graphics", _("Like the graphics"), _("Retro sounds with the retro graphics."));
@@ -450,7 +450,7 @@ void CGameSettings::addGamepadSettings(const CString &section)
 	}
 	addSlider("input_global", "deadzone", "15", 0, 50, 1, _("Dead zone"),
 		_("In percent. Higher values help if the car steers by itself."));
-	add(SSetting::eSwitch, "gamepad", "rumble", "true", _("Vibration"), _("Feel the collisions."));
+	add(SSetting::eSwitch, "gamepad", "rumble", "true", _("Vibration"), _("Feel collisions, landings and the ground."));
 }
 
 /*

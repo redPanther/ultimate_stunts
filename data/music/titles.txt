@@ -1,4 +1,4 @@
-#Artist and title for the car radio, for files that don't contain them. There are tabs between the columns.
+#Artist and title of the songs, for files that don't contain them. There are tabs between the columns.
 horizon.ogg	Lyria	Horizon
 lyria-stunts.ogg	Lyria	Freefall
 pronobozo-ReInvent.ogg	Pronobozo	ReInvented

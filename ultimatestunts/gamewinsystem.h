@@ -82,7 +82,7 @@ public:
 
 	//The gamepad of a player, for rumble; -1 if there is none
 	int getPlayerGamepad(unsigned int player) const;
-	void rumble(unsigned int player, float strength, float seconds);
+	void rumble(unsigned int player, float low, float high, float seconds); //the slow and the fast motor, 0.0 - 1.0
 
 	static const SGamepadAction m_GamepadActions[];
 	static const unsigned int m_NumGamepadActions;

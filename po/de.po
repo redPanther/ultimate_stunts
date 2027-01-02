@@ -380,9 +380,6 @@ msgstr "Farbe des Autos:"
 msgid "Car park"
 msgstr "Parkplatz"
 
-msgid "Car radio"
-msgstr "Autoradio"
-
 msgid "Career"
 msgstr "Karriere"
 
@@ -913,8 +910,8 @@ msgstr "Schneller!"
 msgid "Favorites"
 msgstr "Favoriten"
 
-msgid "Feel the collisions."
-msgstr "Zusammenstöße spüren."
+msgid "Feel collisions, landings and the ground."
+msgstr "Zusammenstöße, Landungen und den Untergrund spüren."
 
 msgid "Feeling of speed"
 msgstr "Tempogefühl"
@@ -2003,6 +2000,9 @@ msgstr "Einige"
 msgid "Some decoration on holidays."
 msgstr "Etwas Dekoration an Feiertagen."
 
+msgid "Song title"
+msgstr "Songtitel"
+
 msgid "Sound"
 msgstr "Ton"
 
@@ -2466,8 +2466,8 @@ msgstr "Gut gefahren!"
 msgid "What is your name?"
 msgstr "Wie heißt du?"
 
-msgid "When you see the road from inside the car."
-msgstr "Wenn du die Straße aus dem Auto heraus siehst."
+msgid "When you see the road from inside the car, and there are other cars."
+msgstr "Wenn du die Straße aus dem Auto heraus siehst und andere Autos mitfahren."
 
 msgid "Which gamepad this player uses."
 msgstr "Welches Gamepad dieser Spieler benutzt."
@@ -2691,6 +2691,9 @@ msgstr "der Weg ist nicht vollständig"
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovorschau im Menü"
 
+#~ msgid "Car radio"
+#~ msgstr "Autoradio"
+
 #~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
 #~ msgstr "Klick: bewegen   Nochmal: setzen   R: drehen   A: automatisch (aus)   Tab: anderes Teil   Entf: löschen"
 
@@ -2726,6 +2729,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Enter window width:"
 #~ msgstr "Fensterbreite eingeben:"
+
+#~ msgid "Feel the collisions."
+#~ msgstr "Zusammenstöße spüren."
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Vollbildmodus?"
@@ -2859,6 +2865,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "View best time replay"
 #~ msgstr "Wiederholung der Bestzeit ansehen"
+
+#~ msgid "When you see the road from inside the car."
+#~ msgstr "Wenn du die Straße aus dem Auto heraus siehst."
 
 #~ msgid "Works together with the keys below."
 #~ msgstr "Funktioniert zusätzlich zu den Tasten unten."

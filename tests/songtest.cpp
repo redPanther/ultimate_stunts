@@ -42,18 +42,5 @@ int main(int, char *[])
 	check(getText("music/x.ogg", {"TITLE=" + std::string(100000, 'x')}).length() == 100, "a very long title");
 	check(getText("music/x.ogg", {"TITLE=Caf\xe9"}) == "Caf\xc3\xa9", "ISO 8859-1");
 
-	std::vector<uint8_t> dots, other;
-	check(getDotText("Ab 1!", dots) && dots.size() == 30 && getDotText("AB 1!", other) && dots == other, "letters of dots");
-	check(getDotText("\xc3\x89\xc3\x9f\xc5\x82\xc5\x91", dots) && getDotText("ESSLO", other) && dots == other, "accents");
-	check(getDotText("\xc3\x84\xc3\xb6", dots) && dots.size() == 12 && getDotText("AO", other) && dots != other && getDotText("\xc3\xa4\xc3\x96", other) && dots == other, "two dots stay");
-	bool all = true;
-	for(unsigned int code = 0xC0; code < 0x180; code++)
-	{
-		const char text[] = {char(0xC0 | (code >> 6)), char(0x80 | (code & 63)), 0};
-		if(!getDotText(text, dots)) all = false;
-	}
-	check(all, "all Latin letters");
-	check(!getDotText("\xd0\x9c\xd0\xb8\xd1\x80", dots), "no Cyrillic letters");
-	check(getDotText("", dots) && dots.empty(), "an empty text");
 	return failures == 0 ? 0 : 1;
 }

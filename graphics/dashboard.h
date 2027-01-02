@@ -49,6 +49,7 @@ public:
 		eTimer
 	};
 	void draw(unsigned int w, unsigned int h, eShowMode mode = eFull);
+	static float getUnit(unsigned int w, unsigned int h); //size of the texts etc.
 
 	//Inside the car, one can also see only the gauges. Call this before everything else here, because several
 	//cameras can look at the same car
@@ -56,6 +57,9 @@ public:
 
 	//Whether there is more than the gauges in a part of the window with this size
 	bool hasFullView(unsigned int w, unsigned int h);
+
+	//With eFull: whether the cockpit has an own place for messages. If not, they are below the clock
+	bool getDisplay(unsigned int w, unsigned int h, CWideCockpit::SDisplay &display);
 
 	//Only visible when it is broken, or when water runs into the car (0.0 - 1.0 = full). Before everything that is in
 	//front of it, such as the mirrors
@@ -119,7 +123,6 @@ protected:
 	};
 	static void drawGauge(const SGauge &g, unsigned int w, const CString &window, const CVector &windowPos, const SUIColor &color); //window: text in a small window
 
-	static float getUnit(unsigned int w, unsigned int h); //size of the texts etc.
 	static void drawShadowText(float x, float y, float size, const CString &text,
 		const SUIColor &color, eUIAlign align);
 	void drawRaceStatus(unsigned int w, unsigned int h, const CCar *car);

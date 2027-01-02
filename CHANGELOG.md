@@ -15,7 +15,7 @@ This will be version 1.1.0.
 - Two new backgrounds, mountains with snow and a desert, for imported and random tracks. Before, a desert had a lake behind it. Import tracks again that you already have.
 - **The Blitz GT sounds like an electric car:** a whine that gets higher with the speed, louder with more gas, and a howl while braking. It has only one gear now, and is as fast as before.
 - Own cars get this sound too, with `electric = true` in their file. (See [Making packages](doc/packages.md).)
-- **A rear mirror in every car:** when you see the road from inside the car, it hangs at the upper edge. Before, only imported cars had mirrors, and they lost them when the window was too wide or too narrow for their dashboard. You can switch it off in the graphics settings, "Rear mirrors".
+- **A rear mirror in every car:** when you see the road from inside the car, it hangs at the upper edge. Before, only imported cars had mirrors, and they lost them when the window was too wide or too narrow for their dashboard. It is only there when other cars take part. You can switch it off in the graphics settings, "Rear mirrors".
 - **A better view in the track editor:** a map from above (key V), thin lines between the tiles (key G), and the middle mouse button moves the view. On the map, the left button does that too.
 - **Building tracks is faster:** the chosen tile follows the mouse in the track editor, and one click places it. X removes what is under the mouse and leaves grass there instead of a hole, and C takes the tile under the mouse to place it again. The keys 0 to 9 choose the most common tiles. "Raise", "Lower", "Combine" and "Delete" are tools now: choose one, and click at the places. (See [Track editor](doc/track-editor.md).)
 - Track editor, "Scenery": choose the clouds and the background from a list with pictures, instead of typing the name of a file. Your own pictures can be there too. (See [Track editor](doc/track-editor.md).)
@@ -26,6 +26,7 @@ This will be version 1.1.0.
 - **A profile for every driver:** races, wins, distance, medals, and how often each opponent was faster or slower. Every driver has own medals, an own career and an own championship now, so friends can play on the same computer. "Drivers" in the main menu, then "Profile". What you have reached so far belongs to your first driver; the statistics start from zero.
 - **Splash!** When a car falls into the water, the engine stops. The car swims for a moment, fills up with water, and gets damaged more and more. When it is full, it is back on the road; you can do that earlier with the key for it. In the style of 1990, with the difficulty "Classic", or without "Back to the road", this is the end of the race, as in the original Stunts: you only see the water rise in the windscreen. Before, one could drive on at the ground of a lake.
 - **Hard landings damage the car,** and landing on the roof or on the side even more. Before, a car could fall from any height without a scratch. Normal jumps do almost nothing. If the difficulty is "Classic", a very hard landing wrecks the car.
+- **More vibration of the gamepad:** a short one at landings, and a weak one on grass and along a wall. Before, only collisions could be felt.
 - A red warning light blinks where the divider of a highway ends, as in the original Stunts. It is bright at night too.
 - After a race, you see your average speed, top speed and number of jumps, and the speed of the accident if the car was wrecked, as in the original Stunts.
 - **Tracks of Stunts Online:** the import can read `.tr2` files now, also in `.zip` files and in the track editor. Roads, stunts, water, buildings and simple hills are taken over. What this game can't do yet is replaced or left out, and you get a message about it.
@@ -40,7 +41,7 @@ This will be version 1.1.0.
 - **Now every car has its own cockpit for wide screens:** the Alfa Romeo, Allard, Aston Martin, Chrysler, Countach, Diablo, Ferrari 512 BB, Ferrari Spider, Frazer Nash, both Maseratis, the Porsche 911, and the Superfast F1 mod. They replace the old ones with photos, and have few colors with "Retro" graphics too.
 - **Two views inside the car:** the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them. Cars without a cockpit for wide screens still show only the gauges there.
 - A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
-- A new song in the car radio, "Race against the machine".
+- A new song, "Race against the machine".
 - **F11 switches between full screen and window,** everywhere: in menus, in a race, and in the track editor. The window gets its old size and place back.
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
 
@@ -55,7 +56,9 @@ This will be version 1.1.0.
 - Best times and medals can be told apart now: best times are for all cars, but every car has its own medals. After a race, while loading, and in the list of tracks, you see which car the medals are for. After a race, you also see how much time is missing for the next medal.
 - A collision with another car or something else made of metal sounds dull, like a dent in a car body. Before, it sounded like a laser. With "Retro" sounds too.
 - A new sound for an accident that wrecks the car, with breaking glass. With "Retro" sounds, it is the same accident from an old sound card.
-- The car radio shows "Lyria" as the artist of the songs that were made with this music generator.
+- **One line for messages** below the clock or the mirror shows split times, penalty time, what the opponents say, and the title of a new song. Before, they were at different places, and the song was in a car radio in front of the steering wheel. What you have to see at once, such as "Wrong way!", is still large in the middle.
+- The Blitz GT has a second screen in its cockpit, for these messages and for the song that is playing. Other cars can get one too, see [Cars](doc/cars.md).
+- The title of a song shows "Lyria" as the artist of the songs that were made with this music generator.
 - All songs are about equally loud now. Before, "So" was much quieter than the others, and "ReInvented" louder.
 - The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.
 - With the "Retro" graphics, the landscape at the horizon has many small spots of color, like the painted one of the original Stunts. Before, it consisted of a few plain areas.
@@ -75,6 +78,8 @@ This will be version 1.1.0.
 - **Grass and sand slow down every car**, and more at high speed, so shortcuts beside the road don't pay off any more. Before, fast cars even got faster on grass, and the jeep and the Impreza hardly noticed it. Slow cars get back to the road as before, and dirt and ice drive as before. Best times that somebody drove across the grass are hard to beat now. The driving model "Classic" stays as it was.
 - **The finish only counts in the right direction**, and only if not more than a quarter of the track is missing. Before, somebody who fell from a bridge next to the start and rolled back over the line had finished, with two minutes of penalty time. A message tells you now when too much is missing, and you can go back to where you left the track. Smaller shortcuts give penalty time as before.
 - The ghost car only drives in a time trial, when you are alone on the track. With opponents, in the championship and in the career, there is none. A new best time there still counts for the ghost.
+- The gate of the gears comes up from below when the gear changes, and disappears again, as in the original Stunts. It stays while the car stands, and in reverse.
+- **Opponents have fewer accidents.** They get over gaps and through loopings also when a corner or an accident has made them slow, leave each other more room there, and don't swing from one side of the road to the other any more. Before, a whole field could be wrecked on difficult tracks, such as many of the original Stunts. They are about as fast as before.
 
 ### Fixed
 

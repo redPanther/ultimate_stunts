@@ -14,7 +14,6 @@
  ***************************************************************************/
 
 
-
 #ifndef SONGINFO_H
 #define SONGINFO_H
 
@@ -38,12 +37,5 @@ struct SSongInfo
 	*/
 	static SSongInfo find(const CString &filename, const std::vector<std::string> &comments, const std::vector<CString> &titles);
 };
-
-/*
-Letters of 5 x 7 dots, as in the display of an old radio. Every byte is a column, with the highest dot
-in the lowest bit; there is an empty column after every letter. Only capitals; letters with accents
-lose them, except for the German ones. Returns false if there are letters that it doesn't have.
-*/
-bool getDotText(const CString &text, std::vector<uint8_t> &columns);
 
 #endif

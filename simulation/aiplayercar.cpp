@@ -78,6 +78,7 @@ bool CAIPlayerCar::update()
 		m_Car->m_Handling.abs = m_Car->m_Handling.tractionControl = true;
 		m_Car->m_Handling.powerGear = false; //they plan their speed without it
 
+		if(m_IsOpponent) m_Line.m_ObstacleSpeed = std::clamp(sqrtf(m_Car->getSteeringRate() / 0.08f), 0.5f, 1.0f);
 		m_Line.create();
 		float corner = 0.0;
 		m_Line.planSpeed(*m_Car, [this, &corner](unsigned int i)
@@ -103,8 +104,19 @@ bool CAIPlayerCar::update()
 	//Look further ahead at higher speeds
 	float ahead = 0.4 * speed;
 	if(ahead < 7.0) ahead = 7.0;
+	if(m_IsOpponent)
+	{
+		//Back to the line in a flat angle; otherwise some cars swing from one side to the other, more and more
+		const float side = (m_Car->m_Position - m_Line[m_LinePos].pos).dotProduct(getRight(m_LinePos)) - m_LaneOffset;
+		const SLinePoint::ePiece here = m_Line[m_LinePos].piece, next = m_Line[m_Line.getAhead(m_LinePos, 2.0 * ahead)].piece;
+		auto isObstacle = [](SLinePoint::ePiece piece)
+		{ return piece == SLinePoint::eSlalom || piece == SLinePoint::eMedian || piece == SLinePoint::eBlockedPipe; };
+		if(!isObstacle(here) && !isObstacle(next)) ahead *= 1.0 + std::min(1.0, fabs(side) / 4.0);
+	}
 	float maxSpeed = m_Line[m_LinePos].speed;
+	const float plannedSpeed = maxSpeed;
 	updateLane(maxSpeed);
+	updatePush(maxSpeed >= plannedSpeed);
 	steerTowards(getPointAhead(ahead));
 	if(horizontalDistance(m_Car->m_Position, m_Line[m_LinePos].pos) > OFFROAD_DISTANCE)
 		maxSpeed = std::min(maxSpeed, (float)OFFROAD_SPEED);
@@ -156,6 +168,52 @@ bool CAIPlayerCar::update()
 	talk();
 
 	return true; //input has changed
+}
+
+#define PUSH_DISTANCE 130.0 //m
+#define MAX_PUSH 14.0 //m/s2
+#define MAX_LIFT 16.0 //m/s2
+#define FLOATING 0.6 //with more lift than this part of the weight, a flight looks wrong
+void CAIPlayerCar::updatePush(bool isFree)
+{
+	m_Car->m_Push = CVector(0, 0, 0);
+	if(!m_IsOpponent) return;
+	const CVector &pos = m_Car->m_Position;
+	const float speed = m_Car->m_Velocity.abs();
+	if(m_Car->m_SimState == CCar::eFlying)
+	{
+		//Over a gap: just high enough for the ramp at the other side
+		if(m_Line[m_LinePos].piece != SLinePoint::eGap) return;
+		unsigned int end = m_LinePos;
+		while(end + 1 < m_Line.size() && m_Line[end + 1].piece == SLinePoint::eGap) end++;
+		CVector way = m_Line[end].pos - pos;
+		const float height = way.y + 1.5;
+		way.y = 0.0;
+		const float distance = way.abs(), towards = distance > 1.0 ? m_Car->m_Velocity.dotProduct(way) / distance : 0.0;
+		if(towards < 10.0 || height > 12.0) return;
+		const float time = distance / towards;
+		float lift = GRAVITY + 2.0 * (height - time * m_Car->m_Velocity.y) / (time * time);
+		//From a flat edge, first a jump upwards, so that the rest is a curve. Otherwise the car would float on one level.
+		if(lift > FLOATING * GRAVITY && time > 0.5) lift = MAX_LIFT;
+		if(lift > 0.0) m_Car->m_Push.y = std::min(lift, (float)MAX_LIFT);
+		return;
+	}
+
+	if(!isFree || m_ReverseTime > 0.0 || (pos - m_Line[m_LinePos].pos).abs() > 8.0) return;
+	const unsigned int next = std::min(m_LinePos + 1, (unsigned int)m_Line.size() - 1);
+	const CVector way = m_Line[next].pos - m_Line[next > 0 ? next - 1 : 0].pos;
+	if(way.abs2() < 0.01 || m_Car->m_Velocity.dotProduct(way.normal()) < 0.9 * speed) return;
+
+	//What is needed for everything that comes
+	float distance = 1.0, push = 0.0;
+	for(unsigned int i = m_LinePos; i + 1 < m_Line.size() && distance < PUSH_DISTANCE; i++)
+	{
+		const float needed = m_Line[i].minSpeed;
+		if(needed > speed) push = std::max(push, (needed * needed - speed * speed) / (2.0f * distance));
+		if(i > m_LinePos + 3 && m_Line[i].maxSpeed <= 0.0 && m_Line[i].speed < speed) break; //first, there is a corner
+		distance += (m_Line[i + 1].pos - m_Line[i].pos).abs();
+	}
+	m_Car->m_Push = std::min(push, (float)MAX_PUSH) * (m_Car->m_OrientationMatrix * CVector(0, 0, -1));
 }
 
 //Nothing here or ahead needs a run-up
@@ -217,6 +275,10 @@ void CAIPlayerCar::updateLane(float &maxSpeed)
 	float own = (m_Car->m_Position - m_Line[m_LinePos].pos).dotProduct(right);
 
 	float wanted = 0.0;
+	//There is only one way through a looping or around the barriers
+	bool isSpecial = false;
+	for(unsigned int i = m_LinePos, last = m_Line.getAhead(m_LinePos, 60.0); i <= last; i++)
+		isSpecial = isSpecial || (m_Line[i].maxSpeed > 0.0 && m_Line[i].piece != SLinePoint::eNormal) || m_Line[i].minSpeed > 0.0;
 	if(right.abs2() > 0.5 && theWorld->m_LastTime > 3.0)
 	{
 		const CCar *ahead = nullptr, *beside = nullptr, *behind = nullptr;
@@ -278,6 +340,7 @@ void CAIPlayerCar::updateLane(float &maxSpeed)
 		}
 	}
 
+	if(isSpecial) wanted = 0.0;
 	if(wanted > MAX_LANE_OFFSET) wanted = MAX_LANE_OFFSET;
 	if(wanted < -MAX_LANE_OFFSET) wanted = -MAX_LANE_OFFSET;
 	float change = (2.0 + 1.5 * m_Character.aggression) * dt;
@@ -343,6 +406,7 @@ void CAIPlayerCar::talk()
 	CChatMessage m;
 	m.m_Message = m_Car->m_DriverName + ": " + _(ahead ? m_Character.overtakes : m_Character.overtaken);
 	m.m_ToMovingObject = human->getMovObjID();
+	m.m_IsMinor = true;
 	theWorld->m_ChatSystem.sendMessage(m);
 }
 

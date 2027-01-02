@@ -13,6 +13,7 @@
  *                                                                         *
  ***************************************************************************/
 
+#include <cmath>
 #include <cstdio>
 
 #include "datafile.h"
@@ -71,8 +72,15 @@ int main(int argc, char *argv[])
 		check(layout.getValue("numbers", "size") == "" || layout.getValue("numbers", "color") != "", (name + ": color of the numbers").c_str());
 		check(layout.getValue("speed", "max") != "" || layout.getValue("numbers", "size") != "", (name + ": speed").c_str());
 
+		//A display for messages is visible in a window with 4:3 too
+		if(layout.getValue("display", "size") != "")
+		{
+			const CVector pos = layout.getValue("display", "pos").toVector(), size = layout.getValue("display", "size").toVector();
+			check(size.x > 0.1 && size.y > 0.03 && fabs(pos.x) + 0.5 * size.x <= 0.5 && pos.y - 0.5 * size.y >= 0.0, (name + ": display").c_str());
+		}
+
 		//What only some cars have is complete, or not there at all
-		for(const char *part : {"_paint", "", "_left", "_meter", "_wheel", "_knob"})
+		for(const char *part : {"_paint", "", "_left", "_meter", "_wheel", "_knob", "_gate"})
 		{
 			if(CString(part) != "_paint" && CString(part) != "" && !dataFileExists(name + part + ".png")) continue;
 			for(const char *style : {"", "_retro", "_retro_large"})
@@ -81,6 +89,7 @@ int main(int argc, char *argv[])
 				if(!dataFileExists(picture)) check(false, picture.c_str());
 			}
 		}
+		check((layout.getValue("gate", "pos") != "") == dataFileExists(name + "_gate.png"), (name + ": gate of the gears").c_str());
 	}
 	check(cockpits >= 23, "every car has a cockpit");
 	return errors == 0 ? 0 : 1;

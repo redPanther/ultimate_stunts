@@ -59,6 +59,12 @@ public:
 	//1.0 = as fast as possible; lower values are more careful in corners
 	float m_Skill;
 	SCharacter m_Character;
+	/*
+	Opponents get help where they would be too slow for a gap or a looping, for example after a corner or an accident: a push
+	along the road, and some lift over the gap. Without it, many of them are wrecked on difficult tracks. Not for medals and
+	for testing tracks, because they show what a car can really do.
+	*/
+	bool m_IsOpponent = false;
 	~CAIPlayerCar() override;
 
 	bool update() override;
@@ -76,6 +82,8 @@ protected:
 
 	//Controls
 	void steerTowards(const CVector &target);
+
+	void updatePush(bool isFree);
 
 	//The other cars
 	void updateLane(float &maxSpeed);

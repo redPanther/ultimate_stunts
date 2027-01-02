@@ -145,6 +145,7 @@ public:
 	} m_SimState;
 	CCarRuleStatus m_RuleStatus;
 	float m_StartDamage = 0.0; //from the previous race
+	CVector m_Push; //m/s2, see CAIPlayerCar::updatePush; zero for everybody else
 	SHandling m_Handling; //computer players always have the driving aids
 	float getSlipAngle() const { return m_SlipAngle; }
 
@@ -227,6 +228,7 @@ public:
 
 	const CVector &getBodySize() const { return m_BodySize; }
 	float getMaxSteeringAngle() const { return m_FrontSteerMax; }
+	float getSteeringRate() const { return m_FrontSteerMax * (m_Handling.classic ? m_SteerSpeedOut : m_Handling.steerSpeed); } //rad/s
 	float getMaxBrakeDeceleration() const; //the grip of the wheels is not included
 
 protected:

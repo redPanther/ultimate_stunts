@@ -380,9 +380,6 @@ msgstr "Cor do carro:"
 msgid "Car park"
 msgstr "Estacionamento"
 
-msgid "Car radio"
-msgstr "Rádio do carro"
-
 msgid "Career"
 msgstr "Carreira"
 
@@ -913,8 +910,8 @@ msgstr "Mais rápido!"
 msgid "Favorites"
 msgstr "Favoritas"
 
-msgid "Feel the collisions."
-msgstr "Sinta as colisões."
+msgid "Feel collisions, landings and the ground."
+msgstr "Sinta as colisões, os pousos e o solo."
 
 msgid "Feeling of speed"
 msgstr "Sensação de velocidade"
@@ -2003,6 +2000,9 @@ msgstr "Alguns"
 msgid "Some decoration on holidays."
 msgstr "Um pouco de decoração nos feriados."
 
+msgid "Song title"
+msgstr "Título da música"
+
 msgid "Sound"
 msgstr "Som"
 
@@ -2466,8 +2466,8 @@ msgstr "Boa direção!"
 msgid "What is your name?"
 msgstr "Qual é o seu nome?"
 
-msgid "When you see the road from inside the car."
-msgstr "Quando você vê a estrada de dentro do carro."
+msgid "When you see the road from inside the car, and there are other cars."
+msgstr "Quando você vê a estrada de dentro do carro e há outros carros."
 
 msgid "Which gamepad this player uses."
 msgstr "Qual gamepad este jogador usa."
@@ -2688,6 +2688,9 @@ msgstr "o caminho não está completo"
 #~ msgid "Car preview in the menu"
 #~ msgstr "Prévia do carro no menu"
 
+#~ msgid "Car radio"
+#~ msgstr "Rádio do carro"
+
 #~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
 #~ msgstr "Clique: mover   De novo: colocar   R: girar   A: automático (não)   Tab: outra peça   Del: apagar"
 
@@ -2726,6 +2729,9 @@ msgstr "o caminho não está completo"
 
 #~ msgid "Enter your name:"
 #~ msgstr "Escreva seu nome:"
+
+#~ msgid "Feel the collisions."
+#~ msgstr "Sinta as colisões."
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Modo de tela cheia?"
@@ -2850,6 +2856,9 @@ msgstr "o caminho não está completo"
 
 #~ msgid "View best time replay"
 #~ msgstr "Ver replay do melhor tempo"
+
+#~ msgid "When you see the road from inside the car."
+#~ msgstr "Quando você vê a estrada de dentro do carro."
 
 #~ msgid "Your car"
 #~ msgstr "Seu carro"
