@@ -101,6 +101,27 @@ bool CWideCockpit::load(const CString &name)
 	m_GearX = conf.getValue("numbers", "gear").toFloat();
 	m_NumberY = conf.getValue("numbers", "y").toFloat();
 	m_NumberSize = conf.getValue("numbers", "size").toFloat();
+	m_HasGearNumber = conf.getValue("numbers", "gear") != "";
+	m_HasUnit = conf.getValue("numbers", "unit") == "true";
+	const CVector numbers = conf.getValue("numbers", "color").toVector();
+	m_NumberColor = SUIColor(numbers.x, numbers.y, numbers.z);
+
+	m_ReverseX = conf.getValue("letters", "reverse").toFloat();
+	m_ForwardX = conf.getValue("letters", "forward").toFloat();
+	m_LetterY = conf.getValue("letters", "y").toFloat();
+	m_LetterSize = conf.getValue("letters", "size").toFloat();
+	const CVector letters = conf.getValue("letters", "color").toVector();
+	m_LetterColor = SUIColor(letters.x, letters.y, letters.z);
+
+	const CVector bars = conf.getValue("power", "pos").toVector(), heights = conf.getValue("power", "heights").toVector(), power = conf.getValue("power", "color").toVector();
+	m_Power.count = std::clamp(conf.getValue("power", "count").toInt(), 0, 100);
+	m_Power.x = bars.x;
+	m_Power.y = bars.y;
+	m_Power.step = conf.getValue("power", "step").toFloat();
+	m_Power.width = conf.getValue("power", "width").toFloat();
+	m_Power.height0 = heights.x;
+	m_Power.height1 = heights.y;
+	m_Power.color = SUIColor(power.x, power.y, power.z);
 
 	const CVector gate = conf.getValue("gate", "pos").toVector(), step = conf.getValue("gate", "step").toVector();
 	m_GateX = gate.x;
@@ -250,6 +271,19 @@ void CWideCockpit::drawLever(const SGrid &g, const SNeedle &n, float value) cons
 	disc(kx - 0.26 * r, ky + 0.30 * r, 0.33 * r, shine);
 }
 
+void CWideCockpit::drawBars(const SGrid &g, const SBars &bars, float value) const
+{
+	const int on = int(value * bars.count + 0.5);
+	for(int i = 0; i < std::min(on, bars.count); i++)
+	{
+		const float height = bars.height0 + (bars.height1 - bars.height0) * i / std::max(1, bars.count - 1);
+		float x0 = bars.x + i * bars.step, y0 = bars.y, x1 = x0 + bars.width, y1 = y0 + height;
+		if(m_Retro)
+			for(float *v : {&x0, &y0, &x1, &y1}) *v = roundf(*v * g.unit / g.pixel) * g.pixel / g.unit;
+		uiRoundRect(g.middle + x0 * g.unit, y0 * g.unit, (x1 - x0) * g.unit, (y1 - y0) * g.unit, m_Retro ? 0.0 : 0.002 * g.unit, bars.color);
+	}
+}
+
 void CWideCockpit::drawWheel(const SGrid &g, float angle)
 {
 	const float x = g.middle + m_WheelX * g.unit, y = m_WheelY * g.unit;
@@ -341,6 +375,11 @@ void CWideCockpit::draw(unsigned int w, unsigned int h, const SState &state)
 	drawNeedle(grid, m_Engine, state.engine * 30.0 / M_PI);
 	drawNeedle(grid, m_Boost, m_BoostValue);
 	drawLever(grid, m_Throttle, m_ThrottleValue);
+	drawBars(grid, m_Power, m_ThrottleValue);
+	if(m_LetterSize > 0.0)
+		for(bool reverse : {true, false})
+			uiText(middle + (reverse ? m_ReverseX : m_ForwardX) * unit, m_LetterY * unit, m_LetterSize * unit, reverse ? "R" : "D",
+				reverse == (state.gear == 0) ? m_LetterColor : SUIColor(0.41, 0.50, 0.57), eUICenter);
 	if(m_Knob != nullptr)
 	{
 		float x = m_KnobX - 0.5 * m_KnobSize, y = m_KnobY - 0.5 * m_KnobSize;
@@ -358,12 +397,12 @@ void CWideCockpit::draw(unsigned int w, unsigned int h, const SState &state)
 
 	if(m_NumberSize > 0.0 && !state.crashed)
 	{
-		const SUIColor green(0.30, 0.95, 0.50), amber(1.0, 0.76, 0.28), red(1.0, 0.38, 0.28);
+		const SUIColor amber(1.0, 0.76, 0.28), red(1.0, 0.38, 0.28);
 		const float size = m_NumberSize * unit, y = m_NumberY * unit, step = 0.8 * size;
 		for(int i = 0, rest = std::min(999, int(speed)); i < 3; i++, rest /= 10)
-			drawDigit(middle + m_SpeedX * unit + (1 - i) * step, y, size, i == 0 || rest > 0 ? digits[rest % 10] : 0, green);
-		drawDigit(middle + m_GearX * unit, y, size, state.gear == 0 ? 0x50 : digits[state.gear % 10], state.gear == 0 ? red : amber); //0x50: r
-		uiText(middle + m_SpeedX * unit, y - 1.28 * size, 0.44 * size, "km/h", SUIColor(0.72, 0.72, 0.70), eUICenter);
+			drawDigit(middle + m_SpeedX * unit + (1 - i) * step, y, size, i == 0 || rest > 0 ? digits[rest % 10] : 0, m_NumberColor);
+		if(m_HasGearNumber) drawDigit(middle + m_GearX * unit, y, size, state.gear == 0 ? 0x50 : digits[state.gear % 10], state.gear == 0 ? red : amber); //0x50: r
+		if(m_HasUnit) uiText(middle + m_SpeedX * unit, y - 1.28 * size, 0.44 * size, "km/h", SUIColor(0.72, 0.72, 0.70), eUICenter);
 	}
 	uiEnd();
 	glColor3f(1, 1, 1);

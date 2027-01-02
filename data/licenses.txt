@@ -306,6 +306,17 @@ Original license:
 	GPL
 ------------------------
 
+./cars/blitzgt:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./cars/chrysler_tc_46:
 body.glb
 ------------------------
@@ -629,6 +640,17 @@ UStunts modifications:
 	Fileformat conversion
 	Separated wheels from body
 	Different material settings
+------------------------
+
+./cars/dunefox:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
 ------------------------
 
 ./cars/f1:
@@ -1165,6 +1187,16 @@ UStunts modifications:
 
 
 ./cars/lego:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1197,6 +1229,17 @@ UStunts modifications:
 	Different material settings
 ------------------------
 
+
+./cars/monster:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
 
 ./cars/porsche911:
 body.glb
@@ -1336,6 +1379,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/subaruimpreza:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:

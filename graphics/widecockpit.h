@@ -82,6 +82,21 @@ private:
 
 	//Numbers; size 0.0: none
 	float m_SpeedX = 0.0, m_GearX = 0.0, m_NumberY = 0.0, m_NumberSize = 0.0;
+	bool m_HasGearNumber = false, m_HasUnit = false;
+	SUIColor m_NumberColor = SUIColor(1, 1, 1);
+
+	//R and D; size 0.0: none
+	float m_ReverseX = 0.0, m_ForwardX = 0.0, m_LetterY = 0.0, m_LetterSize = 0.0;
+	SUIColor m_LetterColor = SUIColor(1, 1, 1);
+
+	//A row of bars that follows the gas: only the ones that are on, because the picture shows all of them dark
+	struct SBars
+	{
+		int count = 0; //0: none
+		float x = 0.0, y = 0.0, step = 0.0, width = 0.0; //of the first one
+		float height0 = 0.0, height1 = 0.0; //of the first and of the last one
+		SUIColor color = SUIColor(1, 1, 1);
+	} m_Power;
 
 	//The gate of the gears: three columns and rows. Gear 0 is reverse
 	float m_GateX = 0.0, m_GateColumn = 0.0, m_GateMiddle = 0.0, m_GateRow = 0.0, m_KnobSize = 0.0;
@@ -98,6 +113,7 @@ private:
 	};
 	void drawNeedle(const SGrid &g, const SNeedle &n, float value) const;
 	void drawLever(const SGrid &g, const SNeedle &n, float value) const;
+	void drawBars(const SGrid &g, const SBars &bars, float value) const;
 	void drawWheel(const SGrid &g, float angle);
 	void drawBlock(const SGrid &g, float x, float y, float size, const SUIColor &color) const;
 
