@@ -4,7 +4,9 @@ All notable changes of Ultimate Stunts, for players first. The newest version is
 
 ## Unreleased
 
-This will be version 1.1.0.
+This will be version 1.2.0.
+
+## 1.1.0 – not released yet
 
 ### Added
 
