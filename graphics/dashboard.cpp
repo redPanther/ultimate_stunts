@@ -179,7 +179,9 @@ std::vector<CDashboard::SMirror> CDashboard::getMirrors(unsigned int w, unsigned
 	if(theWorld->getMovingObject(m_MovObjID)->getType() != CMessageBuffer::car) return ret;
 	if(!hasCockpit(w, h))
 	{
-		if(theMainConfig->getValue("graphics", "mirrors") != "false") ret.push_back(getFloatingMirror(w, h));
+		//Alone on the track, there is nothing to see in it
+		const bool hasOthers = ((const CCar *)theWorld->getMovingObject(m_MovObjID))->m_Race.numCars > 1;
+		if(hasOthers && theMainConfig->getValue("graphics", "mirrors") != "false") ret.push_back(getFloatingMirror(w, h));
 		return ret;
 	}
 	const float part = getVisiblePart(w, h), scaleX = w / (part * CStuntsCockpit::eFullWidth), scaleY = float(h) / CStuntsCockpit::eHeight;

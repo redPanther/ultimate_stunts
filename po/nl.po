@@ -2466,8 +2466,8 @@ msgstr "Goed gereden!"
 msgid "What is your name?"
 msgstr "Hoe heet u?"
 
-msgid "When you see the road from inside the car."
-msgstr "Als je de weg vanuit de auto ziet."
+msgid "When you see the road from inside the car, and there are other cars."
+msgstr "Als je de weg vanuit de auto ziet, en er andere auto's zijn."
 
 msgid "Which gamepad this player uses."
 msgstr "Welke gamepad deze speler gebruikt."
@@ -2823,6 +2823,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "View best time replay"
 #~ msgstr "Bekijk de beste-tijd replay"
+
+#~ msgid "When you see the road from inside the car."
+#~ msgstr "Als je de weg vanuit de auto ziet."
 
 #~ msgid "Your car"
 #~ msgstr "Uw auto"

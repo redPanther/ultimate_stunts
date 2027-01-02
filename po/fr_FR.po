@@ -2466,8 +2466,8 @@ msgstr "Bien conduit !"
 msgid "What is your name?"
 msgstr "Comment vous appelez-vous ?"
 
-msgid "When you see the road from inside the car."
-msgstr "Quand tu vois la route depuis l'intérieur de la voiture."
+msgid "When you see the road from inside the car, and there are other cars."
+msgstr "Quand tu vois la route depuis l'intérieur de la voiture, et qu'il y a d'autres voitures."
 
 msgid "Which gamepad this player uses."
 msgstr "La manette utilisée par ce joueur."
@@ -2853,6 +2853,9 @@ msgstr "le chemin n'est pas complet"
 
 #~ msgid "View best time replay"
 #~ msgstr "Regarder un rejeu du meilleur temps"
+
+#~ msgid "When you see the road from inside the car."
+#~ msgstr "Quand tu vois la route depuis l'intérieur de la voiture."
 
 #~ msgid "Your car"
 #~ msgstr "Votre voiture"
