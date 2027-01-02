@@ -220,6 +220,16 @@ Original license:
 ------------------------
 
 ./cars/alfa6c_2500:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -306,6 +316,17 @@ Original license:
 	GPL
 ------------------------
 
+./cars/allard_k:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./cars/blitzgt:
 cockpit*.png
 ------------------------
@@ -318,6 +339,16 @@ Original license:
 ------------------------
 
 ./cars/chrysler_tc_46:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -381,6 +412,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/countach:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -460,6 +501,16 @@ Original license:
 ------------------------
 
 ./cars/db4gt:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -539,6 +590,16 @@ Original license:
 ------------------------
 
 ./cars/diablo:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -791,6 +852,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/ferrari512bb:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -868,6 +939,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/ferrarispider:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -937,6 +1018,16 @@ UStunts modifications:
 ------------------------
 
 ./cars/frazernash:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1230,6 +1321,28 @@ UStunts modifications:
 ------------------------
 
 
+./cars/maserati5000gt:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
+./cars/maseratibora:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 ./cars/monster:
 cockpit*.png
 ------------------------
@@ -1242,6 +1355,16 @@ Original license:
 ------------------------
 
 ./cars/porsche911:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:
@@ -1421,6 +1544,17 @@ UStunts modifications:
 	Lots of mesh editing
 	Separated wheels from body
 	Different material settings
+------------------------
+
+./cars/super:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
 ------------------------
 
 ./cars/tford:

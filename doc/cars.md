@@ -97,7 +97,7 @@ window with 4:3, from the middle and from the lower edge. Leave out what the car
 | `[speed]`, `[engine]`, `[boost]` | needles: `pos`, `length`, `color`, the angles for zero and for the maximum (`an0`, `an1`), and `max` as on the scale: km/h, rpm, or 1.0 for the boost |
 | `[throttle]` | a lever that follows the gas, with the same values as a needle |
 | `[wheel]` | `pos`, `radius`, and `angle`, how far it turns. Without a picture of a wheel, there is only a mark on it |
-| `[numbers]` | digital ones: the places `speed` and `gear` from the middle, `y`, `size`, and the `color` of the speed. With `unit = true`, "km/h" is below it |
+| `[numbers]` | digital ones: the places `speed` and `gear` from the middle, `y`, `size`, and the `color` of the speed. It has three digits, or as many as `digits` tells. With `unit = true`, "km/h" is below it |
 | `[letters]` | R and D of an automatic gearbox: their places `reverse` and `forward` from the middle, `y`, `size`, and the `color` of the one that is on |
 | `[power]` | a row of bars that follows the gas: how many (`count`), `pos` of the first one, `step` to the next one, `width`, `heights` of the first and of the last one, and `color`. The picture shows all of them dark |
 | `[gate]` | the gate of the gears: `pos` of its middle, `step` to the next column and row, and the size of the `knob` |

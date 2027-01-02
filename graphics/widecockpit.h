@@ -82,6 +82,7 @@ private:
 
 	//Numbers; size 0.0: none
 	float m_SpeedX = 0.0, m_GearX = 0.0, m_NumberY = 0.0, m_NumberSize = 0.0;
+	int m_Digits = 3; //of the speed
 	bool m_HasGearNumber = false, m_HasUnit = false;
 	SUIColor m_NumberColor = SUIColor(1, 1, 1);
 

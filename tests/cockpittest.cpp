@@ -66,8 +66,8 @@ int main(int argc, char *argv[])
 		}
 		CDataFile parts(name + ".conf");
 		const CLConfig layout(parts.useExtern());
-		//An electric car shows its power instead
-		check(layout.getValue("engine", "max").toFloat() > 1000.0 || layout.getValue("power", "count").toInt() > 1, (name + ": engine").c_str());
+		//Some cars have no meter for the engine speed
+		check(layout.getValue("engine", "max") == "" || layout.getValue("engine", "max").toFloat() > 1000.0, (name + ": engine").c_str());
 		check(layout.getValue("numbers", "size") == "" || layout.getValue("numbers", "color") != "", (name + ": color of the numbers").c_str());
 		check(layout.getValue("speed", "max") != "" || layout.getValue("numbers", "size") != "", (name + ": speed").c_str());
 
@@ -82,6 +82,6 @@ int main(int argc, char *argv[])
 			}
 		}
 	}
-	check(cockpits > 1, "there are cockpits");
+	check(cockpits >= 23, "every car has a cockpit");
 	return errors == 0 ? 0 : 1;
 }

@@ -101,6 +101,8 @@ bool CWideCockpit::load(const CString &name)
 	m_GearX = conf.getValue("numbers", "gear").toFloat();
 	m_NumberY = conf.getValue("numbers", "y").toFloat();
 	m_NumberSize = conf.getValue("numbers", "size").toFloat();
+	CString digits = conf.getValue("numbers", "digits");
+	m_Digits = digits == "" ? 3 : std::clamp(digits.toInt(), 1, 6);
 	m_HasGearNumber = conf.getValue("numbers", "gear") != "";
 	m_HasUnit = conf.getValue("numbers", "unit") == "true";
 	const CVector numbers = conf.getValue("numbers", "color").toVector();
@@ -399,8 +401,10 @@ void CWideCockpit::draw(unsigned int w, unsigned int h, const SState &state)
 	{
 		const SUIColor amber(1.0, 0.76, 0.28), red(1.0, 0.38, 0.28);
 		const float size = m_NumberSize * unit, y = m_NumberY * unit, step = 0.8 * size;
-		for(int i = 0, rest = std::min(999, int(speed)); i < 3; i++, rest /= 10)
-			drawDigit(middle + m_SpeedX * unit + (1 - i) * step, y, size, i == 0 || rest > 0 ? digits[rest % 10] : 0, m_NumberColor);
+		int largest = 1;
+		for(int i = 0; i < m_Digits; i++) largest *= 10;
+		for(int i = 0, rest = std::min(largest - 1, int(speed)); i < m_Digits; i++, rest /= 10)
+			drawDigit(middle + m_SpeedX * unit + (0.5 * (m_Digits - 1) - i) * step, y, size, i == 0 || rest > 0 ? digits[rest % 10] : 0, m_NumberColor);
 		if(m_HasGearNumber) drawDigit(middle + m_GearX * unit, y, size, state.gear == 0 ? 0x50 : digits[state.gear % 10], state.gear == 0 ? red : amber); //0x50: r
 		if(m_HasUnit) uiText(middle + m_SpeedX * unit, y - 1.28 * size, 0.44 * size, "km/h", SUIColor(0.72, 0.72, 0.70), eUICenter);
 	}

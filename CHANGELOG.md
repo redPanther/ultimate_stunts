@@ -37,6 +37,7 @@ This will be version 1.1.0.
 - **A cockpit for the Jeep,** like an old one: a board of metal in the color of your car, a thin wheel with spokes of wire, a flat bonnet, and a second lever for four driven wheels.
 - **A cockpit for the T Ford** with wood and brass: two lamps and a thermometer on the radiator in front of you, and a lever for the gas under the wheel, because these cars had no pedal for it. It moves with your gas.
 - **Cockpits for five more cars:** the Blitz GT with a wide screen and a bar that shows its power, the Subaru Impreza as a rally car with a cage and a trip computer, the Dune Fox with its tubes and front wheels in the open, the LEGO car made of bricks, and the Monster Truck with a blower through the bonnet and a large red button.
+- **Now every car has its own cockpit for wide screens:** the Alfa Romeo, Allard, Aston Martin, Chrysler, Countach, Diablo, Ferrari 512 BB, Ferrari Spider, Frazer Nash, both Maseratis, the Porsche 911, and the Superfast F1 mod. They replace the old ones with photos, and have few colors with "Retro" graphics too.
 - **Two views inside the car:** the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them. Cars without a cockpit for wide screens still show only the gauges there.
 - A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
 - A new song in the car radio, "Race against the machine".
