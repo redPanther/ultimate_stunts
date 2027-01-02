@@ -450,7 +450,7 @@ void CGameSettings::addGamepadSettings(const CString &section)
 	}
 	addSlider("input_global", "deadzone", "15", 0, 50, 1, _("Dead zone"),
 		_("In percent. Higher values help if the car steers by itself."));
-	add(SSetting::eSwitch, "gamepad", "rumble", "true", _("Vibration"), _("Feel the collisions."));
+	add(SSetting::eSwitch, "gamepad", "rumble", "true", _("Vibration"), _("Feel collisions, landings and the ground."));
 }
 
 /*

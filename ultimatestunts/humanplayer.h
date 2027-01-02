@@ -19,6 +19,7 @@
 #define HUMANPLAYER_H
 
 #include "player.h"
+#include "carfeeling.h"
 #include "drivingaid.h"
 #include "keysteering.h"
 #include "usmacros.h"
@@ -40,13 +41,21 @@ public:
 	CDrivingAid m_Aid;
 
 	bool update() override;
-	void setState(const std::any & /*state*/) override { m_ResetTime = -1000.0; }
+	void setState(const std::any & /*state*/) override
+	{
+		m_ResetTime = -1000.0;
+		m_Feeling.reset();
+	}
 	bool isHuman() const override { return true; }
 
 protected:
 	CGameWinSystem *m_WinSys;
 	unsigned int m_LocalHumanPlayerID;
 	float m_ResetTime; //when the reset key was pressed
+
+	void updateRumble(const CCar &car);
+	CCarFeeling m_Feeling;
+	float m_RumbleLow = 0.0, m_RumbleHigh = 0.0, m_RumbleTime = 0.0; //the last message to the gamepad, and the time since then
 };
 
 #endif

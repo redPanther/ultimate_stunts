@@ -913,8 +913,8 @@ msgstr "Gyorsabban!"
 msgid "Favorites"
 msgstr "Kedvencek"
 
-msgid "Feel the collisions."
-msgstr "Érezze az ütközéseket."
+msgid "Feel collisions, landings and the ground."
+msgstr "Érezze az ütközéseket, a földet éréseket és a talajt."
 
 msgid "Feeling of speed"
 msgstr "Sebességérzet"
@@ -2724,6 +2724,9 @@ msgstr "az útvonal nem teljes"
 
 #~ msgid "Enter your name:"
 #~ msgstr "Írja be a nevét:"
+
+#~ msgid "Feel the collisions."
+#~ msgstr "Érezze az ütközéseket."
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Teljes képernyő?"

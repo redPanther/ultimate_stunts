@@ -482,6 +482,14 @@ add_test(NAME tunnelroof
   COMMAND tunnelrooftest --conf=${CMAKE_CURRENT_BINARY_DIR}/tunnelroof/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tunnelroof)
 
+# Landings, collisions and grass can be felt with a gamepad.
+add_executable(feelingtest feelingtest.cpp)
+target_link_libraries(feelingtest PRIVATE us_simulation)
+add_test_conf(feeling)
+add_test(NAME feeling
+  COMMAND feelingtest --conf=${CMAKE_CURRENT_BINARY_DIR}/feeling/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/feeling)
+
 # A hard landing damages a car, but a normal jump doesn't.
 add_executable(landingtest landingtest.cpp)
 target_link_libraries(landingtest PRIVATE us_simulation)

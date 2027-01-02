@@ -913,8 +913,8 @@ msgstr "Schneller!"
 msgid "Favorites"
 msgstr "Favoriten"
 
-msgid "Feel the collisions."
-msgstr "Zusammenstöße spüren."
+msgid "Feel collisions, landings and the ground."
+msgstr "Zusammenstöße, Landungen und den Untergrund spüren."
 
 msgid "Feeling of speed"
 msgstr "Tempogefühl"
@@ -2726,6 +2726,9 @@ msgstr "der Weg ist nicht vollständig"
 
 #~ msgid "Enter window width:"
 #~ msgstr "Fensterbreite eingeben:"
+
+#~ msgid "Feel the collisions."
+#~ msgstr "Zusammenstöße spüren."
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Vollbildmodus?"

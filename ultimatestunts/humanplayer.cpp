@@ -87,17 +87,29 @@ bool CHumanPlayer::update()
 		if(m_WinSys->playerKeyWasPressed(eReset, m_LocalHumanPlayerID)) m_ResetTime = now;
 		carin->m_Reset = now >= m_ResetTime && now < m_ResetTime + 0.2;
 
-		//Feel the collisions
-		float impact = 0.0;
-		const CMovingObject *car = theWorld->getMovingObject(m_MovingObjectId);
-		for(unsigned int i = 0; i < car->m_AllCollisions.size(); i++)
-			if(car->m_AllCollisions[i].getRadVel() > impact)
-				impact = car->m_AllCollisions[i].getRadVel();
-		if(impact > 2.0) //m/s
-			m_WinSys->rumble(m_LocalHumanPlayerID, 0.3 + impact / 20.0, 0.25);
+		updateRumble(*(const CCar *)theWorld->getMovingObject(m_MovingObjectId));
 
 		return true; //input has changed (TODO: make a better system)
 	}
 
 	return false;
+}
+
+#define RUMBLE_INTERVAL 0.04 //s; wireless gamepads can't get a message in every frame
+#define RUMBLE_LENGTH 0.15 //s; it ends by itself when there are no more messages, such as in a pause
+
+void CHumanPlayer::updateRumble(const CCar &car)
+{
+	m_Feeling.update(car, theWorld->m_Lastdt);
+
+	m_RumbleTime += theWorld->m_Lastdt;
+	const float low = m_Feeling.m_Low, high = m_Feeling.m_High;
+	const bool isStronger = low > m_RumbleLow + 0.1 || high > m_RumbleHigh + 0.1; //an impact can't wait
+	if(!isStronger && m_RumbleTime < RUMBLE_INTERVAL) return;
+	if(low < 0.02 && high < 0.02 && m_RumbleLow < 0.02 && m_RumbleHigh < 0.02) return;
+
+	m_WinSys->rumble(m_LocalHumanPlayerID, low, high, RUMBLE_LENGTH);
+	m_RumbleLow = low;
+	m_RumbleHigh = high;
+	m_RumbleTime = 0.0;
 }
