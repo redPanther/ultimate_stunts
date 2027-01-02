@@ -75,6 +75,7 @@ This will be version 1.1.0.
 - **Grass and sand slow down every car**, and more at high speed, so shortcuts beside the road don't pay off any more. Before, fast cars even got faster on grass, and the jeep and the Impreza hardly noticed it. Slow cars get back to the road as before, and dirt and ice drive as before. Best times that somebody drove across the grass are hard to beat now. The driving model "Classic" stays as it was.
 - **The finish only counts in the right direction**, and only if not more than a quarter of the track is missing. Before, somebody who fell from a bridge next to the start and rolled back over the line had finished, with two minutes of penalty time. A message tells you now when too much is missing, and you can go back to where you left the track. Smaller shortcuts give penalty time as before.
 - The ghost car only drives in a time trial, when you are alone on the track. With opponents, in the championship and in the career, there is none. A new best time there still counts for the ghost.
+- **Opponents have fewer accidents.** They get over gaps and through loopings also when a corner or an accident has made them slow, leave each other more room there, and don't swing from one side of the road to the other any more. Before, a whole field could be wrecked on difficult tracks, such as many of the original Stunts. They are about as fast as before.
 
 ### Fixed
 
