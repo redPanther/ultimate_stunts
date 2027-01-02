@@ -417,6 +417,8 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 		state.steer = theCar->m_DesiredSteering;
 		state.gear = theCar->m_Engine.m_Gear;
 		state.crashed = crashed;
+		state.gas = ((const CCarInput *)theCar->m_InputData)->m_Forward;
+		state.time = theWorld->m_LastTime;
 		m_WideCockpit->draw(w, h, state);
 	}
 

@@ -87,8 +87,18 @@ Gauges have a picture (`analog_vel_tex`), a position and radius relative to the 
 needle for zero and for the maximum (`_an0`, `_an1`), and the maximum (`_max`, in m/s or rad/s).
 `digital_vel_*` and `digital_rpm_*` are numbers instead. `cockpit` is a dashboard of the original Stunts.
 
-`wide_cockpit` is a cockpit for narrow and wide windows, such as `cars/f1/cockpit`. It consists of nine pictures,
-which `tools/makecockpits.py` explains and draws. The gauges are still needed for the other view inside the car.
+`wide_cockpit` is a cockpit for narrow and wide windows, such as `cars/f1/cockpit`. The gauges are still needed for
+the other view inside the car. It consists of pictures, which `tools/makecockpits.py` explains and draws, and of a
+file, `cars/f1/cockpit.conf`, that tells where the moving parts are. All sizes there are fractions of the width of a
+window with 4:3, from the middle and from the lower edge. Leave out what the car doesn't have:
+
+| Section | |
+|---|---|
+| `[speed]`, `[engine]`, `[boost]` | needles: `pos`, `length`, `color`, the angles for zero and for the maximum (`an0`, `an1`), and `max` as on the scale: km/h, rpm, or 1.0 for the boost |
+| `[wheel]` | `pos`, `radius`, and `angle`, how far it turns. Without a picture of a wheel, there is only a mark on it |
+| `[numbers]` | digital ones: the places `speed` and `gear` from the middle, `y` and `size` |
+| `[gate]` | the gate of the gears: `pos` of its middle, `step` to the next column and row, and the size of the `knob` |
+| `[meter]` | `pos` and `size` of the picture of a meter in the middle |
 
 ### [controls]
 
