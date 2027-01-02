@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(ultimatestunts VERSION 1.1.0 LANGUAGES C CXX)
+project(ultimatestunts VERSION 1.2.0 LANGUAGES C CXX)
 # "-dev" in main, like "-rc1" for a release candidate, or "". tools/version.sh reads both lines.
 set(VERSION_SUFFIX "-dev")
 
