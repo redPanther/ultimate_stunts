@@ -100,7 +100,7 @@ window with 4:3, from the middle and from the lower edge. Leave out what the car
 | `[numbers]` | digital ones: the places `speed` and `gear` from the middle, `y`, `size`, and the `color` of the speed. It has three digits, or as many as `digits` tells. With `unit = true`, "km/h" is below it |
 | `[letters]` | R and D of an automatic gearbox: their places `reverse` and `forward` from the middle, `y`, `size`, and the `color` of the one that is on |
 | `[power]` | a row of bars that follows the gas: how many (`count`), `pos` of the first one, `step` to the next one, `width`, `heights` of the first and of the last one, and `color`. The picture shows all of them dark |
-| `[gate]` | the gate of the gears: `pos` of its middle, `step` to the next column and row, and the size of the `knob` |
+| `[gate]` | the gate of the gears: `pos` of its middle, `step` to the next column and row, and the size of the `knob`. It slides into the screen when the gear changes, if it has its own picture, `_gate.png`; otherwise it is always visible |
 | `[meter]` | `pos` and `size` of the picture of a meter in the middle |
 
 ### [controls]

@@ -27,6 +27,10 @@
 #define PICTURE_W 0.96
 #define PICTURE_H 0.24
 
+#define GATE_TIME 1.4 //s; how long the gate of the gears is visible
+#define GATE_SPEED 6.0 //1/s; how fast it comes and goes
+#define GATE_SIZE 0.16 //it is not higher than this
+
 CWideCockpit::~CWideCockpit()
 {
 	if(m_TurnedTexture != 0) glDeleteTextures(1, &m_TurnedTexture);
@@ -80,6 +84,7 @@ bool CWideCockpit::load(const CString &name)
 	m_Meter = loadPicture(name + "_meter" + ending, !m_Retro);
 	m_Wheel = loadPicture(name + "_wheel" + ending, !m_Retro);
 	m_Knob = loadPicture(name + "_knob" + ending, !m_Retro);
+	m_Gate = loadPicture(name + "_gate" + ending, !m_Retro);
 	if(m_Paint == nullptr || m_Inside == nullptr) return false;
 
 	CDataFile file(name + ".conf");
@@ -206,14 +211,21 @@ void CWideCockpit::updateTime(const SState &state)
 	const float gas = state.crashed ? 0.0 : std::clamp(state.gas, 0.0f, 1.0f);
 	const float wanted = gas * std::clamp(state.engine * 30.0 / (M_PI * 5000.0), 0.0, 1.0);
 	m_LastTime = state.time;
+
+	//While the car stands, the driver can see which gear it has
+	if(state.gear != m_LastGear) m_GearTime = state.time;
+	m_LastGear = state.gear;
+	const bool isGateVisible = m_Gate == nullptr || state.gear == 0 || state.speed < 1.0 || (state.time >= m_GearTime && state.time < m_GearTime + GATE_TIME);
 	if(passed < 0.0 || passed > 2.0) //a new race, or a jump in time
 	{
+		m_GateHeight = isGateVisible ? 1.0 : 0.0;
 		moveKnob(100.0, state.gear);
 		m_BoostValue = wanted;
 		m_ThrottleValue = gas;
 		return;
 	}
-	moveKnob(0.35 * passed, state.gear);
+	m_GateHeight = std::clamp(m_GateHeight + (isGateVisible ? 1.0f : -1.0f) * (float)GATE_SPEED * passed, 0.0f, 1.0f);
+	if(m_GateHeight > 0.7) moveKnob(0.35 * passed, state.gear); //first the gate, then the knob
 	m_BoostValue += (1.0 - expf(-passed / (wanted > m_BoostValue ? 0.35 : 0.12))) * (wanted - m_BoostValue);
 	m_ThrottleValue += (1.0 - expf(-passed / 0.07)) * (gas - m_ThrottleValue);
 }
@@ -382,9 +394,16 @@ void CWideCockpit::draw(unsigned int w, unsigned int h, const SState &state)
 		for(bool reverse : {true, false})
 			uiText(middle + (reverse ? m_ReverseX : m_ForwardX) * unit, m_LetterY * unit, m_LetterSize * unit, reverse ? "R" : "D",
 				reverse == (state.gear == 0) ? m_LetterColor : SUIColor(0.41, 0.50, 0.57), eUICenter);
-	if(m_Knob != nullptr)
+	float gateY = -(1.0 - m_GateHeight * (2.0 - m_GateHeight)) * GATE_SIZE;
+	if(m_Retro) gateY = grid.pixel / unit * roundf(gateY * unit / grid.pixel);
+	if(m_Gate != nullptr && m_GateHeight > 0.0)
 	{
-		float x = m_KnobX - 0.5 * m_KnobSize, y = m_KnobY - 0.5 * m_KnobSize;
+		glColor4f(1, 1, 1, 1);
+		drawPicture(*m_Gate, middle, middle + PICTURE_W * unit, gateY * unit, (gateY + PICTURE_H) * unit);
+	}
+	if(m_Knob != nullptr && m_GateHeight > 0.0)
+	{
+		float x = m_KnobX - 0.5 * m_KnobSize, y = gateY + m_KnobY - 0.5 * m_KnobSize;
 		if(m_Retro) //on the same grid as the other pixels
 		{
 			const float pixel = grid.pixel / unit;
