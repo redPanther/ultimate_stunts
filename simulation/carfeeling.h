@@ -1,5 +1,5 @@
 /***************************************************************************
-                          carradio.h  -  Shows the title of a new song
+                          carfeeling.h  -  What the driver feels, for the vibration of a gamepad
                              -------------------
     copyright            : (C) 2026 by the Ultimate Stunts developers
  ***************************************************************************/
@@ -13,33 +13,32 @@
  *                                                                         *
  ***************************************************************************/
 
+#ifndef CARFEELING_H
+#define CARFEELING_H
 
+#include "vector.h"
 
-#ifndef CARRADIO_H
-#define CARRADIO_H
-
-#include <vector>
-
-#include "songinfo.h"
+class CCar;
 
 /*
-The front of a car radio, like in the nineties. It comes up at the lower edge when another song
-starts, between the gauges, and leaves when the title could be read.
+Collisions and landings are short; grass and scratching along a wall are weak and last as long as they
+happen. A gamepad has a slow motor with a large weight, and a fast one with a small weight.
 */
-class CCarRadio
+class CCarFeeling
 {
 public:
-	void show(const SSongInfo &song, const CString &source); //source: like "CD  TR 03"
-	void hide() { m_Visible = false; }
-	void draw(float middle, float bottom); //its place in the window
+	float m_Low = 0.0, m_High = 0.0; //the two motors, 0.0 - 1.0
+
+	//After every frame; the car can have any state
+	void update(const CCar &car, float dt);
+	void reset() { *this = CCarFeeling(); }
 
 private:
-	bool m_Visible = false;
-	CString m_Text, m_Source;
-	std::vector<uint8_t> m_Dots; //empty if the display doesn't have all letters
-	unsigned int m_StartTime = 0; //ms
+	void addPulse(float strength, float seconds);
 
-	float getScrollTime() const; //s
+	float m_FlightTime = 0.0; //s
+	CVector m_FlightVelocity; //the last one before the landing
+	float m_Pulse = 0.0, m_PulseTime = 0.0, m_PulseLength = 1.0;
 };
 
 #endif

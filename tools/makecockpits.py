@@ -5,7 +5,7 @@ usage: tools/makecockpits.py [CAR ...]     only these cars, with the names of th
 A cockpit has these pictures:
 - _paint.png: what has the paint of the car, in white and grey. Only the right half; the left one is its mirror image
 - .png: everything else. Only the right half. The left half is _left.png, stored as a mirror image too, or the same
-- _meter.png, _wheel.png, _knob.png: what is not in all cars
+- _meter.png, _wheel.png, _knob.png, _gate.png: what is not in all cars. The gate of the gears is as large as a half
 And all of them again for the style of 1990: _retro with few colors, and _retro_large with the pixels of the
 original game. The needles and other moving parts are in cockpit.conf of the car, which has to fit to the pictures.
 The sizes are fractions of the width of a picture with 4:3, x from the middle and y from the lower edge.
@@ -173,12 +173,13 @@ def f40_board(width, retro, large):
     # The gate of the gears; its places are in cockpit.conf
     gx, gy = 0.372, 0.054
     plate = [(gx - 0.066, 0.0), (gx - 0.056, 0.097), (gx + 0.056, 0.097), (gx + 0.066, 0.0)]
-    b.draw.polygon([b.at(*q) for q in plate], fill=(150, 152, 156, 255))
-    b.line(plate, 0.0022, (215, 217, 220, 255))
-    for i in (-1, 0, 1): b.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0085, (18, 18, 19, 255))
-    b.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0085, (18, 18, 19, 255))
+    g = b.gate()
+    g.draw.polygon([g.at(*q) for q in plate], fill=(150, 152, 156, 255))
+    g.line(plate, 0.0022, (215, 217, 220, 255))
+    for i in (-1, 0, 1): g.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0085, (18, 18, 19, 255))
+    g.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0085, (18, 18, 19, 255))
 
-    return (paint,) + split(b.image, width, half.height)
+    return (paint,) + split(b, width, half.height)
 
 
 def f40_wheel(width, retro):
@@ -276,11 +277,12 @@ def p928_board(width, retro, large):
     # The pattern of the gears, painted on a plate; its places are in cockpit.conf
     gx, gy = 0.325, 0.05
     plate = [(gx - 0.072, 0.0), (gx - 0.060, 0.1), (gx + 0.060, 0.1), (gx + 0.072, 0.0)]
-    b.draw.polygon([b.at(*q) for q in plate], fill=(30, 29, 28, 255))
-    b.line(plate, 0.0022, (92, 90, 86, 255))
-    for i in (-1, 0, 1): b.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0035, (215, 215, 205, 255))
-    b.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0035, (215, 215, 205, 255))
-    return (paint,) + split(b.image, width, half.height)
+    g = b.gate()
+    g.draw.polygon([g.at(*q) for q in plate], fill=(30, 29, 28, 255))
+    g.line(plate, 0.0022, (92, 90, 86, 255))
+    for i in (-1, 0, 1): g.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0035, (215, 215, 205, 255))
+    g.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0035, (215, 215, 205, 255))
+    return (paint,) + split(b, width, half.height)
 
 
 def p928_wheel(width, retro):
@@ -377,14 +379,15 @@ def jeep_board(width, retro, large):
     # The pattern of the gears; its places are in cockpit.conf. And the lever for four driven wheels
     gy = 0.05
     plate = [(gx - 0.064, 0.0), (gx - 0.054, 0.1), (gx + 0.054, 0.1), (gx + 0.064, 0.0)]
-    b.draw.polygon([b.at(*q) for q in plate], fill=(28, 28, 29, 255))
-    b.line(plate, 0.0022, (96, 96, 98, 255))
-    for i in (-1, 0, 1): b.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0035, (215, 215, 205, 255))
-    b.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0035, (215, 215, 205, 255))
+    g = b.gate()
+    g.draw.polygon([g.at(*q) for q in plate], fill=(28, 28, 29, 255))
+    g.line(plate, 0.0022, (96, 96, 98, 255))
+    for i in (-1, 0, 1): g.line([(gx + 0.034 * i, gy - 0.026), (gx + 0.034 * i, gy + 0.026)], 0.0035, (215, 215, 205, 255))
+    g.line([(gx - 0.034, gy), (gx + 0.034, gy)], 0.0035, (215, 215, 205, 255))
     b.line([(gx + 0.115, 0.0), (gx + 0.104, 0.06)], 0.006, (150, 152, 156, 255))
     b.disc(gx + 0.104, 0.068, 0.0135, (150, 24, 20, 255))
     b.disc(gx + 0.1005, 0.072, 0.0045, (235, 140, 130, 255))
-    return (paint,) + split(b.image, width, half.height)
+    return (paint,) + split(b, width, half.height)
 
 
 def jeep_wheel(width, retro):
@@ -493,11 +496,11 @@ def tford_board(width, retro, large):
     meter(0.325, 0.088, 0.057, 7, 1, 1 if retro else 0.5, 'x1000', (1, 6) if large else range(0, 8), 6.5)
 
     # The gate of the gears; its places are in cockpit.conf. There are only three, and reverse
-    gx, gy = 0.455, 0.072
+    gx, gy, g = 0.455, 0.072, b.gate()
     for size, color in ((0.0, dark), (0.002, brass), (0.007, (177, 137, 60, 255))):
-        b.rect(gx - 0.038 + size, gy - 0.056 + size, gx + 0.038 - size, gy + 0.056 - size, 0.006 - 0.3 * size, color)
-    for i in (-1, 1): b.line([(gx + 0.017 * i, gy - 0.030), (gx + 0.017 * i, gy + 0.030)], 0.008, (24, 18, 12, 255))
-    b.line([(gx - 0.017, gy), (gx + 0.017, gy)], 0.008, (24, 18, 12, 255))
+        g.rect(gx - 0.038 + size, gy - 0.056 + size, gx + 0.038 - size, gy + 0.056 - size, 0.006 - 0.3 * size, color)
+    for i in (-1, 1): g.line([(gx + 0.017 * i, gy - 0.030), (gx + 0.017 * i, gy + 0.030)], 0.008, (24, 18, 12, 255))
+    g.line([(gx - 0.017, gy), (gx + 0.017, gy)], 0.008, (24, 18, 12, 255))
 
     # An arc for the levers under the wheel. The left one is for the spark; the game draws the other one
     def polar(r, angle): return r * math.cos(math.radians(angle)), r * math.sin(math.radians(angle)) - 0.055
@@ -510,7 +513,7 @@ def tford_board(width, retro, large):
     x, y = polar(0.147, 128)
     b.disc(x, y, 0.0115, (18, 16, 15, 255))
     b.disc(x - 0.003, y + 0.0035, 0.0038, (110, 106, 100, 255))
-    return (paint,) + split(b.image, width, half.height)
+    return (paint,) + split(b, width, half.height)
 
 
 def tford_wheel(width, retro):
@@ -798,12 +801,13 @@ def lego_board(width, retro, large):
             b.disc(lx, 0.139, 0.0130, color + (255,))
             b.disc(lx - 0.004, 0.1435, 0.0038, (255, 250, 240, 255))
         gx = 0.352
-        b.rect(gx - 0.036, 0.004, gx + 0.036, 0.110, 0.003, black)
-        b.rect(gx - 0.034, 0.006, gx + 0.034, 0.108, 0.002, (200, 38, 30, 255))
-        b.line([(gx, 0.026), (gx, 0.084)], 0.011, (30, 14, 12, 255))
+        g = b.gate()
+        g.rect(gx - 0.036, 0.004, gx + 0.036, 0.110, 0.003, black)
+        g.rect(gx - 0.034, 0.006, gx + 0.034, 0.108, 0.002, (200, 38, 30, 255))
+        g.line([(gx, 0.026), (gx, 0.084)], 0.011, (30, 14, 12, 255))
         if not retro:
-            b.text(gx + 0.024, 0.084, 0.014, 'R', white)
-            b.text(gx + 0.024, 0.030, 0.014, '1', white)
+            g.text(gx + 0.024, 0.084, 0.014, 'R', white)
+            g.text(gx + 0.024, 0.030, 0.014, '1', white)
     return c.board(drawing, large, width)
 
 
@@ -993,10 +997,11 @@ def make(car, variant, width):
         save(car, '_meter', variant, formula_meter(width, retro, large))
         return
     board, wheel, size = next(entry[1:] for entry in CARS if entry[0] == car)
-    paint, right, left = board(width, retro, large)
+    paint, right, left, gate = board(width, retro, large)
     save(car, '_paint', variant, paint)
     save(car, '', variant, right)
     save(car, '_left', variant, left)
+    if gate is not None: save(car, '_gate', variant, gate)
     if wheel is not None: save(car, '_wheel', variant, wheel(width, retro))
     if size is not None: save(car, '_knob', variant, knob(width, size, retro))
 

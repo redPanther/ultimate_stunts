@@ -213,19 +213,15 @@ void CSound::playNextSong()
 	}
 }
 
-bool CSound::isNewSong(SSongInfo &song, CString &source)
+bool CSound::isNewSong(SSongInfo &song)
 {
 	if(!m_NewSong) return false;
 	if(m_OtherPlays)
-	{
 		song = m_OtherState.song;
-		source = "AUX  " + m_OtherState.player;
-	}
 	else
 	{
 		if(m_Music == nullptr || m_MusicVolume <= 0) return false;
 		song = m_Music->getSong();
-		source.format("CD  TR %02u", 20, m_PlaylistItem + 1);
 	}
 	m_NewSong = false;
 	return song.title != "";

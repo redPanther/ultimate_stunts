@@ -10,9 +10,9 @@ This will be version 1.1.0. See also the [release notes](doc/releases/1.1.0.md).
 
 **Cars and cockpits**
 
-- Every car has a cockpit that fills wide screens too, with the paint of your car and a wheel that turns. In most of them, the knob of the gear lever moves through its gate, as in the original Stunts. They replace the old ones with photos, and have few colors with "Retro" graphics.
+- Every car has a cockpit that fills wide screens too, with the paint of your car and a wheel that turns. In most of them, the gate of the gears comes up from below when the gear changes, as in the original Stunts. They replace the old ones with photos, and have few colors with "Retro" graphics.
 - There are two views inside the car: the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them.
-- A rear mirror in every car. You can switch it off in the graphics settings, "Rear mirrors". Before, only imported cars had mirrors.
+- A rear mirror in every car, when other cars take part. You can switch it off in the graphics settings, "Rear mirrors". Before, only imported cars had mirrors.
 - The Blitz GT sounds like an electric car, and has only one gear. It is as fast as before. Own cars get this sound with `electric = true` in their file (see [Making packages](doc/packages.md)).
 
 **Racing**
@@ -47,7 +47,8 @@ This will be version 1.1.0. See also the [release notes](doc/releases/1.1.0.md).
 **And**
 
 - F11 switches between full screen and window, in menus, in a race, and in the track editor.
-- A new song in the car radio, "Race against the machine".
+- More vibration of the gamepad: a short one at landings, and a weak one on grass and along walls. Before, only collisions could be felt.
+- A new song, "Race against the machine".
 - A new setting of the server program, `readyTimeout`: how long a race waits for somebody who doesn't answer (see [Playing over a network](doc/network.md)).
 
 ### Changed
@@ -74,7 +75,7 @@ This will be version 1.1.0. See also the [release notes](doc/releases/1.1.0.md).
 - Loopings, corkscrews, pipes and the ramps of bridges consist of the same steel grid, as in the original. Ramps have purple masts and cables. They drive as before.
 - The road signs that warn of corners and stunts are yellow diamonds. Before, they were red triangles.
 - The windscreen of a wrecked car looks different after every accident. Before, it was always the same picture.
-- The car radio comes up at the lower edge, between the gauges. Before, it hid the road in left corners.
+- One line below the clock or the mirror shows split times, penalty time, what the opponents say, and the title of a new song. It replaces the car radio. What you have to see at once, such as "Wrong way!", is still large in the middle.
 - The small bar that showed the way to the finish is gone. The track map shows it anyway.
 - New pictures for three backgrounds, the grass, the pine trees, the simple clouds, and the reflections in the menu. The license of the old ones was not known.
 

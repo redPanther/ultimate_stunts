@@ -26,7 +26,6 @@
 #include "gamerenderer.h"
 #include "gamecamera.h"
 #include "highlights.h"
-#include "carradio.h"
 #include "pausepanel.h"
 #include "raceframes.h"
 #include "scenecamera.h"
@@ -95,7 +94,6 @@ protected:
 	bool updateCountdown(); //false = leave the race
 	void onContinuedFrame() override;
 
-	void drawRadio();
 	void drawJokeBorder() const;
 	CGameWinSystem *m_WinSys;
 	CSound *m_SoundSystem;
@@ -113,7 +111,6 @@ protected:
 
 	//Looking back during a pause
 	CRaceFrames m_Frames;
-	CCarRadio m_Radio;
 	bool m_ShowSongs = true;
 	CPausePanel m_PausePanel;
 	SRaceFrame m_BeforePause;

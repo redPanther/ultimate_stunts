@@ -380,9 +380,6 @@ msgstr "Autokleur:"
 msgid "Car park"
 msgstr "Parkeerplaats"
 
-msgid "Car radio"
-msgstr "Autoradio"
-
 msgid "Career"
 msgstr "Carrière"
 
@@ -913,8 +910,8 @@ msgstr "Sneller!"
 msgid "Favorites"
 msgstr "Favorieten"
 
-msgid "Feel the collisions."
-msgstr "Voel de botsingen."
+msgid "Feel collisions, landings and the ground."
+msgstr "Voel botsingen, landingen en de ondergrond."
 
 msgid "Feeling of speed"
 msgstr "Gevoel van snelheid"
@@ -2003,6 +2000,9 @@ msgstr "Enkele"
 msgid "Some decoration on holidays."
 msgstr "Wat versiering op feestdagen."
 
+msgid "Song title"
+msgstr "Songtitel"
+
 msgid "Sound"
 msgstr "Geluid"
 
@@ -2466,8 +2466,8 @@ msgstr "Goed gereden!"
 msgid "What is your name?"
 msgstr "Hoe heet u?"
 
-msgid "When you see the road from inside the car."
-msgstr "Als je de weg vanuit de auto ziet."
+msgid "When you see the road from inside the car, and there are other cars."
+msgstr "Als je de weg vanuit de auto ziet, en er andere auto's zijn."
 
 msgid "Which gamepad this player uses."
 msgstr "Welke gamepad deze speler gebruikt."
@@ -2685,6 +2685,9 @@ msgstr "de route is niet volledig"
 #~ msgid "Car preview in the menu"
 #~ msgstr "Autovoorbeeld in het menu"
 
+#~ msgid "Car radio"
+#~ msgstr "Autoradio"
+
 #~ msgid "Click: move   Click again: place   R: rotate   A: automatic (off)   Tab: other tile   Del: delete"
 #~ msgstr "Klik: verplaatsen   Nogmaals: plaatsen   R: draaien   A: automatisch (uit)   Tab: ander deel   Del: wissen"
 
@@ -2714,6 +2717,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "Enter window width:"
 #~ msgstr "Geef de vensterbreedte:"
+
+#~ msgid "Feel the collisions."
+#~ msgstr "Voel de botsingen."
 
 #~ msgid "Full screen mode?"
 #~ msgstr "Volledig scherm modus?"
@@ -2817,6 +2823,9 @@ msgstr "de route is niet volledig"
 
 #~ msgid "View best time replay"
 #~ msgstr "Bekijk de beste-tijd replay"
+
+#~ msgid "When you see the road from inside the car."
+#~ msgstr "Als je de weg vanuit de auto ziet."
 
 #~ msgid "Your car"
 #~ msgstr "Uw auto"

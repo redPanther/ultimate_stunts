@@ -199,7 +199,15 @@ add_test(NAME trackgroups
   COMMAND trackgroupstest --conf=${CMAKE_CURRENT_BINARY_DIR}/trackgroups/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/trackgroups)
 
-# Titles of the music, for the car radio.
+# Messages, split times and songs share one line.
+add_executable(messagelinetest messagelinetest.cpp)
+target_link_libraries(messagelinetest PRIVATE us_graphics)
+add_test_conf(messageline)
+add_test(NAME messageline
+  COMMAND messagelinetest --conf=${CMAKE_CURRENT_BINARY_DIR}/messageline/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/messageline)
+
+# Titles of the music, for the line with messages.
 add_executable(songtest songtest.cpp)
 target_link_libraries(songtest PRIVATE us_simulation)
 add_test(NAME song COMMAND songtest)
@@ -481,6 +489,14 @@ add_test_conf(tunnelroof)
 add_test(NAME tunnelroof
   COMMAND tunnelrooftest --conf=${CMAKE_CURRENT_BINARY_DIR}/tunnelroof/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/tunnelroof)
+
+# Landings, collisions and grass can be felt with a gamepad.
+add_executable(feelingtest feelingtest.cpp)
+target_link_libraries(feelingtest PRIVATE us_simulation)
+add_test_conf(feeling)
+add_test(NAME feeling
+  COMMAND feelingtest --conf=${CMAKE_CURRENT_BINARY_DIR}/feeling/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/feeling)
 
 # A hard landing damages a car, but a normal jump doesn't.
 add_executable(landingtest landingtest.cpp)

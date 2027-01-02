@@ -385,8 +385,8 @@ int CGameWinSystem::getPlayerGamepad(unsigned int player) const
 	return ret >= 0 && m_Gamepads.isConnected(ret) ? ret : -1;
 }
 
-void CGameWinSystem::rumble(unsigned int player, float strength, float seconds)
+void CGameWinSystem::rumble(unsigned int player, float low, float high, float seconds)
 {
 	int gamepad = getPlayerGamepad(player);
-	if(m_Rumble && gamepad >= 0) m_Gamepads.rumble(gamepad, strength, seconds);
+	if(m_Rumble && gamepad >= 0) m_Gamepads.rumble(gamepad, low, high, seconds);
 }

@@ -386,7 +386,7 @@ quit = joy0button4
 handbrake = joy0button0
 #meta |KEY
 rewind = joy0button12
-#meta Vibration at collisions?|YESNO
+#meta Vibration of the gamepad?|YESNO
 rumble = true
 
 #Player keys

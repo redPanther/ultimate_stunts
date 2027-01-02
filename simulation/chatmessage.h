@@ -39,6 +39,7 @@ public:
 
 	float m_SendTime; //moment of creation (relative to start of the game)
 	int m_ToMovingObject = 0; //who should receive it, -1 = all
+	bool m_IsMinor = false; //in the line for messages, instead of large in the middle of the screen
 };
 
 #endif

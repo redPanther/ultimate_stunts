@@ -179,7 +179,9 @@ std::vector<CDashboard::SMirror> CDashboard::getMirrors(unsigned int w, unsigned
 	if(theWorld->getMovingObject(m_MovObjID)->getType() != CMessageBuffer::car) return ret;
 	if(!hasCockpit(w, h))
 	{
-		if(theMainConfig->getValue("graphics", "mirrors") != "false") ret.push_back(getFloatingMirror(w, h));
+		//Alone on the track, there is nothing to see in it
+		const bool hasOthers = ((const CCar *)theWorld->getMovingObject(m_MovObjID))->m_Race.numCars > 1;
+		if(hasOthers && theMainConfig->getValue("graphics", "mirrors") != "false") ret.push_back(getFloatingMirror(w, h));
 		return ret;
 	}
 	const float part = getVisiblePart(w, h), scaleX = w / (part * CStuntsCockpit::eFullWidth), scaleY = float(h) / CStuntsCockpit::eHeight;
@@ -533,6 +535,11 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 	//The message in the middle:
 	CString message;
 	float msgAlpha = 1.0;
+	std::vector<CChatMessage> minor; //for CMessageLine
+	for(const CChatMessage &m : theObj->m_IncomingMessages)
+		if(m.m_IsMinor && theWorld->m_LastTime < m.m_SendTime + 5.0) minor.push_back(m);
+	std::erase_if(theObj->m_IncomingMessages, [](const CChatMessage &m)
+		{ return m.m_IsMinor; });
 	if(theObj->m_IncomingMessages.size() > 0)
 	{
 		//remove all messages but the last:
@@ -568,6 +575,7 @@ void CDashboard::draw(unsigned int w, unsigned int h, eShowMode mode)
 			theObj->m_IncomingMessages.clear(); //also delete the last message
 		}
 	}
+	theObj->m_IncomingMessages.insert(theObj->m_IncomingMessages.begin(), minor.begin(), minor.end());
 
 	float unit = getUnit(w, h);
 	uiBegin();
@@ -638,24 +646,7 @@ void CDashboard::drawRaceStatus(unsigned int w, unsigned int h, const CCar *car)
 			SUIColor(0.9, 0.9, 0.9), eUILeft);
 	}
 
-	float now = theWorld->m_LastTime - car->m_RuleStatus.startTime;
-	bool racing = car->m_RuleStatus.state <= CCarRuleStatus::eRacing;
-	if(race.split > 0 && now < race.splitTime + 4.0 && racing)
-	{
-		CString text = CString().format(_("Split %d: %s"), 80, race.split, CString().fromTime(race.splitTime).c_str());
-		float size = 18.0 * unit, delta = 0.0;
-		CString deltaText;
-		if(race.hasSplitDelta)
-		{
-			delta = race.splitDelta;
-			deltaText.format("  %+.2f", 40, delta);
-		}
-		float left = 0.5 * (w - uiTextWidth(text + deltaText, size)), top = h - 104.0 * unit;
-		drawShadowText(left, top, size, text, SUIColor(1, 1, 1), eUILeft);
-		drawShadowText(left + uiTextWidth(text, size), top, size, deltaText,
-			delta <= 0.0 ? SUIColor(0.35, 1.0, 0.45) : SUIColor(1.0, 0.45, 0.35), eUILeft);
-	}
-
+	const bool racing = car->m_RuleStatus.state <= CCarRuleStatus::eRacing;
 	if(race.wrongWay && racing && fmodf(theWorld->m_LastTime, 0.8) < 0.55)
 		drawShadowText(0.5 * w, 0.70 * h, 38.0 * unit, _("Wrong way!"), SUIColor(1.0, 0.25, 0.15), eUICenter);
 	uiEnd();

@@ -132,13 +132,13 @@ add_library(us_simulation STATIC
   simulation/replayer.cpp simulation/roadsigns.cpp simulation/routefinder.cpp simulation/rulecontrol.cpp simulation/season.cpp simulation/simulation.cpp
   simulation/stunts.cpp
   simulation/stuntsnet.cpp simulation/textmessage.cpp simulation/tilemodel.cpp
-  simulation/track.cpp simulation/trackgenerator.cpp simulation/trackgroups.cpp simulation/keysteering.cpp simulation/udpnet.cpp simulation/world.cpp)
+  simulation/track.cpp simulation/trackgenerator.cpp simulation/trackgroups.cpp simulation/carfeeling.cpp simulation/keysteering.cpp simulation/udpnet.cpp simulation/world.cpp)
 target_include_directories(us_simulation PUBLIC simulation)
 target_link_libraries(us_simulation PUBLIC us_shared)
 
 add_library(us_graphics STATIC
   graphics/background.cpp graphics/colorselect.cpp graphics/console.cpp
-  graphics/brokenglass.cpp graphics/widecockpit.cpp graphics/dashboard.cpp graphics/dynamicreflection.cpp
+  graphics/brokenglass.cpp graphics/widecockpit.cpp graphics/messageline.cpp graphics/dashboard.cpp graphics/dynamicreflection.cpp
   graphics/dynamicshadow.cpp graphics/fileselect.cpp graphics/gamepad.cpp
   graphics/glextensions.cpp graphics/graphicworld.cpp graphics/graphobj.cpp
   graphics/gui.cpp graphics/guipage.cpp graphics/iconbar.cpp
@@ -177,7 +177,7 @@ add_executable(ustunts
   ultimatestunts/scenecamera.cpp ultimatestunts/scenemenu.cpp ultimatestunts/selectpage.cpp ultimatestunts/startgrid.cpp ultimatestunts/driverprofile.cpp
   ultimatestunts/main.cpp ultimatestunts/music.cpp
   ultimatestunts/raceeffects.cpp ultimatestunts/racesetup.cpp ultimatestunts/rearlights.cpp
-  ultimatestunts/carradio.cpp ultimatestunts/medalview.cpp ultimatestunts/settings.cpp ultimatestunts/signs.cpp
+  ultimatestunts/medalview.cpp ultimatestunts/settings.cpp ultimatestunts/signs.cpp
   ultimatestunts/fence.cpp ultimatestunts/trackpreview.cpp
   ultimatestunts/sndsample.cpp ultimatestunts/sound.cpp
   ultimatestunts/soundobj.cpp ultimatestunts/soundtools.cpp
