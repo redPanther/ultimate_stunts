@@ -185,6 +185,7 @@ bool CWinSystem::reloadConfiguration()
 			return false;
 		}
 		m_Display = cnf;
+		m_WasWindow = false; //the settings tell the size
 	}
 	updateSize();
 	debugPrint("   ...Now working at %dx%d\n", m_W, m_H);
@@ -270,6 +271,49 @@ bool CWinSystem::applyDisplaySetting(const CString &setting)
 	return true;
 }
 
+void CWinSystem::toggleFullscreen()
+{
+	const bool toWindow = (SDL_GetWindowFlags(m_Window) & SDL_WINDOW_FULLSCREEN) != 0;
+	if(toWindow)
+	{
+		if(m_Display.mid(0, 10) == "fullscreen") m_FullscreenSetting = m_Display;
+	}
+	else
+	{
+		//The player can have changed it with the mouse
+		int w, h;
+		SDL_GetWindowSize(m_Window, &w, &h);
+		int top = 0, left = 0;
+		SDL_GetWindowPosition(m_Window, &m_WindowX, &m_WindowY);
+		SDL_GetWindowBordersSize(m_Window, &top, &left, nullptr, nullptr);
+		m_WindowX -= left;
+		m_WindowY -= top;
+		m_WindowSetting.format("window:%dx%d", 80, w, h);
+	}
+
+	const CString wanted = toWindow ? m_WindowSetting : m_FullscreenSetting;
+	if(!(toWindow && m_WasWindow ? SDL_SetWindowFullscreen(m_Window, 0) == 0 : applyDisplaySetting(wanted)))
+	{
+		printf("   Couldn't set display mode: %s\n", SDL_GetError());
+		applyDisplaySetting(m_Display);
+		updateSize();
+		return;
+	}
+	//With X11, SDL forgets the frame in full screen, and the window would move down by its title every time
+	if(toWindow && m_WasWindow && CString(SDL_GetCurrentVideoDriver()) == "x11") SDL_SetWindowPosition(m_Window, m_WindowX, m_WindowY);
+	m_WasWindow = !toWindow;
+	m_Display = wanted;
+	updateSize();
+	theMainConfig->setValue("graphics", "display", wanted);
+	theMainConfig->saveFile();
+}
+
+//It belongs to the window, so neither menus nor the game get it
+static bool isFullscreenKey(const SDL_Event &event)
+{
+	return (event.type == SDL_KEYDOWN || event.type == SDL_KEYUP) && event.key.keysym.sym == SDLK_F11;
+}
+
 void CWinSystem::updateSize()
 {
 	int w, h;
@@ -318,6 +362,7 @@ unsigned int CWinSystem::handleSystemEvent(const SDL_Event &event)
 {
 	if(event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
 		updateSize();
+	if(isFullscreenKey(event) && event.type == SDL_KEYDOWN && !event.key.repeat) toggleFullscreen();
 	return m_Gamepads.handleEvent(event);
 }
 
@@ -335,6 +380,7 @@ bool CWinSystem::runLoop(bool(CALLBACKFUN *loopfunc)(), bool swp)
 		while(SDL_PollEvent(&event))
 		{
 			if(handleSystemEvent(event) != 0) m_AnythingPressed = true;
+			if(isFullscreenKey(event)) continue;
 
 			switch(event.type)
 			{
@@ -388,6 +434,7 @@ bool CWinSystem::runLoop(CWidget *widget)
 		while(SDL_PollEvent(&event))
 		{
 			unsigned int code = handleSystemEvent(event);
+			if(isFullscreenKey(event)) continue;
 			if(code != 0)
 			{
 				m_UsesGamepad = true;

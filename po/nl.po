@@ -901,6 +901,9 @@ msgstr "Afsluiten"
 msgid "Expert"
 msgstr "Expert"
 
+msgid "F11 switches it everywhere, also in a race."
+msgstr "F11 schakelt dit overal om, ook tijdens een race."
+
 msgid "Farm house"
 msgstr "Boerderij"
 

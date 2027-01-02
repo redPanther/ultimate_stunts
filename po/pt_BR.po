@@ -901,6 +901,9 @@ msgstr "Sair"
 msgid "Expert"
 msgstr "Especialista"
 
+msgid "F11 switches it everywhere, also in a race."
+msgstr "F11 alterna isso em qualquer lugar, até na corrida."
+
 msgid "Farm house"
 msgstr "Casa de fazenda"
 

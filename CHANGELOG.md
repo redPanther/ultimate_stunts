@@ -36,6 +36,7 @@ This will be version 1.1.0.
 - **Two views inside the car:** the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them. Cars without a cockpit for wide screens still show only the gauges there.
 - A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
 - A new song in the car radio, "Race against the machine".
+- **F11 switches between full screen and window,** everywhere: in menus, in a race, and in the track editor. The window gets its old size and place back.
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.
 
 ### Changed

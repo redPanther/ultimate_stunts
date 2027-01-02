@@ -282,6 +282,7 @@ driving physics.
 | Change the camera | right shift | Y |
 | Horn | enter | X |
 | Pause, end the race | P, Esc | Start, Back |
+| Full screen or window, also in menus | F11 | |
 
 Everything can be changed in "Settings – Controls".
 

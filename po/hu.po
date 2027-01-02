@@ -901,6 +901,9 @@ msgstr "Kilépés"
 msgid "Expert"
 msgstr "Szakértő"
 
+msgid "F11 switches it everywhere, also in a race."
+msgstr "Az F11 mindenhol átváltja, verseny közben is."
+
 msgid "Farm house"
 msgstr "Parasztház"
 

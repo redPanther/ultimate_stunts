@@ -901,6 +901,9 @@ msgstr ""
 msgid "Expert"
 msgstr ""
 
+msgid "F11 switches it everywhere, also in a race."
+msgstr ""
+
 msgid "Farm house"
 msgstr ""
 
