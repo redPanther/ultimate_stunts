@@ -2466,7 +2466,7 @@ msgstr ""
 msgid "What is your name?"
 msgstr ""
 
-msgid "When you see the road from inside the car."
+msgid "When you see the road from inside the car, and there are other cars."
 msgstr ""
 
 msgid "Which gamepad this player uses."
