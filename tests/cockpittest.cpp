@@ -66,7 +66,9 @@ int main(int argc, char *argv[])
 		}
 		CDataFile parts(name + ".conf");
 		const CLConfig layout(parts.useExtern());
-		check(layout.getValue("engine", "max").toFloat() > 1000.0, (name + ": engine speed").c_str());
+		//An electric car shows its power instead
+		check(layout.getValue("engine", "max").toFloat() > 1000.0 || layout.getValue("power", "count").toInt() > 1, (name + ": engine").c_str());
+		check(layout.getValue("numbers", "size") == "" || layout.getValue("numbers", "color") != "", (name + ": color of the numbers").c_str());
 		check(layout.getValue("speed", "max") != "" || layout.getValue("numbers", "size") != "", (name + ": speed").c_str());
 
 		//What only some cars have is complete, or not there at all

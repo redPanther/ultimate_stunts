@@ -666,6 +666,454 @@ def tford_wheel(width, retro):
     return with_mark(layer.image(), ring * (1.0 - smooth(0.0075, np.abs(x), p)) * (y > 0.0), (250, 214, 110, 255), retro)
 
 
+CHROME = (0.95, 0.98, 1.02)
+
+
+class Parts(Layer):
+    """The inside of a car, a layer for what has its paint, and shapes for both"""
+
+    def __init__(self, width, retro):
+        super().__init__(width)
+        self.body, self.retro = Layer(width), retro
+        self.grain = 2.5 * (np.indices(self.x.shape).sum(0) % 2) if retro else np.random.default_rng(4).normal(0.0, 2.3, self.x.shape)
+
+    def below(self, edge): return 1.0 - smooth(edge, self.y, self.pixel)
+    def near(self, value, half): return 1.0 - smooth(half, np.abs(value), self.pixel)
+    def disc(self, cx, cy, r): return 1.0 - smooth(r, np.hypot(self.x - cx, self.y - cy), self.pixel)
+    def steps(self, light, number): return np.round(light * number) / number if self.retro else light
+
+    def panel(self, cx, cy, half_w, half_h, radius):
+        dx = np.maximum(np.abs(self.x - cx) - half_w + radius, 0.0)
+        dy = np.maximum(np.abs(self.y - cy) - half_h + radius, 0.0)
+        return 1.0 - smooth(radius, np.hypot(dx, dy), self.pixel)
+
+    def tube(self, start, end, r):
+        """The mask of a tube, and the light on it"""
+        dx, dy = end[0] - start[0], end[1] - start[1]
+        length = math.hypot(dx, dy)
+        along = np.clip(((self.x - start[0]) * dx + (self.y - start[1]) * dy) / length ** 2, 0.0, 1.0)
+        ex, ey = self.x - start[0] - along * dx, self.y - start[1] - along * dy
+        side = (ey * dx - ex * dy) / length * (1 if dx >= 0 else -1) / r
+        return 1.0 - smooth(r, np.hypot(ex, ey), self.pixel), 0.5 + 0.5 * np.exp(-((side - 0.35) / 0.4) ** 2) - 0.25 * (side < -0.4)
+
+    def paint_body(self, light, mask, steps=6): self.body.paint(255.0 * np.clip(self.steps(light, steps), 0.0, 1.0), mask)
+
+    def cut(self, mask):
+        """What is painted on the body next is in front of this"""
+        self.alpha *= 1.0 - mask
+
+    def board(self, drawing, large, width, body_colors=9, colors=30):
+        """Both halves with the things that drawing(board, large) adds"""
+        paint, half = self.body.image(), self.image()
+        if self.retro: paint, half = few_colors(paint, body_colors), few_colors(half, colors)
+        b = both_halves(half, width, 1 if self.retro else 2, self.retro)
+        drawing(b, large)
+        return (paint,) + split(b.image, width, half.height)
+
+
+def gear_pattern(b, x, y, plate, line, gears):
+    """A plate with the pattern of the gears; its places are in cockpit.conf"""
+    points = [(x - 0.064, 0.0), (x - 0.054, 0.1), (x + 0.054, 0.1), (x + 0.064, 0.0)]
+    b.draw.polygon([b.at(*q) for q in points], fill=plate)
+    b.line(points, 0.0022, tuple(min(255, v + 70) for v in plate[:3]) + (255,))
+    for i in (-1, 0, 1): b.line([(x + 0.034 * i, y - (0.026 if i < 1 or gears > 4 else 0.0)), (x + 0.034 * i, y + 0.026)], 0.0035, line)
+    b.line([(x - 0.034, y), (x + 0.034, y)], 0.0035, line)
+
+
+def spokes(layer, r, p, angles, half0, half1, inner, color, holes=(), hole=0.008):
+    """color: a function of the distance from the middle of a spoke"""
+    for angle in angles:
+        a = math.radians(angle)
+        along, across = layer.x * math.cos(a) + layer.y * math.sin(a), layer.y * math.cos(a) - layer.x * math.sin(a)
+        mask = (1.0 - smooth(half0 + (half1 - half0) * np.clip(along / 0.2, 0.0, 1.0), np.abs(across), p)) * smooth(0.0, along, p) * (1.0 - smooth(inner + 0.005, along, p))
+        for h in holes: mask = mask * smooth(hole, np.hypot(along - h, across), p)
+        layer.paint(color(np.abs(across)), mask)
+
+
+def rim(layer, r, p, inner, dark=20.0, light=52.0, outer=0.252):
+    ring = (1.0 - smooth(outer, r, p)) * smooth(inner, r, p)
+    layer.paint(dark + light * np.sin(np.pi * np.clip((r - inner) / (outer - inner), 0.0, 1.0)) ** 1.4, ring)
+    return ring
+
+
+def mark_on_top(layer, ring, p, half): return ring * (1.0 - smooth(half, np.abs(layer.x), p)) * (layer.y > 0.0)
+
+
+def blitz_board(width, retro, large):
+    """An electric car: a light board with a line of light, and a wide screen"""
+    c = Parts(width, retro)
+    x, y, p = c.x, c.y, c.pixel
+    top = 0.196 - 0.05 * (x / 0.5) ** 2 + 0.034 * np.exp(-((x - 0.46) / 0.10) ** 2)
+    c.paint_body(0.55 + 0.45 * np.exp(-((top - y - 0.006) / 0.012) ** 2), c.below(top))
+    if not retro: c.paint(255.0, 0.45 * np.exp(-((top - y - 0.007) / 0.004) ** 2) * c.below(top))
+
+    edge = 0.184 - 0.016 * (x / 0.5) ** 2
+    light = 226.0 - 50.0 * np.clip((edge - y) / 0.05, 0.0, 1.0) - 175.0 * np.clip(edge - 0.06 - y, 0.0, 0.2)
+    c.paint(20.0, c.below(edge + 0.002))
+    c.paint((c.steps(light / 255.0, 14) * 255.0 + 0.4 * c.grain)[..., None] * np.array([0.97, 0.985, 1.0]), c.below(edge))
+    line = 0.118 - 0.010 * (x / 0.5) ** 2
+    c.paint((26, 28, 32), c.below(line + 0.006))
+    c.paint((34.0 + c.grain - 120.0 * np.clip(line - y, 0.0, 0.2))[..., None] * np.array([0.95, 1.0, 1.08]), c.below(line - 0.001))
+    if not retro: c.paint((60, 220, 255), 0.35 * np.exp(-((y - line - 0.002) / 0.007) ** 2) * (x > 0.22))
+    c.paint((120, 238, 255), c.near(y - line - 0.002, max(0.0014, 0.6 * p)) * smooth(0.25, x, p))
+    c.paint((120, 124, 130), c.panel(0.0, 0.150, 0.262, 0.056, 0.018))
+    c.paint((6, 9, 14), c.panel(0.0, 0.150, 0.258, 0.052, 0.015))
+
+    def drawing(b, large):
+        """The game draws the speed, the power, and R and D on the screen"""
+        cyan, white, green, dim = (110, 230, 255, 255), (240, 246, 250, 255), (90, 235, 130, 255), (105, 128, 146, 255)
+        bar = 0.0060 if large else 0.0085 if retro else 0.0105  # or some of the gaps would disappear
+        for i in range(10):
+            left, right = -0.235 + 0.0135 * i, 0.110 + 0.0135 * i
+            b.rect(left, 0.150, left + bar, 0.160 + 0.0026 * i, 0.002, (22, 44, 54, 255))
+            b.rect(right, 0.150, right + bar, 0.170, 0.002, green if i < 8 else (22, 48, 32, 255))
+        if not retro:
+            for tx, ty, size, text, color in ((0.078, 0.143, 0.013, 'km/h', dim), (-0.168, 0.136, 0.012, 'POWER', dim), (0.176, 0.136, 0.012, '82 %  318 km', dim),
+                                              (-0.228, 0.188, 0.0135, 'P', dim), (-0.202, 0.188, 0.0135, 'N', dim), (0.215, 0.188, 0.012, '21°C', dim)):
+                b.text(tx, ty, size, text, color)
+        gx = 0.36
+        b.rect(gx - 0.075, 0.018, gx + 0.075, 0.088, 0.012, (120, 124, 130, 255))
+        b.rect(gx - 0.073, 0.020, gx + 0.073, 0.086, 0.011, (10, 13, 18, 255))
+        for i, (text, color) in enumerate((('SPORT', cyan), ('ECO', green), ('RAIN', (90, 140, 255, 255)))):
+            bx = gx - 0.046 + 0.046 * i
+            b.disc(bx, 0.060, 0.015, tuple(int(v * (0.9 if i == 0 else 0.28)) for v in color[:3]) + (255,))
+            b.disc(bx, 0.060, 0.011, (10, 13, 18, 255))
+            if not retro: b.text(bx, 0.033, 0.0095, text, white if i == 0 else dim)
+    return c.board(drawing, large, width)
+
+
+def blitz_wheel(width, retro):
+    """Without the upper part, so that the screen is free"""
+    layer, r, p = wheel_layer(width)
+    x, y = layer.x, layer.y
+
+    def inside(w, h, corner): return np.hypot(np.maximum(np.abs(x) - w + corner, 0.0), np.maximum(np.abs(y) - h + corner, 0.0)) - corner
+    outer = inside(0.232, 0.215, 0.060)
+    end = np.hypot(np.maximum(np.abs(np.abs(x) - 0.212) - 0.006, 0.0), np.maximum(y - 0.108, 0.0)) - 0.014
+    grip = (1.0 - smooth(0.0, outer, p)) * smooth(0.0, inside(0.192, 0.175, 0.028), p) * (1.0 - smooth(0.0, end, p)) * (1.0 - smooth(0.123, y, p))
+    layer.paint(34.0, (1.0 - smooth(0.022, np.abs(y + 0.012), p)) * (1.0 - smooth(0.212, np.abs(x), p)))
+    layer.paint((20.0 + 52.0 * np.sin(np.pi * np.clip(-outer / 0.040, 0.0, 1.0)) ** 1.4)[..., None] * np.array([0.96, 1.0, 1.06]), grip)
+    layer.paint(34.0, 1.0 - smooth(0.075, np.hypot(x, 1.4 * y), p))
+    return with_mark(layer.image(), (np.abs(y - 0.060) < 0.006) * grip, (110, 230, 255, 255), retro)
+
+
+def subaru_board(width, retro, large):
+    """A rally car: a scoop on the bonnet, a cage against rolling over, and a trip computer"""
+    c = Parts(width, retro)
+    x, y, p = c.x, c.y, c.pixel
+    top = 0.208 - 0.030 * (x / 0.5) ** 2 + 0.014 * np.exp(-((x - 0.44) / 0.09) ** 2)
+    t = top - y
+    c.paint_body(0.60 + 0.40 * np.exp(-((t - 0.005) / 0.012) ** 2) - 0.25 * np.exp(-((x - 0.235 - 0.5 * t) / 0.006) ** 2), c.below(top), 7)
+    scoop = 0.232 - 0.10 * np.maximum(x - 0.088, 0.0)
+    mask = c.below(scoop) * (1.0 - smooth(0.118 + 0.25 * (0.232 - y), x, p))
+    c.paint_body(0.55 + 0.45 * np.exp(-((scoop - y - 0.004) / 0.006) ** 2) - 0.20 * (x > 0.100), mask, 7)
+    if not retro:
+        c.paint(255.0, 0.4 * np.exp(-((t - 0.005) / 0.0035) ** 2) * c.below(top) * (1.0 - mask) + 0.4 * np.exp(-((scoop - y - 0.004) / 0.003) ** 2) * mask)
+
+    edge = 0.190 - 0.020 * (x / 0.5) ** 2.2
+    light = np.where(y > edge - 0.05, 74.0 - 34.0 * (edge - y) / 0.05, 40.0 - 60.0 * np.clip(edge - 0.05 - y, 0.0, 0.2))
+    c.paint(6.0, c.below(edge + 0.0025))
+    c.paint(light + 22.0 * np.exp(-((edge - y - 0.006) / 0.006) ** 2) + c.grain, c.below(edge))
+    c.paint(14.0, c.near(y - edge + 0.05, max(0.001, 0.5 * p)))
+    # Not higher than the picture, because very wide windows show all of it
+    for start, end in (((0.68, 0.2133), (1.0, 0.2133)), ((0.52, 0.0), (0.68, 0.2133)), ((0.60, 0.107), (0.96, 0.060))):
+        mask, light = c.tube(start, end, 0.0125)
+        c.paint(8.0, c.tube(start, end, 0.0140)[0])
+        c.paint(235.0 * c.steps(light, 6), mask)
+
+    # The hood over the meters
+    def hood(w, h): return (np.abs(x / w) ** 3 + (np.maximum(y - 0.07, 0.0) / h) ** 2.6) ** (1.0 / 2.8)
+    def within(shape, size): return np.clip((1.0 - shape) * size / p + 0.5, 0.0, 1.0)
+    c.paint(5.0, within(hood(0.188, 0.150), 0.15))
+    c.paint(np.clip(104.0 - 135.0 * (1.0 - hood(0.185, 0.147)), 42.0, 104.0) + c.grain, within(hood(0.185, 0.147), 0.15))
+    c.paint((13, 13, 14), within(hood(0.170, 0.122), 0.12))
+    if not retro: wheel_shadow(c)
+
+    def drawing(b, large):
+        red = (255, 70, 60, 255)
+        b.gauge(0.0, 0.088, 0.062, -130, 130, 8, 1, 1 if retro else 0.5, 'x1000', 7, (2, 4, 6) if large else range(0, 9), red)
+        b.gauge(-0.112, 0.080, 0.040, -130, 130, 280, 70 if retro else 40, 70 if retro else 20, 'km/h', None, () if retro else (0, 80, 200, 280), red)
+        b.gauge(0.112, 0.080, 0.040, -130, 130, 2, 0.5, 0.5 if retro else 0.25, 'TURBO', 1.6)
+
+        # The trip computer, where the game draws the speed and the gear
+        for x0, y0, x1, y1, radius, color in ((0.235, 0.096, 0.435, 0.150, 0.005, (70, 72, 76, 255)), (0.2375, 0.0985, 0.4325, 0.1475, 0.004, (24, 25, 28, 255)),
+                                              (0.243, 0.104, 0.350, 0.142, 0.003, (7, 14, 10, 255)), (0.363, 0.104, 0.427, 0.142, 0.003, (16, 10, 6, 255))):
+            b.rect(x0, y0, x1, y1, radius, color)
+        for i in range(5):  # switches, one of them off
+            sx = 0.252 + 0.036 * i
+            b.rect(sx - 0.013, 0.050, sx + 0.013, 0.082, 0.002, (150, 26, 22, 255) if i == 0 else (30, 31, 34, 255))
+            b.line([(sx, 0.062), (sx, 0.052 if i == 3 else 0.078)], 0.0065, (205, 208, 214, 255))
+            b.disc(sx, 0.060, 0.005, (120, 122, 128, 255))
+        b.disc(0.352, 0.022, 0.013, (180, 24, 20, 255))
+        b.disc(0.352, 0.022, 0.008, (235, 70, 60, 255))
+        b.line([(0.468, 0.0), (0.455, 0.120)], 0.014, (30, 31, 34, 255))  # the hand brake
+        b.line([(0.466, 0.0), (0.453, 0.118)], 0.005, (96, 98, 104, 255))
+        b.rect(0.443, 0.112, 0.468, 0.160, 0.008, (22, 22, 24, 255))
+        for ox in (-0.420, -0.335):  # outlets for air
+            b.rect(ox - 0.036, 0.108, ox + 0.036, 0.146, 0.006, (9, 9, 10, 255))
+            for i in range(3): b.line([(ox - 0.030, 0.118 + 0.009 * i), (ox + 0.030, 0.118 + 0.009 * i)], 0.0028, (60, 61, 64, 255))
+    return c.board(drawing, large, width)
+
+
+def subaru_wheel(width, retro):
+    layer, r, p = wheel_layer(width)
+    spokes(layer, r, p, (-12, -168, -90), 0.017, 0.026, 0.216, lambda d: 36.0, (0.11, 0.145, 0.18), 0.009)
+    layer.paint(26.0, 1.0 - smooth(0.07, r, p))
+    ring = rim(layer, r, p, 0.214)
+    if not retro:  # a red seam
+        layer.paint((200, 40, 34), ring * (1.0 - smooth(0.0009, np.abs(r - 0.220), p)) * (np.arctan2(layer.y, layer.x) * 55.0 % 1.0 < 0.55))
+    return with_mark(layer.image(), mark_on_top(layer, ring, p, 0.009), (250, 205, 30, 255), retro)
+
+
+def dunefox_board(width, retro, large):
+    """A buggy: tubes in the color of the car, a net between them, and the front wheels in the open"""
+    c = Parts(width, retro)
+    x, y, p = c.x, c.y, c.pixel
+    for start, end in (((0.14, 0.168), (0.37, 0.196)), ((0.14, 0.150), (0.37, 0.176))):
+        mask, light = c.tube(start, end, 0.0055)
+        c.paint(8.0, c.tube(start, end, 0.0069)[0])
+        c.paint(metal(c.steps(light, 5), (0.56, 0.58, 0.61)), mask)
+    spring = (0.205, 0.222), (0.285, 0.172)
+    mask, light = c.tube(*spring, 0.0095)
+    c.paint(8.0, c.tube(*spring, 0.0108)[0])
+    c.paint(np.where(((0.85 * x - 0.53 * y) * 75.0 % 1.0 < 0.55)[..., None], (250.0, 200.0, 30.0), (70.0, 54.0, 10.0)) * light[..., None], mask)
+    tread = (48.0 * y + 14.0 * np.abs(x - 0.415)) % 1.0 < 0.55
+    c.paint(7.0, c.panel(0.415, 0.170, 0.0535, 0.0575, 0.017))
+    c.paint(np.where(tread, 58.0, 26.0) * (1.0 - 0.55 * np.minimum(1.0, np.abs(x - 0.415) / 0.052) ** 4) + c.grain, c.panel(0.415, 0.170, 0.052, 0.056, 0.016))
+    nose = 0.212 - 0.9 * np.maximum(x - 0.055, 0.0) ** 1.5
+    mask = c.below(nose) * (1.0 - smooth(0.155, x, p))
+    c.cut(mask)
+    c.paint_body(0.62 + 0.38 * np.exp(-((nose - y - 0.006) / 0.010) ** 2) - 0.3 * (x > 0.145), mask)
+    if not retro: c.paint(255.0, 0.4 * np.exp(-((nose - y - 0.006) / 0.0035) ** 2) * mask)
+    c.paint(12.0, c.disc(0.085, 0.214, 0.0195))  # a lamp from behind
+    c.paint(metal(0.55 + 0.45 * (y - 0.20) / 0.03, CHROME), c.disc(0.085, 0.214, 0.0175))
+    c.paint((28, 28, 31), c.disc(0.085, 0.214, 0.0135))
+
+    edge = 0.160 - 0.091 * np.maximum(x - 0.52, 0.0)
+    c.body.alpha *= 1.0 - c.below(edge)
+    net = np.minimum(np.abs((x + y) * 28.0 % 1.0 - 0.5), np.abs((x - y) * 28.0 % 1.0 - 0.5))
+    c.paint(np.where(net < 0.09, 92.0, 22.0) + c.grain, c.below(edge))
+    for start, end, size in (((0.70, 0.224), (1.0, 0.224), 0.0125), ((0.52, 0.160), (0.70, 0.224), 0.0125), ((0.475, 0.0), (0.52, 0.160), 0.0125),
+                             ((0.52, 0.160), (0.96, 0.120), 0.0125), ((0.0, 0.160), (0.52, 0.160), 0.0135)):
+        mask, light = c.tube(start, end, size)
+        c.paint(6.0, c.tube(start, end, size + 0.0016)[0])
+        c.cut(mask)
+        c.paint_body(light, mask)
+        if not retro: c.paint(255.0, 0.45 * mask * np.exp(-((light - 1.0) / 0.06) ** 2))
+
+    # A plate of brushed aluminium
+    light = 0.60 + 0.25 * (y - 0.05)
+    if not retro: light = light + 0.10 * np.sin(900.0 * y) + 0.03 * np.random.default_rng(2).normal(0.0, 1.0, (x.shape[0], 1))
+    c.paint(20.0, c.panel(0.0, 0.060, 0.262, 0.0825, 0.012))
+    c.paint(metal(c.steps(light, 8), CHROME), c.panel(0.0, 0.060, 0.259, 0.0795, 0.010))
+    for rx, ry in ((0.245, 0.128), (0.245, 0.070), (0.245, 0.012), (0.135, 0.128)):
+        c.paint(90.0, c.disc(rx, ry, 0.0042))
+        c.paint(225.0, c.disc(rx - 0.0006, ry + 0.0008, 0.0026))
+    if not retro: wheel_shadow(c)
+
+    def drawing(b, large):
+        orange = (255, 170, 60, 255)
+        b.gauge(-0.060, 0.080, 0.052, -130, 130, 220, 20, 20 if retro else 10, 'km/h', None, () if large else (0, 60, 160, 220) if retro else range(0, 221, 40), orange)
+        b.gauge(0.060, 0.080, 0.052, -130, 130, 9, 1, 1 if retro else 0.5, 'x1000', 8, (2, 5, 8) if large else range(0, 10), orange)
+        for i, color in enumerate(((60, 220, 90, 255), (250, 190, 40, 255), (60, 120, 250, 255))):  # switches
+            sx = -0.325 - 0.045 * i
+            b.rect(sx - 0.017, 0.070, sx + 0.017, 0.118, 0.003, (150, 154, 160, 255))
+            b.rect(sx - 0.013, 0.080, sx + 0.013, 0.112, 0.002, (190, 30, 24, 255))
+            b.line([(sx, 0.090), (sx, 0.106)], 0.006, (235, 236, 240, 255))
+            b.disc(sx, 0.050, 0.008, color)
+        gear_pattern(b, 0.355, 0.05, (44, 45, 49, 255), (205, 206, 210, 255), 5)
+    return c.board(drawing, large, width)
+
+
+def dunefox_wheel(width, retro):
+    layer, r, p = wheel_layer(width)
+    spokes(layer, r, p, (-14, -166, -90), 0.018, 0.024, 0.214, lambda d: metal(0.72 - 12.0 * d, CHROME), (0.10, 0.135, 0.17), 0.0095)
+    layer.paint(28.0, 1.0 - smooth(0.062, r, p))
+    ring = rim(layer, r, p, 0.212)
+    return with_mark(layer.image(), mark_on_top(layer, ring, p, 0.011), (255, 130, 20, 255), retro)
+
+
+BRICK_GREY = (163.0, 162.0, 164.0)
+
+
+def lego_board(width, retro, large):
+    """Made of bricks, with printed meters"""
+    c = Parts(width, retro)
+    x, y, p = c.x, c.y, c.pixel
+
+    def studs(layer, base, color, limit):
+        """A row of them on the bricks"""
+        u, half, h = x % 0.064 - 0.032, 0.0195, 0.0125
+        mask = c.near(u, half) * smooth(base - 0.002, y, p) * c.below(base + h) * (x < limit)
+        light = np.where(y > base + h - 0.0028, 1.0, 0.60 + 0.40 * np.exp(-((u / half + 0.35) / 0.35) ** 2) - 0.25 * (u > 0.6 * half))
+        c.paint(20.0, c.near(u, half + 0.0013) * smooth(base - 0.002, y, p) * c.below(base + h + 0.0013) * (x < limit))
+        if layer is c.body: c.cut(mask)
+        layer.paint(np.clip(light, 0.0, 1.0)[..., None] * np.array(color), mask)
+
+    # In front: a plate in the color of the car, and the wheels
+    mask = c.below(0.206) * (1.0 - smooth(0.256, x, p))
+    c.paint(15.0, c.below(0.2075) * (1.0 - smooth(0.2575, x, p)))
+    c.cut(mask)
+    c.body.paint(np.where(y > 0.201, 255.0, 214.0), mask)
+    studs(c.body, 0.206, (255.0, 255.0, 255.0), 0.256)
+    c.paint(6.0, c.panel(0.36, 0.172, 0.0515, 0.0475, 0.013))
+    c.paint(np.where((x - 0.36) * 55.0 % 1.0 < 0.5, 54.0, 30.0), c.panel(0.36, 0.172, 0.050, 0.046, 0.012))
+
+    # A wall of bricks, some of them yellow or blue
+    top, bw, bh = 0.172, 0.128, 0.0384
+    row = np.floor((y - top + 5.0 * bh) / bh)
+    column = np.floor((x + row % 2 * bw / 2) / bw)
+    bx, by = (x + row % 2 * bw / 2) % bw, (y - top) % bh
+    light = np.full(x.shape, 0.92)
+    for where, value in ((by > bh - 0.0035, 1.0), (by < 0.003, 0.66), (bx < 0.003, 0.98), (bx > bw - 0.003, 0.72), ((bx < 0.0008) | (bx > bw - 0.0008) | (by < 0.0008), 0.25)):
+        light = np.where(where, value, light)
+    color = np.full(x.shape + (3,), BRICK_GREY)
+    color[(7 * column + 3 * row) % 11 == 2] = (245, 205, 47)
+    color[(5 * column + 2 * row) % 11 == 7] = (13, 105, 171)
+    c.body.alpha *= 1.0 - c.below(top)
+    c.paint(light[..., None] * color, c.below(top))
+    studs(c, top, BRICK_GREY, 1.0)
+    c.paint(20.0, c.panel(0.0, 0.072, 0.1345, 0.0715, 0.005))
+    c.paint(np.where(y > 0.137, 82.0, 38.0), c.panel(0.0, 0.072, 0.1325, 0.0695, 0.004))
+    c.paint(18.0, c.near(x, 0.0009) * (y < 0.14))
+
+    def drawing(b, large):
+        white, yellow, black, red = (245, 245, 245, 255), (250, 210, 45, 255), (20, 20, 22, 255), (215, 40, 30, 255)
+        for mx, maximum, numbers, label in ((-0.066, 160, (0, 80, 160), 'km/h'), (0.066, 20, (0, 10, 20), 'x1000')):
+            def point(part, v):
+                a = math.radians(-100.0 + 200.0 * v)
+                return mx + 0.056 * part * math.sin(a), 0.072 + 0.056 * part * math.cos(a)
+            b.line([point(1.0, i / 40) for i in range(41)], 0.0035, white)
+            b.line([point(0.95, 0.82 + 0.018 * i) for i in range(11)], 0.006, red)
+            for i in range(9): b.line([point(0.97, i / 8), point(0.80 if i % 4 == 0 else 0.88, i / 8)], 0.003, white)
+            for v in () if large else numbers:
+                if retro: pixel_text(b.draw, *b.at(*point(0.60, v / maximum)), str(v), white)
+                else: b.text(*point(0.60, v / maximum), 0.013, str(v), white)
+            if not retro: b.text(mx, 0.040, 0.011, label, white)
+            b.disc(mx, 0.072, 0.007, yellow)
+
+        # A brick with a computer, lamps, and a lever
+        b.rect(-0.395, 0.085, -0.255, 0.158, 0.003, black)
+        b.rect(-0.393, 0.087, -0.257, 0.156, 0.002, (56, 58, 62, 255))
+        b.rect(-0.383, 0.100, -0.300, 0.148, 0.002, (12, 46, 24, 255))
+        for i, h in enumerate((0.010, 0.022, 0.016, 0.032, 0.026)): b.rect(-0.377 + 0.0155 * i, 0.104, (-0.371 if large else -0.367) + 0.0155 * i, 0.104 + h, 0, (70, 230, 110, 255))
+        for i, color in enumerate((red, yellow, (40, 120, 220, 255))): b.rect(-0.290, 0.104 + 0.016 * i, -0.266, 0.114 + 0.016 * i, 0.001, color)
+        for i, color in enumerate(((230, 40, 34), (250, 180, 30), (60, 200, 80))):
+            lx = 0.288 + 0.064 * i
+            b.disc(lx, 0.138, 0.0205, black)
+            b.disc(lx, 0.138, 0.0190, tuple(int(0.72 * v) for v in color) + (255,))
+            b.disc(lx, 0.139, 0.0130, color + (255,))
+            b.disc(lx - 0.004, 0.1435, 0.0038, (255, 250, 240, 255))
+        gx = 0.352
+        b.rect(gx - 0.036, 0.004, gx + 0.036, 0.110, 0.003, black)
+        b.rect(gx - 0.034, 0.006, gx + 0.034, 0.108, 0.002, (200, 38, 30, 255))
+        b.line([(gx, 0.026), (gx, 0.084)], 0.011, (30, 14, 12, 255))
+        if not retro:
+            b.text(gx + 0.024, 0.084, 0.014, 'R', white)
+            b.text(gx + 0.024, 0.030, 0.014, '1', white)
+    return c.board(drawing, large, width)
+
+
+def lego_wheel(width, retro):
+    """With the hands of the driver"""
+    layer, r, p = wheel_layer(width)
+    x, y = layer.x, layer.y
+    spokes(layer, r, p, (-22, 202, -90), 0.020, 0.020, 0.205, lambda d: np.where(d > 0.0165, 70.0, 46.0))
+    layer.paint(44.0, 1.0 - smooth(0.075, r, p))
+    ring = rim(layer, r, p, 0.200, 24.0, 40.0)
+    layer.paint(96.0, ring * (1.0 - smooth(0.0022, np.abs(r - 0.240), p)))
+    image = few_colors(layer.image(), 8) if retro else layer.image()
+
+    # On a layer of their own: together with the wheel, few colors would make them dull
+    hands = wheel_layer(width)[0]
+    for side in (-1, 1):
+        a = math.radians(90.0 - 48.0 * side)
+        dx, dy = x - 0.226 * math.cos(a), y - 0.226 * math.sin(a)
+        d = np.hypot(dx, dy)
+        turn = np.abs((np.arctan2(dy, dx) - a + np.pi) % (2.0 * np.pi) - np.pi)  # open towards the middle
+        hands.paint(40.0, (1.0 - smooth(0.049, d, p)) * smooth(0.028, d, p) * (turn < 2.52))
+        light = 0.72 + 0.28 * np.sin(np.pi * np.clip((d - 0.030) / 0.017, 0.0, 1.0))
+        hands.paint(light[..., None] * np.array([250.0, 208.0, 40.0]), (1.0 - smooth(0.047, d, p)) * smooth(0.030, d, p) * (turn < 2.45))
+    image.alpha_composite(few_colors(hands.image(), 5) if retro else hands.image())
+    return image
+
+
+def monster_board(width, retro, large):
+    """A blower through the bonnet, flames on the paint, and a board of steel"""
+    c = Parts(width, retro)
+    x, y, p = c.x, c.y, c.pixel
+    top = 0.218 - 0.010 * (x / 0.42) ** 4
+    mask = c.below(top) * (1.0 - smooth(0.43, x, p))
+    c.paint_body(0.66 + 0.34 * np.exp(-((top - y - 0.005) / 0.008) ** 2), mask)
+    c.paint(8.0, c.near(x - 0.431, 0.0018) * c.below(top))
+    flames = 0.150 + 0.07 * np.abs(np.sin(24.0 * x + 0.9 * np.sin(11.0 * x))) ** 0.7 * np.clip((x - 0.08) / 0.1, 0.0, 1.0) * (1.0 - np.clip((x - 0.36) / 0.07, 0.0, 1.0))
+    for lower, color in ((0.004, (250, 120, 20)), (0.013, (255, 205, 50)), (0.022, (255, 245, 170))): c.paint(color, mask * c.below(flames - lower))
+    fender = 0.196 - 3.0 * np.abs(x - 0.62) ** 2
+    c.paint_body(0.5 + 0.5 * np.exp(-((fender - y - 0.006) / 0.008) ** 2), c.below(fender) * smooth(0.47, x, p) * (1.0 - smooth(0.80, x, p)))
+
+    light = 0.5 + 0.5 * np.exp(-((y - 0.226) / 0.006) ** 2) - 0.2 * np.exp(-((y - 0.207) / 0.003) ** 2)
+    c.paint(8.0, c.panel(0.0, 0.205, 0.0835, 0.0325, 0.008))
+    c.paint(metal(c.steps(light, 7), CHROME), c.panel(0.0, 0.205, 0.0815, 0.0305, 0.007))
+    for cx in (0.0, 0.050):  # its flaps for the air
+        c.paint(20.0, c.disc(cx, 0.212, 0.0165))
+        c.paint(metal(0.45 + 0.5 * (x - cx + 0.014) / 0.028, CHROME), c.disc(cx, 0.212, 0.0145))
+        c.paint(30.0, c.disc(cx, 0.212, 0.0105))
+        c.paint(190.0, c.disc(cx, 0.212, 0.0105) * c.near(y - 0.212, 0.0014))
+
+    # Steel that isn't slippery, and a soft edge
+    edge = 0.186
+    c.paint(5.0, c.below(edge + 0.002))
+    c.paint(metal(c.steps(0.52 - 0.81 * np.clip(0.14 - y, 0.0, 0.14), 10), CHROME), c.below(edge))
+    u, v = x * 26.0 % 1.0 - 0.5, y * 26.0 % 1.0 - 0.5
+    odd = (np.floor(x * 26.0) + np.floor(y * 26.0)) % 2 > 0
+    along, across = np.where(odd, u + v, u - v) * 0.707 / 0.42, np.where(odd, u - v, u + v) * 0.707 / 0.13
+    c.paint(metal(0.88 - 0.25 * np.clip(across, -1.0, 1.0), CHROME), 0.8 * (along ** 2 + across ** 2 < 1.0) * c.below(edge - 0.02))
+    c.paint(8.0, c.near(y - 0.177, 0.0125))
+    c.paint(26.0 + 40.0 * np.exp(-((y - 0.181) / 0.004) ** 2) + c.grain, c.near(y - 0.177, 0.0110))
+    c.paint(8.0, c.panel(0.0, 0.066, 0.158, 0.0905, 0.012))
+    c.paint(metal(c.steps(0.45 + 3.3 * y, 7), CHROME), c.panel(0.0, 0.066, 0.156, 0.0885, 0.011))
+    c.paint((16, 16, 18), c.panel(0.0, 0.066, 0.150, 0.0825, 0.008))
+    if not retro: wheel_shadow(c)
+
+    def drawing(b, large):
+        green = (190, 255, 120, 255)
+        for gx, maximum, step, minor, label, red, numbers in (
+                (-0.070, 280, 40 if retro else 20, 40 if retro else 10, 'km/h', None, () if large else (0, 120, 280) if retro else range(0, 281, 40)),
+                (0.070, 8, 1, 1 if retro else 0.5, 'x1000', 6.5, (2, 4, 6) if large else range(0, 9))):
+            b.disc(gx, 0.082, 0.064, (20, 20, 22, 255))
+            b.disc(gx, 0.082, 0.0625, (214, 218, 226, 255))
+            b.disc(gx - 0.001, 0.0835, 0.0595, (250, 252, 255, 255))
+            b.gauge(gx, 0.082, 0.055, -130, 130, maximum, step, minor, label, red, numbers, green)
+        for i, color in enumerate(((60, 220, 90, 255), (250, 190, 40, 255), (240, 50, 40, 255), (70, 130, 250, 255))):
+            lx = 0.214 + 0.040 * i
+            b.disc(lx, 0.140, 0.0125, (24, 24, 26, 255))
+            b.disc(lx, 0.140, 0.0105, color)
+            b.disc(lx - 0.003, 0.1435, 0.003, (255, 255, 250, 255))
+
+        # The button that stops everything
+        b.rect(-0.395, 0.050, -0.295, 0.150, 0.006, (20, 20, 20, 255))
+        b.rect(-0.392, 0.053, -0.298, 0.147, 0.005, (245, 200, 30, 255))
+        for dx, dy, size, color in ((0.0, 0.0, 0.036, (60, 10, 8, 255)), (0.0, 0.002, 0.033, (205, 24, 20, 255)), (-0.007, 0.012, 0.012, (250, 120, 110, 255))):
+            b.disc(-0.345 + dx, 0.100 + dy, size, color)
+        if not retro: b.text(-0.345, 0.059, 0.012, 'STOP', (20, 20, 20, 255))
+        gear_pattern(b, 0.290, 0.05, (30, 31, 34, 255), (235, 236, 240, 255), 4)
+        for lx, lean, color in ((0.385, -0.0065, (225, 40, 30, 255)), (0.425, 0.011, (250, 190, 40, 255))):
+            b.line([(lx, 0.020), (lx + lean, 0.090)], 0.007, (210, 213, 220, 255))
+            b.disc(lx + lean, 0.098, 0.0135, color)
+    return c.board(drawing, large, width)
+
+
+def monster_wheel(width, retro):
+    layer, r, p = wheel_layer(width)
+    spokes(layer, r, p, (-12, -168, -90), 0.019, 0.024, 0.220, lambda d: metal(0.95 - 21.0 * d, CHROME), (0.095, 0.128, 0.161, 0.194), 0.0095)
+    layer.paint(metal(0.9 - 7.0 * r, CHROME), 1.0 - smooth(0.06, r, p))
+    ring = rim(layer, r, p, 0.217)
+    if not retro:
+        layer.paint((170, 20, 20), 1.0 - smooth(0.04, r, p))
+        layer.paint(8.0, ring * (np.arctan2(layer.y, layer.x) * 30.0 / np.pi % 1.0 < 0.06))  # wrapped with tape
+    return with_mark(layer.image(), mark_on_top(layer, ring, p, 0.009), (235, 40, 30, 255), retro)
+
+
 def knob(width, size, retro):
     s = 1 if retro else 4
     n = round(size * width / W) * s
@@ -693,13 +1141,16 @@ def main():
         save('f1', '_meter', name, formula_meter(width, retro, large))
 
         for car, board, wheel, size in (('ferrarif40', f40_board, f40_wheel, 0.036), ('porsche928', p928_board, p928_wheel, 0.040),
-                                        ('jeep', jeep_board, jeep_wheel, 0.040), ('tford', tford_board, tford_wheel, 0.036)):
+                                        ('jeep', jeep_board, jeep_wheel, 0.040), ('tford', tford_board, tford_wheel, 0.036),
+                                        ('blitzgt', blitz_board, blitz_wheel, None), ('subaruimpreza', subaru_board, subaru_wheel, None),
+                                        ('dunefox', dunefox_board, dunefox_wheel, 0.040), ('lego', lego_board, lego_wheel, 0.040),
+                                        ('monster', monster_board, monster_wheel, 0.040)):
             paint, right, left = board(width, retro, large)
             save(car, '_paint', name, paint)
             save(car, '', name, right)
             save(car, '_left', name, left)
             save(car, '_wheel', name, wheel(width, retro))
-            save(car, '_knob', name, knob(width, size, retro))
+            if size is not None: save(car, '_knob', name, knob(width, size, retro))
 
 
 if __name__ == '__main__':
