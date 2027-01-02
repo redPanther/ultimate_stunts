@@ -919,6 +919,8 @@ void CCar::simulateGeneral(CPhysics * /*simulator*/, float dt)
 	//----------------------
 	addTorque(-m_RotationDamping * m_AngularVelocity.abs() * m_AngularVelocity);
 
+	if(m_Push.abs2() > 0.0) addForce(1.0 / m_InvMass * m_Push);
+
 	//----------------------
 	//Engine simulation
 	//----------------------

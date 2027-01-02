@@ -3002,6 +3002,7 @@ CPlayer *CGameGUI::createComputerPlayer(const CString &name, float skill) const
 	CString strength = theMainConfig->getValue("simulation", "opponent_strength");
 	ai->m_Skill = strength == "easy" ? 0.65 : (strength == "hard" ? 1.0 : 0.83);
 	if(skill > 0.0) ai->m_Skill = skill;
+	ai->m_IsOpponent = true;
 	const SCharacter *character = findCharacter(name);
 	if(character != nullptr) ai->m_Character = *character;
 	return ai;

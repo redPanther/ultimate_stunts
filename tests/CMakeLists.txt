@@ -458,6 +458,14 @@ add_test(NAME ground
   COMMAND groundtest --conf=${CMAKE_CURRENT_BINARY_DIR}/ground/test.conf
   WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/ground)
 
+# Opponents get over gaps, also when they are slow.
+add_executable(opponenttest opponenttest.cpp)
+target_link_libraries(opponenttest PRIVATE us_simulation)
+add_test_conf(opponent)
+add_test(NAME opponent
+  COMMAND opponenttest --conf=${CMAKE_CURRENT_BINARY_DIR}/opponent/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/opponent)
+
 # Cars that roll back can drive on.
 add_executable(rollbacktest rollbacktest.cpp)
 target_link_libraries(rollbacktest PRIVATE us_simulation)
