@@ -58,6 +58,9 @@ public:
 	//Whether there is more than the gauges in a part of the window with this size
 	bool hasFullView(unsigned int w, unsigned int h);
 
+	//With eFull: whether the cockpit has an own place for messages. If not, they are below the clock
+	bool getDisplay(unsigned int w, unsigned int h, CWideCockpit::SDisplay &display);
+
 	//Only visible when it is broken, or when water runs into the car (0.0 - 1.0 = full). Before everything that is in
 	//front of it, such as the mirrors
 	void drawWindscreen(unsigned int w, unsigned int h, float waterFill = 0.0);

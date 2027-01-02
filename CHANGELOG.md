@@ -57,6 +57,7 @@ This will be version 1.1.0.
 - A collision with another car or something else made of metal sounds dull, like a dent in a car body. Before, it sounded like a laser. With "Retro" sounds too.
 - A new sound for an accident that wrecks the car, with breaking glass. With "Retro" sounds, it is the same accident from an old sound card.
 - **One line for messages** below the clock or the mirror shows split times, penalty time, what the opponents say, and the title of a new song. Before, they were at different places, and the song was in a car radio in front of the steering wheel. What you have to see at once, such as "Wrong way!", is still large in the middle.
+- The Blitz GT has a second screen in its cockpit, for these messages and for the song that is playing. Other cars can get one too, see [Cars](doc/cars.md).
 - The title of a song shows "Lyria" as the artist of the songs that were made with this music generator.
 - All songs are about equally loud now. Before, "So" was much quieter than the others, and "ReInvented" louder.
 - The windscreen of a wrecked car really looks broken now: a net of cracks around one place, and pieces of glass that shift what is behind them. It is different after every crash; before, it was always the same picture.
