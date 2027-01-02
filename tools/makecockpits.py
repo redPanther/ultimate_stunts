@@ -916,11 +916,17 @@ def super_board(width, retro, large):
         a = np.asarray(im).astype(float)
         L.rgb, L.alpha = a[..., :3], a[..., 3] / 255
     outer = 0.236 - 0.055 * (x / 0.5) ** 1.8
-    stripe = 0.012 + 0.05 * np.minimum(1.3, x / 0.5) ** 1.3
-    fl = np.clip((x - 0.10) / 0.25, 0, 1) * stripe * (0.50 + 0.40 * np.abs(np.sin(38 * x + 2.2 * np.sin(9 * x))))
-    d0 = outer - 0.004 - y
-    for k, col in ((1.0, (235, 60, 20)), (0.72, (255, 150, 30)), (0.42, (255, 226, 90))):
-        c.paint(col, c.below(outer - 0.004) * smooth(0, k * fl - d0, c.pixel) * (x > 0.10))
+    thick = 0.018 + 0.055 * np.minimum(1.3, x / 0.5) ** 1.3
+
+    # Flames on the edge of the body: they begin at its lower side, and the wind bends their tips to the outside
+    up = (y - outer + thick) / thick
+    place = (x - 0.10 - 0.45 * np.clip(up, 0.0, 1.0) ** 1.5 * thick) / 0.052
+    number = np.floor(place)
+    tongue = 1.0 - np.abs(2.0 * (place - number) - 1.0)
+    height = (0.72 + 0.24 * np.sin(2.4 * number + 1.0)) * np.clip((x - 0.06) / 0.12, 0.0, 1.0)
+    for size, low, color in ((1.0, 0.30, (225, 40, 16)), (0.74, 0.22, (255, 130, 20)), (0.46, 0.14, (255, 225, 80))):
+        edge = outer - thick + thick * height * (low + (size - low) * tongue ** 1.3)
+        c.paint(color, c.below(np.minimum(edge, outer - 0.003)) * smooth(outer - thick, y, c.pixel) * (x > 0.06))
 
     def drawing(b, large):
         cy, vi = (90, 240, 255, 255), (255, 80, 220, 255)
