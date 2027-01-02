@@ -157,7 +157,7 @@ bool CUSCore::update()
 	for(unsigned int i = 0; i < m_NumCameras; i++)
 	{
 		CGameCamera *theCam = (CGameCamera *)m_Cameras[i];
-		if(m_WinSys->playerKeyWasPressed(eCameraChange, i)) theCam->swithCameraMode();
+		if(m_WinSys->playerKeyWasPressed(eCameraChange, i)) theCam->swithCameraMode(m_Renderer->hasCockpit(i));
 		if(m_WinSys->playerKeyWasPressed(eCameraToggle, i)) theCam->switchTrackedObject();
 		m_Cameras[i]->update();
 	}
@@ -377,7 +377,7 @@ bool CUSCore::updateCountdown()
 
 	for(unsigned int i = 0; i < m_NumCameras; i++)
 	{
-		if(m_WinSys->playerKeyWasPressed(eCameraChange, i)) m_Cameras[i]->swithCameraMode();
+		if(m_WinSys->playerKeyWasPressed(eCameraChange, i)) m_Cameras[i]->swithCameraMode(m_Renderer->hasCockpit(i));
 		m_Cameras[i]->jump();
 		m_Cameras[i]->update();
 	}

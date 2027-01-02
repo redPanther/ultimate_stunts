@@ -31,6 +31,8 @@ This will be version 1.1.0.
 - **Tracks of Stunts Online:** the import can read `.tr2` files now, also in `.zip` files and in the track editor. Roads, stunts, water, buildings and simple hills are taken over. What this game can't do yet is replaced or left out, and you get a message about it.
 - **Parked cars** as a decoration beside the road, alone or in a car park. You find them in the track editor at "Buildings and plants". Some tracks of the original Stunts have such cars, and the import takes them over now; before, it only complained about them. Import these tracks again that you already have.
 - A warning before the race if your car can't finish the track, for example because it is too slow for a ramp. You can choose another car then, or drive anyway. In the career, tuning and damage of your car count too. In a championship, you keep your points with the other car.
+- **A real cockpit for the F1 car,** like the one of the original Stunts: the body in the color of your car, a round wheel with a blue mark, a large engine speed meter, and numbers for speed and gear. It fills wide screens too. With "Retro" graphics, it has few colors and large pixels.
+- **Two views inside the car:** the cockpit, and only the gauges, which leave more of the road visible. The key for the camera switches between them. Cars without a cockpit for wide screens still show only the gauges there.
 - A high fence stands around the whole track, as in the original Stunts. Before, cars stopped at an invisible wall.
 - A new song in the car radio, "Race against the machine".
 - A new track, "default_1990": the default track of the original Stunts, rebuilt.

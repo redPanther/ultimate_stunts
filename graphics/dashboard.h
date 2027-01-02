@@ -33,6 +33,7 @@
 #include "stuntscockpit.h"
 #include "texture.h"
 #include "uidraw.h"
+#include "widecockpit.h"
 #include "vector.h"
 
 class CDashboard
@@ -48,6 +49,13 @@ public:
 		eTimer
 	};
 	void draw(unsigned int w, unsigned int h, eShowMode mode = eFull);
+
+	//Inside the car, one can also see only the gauges. Call this before everything else here, because several
+	//cameras can look at the same car
+	void setOnlyGauges(bool only) { m_OnlyGauges = only; }
+
+	//Whether there is more than the gauges in a part of the window with this size
+	bool hasFullView(unsigned int w, unsigned int h);
 
 	//Only visible when it is broken, or when water runs into the car (0.0 - 1.0 = full). Before everything that is in
 	//front of it, such as the mirrors
@@ -92,6 +100,12 @@ protected:
 	GLuint m_CockpitTexture = 0;
 	int m_CockpitScale = 0;
 	bool hasCockpit(unsigned int w, unsigned int h);
+
+	std::unique_ptr<CWideCockpit> m_WideCockpit;
+	bool m_WideCockpitLoaded = false;
+	bool hasWideCockpit(unsigned int w, unsigned int h);
+
+	bool m_OnlyGauges = false;
 	static float getVisiblePart(unsigned int w, unsigned int h); //of the width of the picture
 	SMirror getFloatingMirror(unsigned int w, unsigned int h) const;
 	void drawCockpit(unsigned int w, unsigned int h, const CCar *car);

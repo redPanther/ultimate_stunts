@@ -404,6 +404,15 @@ add_executable(brokenglasstest brokenglasstest.cpp)
 target_link_libraries(brokenglasstest PRIVATE us_graphics)
 add_test(NAME brokenglass COMMAND brokenglasstest)
 
+# The views inside a car, and the pictures of the cockpits.
+add_executable(cockpittest cockpittest.cpp ../ultimatestunts/gamecamera.cpp)
+target_include_directories(cockpittest PRIVATE ../ultimatestunts)
+target_link_libraries(cockpittest PRIVATE us_graphics)
+add_test_conf(cockpit)
+add_test(NAME cockpit
+  COMMAND cockpittest --conf=${CMAKE_CURRENT_BINARY_DIR}/cockpit/test.conf
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/cockpit)
+
 # German and English, with every setting of the system.
 add_executable(languagetest languagetest.cpp)
 target_link_libraries(languagetest PRIVATE us_shared)

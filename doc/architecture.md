@@ -75,7 +75,7 @@ server. It always writes into the folder of the player. `CLConfig` reads `.conf`
 | Packages | `trackedit/package.cpp` |
 | Network | `udpnet`, `stuntsnet`, `clientnet`, `clientsim`, `netfilecontrol` in `simulation`; `stuntsserver` |
 | Drawing a race | `ultimatestunts/gamerenderer.cpp`; light and shadows in `graphics/sceneshader.cpp`; "Retro" in `retro.cpp` |
-| Gauges, map, messages | `graphics/dashboard.cpp`, `trackmap.cpp` |
+| Gauges, map, messages | `graphics/dashboard.cpp`, `widecockpit.cpp`, `trackmap.cpp` |
 | 2D shapes and text | `graphics/uidraw.h` |
 | Menu pages | `ultimatestunts/gamegui.cpp`, `selectpage.cpp`, `scenemenu.cpp`, `startgrid.cpp`, `driverprofile.cpp`, `menuroad.cpp`, `settings.cpp` |
 | Sound, music, radio | `ultimatestunts/sound.cpp`, `soundworld.cpp`, `music.cpp`, `mediaplayer.cpp`, `carradio.cpp` |

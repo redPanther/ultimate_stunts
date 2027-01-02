@@ -57,8 +57,15 @@ void CGameCamera::setCameraMode(eCameraMode mode)
 	m_SwitchTime = m_Timer.getTime();
 }
 
-void CGameCamera::swithCameraMode()
+void CGameCamera::swithCameraMode(bool hasCockpit)
 {
+	if(m_Mode == In && hasCockpit && !m_OnlyGauges)
+	{
+		m_OnlyGauges = true; //at the same place
+		return;
+	}
+	m_OnlyGauges = false;
+
 	switch(m_Mode)
 	{
 		case In:

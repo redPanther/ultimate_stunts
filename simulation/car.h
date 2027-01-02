@@ -33,6 +33,9 @@ struct SCarDashboardInfo
 {
 	CString cockpit; //of the original Stunts: name.vsh, nameparts.vsh and name.res
 
+	CString wide_cockpit; //pictures for a CWideCockpit, without extension
+	CVector paint; //the color of the car
+
 	CString background_tex;
 	float background_hth = 0.0;
 

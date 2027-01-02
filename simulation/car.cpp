@@ -146,6 +146,8 @@ bool CCar::load(const CString &filename, const CParamList &list)
 	if(CString radius = cfile.getValue("lights", "rear_radius"); radius != "") m_RearLamps.radius = radius.toFloat();
 
 	m_Dashboard.cockpit = cfile.getValue("dashboard", "cockpit");
+	m_Dashboard.wide_cockpit = cfile.getValue("dashboard", "wide_cockpit");
+	m_Dashboard.paint = list.getValue("color", cfile.getValue("skin", "defaultcolor")).toVector();
 	m_Dashboard.background_tex = cfile.getValue("dashboard", "background_tex");
 	m_Dashboard.background_hth = cfile.getValue("dashboard", "background_hth").toFloat();
 
