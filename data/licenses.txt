@@ -726,6 +726,16 @@ Original license:
 ------------------------
 
 ./cars/ferrarif40:
+cockpit*.png
+------------------------
+Original author:
+	The Ultimate Stunts developers, drawn by tools/makecockpits.py (lettering: DejaVu Sans)
+Original project:
+	Ultimate Stunts
+Original license:
+	GPL
+------------------------
+
 body.glb
 ------------------------
 Original author:

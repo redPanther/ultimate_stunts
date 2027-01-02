@@ -59,13 +59,27 @@ int main(int argc, char *argv[])
 		const CString name = CLConfig(conf.useExtern()).getValue("dashboard", "wide_cockpit");
 		if(name == "") continue;
 		cockpits++;
-		for(const char *part : {"_paint", "", "_meter"})
+		if(!dataFileExists(name + ".conf"))
+		{
+			check(false, (name + ".conf").c_str());
+			continue;
+		}
+		CDataFile parts(name + ".conf");
+		const CLConfig layout(parts.useExtern());
+		check(layout.getValue("engine", "max").toFloat() > 1000.0, (name + ": engine speed").c_str());
+		check(layout.getValue("speed", "max") != "" || layout.getValue("numbers", "size") != "", (name + ": speed").c_str());
+
+		//What only some cars have is complete, or not there at all
+		for(const char *part : {"_paint", "", "_left", "_meter", "_wheel", "_knob"})
+		{
+			if(CString(part) != "_paint" && CString(part) != "" && !dataFileExists(name + part + ".png")) continue;
 			for(const char *style : {"", "_retro", "_retro_large"})
 			{
 				const CString picture = name + part + style + ".png";
 				if(!dataFileExists(picture)) check(false, picture.c_str());
 			}
+		}
 	}
-	check(cockpits > 0, "there are cockpits");
+	check(cockpits > 1, "there are cockpits");
 	return errors == 0 ? 0 : 1;
 }
