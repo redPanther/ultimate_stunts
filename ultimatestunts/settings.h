@@ -42,6 +42,7 @@ public:
 
 	//(Re)creates all texts and values
 	void update();
+	int onResize(int x, int y, int w, int h) override; //with F11, the resolutions are others
 
 	//These write to theMainConfig. The caller should make the program use the result.
 	void applyChange();
